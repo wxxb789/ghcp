@@ -1,0 +1,3248 @@
+{
+  "Cases": [
+    {
+      "Detail": "Roslyn latest is C# 15.0 but the project supports 99.0",
+      "Name": "source-literal-guard.roslyn-behind",
+      "Passed": true
+    },
+    {
+      "Detail": "1 generator warnings",
+      "Name": "source-literal-guard.generator-failed",
+      "Passed": true
+    },
+    {
+      "Detail": "Roslyn diagnosed the planted syntax error",
+      "Name": "source-literal-guard.parse",
+      "Passed": true
+    },
+    {
+      "Detail": "1 findings for one duplicated implementation",
+      "Name": "source-literal-guard.adapter-count",
+      "Passed": true
+    },
+    {
+      "Detail": "second adapter in the planted slice",
+      "Name": "adapter-count.second-adapter",
+      "Passed": true
+    },
+    {
+      "Detail": "[|(\u0022test-timeout\u0022, \u0022missing\u0022)|]",
+      "Name": "test-timeout.planted-missing",
+      "Passed": true
+    },
+    {
+      "Detail": "[|(\u0022test-timeout\u0022, \u0022over\u0022)|]",
+      "Name": "test-timeout.planted-over",
+      "Passed": true
+    },
+    {
+      "Detail": "[|(\u0022test-timeout\u0022, \u0022sleep\u0022); (\u0022test-timeout\u0022, \u0022sleep\u0022)|]",
+      "Name": "test-timeout.planted-sleep",
+      "Passed": true
+    },
+    {
+      "Detail": "[||]",
+      "Name": "test-timeout.planted-delay-exempt",
+      "Passed": true
+    },
+    {
+      "Detail": "124 pre-existing scope files, no added test files",
+      "Name": "test-timeout.docs-only",
+      "Passed": true
+    },
+    {
+      "Detail": "bound TUnit attributes and BCL overloads",
+      "Name": "source-literal-guard.test-timeout",
+      "Passed": true
+    },
+    {
+      "Detail": "ordinal exact findings [|\u0022max_tokens\u0022|]; 1 excluded witnesses",
+      "Name": "source-literal-guard.chatwire-max-tokens",
+      "Passed": true
+    },
+    {
+      "Detail": "2 matching findings",
+      "Name": "source-literal-guard.chat-extension-literal",
+      "Passed": true
+    },
+    {
+      "Detail": "ordinal substring findings [|\u0022x-gpt-5-y\u0022; \u0022x-gpt5-y\u0022|]; 3 ordinal-ignore-case witnesses",
+      "Name": "source-literal-guard.gpt5-literal",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "source-literal-guard.gpt5-identifier",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "source-literal-guard.pending-text",
+      "Passed": true
+    },
+    {
+      "Detail": "2 matching findings",
+      "Name": "source-literal-guard.removed-symbol",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "source-literal-guard.issue-path-root",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "source-literal-guard.issue-path-root.array",
+      "Passed": true
+    },
+    {
+      "Detail": "0 matching findings",
+      "Name": "source-literal-guard.issue-path-root.constant",
+      "Passed": true
+    },
+    {
+      "Detail": "0 matching findings",
+      "Name": "source-literal-guard.comment",
+      "Passed": true
+    },
+    {
+      "Detail": "0 matching findings",
+      "Name": "source-literal-guard.identifier",
+      "Passed": true
+    },
+    {
+      "Detail": "0 matching findings",
+      "Name": "source-literal-guard.empty-scope",
+      "Passed": true
+    },
+    {
+      "Detail": "0 matching findings",
+      "Name": "source-literal-guard.empty-witness",
+      "Passed": true
+    },
+    {
+      "Detail": "0 matching findings",
+      "Name": "source-literal-guard.unbound",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "number-format.append",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "source-literal-guard.number-format",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "number-format.interpolation",
+      "Passed": true
+    },
+    {
+      "Detail": "2 matching findings",
+      "Name": "number-format.concatenation",
+      "Passed": true
+    },
+    {
+      "Detail": "2 matching findings",
+      "Name": "number-format.format",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "number-format.convert",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "number-format.receiver",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "number-format.nullable",
+      "Passed": true
+    },
+    {
+      "Detail": "1 matching findings",
+      "Name": "number-format.boxing",
+      "Passed": true
+    },
+    {
+      "Detail": "RoslynTargetsPath Q:\\repos\\ghcp-wt\\g0007\\planted-wrong-sdk\\Roslyn does not belong to SDK 11.0.101",
+      "Name": "source-literal-guard.sdk-mismatch",
+      "Passed": true
+    }
+  ],
+  "Findings": [
+    {
+      "Rule": "issue-path-root",
+      "Path": "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.Fields.cs",
+      "Line": 392,
+      "Column": 35,
+      "Member": "Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.ValidateOptionalBoolean(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, string, System.Collections.Generic.List\u003CGhcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.Issue\u003E)",
+      "Message": "append the element to the incoming issue path",
+      "Allowed": true
+    },
+    {
+      "Rule": "issue-path-root",
+      "Path": "src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs",
+      "Line": 182,
+      "Column": 50,
+      "Member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidateMaxTokens(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.List\u003CGhcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue\u003E, string)",
+      "Message": "append the element to the incoming issue path",
+      "Allowed": true
+    },
+    {
+      "Rule": "issue-path-root",
+      "Path": "src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs",
+      "Line": 236,
+      "Column": 57,
+      "Member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidatePenalty(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.List\u003CGhcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue\u003E, string)",
+      "Message": "append the element to the incoming issue path",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.Fields.cs",
+      "Line": 122,
+      "Column": 86,
+      "Member": "Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.ValidateNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteNode?, System.Collections.Generic.IReadOnlyList\u003Cobject\u003E, bool, double?, double?, System.Collections.Generic.List\u003CGhcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.Issue\u003E)",
+      "Message": "floating-point interpolation",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.Fields.cs",
+      "Line": 126,
+      "Column": 82,
+      "Member": "Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.ValidateNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteNode?, System.Collections.Generic.IReadOnlyList\u003Cobject\u003E, bool, double?, double?, System.Collections.Generic.List\u003CGhcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.Issue\u003E)",
+      "Message": "floating-point interpolation",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Features/CheckUsageCommand/CheckUsageReport.cs",
+      "Line": 107,
+      "Column": 23,
+      "Member": "Ghcp.Features.CheckUsageCommand.CheckUsageReport.ToJavaScriptExponential(double)",
+      "Message": "floating-point receiver",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Features/CheckUsageCommand/CheckUsageReport.cs",
+      "Line": 120,
+      "Column": 51,
+      "Member": "Ghcp.Features.CheckUsageCommand.CheckUsageReport.Number(double)",
+      "Message": "floating-point receiver",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Features/CopilotTokenExchange/CopilotTokenExchanger.cs",
+      "Line": 159,
+      "Column": 107,
+      "Member": "Ghcp.Features.CopilotTokenExchange.CopilotTokenExchanger.ClampExpiresAt(System.DateTimeOffset, long?, int, System.Action\u003Cstring\u003E?)",
+      "Message": "floating-point interpolation",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Features/CopilotTokenExchange/CopilotTokenExchanger.cs",
+      "Line": 165,
+      "Column": 109,
+      "Member": "Ghcp.Features.CopilotTokenExchange.CopilotTokenExchanger.ClampExpiresAt(System.DateTimeOffset, long?, int, System.Action\u003Cstring\u003E?)",
+      "Message": "floating-point interpolation",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs",
+      "Line": 105,
+      "Column": 86,
+      "Member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidateNumberValue(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.IReadOnlyList\u003Cobject\u003E, double?, double?, System.Collections.Generic.List\u003CGhcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue\u003E)",
+      "Message": "floating-point interpolation",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs",
+      "Line": 109,
+      "Column": 82,
+      "Member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidateNumberValue(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.IReadOnlyList\u003Cobject\u003E, double?, double?, System.Collections.Generic.List\u003CGhcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue\u003E)",
+      "Message": "floating-point interpolation",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Hosting/ShutdownDrainTracker.cs",
+      "Line": 28,
+      "Column": 24,
+      "Member": "Ghcp.Hosting.ShutdownDrainTracker.ShutdownDrainTracker(System.TimeSpan, System.TimeProvider, System.IO.TextWriter)",
+      "Message": "floating-point receiver",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteProducers.cs",
+      "Line": 476,
+      "Column": 15,
+      "Member": "Ghcp.Kernel.JsonRewrite.JsonRewriteProducers.ClampNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, double?, double?)",
+      "Message": "floating-point receiver",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteProducers.cs",
+      "Line": 477,
+      "Column": 15,
+      "Member": "Ghcp.Kernel.JsonRewrite.JsonRewriteProducers.ClampNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, double?, double?)",
+      "Message": "floating-point receiver",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs",
+      "Line": 303,
+      "Column": 15,
+      "Member": "Ghcp.Kernel.JsonRewrite.JsonRewriteStream.TryClampNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteOp, System.ReadOnlyMemory\u003Cbyte\u003E, out System.ReadOnlyMemory\u003Cbyte\u003E)",
+      "Message": "floating-point receiver",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs",
+      "Line": 304,
+      "Column": 15,
+      "Member": "Ghcp.Kernel.JsonRewrite.JsonRewriteStream.TryClampNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteOp, System.ReadOnlyMemory\u003Cbyte\u003E, out System.ReadOnlyMemory\u003Cbyte\u003E)",
+      "Message": "floating-point receiver",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Kernel/JsonRewrite/SubagentMarkerValue.cs",
+      "Line": 98,
+      "Column": 20,
+      "Member": "Ghcp.Kernel.JsonRewrite.SubagentMarkerValue.JsNumber(double)",
+      "Message": "floating-point receiver",
+      "Allowed": true
+    },
+    {
+      "Rule": "number-format",
+      "Path": "src/Ghcp/Kernel/JsonRewrite/SubagentMarkerValue.cs",
+      "Line": 101,
+      "Column": 16,
+      "Member": "Ghcp.Kernel.JsonRewrite.SubagentMarkerValue.JsNumber(double)",
+      "Message": "floating-point receiver",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/AccountRoutingTests.cs",
+      "Line": 8,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.AccountRoutingTests.InvalidShapesFailNamingTheKey(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/AccountRoutingTests.cs",
+      "Line": 28,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.AccountRoutingTests.AccountNamesUseTheAsciiWordClassOfNode(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/AccountRoutingTests.cs",
+      "Line": 44,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.AccountRoutingTests.A64CharacterLabelIsInvalid()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/AccountRoutingTests.cs",
+      "Line": 54,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.AccountRoutingTests.ValidRoutingIsNormalized()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/AccountRoutingTests.cs",
+      "Line": 68,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.AccountRoutingTests.EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/AccountRoutingTests.cs",
+      "Line": 105,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.AccountRoutingTests.PendingHostnamesAreNormalizedForUniquenessAcrossFollowingGoals()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ChatRequestFactsDifferentialTests.cs",
+      "Line": 10,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ChatRequestFactsDifferentialTests.RequestFixturesAgreeBetweenFastAndFallbackPaths(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ChatRequestFactsDifferentialTests.cs",
+      "Line": 26,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ChatRequestFactsDifferentialTests.GeneratedCorpusAgreesBetweenFastFallbackAndDetailed(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/CheckUsageReportTests.cs",
+      "Line": 15,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.CheckUsageReportTests.TheFullFixturePrintsGhcpProxysLinesInOrder()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/CheckUsageReportTests.cs",
+      "Line": 33,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.CheckUsageReportTests.AnAbsentSnapshotPrintsNotAvailable()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/CheckUsageReportTests.cs",
+      "Line": 49,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.CheckUsageReportTests.AZeroEntitlementGivesZeroPointZeroPercentUsed()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/CheckUsageReportTests.cs",
+      "Line": 60,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.CheckUsageReportTests.ToFixedOneMatchesTheProbedJavaScriptStrings(double, string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/CheckUsageReportTests.cs",
+      "Line": 72,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.CheckUsageReportTests.PercentagesIgnoreACommaDecimalCurrentCulture()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/CheckUsageReportTests.cs",
+      "Line": 96,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.CheckUsageReportTests.AMalformedUsageBodyIsRejected(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/CheckUsageReportTests.cs",
+      "Line": 108,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.CheckUsageReportTests.TrailingGarbageOrASecondValueIsRejected()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/CheckUsageReportTests.cs",
+      "Line": 121,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.CheckUsageReportTests.TrailingWhitespaceAfterTheRootObjectIsAccepted()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/CheckUsageReportTests.cs",
+      "Line": 130,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.CheckUsageReportTests.ToFixedOneMatchesTheGeneratedBunOracles()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 7,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.MissingFileGivesDefaultsAndNoWarning()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 16,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.EmptyOrWhitespaceFileGivesDefaultsAndNoWarning(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 28,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.ByteOrderMarkIsStrippedAndTheFileIsParsedNormally()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 38,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.InvalidUtf8BecomesReplacementCharacters()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 48,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.CommentOrTrailingCommaTakesTheParseFailurePath(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 61,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.NonObjectTopLevelGivesTheWarning(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 75,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.DuplicateKeysKeepTheLastValue()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 84,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.Depth1000ParsesAndDepth1100TakesTheParseFailurePath()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 96,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.MalformedAccountRoutingTextFailsNamingTheKey()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 104,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.MalformedM365TextFailsNamingTheKey()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 112,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.LegacyGitHubTokenIsRemovedWithOneWarningThatNeverPrintsIt()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 125,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.UnknownKeysGetOneWarningOnlyWhenNothingIsInvalid()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ConfigFileReaderTests.cs",
+      "Line": 137,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ConfigFileReaderTests.ALoneSurrogateInATopLevelKeyIsWarnedAndTheOtherKeysAreKept()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 12,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.RemoteWinsOverLocal()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 23,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.TheLocalCommandWinsOverPackageJson()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 46,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.TheFirstCommandFailsAndTheSecondWinsInProbeOrder()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 63,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.EveryProbeFailsGivesTheConstant()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 86,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.RemoteOffKeepsTheLocalValue()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 103,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.LocalProbeOffKeepsTheRemoteValue()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 118,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.BothOffGivesTheConstant()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 128,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.TheRemoteBodyIsUsedWhateverTheHttpStatus()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 142,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.A404WithoutAPkgverFallsBackToTheLocalProbe()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 156,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.ATransportErrorFallsBackToTheLocalProbe()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 191,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.ATwoMebibyteBodyIsReadOnlyUpToTheCap()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 235,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.TenConcurrentFirstRequestsResolveOnce()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 252,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 263,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.ANonSemverLineIsSkipped()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 298,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.ANonZeroExitCodeContributesNoVersion()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 314,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.ATimedOutCommandMovesToTheNextCommand()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 330,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.AMalformedPackageJsonIsSkipped()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 350,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.APackageJsonVersionThatIsNotAPlainStringIsSkipped(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 374,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.PackageJsonCandidatesAreReadInOrder()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EditorVersionResolverTests.cs",
+      "Line": 394,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EditorVersionResolverTests.APackageJsonVersionWithANonAsciiCharacterIsSkipped(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EgressClassifierTests.cs",
+      "Line": 7,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EgressClassifierTests.ConnectIsAllowed(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EgressClassifierTests.cs",
+      "Line": 17,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EgressClassifierTests.UnixConnectIsAllowed()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EgressClassifierTests.cs",
+      "Line": 23,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EgressClassifierTests.ConnectIsViolation(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EgressClassifierTests.cs",
+      "Line": 42,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EgressClassifierTests.MappedViolationIsReportedAsIpv4()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EgressClassifierTests.cs",
+      "Line": 51,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EgressClassifierTests.MissingAddressIsViolation()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EgressClassifierTests.cs",
+      "Line": 60,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EgressClassifierTests.DnsIsAllowed(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EgressClassifierTests.cs",
+      "Line": 71,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EgressClassifierTests.DnsIsViolation(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/EgressClassifierTests.cs",
+      "Line": 88,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.EgressClassifierTests.DescribeNamesTheTestAndTarget()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpApiBaseUrlTests.cs",
+      "Line": 7,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpApiBaseUrlTests.HttpsBaseIsAcceptedAndNormalized()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpApiBaseUrlTests.cs",
+      "Line": 17,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpApiBaseUrlTests.LoopbackHttpBaseIsAccepted()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpApiBaseUrlTests.cs",
+      "Line": 30,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpApiBaseUrlTests.NonLoopbackHttpIsRejected()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpApiBaseUrlTests.cs",
+      "Line": 40,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpApiBaseUrlTests.UserInfoQueryAndFragmentAreRejected()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 7,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.InvalidBooleanLeavesTheValidSibling()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 20,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.NullIsNotAValidOptionalValue()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 31,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.IntegralJsonNumbersAreAccepted(string, int)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 42,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.PositiveIntegerRulesRejectAndKeepSiblings(string, int?)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 57,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.EnumValuesAreCaseSensitive()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 68,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ParameterFiltersNeedAtLeastOneModelAndOneParam()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 78,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.AllInvalidKeysGoIntoOneWarningAndValidFieldsAreKept()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 91,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 105,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 117,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAPendingStringWarnsDefaultsItAndKeepsSiblings()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 130,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAUsedStringWarnsDefaultsTheFieldAndKeepsSiblings()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 143,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings(string, string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 159,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError(string, string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs",
+      "Line": 188,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpConfigResilienceTests.EveryTypedKeyRoundTripsIntoItsProperty()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 7,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.DefaultsAreTaggedDefault()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 27,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.CliBeatsEnvironmentBeatsFileBeatsDefault()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 50,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.InvalidFileBaseUrlIsRefusedAndNeverFallsBackToTheDefault()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 67,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.AFileBaseUrlWithAWrongJsonTypeIsRefused()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 84,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.InvalidCliAndEnvironmentBaseUrlsAreUsageErrorsNamingTheSource()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 115,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.PortComesFromTheHandlerParser()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 136,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.ProxyModeFollowsCliThenEnvironmentThenOff()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 163,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.EditorVersionUrlAndProbeFollowTheirSources()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 176,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 198,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.LegacyFallbackRuleOnlyAppliesToDefaults()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 215,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.PendingKeysWarnOnce()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 226,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.DeletedTokenShimKeyWarnsOnceAndIsNotPending(string, System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 241,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.ExtraCaCertsPathUsesEnvironmentThenFileWithoutPendingWarning()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 256,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.InvalidExtraCaCertsFieldWarnsAndFallsBackToNone(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 267,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.EditorVersionUrlAcceptsOffHttpsAndLoopbackHttpFromEitherSource()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 287,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.AnInvalidFileEditorVersionUrlWarnsAndUsesTheDefaultWithoutEchoingIt()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs",
+      "Line": 300,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GhcpOptionsResolverTests.AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenCodecTests.cs",
+      "Line": 7,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenCodecTests.CanonicalTokensRoundTrip(string, string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenCodecTests.cs",
+      "Line": 21,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenCodecTests.EncodeCanonicalTrimsEcmaScriptWhitespaceIncludingBomButNotNel()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenCodecTests.cs",
+      "Line": 30,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenCodecTests.NonCanonicalOrInvalidInputsAreRejected(string, string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenCodecTests.cs",
+      "Line": 47,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenCodecTests.AccountNameValidationMatchesContract(string, bool)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenStoreTests.cs",
+      "Line": 12,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenStoreTests.MissingFileReturnsNull()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenStoreTests.cs",
+      "Line": 31,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenStoreTests.CorruptStoreGivesExactMessageAndLeavesFileByteIdentical(string, string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenStoreTests.cs",
+      "Line": 71,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenStoreTests.FreshWriteMatchesFixtureByteForByte()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenStoreTests.cs",
+      "Line": 92,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenStoreTests.UnknownRootAndAccountFieldsSurviveSaveAndActiveAccountIsPreserved()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenStoreTests.cs",
+      "Line": 134,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenStoreTests.WriterFailureMidWriteLeavesTargetIntactWithNoTempFiles()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/GitHubTokenStoreTests.cs",
+      "Line": 184,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.GitHubTokenStoreTests.SixteenConcurrentSavesPreserveAllSixteenAccounts()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/InFlightTrackerTests.cs",
+      "Line": 9,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.InFlightTrackerTests.StopDuringWaitIsClassified()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/InFlightTrackerTests.cs",
+      "Line": 32,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.InFlightTrackerTests.StillInFlightAfterBoundIsPending()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/JsonStreamRewriterTests.cs",
+      "Line": 438,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.JsonStreamRewriterTests.StreamingRewriteMatchesDomAcrossObjectFrameDepthBoundaries(int, System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/JsonStreamRewriterTests.cs",
+      "Line": 473,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.JsonStreamRewriterTests.StreamingRewriteMatchesDomForDeepToolInputSchema(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/LoopbackPeerTests.cs",
+      "Line": 8,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.LoopbackPeerTests.LoopbackAddressesAreLoopback(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/LoopbackPeerTests.cs",
+      "Line": 20,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.LoopbackPeerTests.EverythingElseIsNotLoopback(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/LoopbackPeerTests.cs",
+      "Line": 32,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.LoopbackPeerTests.NoAddressIsNotLoopback()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/M365ConfigurationTests.cs",
+      "Line": 7,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/M365ConfigurationTests.cs",
+      "Line": 26,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.M365ConfigurationTests.ValidObjectKeepsUnknownSubKeysAndDeduplicatesEndpoints()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/M365ConfigurationTests.cs",
+      "Line": 42,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.M365ConfigurationTests.GheDomainIsKeptForTheCommandRefusal()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ModelCatalogTests.cs",
+      "Line": 31,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ModelCatalogTests.APublishInsideTheClaimWindowStartsNoSecondFetch(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ModelsListProjectionTests.cs",
+      "Line": 21,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ModelsListProjectionTests.ProjectionMatchesTheFixtureByteForByte()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ModelsListProjectionTests.cs",
+      "Line": 32,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ModelsListProjectionTests.MissingVendorIsOmittedAndNullStaysNull()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ModelsListProjectionTests.cs",
+      "Line": 45,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ModelsListProjectionTests.DuplicateIdsAreListedAsReceivedAndTheTopLevelShapeIsFixed()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/EditorInstallProbeTests.cs",
+      "Line": 9,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.EditorInstallProbeTests.VersionCommandsAndCandidatesFollowTheOsBranchAndTheInjectedEnvironment()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 15,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.TheOperatingSystemsChildProcessRunsAndItsStdoutIsRead(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 54,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 282,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ABackgroundDescendantHoldingThePipesIsBoundedByTheDeadline(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 304,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ATimedOutCallWaitsForTheKilledTreesPipes(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 329,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.AnOrphanHoldingThePipesIsAbandonedAfterTheKillGrace(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 356,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.CancellingBeforeReadyStillStopsTheOrphanedHolder(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 382,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ARealChildExitCodeIsReported(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 399,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 444,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.WindowsRefusesUnsafeFileNameCharactersBeforeStartingAnything(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 505,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.WindowsRequiresAFullyQualifiedDrivePathAndNeverSearchesPath(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 545,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.WindowsRequiresAnExistingRegularExeWithoutStreamsOrTrailingCharacters(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 592,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.WindowsNeverExecutesBatchContentRenamedToExe(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 632,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.TheLauncherPassesArgumentsOnlyThroughArgumentListWithoutAShell(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 659,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.AQualifiedExistingExeTargetRunsWithCapturedStdout(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/ExternalProcessLauncherTests.cs",
+      "Line": 669,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.StdoutOverSixtyFourKiBIsCapped(System.Threading.CancellationToken)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/PlatformSeamTests.cs",
+      "Line": 19,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.PlatformSeamTests.AppDataLocationsResolvePerOsAndHonorAbsoluteOverrideOnly()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/PlatformSeamTests.cs",
+      "Line": 64,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.PlatformSeamTests.OpenUrlStartInfoAndSchemeValidationWorkOnEveryOs()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/PlatformSeamTests.cs",
+      "Line": 91,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.PlatformSeamTests.RegistrationSelectsCurrentOperatingSystemImplementations()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/PlatformSeamTests.cs",
+      "Line": 126,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.PlatformSeamTests.CredentialProtectorEnforcesCurrentOsContract()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/PlatformSeamTests.cs",
+      "Line": 204,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.PlatformSeamTests.ProcessPlatformEnvironmentIsNonInteractiveOnlyWhenInputAndErrorAreRedirected()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/Platform/PlatformSeamTests.cs",
+      "Line": 220,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.Platform.PlatformSeamTests.OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/ProxyErrorBodyTests.cs",
+      "Line": 13,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.ProxyErrorBodyTests.EncodeWritesMessageBeforeTypeByteForByte()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 12,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsLfFrames()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 18,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsCrLfFrames()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 24,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsMultiLineDataAndIgnoresUnknownFields()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 30,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.SkipsCommentOnlyDispatches()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 36,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsTheSameFramesWhenBytesArriveOneByOne()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 42,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.StripsOnlyTheLeadingBom()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 48,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsBareCrFrames()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 54,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsAFrameWhoseFieldsAndUtf8ValuesSpanSegments()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 60,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.SkipsMetadataOnlyFramesAndClearsTheirFields()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 66,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesEmptyDataAndPreservesEmptyLines()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 94,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesTheLastEventWhenTheStreamEndsWithCrCr()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 100,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesTheLastEventWhenTheStreamEndsWithLfLf()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 106,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesTheLastEventWhenTheStreamEndsWithCrLfCrLf()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 112,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.DiscardsAnEventThatNeverReachesItsBlankLine()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 118,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.NeedsTheFinalBlockFlagToCompleteATrailingCr()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 138,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesOnlyAfterTheBlankLine()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 152,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.LeavesTheLineUnconsumedUntilCrLfIsComplete()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/SseFrameReaderTests.cs",
+      "Line": 180,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.SseFrameReaderTests.PreservesEarlierDataWhenThePayloadGrows()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/StartupBannerTests.cs",
+      "Line": 19,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.StartupBannerTests.ColouredBannerMatchesConsolaBytes()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/StartupBannerTests.cs",
+      "Line": 37,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.StartupBannerTests.PlainBannerHasTheSamePaddingWithoutSgrCodes()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/StartupBannerTests.cs",
+      "Line": 58,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.StartupBannerTests.WriteAddsOneTrailingNewline()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/StartupBannerTests.cs",
+      "Line": 68,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.StartupBannerTests.NoColorAndForceColorDecide(string, string, bool)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/StartupBannerTests.cs",
+      "Line": 81,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.StartupBannerTests.WindowsWithoutDumbTermIsColoured()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/StartupBannerTests.cs",
+      "Line": 92,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.StartupBannerTests.TerminalNeedsATtyAndATerm()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/StartupBannerTests.cs",
+      "Line": 106,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.StartupBannerTests.RecognizedCiIsColoured()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/StartupBannerTests.cs",
+      "Line": 119,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.StartupBannerTests.NoColorArgumentDisablesEvenWithForceColor()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamBearerTests.cs",
+      "Line": 7,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamBearerTests.ApiBaseGainsOneTrailingSlash()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamBearerTests.cs",
+      "Line": 17,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamBearerTests.ApiBaseWithATrailingSlashKeepsExactlyOne()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamBearerTests.cs",
+      "Line": 27,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamBearerTests.ToStringNeverCarriesTheBearerToken()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 9,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.LowercaseVariableWinsOverUppercase()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 19,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.AllProxyCoversEveryScheme()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 28,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.ValueWithoutASchemeGetsTheTargetScheme()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 40,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.EmptyValueCountsAsUnset()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 48,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.NoProxyWildcardBypassesEverything()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 56,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.DotSuffixIsASuffixMatch()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 65,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.StarSuffixIsASuffixMatchWithoutTheDot()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 73,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.HostPortEntryMustMatchThePortToo()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 83,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.CommasAndWhitespaceSeparateEntries()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 93,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.Ipv6LiteralMatchesWithBrackets()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 101,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.LoopbackHasNoSpecialCase()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 109,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.UnsupportedOrUnparsableValuesFailNamingTheVariable(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 133,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.UserInfoBecomesProxyCredentialsAndIsNotInTheProxyUrl()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 146,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishTheHttpProxyFromTheHttpsProxyAtTheirDefaultPorts()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 160,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishProxiesBySchemeAndPort()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.CodecTests/UpstreamProxyFromEnvTests.cs",
+      "Line": 174,
+      "Column": 5,
+      "Member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishProxiesOnTwoPortsOfTheSameHost()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/AuthEnvProxyTests.cs",
+      "Line": 25,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.AuthEnvProxyTests.AuthRoutesDeviceCodePollingAndUserLookupThroughTheEnvProxy(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/AuthEnvProxyTests.cs",
+      "Line": 50,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.AuthEnvProxyTests.AuthWithoutTheEnvProxySwitchConnectsDirectly(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/BannerDrainTests.cs",
+      "Line": 23,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.BannerDrainTests.BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/BannerDrainTests.cs",
+      "Line": 81,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.BannerDrainTests.BannerNamesTheStoreLoginAndStripsTheEndpointTrailingSlash(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/BannerDrainTests.cs",
+      "Line": 133,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.BannerDrainTests.BannerUsesFallbackValuesFromEnvironmentAndFile(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/BannerDrainTests.cs",
+      "Line": 192,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.BannerDrainTests.OccupiedPortExitsOneWithNoBanner(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/BannerDrainTests.cs",
+      "Line": 230,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.BannerDrainTests.CatalogStartupFailureExitsOne(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/BannerDrainTests.cs",
+      "Line": 267,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.BannerDrainTests.DrainLetsAHeldStreamFinishWithDone(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/BannerDrainTests.cs",
+      "Line": 301,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.BannerDrainTests.DrainCapWarnsAndStillStops(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/BannerDrainTests.cs",
+      "Line": 325,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.BannerDrainTests.AClientDisconnectDuringDrainDoesNotWarn()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CatalogInvalidStringTests.cs",
+      "Line": 20,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateIdExitsOneWithTheReason(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CatalogInvalidStringTests.cs",
+      "Line": 34,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateVendorExitsOneWithTheReason(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CatalogInvalidStringTests.cs",
+      "Line": 48,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CatalogInvalidStringTests.LazyLoadOfALoneSurrogateVendorGivesTheErrorEnvelopeAndIsNotCached(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CatalogNullEntryTests.cs",
+      "Line": 15,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CatalogNullEntryTests.StartupWithANullCatalogEntryExitsOneWithTheReason(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CatalogNullEntryTests.cs",
+      "Line": 53,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CatalogNullEntryTests.LazyModelsLoadOfANullEntryGivesTheErrorEnvelope(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ChatCompletionsHandlerTests.cs",
+      "Line": 16,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ChatCompletionsHandlerTests.BadRequestBodyKeepsItsStatusCode()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ChatForwardingTests.cs",
+      "Line": 22,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ChatForwardingTests.NonStreamForwardingIsByteEqual(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ChatForwardingTests.cs",
+      "Line": 39,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ChatForwardingTests.StreamForwardingIsByteEqual(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ChatForwardingTests.cs",
+      "Line": 57,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ChatForwardingTests.FirstStreamFrameIsForwardedBeforeTheUpstreamFinishes()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ChatForwardingTests.cs",
+      "Line": 89,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ChatForwardingTests.RequestBytesReachTheUpstreamShaped()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ChatForwardingTests.cs",
+      "Line": 133,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ChatForwardingTests.ExchangeRunsOnceAndEveryUpstreamCallCarriesTheCopilotHeaders()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 22,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.TheFullFixturePrintsTheExactLines(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 51,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.AnUpstream500ExitsOneWithTheFailurePrefixAndNoSecret(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 86,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.AnInvalidUsageBodyExitsOneWithoutPrintingQuotas(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 119,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.TheUsageRequestCarriesTheResolvedEditorVersion(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 156,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.NonInteractiveWithoutAnOriginExitsTwo(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 181,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.AValidAccountRoutingIsIgnored(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 203,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.AnInvalidAccountRoutingExitsOne(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 221,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.AConfigGheDomainExitsOne(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 239,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.AStoredGheAccountExitsOne(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/CheckUsageCommandTests.cs",
+      "Line": 273,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.CheckUsageCommandTests.DeviceFlowPersistsTheCredential(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 13,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.StartAndAuthRefuseANonEmptyGheDomain()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 31,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.AnEmptyGheDomainIsAccepted()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 42,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.StartRefusesValidAccountRoutingUntilGoal0013()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 53,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.AuthIgnoresValidAccountRouting(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 102,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.InvalidM365FailsEveryCommandNamingTheKey()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 116,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.AuthRefusesInvalidAccountRoutingAndFileBaseUrls()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 136,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.InvalidFileBaseUrlFailsNamingTheKeyAndNeverTheValue()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 148,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 160,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 187,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.WithoutVerboseThereIsNoDump()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 209,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlOnBothStreams(string, string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 241,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.InvalidEnvironmentEditorVersionUrlExitsTwoWithoutEchoingTheValue(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 283,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.VerboseDumpTagsTheStoreTokenSource()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ConfigCommandTests.cs",
+      "Line": 324,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ConfigCommandTests.LegacyConfigTokenIsNotATokenOrigin()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EditorVersionHeaderTests.cs",
+      "Line": 86,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EditorVersionHeaderTests.AuthCarriesNoEditorVersion(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EditorVersionHeaderTests.cs",
+      "Line": 142,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EditorVersionHeaderTests.TheMockEditorVersionBodyIsUsedWhateverTheHttpStatus(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EditorVersionHeaderTests.cs",
+      "Line": 182,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EditorVersionHeaderTests.TheFixtureEditorUrlHitsTheGuardAndNeverTheNetwork(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EditorVersionHeaderTests.cs",
+      "Line": 234,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EnvProxyTests.cs",
+      "Line": 17,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EnvProxyTests.ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EnvProxyTests.cs",
+      "Line": 45,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EnvProxyTests.NoProxyMatchLeavesTheStubLogEmpty()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EnvProxyTests.cs",
+      "Line": 62,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EnvProxyTests.ProxyEnvFlagRoutesTheExchangeCatalogAndChatThroughTheStub(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EnvProxyTests.cs",
+      "Line": 92,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EnvProxyTests.OffModeNeverReadsTheProxyVariables(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EnvProxyTests.cs",
+      "Line": 121,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/EnvProxyTests.cs",
+      "Line": 140,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.EnvProxyTests.BadProxyVariablesExitOneNamingTheVariableWithoutUserInfo(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/GhcpCliTests.cs",
+      "Line": 14,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.GhcpCliTests.TheCliTerminationBudgetExceedsTheDrainCap()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/GhcpCliTests.cs",
+      "Line": 20,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.GhcpCliTests.ParserTerminationCannotCutTheThirtySecondDrain(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/GhcpCliTests.cs",
+      "Line": 62,
+      "Column": 19,
+      "Member": "Ghcp.HostTests.GhcpCliTests.ParserTerminationCannotCutTheThirtySecondDrain(System.Threading.CancellationToken)",
+      "Message": "sleep",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/GhcpCliTests.cs",
+      "Line": 117,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.GhcpCliTests.ParseErrorsExitTwoAndKeepTheMessageOnStderr(params string[])",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/GhcpCliTests.cs",
+      "Line": 130,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.GhcpCliTests.InvalidPortValuesExitTwoNamingTheRawValue(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/GhcpCliTests.cs",
+      "Line": 145,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.GhcpCliTests.AcceptedPortValuesReachTheHandler(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/GhcpCliTests.cs",
+      "Line": 156,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.GhcpCliTests.ShortPortAliasIsAccepted()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/GhcpOptionsDumpTests.cs",
+      "Line": 18,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.GhcpOptionsDumpTests.EveryUrlOptionIsMaskedWithItsSource()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/GhcpOptionsDumpTests.cs",
+      "Line": 48,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.GhcpOptionsDumpTests.MaskUserInfoNeverLeavesACredentialBehind(string, string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/HostMockServerTests.cs",
+      "Line": 8,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.HostMockServerTests.EphemeralPortIsReportedAsTheCopilotApiBase(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/MockCredentialsTests.cs",
+      "Line": 10,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.MockCredentialsTests.ChatRequestWithoutAuthorizationIsRejected()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/MockCredentialsTests.cs",
+      "Line": 28,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.MockCredentialsTests.ChatRequestWithAForeignIntegrationIdIsRejected()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 25,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.RootReturnsTheLivenessText()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 37,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.HealthReportsTheTokenCatalogAndVersion()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 52,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.TokenAndUsageAreServedFromEveryLoopbackForm()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 73,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.NonLoopbackAndMissingPeersGetTheExactForbiddenBody()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 96,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.UsageIsRelayedByteForByteWithTheUpstreamContentType()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 111,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.UsageWithAnInvalidJsonBodyGivesFiveHundred()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 125,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.UsageUpstreamErrorUsesTheEnvelopeAndRetryAfter()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 141,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.TokenAndUsageHaveNoV1Alias()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 185,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.LazyModelLoadFailureMapsToTheStatusTable()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 205,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.LazyModelLoadPassesTheUpstreamRateLimitStatusAndRetryAfter()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 231,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.UsageTransportFailureUsesTheErrorEnvelope()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 254,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.LazyModelLoadTransportFailureUsesTheErrorEnvelope()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OperatorRoutesTests.cs",
+      "Line": 274,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OperatorRoutesTests.HealthReportsBeforeAndAfterTheCatalogLoads()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OutboundGuardTests.cs",
+      "Line": 13,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OutboundGuardTests.NonLoopbackDestinationsAreBlocked(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/OutboundGuardTests.cs",
+      "Line": 36,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.OutboundGuardTests.ProductHttpClientAppliesTheConfiguredSocketsHandler()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ProcessPlatformEnvironmentTests.cs",
+      "Line": 8,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ProcessPlatformEnvironmentTests.InstanceUsesNamedConsoleRedirectProbes()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ProcessPlatformEnvironmentTests.cs",
+      "Line": 26,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ProcessPlatformEnvironmentTests.NamedProbesReadTheirOwnConsoleRedirectProperty()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ProxyCredentialTests.cs",
+      "Line": 33,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ProxyCredentialTests.EachProxyStubReceivesItsOwnProxyAuthorization(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/ProxyCredentialTests.cs",
+      "Line": 95,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.ProxyCredentialTests.ConcurrentRequestsKeepEachSchemesOwnProxyCredential(System.Threading.CancellationToken)",
+      "Message": "over",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/StartCommandTests.cs",
+      "Line": 8,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.StartCommandTests.ToStringNeverCarriesTheGitHubToken()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/StartCommandTests.cs",
+      "Line": 17,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.StartCommandTests.PortParserAcceptsTrimmedDigitsInRange(string, int)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/StartCommandTests.cs",
+      "Line": 27,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.StartCommandTests.PortParserRejectsEverythingElse(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/StartCommandTests.cs",
+      "Line": 41,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.StartCommandTests.NonLoopbackHttpApiBaseIsRejected()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/StartCommandTests.cs",
+      "Line": 51,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.StartCommandTests.LoopbackHttpAndHttpsApiBasesAreAccepted()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/StartCommandTests.cs",
+      "Line": 63,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.StartCommandTests.UserInfoIsNeverEchoedInTheErrorMessage()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/StartCommandTests.cs",
+      "Line": 75,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.StartCommandTests.NonLoopbackBindPrintsTheExposureWarning(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/StartCommandTests.cs",
+      "Line": 91,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.StartCommandTests.LoopbackBindPrintsNoWarning(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/TokenExchangeTests.cs",
+      "Line": 11,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.TokenExchangeTests.RejectedExchangeFailsWithoutLeakingTheGitHubToken()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/TokenExchangeTests.cs",
+      "Line": 33,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.TokenExchangeTests.MalformedExchangeBodyFailsWithOneLineAndNoToken()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/TokenExchangeTests.cs",
+      "Line": 58,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.TokenExchangeTests.ALoneSurrogateInTheTokenResponseIsAControlledExchangeError(string)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/TokenExchangeTests.cs",
+      "Line": 81,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.TokenExchangeTests.TokenExchangeOnTheCopilotBaseIsRejected()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/TokenExchangeTests.cs",
+      "Line": 101,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.TokenExchangeTests.PlainHttpCopilotBaseOutsideLoopbackIsRejected()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/UpstreamFailureTests.cs",
+      "Line": 8,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.UpstreamFailureTests.UpstreamErrorStatusBodyAndDiagnosticsAreForwarded(int)",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/UpstreamFailureTests.cs",
+      "Line": 51,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.UpstreamFailureTests.RefusedUpstreamConnectionBecomesInternalError()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/UpstreamFailureTests.cs",
+      "Line": 67,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.UpstreamFailureTests.ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.HostTests/UpstreamRequestVersionTests.cs",
+      "Line": 13,
+      "Column": 5,
+      "Member": "Ghcp.HostTests.UpstreamRequestVersionTests.DispatchedRequestsCarryTheCopilotWireVersion()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/EarlyFinishCanaryTests.cs",
+      "Line": 15,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.EarlyFinishCanaryTests.EndSessionEarlyCannotHideViolation()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/LifecycleApiCanaryTests.cs",
+      "Line": 19,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.LifecycleApiCanaryTests.LifecycleMethodsAreNotPublic()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/LoopbackCanaryTests.cs",
+      "Line": 11,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.LoopbackCanaryTests.TcpAndHttpSucceed()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/PendingCanaryTests.cs",
+      "Line": 13,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.PendingCanaryTests.ConnectActivityIsNeverStopped()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/PostSealInFlightCanaryTests.cs",
+      "Line": 18,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.PostSealInFlightCanaryTests.ConnectAfterSealThatNeverStopsFailsTheProcess()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/PostSealLoopbackCanaryTests.cs",
+      "Line": 13,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.PostSealLoopbackCanaryTests.LoopbackConnectAfterSealIsAllowed()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/PostSealStartCanaryTests.cs",
+      "Line": 18,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.PostSealStartCanaryTests.ConnectAfterSealFailsTheProcess()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/ResultOverrideCanaryTests.cs",
+      "Line": 19,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.ResultOverrideCanaryTests.OverriddenResultCannotHideViolation()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/ReverseDnsCanaryTests.cs",
+      "Line": 12,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.ReverseDnsCanaryTests.ReverseLookupFails()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/SessionSealCanaryTests.cs",
+      "Line": 16,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.SessionSealCanaryTests.AfterSessionRefusesToSealEarly()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/TamperBlindCanaryTests.cs",
+      "Line": 12,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.TamperBlindCanaryTests.ListenerDisposalBlindsSession()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/TestNetCanaryTests.cs",
+      "Line": 17,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.TestNetCanaryTests.RawSocketConnectFails()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/TestNetCanaryTests.cs",
+      "Line": 31,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.TestNetCanaryTests.TcpClientConnectFails()",
+      "Message": "missing",
+      "Allowed": true
+    },
+    {
+      "Rule": "test-timeout",
+      "Path": "tests/Ghcp.TestEgress.Canary/TestNetCanaryTests.cs",
+      "Line": 45,
+      "Column": 5,
+      "Member": "Ghcp.TestEgress.Canary.TestNetCanaryTests.HttpClientConnectFails()",
+      "Message": "missing",
+      "Allowed": true
+    }
+  ],
+  "Host": {
+    "Fcs": {
+      "Path": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\FSharp\\FSharp.Compiler.Service.dll",
+      "Version": "43.14.102.0"
+    },
+    "Roslyn": {
+      "Path": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Roslyn\\bincore\\Microsoft.CodeAnalysis.dll",
+      "Version": "5.12.0.0"
+    },
+    "RoslynCSharp": {
+      "Path": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\Roslyn\\bincore\\Microsoft.CodeAnalysis.CSharp.dll",
+      "Version": "5.12.0.0"
+    },
+    "Runtime": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\11.0.1\\"
+  },
+  "Rules": [
+    {
+      "Id": "chatwire-max-tokens",
+      "Files": 14,
+      "Matches": 0,
+      "Allowed": 0,
+      "Witness": 10
+    },
+    {
+      "Id": "chat-extension-literal",
+      "Files": 323,
+      "Matches": 0,
+      "Allowed": 0,
+      "Witness": 5
+    },
+    {
+      "Id": "gpt5-literal",
+      "Files": 350,
+      "Matches": 0,
+      "Allowed": 0,
+      "Witness": 1
+    },
+    {
+      "Id": "pending-text",
+      "Files": 350,
+      "Matches": 0,
+      "Allowed": 0,
+      "Witness": 0
+    },
+    {
+      "Id": "removed-symbol",
+      "Files": 350,
+      "Matches": 0,
+      "Allowed": 0,
+      "Witness": 0
+    },
+    {
+      "Id": "issue-path-root",
+      "Files": 33,
+      "Matches": 3,
+      "Allowed": 3,
+      "Witness": 0
+    },
+    {
+      "Id": "number-format",
+      "Files": 346,
+      "Matches": 15,
+      "Allowed": 15,
+      "Witness": 0
+    },
+    {
+      "Id": "adapter-count",
+      "Files": 58,
+      "Matches": 0,
+      "Allowed": 0,
+      "Witness": 0
+    },
+    {
+      "Id": "test-timeout",
+      "Files": 224,
+      "Matches": 302,
+      "Allowed": 302,
+      "Witness": 0
+    }
+  ],
+  "Stats": {
+    "Analyzers": 29,
+    "Compile": 353,
+    "GeneratedTrees": 17,
+    "GeneratorDiagnostics": 0,
+    "Generators": 15,
+    "References": 310,
+    "ScopedFiles": 350,
+    "ScopedSha256": "ff1571c48fee526ecff701b34e110e997d98f695d4ddbee81efb26ef1cf78a26"
+  },
+  "TestProjects": {
+    "Ghcp.CodecTests": {
+      "Analyzers": 31,
+      "Compile": 131,
+      "GeneratedTrees": 99,
+      "GeneratorDiagnostics": 0,
+      "Generators": 28,
+      "References": 335,
+      "ScopedFiles": 124,
+      "ScopedSha256": "918a89e3ba115b8c65c36572d41bbceeb95aa527742ce8082b02dc609d1c21c9"
+    },
+    "Ghcp.HostTests": {
+      "Analyzers": 28,
+      "Compile": 86,
+      "GeneratedTrees": 55,
+      "GeneratorDiagnostics": 0,
+      "Generators": 27,
+      "References": 337,
+      "ScopedFiles": 79,
+      "ScopedSha256": "086baf83e17de29a5847a274e0d3193568111e2a0464775c6bc1ec99071a62cc"
+    },
+    "Ghcp.TestEgress": {
+      "Analyzers": 21,
+      "Compile": 12,
+      "GeneratedTrees": 3,
+      "GeneratorDiagnostics": 0,
+      "Generators": 19,
+      "References": 177,
+      "ScopedFiles": 8,
+      "ScopedSha256": "efa93341b834f0b5b970cb9ab4260669d587af82c9047451a9d61e9fc04fb50d"
+    },
+    "Ghcp.TestEgress.Canary": {
+      "Analyzers": 24,
+      "Compile": 20,
+      "GeneratedTrees": 14,
+      "GeneratorDiagnostics": 0,
+      "Generators": 24,
+      "References": 199,
+      "ScopedFiles": 14,
+      "ScopedSha256": "03ff02243340e52169969fbf9a06a167dcd90330ce7a0fedd3a9104f8bf98a85"
+    }
+  },
+  "Unions": {
+    "ConversationOutputFormat": [
+      "JsonObjectFormat",
+      "JsonSchemaFormat",
+      "TextFormat"
+    ],
+    "ConversationPart": [
+      "DocumentPart",
+      "ImagePart",
+      "ReasoningPart",
+      "SearchResultPart",
+      "TextPart",
+      "ToolAdditionPart",
+      "ToolCallPart",
+      "ToolReferencePart",
+      "ToolRemovalPart",
+      "ToolResultPart"
+    ],
+    "ConversationStreamEvent": [
+      "CitationAddedEvent",
+      "KeepAliveEvent",
+      "PartCompletedEvent",
+      "PartStartedEvent",
+      "ReasoningDeltaEvent",
+      "ResponseCompletedEvent",
+      "ResponseStartedEvent",
+      "StreamFailedEvent",
+      "TextDeltaEvent",
+      "ToolArgumentsDeltaEvent",
+      "UsageUpdatedEvent"
+    ],
+    "ConversationToolDeclaration": [
+      "BuiltinTool",
+      "FunctionTool"
+    ]
+  },
+  "TimeoutBaseline": {
+    "BootstrapSeconds": 14.4190441,
+    "EntryCount": 300,
+    "MergeBase": "a82f62aaf8d3ffe178d2b4882d9bc6e955ca624d",
+    "Origin": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+    "Stale": [
+      {
+        "Kind": "over",
+        "Member": "Ghcp.HostTests.EditorVersionHeaderTests.TheTokenExchangeUsageAndChatCarryTheResolvedEditorVersion(System.Threading.CancellationToken)"
+      },
+      {
+        "Kind": "missing",
+        "Member": "Ghcp.HostTests.OperatorRoutesTests.ModelsMatchesTheFixtureBytesOnBothPaths()"
+      }
+    ]
+  },
+  "GuardFindings": [],
+  "Schema": 1,
+  "ElapsedSeconds": 18.2629889
+}

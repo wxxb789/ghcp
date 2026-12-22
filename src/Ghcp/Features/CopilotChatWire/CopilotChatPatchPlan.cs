@@ -12,9 +12,6 @@ namespace Ghcp.Features.CopilotChatWire;
 /// </summary>
 public sealed class CopilotChatPatchPlan
 {
-    private const string EphemeralCacheControl = "{\"type\":\"ephemeral\"}";
-    private const string StreamIncludeUsage = "{\"include_usage\":true}";
-
     private static readonly string[] Allowlist =
     [
         "model",
@@ -34,9 +31,9 @@ public sealed class CopilotChatPatchPlan
         "logprobs",
         "response_format",
         "seed",
-        "reasoning_effort",
-        "thinking_budget",
-        "stream_options",
+        CopilotChatRequestShaping.ReasoningEffortKey,
+        CopilotChatRequestShaping.ThinkingBudgetKey,
+        CopilotChatRequestShaping.StreamOptionsKey,
     ];
 
     private static readonly string[] NullableRemovedKeys =
@@ -54,13 +51,10 @@ public sealed class CopilotChatPatchPlan
         "logprobs",
         "response_format",
         "seed",
-        "reasoning_effort",
-        "thinking_budget",
-        "stream_options",
+        CopilotChatRequestShaping.ReasoningEffortKey,
+        CopilotChatRequestShaping.ThinkingBudgetKey,
+        CopilotChatRequestShaping.StreamOptionsKey,
     ];
-
-    private static readonly JsonRewriteValue EphemeralCacheValue = JsonRewriteValue.FromRawJson(EphemeralCacheControl);
-    private static readonly JsonRewriteValue StreamIncludeUsageValue = JsonRewriteValue.FromRawJson(StreamIncludeUsage);
 
     private static readonly JsonRewriteOp RemoveMaxTokensCurrent =
         JsonRewriteOp.RemoveAtPath(OpenAiChatRequestValidator.LegacyMaxTokensKey, JsonPatchPredicate.CurrentSpellingPresent);
@@ -99,10 +93,10 @@ public sealed class CopilotChatPatchPlan
     private static readonly JsonRewriteOp ReplaceToolChoice =
         JsonRewriteOp.ReplaceSubtree("tool_choice", JsonSubtreeProducer.ChatToolChoiceNormalize);
     private static readonly JsonRewriteOp ProjectResponseFormat = JsonRewriteOp.ProjectObject("response_format", ["type"]);
-    private static readonly JsonRewriteOp RemoveThinkingBudget = JsonRewriteOp.RemoveAtPath("thinking_budget");
+    private static readonly JsonRewriteOp RemoveThinkingBudget = JsonRewriteOp.RemoveAtPath(CopilotChatRequestShaping.ThinkingBudgetKey);
     private static readonly JsonRewriteOp SetStreamOptions =
-        JsonRewriteOp.SetAtPath("stream_options", StreamIncludeUsageValue);
-    private static readonly JsonRewriteOp RemoveStreamOptions = JsonRewriteOp.RemoveAtPath("stream_options");
+        JsonRewriteOp.SetAtPath(CopilotChatRequestShaping.StreamOptionsKey, CopilotChatRequestShaping.IncludeUsage);
+    private static readonly JsonRewriteOp RemoveStreamOptions = JsonRewriteOp.RemoveAtPath(CopilotChatRequestShaping.StreamOptionsKey);
     private static readonly JsonRewriteOp RewriteContentString =
         JsonRewriteOp.RewriteString("messages[*].content", JsonStringTransform.SubagentMarkerStrip);
     private static readonly JsonRewriteOp RewriteContentText =
@@ -258,45 +252,47 @@ public sealed class CopilotChatPatchPlan
         ops.Add(ProjectResponseFormat);
 
         // Op 5: thinking profile.
-        bool claudeProfile = resolution.ResolvedModel.StartsWith("claude", StringComparison.Ordinal);
         if (facts.ThinkingBudgetNonNull)
         {
-            double budget = facts.ThinkingBudgetValue;
-            string effort = facts.ReasoningEffortNonNull && facts.ReasoningEffort is { } explicitEffort
-                ? explicitEffort
-                : budget <= 8000 ? "low" : budget <= 24000 ? "medium" : "high";
-            ops.Add(JsonRewriteOp.SetAtPath("reasoning_effort", JsonRewriteValue.Text(effort)));
-            if (!claudeProfile)
+            (string? effort, double? budget) = CopilotChatRequestShaping.ThinkingProfile(
+                resolution.ResolvedModel,
+                facts.ThinkingBudgetValue,
+                facts.ReasoningEffortNonNull ? facts.ReasoningEffort : null);
+            ops.Add(JsonRewriteOp.SetAtPath(CopilotChatRequestShaping.ReasoningEffortKey, JsonRewriteValue.Text(effort!)));
+            if (budget is null)
             {
                 ops.Add(RemoveThinkingBudget);
             }
         }
 
         // Op 6: stream_options.
-        ops.Add(facts.StreamTrue ? SetStreamOptions : RemoveStreamOptions);
+        ops.Add(CopilotChatRequestShaping.StreamOptions(facts.StreamTrue) is null ? RemoveStreamOptions : SetStreamOptions);
         if (facts.StreamOptionsNonNull)
         {
             AddEffect("lossy_field_ignored:stream_options");
         }
 
         // Op 7: cache checkpoints over the post-removal sequence.
-        if (facts.FirstSystemOrDeveloperIndex is { } firstSystemLike)
+        CopilotChatRequestShaping.ChatCacheCheckpoints checkpoints = CopilotChatRequestShaping.CacheCheckpoints(
+            facts.FirstSystemOrDeveloperIndex, facts.LastToolIndex, facts.LastNonUserIndex);
+        if (checkpoints.FirstSystemOrDeveloper is { } firstSystemLike)
         {
             ops.Add(JsonRewriteOp.SetAtPath(
-                $"messages[{firstSystemLike}].copilot_cache_control",
-                EphemeralCacheValue));
+                $"messages[{firstSystemLike}].{CopilotChatRequestShaping.CacheControlKey}",
+                CopilotChatRequestShaping.CacheControl));
         }
 
-        if (facts.LastToolIndex is { } lastTool)
-        {
-            ops.Add(JsonRewriteOp.SetAtPath($"tools[{lastTool}].copilot_cache_control", EphemeralCacheValue));
-        }
-
-        if (facts.LastNonUserIndex is { } lastNonUser)
+        if (checkpoints.LastToolDeclaration is { } lastTool)
         {
             ops.Add(JsonRewriteOp.SetAtPath(
-                $"messages[{lastNonUser}].copilot_cache_control",
-                EphemeralCacheValue));
+                $"tools[{lastTool}].{CopilotChatRequestShaping.CacheControlKey}", CopilotChatRequestShaping.CacheControl));
+        }
+
+        if (checkpoints.LastNonUser is { } lastNonUser)
+        {
+            ops.Add(JsonRewriteOp.SetAtPath(
+                $"messages[{lastNonUser}].{CopilotChatRequestShaping.CacheControlKey}",
+                CopilotChatRequestShaping.CacheControl));
         }
 
         // Op 8: output-token default from the catalog model limits.
@@ -325,7 +321,7 @@ public sealed class CopilotChatPatchPlan
         }
 
         CopilotRequestContext normalizedContext = SubagentMarker.Apply(clientContext, facts.Marker);
-        Dictionary<string, string> headers = InitiatorResolution.BuildChatHeaders(
+        Dictionary<string, string> headers = CopilotChatRequestShaping.Headers(
             normalizedContext,
             facts.HasAssistantOrTool,
             facts.HasImage);

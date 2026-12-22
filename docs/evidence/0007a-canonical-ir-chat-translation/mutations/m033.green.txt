@@ -1,0 +1,257 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.HostTests/MessagesTranslatedParityTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:200
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed StreamingRequestWithUpstreamErrorReturnsJsonAndDoesNotRetry(connection, 500, error, Connection refused (test)) (751ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(20) (902ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ToolReferenceRequiresConfiguredOptInBeforeDispatch (754ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(13) (826ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(2) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(10) (904ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(22) (753ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(4) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(5) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedTranslationNeverCallsChat(legacy-format) (813ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(9) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(6) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(17) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed StreamingRequestWithUpstreamErrorReturnsJsonAndDoesNotRetry(rate-limit, 429, rate_limit_error, Failed to create chat completions) (749ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(23) (915ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(18) (913ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed StreamingRequestWithUpstreamErrorReturnsJsonAndDoesNotRetry(timeout, 504, timeout_error, Upstream request timed out before a response was received·) (802ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedTranslationNeverCallsChat(format-before-tier) (759ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(1) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed StreamingRequestWithUpstreamErrorReturnsJsonAndDoesNotRetry(overloaded, 529, overloaded_error, Failed to create chat completions) (807ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedTranslationNeverCallsChat(built-in) (746ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(8) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(19) (750ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(16) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(3) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(0) (725ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedTranslationNeverCallsChat(service-tier) (785ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(11) (903ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(7) (905ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(12) (911ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedTranslationNeverCallsChat(tool-addition-definition) (822ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(21) (819ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(14) (27ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(15) (40ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RunnerConsumesFragmentedRequestAndCommitsWithoutTheHandler (52ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed LargeNativeMessagesRequestWithUnchangedBodyIsSentOverRealLoopback (259ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+36/x0/?0] (1s 797ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 36
+  failed: 0
+  succeeded: 36
+  skipped: 0
+  duration: 2s 490ms

@@ -23,10 +23,10 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 |---|---|---|
 | `build [--configuration Release]` | `dotnet build Ghcp.slnx` (locked restore, `-warnaserror`) | 0001 |
 | `test [--filter <expr>]` | JIT run of `Ghcp.CodecTests` and `Ghcp.HostTests` | 0001 |
-| `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same `total:` count as the JIT run with zero failures | 0002 |
+| `test --aot` | publishes `Ghcp.CodecTests` NativeAOT for the host RID into `artifacts/aot-tests/<rid>/`, runs it, and requires the same TRX `total` and `passed` counts as the JIT run with zero failures | 0002 (TRX comparison from 0007a) |
 | `test-egress [--expect-denied]` | runs the `[Explicit]` canary suite `tests/Ghcp.TestEgress.Canary` JIT, then NativeAOT for the host RID: the loopback cases must pass with 0 violations, the TEST-NET-1 `192.0.2.1:9` cases (500 ms timeouts) must fail with exactly 3 attributed violations, a never-stopped test-owned connect activity must produce 1 `pending` violation, a reflection-disposed listener and an early session end must both fail the run, a non-loopback connect that starts after the session seal must fail the whole process (whether it stops or is still running at exit) while a loopback one is allowed, a test cannot seal the session early through the public hook and a result override cannot hide its violation, the lifecycle API must stay internal, failing runs must still leave a report, and the detector self-check must pass (30 cases). Denied mode (`--expect-denied` or `GHCP_TEST_EGRESS_EXPECT_DENIED=1`, set by the `egress-deny` job) also requires `network_unreachable` in under 1 s and a flagged reverse-DNS case (34 cases). `test` and `test --aot` additionally require one clean egress report per suite process (section "Test egress guard") | 0002b |
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
-| `smoke [--rid <rid>] [--no-publish] [--json] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--json` prints `{schema_version, ok, checks:[{name, status, detail}]}`; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017) |
+| `smoke [--rid <rid>] [--no-publish] [--json [<path>]] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--json` emits `{schema_version, ok, checks:[{name, status, detail}]}` to stdout or the given path; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017; JSON file output from 0007a) |
 | `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--socks-require-auth <user:pass>] [--tls-port <p> --tls-dir <dir>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` serves HTTP `CONNECT`/absolute-form and sniffs SOCKS5 on the same loopback listener. The stub relays only to loopback and records the method and authority in JSONL (`--proxy-log` sets the path). `--socks-require-auth` requires RFC 1929 with synthetic credentials. `--tls-port` adds HTTPS with a throwaway leaf and writes only public `ca-a.pem` and `ca-b.pem` to `--tls-dir`. `--tls-front` adds the separate benchmark TLS front. With `GHCP_MOCK_CAPTURE_DIR` set, received upstream requests are appended to `<dir>/*.jsonl` | 0001 (HTTP proxy flags 0004, SOCKS5 and HTTPS 0004c, `--tls-front` 0022) |
 | `gate [--group build\|guards\|tests\|all] [--json [<path>]] [--no-publish]` | runs the check registry; `--no-publish` makes `smoke` reuse the published binaries. JSON includes complete structured guard findings. | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
@@ -44,9 +44,16 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `secrets` | `gitleaks dir` over tracked files; `SKIP` locally if gitleaks is absent, required when `CI=true` | 0002 |
 | `egress-guard` | `EGRESS.detector-missing`: every `tests/*/*.csproj` referencing TUnit has a `ProjectReference` to `tests/Ghcp.TestEgress` 0002d: `XDocument` project items (any quoting) and evaluated fallback `Compile` item in `tests/Directory.Build.targets`. | 0002b |
 | `evidence-guard` | mutation evidence rules `MUT.*` over `docs/evidence/`, plus the goal-lifecycle check (section "0002c delivery notes"); the detail names the merge base and source, counts canonical tables, red rows and HEAD-line fallbacks, and lists admitted shared signatures | 0002c |
+| `source-literal-guard [--configfile <path>] [--json <path> \| --write-unions]` | verifies protocol source rules, adapter counts and generated bindings in the 0002d analyzer host; writes the structured analyzer report to `artifacts/source-literal-guard.json`. `--json <path>` writes a separate findings-only report; `--write-unions` instead emits the canonical IR union manifest. | 0007a |
+| `oracle-regen --check` | Runs generators twice with the pinned ghc-proxy checkout and Bun; compares output bytes and provenance manifests. | 0007a |
+| `evidence-clauses --trx <dir>` | Requires passing TRX for all four suites (`test/codec`, `test/host`, `test-aot/jit`, `test-aot/aot`) from each tier-1 RID and `egress-deny`. Validates artifact digests and a common CI commit, run and attempt, then writes `clauses.check.json` with all 16 report keys and digests plus the verified self-test artifacts. | 0007a |
+| `evidence-clauses --verify` | Checks the committed receipt, including all 16 TRX report keys, the guard artifact, the 63 filtered counts bound to the same CI run and attempt, and passing smoke reports for all tier-1 RIDs. Requires exact coverage against the CI code commit’s plans, evidence-only changes since that commit, and clean regeneration against the pinned reference. | 0007a |
+| `trx-counts --capture --trx <dir> --thresholds <path>` | Tier-1 CI only. Runs the threshold filters and records each TRX digest with its project, class, and CI origin. | 0007a |
+| `trx-counts --trx <dir> --thresholds <path> --out <path>` | Reads `<dir>/<project>/<rid>/<class>.trx` and `ci-run.json` for every tier-1 RID and threshold. Requires matching TRX digests, a common original commit, run and attempt, the requested job/RID/project/class, and passing XML counters at or above each threshold. | 0007a |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>] [--json <path>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans git-tracked expected-upstream fixtures, which declare their upstream wire in strict per-directory file-name shapes: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans only `requests-*.jsonl` mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). `--json <path>` writes `{scanned:int, findings:[{rule,path,line,message}]}` with `Utf8JsonWriter` in either mode, and the exit code is unchanged. Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
-| `self-test` | each guard against `.harness/fixtures/<guard>/{pass,fail}/` trees; `--filter <case>` runs one exact case; `--json [<path>]` writes structured results (stdout if no path), with `rule` and `rules` for guard-rule expectations and elapsed `ms` per case | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures), 0002d (JSON) |
+| `self-test [--filter <case>] [--json [<path>]]` | runs guard fixtures and proof cases; `--filter` selects one exact case and fails if none matches; `--json` emits `{schema:1, cases:[{name, passed, rule, ms, rules, detail}]}` to stdout or the given path, with `passed` a boolean | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures), 0002d (JSON), 0007a (no-match failure) |
+| `self-test --list-expected` | prints the independently maintained self-test name list for 0007a; it is not derived from the runtime registry | 0007a |
 | `scan-host [--json <path>]` | runs the analyzer host on `src/Ghcp` and writes `{schema:1, rid, host, findings}` on every tier-1 RID | 0002d |
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
 | `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets, verifies moves and comment-only exceptions, and can write JSON; `newRule` permits only the [D11 `fail-prompt` move from `SECRETLOG.banned-placeholder` to `RS0030`](../evidence/0002d-parser-rule-security-guards/parity-reconciliations/secret-log-guard.fail-prompt.json) | 0002d |
@@ -56,10 +63,16 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `bench micro\|baseline-setup\|macro\|equivalence\|cold-start\|size\|report\|compare` | performance.md | 0001 (`macro` S1 ghcp vs direct only), 0002 (`report`, `compare`, `micro`), 0022 (rest) |
 
 `gate` groups: `build` (build, format, harness-compile), `guards` (all guards, including
-`deprecated-field-guard` in fixture mode, plus `self-test`), `tests` (test, test --aot,
-test-egress, smoke, then `deprecated-field-guard-captures` over this run's own
+`deprecated-field-guard` in fixture mode, plus `self-test`), `tests` (smoke, test, test --aot,
+test-egress, then `deprecated-field-guard-captures` over this run's own
 `artifacts/mock-captures/runs/<run-id>/{test,smoke}` sources). Default `all`. The Ubuntu `guards`
 CI job runs the `guards` group, so a guard that stops rejecting its `fail` fixture fails the PR.
+
+Goal 0007a adds `source-literal-guard` to `guards` and plants compiler cases in `self-test`.
+It uses the [0002d analyzer host](#parser-rule), not a separate compiler loader or restore.
+The 0007a standalone `parsers-only` self-test is removed: `scrape-guard` covers harness
+code through typed F# trees, and `banned-api` covers C# banned APIs through Roslyn.
+New guards and test tools follow the same parser rule.
 
 ## 0001 delivery notes
 
@@ -187,8 +200,8 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
 - `format` is `dotnet format Ghcp.slnx --verify-no-changes`, in group `build` after `build`, so the
   restore it needs is already done.
 - `test --aot` publishes `tests/Ghcp.CodecTests` with `PublishAot` for the host RID into
-  `artifacts/aot-tests/<rid>/`, runs the binary, and requires the same `total:` count as the JIT run
-  and zero failures. `Ghcp.CodecTests` declares `RuntimeIdentifiers` = the five shipped RIDs so the
+  `artifacts/aot-tests/<rid>/`, runs the binary, and compares `@total` and `@passed` from the JIT and AOT TRX counters,
+  with zero failures. `Ghcp.CodecTests` declares `RuntimeIdentifiers` = the five shipped RIDs so the
   committed lock file carries every RID graph and the `--no-restore` publish works.
 - `Ghcp.CodecTests` sets `GenerateTestingPlatformEntryPoint=false` and
   `GenerateTestingPlatformApplicationHelper=true`, so MSBuild emits the internal
@@ -609,9 +622,9 @@ findings:[...]}` with `Utf8JsonWriter` in both fixture and captures mode.
   guard could not prove it clean.
 - Zero scanned files is `DEPRECATED.no-files` in either mode. `self-test` reports the five contract
   cases (`pass`, `fail-fixture` with `max_tokens`, `fail-fixture-messages` with `output_format`,
-  `fail-capture` with `functions`, `fail-empty`), one planted fail case per listed rule (all seven,
-  including the nested message `function_call` and `role: "function"` rows and the Messages
-  `output_format` row), the explicit oracle-not-scanned case, the malformed-record case, the
+  `fail-capture` with `functions`, `fail-empty`), a planted fail case for each Chat and Messages
+  rule (including nested message `function_call`, `role: "function"` and `output_format`), one
+  fixture covering all four Responses rules, the explicit oracle-not-scanned case, the malformed-record case, the
   per-source captures coverage (missing `test` or `smoke` fails through `evaluateCaptureRun`) and
   scoped-source cases, the null-body, duplicate-key and duplicate-outer-record cases, the
   redacted-diagnostics, proxy-log-exclusion, fixture-rules-scope and >64-level deep-JSON cases,
@@ -793,6 +806,23 @@ approved portable Debug graph for the complete analyzer input set. NuGet consume
 without another MSBuild evaluation, using a private config generated from the approved sources.
 The harness checks the emitted assets, dependency specification and restore cache before using them.
 
+From 0007a the guard and test jobs use the same code commit. The guard job uploads `selftest.json`
+with `selftest.ci-run.json`; tier-1 and `egress-deny` download it before running their test gate,
+which runs smoke before JIT/AOT tests. Each tier-1 job uploads `smoke.json`, and each tier-1 and
+`egress-deny` job uploads test TRX plus digest-bearing `ci-run.json` sidecars. To collect clause
+evidence, unpack `self-test` and those four `test-trx-*` artifacts into separate subdirectories of
+one directory, then pass it to `evidence-clauses --trx`. Use a single CI run and attempt. The receipt
+names passing test mappings; commands in the clause map are recorded separately and require their
+own judging artifacts. Merge the three `filtered-counts-*` artifacts under a separate common root,
+preserving `<project>/<rid>/` for `trx-counts`. Commit the evidence and lifecycle files and run
+`evidence-clauses --verify` before squash merge.
+
+For a local tests-only gate, first run `dotnet fsi build.fsx self-test --json artifacts/selftest.json`.
+For a direct evidence test run, also generate `artifacts/smoke.json` with
+`dotnet fsi build.fsx smoke --json artifacts/smoke.json`, or set `GHCP_SELFTEST_RESULTS` and
+`GHCP_SMOKE_RESULTS` to the absolute paths of existing reports. The evidence tests compare
+report names against independent expectation files, not lists generated from the commands.
+
 Embedded-UI build order: `ui` runs once per workflow, and every publish job consumes the same
 artifact, so all RIDs embed byte-identical assets. Before 0017 no UI exists and `smoke` does not
 pass `--require-ui`.
@@ -821,6 +851,11 @@ path algebra, split on one fixed delimiter, typed producers) or for a temporary,
 `.harness/scrape-waivers.json`. Every primitive has one row here and one doc row; the list grows only
 through `.harness/parser-primitives-planned.json` plus a must-fail self-test case.
 
+Goal 0007a makes a one-time, base-pinned registry migration to keep source-literal matching on
+Roslyn token values: it adds the `SourceRules` call sites to the existing ordinal primitives and
+admits only the two dedicated typed operations below. Later registry changes still require a
+reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
+
 | Primitive | Kind | Why it is trivially complete |
 |---|---|---|
 | `PathText.isUnder` <a id="primitive-PathText.isUnder"></a> | path | `Path.GetRelativePath` + first-segment `..` test; no string interpretation. |
@@ -841,6 +876,7 @@ through `.harness/parser-primitives-planned.json` plus a must-fail self-test cas
 | `ParsedText.equals` <a id="primitive-ParsedText.equals"></a> | exact | ordinal equality on typed parser leaves and rule values. |
 | `ParsedText.startsWith` <a id="primitive-ParsedText.startsWith"></a> | exact | ordinal prefix on typed parser leaves and rule values. |
 | `ParsedText.contains` <a id="primitive-ParsedText.contains"></a> | exact | ordinal substring on typed parser leaves and rule values. |
+| `ParsedText.containsIgnoreCase` <a id="primitive-ParsedText.containsIgnoreCase"></a> | exact | ordinal-ignore-case substring on typed parser leaves and rule values; only the source-literal witness uses it. |
 | `ParsedText.tokens` <a id="primitive-ParsedText.tokens"></a> | exact | fixed delimiter split on a typed parser leaf; the MSBuild item-list form splits on semicolons and trims entries before checking item identities. |
 | `ParsedText.ofJsonString` <a id="primitive-ParsedText.ofJsonString"></a> | producer | STJ string-value or property-name leaf producer. |
 | `ParsedText.ofXmlValue` <a id="primitive-ParsedText.ofXmlValue"></a> | producer | XDocument leaf producer. |
@@ -852,6 +888,7 @@ through `.harness/parser-primitives-planned.json` plus a must-fail self-test cas
 | `ParsedText.ofMarkdigLiteral` <a id="primitive-ParsedText.ofMarkdigLiteral"></a> | producer | Markdig literal content producer. |
 | `ParsedText.Unsafe.wrap` <a id="primitive-ParsedText.Unsafe.wrap"></a> | producer | private constructor bridge used only by package factories. |
 | `RuleText.ofRuleTable` <a id="primitive-RuleText.ofRuleTable"></a> | producer | typed rule-table constructor. |
+| `RuleText.ofSourceLiteral` <a id="primitive-RuleText.ofSourceLiteral"></a> | producer | JSON string leaf from the source-literal rule table, accepted only in the source-rule reader. |
 | `SecretValue.ofPlantedFixture` <a id="primitive-SecretValue.ofPlantedFixture"></a> | producer | planted smoke secret constructor. |
 
 Before restore, verify the repository NuGet configuration and evaluated restore sources. A feed
@@ -874,6 +911,9 @@ Waivers are per repo-relative file and API, optionally narrowed to one binding, 
 `.harness/scrape-waivers.json`; `scrape-guard` parses the FCS typed trees for Debug and Release, rejects
 scraping APIs, process shells/grep, unchecked F# files and bad hash directives, and
 checks primitive bodies, callers, signatures, docs, list format and waiver reasons.
+`source-literal-guard` loads its protocol rules in this same child and reuses the host's
+compile inputs, generator runs and `SCAN.*` failures. `harness-compile` builds both harness
+projects and checks the analyzer loader against the analyzer project's compile items.
 
 `scan-parity` reconciliations use schema 1 with a `reconciliations` array. Each entry identifies an old
 finding by `rule`, `path`, and `line`; give it either a `newLine` and, for a cross-file move, a

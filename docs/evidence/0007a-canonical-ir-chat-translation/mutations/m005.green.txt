@@ -1,0 +1,190 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.HostTests/MessagesParityTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Messages.cs:39
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed MissingMaxTokensReturnsValidationDetailsInAnthropicDialect (805ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed InvalidJsonReturns400AnthropicDialect (909ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DuplicateKeysReturn400AnthropicDialect (909ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed Sonnet45FormatIsRejectedWithFormat400 (909ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+passed ImageOnlyModelRejectedAfterResolution (790ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed WrongContentTypeReturns400AnthropicDialect (926ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed GetAndPutMessagesReturn404AnthropicDialect (820ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed VisionBlockNeverSendsCopilotVisionHeader (788ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MidStreamUpstreamFailureEndsWithoutErrorEvent (967ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DatedHaikuIdResolvesToNativeAndRemovesOutputConfig (968ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed LegacyOutputFormatIsUpgradedBeforeDispatch (861ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MessagesForwardsClientHeadersAndStripsAnthropicOnlyOnes (839ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MessagesWithoutClientInteractionHeadersHasNoDefaults (802ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed OpusStructuredFormatStaysNative (969ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DatedOpusIdResolvesToNativeCatalogModel (847ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DatedSonnetIdResolvesToChatOnlyModel (978ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S3QueryStringIsServed (980ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S4FirstFrameArrivesBeforeUpstreamFinishes (981ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S3NonStreamReturnsExactBytes (982ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed MarkerInBodyStripsAndSetsSubagentHeaders (983ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UnknownAndChatOnlyModelsUseChatWire (982ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S4StreamReturnsExactSseBytesWithNoCache (985ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S3TrailingSlashReturnsExactBytes (992ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S3CapturedUpstreamMatchesScenario (1s 027ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed S4CapturedUpstreamMatchesScenario (1s 035ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+25/x0/?0] (2s 709ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\host-b\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 25
+  failed: 0
+  succeeded: 25
+  skipped: 0
+  duration: 3s 671ms

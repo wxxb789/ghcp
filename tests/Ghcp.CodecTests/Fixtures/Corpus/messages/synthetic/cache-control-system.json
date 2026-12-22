@@ -1,0 +1,65 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "system",
+      "content": [
+        {
+          "type": "text",
+          "text": "three",
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        },
+        {
+          "type": "tool_removal",
+          "tool": {
+            "type": "mcp",
+            "server_name": "synthetic",
+            "name": "lookup"
+          },
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        },
+        {
+          "type": "tool_addition",
+          "tool": {
+            "type": "mcp",
+            "server_name": "synthetic",
+            "name": "lookup"
+          },
+          "cache_control": {
+            "type": "ephemeral"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "next"
+        }
+      ]
+    }
+  ],
+  "system": [
+    {
+      "type": "text",
+      "text": "one",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "type": "text",
+      "text": "two",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ]
+}

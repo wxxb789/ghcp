@@ -1,0 +1,9 @@
+{
+  "type": "error",
+  "error": {
+    "message": "Anthropic output_config.format requires a model whose native Messages endpoint accepts output_config, or Responses endpoint support.",
+    "type": "invalid_request_error",
+    "param": "output_config.format",
+    "code": "unsupported_output_config_format"
+  }
+}

@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"test-timeout.docs-only","passed":false,"rule":"","ms":166480,"rules":[],"detail":"124 pre-existing scope files, no added test files"}]}

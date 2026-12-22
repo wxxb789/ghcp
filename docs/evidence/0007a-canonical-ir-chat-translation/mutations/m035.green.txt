@@ -1,0 +1,19 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/SyntheticCorpusLayoutTests/*" --output detailed --show-test-results all --progress off
+restored: tests/Ghcp.CodecTests/Fixtures/Corpus/messages/synthetic/positive-top-k.meta.json:2
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryMetadataFileDeclaresSyntheticSource (106ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FilesAreOnlyUnderMessagesSynthetic (40ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+2/x0/?0] (1s 716ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-c\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 2
+  failed: 0
+  succeeded: 2
+  skipped: 0
+  duration: 2s 647ms

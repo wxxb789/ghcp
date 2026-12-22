@@ -1,0 +1,60 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "one"
+        },
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0isAAAAASUVORK5CYII="
+          }
+        },
+        {
+          "type": "text",
+          "text": "[search result]\nTitle: fixture-title\nSource: fixture-source\nContent:\nresult"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-1",
+      "content": [
+        {
+          "type": "text",
+          "text": "result"
+        },
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0isAAAAASUVORK5CYII="
+          }
+        },
+        {
+          "type": "text",
+          "text": "[search result]\nTitle: fixture-title\nSource: fixture-source\nContent:\nresult"
+        },
+        {
+          "type": "text",
+          "text": "[document]\nsynthetic document"
+        },
+        {
+          "type": "text",
+          "text": "[tool reference: lookup]"
+        }
+      ],
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": "[document attachment omitted: text]"
+    }
+  ],
+  "max_completion_tokens": 32
+}

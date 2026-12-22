@@ -1,0 +1,7 @@
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet fsi build.fsx self-test --filter source-literal-guard.unbound --json artifacts/m040.json
+mutation: .harness/analyzers/SourceRules.fs:278
+-                     | _ -> yield here "unbound" ("cannot bind invocation " + name) call
++                     | _ -> ()
+FAIL source-literal-guard.unbound (0 matching findings)
+SELF-TEST: FAIL

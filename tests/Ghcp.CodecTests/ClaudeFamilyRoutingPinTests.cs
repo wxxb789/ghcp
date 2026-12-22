@@ -1,6 +1,6 @@
 using System.Text.Json;
-using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.ModelResolution;
+using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Wire;
 
@@ -16,11 +16,7 @@ public sealed class ClaudeFamilyRoutingPinTests
         JsonElement rows = document.RootElement.GetProperty("rows");
         for (int index = 0; index < rows.GetArrayLength(); index++)
         {
-            string catalog = rows[index].GetProperty("catalog").GetString()!;
-            if (catalog is "A" or "B")
-            {
-                yield return index;
-            }
+            yield return index;
         }
     }
 
@@ -31,7 +27,6 @@ public sealed class ClaudeFamilyRoutingPinTests
         JsonElement row = document.RootElement.GetProperty("rows")[rowIndex];
         string catalogName = row.GetProperty("catalog").GetString()!;
         string id = row.GetProperty("id").GetString()!;
-        string expectedRoute = row.GetProperty("ghcpRoute").GetString()!;
         string ghcProxyPath = row.GetProperty("ghcProxyPath").GetString()!;
         string ghcProxyModel = row.GetProperty("ghcProxyModel").GetString()!;
         string[] deltas = row.GetProperty("deltas").EnumerateArray()
@@ -43,40 +38,24 @@ public sealed class ClaudeFamilyRoutingPinTests
             row.GetProperty("env"),
             ct);
         ModelResolutionResult resolution = resolver.Resolve(id, ModelResolutionScope.Messages);
-        PassthroughDecision decision = PassthroughDecision.Decide(
+        WireSelection selection = WireSelector.Select(
             ClientProtocol.AnthropicMessages,
-            [UpstreamWire.CopilotMessages],
             new RequestFacts(),
-            resolution);
+            new ModelProfile(resolution.Model, resolution.Reason));
 
-        if (expectedRoute == "native")
+        bool familyNative = deltas.Contains("messages-family-native", StringComparer.Ordinal);
+        UpstreamWire expectedWire = ghcProxyPath switch
         {
-            await Assert.That(decision.Tier).IsEqualTo(PassthroughTier.PassthroughPatched).Because($"{catalogName} {id}");
-            await Assert.That(decision.Wire).IsEqualTo(UpstreamWire.CopilotMessages).Because($"{catalogName} {id}");
-            await Assert.That(decision.Rejection).IsNull().Because($"{catalogName} {id}");
-        }
-        else
-        {
-            await Assert.That(expectedRoute).IsEqualTo("pending-400");
-            await Assert.That(decision.Tier).IsEqualTo(PassthroughTier.Translated).Because($"{catalogName} {id}");
-            await Assert.That(decision.Rejection).IsNotNull().Because($"{catalogName} {id}");
-            await Assert.That(decision.Rejection!.HttpStatus).IsEqualTo(400).Because($"{catalogName} {id}");
-            await Assert.That(decision.Rejection.Param).IsEqualTo("model").Because($"{catalogName} {id}");
-        }
-
-        await Assert.That(ghcProxyModel).IsEqualTo(row.GetProperty("resolved").GetString())
-            .Because($"{catalogName} {id} ghc-proxy upstream model");
-        string? expectedDelta = ghcProxyPath == "/chat/completions"
-            ? expectedRoute == "native" ? "messages-family-native" : "messages-non-native-pending"
-            : null;
-        if (expectedDelta is null)
-        {
-            await Assert.That(deltas.Length).IsEqualTo(0).Because($"{catalogName} {id} {ghcProxyPath}");
-        }
-        else
-        {
-            await Assert.That(deltas).Contains(expectedDelta).Because($"{catalogName} {id} {ghcProxyPath}");
-        }
+            "/v1/messages" => UpstreamWire.CopilotMessages,
+            "/chat/completions" => familyNative ? UpstreamWire.CopilotMessages : UpstreamWire.CopilotChat,
+            _ => throw new InvalidDataException($"Unexpected family oracle wire {ghcProxyPath}"),
+        };
+        await Assert.That(selection.Decision.Wire).IsEqualTo(expectedWire).Because($"{catalogName} {id}");
+        await Assert.That(selection.Decision.Tier)
+            .IsEqualTo(expectedWire == UpstreamWire.CopilotMessages ? PassthroughTier.PassthroughPatched : PassthroughTier.Translated);
+        await Assert.That(selection.Rejection).IsNull();
+        await Assert.That(resolution.ResolvedModel).IsEqualTo(ghcProxyModel).Because($"{catalogName} {id} upstream model");
+        await Assert.That(deltas.Length).IsEqualTo(familyNative ? 1 : 0);
 
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
@@ -88,21 +67,17 @@ public sealed class ClaudeFamilyRoutingPinTests
         int nativeFamilyRows = 0;
         foreach (JsonElement row in document.RootElement.GetProperty("rows").EnumerateArray())
         {
-            if (row.GetProperty("ghcpRoute").GetString() != "native"
-                || row.GetProperty("ghcProxyPath").GetString() != "/chat/completions")
-            {
-                continue;
-            }
-
             string[] deltas = row.GetProperty("deltas").EnumerateArray()
                 .Select(static item => item.GetString()!)
                 .ToArray();
-            await Assert.That(deltas).Contains("messages-family-native")
-                .Because($"{row.GetProperty("catalog").GetString()} {row.GetProperty("id").GetString()}");
-            nativeFamilyRows++;
+            if (deltas.Contains("messages-family-native", StringComparer.Ordinal))
+            {
+                await Assert.That(row.GetProperty("ghcProxyPath").GetString()).IsEqualTo("/chat/completions");
+                nativeFamilyRows++;
+            }
         }
 
-        await Assert.That(nativeFamilyRows).IsGreaterThan(0);
+        await Assert.That(nativeFamilyRows).IsEqualTo(16);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

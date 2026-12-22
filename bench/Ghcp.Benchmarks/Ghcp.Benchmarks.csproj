@@ -20,17 +20,25 @@
          Compile the sources each micro row drives instead, whole folders per measured slice. These
          sources must stay net10.0-compatible and host-free (no Platform, GhcpConfiguration or
          UpstreamDispatch); see docs/design/performance.md. -->
+    <Compile Include="../../src/Ghcp/Kernel/Conversation/*.cs" />
+    <Compile Include="../../src/Ghcp/Kernel/JsJson/*.cs" />
     <Compile Include="../../src/Ghcp/Kernel/JsonRewrite/*.cs" />
     <!-- ProxyErrorMapping is the host terminal exception mapper and reaches UpstreamDispatch and
          UpstreamCredentials; the measured slices need only the ProxyError model and body encoder. -->
     <Compile Include="../../src/Ghcp/Kernel/ProxyErrors/*.cs" Exclude="../../src/Ghcp/Kernel/ProxyErrors/ProxyErrorMapping.cs" />
     <Compile Include="../../src/Ghcp/Kernel/Sse/*.cs" />
-    <Compile Include="../../src/Ghcp/Features/CopilotChatWire/*.cs" />
+    <Compile Include="../../src/Ghcp/Kernel/Wire/*.cs" />
+    <Compile Include="../../src/Ghcp/Features/AnthropicMessagesProtocol/*.cs" />
+    <!-- The stream driver maps host read failures; the benchmark decodes already-framed data. -->
+    <Compile Include="../../src/Ghcp/Features/CopilotChatWire/*.cs" Exclude="../../src/Ghcp/Features/CopilotChatWire/CopilotChatSseDecoder.Stream.cs" />
     <Compile Include="../../src/Ghcp/Features/CopilotRequestHeaders/*.cs" />
     <Compile Include="../../src/Ghcp/Features/ModelCatalog/CopilotModel*.cs" />
     <Compile Include="../../src/Ghcp/Features/ModelResolution/ModelResolutionResult.cs" />
     <Compile Include="../../src/Ghcp/Features/ModelResolution/ModelResolutionReason.cs" />
     <Compile Include="../../src/Ghcp/Features/OpenAiChatProtocol/*.cs" />
+    <Compile Include="../../src/Ghcp/Features/WireSelection/AnthropicRequestField.cs" />
+    <Compile Include="../../src/Ghcp/Features/WireSelection/SemanticFieldList.cs" />
+    <Compile Include="../../src/Ghcp/Features/WireSelection/IgnoredFieldList.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -39,6 +47,12 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <!-- The Web SDK the product builds with adds this global using implicitly. -->
     <Using Include="Microsoft.AspNetCore.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="../scenarios/s3/request.json" Link="scenarios/s3/request.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../scenarios/s5/request.json" Link="scenarios/s5/request.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../scenarios/s5/response.sse" Link="scenarios/s5/response.sse" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

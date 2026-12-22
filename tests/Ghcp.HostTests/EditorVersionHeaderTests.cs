@@ -16,7 +16,7 @@ namespace Ghcp.HostTests;
 
 public sealed class EditorVersionHeaderTests
 {
-    [Test, Timeout(15_000)]
+    [Test, Timeout(10_000)]
     public async Task TheTokenExchangeUsageAndChatCarryTheResolvedEditorVersion(CancellationToken ct)
     {
         string captureDirectory = NewTempDirectory();
@@ -45,6 +45,15 @@ public sealed class EditorVersionHeaderTests
             using HttpResponseMessage chat = await HostFixture.PostChatAsync(client, "/chat/completions", chatRequest);
             await Assert.That((int)chat.StatusCode).IsEqualTo(200);
 
+            foreach (string model in new[] { "claude-opus-5.5", "claude-sonnet-5" })
+            {
+                using var request = new StringContent(
+                    $$"""{"model":"{{model}}","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""",
+                    Encoding.UTF8, "application/json");
+                using HttpResponseMessage messages = await client.PostAsync("/v1/messages", request, ct);
+                await Assert.That((int)messages.StatusCode).IsEqualTo(200);
+            }
+
             using HttpResponseMessage usage = await client.GetAsync("/usage", ct);
             await Assert.That((int)usage.StatusCode).IsEqualTo(200);
 
@@ -54,10 +63,15 @@ public sealed class EditorVersionHeaderTests
                 MockEndpointMap.TokenPath,
                 MockEndpointMap.UsagePath,
                 MockEndpointMap.ChatPath,
+                MockEndpointMap.MessagesPath,
             })
             {
-                EditorVersionCapturedRequest request = requests.Single(entry => entry.Path == path);
-                await Assert.That(request.EditorVersion).IsEqualTo("vscode/1.2.3");
+                EditorVersionCapturedRequest[] matching = requests.Where(entry => entry.Path == path).ToArray();
+                await Assert.That(matching.Length).IsEqualTo(path == MockEndpointMap.ChatPath ? 2 : 1);
+                foreach (EditorVersionCapturedRequest request in matching)
+                {
+                    await Assert.That(request.EditorVersion).IsEqualTo("vscode/1.2.3");
+                }
             }
         }
         finally

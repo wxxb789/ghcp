@@ -6,12 +6,15 @@ namespace Ghcp.Features.ModelResolution;
 /// <summary>The resolved model plus the wire-eligibility and shaping predicates.</summary>
 public sealed class ModelProfile
 {
-    public ModelProfile(CopilotModel? model)
+    public ModelProfile(CopilotModel? model, ModelResolutionReason resolutionReason = ModelResolutionReason.Exact)
     {
         Model = model;
+        ResolutionReason = resolutionReason;
     }
 
     public CopilotModel? Model { get; }
+
+    public ModelResolutionReason ResolutionReason { get; }
 
     public string? ModelId =>
         Model?.Id.ValueKind == JsonValueKind.String
@@ -19,6 +22,8 @@ public sealed class ModelProfile
             : null;
 
     public bool IsReasoningModel => ReasoningEffort.Count > 0;
+
+    public bool IsImageOnly => ModelResolver.IsImageOnly(Model);
 
     public bool SupportsEndpoint(string endpoint) =>
         Model is not null && global::Ghcp.Features.ModelCatalog.ModelCatalog.SupportsEndpoint(Model, endpoint);

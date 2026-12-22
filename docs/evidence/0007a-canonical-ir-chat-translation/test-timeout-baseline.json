@@ -1,0 +1,1206 @@
+{
+  "commit": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
+  "entries": [
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.AccountRoutingTests.A64CharacterLabelIsInvalid()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.AccountRoutingTests.AccountNamesUseTheAsciiWordClassOfNode(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.AccountRoutingTests.EveryCorpusRowMatchesOrTakesTheDocumentedAsciiFallback()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.AccountRoutingTests.InvalidShapesFailNamingTheKey(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.AccountRoutingTests.PendingHostnamesAreNormalizedForUniquenessAcrossFollowingGoals()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.AccountRoutingTests.ValidRoutingIsNormalized()"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.CodecTests.ChatRequestFactsDifferentialTests.GeneratedCorpusAgreesBetweenFastFallbackAndDetailed(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.CodecTests.ChatRequestFactsDifferentialTests.RequestFixturesAgreeBetweenFastAndFallbackPaths(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.CheckUsageReportTests.AMalformedUsageBodyIsRejected(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.CheckUsageReportTests.AZeroEntitlementGivesZeroPointZeroPercentUsed()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.CheckUsageReportTests.AnAbsentSnapshotPrintsNotAvailable()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.CheckUsageReportTests.PercentagesIgnoreACommaDecimalCurrentCulture()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.CheckUsageReportTests.TheFullFixturePrintsGhcpProxysLinesInOrder()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.CheckUsageReportTests.ToFixedOneMatchesTheGeneratedBunOracles()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.CheckUsageReportTests.ToFixedOneMatchesTheProbedJavaScriptStrings(double, string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.CheckUsageReportTests.TrailingGarbageOrASecondValueIsRejected()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.CheckUsageReportTests.TrailingWhitespaceAfterTheRootObjectIsAccepted()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.ALoneSurrogateInATopLevelKeyIsWarnedAndTheOtherKeysAreKept()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.ByteOrderMarkIsStrippedAndTheFileIsParsedNormally()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.CommentOrTrailingCommaTakesTheParseFailurePath(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.Depth1000ParsesAndDepth1100TakesTheParseFailurePath()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.DuplicateKeysKeepTheLastValue()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.EmptyOrWhitespaceFileGivesDefaultsAndNoWarning(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.InvalidUtf8BecomesReplacementCharacters()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.LegacyGitHubTokenIsRemovedWithOneWarningThatNeverPrintsIt()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.MalformedAccountRoutingTextFailsNamingTheKey()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.MalformedM365TextFailsNamingTheKey()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.MissingFileGivesDefaultsAndNoWarning()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.NonObjectTopLevelGivesTheWarning(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ConfigFileReaderTests.UnknownKeysGetOneWarningOnlyWhenNothingIsInvalid()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.A404WithoutAPkgverFallsBackToTheLocalProbe()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.AMalformedPackageJsonIsSkipped()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.ANonSemverLineIsSkipped()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.ANonZeroExitCodeContributesNoVersion()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.APackageJsonVersionThatIsNotAPlainStringIsSkipped(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.APackageJsonVersionWithANonAsciiCharacterIsSkipped(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.ATimedOutCommandMovesToTheNextCommand()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.ATransportErrorFallsBackToTheLocalProbe()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.ATwoMebibyteBodyIsReadOnlyUpToTheCap()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.BothOffGivesTheConstant()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.EveryProbeFailsGivesTheConstant()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.LocalProbeOffKeepsTheRemoteValue()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.PackageJsonCandidatesAreReadInOrder()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.RemoteOffKeepsTheLocalValue()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.RemoteWinsOverLocal()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.TenConcurrentFirstRequestsResolveOnce()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.TheFirstCommandFailsAndTheSecondWinsInProbeOrder()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.TheLocalCommandWinsOverPackageJson()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EditorVersionResolverTests.TheRemoteBodyIsUsedWhateverTheHttpStatus()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EgressClassifierTests.ConnectIsAllowed(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EgressClassifierTests.ConnectIsViolation(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EgressClassifierTests.DescribeNamesTheTestAndTarget()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EgressClassifierTests.DnsIsAllowed(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EgressClassifierTests.DnsIsViolation(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EgressClassifierTests.MappedViolationIsReportedAsIpv4()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EgressClassifierTests.MissingAddressIsViolation()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.EgressClassifierTests.UnixConnectIsAllowed()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpApiBaseUrlTests.HttpsBaseIsAcceptedAndNormalized()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpApiBaseUrlTests.LoopbackHttpBaseIsAccepted()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpApiBaseUrlTests.NonLoopbackHttpIsRejected()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpApiBaseUrlTests.UserInfoQueryAndFragmentAreRejected()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAPendingStringWarnsDefaultsItAndKeepsSiblings()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError(string, string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAUsedStringWarnsDefaultsTheFieldAndKeepsSiblings()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings(string, string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.AllInvalidKeysGoIntoOneWarningAndValidFieldsAreKept()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.EnumValuesAreCaseSensitive()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.EveryTypedKeyRoundTripsIntoItsProperty()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.IntegralJsonNumbersAreAccepted(string, int)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.InvalidBooleanLeavesTheValidSibling()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.NullIsNotAValidOptionalValue()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.ParameterFiltersNeedAtLeastOneModelAndOneParam()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpConfigResilienceTests.PositiveIntegerRulesRejectAndKeepSiblings(string, int?)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.AFileBaseUrlWithAWrongJsonTypeIsRefused()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.AnInvalidFileEditorVersionUrlWarnsAndUsesTheDefaultWithoutEchoingIt()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.CliBeatsEnvironmentBeatsFileBeatsDefault()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.DefaultsAreTaggedDefault()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.DeletedTokenShimKeyWarnsOnceAndIsNotPending(string, System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.EditorVersionUrlAcceptsOffHttpsAndLoopbackHttpFromEitherSource()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.EditorVersionUrlAndProbeFollowTheirSources()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.ExtraCaCertsPathUsesEnvironmentThenFileWithoutPendingWarning()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.InvalidCliAndEnvironmentBaseUrlsAreUsageErrorsNamingTheSource()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.InvalidExtraCaCertsFieldWarnsAndFallsBackToNone(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.InvalidFileBaseUrlIsRefusedAndNeverFallsBackToTheDefault()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.LegacyFallbackRuleOnlyAppliesToDefaults()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.PendingKeysWarnOnce()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.PortComesFromTheHandlerParser()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GhcpOptionsResolverTests.ProxyModeFollowsCliThenEnvironmentThenOff()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenCodecTests.AccountNameValidationMatchesContract(string, bool)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenCodecTests.CanonicalTokensRoundTrip(string, string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenCodecTests.EncodeCanonicalTrimsEcmaScriptWhitespaceIncludingBomButNotNel()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenCodecTests.NonCanonicalOrInvalidInputsAreRejected(string, string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenStoreTests.CorruptStoreGivesExactMessageAndLeavesFileByteIdentical(string, string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenStoreTests.FreshWriteMatchesFixtureByteForByte()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenStoreTests.MissingFileReturnsNull()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenStoreTests.SixteenConcurrentSavesPreserveAllSixteenAccounts()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenStoreTests.UnknownRootAndAccountFieldsSurviveSaveAndActiveAccountIsPreserved()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.GitHubTokenStoreTests.WriterFailureMidWriteLeavesTargetIntactWithNoTempFiles()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.InFlightTrackerTests.StillInFlightAfterBoundIsPending()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.InFlightTrackerTests.StopDuringWaitIsClassified()"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.CodecTests.JsonStreamRewriterTests.StreamingRewriteMatchesDomAcrossObjectFrameDepthBoundaries(int, System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.CodecTests.JsonStreamRewriterTests.StreamingRewriteMatchesDomForDeepToolInputSchema(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.LoopbackPeerTests.EverythingElseIsNotLoopback(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.LoopbackPeerTests.LoopbackAddressesAreLoopback(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.LoopbackPeerTests.NoAddressIsNotLoopback()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.M365ConfigurationTests.GheDomainIsKeptForTheCommandRefusal()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.M365ConfigurationTests.ValidObjectKeepsUnknownSubKeysAndDeduplicatesEndpoints()"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.CodecTests.ModelCatalogTests.APublishInsideTheClaimWindowStartsNoSecondFetch(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ModelsListProjectionTests.DuplicateIdsAreListedAsReceivedAndTheTopLevelShapeIsFixed()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ModelsListProjectionTests.MissingVendorIsOmittedAndNullStaysNull()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ModelsListProjectionTests.ProjectionMatchesTheFixtureByteForByte()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.EditorInstallProbeTests.VersionCommandsAndCandidatesFollowTheOsBranchAndTheInjectedEnvironment()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.AQualifiedExistingExeTargetRunsWithCapturedStdout(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ARealChildExitCodeIsReported(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.StdoutOverSixtyFourKiBIsCapped(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.TheLauncherPassesArgumentsOnlyThroughArgumentListWithoutAShell(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.TheOperatingSystemsChildProcessRunsAndItsStdoutIsRead(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.WindowsNeverExecutesBatchContentRenamedToExe(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.WindowsRefusesUnsafeFileNameCharactersBeforeStartingAnything(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.WindowsRequiresAFullyQualifiedDrivePathAndNeverSearchesPath(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.WindowsRequiresAnExistingRegularExeWithoutStreamsOrTrailingCharacters(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.PlatformSeamTests.AppDataLocationsResolvePerOsAndHonorAbsoluteOverrideOnly()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.PlatformSeamTests.CredentialProtectorEnforcesCurrentOsContract()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.PlatformSeamTests.OpenUrlStartInfoAndSchemeValidationWorkOnEveryOs()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.PlatformSeamTests.OwnerOnlyFileStoreEnforcesAndRepairsCurrentOsPermissions()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.PlatformSeamTests.ProcessPlatformEnvironmentIsNonInteractiveOnlyWhenInputAndErrorAreRedirected()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.Platform.PlatformSeamTests.RegistrationSelectsCurrentOperatingSystemImplementations()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.ProxyErrorBodyTests.EncodeWritesMessageBeforeTypeByteForByte()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.DiscardsAnEventThatNeverReachesItsBlankLine()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesEmptyDataAndPreservesEmptyLines()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesOnlyAfterTheBlankLine()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesTheLastEventWhenTheStreamEndsWithCrCr()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesTheLastEventWhenTheStreamEndsWithCrLfCrLf()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.DispatchesTheLastEventWhenTheStreamEndsWithLfLf()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.LeavesTheLineUnconsumedUntilCrLfIsComplete()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.NeedsTheFinalBlockFlagToCompleteATrailingCr()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.PreservesEarlierDataWhenThePayloadGrows()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsAFrameWhoseFieldsAndUtf8ValuesSpanSegments()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsBareCrFrames()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsCrLfFrames()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsLfFrames()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsMultiLineDataAndIgnoresUnknownFields()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.ReadsTheSameFramesWhenBytesArriveOneByOne()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.SkipsCommentOnlyDispatches()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.SkipsMetadataOnlyFramesAndClearsTheirFields()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.SseFrameReaderTests.StripsOnlyTheLeadingBom()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.StartupBannerTests.ColouredBannerMatchesConsolaBytes()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.StartupBannerTests.NoColorAndForceColorDecide(string, string, bool)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.StartupBannerTests.NoColorArgumentDisablesEvenWithForceColor()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.StartupBannerTests.PlainBannerHasTheSamePaddingWithoutSgrCodes()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.StartupBannerTests.RecognizedCiIsColoured()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.StartupBannerTests.TerminalNeedsATtyAndATerm()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.StartupBannerTests.WindowsWithoutDumbTermIsColoured()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.StartupBannerTests.WriteAddsOneTrailingNewline()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamBearerTests.ApiBaseGainsOneTrailingSlash()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamBearerTests.ApiBaseWithATrailingSlashKeepsExactlyOne()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamBearerTests.ToStringNeverCarriesTheBearerToken()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.AllProxyCoversEveryScheme()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.CommasAndWhitespaceSeparateEntries()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishProxiesBySchemeAndPort()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishProxiesOnTwoPortsOfTheSameHost()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.CredentialsDistinguishTheHttpProxyFromTheHttpsProxyAtTheirDefaultPorts()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.DotSuffixIsASuffixMatch()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.EmptyValueCountsAsUnset()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.HostPortEntryMustMatchThePortToo()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.Ipv6LiteralMatchesWithBrackets()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.LoopbackHasNoSpecialCase()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.LowercaseVariableWinsOverUppercase()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.NoProxyWildcardBypassesEverything()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.StarSuffixIsASuffixMatchWithoutTheDot()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.UnsupportedOrUnparsableValuesFailNamingTheVariable(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.UserInfoBecomesProxyCredentialsAndIsNotInTheProxyUrl()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.CodecTests.UpstreamProxyFromEnvTests.ValueWithoutASchemeGetsTheTargetScheme()"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.AuthEnvProxyTests.AuthRoutesDeviceCodePollingAndUserLookupThroughTheEnvProxy(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.AuthEnvProxyTests.AuthWithoutTheEnvProxySwitchConnectsDirectly(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.BannerDrainTests.AClientDisconnectDuringDrainDoesNotWarn()"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.BannerDrainTests.BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.BannerDrainTests.BannerNamesTheStoreLoginAndStripsTheEndpointTrailingSlash(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.BannerDrainTests.BannerUsesFallbackValuesFromEnvironmentAndFile(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.BannerDrainTests.CatalogStartupFailureExitsOne(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.BannerDrainTests.DrainCapWarnsAndStillStops(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.BannerDrainTests.DrainLetsAHeldStreamFinishWithDone(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.BannerDrainTests.OccupiedPortExitsOneWithNoBanner(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CatalogInvalidStringTests.LazyLoadOfALoneSurrogateVendorGivesTheErrorEnvelopeAndIsNotCached(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateIdExitsOneWithTheReason(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CatalogInvalidStringTests.StartupWithALoneSurrogateVendorExitsOneWithTheReason(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CatalogNullEntryTests.LazyModelsLoadOfANullEntryGivesTheErrorEnvelope(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CatalogNullEntryTests.StartupWithANullCatalogEntryExitsOneWithTheReason(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ChatCompletionsHandlerTests.BadRequestBodyKeepsItsStatusCode()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ChatForwardingTests.ExchangeRunsOnceAndEveryUpstreamCallCarriesTheCopilotHeaders()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ChatForwardingTests.FirstStreamFrameIsForwardedBeforeTheUpstreamFinishes()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ChatForwardingTests.NonStreamForwardingIsByteEqual(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ChatForwardingTests.RequestBytesReachTheUpstreamShaped()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ChatForwardingTests.StreamForwardingIsByteEqual(string)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.AConfigGheDomainExitsOne(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.AStoredGheAccountExitsOne(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.AValidAccountRoutingIsIgnored(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.AnInvalidAccountRoutingExitsOne(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.AnInvalidUsageBodyExitsOneWithoutPrintingQuotas(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.AnUpstream500ExitsOneWithTheFailurePrefixAndNoSecret(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.DeviceFlowPersistsTheCredential(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.NonInteractiveWithoutAnOriginExitsTwo(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.TheFullFixturePrintsTheExactLines(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.CheckUsageCommandTests.TheUsageRequestCarriesTheResolvedEditorVersion(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.AnEmptyGheDomainIsAccepted()"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.ConfigCommandTests.AuthIgnoresValidAccountRouting(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.AuthRefusesInvalidAccountRoutingAndFileBaseUrls()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.InvalidEnvironmentEditorVersionUrlExitsTwoWithoutEchoingTheValue(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.InvalidFileBaseUrlFailsNamingTheKeyAndNeverTheValue()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.InvalidM365FailsEveryCommandNamingTheKey()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.LegacyConfigTokenIsNotATokenOrigin()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.StartAndAuthRefuseANonEmptyGheDomain()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.StartRefusesValidAccountRoutingUntilGoal0013()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.VerboseDumpHasOneLinePerOptionAndNeverPrintsTheToken()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.VerboseDumpMasksEditorVersionUrlOnBothStreams(string, string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.VerboseDumpTagsTheStoreTokenSource()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ConfigCommandTests.WithoutVerboseThereIsNoDump()"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.EditorVersionHeaderTests.AStartWithoutAnExplicitEditorUrlResolvesThroughTheGuardAndNeverASocket(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.EditorVersionHeaderTests.AuthCarriesNoEditorVersion(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.EditorVersionHeaderTests.TheFixtureEditorUrlHitsTheGuardAndNeverTheNetwork(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.EditorVersionHeaderTests.TheMockEditorVersionBodyIsUsedWhateverTheHttpStatus(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.EditorVersionHeaderTests.TheTokenExchangeUsageAndChatCarryTheResolvedEditorVersion(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.EnvProxyTests.BadProxyVariablesExitOneNamingTheVariableWithoutUserInfo(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.EnvProxyTests.NoProxyMatchLeavesTheStubLogEmpty()"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.EnvProxyTests.OffModeNeverReadsTheProxyVariables(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.EnvProxyTests.ProxyEnvFlagRoutesTheExchangeCatalogAndChatThroughTheStub(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.EnvProxyTests.ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.EnvProxyTests.UserInfoReachesTheStubAsBasicProxyAuthorization()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.GhcpCliTests.AcceptedPortValuesReachTheHandler(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.GhcpCliTests.InvalidPortValuesExitTwoNamingTheRawValue(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.GhcpCliTests.ParseErrorsExitTwoAndKeepTheMessageOnStderr(params string[])"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.GhcpCliTests.ParserTerminationCannotCutTheThirtySecondDrain(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "sleep",
+      "member": "Ghcp.HostTests.GhcpCliTests.ParserTerminationCannotCutTheThirtySecondDrain(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.GhcpCliTests.ShortPortAliasIsAccepted()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.GhcpCliTests.TheCliTerminationBudgetExceedsTheDrainCap()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.GhcpOptionsDumpTests.EveryUrlOptionIsMaskedWithItsSource()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.GhcpOptionsDumpTests.MaskUserInfoNeverLeavesACredentialBehind(string, string)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.HostMockServerTests.EphemeralPortIsReportedAsTheCopilotApiBase(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.MockCredentialsTests.ChatRequestWithAForeignIntegrationIdIsRejected()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.MockCredentialsTests.ChatRequestWithoutAuthorizationIsRejected()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.HealthReportsBeforeAndAfterTheCatalogLoads()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.HealthReportsTheTokenCatalogAndVersion()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.LazyModelLoadFailureMapsToTheStatusTable()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.LazyModelLoadPassesTheUpstreamRateLimitStatusAndRetryAfter()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.LazyModelLoadTransportFailureUsesTheErrorEnvelope()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.ModelsMatchesTheFixtureBytesOnBothPaths()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.NonLoopbackAndMissingPeersGetTheExactForbiddenBody()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.RootReturnsTheLivenessText()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.TokenAndUsageAreServedFromEveryLoopbackForm()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.TokenAndUsageHaveNoV1Alias()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.UsageIsRelayedByteForByteWithTheUpstreamContentType()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.UsageTransportFailureUsesTheErrorEnvelope()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.UsageUpstreamErrorUsesTheEnvelopeAndRetryAfter()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OperatorRoutesTests.UsageWithAnInvalidJsonBodyGivesFiveHundred()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OutboundGuardTests.NonLoopbackDestinationsAreBlocked(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.OutboundGuardTests.ProductHttpClientAppliesTheConfiguredSocketsHandler()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ProcessPlatformEnvironmentTests.InstanceUsesNamedConsoleRedirectProbes()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.ProcessPlatformEnvironmentTests.NamedProbesReadTheirOwnConsoleRedirectProperty()"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.ProxyCredentialTests.ConcurrentRequestsKeepEachSchemesOwnProxyCredential(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "over",
+      "member": "Ghcp.HostTests.ProxyCredentialTests.EachProxyStubReceivesItsOwnProxyAuthorization(System.Threading.CancellationToken)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.StartCommandTests.LoopbackBindPrintsNoWarning(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.StartCommandTests.LoopbackHttpAndHttpsApiBasesAreAccepted()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.StartCommandTests.NonLoopbackBindPrintsTheExposureWarning(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.StartCommandTests.NonLoopbackHttpApiBaseIsRejected()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.StartCommandTests.PortParserAcceptsTrimmedDigitsInRange(string, int)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.StartCommandTests.PortParserRejectsEverythingElse(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.StartCommandTests.ToStringNeverCarriesTheGitHubToken()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.StartCommandTests.UserInfoIsNeverEchoedInTheErrorMessage()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.TokenExchangeTests.ALoneSurrogateInTheTokenResponseIsAControlledExchangeError(string)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.TokenExchangeTests.MalformedExchangeBodyFailsWithOneLineAndNoToken()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.TokenExchangeTests.PlainHttpCopilotBaseOutsideLoopbackIsRejected()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.TokenExchangeTests.RejectedExchangeFailsWithoutLeakingTheGitHubToken()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.TokenExchangeTests.TokenExchangeOnTheCopilotBaseIsRejected()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.UpstreamFailureTests.ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.UpstreamFailureTests.RefusedUpstreamConnectionBecomesInternalError()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.UpstreamFailureTests.UpstreamErrorStatusBodyAndDiagnosticsAreForwarded(int)"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.HostTests.UpstreamRequestVersionTests.DispatchedRequestsCarryTheCopilotWireVersion()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.EarlyFinishCanaryTests.EndSessionEarlyCannotHideViolation()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.LifecycleApiCanaryTests.LifecycleMethodsAreNotPublic()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.LoopbackCanaryTests.TcpAndHttpSucceed()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.PendingCanaryTests.ConnectActivityIsNeverStopped()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.PostSealInFlightCanaryTests.ConnectAfterSealThatNeverStopsFailsTheProcess()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.PostSealLoopbackCanaryTests.LoopbackConnectAfterSealIsAllowed()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.PostSealStartCanaryTests.ConnectAfterSealFailsTheProcess()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.ResultOverrideCanaryTests.OverriddenResultCannotHideViolation()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.ReverseDnsCanaryTests.ReverseLookupFails()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.SessionSealCanaryTests.AfterSessionRefusesToSealEarly()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.TamperBlindCanaryTests.ListenerDisposalBlindsSession()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.TestNetCanaryTests.HttpClientConnectFails()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.TestNetCanaryTests.RawSocketConnectFails()"
+    },
+    {
+      "kind": "missing",
+      "member": "Ghcp.TestEgress.Canary.TestNetCanaryTests.TcpClientConnectFails()"
+    }
+  ],
+  "schema": 1
+}

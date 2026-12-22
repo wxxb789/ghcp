@@ -1,0 +1,17 @@
+{
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "oracleContentType": "text/event-stream",
+  "contentType": "text/event-stream",
+  "upstreamContentType": "text/event-stream",
+  "requestStream": true,
+  "upstreamStatus": 200,
+  "failureKind": null,
+  "matrixRow": {
+    "table": "OpenAI Stream -> Anthropic Stream",
+    "row": "Thinking deltas",
+    "outcome": "Exact"
+  },
+  "deltas": [],
+  "effects": {}
+}

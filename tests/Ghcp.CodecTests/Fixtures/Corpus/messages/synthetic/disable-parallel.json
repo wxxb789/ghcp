@@ -1,0 +1,23 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "name": "lookup",
+      "description": "fixture function",
+      "input_schema": {
+        "type": "object"
+      }
+    }
+  ],
+  "tool_choice": {
+    "type": "auto",
+    "disable_parallel_tool_use": true
+  }
+}

@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"delta":{"content":"text"},"finish_reason":"stop"}],"usage":{"prompt_tokens":91,"completion_tokens":17,"prompt_tokens_details":{"cached_tokens":7}}}
+
+data: {"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[],"usage":{"prompt_tokens":93,"completion_tokens":18,"prompt_tokens_details":{"cached_tokens":8}}}
+
+data: [DONE]
+

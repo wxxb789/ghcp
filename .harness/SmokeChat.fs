@@ -249,6 +249,62 @@ module SmokeChat =
             retrieveOk
             (sprintf "status %d, body %s" retrieveStatus (SmokeSupport.truncate retrieveBody))
 
+    let private checkTranslatedMessages root (client: HttpClient) url captureDirectory addResult =
+        let scene fileName = SmokeSupport.scenePath root "s5" fileName
+        let status, body, mediaType =
+            post client url (new StreamContent(File.OpenRead(scene "request.json")))
+        use actual = new MemoryStream(body, writable = false)
+        use expected = File.OpenRead(scene "client.messages.sse")
+        let eventsMatch = sseEventsEqual actual expected
+        addResult
+            "s5-messages-chat-only-client-events"
+            (status = 200 && mediaType = "text/event-stream" && eventsMatch)
+            (sprintf "status %d, %d bytes, type %s, events %b" status body.Length mediaType eventsMatch)
+
+        let shapePassed, shapeDetail =
+            match readCapturedByPath "/chat/completions" captureDirectory with
+            | None -> false, "no captured /chat/completions request"
+            | Some(body, _, _) ->
+                try
+                    use actual = JsonDocument.Parse body
+                    use expectedStream = File.OpenRead(scene "upstream.chat.json")
+                    use expected = JsonDocument.Parse expectedStream
+                    let shaped = canonicalJsonEqual actual.RootElement expected.RootElement
+                    let hasLimit, _ = actual.RootElement.TryGetProperty("max_completion_tokens")
+                    shaped && hasLimit, sprintf "canonical shape %b, max_completion_tokens %b" shaped hasLimit
+                with ex ->
+                    false, sprintf "invalid captured Chat JSON (%s)" (ex.GetType().Name)
+        addResult "s5-messages-chat-only-upstream-body" shapePassed shapeDetail
+
+    let private checkPendingMessages (client: HttpClient) url captureDirectory addResult =
+        let upstreamCount () =
+            [ "/chat/completions"; "/responses"; "/v1/messages" ]
+            |> List.sumBy (SmokeSupport.countCapturedPaths captureDirectory)
+        for model, caseName in
+            [ "mock-responses-only", "messages-responses-only-pending-400"
+              "mock-chat-responses", "messages-chat-responses-pending-400" ] do
+            let request =
+                sprintf """{"model":"%s","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""" model
+            let before = upstreamCount ()
+            let status, body, mediaType = postBytes client url (Encoding.UTF8.GetBytes request)
+            let dispatched = upstreamCount () <> before
+            let passed =
+                try
+                    use actual = JsonDocument.Parse(ReadOnlyMemory<byte>(body))
+                    let envelope = actual.RootElement
+                    let error = envelope.GetProperty("error")
+                    status = 400 && mediaType = "application/json" && not dispatched
+                    && envelope.GetProperty("type").GetString() = "error"
+                    && error.GetProperty("type").GetString() = "invalid_request_error"
+                    && error.GetProperty("param").GetString() = "model"
+                    && error.GetProperty("message").GetString() =
+                        "Messages for this model are not supported until the Responses path exists (Goal 0009)."
+                with _ -> false
+            addResult
+                caseName
+                passed
+                (sprintf "status %d, type %s, dispatched %b" status mediaType dispatched)
+
     let runMessagesCases
         (root: string)
         (client: HttpClient)
@@ -279,6 +335,9 @@ module SmokeChat =
 
         let s4Shape = messagesUpstreamShape root "s4" captureDirectory
         addResult "S4 upstream shape /v1/messages" (fst s4Shape) (snd s4Shape)
+
+        checkTranslatedMessages root client url captureDirectory addResult
+        checkPendingMessages client url captureDirectory addResult
 
         let check404 path anthropic =
             let status, body = getBytes client (sprintf "http://127.0.0.1:%d%s" ghcpPort path)

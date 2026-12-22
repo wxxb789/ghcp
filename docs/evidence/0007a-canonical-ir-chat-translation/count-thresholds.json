@@ -1,0 +1,23 @@
+[
+  {"class":"AnthropicToChatRequest","project":"Ghcp.CodecTests","threshold":45},
+  {"class":"AnthropicToChatResponse","project":"Ghcp.CodecTests","threshold":18},
+  {"class":"AnthropicToChatStream","project":"Ghcp.CodecTests","threshold":22},
+  {"class":"WireSelector","project":"Ghcp.CodecTests","threshold":20},
+  {"class":"FidelityLists","project":"Ghcp.CodecTests","threshold":6},
+  {"class":"RequestBufferLease","project":"Ghcp.CodecTests","threshold":5},
+  {"class":"CorpusTests","project":"Ghcp.CodecTests","threshold":28},
+  {"class":"SyntheticCorpusLayout","project":"Ghcp.CodecTests","threshold":2},
+  {"class":"TranslationOracleProvenance","project":"Ghcp.CodecTests","threshold":3},
+  {"class":"DeprecatedFieldFixture","project":"Ghcp.CodecTests","threshold":2},
+  {"class":"PendingTextFixture","project":"Ghcp.CodecTests","threshold":1},
+  {"class":"MatrixCoverage","project":"Ghcp.CodecTests","threshold":3},
+  {"class":"EvidenceClauses","project":"Ghcp.CodecTests","threshold":1},
+  {"class":"SelfTestCoverage","project":"Ghcp.CodecTests","threshold":1},
+  {"class":"SmokeExpected","project":"Ghcp.CodecTests","threshold":1},
+  {"class":"CountThresholds","project":"Ghcp.CodecTests","threshold":1},
+  {"class":"HarnessBaseline","project":"Ghcp.CodecTests","threshold":2},
+  {"class":"MutationPlan","project":"Ghcp.CodecTests","threshold":1},
+  {"class":"JsJson","project":"Ghcp.CodecTests","threshold":70},
+  {"class":"MessagesTranslatedParity","project":"Ghcp.HostTests","threshold":16},
+  {"class":"TranslationOracleProvenanceHost","project":"Ghcp.HostTests","threshold":1}
+]

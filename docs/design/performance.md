@@ -133,11 +133,10 @@ from them.
   timestamps and no host paths, so two renders are byte-identical. Numbers are never hand-edited.
 
 `bench micro` drives `bench/Ghcp.Benchmarks` through BenchmarkDotNet. That project targets
-**net10.0** and compiles the product sources each row drives directly, folder by folder
-(`src/Ghcp/Kernel/Sse`, `src/Ghcp/Kernel/JsonRewrite`, `src/Ghcp/Features/CopilotChatWire` and that
-slice's fact, header and resolution inputs; `Kernel/ProxyErrors` excludes the host terminal
-`ProxyErrorMapping.cs`, which reaches `UpstreamDispatch`), so a file added to a measured slice joins
-the set without an edit. A `ProjectReference` to `src/Ghcp` is not available: BenchmarkDotNet 0.15.8 (the latest
+**net10.0** and compiles the product sources each row drives directly. The shared source set
+includes the Chat patch plan and protocol, Messages codecs, canonical IR, JSON rewriter and SSE
+reader. It excludes the host terminal `ProxyErrorMapping.cs` and the Chat stream driver that
+calls it; the translation micro-benchmarks use the frame decoder directly. A `ProjectReference` to `src/Ghcp` is not available: BenchmarkDotNet 0.15.8 (the latest
 release) has no .NET 11 runtime moniker (`RuntimeMoniker` stops at `Net10_0`), so a benchmark host on
 .NET 11 dies in its SDK validator with `GetRuntimeVersion not implemented for NotRecognized`; a
 net10.0 project cannot reference the net11.0 product (`NU1201`); and multi-targeting the product at
@@ -166,6 +165,11 @@ thresholds passes with `SKIP <case> (filtered out)` for both threshold rows unle
 benchmark fails, and a partial filter prints `SKIP <case> (filtered out)` for the omitted threshold
 row while judging the selected one.
 
+Goal 0007a adds `AnthropicDecode` on the S3 request, `ChatEncode` on the S5 request, and
+`ChatSseDecode` and `AnthropicStreamEncode` on the S5 Chat stream. Setup loads and frames the
+fixtures outside measurement. Record time and allocations for each codec; there is no pass/fail
+performance threshold for these four cases.
+
 ## Scenarios (`bench/scenarios/scenarios.json`)
 
 | Id | Client -> wire (ghcp path) | Payload | Mode |
@@ -183,6 +187,12 @@ Code-shaped), `response.json` (S3) / `response.sse` (S4, 200 events), and
 `upstream.messages.{json,oracle.json,meta.json}` under the section 7 integrity rule. Both rows in
 `scenarios.json` carry `stage: "pre-parity"` until 0022; Messages on a native model is
 passthrough-patched (the `CopilotMessagesWire` plan plus frame re-framing).
+
+Goal 0007a adds S5 as `stage: "pre-parity"`. Its `request.json` uses the S3 payload with a chat-only
+model, `response.sse` contains 200 Chat chunks with tool-argument fragments and a usage trailer,
+and `upstream.chat.{json,oracle.json,meta.json}` and `client.messages.sse` pin the translated
+request and response. `smoke` compares the captured upstream JSON and the ordered Anthropic
+SSE events, and verifies that models advertising `/responses` return the pending 400 when they cannot use native Messages.
 
 S7 fixtures land with Goal 0008 under `bench/scenarios/s7/`: `request.json` (20 KB Codex-shaped:
 annotated function tools, a custom `apply_patch`, `item_reference` + orphan output, a subagent

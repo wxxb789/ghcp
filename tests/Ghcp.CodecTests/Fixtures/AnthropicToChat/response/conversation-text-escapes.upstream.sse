@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"delta":{"reasoning_text":"\ud800\u0001","content":"café 🚀 \" \\   "},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-fixture","model":"fixture-upstream","choices":[{"index":0,"delta":{"tool_calls":[{"index":3,"id":"call-1","type":"function","function":{"name":"lookup","arguments":"{\"s\":\"\\ud800\"}"}}]},"finish_reason":null}]}
+
+data: [DONE]
+

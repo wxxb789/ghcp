@@ -1,0 +1,24 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "__SUBAGENT_MARKER__{\"session_id\":\"fixture-session\",\"agent_id\":\"fixture-agent\"}\nPrior answer"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "continue"
+        }
+      ]
+    }
+  ]
+}

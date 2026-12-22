@@ -1,0 +1,39 @@
+commit: 10ccb4fefe3148affd3246bb753047e877fdf4a9
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/FidelityListsTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:29
+Running tests from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryKnownFieldHasExactlyOneDisposition (90ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemanticFieldIsRejectedBeforeEncoding(format-before-tier, unsupported_output_config_format) (119ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemanticFieldIsRejectedBeforeEncoding(built-in, unsupported_server_tool) (133ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemanticFieldIsRejectedBeforeEncoding(service-tier, unsupported_service_tier) (133ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SemanticFieldIsRejectedBeforeEncoding(tool-addition-definition, unsupported_tool_addition_definition) (133ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(cache-and-citations, lossy_field_ignored:system[*]·cache_control) (152ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(metadata-user-and-ignored, lossy_field_ignored:metadata·ignored) (152ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(tool-result-is-error, lossy_tool_result_error_flag_dropped) (152ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(cache-and-citations, lossy_field_ignored:messages[*]·content[*]·citations) (152ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(assistant-thinking-history, lossy_thinking_omitted_from_prompt) (152ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(unknown-fields, lossy_field_ignored:context_management) (152ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EachIgnoredOccurrenceIsCounted(tool-choice-tool, lossy_field_ignored:tool_choice·disable_parallel_tool_use) (152ms)
+  from Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+12/x0/?0] (1s 372ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-pr21-8bpf4pvf\codec-a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 12
+  failed: 0
+  succeeded: 12
+  skipped: 0
+  duration: 2s 151ms

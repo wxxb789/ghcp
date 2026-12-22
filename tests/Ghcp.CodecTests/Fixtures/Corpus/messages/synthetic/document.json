@@ -1,0 +1,18 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "document",
+          "source": {
+            "type": "text",
+            "data": " synthetic document "
+          }
+        }
+      ]
+    }
+  ]
+}

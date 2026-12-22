@@ -1,0 +1,26 @@
+{
+  "oracleStatus": 400,
+  "expectedStatus": 400,
+  "upstreamCalls": 0,
+  "matrixRow": {
+    "table": "Anthropic Request -> OpenAI Request",
+    "row": "Anthropic built-ins and client toolsets",
+    "outcome": "Unsupported"
+  },
+  "deltas": [],
+  "effects": {},
+  "requestHeaders": {},
+  "upstreamHeaders": {
+    "x-initiator": null,
+    "x-interaction-type": null,
+    "x-interaction-id": null,
+    "x-agent-task-id": null,
+    "x-parent-agent-id": null,
+    "x-client-session-id": null,
+    "x-client-machine-id": null,
+    "copilot-vision-request": null,
+    "editor-version": null,
+    "anthropic-beta": null,
+    "anthropic-version": null
+  }
+}

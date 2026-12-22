@@ -1,0 +1,8 @@
+{
+  "type": "error",
+  "error": {
+    "message": "Anthropic built-in/toolset \"web_search_20250305\" cannot be translated to Chat Completions.",
+    "type": "translation_error",
+    "code": "unsupported_server_tool"
+  }
+}

@@ -1,0 +1,5 @@
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet fsi build.fsx self-test --filter trx-counts.failed --json artifacts/m051.json
+restored: .harness/TrxCounters.fs:258
+PASS trx-counts.failed (one failure invalidates a run that meets its threshold)
+SELF-TEST: PASS (1 cases)

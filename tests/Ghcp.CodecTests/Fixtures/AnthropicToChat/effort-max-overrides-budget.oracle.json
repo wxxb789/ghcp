@@ -1,0 +1,12 @@
+{
+  "model": "claude-sonnet-5",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "max_tokens": 32,
+  "reasoning_effort": "max",
+  "thinking_budget": 4000
+}

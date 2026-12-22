@@ -14,7 +14,8 @@ public sealed class ErrorRouteTests
         "messages-duplicate-keys",
         "messages-invalid-utf8",
         "messages-content-type",
-        "messages-non-native-pending",
+        "messages-responses-pending",
+        "messages-chat-no-choices",
         "messages-response-bytes",
         "messages-sse-multiline",
         "messages-family-native",
@@ -156,7 +157,7 @@ public sealed class ErrorRouteTests
                 .Because($"{caseName}: expected drops retry-after");
         }
         bool runtimeMessage = deltaIds.Contains("runtime-error-message");
-        bool noChoices = deltaIds.Contains("chat-response-no-choices");
+        bool noChoices = deltaIds.Contains("chat-response-no-choices") || deltaIds.Contains("messages-chat-no-choices");
         if (expectedText.Length == 0)
         {
             await Assert.That(actualText).IsEqualTo(string.Empty).Because(caseName);
@@ -186,9 +187,10 @@ public sealed class ErrorRouteTests
         {
             await Assert.That(CanonicalEqual(actualText, expectedText)).IsTrue()
                 .Because($"{caseName}: actual {actualText} expected {expectedText}");
-            if (deltaIds.Contains("messages-non-native-pending"))
+            if (deltaIds.Contains("messages-responses-pending"))
             {
                 await Assert.That(oracle.GetProperty("status").GetInt32()).IsEqualTo(200).Because(caseName);
+                await Assert.That(upstreamCalls).IsEqualTo(0).Because(caseName);
             }
             else
             {

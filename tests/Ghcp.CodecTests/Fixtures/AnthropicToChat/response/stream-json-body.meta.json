@@ -1,0 +1,12 @@
+{
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "oracleContentType": null,
+  "contentType": null,
+  "upstreamContentType": "application/json",
+  "requestStream": true,
+  "upstreamStatus": 200,
+  "failureKind": null,
+  "deltas": [],
+  "effects": {}
+}

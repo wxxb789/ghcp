@@ -3,65 +3,538 @@ namespace Ghcp.Harness
 module TrxCounters =
 
     open System
+    open System.Collections.Generic
     open System.Globalization
     open System.IO
+    open System.IO.Enumeration
+    open System.Reflection.Metadata
+    open System.Security.Cryptography
+    open System.Text.Json
     open System.Xml
     open System.Xml.Linq
+
+    let private ns = XNamespace.Get "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
+
+    let tier1Rids = [ "win-x64"; "linux-x64"; "osx-arm64" ]
 
     type Counters =
         { Total: int
           Passed: int
           Failed: int }
 
-    [<Literal>]
-    let private TrxNamespace = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
+    type ResultRecord =
+        { ClassName: TypeName
+          CodeBase: string
+          MethodName: string
+          Outcome: string }
 
-    let private parseAttribute (element: XElement) (name: string) : Result<int, string> =
-        match element.Attribute(XName.Get name) |> Option.ofObj with
-        | None -> Error(sprintf "TRX Counters is missing @%s" name)
-        | Some attribute ->
-            let text = attribute.Value
+    type Report = { Counters: Counters; Executed: ResultRecord array }
 
-            match Int32.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture) with
-            | true, value -> Ok value
-            | _ -> Error(sprintf "TRX Counters @%s is not an integer: %s" name text)
+    let private outcomeCounters =
+        [ "Passed", "passed"
+          "Failed", "failed"
+          "Error", "error"
+          "Timeout", "timeout"
+          "Aborted", "aborted"
+          "Inconclusive", "inconclusive"
+          "PassedButRunAborted", "passedButRunAborted"
+          "NotRunnable", "notRunnable"
+          "NotExecuted", "notExecuted"
+          "Disconnected", "disconnected"
+          "Warning", "warning" ]
 
-    let private readCounters (path: string) : Result<Counters, string> =
-        use reader = XmlReader.Create(path, XmlReaderSettings(DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null))
-        let document = XDocument.Load(reader)
-        let ns = XNamespace.Get TrxNamespace
-        let root = document.Root
+    let private invalid format = Printf.ksprintf (fun message -> raise (InvalidDataException message)) format
 
-        if isNull root || root.Name <> (ns + "TestRun") then
-            Error(sprintf "TRX has no TestRun root element: %s" path)
+    let private xmlSettings () = XmlReaderSettings(DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null)
+
+    let private readTestRun path (reader: XmlReader) =
+        let root = XDocument.Load(reader).Root
+        if isNull root || root.Name <> ns + "TestRun" then invalid "TRX has no TestRun root element: %s" path
+        root
+
+    let ciOriginFile = "ci-run.json"
+
+    let private jsonOptions = JsonDocumentOptions(AllowDuplicateProperties = false)
+
+    let readJson (path: string) parse =
+        use stream = File.OpenRead path
+        use document = JsonDocument.Parse(stream, jsonOptions)
+        parse document.RootElement
+
+    let requiredString (row: JsonElement) name =
+        let value = row.GetProperty(name: string).GetString()
+        if String.IsNullOrWhiteSpace value then invalid "%s must be a non-empty JSON string" name
+        value
+
+    let private isLowerHex length (value: string) =
+        if isNull value || value.Length <> length then false
         else
-            match root.Element(ns + "ResultSummary") |> Option.ofObj with
-            | None -> Error(sprintf "TRX has no TestRun/ResultSummary element: %s" path)
-            | Some summary ->
-                match summary.Element(ns + "Counters") |> Option.ofObj with
-                | None -> Error(sprintf "TRX has no TestRun/ResultSummary/Counters element: %s" path)
-                | Some counters ->
-                    match parseAttribute counters "total", parseAttribute counters "passed", parseAttribute counters "failed" with
-                    | Ok total, Ok passed, Ok failed ->
-                        if failed > 0 then
-                            Error(sprintf "TRX reports %d failed test(s): %s" failed path)
-                        else
-                            Ok { Total = total; Passed = passed; Failed = failed }
-                    | Error message, _, _
-                    | _, Error message, _
-                    | _, _, Error message -> Error message
+            try Convert.ToHexStringLower(Convert.FromHexString value) = value
+            with :? FormatException -> false
 
-    /// Reads TestRun/ResultSummary/Counters with XDocument. A missing file, a missing element, a non-integer
-    /// attribute or any failed test is an Error, so a passing count never comes from a red run.
+    let isCommitSha value = isLowerHex 40 value
+
+    type RunOrigin = { Commit: string; RunId: int64; Attempt: int64 }
+
+    let private requireRun path origin =
+        if not (isCommitSha origin.Commit) || origin.RunId <= 0L || origin.Attempt <= 0L then
+            invalid "%s has invalid CI commit, runId or runAttempt" path
+        origin
+
+    let parseRun path (row: JsonElement) =
+        { Commit = requiredString row "commit"
+          RunId = row.GetProperty("runId").GetInt64()
+          Attempt = row.GetProperty("runAttempt").GetInt64() }
+        |> requireRun path
+
+    let ciRun root =
+        if Environment.GetEnvironmentVariable "GITHUB_ACTIONS" <> "true" then
+            invalid "CI provenance can only be recorded in GitHub Actions"
+
+        let positiveNumber name =
+            match Int64.TryParse(Environment.GetEnvironmentVariable name, NumberStyles.None, CultureInfo.InvariantCulture) with
+            | true, value when value > 0L -> value
+            | _ -> invalid "missing or invalid %s" name
+
+        let origin =
+            { Commit = Environment.GetEnvironmentVariable "GHCP_CI_CODE_COMMIT"
+              RunId = positiveNumber "GITHUB_RUN_ID"
+              Attempt = positiveNumber "GITHUB_RUN_ATTEMPT" }
+            |> requireRun "GitHub Actions environment"
+
+        if Repo.headSha root <> origin.Commit then invalid "checkout does not match CI code commit %s" origin.Commit
+        origin
+
+    let parseDigest row =
+        let digest = requiredString row "sha256"
+        if not (isLowerHex 64 digest) then invalid "sha256 must be a lowercase SHA-256 digest"
+        digest
+
+    let sha256File path =
+        use stream = File.OpenRead path
+        SHA256.HashData stream |> Convert.ToHexStringLower
+
+    let writeJson path value =
+        File.WriteAllText(path, JsonSerializer.Serialize(value, JsonSerializerOptions(WriteIndented = true, NewLine = "\n")) + "\n")
+
+    let private requireChild path (element: XElement) name =
+        match element.Elements(ns + name) |> Seq.truncate 2 |> Seq.toList with
+        | [ child ] -> child
+        | _ -> invalid "%s: expected one %s under %s" path name element.Name.LocalName
+
+    let private attribute path (element: XElement) name =
+        let value = element.Attribute(XName.Get name)
+        if isNull value || String.IsNullOrWhiteSpace value.Value then
+            invalid "%s: TRX %s has no %s attribute" path element.Name.LocalName name
+        value.Value
+
+    let private counterValue path (counters: XElement) name =
+        let value = counters.Attribute(XName.Get name)
+        if isNull value then None
+        else
+            match Int32.TryParse(value.Value, NumberStyles.None, CultureInfo.InvariantCulture) with
+            | true, parsed -> Some parsed
+            | _ -> invalid "%s: TRX Counters @%s is not an integer: %s" path name value.Value
+
+    let private requireCounter path counters name =
+        match counterValue path counters name with
+        | Some value -> value
+        | None -> invalid "%s: TRX Counters is missing @%s" path name
+
+    let private readCounterSummary path root =
+        let summary = requireChild path root "ResultSummary"
+        let counters = requireChild path summary "Counters"
+        let totals =
+            { Total = requireCounter path counters "total"
+              Passed = requireCounter path counters "passed"
+              Failed = requireCounter path counters "failed" }
+
+        if int64 totals.Passed + int64 totals.Failed > int64 totals.Total then
+            invalid "%s: passed and failed counts exceed total" path
+
+        counters, totals
+
+    /// Reads TestRun/ResultSummary/Counters. Invalid input or a failed test is an Error.
     let read (path: string) : Result<Counters, string> =
         if not (File.Exists path) then
             Error(sprintf "TRX file not found: %s" path)
         else
             try
-                readCounters path
+                use reader = XmlReader.Create(path, xmlSettings ())
+                let _, counters = readTestRun path reader |> readCounterSummary path
+                if counters.Failed > 0 then
+                    Error(sprintf "TRX reports %d failed test(s): %s" counters.Failed path)
+                else
+                    Ok counters
             with
+            | :? InvalidDataException as ex -> Error ex.Message
             | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
             | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
 
     let passed (path: string) : Result<int, string> =
         read path |> Result.map (fun counters -> counters.Passed)
+
+    let private parseClassName path (value: string) =
+        let mutable name = Unchecked.defaultof<TypeName>
+        if not (TypeName.TryParse(value.AsSpan(), &name)) || not name.IsSimple || not (isNull name.AssemblyName) then
+            invalid "%s: invalid TRX test class name %s" path value
+        name
+
+    let private parseReport path root : Report =
+        let countersElement, counters = readCounterSummary path root
+        let definitionsElement = requireChild path root "TestDefinitions"
+        let resultsElement = requireChild path root "Results"
+        let definitions = Dictionary<string, TypeName * string * string * string>(StringComparer.Ordinal)
+
+        for definition in definitionsElement.Elements(ns + "UnitTest") do
+            let id = attribute path definition "id"
+            let methodElement = requireChild path definition "TestMethod"
+            let className = attribute path methodElement "className" |> parseClassName path
+            let codeBase = attribute path methodElement "codeBase"
+            let methodName = attribute path methodElement "name"
+            let executionId = attribute path (requireChild path definition "Execution") "id"
+
+            if not (definitions.TryAdd(id, (className, codeBase, methodName, executionId))) then
+                invalid "%s has duplicate UnitTest ids" path
+
+        let executed = ResizeArray<ResultRecord>()
+        let executionIds = HashSet<string>(StringComparer.Ordinal)
+        let outcomes = Dictionary<string, int>(StringComparer.Ordinal)
+
+        for result in resultsElement.Elements(ns + "UnitTestResult") do
+            let testId = attribute path result "testId"
+            let executionId = attribute path result "executionId"
+            let outcome = attribute path result "outcome"
+
+            match definitions.TryGetValue testId with
+            | true, (className, codeBase, methodName, definitionExecutionId) ->
+                if executionId <> definitionExecutionId then
+                    invalid "%s result %s executionId %s does not match UnitTest Execution id %s" path testId executionId definitionExecutionId
+
+                if not (executionIds.Add executionId) then
+                    invalid "%s has duplicate executionId %s" path executionId
+
+                outcomes[outcome] <-
+                    match outcomes.TryGetValue outcome with
+                    | true, count -> count + 1
+                    | _ -> 1
+
+                executed.Add({ ClassName = className; CodeBase = codeBase; MethodName = methodName; Outcome = outcome })
+            | _ -> invalid "%s has a result without a matching UnitTest definition: %s" path testId
+
+        if executed.Count <> counters.Total then
+            invalid "%s: Counters total=%d does not match %d UnitTestResult elements" path counters.Total executed.Count
+
+        for outcome, counterName in outcomeCounters do
+            let actual =
+                match outcomes.TryGetValue outcome with
+                | true, count -> count
+                | _ -> 0
+
+            match counterValue path countersElement counterName with
+            | Some declared when declared <> actual ->
+                invalid "%s: Counters %s=%d does not match %d %s UnitTestResult elements" path counterName declared actual outcome
+            | None when actual > 0 ->
+                invalid "%s: missing Counters/@%s for %d %s UnitTestResult elements" path counterName actual outcome
+            | _ -> ()
+
+        { Counters = counters; Executed = executed.ToArray() }
+
+    let private readReport (path: string) =
+        use reader = XmlReader.Create(path, xmlSettings ())
+        readTestRun path reader |> parseReport path
+
+    let readAttestedReport path digest =
+        let bytes = File.ReadAllBytes path
+        if (SHA256.HashData bytes |> Convert.ToHexStringLower) <> digest then
+            invalid "%s does not match its CI SHA-256 digest" path
+
+        use stream = new MemoryStream(bytes, writable = false)
+        use reader = XmlReader.Create(stream, xmlSettings ())
+        readTestRun path reader |> parseReport path
+
+    let failure threshold counters =
+        if counters.Total = 0 then Some "no tests matched the filter"
+        elif counters.Failed > 0 then Some(sprintf "%d tests failed" counters.Failed)
+        elif counters.Passed + counters.Failed <> counters.Total then Some "not all tests completed with a passing or failing result"
+        elif counters.Passed < threshold then Some(sprintf "%d passed, expected at least %d" counters.Passed threshold)
+        else None
+
+    let private pathSegment path (value: string) =
+        if String.IsNullOrWhiteSpace value then invalid "%s has an empty path segment" path
+        // An NCName permits the dots and hyphens used by project and RID names, but not traversal or separators.
+        XmlConvert.VerifyNCName value
+
+    let parseThresholds path (root: JsonElement) =
+        let seen = HashSet<string * string>()
+        let rows =
+            [| for row in root.EnumerateArray() do
+                   let name = pathSegment path (row.GetProperty("class").GetString())
+                   let project = pathSegment path (row.GetProperty("project").GetString())
+                   let threshold = row.GetProperty("threshold").GetInt32()
+                   if not (threshold > 0 && seen.Add((project, name))) then
+                       invalid "%s: invalid or duplicate threshold for %s/%s" path project name
+                   yield name, project, threshold |]
+        if rows.Length = 0 then invalid "%s: no threshold rows" path
+        rows
+
+    let private thresholds path = readJson path (parseThresholds path)
+
+    let private fileRoot = Uri("file:///")
+
+    let private matchesPattern (pattern: string) (name: string) =
+        FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), name.AsSpan(), ignoreCase = false)
+
+    let rec private declaringClass (name: TypeName) =
+        if name.IsNested then declaringClass name.DeclaringType else name
+
+    let requireProject path project (result: ResultRecord) =
+        let projectNamespace = (declaringClass result.ClassName).Namespace
+        if projectNamespace <> project && not (matchesPattern (project + ".*") projectNamespace) then
+            invalid "%s: TRX class %s does not belong to project %s" path result.ClassName.FullName project
+
+        // Evidence is collected across hosts: Uri parses both Windows and Unix report paths.
+        let codeFile =
+            match Uri.TryCreate(fileRoot, result.CodeBase) with
+            | true, uri when uri.IsFile -> Path.GetFileName uri.AbsolutePath
+            | _ -> invalid "%s: invalid TRX codeBase %s" path result.CodeBase
+
+        let matchesFile name = String.Equals(codeFile, name, StringComparison.OrdinalIgnoreCase)
+        if not (matchesFile project || matchesFile (project + ".dll") || matchesFile (project + ".exe")) then
+            invalid "%s: TRX codeBase %s does not belong to project %s" path result.CodeBase project
+
+    let private classPattern name =
+        // Goal 0007a specifies this class exactly; its other filters are prefixes.
+        if name = "CorpusTests" then name else name + "*"
+
+    let private validateReport path project name (report: Report) =
+        let pattern = classPattern name
+        for result in report.Executed do
+            requireProject path project result
+            if not (matchesPattern pattern (declaringClass result.ClassName).Name) then
+                invalid "%s: executed test class %s is outside the requested filter %s" path result.ClassName.FullName pattern
+
+    let private countOriginPath (directory: string) = Path.Combine(directory, ciOriginFile)
+
+    let private writeCountOrigin directory (origin: RunOrigin) job rid project reports =
+        writeJson (countOriginPath directory)
+            {| commit = origin.Commit; runId = origin.RunId; runAttempt = origin.Attempt
+               job = job; rid = rid; project = project
+               reports = [| for suite, digest in reports -> {| suite = suite; sha256 = digest |} |] |}
+
+    let private readCountOrigin path rid project expectedSuites =
+        readJson path (fun row ->
+            if (requiredString row "job", requiredString row "rid", requiredString row "project") <> ("tier1", rid, project) then
+                invalid "%s must attest tier1/%s/%s" path rid project
+
+            let reports = Dictionary<string, string>(StringComparer.Ordinal)
+            for report in row.GetProperty("reports").EnumerateArray() do
+                let suite = requiredString report "suite"
+                if not (reports.TryAdd(suite, parseDigest report)) then
+                    invalid "%s contains duplicate filtered suite %s" path suite
+
+            if reports.Count <> List.length expectedSuites || not (List.forall reports.ContainsKey expectedSuites) then
+                invalid "%s filtered suites do not match the requested thresholds" path
+
+            parseRun path row, reports)
+
+    let private thresholdProjects rows =
+        rows |> Array.groupBy (fun (_, project, _) -> project)
+
+    /// Runs each contract filter directly so the existing class-named TRX paths are unchanged.
+    let capture root (directory: string) thresholdPath checkEgress =
+        let origin = ciRun root
+        let rid = Host.hostRuntimeIdentifier ()
+        let job = Environment.GetEnvironmentVariable "GITHUB_JOB"
+        if job <> "tier1" || not (List.contains rid tier1Rids) then
+            invalid "filtered counts require a tier1 CI job; got %s/%s" job rid
+
+        let directory = Path.GetFullPath(directory, root)
+        for project, rules in thresholdProjects (thresholds thresholdPath) do
+            let folder = Path.Combine(directory, project, rid)
+            Directory.CreateDirectory folder |> ignore
+            File.Delete(countOriginPath folder)
+            let reports =
+                [ for name, _, threshold in rules do
+                      let report = Path.Combine(folder, name + ".trx")
+                      File.Delete report
+                      let egressDirectory = Path.Combine(root, "artifacts", "test-egress", "counts", project, rid, name)
+                      if Directory.Exists egressDirectory then Directory.Delete(egressDirectory, recursive = true)
+                      Directory.CreateDirectory egressDirectory |> ignore
+                      let projectFile = Path.Combine("tests", project, project + ".csproj")
+                      let filter = sprintf "/*/*/%s/*" (classPattern name)
+                      // The tier-1 test gate already built both projects from the approved locked restore.
+                      let result =
+                          Proc.runCapture root
+                              [ "TESTINGPLATFORM_TELEMETRY_OPTOUT", Some "1"; "GHCP_TEST_EGRESS_DIR", Some egressDirectory ]
+                              (Some(TimeSpan.FromMinutes 5.0)) "dotnet"
+                              [ "test"; projectFile; "-c"; "Release"; "--no-build"; "--no-restore"; "--results-directory"; folder
+                                "--no-artifact-post-processing"; "--"; "--treenode-filter"; filter; "--report-trx"; "--report-trx-filename"; name + ".trx" ]
+                      Proc.requireSuccess (sprintf "filtered count for %s/%s" project name) result
+                      match checkEgress egressDirectory with
+                      | Ok _ -> ()
+                      | Error reason -> invalid "filtered count for %s/%s: %s" project name reason
+                      let parsed = readReport report
+                      validateReport report project name parsed
+                      match failure threshold parsed.Counters with
+                      | None -> ()
+                      | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
+                      yield name, sha256File report ]
+
+            writeCountOrigin folder origin job rid project reports
+
+        0
+
+    let private runWith reportError requireAncestor (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
+        try
+            let rules = thresholds thresholdPath
+            let expected = expectedRids |> List.distinct |> List.sort
+
+            if expected.IsEmpty then invalid "expected RID set is empty"
+
+            for rid in expected do
+                pathSegment directory rid |> ignore
+
+            let mutable commonOrigin = None
+            let origins = Dictionary<string * string, Dictionary<string, string>>()
+            let digests = HashSet<string>(StringComparer.Ordinal)
+            for project, projectRules in thresholdProjects rules do
+                let expectedSuites = [ for name, _, _ in projectRules -> name ]
+                for rid in expected do
+                    let path = countOriginPath (Path.Combine(directory, project, rid))
+                    let origin, reports = readCountOrigin path rid project expectedSuites
+                    match commonOrigin with
+                    | None -> commonOrigin <- Some origin
+                    | Some expected when expected <> origin -> invalid "%s belongs to a different CI commit, run or attempt" path
+                    | _ -> ()
+
+                    for KeyValue (suite, digest) in reports do
+                        if not (digests.Add digest) then invalid "%s repeats a CI report digest for %s" path suite
+
+                    origins.Add((project, rid), reports)
+
+            let origin = Option.get commonOrigin
+            requireAncestor origin.Commit
+            let rows =
+                [| for name, project, threshold in rules do
+                       for rid in expected do
+                           let path = Path.Combine(directory, project, rid, name + ".trx")
+                           if not (File.Exists path) then invalid "missing TRX %s" path
+
+                           let provenance = origins[(project, rid)]
+                           let report = readAttestedReport path provenance[name]
+                           validateReport path project name report
+
+                           yield {| ``class`` = name; project = project; rid = rid; commit = origin.Commit; runId = origin.RunId
+                                    runAttempt = origin.Attempt; total = report.Counters.Total
+                                    passed = report.Counters.Passed; failed = report.Counters.Failed; threshold = threshold |},
+                                 failure threshold report.Counters |]
+
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath outputPath)) |> ignore
+            let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
+            File.WriteAllText(outputPath, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
+
+            for row, error in rows do
+                match error with
+                | Some reason -> reportError (sprintf "FAIL %s/%s/%s: %s" row.project row.rid row.``class`` reason)
+                | None -> ()
+
+            if Array.exists (snd >> Option.isSome) rows then 1 else 0
+        with
+        | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
+                      || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException) ->
+            reportError (sprintf "FAIL trx-counts: %s" error.Message)
+            1
+
+    let run root directory thresholdPath outputPath =
+        let requireAncestor commit =
+            if (Proc.runCaptureIn root "git" [ "merge-base"; "--is-ancestor"; "--end-of-options"; commit; "HEAD" ]).ExitCode <> 0 then
+                invalid "CI code commit %s is not an ancestor of HEAD" commit
+        runWith (eprintfn "%s") requireAncestor directory thresholdPath tier1Rids outputPath
+
+    let proofs root =
+        let directory = Path.Combine(root, "count-proof")
+        let runs = Path.Combine(directory, "counts")
+        let classDirectory = Path.Combine(runs, "Ghcp.CodecTests", "win-x64")
+        Directory.CreateDirectory classDirectory |> ignore
+        let thresholds = Path.Combine(directory, "thresholds.json")
+        let output = Path.Combine(directory, "counts.json")
+        let report = Path.Combine(classDirectory, "Sample.trx")
+        let origin = { Commit = "1111111111111111111111111111111111111111"; RunId = 7L; Attempt = 2L }
+        File.WriteAllText(thresholds, """[{"class":"Sample","project":"Ghcp.CodecTests","threshold":2}]""")
+
+        let trx codeBase className outcomes total passed failed executionOffset =
+            let definitions =
+                outcomes
+                |> List.mapi (fun index _ ->
+                    sprintf """<UnitTest id="t%d"><Execution id="e%d"/><TestMethod codeBase="%s" className="%s" name="Sample"/></UnitTest>""" (index + 1) (index + 1 + executionOffset) codeBase className)
+                |> String.concat ""
+
+            let results =
+                outcomes
+                |> List.mapi (fun index outcome ->
+                    sprintf """<UnitTestResult testId="t%d" executionId="e%d" outcome="%s"/>""" (index + 1) (index + 1) outcome)
+                |> String.concat ""
+
+            sprintf """<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions>%s</TestDefinitions><Results>%s</Results><ResultSummary><Counters total="%d" passed="%d" failed="%d"/></ResultSummary></TestRun>""" definitions results total passed failed
+
+        let windowsAssembly = @"C:\test\artifacts\Ghcp.CodecTests.dll"
+        let sampleClass = "Ghcp.CodecTests.Platform.SampleTests"
+        let execute codeBase className total passed failed =
+            let outcomes = List.replicate passed "Passed" @ List.replicate failed "Failed"
+            File.WriteAllText(report, trx codeBase className outcomes total passed failed 0)
+            writeCountOrigin classDirectory origin "tier1" "win-x64" "Ghcp.CodecTests" [ ("Sample", sha256File report) ]
+            runWith ignore ignore runs thresholds [ "win-x64" ] output
+
+        let plant = execute windowsAssembly
+        let rejects (text: string) =
+            File.WriteAllText(report, text)
+            try
+                readReport report |> ignore
+                false
+            with :? InvalidDataException -> true
+
+        let clean = plant sampleClass 2 2 0 = 0
+        let mismatchedCounters = trx windowsAssembly sampleClass [ "Passed" ] 1 2 0 0
+        let mismatchedOutcome = trx windowsAssembly sampleClass [ "Passed" ] 1 0 0 0
+        let mismatchedExecution = trx windowsAssembly sampleClass [ "Passed" ] 1 1 0 1
+        let checkCounts rids = runWith ignore ignore runs thresholds rids output
+        let linuxDirectory = Path.Combine(runs, "Ghcp.CodecTests", "linux-x64")
+        Directory.CreateDirectory linuxDirectory |> ignore
+        let linuxReport = Path.Combine(linuxDirectory, "Sample.trx")
+
+        let sidecarProofs () =
+            plant sampleClass 2 2 0 |> ignore
+            let winDigest = sha256File report
+            File.WriteAllText(linuxReport, trx "/test/Ghcp.CodecTests.dll" sampleClass [ "Passed"; "Passed" ] 2 2 0 0)
+            let linuxDigest = sha256File linuxReport
+            let check () = checkCounts [ "win-x64"; "linux-x64" ]
+            let linux run job rid digest = writeCountOrigin linuxDirectory run job rid "Ghcp.CodecTests" [ ("Sample", digest) ]
+            linux origin "tier1" "linux-x64" linuxDigest
+            let control = check () = 0
+            linux { origin with Attempt = 3L } "tier1" "linux-x64" linuxDigest
+            let mixed = check () = 1
+            linux origin "egress-deny" "linux-x64" linuxDigest
+            let wrongJob = check () = 1
+            linux origin "tier1" "win-x64" linuxDigest
+            let wrongRid = check () = 1
+            File.Copy(report, linuxReport, overwrite = true)
+            linux origin "tier1" "linux-x64" winDigest
+            let duplicateDigest = check () = 1
+            linux origin "tier1" "linux-x64" linuxDigest
+            let substituted = check () = 1
+            control && mixed && wrongJob && wrongRid && duplicateDigest && substituted
+
+        [ "trx-counts.below-threshold", clean && plant sampleClass 1 1 0 = 1, "one pass is below the threshold of two"
+          "trx-counts.failed", clean && plant sampleClass 3 2 1 = 1, "one failure invalidates a run that meets its threshold"
+          "trx-counts.incomplete", (failure 2 { Total = 3; Passed = 2; Failed = 0 }).IsSome, "a non-completing result invalidates a run that meets its threshold"
+          "trx-counts.zero-match", clean && plant sampleClass 0 0 0 = 1, "zero total invalidates a filtered run"
+          "trx-counts.missing-rid", clean && plant sampleClass 2 2 0 = 0
+            && checkCounts [ "win-x64"; "linux-x64" ] = 1, "a missing tier-1 RID fails"
+          "trx-counts.class-scope", clean && plant "Ghcp.CodecTests.SampleNamespace.OtherTests" 2 2 0 = 1,
+            "the class (not its namespace) must match the filter"
+          "trx-counts.project-scope", clean && plant "Ghcp.HostTests.SampleTests" 2 2 0 = 1
+            && execute "/test/artifacts/Ghcp.HostTests.dll" sampleClass 2 2 0 = 1, "both the class and assembly must belong to the project"
+          "trx-counts.counter-mismatch", clean && rejects mismatchedCounters && rejects mismatchedOutcome, "a forged Counters summary fails validation"
+          "trx-counts.execution-mismatch", clean && rejects mismatchedExecution, "a result executionId must match its UnitTest Execution id"
+          "trx-counts.provenance", sidecarProofs (), "filtered reports reject mixed attempts, wrong jobs or RIDs, replayed digests and substituted bytes" ]

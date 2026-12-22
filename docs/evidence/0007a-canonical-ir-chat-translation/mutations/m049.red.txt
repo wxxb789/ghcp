@@ -1,0 +1,7 @@
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet fsi build.fsx self-test --filter cli.zero-match-filter --json artifacts/m049.json
+mutation: .harness/Cli.fs:624
+-             | _, Some value when results.IsEmpty -> FilterOutcome.unmatched value
++             | _, Some value when results.IsEmpty -> FilterOutcome.unmatched value |> fun _ -> 0
+FAIL cli.zero-match-filter (self-test: exit=0, diagnostic and evidence=false; test: exit=1, diagnostic and evidence=true; bench micro: exit=1, diagnostic and evidence=true; test --aot: exit=2, diagnostic and evidence=true)
+SELF-TEST: FAIL

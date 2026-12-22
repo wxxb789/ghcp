@@ -310,6 +310,8 @@ module ScrapeModel =
             Some "System.String.get_Chars"
         elif (owner = "System.String" && bannedStringMembers.Contains name) || ((nameIs "GetStringSlice" || nameIs "GetSubstring") && isFSharpCore m) then
             Some("System.String." + name)
+        elif owner = "System.Globalization.CompareInfo" && (nameIs "IndexOf" || nameIs "LastIndexOf" || nameIs "IsPrefix" || nameIs "IsSuffix") then
+            Some("System.Globalization.CompareInfo." + name)
         elif (owner = "System.MemoryExtensions" && (sequenceOfRaw () || ((nameIs "AsSpan" || nameIs "AsMemory") && signatureIsString m)))
              || (owner = "System.String" && name = "op_Implicit" && isSpanChar m.ReturnParameter.Type) then
             Some "System.MemoryExtensions"

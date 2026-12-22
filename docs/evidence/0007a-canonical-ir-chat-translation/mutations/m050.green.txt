@@ -1,0 +1,5 @@
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet fsi build.fsx self-test --filter trx-counts.below-threshold --json artifacts/m050.json
+restored: .harness/TrxCounters.fs:260
+PASS trx-counts.below-threshold (one pass is below the threshold of two)
+SELF-TEST: PASS (1 cases)

@@ -1,0 +1,19 @@
+{
+  "model": "claude-sonnet-5",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "system",
+      "content": [
+        {
+          "type": "tool_removal",
+          "tool": {
+            "type": "mcp",
+            "server_name": "synthetic",
+            "name": "lookup"
+          }
+        }
+      ]
+    }
+  ]
+}

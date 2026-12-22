@@ -1,0 +1,49 @@
+{
+  "oracleStatus": 200,
+  "expectedStatus": 500,
+  "oracleContentType": "text/event-stream",
+  "contentType": "application/json",
+  "upstreamContentType": "application/json",
+  "requestStream": false,
+  "upstreamStatus": 200,
+  "failureKind": null,
+  "deltas": [
+    {
+      "id": "messages-chat-no-choices",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "",
+          "value": {
+            "type": "error",
+            "error": {
+              "type": "error",
+              "message": "Upstream response contained no choices"
+            }
+          }
+        }
+      ],
+      "status": {
+        "from": 200,
+        "to": 500
+      },
+      "contentType": {
+        "from": "text/event-stream",
+        "to": "application/json"
+      },
+      "beforeBody": [
+        {
+          "event": "error",
+          "data": {
+            "type": "error",
+            "error": {
+              "type": "api_error",
+              "message": "An unexpected error occurred during streaming."
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "effects": {}
+}

@@ -52,12 +52,14 @@ public static partial class MockEndpointMap
         Encoding.UTF8.GetBytes(
             """
             {"data":[
-              {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5","supported_endpoints":["/chat/completions","/v1/messages","/responses"],"capabilities":{"supports":{"tool_calls":true,"vision":true,"adaptive_thinking":true,"structured_outputs":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
-              {"id":"claude-sonnet-5","name":"Claude Sonnet 5","supported_endpoints":["/chat/completions"]},
+              {"id":"claude-opus-5.5","vendor":"Anthropic","name":"Claude Opus 5.5","supported_endpoints":["/chat/completions","/v1/messages","/responses"],"capabilities":{"tokenizer":"o200k_base","supports":{"tool_calls":true,"vision":true,"adaptive_thinking":true,"structured_outputs":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
+              {"id":"claude-sonnet-5","name":"Claude Sonnet 5","supported_endpoints":["/chat/completions"],"capabilities":{"tokenizer":"cl100k_base"}},
               {"id":"claude-sonnet-4.5","vendor":null,"name":"Claude Sonnet 4.5","supported_endpoints":["/v1/messages"],"capabilities":{"supports":{"structured_outputs":true}}},
-              {"id":"claude-haiku-4.5","vendor":"Anthropic","name":"Claude Haiku 4.5","supported_endpoints":["/chat/completions","/v1/messages"],"capabilities":{"limits":{"max_output_tokens":32000}}}
-              ,{"id":"gpt-4.1","vendor":"OpenAI","name":"GPT-4.1","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}}
-              ,{"id":"grok-4.5","vendor":"xAI","name":"Grok 4.5","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}}
+              {"id":"claude-haiku-4.5","vendor":"Anthropic","name":"Claude Haiku 4.5","supported_endpoints":["/chat/completions","/v1/messages"],"capabilities":{"limits":{"max_output_tokens":32000}}},
+              {"id":"gpt-4.1","vendor":"OpenAI","name":"GPT-4.1","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
+              {"id":"grok-4.5","vendor":"xAI","name":"Grok 4.5","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
+              {"id":"mock-responses-only","name":"Mock Responses Only","supported_endpoints":["/responses"],"capabilities":{"tokenizer":"mock_unknown"}},
+              {"id":"mock-chat-responses","name":"Mock Chat and Responses","supported_endpoints":["/chat/completions","/responses"]}
             ]}
             """);
 
@@ -419,9 +421,9 @@ public static partial class MockEndpointMap
             await Task.Delay(options.TtfbMs, context.RequestAborted);
         }
 
-        if (IsStreaming(requestBody))
+        if (IsStreaming(requestBody, readChatModel: true, out bool s5Model))
         {
-            await WriteSseAsync(context, scenarios.Require("S2").Response, options, gate);
+            await WriteSseAsync(context, scenarios.Require(s5Model ? "S5" : "S2").Response, options, gate);
         }
         else
         {
@@ -706,25 +708,49 @@ public static partial class MockEndpointMap
         return response.Length;
     }
 
-    private static bool IsStreaming(byte[] body)
+    private static bool IsStreaming(byte[] body) => IsStreaming(body, readChatModel: false, out _);
+
+    private static bool IsStreaming(byte[] body, bool readChatModel, out bool s5Model)
     {
         var reader = new Utf8JsonReader(body);
+        s5Model = false;
 
         if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
         {
             return false;
         }
 
+        bool streaming = false;
+        bool streamRead = false;
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
-            if (reader.ValueTextEquals("stream"))
+            if (reader.ValueTextEquals("stream"u8))
             {
-                return reader.Read() && reader.TokenType == JsonTokenType.True;
+                streaming = reader.Read() && reader.TokenType == JsonTokenType.True;
+                streamRead = true;
+                if (!streaming || !readChatModel)
+                {
+                    return streaming;
+                }
+            }
+            else if (readChatModel && reader.ValueTextEquals("model"u8))
+            {
+                s5Model = reader.Read() && reader.TokenType == JsonTokenType.String
+                    && reader.ValueTextEquals("claude-sonnet-5"u8);
+                readChatModel = false;
+                if (streamRead)
+                {
+                    return streaming;
+                }
+            }
+            else
+            {
+                reader.Read();
             }
 
             reader.Skip();
         }
 
-        return false;
+        return streaming;
     }
 }

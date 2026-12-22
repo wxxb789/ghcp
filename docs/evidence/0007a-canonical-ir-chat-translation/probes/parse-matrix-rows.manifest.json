@@ -1,0 +1,11 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.4.5",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/matrix-rows.oracle.json",
+      "sha256": "5b11a9019b19d1a676259a35b22386c0032175d6d3162b07ef2edfad51b74090"
+    }
+  ]
+}

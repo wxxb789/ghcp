@@ -1,12 +1,13 @@
 using System.Text;
 using System.Text.Json;
+using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
 
 namespace Ghcp.Features.UpstreamDispatch;
 
 /// <summary>
-/// ghc-proxy's throwUpstreamError: the upstream status with a structured `{error:{...}}` body passed
-/// through, otherwise `{error:{message,type}}` with type by status. retry-after is carried over.
+/// ghc-proxy's throwUpstreamError: passes through the upstream status and body when `error` is an
+/// object or array; otherwise uses `{error:{message,type}}` with type by status. Carries retry-after.
 /// </summary>
 public sealed class UpstreamFailureException : Exception
 {
@@ -32,21 +33,23 @@ public sealed class UpstreamFailureException : Exception
         ArgumentNullException.ThrowIfNull(response);
 
         int status = (int)response.StatusCode;
-        string rawText;
+        byte[] rawBytes;
         try
         {
-            rawText = await response.Content.ReadAsStringAsync(cancellationToken);
+            rawBytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or ObjectDisposedException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or ObjectDisposedException
+            or TimeoutException or OperationCanceledException or InvalidOperationException)
         {
-            rawText = string.Empty;
+            cancellationToken.ThrowIfCancellationRequested();
+            rawBytes = [];
         }
 
-        string body = string.IsNullOrWhiteSpace(rawText)
-            ? Fallback(message, status)
-            : IsStructured(rawText)
-                ? rawText
-                : Fallback(rawText.Trim(), status);
+        string rawText = DecodeUtf8(rawBytes);
+        string body = rawText.Length > 0 && IsStructured(rawText)
+            ? rawText
+            : Fallback(TrimFallback(rawText, message), status);
 
         return new UpstreamFailureException(message, status, body, ReadRetryAfter(response));
     }
@@ -63,11 +66,11 @@ public sealed class UpstreamFailureException : Exception
     {
         try
         {
-            using JsonDocument document = JsonDocument.Parse(text);
+            using JsonDocument document = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 1024 });
             JsonElement root = document.RootElement;
             return root.ValueKind == JsonValueKind.Object
                 && root.TryGetProperty("error", out JsonElement error)
-                && error.ValueKind == JsonValueKind.Object;
+                && error.ValueKind is JsonValueKind.Object or JsonValueKind.Array;
         }
         catch (JsonException)
         {
@@ -76,7 +79,7 @@ public sealed class UpstreamFailureException : Exception
         catch (InvalidOperationException)
         {
             // A lone UTF-16 surrogate in an object key makes TryGetProperty throw on unescape; the
-            // body cannot be confirmed as the `{error:{...}}` shape, so it takes the fallback envelope.
+            // body cannot be confirmed as structured, so it takes the fallback envelope.
             return false;
         }
     }
@@ -85,6 +88,35 @@ public sealed class UpstreamFailureException : Exception
         response.Headers.TryGetValues("retry-after", out IEnumerable<string>? values)
             ? values.FirstOrDefault()
             : null;
+
+    private static string DecodeUtf8(byte[] bytes)
+    {
+        ReadOnlySpan<byte> span = bytes;
+        if (span.StartsWith("\uFEFF"u8))
+        {
+            span = span[3..];
+        }
+
+        return Encoding.UTF8.GetString(span);
+    }
+
+    private static string TrimFallback(string text, string fallback)
+    {
+        // ECMAScript trim applies only after structured parsing, with a different set from .NET.
+        int start = 0;
+        int end = text.Length;
+        while (start < end && SubagentMarkerText.IsJsWhitespace(text[start]))
+        {
+            start++;
+        }
+
+        while (end > start && SubagentMarkerText.IsJsWhitespace(text[end - 1]))
+        {
+            end--;
+        }
+
+        return start == end ? fallback : text[start..end];
+    }
 
     private static string Fallback(string message, int status) =>
         Encoding.UTF8.GetString(ProxyErrorBody.Encode(message, ErrorType(status)));

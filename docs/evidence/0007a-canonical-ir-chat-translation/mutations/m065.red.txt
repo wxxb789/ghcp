@@ -1,0 +1,47 @@
+commit: e5e2301a973bd87ecff568f962ac397240447336
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --no-artifact-post-processing -- --treenode-filter "/*/Ghcp.CodecTests/ChatRequestShapingTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/CopilotRequestHeaders/InitiatorResolution.cs:14
+-             _ => hasAssistantOrToolTurn ? "agent" : "user",
++             _ => "user",
+Running tests from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ChatPassthroughMatchesOracle(budget-only-null-effort) (259ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed MessagesTranslationMatchesOracle(cache-and-citations) (218ms)
+  [Test Failure] AssertionException: Expected to be equal to "agent", because cache-and-citations: x-initiator
+but received "user"
+
+at Assert.That(value).IsEqualTo(expectedValue).Because("cache-and-citations: x-initiator")
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "agent", because cache-and-citations: x-initiator
+  but received "user"
+  
+  at Assert.That(value).IsEqualTo(expectedValue).Because("cache-and-citations: x-initiator")
+    at Ghcp.CodecTests.AnthropicToChatRequestTests.AssertRequestFixtureAsync(String name, CancellationToken ct) in Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\AnthropicToChatRequestTests.cs:96
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed ChatPassthroughMatchesOracle(sys-null) (295ms)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ChatPassthroughMatchesOracle(agent-turns) (297ms)
+  [Test Failure] AssertionException: Expected to be equal to "agent"
+but received "user"
+
+at Assert.That(actualValue).IsEqualTo(value)
+  from Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "agent"
+  but received "user"
+  
+  at Assert.That(actualValue).IsEqualTo(value)
+    at Ghcp.CodecTests.CopilotChatWireRequestTests.AssertRequestFixtureAsync(String caseName, CancellationToken ct) in Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\CopilotChatWireRequestTests.cs:83
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+2/x2/?0] (1s 708ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\g7a-evidence-0poo4ltt\codec\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 4
+  failed: 2
+  succeeded: 2
+  skipped: 0
+  duration: 2s 765ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

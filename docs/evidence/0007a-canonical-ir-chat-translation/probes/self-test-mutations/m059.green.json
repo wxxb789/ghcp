@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"test-timeout.baseline-readded","passed":true,"rule":"","ms":0,"rules":[],"detail":"oldest eligible addition remains authoritative; the merge base also prevents reintroducing removed entries"}]}

@@ -11,7 +11,7 @@ module GuardRegistry =
           Message: string }
 
     /// Guards that share the `Rule -> Path -> Line` finding shape and can run against any tree root.
-    let names : string list =
+    let fixtureNames : string list =
         [ "loc-guard"
           "naming-guard"
           "platform-guard"
@@ -27,6 +27,8 @@ module GuardRegistry =
           "deprecated-field-guard"
           "scrape-guard"
           "banned-api" ]
+
+    let names = fixtureNames @ [ "source-literal-guard" ]
 
     let private ofNaming (rule: string) (path: string) (line: int) (message: string) : GuardFinding =
         { Rule = rule
@@ -94,7 +96,7 @@ module GuardRegistry =
     let scan root guard = scanCore root guard true
 
     /// One-line scope note for the gate report, so a zero-finding pass still shows what was scanned.
-    let summary (root: string) (guard: string) : string =
+    let private summary (root: string) (guard: string) : string =
         match guard with
         | "loc-guard" -> sprintf "%d source files" (LocGuard.enumerateSourceFiles root |> List.length)
         | "naming-guard" -> sprintf "%d C# files" (NamingGuard.projectFiles root |> List.length)
@@ -109,6 +111,14 @@ module GuardRegistry =
         | "evidence-guard" -> EvidenceGuard.summary root
         | "deprecated-field-guard" -> DeprecatedFieldGuard.summary root
         | _ -> ""
+
+    let evaluate root guard : GuardFinding list * string =
+        match guard with
+        | "source-literal-guard" ->
+            let report = SourceLiteralGuard.inspect root
+            (report.Findings |> Array.toList |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)),
+            SourceLiteralGuard.summary report
+        | _ -> scan root guard, summary root guard
 
     let format (finding: GuardFinding) : string =
         sprintf "%s %s:%d %s" finding.Rule finding.Path finding.Line finding.Message
