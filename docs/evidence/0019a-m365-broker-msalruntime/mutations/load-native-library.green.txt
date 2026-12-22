@@ -1,17 +1,17 @@
-commit: 2adf96c9de795a73b6a787f919569433f1234a9b
-command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAnd0x900*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:117
-Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAnd0x900 (92ms)
-  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (915ms)
+commit: 981e6d909a1f3790ef6256ec9533b8d1578d5be7
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAndSystem32Only*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:121
+Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAndSystem32Only (185ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 466ms)
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 1s 271ms
+  duration: 2s 061ms

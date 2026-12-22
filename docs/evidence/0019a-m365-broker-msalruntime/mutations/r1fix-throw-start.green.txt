@@ -1,17 +1,17 @@
-commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+commit: 981e6d909a1f3790ef6256ec9533b8d1578d5be7
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeOperationTests/ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:88
-Running tests from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative (62ms)
-  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 132ms)
+restored: src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:98
+Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative (69ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 138ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 2s 100ms
+  duration: 1s 915ms

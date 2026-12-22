@@ -1,35 +1,35 @@
-commit: 2adf96c9de795a73b6a787f919569433f1234a9b
+commit: 981e6d909a1f3790ef6256ec9533b8d1578d5be7
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:125
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:129
 -         if (!VerifyModuleIdentity(module, opened.Information))
 +         if (fullPath.Length < 0 && !VerifyModuleIdentity(module, opened.Information))
-Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath (119ms)
+Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath (194ms)
   [Test Failure] AssertionException: Expected to be equal to (MSALRuntime path rejected: loaded module file identity mismatch, 0x5000, , )
-but received (, , C:\Users\lhan\AppData\Local\ghcp-tests\413ba7fc65ea486389205c58f0a97b43\native\msalruntime\0.20.7\win-x64\msalruntime.dll, C:\Users\lhan\AppData\Local\ghcp-tests\413ba7fc65ea486389205c58f0a97b43\native\msalruntime\0.20.7\win-x64\msalruntime.dll) (differs at member Item1: expected "MSALRuntime path rejected: loaded module file identity mismatch" but found null — one value is null)
+but received (, , C:\Users\lhan\AppData\Local\ghcp-tests\3aa3756fbb8a41d683e6a964024e51aa\native\msalruntime\0.20.7\win-x64\msalruntime.dll, ) (differs at member Item1: expected "MSALRuntime path rejected: loaded module file identity mismatch" but found null — one value is null)
 
 at Assert.That((failure, string.Join(",", abi.FreeLibraryCalls), loader.VerifiedPath,
                     (string?)processPath.GetValue(null))).IsEqualTo(("MSALRuntime path rejected: loaded module file identity mismatch",
                     "0x5000", (string?)null, previousProcessPath))
-  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to (MSALRuntime path rejected: loaded module file identity mismatch, 0x5000, , )
-  but received (, , C:\Users\lhan\AppData\Local\ghcp-tests\413ba7fc65ea486389205c58f0a97b43\native\msalruntime\0.20.7\win-x64\msalruntime.dll, C:\Users\lhan\AppData\Local\ghcp-tests\413ba7fc65ea486389205c58f0a97b43\native\msalruntime\0.20.7\win-x64\msalruntime.dll) (differs at member Item1: expected "MSALRuntime path rejected: loaded module file identity mismatch" but found null — one value is null)
+  but received (, , C:\Users\lhan\AppData\Local\ghcp-tests\3aa3756fbb8a41d683e6a964024e51aa\native\msalruntime\0.20.7\win-x64\msalruntime.dll, ) (differs at member Item1: expected "MSALRuntime path rejected: loaded module file identity mismatch" but found null — one value is null)
   
   at Assert.That((failure, string.Join(",", abi.FreeLibraryCalls), loader.VerifiedPath,
                       (string?)processPath.GetValue(null))).IsEqualTo(("MSALRuntime path rejected: loaded module file identity mismatch",
                       "0x5000", (string?)null, previousProcessPath))
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:45
+    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath(CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:45
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (989ms)
+Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 373ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 1
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 366ms
+  duration: 2s 520ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

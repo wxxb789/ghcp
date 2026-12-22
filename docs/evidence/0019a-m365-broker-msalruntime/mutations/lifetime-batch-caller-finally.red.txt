@@ -1,79 +1,79 @@
-commit: b05593a893698638cf66eb2daeada4eabd8836ff
+commit: 981e6d909a1f3790ef6256ec9533b8d1578d5be7
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeBrokerTests/*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs:194
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs:198
 -                 return M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(discoveredFailure);
 +                 batch.Dispose(); return M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(discoveredFailure);
-Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AvailabilityStartsOnceAndDisposeShutsDownOnce (77ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed MissingExportFailsSelfCheckWithoutStartup (8ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed StartupFailureIsUnavailableWithDistinctCause (11ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed NotInstalledReportsInstallableWithoutNativeCalls (42ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ListsAccountsAndEqualsWinRtAccountShape (48ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed SilentTokenSuccessUsesCachedAccountAndExpiry (13ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InteractiveWithSelectedAccountUsesAcquireTokenInteractively (11ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InteractiveWithoutAccountUsesSignInInteractivelyWithHint (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AvailabilityStartsOnceAndDisposeShutsDownOnce (80ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MissingExportFailsSelfCheckWithoutStartup (7ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StartupFailureIsUnavailableWithDistinctCause (12ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NotInstalledReportsInstallableWithoutNativeCalls (45ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ListsAccountsAndEqualsWinRtAccountShape (57ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SilentTokenSuccessUsesCachedAccountAndExpiry (14ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InteractiveWithSelectedAccountUsesAcquireTokenInteractively (17ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InteractiveWithoutAccountUsesSignInInteractivelyWithHint (1ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed StatusMappingCoversEveryResponseStatusAndFallbacksUseCorrectCauses (17ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EmptyAccessTokenIsBackendFailure (1ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed AccountCacheBorrowsReusesEvictsOnFailureAndReleasesOnlyAfterLateCompletion (28ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle (4ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EmptyAccessTokenIsBackendFailure (2ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountCacheBorrowsReusesEvictsOnFailureAndReleasesOnlyAfterLateCompletion (45ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle (5ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed AcquireTokenSilentlyDeadlineIsThirtySecondsAndCancelsPublishedHandle (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed SignInInteractivelyDeadlineIsOneHundredTwentySecondsAndCancels (4ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SignInInteractivelyDeadlineIsOneHundredTwentySecondsAndCancels (3ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed AcquireTokenInteractivelyDeadlineIsOneHundredTwentySecondsAndCancels (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CredentialPassDeadlineStopsSilentPassAtNinetySeconds (53ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CredentialPassDeadlineStopsSilentPassAtNinetySeconds (81ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed FourAbandonedCallsDisableUntilRestartAndSkipShutdownOnDispose (3ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CancelWhileStartPendingThenDisposeSkipsShutdownWhenCallbackReleasesLastAdmission (5ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DisposeWhileCallerAwaitsCompletesAndDefersShutdownAfterCallback (5ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed DeadlineDuringDiscoverDecodeDefersAccountReleaseUntilCallbackReturns (32ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancelWhileStartPendingThenDisposeSkipsShutdownWhenCallbackReleasesLastAdmission (12ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisposeWhileCallerAwaitsCompletesAndDefersShutdownAfterCallback (4ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed DeadlineDuringDiscoverDecodeDefersAccountReleaseUntilCallbackReturns (61ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 1
 
 at Assert.That(abi.ReleaseAccountCalls).IsEqualTo(0)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0
   but found 1
   
   at Assert.That(abi.ReleaseAccountCalls).IsEqualTo(0)
-    at Ghcp.CodecTests.Platform.MsalRuntimeBrokerTests.DeadlineDuringDiscoverDecodeDefersAccountReleaseUntilCallbackReturns(CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\Platform\MsalRuntimeBrokerTests.cs:633
+    at Ghcp.CodecTests.Platform.MsalRuntimeBrokerTests.DeadlineDuringDiscoverDecodeDefersAccountReleaseUntilCallbackReturns(CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\Platform\MsalRuntimeBrokerTests.cs:636
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed InlineCallbackInsideStartThenDisposeSkipsShutdownWithoutDeadlock (3ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InlineCallbackInsideStartThenDisposeSkipsShutdownWithoutDeadlock (2ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed DisposeWithNothingPendingShutsDownImmediately (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed PeerDisposeDoesNotShutdownWhileOtherBrokerHasActiveOperation (3ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed PeerDisposeDoesNotShutdownAfterOtherBrokerObservedCallback (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed KeepStartErrorCookieNeverShutsDownEvenAfterLateCallback (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+24/x1/?0] (1s 500ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PeerDisposeDoesNotShutdownAfterOtherBrokerObservedCallback (1ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed KeepStartErrorCookieNeverShutsDownEvenAfterLateCallback (1ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+24/x1/?0] (1s 815ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 25
   failed: 1
   succeeded: 24
   skipped: 0
-  duration: 2s 540ms
+  duration: 2s 541ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

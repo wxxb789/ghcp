@@ -1,17 +1,17 @@
-commit: b05593a893698638cf66eb2daeada4eabd8836ff
+commit: 981e6d909a1f3790ef6256ec9533b8d1578d5be7
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeProvisionerTests/StaleTemporaryFilesAreCleanedAndLockedOnesKept*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:607
-Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed StaleTemporaryFilesAreCleanedAndLockedOnesKept (849ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 531ms)
+restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:684
+Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed StaleTemporaryFilesAreCleanedAndLockedOnesKept (700ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 324ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w2\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 2s 341ms
+  duration: 2s 326ms

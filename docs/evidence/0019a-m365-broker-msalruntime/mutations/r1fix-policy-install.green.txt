@@ -1,21 +1,21 @@
-commit: b05593a893698638cf66eb2daeada4eabd8836ff
+commit: 981e6d909a1f3790ef6256ec9533b8d1578d5be7
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallPolicyTests/OnlyNewImageUsesOnlineRevocation*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:342
-Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed OnlyNewImageUsesOnlineRevocation(existing) (414ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed OnlyNewImageUsesOnlineRevocation(acquire) (414ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed OnlyNewImageUsesOnlineRevocation(collision) (540ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+3/x0/?0] (1s 091ms)
+restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:386
+Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed OnlyNewImageUsesOnlineRevocation(acquire) (473ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed OnlyNewImageUsesOnlineRevocation(existing) (478ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed OnlyNewImageUsesOnlineRevocation(collision) (653ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+3/x0/?0] (1s 420ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 3
   failed: 0
   succeeded: 3
   skipped: 0
-  duration: 2s 005ms
+  duration: 2s 521ms
