@@ -1,11 +1,11 @@
-commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
+commit: d22463768d257852979d0a221f2f9adfdfe37cd6
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallPolicyTests/ConcurrentInstallerDoesNotDeletePeersClosedPackage*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:604
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:615
 -                 if (!IsAbandonedTemporaryFile(path))
 +                 if (path.Length < 0 && !IsAbandonedTemporaryFile(path))
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed ConcurrentInstallerDoesNotDeletePeersClosedPackage (420ms)
+failed ConcurrentInstallerDoesNotDeletePeersClosedPackage (471ms)
   [Test Failure] AssertionException: Expected to be equal to (True, Installed, Installed, msalruntime.dll)
 but received (False, Installed, Installed, msalruntime.dll) (differs at member Item1: expected True but found False)
 
@@ -20,7 +20,7 @@ at Assert.That((peerPackagePresent, firstResult.Value?.Kind, other.Value?.Kind, 
     at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.ConcurrentInstallerDoesNotDeletePeersClosedPackage(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:112
     at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.ConcurrentInstallerDoesNotDeletePeersClosedPackage(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:112
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (799ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (889ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -31,5 +31,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 170ms
+  duration: 1s 293ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

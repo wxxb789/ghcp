@@ -1,15 +1,15 @@
-commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
+commit: d22463768d257852979d0a221f2f9adfdfe37cd6
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallPolicyTests/OnlyNewImageUsesOnlineRevocation*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:440
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:451
 -                 VerifyFile(path, load: true, cancellationToken: cancellationToken);
 +                 VerifyFile(path, load: false, cancellationToken: cancellationToken);
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed OnlyNewImageUsesOnlineRevocation(acquire) (308ms)
+passed OnlyNewImageUsesOnlineRevocation(acquire) (352ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed OnlyNewImageUsesOnlineRevocation(existing) (308ms)
+passed OnlyNewImageUsesOnlineRevocation(existing) (352ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed OnlyNewImageUsesOnlineRevocation(collision) (428ms)
+failed OnlyNewImageUsesOnlineRevocation(collision) (496ms)
   [Test Failure] AssertionException: Expected to be equal to "(False, Online, False);(True, Online, True)"
 but received "(False, Online, False);(True, Online, False)"
 
@@ -22,7 +22,7 @@ at Assert.That(string.Join(";", calls)).IsEqualTo(string.Join(";", expected))
     at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.OnlyNewImageUsesOnlineRevocation(String scenario, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:52
     at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.OnlyNewImageUsesOnlineRevocation(String scenario, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:52
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+2/x1/?0] (829ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+2/x1/?0] (929ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -33,5 +33,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 2
   skipped: 0
-  duration: 1s 206ms
+  duration: 1s 360ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
