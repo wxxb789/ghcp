@@ -1,17 +1,17 @@
-commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+commit: cf3b467fdf3fbe1144d9b1411ba03a21b9fdd9fb
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeBrokerTests/DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs:188
-Running tests from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle (155ms)
-  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 400ms)
+restored: src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs:189
+Running tests from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle (126ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 385ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 2s 839ms
+  duration: 1s 984ms

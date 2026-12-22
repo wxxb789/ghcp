@@ -1,17 +1,17 @@
-commit: 32a52a63a6d48e685f880e7cf2f33c8d597d1245
+commit: cf3b467fdf3fbe1144d9b1411ba03a21b9fdd9fb
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimePathPolicyTests/UntrustedOwnerIsRefused*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimePathSecurity.cs:60
-Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed UntrustedOwnerIsRefused (26ms)
-  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (900ms)
+restored: src/Ghcp/Platform/Windows/MsalRuntimePathSecurity.cs:71
+Running tests from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UntrustedOwnerIsRefused (108ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 538ms)
 
   In process file artifacts produced:
-    - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 1s 231ms
+  duration: 2s 274ms

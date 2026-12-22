@@ -1,17 +1,17 @@
-commit: 8b8b77ac72bc62e8ba266606334d2dbac3d0a2af
+commit: cf3b467fdf3fbe1144d9b1411ba03a21b9fdd9fb
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/JunctionCreatedAfterWalkCaughtByFinalPathCompare*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:387
-Running tests from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed JunctionCreatedAfterWalkCaughtByFinalPathCompare (415ms)
-  from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (2s 002ms)
+restored: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:366
+Running tests from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed JunctionCreatedAfterWalkCaughtByFinalPathCompare (230ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 307ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 3s 238ms
+  duration: 1s 853ms

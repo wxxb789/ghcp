@@ -1,35 +1,35 @@
-commit: 8b8b77ac72bc62e8ba266606334d2dbac3d0a2af
+commit: cf3b467fdf3fbe1144d9b1411ba03a21b9fdd9fb
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:96
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:99
 -             abi.FreeLibrary(module);
 +             _ = module;
-Running tests from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath (301ms)
+Running tests from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath (182ms)
   [Test Failure] AssertionException: Expected to be equal to (MSALRuntime path rejected: loaded module file identity mismatch, 0x5000, , )
 but received (MSALRuntime path rejected: loaded module file identity mismatch, , , ) (differs at member Item2: expected "0x5000" but found "")
 
 at Assert.That((failure, string.Join(",", abi.FreeLibraryCalls), loader.VerifiedPath,
                     (string?)processPath.GetValue(null))).IsEqualTo(("MSALRuntime path rejected: loaded module file identity mismatch",
                     "0x5000", (string?)null, previousProcessPath))
-  from Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to (MSALRuntime path rejected: loaded module file identity mismatch, 0x5000, , )
   but received (MSALRuntime path rejected: loaded module file identity mismatch, , , ) (differs at member Item2: expected "0x5000" but found "")
   
   at Assert.That((failure, string.Join(",", abi.FreeLibraryCalls), loader.VerifiedPath,
                       (string?)processPath.GetValue(null))).IsEqualTo(("MSALRuntime path rejected: loaded module file identity mismatch",
                       "0x5000", (string?)null, previousProcessPath))
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath(CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:45
+    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath(CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:45
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 750ms)
+Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 369ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0019a-16-chn3_pc2\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 1
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 2s 941ms
+  duration: 2s 223ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
