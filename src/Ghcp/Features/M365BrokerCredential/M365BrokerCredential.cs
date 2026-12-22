@@ -128,6 +128,7 @@ public sealed partial class M365BrokerCredential : IDisposable
     /// </summary>
     private void LeaveWaiter(TokenWaiter waiter, bool cancelled)
     {
+        Flight? toCancel = null;
         lock (sync)
         {
             if (!waiter.Leave())
@@ -146,8 +147,11 @@ public sealed partial class M365BrokerCredential : IDisposable
                 this.flight = null;
             }
 
-            flight.Cancel();
+            toCancel = flight;
         }
+
+        // Cancel outside sync so a blocking cancellation callback can never hold sync across other callers.
+        toCancel?.Cancel();
     }
 
     public async Task<M365BrokerResult<M365BrokerToken>> SignInAsync(CancellationToken ct = default)

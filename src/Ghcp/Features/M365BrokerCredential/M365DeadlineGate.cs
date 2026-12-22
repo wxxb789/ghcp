@@ -1,18 +1,20 @@
 namespace Ghcp.Features.M365BrokerCredential;
 
 /// <summary>
-/// Arbitrates which side of one bounded broker call won first: a deadline (per-call or pass cap)
-/// or the backend call itself. Publishing the caller's wake signal happens strictly before
-/// notifying the backend asynchronously, so a blocking native cancel callback can never stall the
-/// caller past the deadline.
+/// Arbitrates which side of one bounded broker call won first: a deadline (per-call or pass cap),
+/// caller cancellation, or the backend call itself. Publishing the caller's wake signal happens
+/// strictly before notifying the backend asynchronously on the thread pool, so a blocking native
+/// cancel callback can never stall timeout OR caller-cancellation return (nor block any caller lock).
 /// </summary>
 internal sealed class M365DeadlineGate(
     CancellationTokenSource backendCancellation,
-    Action? wakeCaller = null)
+    Action? wakeTimeout = null,
+    Action? wakeCancelled = null)
 {
     private const int Waiting = 0;
     private const int TimerFirst = 1;
     private const int BackendFirst = 2;
+    private const int CallerCancelled = 3;
 
     private int order;
 
@@ -28,7 +30,26 @@ internal sealed class M365DeadlineGate(
             return;
         }
 
-        wakeCaller?.Invoke();
+        wakeTimeout?.Invoke();
+        QueueBackendCancel();
+    }
+
+    /// <summary>
+    /// Records caller cancellation atomically, wakes the caller immediately, and dispatches backend
+    /// cancellation asynchronously so caller cancellation can never block inside a native cancel.
+    /// </summary>
+    internal void TriggerCallerCancel()
+    {
+        if (Interlocked.CompareExchange(ref order, CallerCancelled, Waiting) != Waiting)
+        {
+            return;
+        }
+
+        wakeCancelled?.Invoke();
+        QueueBackendCancel();
+    }
+
+    private void QueueBackendCancel() =>
         ThreadPool.UnsafeQueueUserWorkItem(
             static state =>
             {
@@ -43,7 +64,6 @@ internal sealed class M365DeadlineGate(
             },
             backendCancellation,
             preferLocal: false);
-    }
 
     /// <summary>Called when the backend's call returned, before its result is judged.</summary>
     internal bool TryCompleteBackend() => Interlocked.CompareExchange(ref order, BackendFirst, Waiting) == Waiting;
@@ -53,4 +73,7 @@ internal sealed class M365DeadlineGate(
 
     /// <summary>True only when the backend returned before any deadline won.</summary>
     internal bool BackendWon => Volatile.Read(ref order) == BackendFirst;
+
+    /// <summary>True once any terminal state (timeout, caller cancel, or backend completion) has won.</summary>
+    internal bool Settled => Volatile.Read(ref order) != Waiting;
 }

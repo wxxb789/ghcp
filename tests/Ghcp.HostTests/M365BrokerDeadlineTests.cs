@@ -93,13 +93,18 @@ public sealed class M365BrokerDeadlineTests
     {
         var time = new FakeTimeProvider();
         using var entered = new ManualResetEventSlim();
+        using var cancelEntered = new ManualResetEventSlim();
         using var releaseCancel = new ManualResetEventSlim();
         using var releaseOp = new ManualResetEventSlim();
         ValueTask<M365BrokerResult<object>> call = M365BrokerDeadline.RunAsync(
             token =>
             {
                 // Register a blocking cancellation callback (simulating a stalled native CancelAsyncOperation).
-                using CancellationTokenRegistration block = token.Register(() => releaseCancel.Wait(TimeSpan.FromSeconds(5)));
+                using CancellationTokenRegistration block = token.Register(() =>
+                {
+                    cancelEntered.Set();
+                    releaseCancel.Wait(TimeSpan.FromSeconds(5));
+                });
                 entered.Set();
                 releaseOp.Wait(TimeSpan.FromSeconds(5), ct);
                 return ValueTask.FromResult(M365BrokerResults.Success(new object()));
@@ -110,10 +115,13 @@ public sealed class M365BrokerDeadlineTests
         try
         {
             await Task.Run(() => entered.Wait(TimeSpan.FromSeconds(5)), ct);
-            time.Advance(TimeSpan.FromSeconds(30));
-            // Caller MUST receive Timeout immediately even while the backend cancel callback is blocked!
+            // Advance under Task.Run so a synchronous blocking cancel would stall Advance itself.
+            await Task.Run(() => time.Advance(TimeSpan.FromSeconds(30)), ct).WaitAsync(TimeSpan.FromSeconds(2), ct);
             M365BrokerResult<object> result = await call.AsTask().WaitAsync(TimeSpan.FromSeconds(2), ct);
             await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
+            // Verify the backend cancel callback was dispatched and is STILL blocked when Timeout returned!
+            await Task.Run(() => cancelEntered.Wait(TimeSpan.FromSeconds(2), ct), ct);
+            await Assert.That(releaseCancel.IsSet).IsFalse();
         }
         finally
         {

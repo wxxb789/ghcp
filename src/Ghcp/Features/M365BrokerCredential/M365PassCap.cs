@@ -79,13 +79,12 @@ internal sealed class M365PassCap : IDisposable
                 return;
             }
 
-            expired = true;
-            // Settle the active call's gate INSIDE sync before releasing the lock or cancelling the pass
-            // token: TriggerTimeout() only does one non-blocking CompareExchange + TrySetResult +
-            // ThreadPool.UnsafeQueueUserWorkItem, so zero blocking occurs under sync and zero window
-            // exists where expired == true while the active call could still win BackendFirst!
+            // Settle the active call's gate BEFORE publishing expired = true: the gate's single atomic
+            // CompareExchange is the commit point, so once expired becomes visible, no in-flight backend
+            // can still claim BackendFirst.
             activeCall?.TriggerTimeout();
             activeCall = null;
+            expired = true;
         }
 
         try

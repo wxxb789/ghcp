@@ -170,7 +170,8 @@ internal sealed class M365BrokerChain(
                 if (state.Kind == M365AvailabilityKind.Installable
                     && mode != PassKind.Accounts
                     && !cancellationToken.IsCancellationRequested
-                    && !pass.IsCancellationRequested)
+                    && !pass.IsCancellationRequested
+                    && cap?.TimedOut != true)
                 {
                     StartInstall(backend);
                 }
