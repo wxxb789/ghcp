@@ -170,8 +170,16 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
                     return failure;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                // Record the start failure BEFORE Drop()/DropCallback() so FinishDrop() releases any
+                // inline-decoded AccountBatch instead of treating it as a delivered success.
+                lock (sync)
+                {
+                    startFailure ??= M365BrokerResults.Fail<T>(
+                        M365FailureClass.Backend, ex.Message);
+                }
+
                 // A decode that throws must not keep the native inputs or the borrowed account alive: the
                 // same release the settled paths take still runs, including when the start-error cookie is
                 // retained for a callback that may still arrive.

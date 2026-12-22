@@ -11,7 +11,11 @@ public static class MockUpstreamProgram
         + "[--device-script <steps>] [--device-interval <s>] [--device-expires-in <s>] "
         + "[--token-refresh-in <s>] [--token-expires-at <unix>] [--omit-endpoints-api] "
         + "[--connect-proxy <port>] [--proxy-log <path>] [--socks-require-auth <user:pass>] "
-        + "[--tls-port <port> --tls-dir <dir>] [--hold-stream]";
+        + "[--tls-port <port> --tls-dir <dir>] [--hold-stream] "
+        + "[--nuget-package <path>] [--nuget-primary-status <code>] [--nuget-redirect-count <n>] "
+        + "[--nuget-redirect-scheme <scheme>] [--nuget-redirect-host <host>] [--nuget-truncate] "
+        + "[--nuget-reset] [--nuget-oversize-bytes <n>] [--nuget-lying-length] [--nuget-stall] "
+        + "[--nuget-log <path>]";
 
     public static async Task<int> Main(string[] args)
     {
@@ -170,7 +174,16 @@ public static class MockUpstreamProgram
             return 2;
         }
 
-        if (Invalid(port, ttfbMs, interEventMs, errorStatus, tokenStatus, connectProxyPort) is string problem)
+        if (Invalid(
+                port,
+                ttfbMs,
+                interEventMs,
+                errorStatus,
+                tokenStatus,
+                connectProxyPort,
+                nugetPrimaryStatus,
+                nugetRedirectCount,
+                nugetOversizeBytes) is string problem)
         {
             Console.Error.WriteLine("ghcp-mock: " + problem);
             Console.Error.WriteLine(Usage);
@@ -236,7 +249,10 @@ public static class MockUpstreamProgram
         int interEventMs,
         int? errorStatus,
         int? tokenStatus,
-        int? connectProxyPort)
+        int? connectProxyPort,
+        int? nugetPrimaryStatus,
+        int nugetRedirectCount,
+        int nugetOversizeBytes)
     {
         if (port is < 1 or > 65535)
         {
@@ -261,6 +277,21 @@ public static class MockUpstreamProgram
         if (tokenStatus is int token and (< 100 or > 599))
         {
             return $"--token-status must be an HTTP status code (got {token})";
+        }
+
+        if (nugetPrimaryStatus is int nugetStatus and (< 100 or > 599))
+        {
+            return $"--nuget-primary-status must be an HTTP status code (got {nugetStatus})";
+        }
+
+        if (nugetRedirectCount < 0)
+        {
+            return $"--nuget-redirect-count must not be negative (got {nugetRedirectCount})";
+        }
+
+        if (nugetOversizeBytes < 0)
+        {
+            return $"--nuget-oversize-bytes must not be negative (got {nugetOversizeBytes})";
         }
 
         if (connectProxyPort is int proxyPort and (< 1 or > 65535))

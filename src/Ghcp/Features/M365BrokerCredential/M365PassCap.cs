@@ -11,6 +11,7 @@ internal sealed class M365PassCap : IDisposable
 {
     private readonly object sync = new();
     private readonly ITimer? timer;
+    private readonly CancellationToken stopToken;
     private readonly CancellationTokenRegistration stopRegistration;
     private M365DeadlineGate? activeCall;
     private bool expired;
@@ -22,6 +23,7 @@ internal sealed class M365PassCap : IDisposable
     /// </summary>
     internal M365PassCap(TimeProvider time, TimeSpan? duration, CancellationToken stop)
     {
+        stopToken = stop;
         if (duration is { } window)
         {
             timer = time.CreateTimer(
@@ -58,7 +60,7 @@ internal sealed class M365PassCap : IDisposable
     {
         lock (sync)
         {
-            if (expired || stopped)
+            if (expired || stopped || stopToken.IsCancellationRequested)
             {
                 return false;
             }

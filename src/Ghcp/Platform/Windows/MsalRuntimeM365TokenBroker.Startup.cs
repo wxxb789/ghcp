@@ -93,7 +93,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker
             if (startupError != 0)
             {
                 M365BrokerFailure decoded = ReadError(startupError);
-                return FailStartup("MSALRuntime Startup failed (status " + decoded.Code + ")", decoded.Code);
+                return FailStartup("MSALRuntime Startup failed: " + decoded.Cause, decoded.Code);
             }
 
             bool closed;

@@ -387,10 +387,10 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     FileDeletion.TryDelete(imageTemp);
                 }
             }
-            // Disposal abandons the flight under its commit gate and then cancels it off the disposing
-            // thread, so a refused commit is classified as disposed even when that cancel has not been
-            // observed on this worker yet.
-            catch (OperationCanceledException) when (token.IsCancellationRequested || disposed)
+            // Both last-waiter cancellation and disposal mark flight.Abandoned under CommitSync before
+            // cancelling token off-thread, so classify refused commits as cancelled/disposed even when
+            // the queued Cancel() has not run on this worker yet.
+            catch (OperationCanceledException) when (token.IsCancellationRequested || disposed || flight.Abandoned)
             {
                 string cancelled = disposed ? "MSALRuntime provisioner disposed" : "download cancelled";
                 SetFailureForFlight(flight, cancelled);

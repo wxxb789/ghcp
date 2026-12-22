@@ -610,6 +610,7 @@ module Cli =
             let notRun = results |> List.filter (fun result -> result.NotRun) |> List.length
             let selectedFilter = filter |> Option.orElse filterPrefix
             match jsonPath, selectedFilter with
+            | Some None, Some _ when results.Length - notRun = 0 -> 1
             | Some None, _ -> if failed > 0 || results.IsEmpty then 1 else 0
             // A filter that selected no executable case proves nothing: reporting PASS would let a typo,
             // or a host that skips every selected case, pass for a green run.

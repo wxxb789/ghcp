@@ -75,7 +75,7 @@ public sealed class MsalRuntimeBrokerTests
         {
             M365BackendAvailability state = await broker.GetAvailabilityAsync(ct);
             await Assert.That(state.Kind).IsEqualTo(M365AvailabilityKind.Unavailable);
-            await Assert.That(state.Cause).Contains("Startup failed (status 6)");
+            await Assert.That(state.Cause).Contains("Startup failed: MSALRuntime error status 6");
             await Assert.That(state.Code).IsEqualTo(6);
             await Assert.That(abi.StartupCalls).IsEqualTo(1);
             await Assert.That(abi.SetScopesCalls).IsEqualTo(0);

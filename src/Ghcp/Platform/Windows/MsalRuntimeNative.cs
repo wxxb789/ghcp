@@ -211,7 +211,10 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
     internal override unsafe bool RenameByHandle(nint handle, string destination)
     {
         int length = Encoding.Unicode.GetByteCount(destination);
-        byte[] buffer = new byte[RenameFileNameOffset + length];
+        // Reserve 2 trailing zero bytes for the UTF-16 NUL terminator required by FILE_RENAME_INFO.FileName
+        // (SetFileInformationByHandle reads FileName as a NUL-terminated PCWSTR), while FileNameLength stays
+        // the exact byte length of the path without the NUL.
+        byte[] buffer = new byte[RenameFileNameOffset + length + sizeof(char)];
         fixed (byte* start = buffer)
         {
             *(uint*)start = 0;

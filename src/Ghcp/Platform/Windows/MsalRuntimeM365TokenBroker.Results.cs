@@ -126,14 +126,25 @@ internal sealed partial class MsalRuntimeM365TokenBroker
         nint probe = getter(target, null, &size);
         if (probe != 0)
         {
-            int status = 0;
-            ReleaseReturned(abi.GetStatus(probe, &status));
-            if (status != 10)
+            bool handedToReadError = false;
+            try
             {
-                return M365BrokerResults.Fail<string>(ReadError(probe));
+                int status = 0;
+                ReleaseReturned(abi.GetStatus(probe, &status));
+                if (status != 10)
+                {
+                    handedToReadError = true;
+                    return M365BrokerResults.Fail<string>(ReadError(probe));
+                }
+            }
+            finally
+            {
+                if (!handedToReadError)
+                {
+                    _ = abi.ReleaseError(probe);
+                }
             }
 
-            _ = abi.ReleaseError(probe);
             if (size <= 0)
             {
                 return M365BrokerResults.Fail<string>(
