@@ -74,7 +74,7 @@ internal sealed partial class MsalRuntimeProvisioner
         {
             cancellationToken.ThrowIfCancellationRequested();
             VerifyExisting(finalPath, removeRejected, readOnly, isAbandoned: null, cancellationToken);
-            probed = Load(finalPath, removeRejected, readOnly, cancellationToken);
+            probed = Load(finalPath, removeRejected, readOnly, isAbandoned: null, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             MsalRuntimeModule? published = PublishColdProbe(probed, generation, cancellationToken);
             if (published is null)

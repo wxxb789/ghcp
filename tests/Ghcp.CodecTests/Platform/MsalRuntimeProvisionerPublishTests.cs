@@ -273,10 +273,10 @@ public sealed class MsalRuntimeProvisionerPublishTests
             await Assert.That(provisioner.GetInstallState().Kind).IsEqualTo(M365InstallKind.NotInstalled);
             await Assert.That((string?)ProcessPath.GetValue(null)).IsNull();
             await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(0);
-            await Assert.That(abi.FreeLibraryCalls.Count).IsEqualTo(1);
-            // The probe never published: the only mapping either happened before the cancellation was
-            // observed (and is released above) or never started at all.
-            await Assert.That(abi.LoadLibraryCalls.Count).IsLessThanOrEqualTo(1);
+            // The cancellation happened during signature verification before LoadLibraryExW: with the
+            // pre-map cancellation check in LoadCore, the DLL is never mapped at all (0 loads, 0 frees).
+            await Assert.That(abi.LoadLibraryCalls.Count).IsEqualTo(0);
+            await Assert.That(abi.FreeLibraryCalls.Count).IsEqualTo(0);
         });
     }
 

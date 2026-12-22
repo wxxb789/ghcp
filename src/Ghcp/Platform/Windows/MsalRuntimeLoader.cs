@@ -86,19 +86,20 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
     internal MsalRuntimeModule Load(
         string absolutePath, string version, MsalRuntimePins.Entry pin, CancellationToken cancellationToken,
-        bool removeRejected = false, bool readOnly = false)
+        bool removeRejected = false, bool readOnly = false, Func<bool>? isAbandoned = null)
     {
         lock (sync)
         {
             // Observed under the loader lock: a probe that waited here behind another load and was
             // cancelled meanwhile never hashes, verifies or maps the image.
-            cancellationToken.ThrowIfCancellationRequested();
-            return LoadCore(absolutePath, version, pin, removeRejected, readOnly);
+            ThrowIfCancelled(isAbandoned, cancellationToken);
+            return LoadCore(absolutePath, version, pin, removeRejected, readOnly, isAbandoned, cancellationToken);
         }
     }
 
     private MsalRuntimeModule LoadCore(
-        string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected, bool readOnly)
+        string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected, bool readOnly,
+        Func<bool>? isAbandoned, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
@@ -106,6 +107,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
         try
         {
             VerifyHash(opened.FileHandle, pin);
+            ThrowIfCancelled(isAbandoned, cancellationToken);
             AuthenticodeVerifier.Outcome verified = VerifyHandle(fullPath, opened.FileHandle, load: true);
             if (!verified.Passed)
             {
@@ -119,6 +121,8 @@ internal sealed class MsalRuntimeLoader : IDisposable
             opened.ReleaseFileHandle();
             throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
         }
+
+        ThrowIfCancelled(isAbandoned, cancellationToken);
 
         // Only System32 may satisfy the image's static imports: adding the DLL load directory would let an
         // unverified sibling dropped next to the verified image be mapped as one of its dependencies.

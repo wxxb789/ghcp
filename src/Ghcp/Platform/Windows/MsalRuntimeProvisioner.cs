@@ -259,7 +259,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         flight.ThrowIfCancelled(token);
                         VerifyExisting(finalPath, removeRejected: true, isAbandoned: () => flight.Abandoned, cancellationToken: token);
                         flight.ThrowIfCancelled(token);
-                        MsalRuntimeModule existing = Load(finalPath, removeRejected: true, cancellationToken: token);
+                        MsalRuntimeModule existing = Load(
+                            finalPath, removeRejected: true, isAbandoned: () => flight.Abandoned, cancellationToken: token);
                         if (flight.IsCancellationRequested)
                         {
                             ReleaseModule(existing);
@@ -330,7 +331,9 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         FileOptions.Asynchronous | FileOptions.SequentialScan))
                     {
                         await imageStream.WriteAsync(image, token);
+                        flight.ThrowIfCancelled(token);
                         await imageStream.FlushAsync(token);
+                        flight.ThrowIfCancelled(token);
                         imageStream.Flush(flushToDisk: true);
                     }
 
@@ -383,7 +386,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     }
 
                     flight.ThrowIfCancelled(token);
-                    MsalRuntimeModule loaded = Load(finalPath, cancellationToken: token);
+                    MsalRuntimeModule loaded = Load(
+                        finalPath, isAbandoned: () => flight.Abandoned, cancellationToken: token);
                     if (!PublishLoadedModule(loaded, flight))
                     {
                         ReleaseModule(loaded);
@@ -489,7 +493,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     }
 
     private MsalRuntimeModule Load(
-        string path, bool removeRejected = false, bool readOnly = false, CancellationToken cancellationToken = default)
+        string path, bool removeRejected = false, bool readOnly = false,
+        Func<bool>? isAbandoned = null, CancellationToken cancellationToken = default)
     {
         if (loaderFactory is { } factory)
         {
@@ -499,6 +504,11 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             }
 
             cancellationToken.ThrowIfCancellationRequested();
+            if (isAbandoned?.Invoke() == true)
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+
             return factory(path, pin);
         }
 
@@ -507,7 +517,12 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             // Observed once the loader is acquired: a probe cancelled while it waited never maps the image.
             cancellationToken.ThrowIfCancellationRequested();
-            return loader.Load(path, MsalRuntimePins.Version, pin, cancellationToken, removeRejected, readOnly);
+            if (isAbandoned?.Invoke() == true)
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+
+            return loader.Load(path, MsalRuntimePins.Version, pin, cancellationToken, removeRejected, readOnly, isAbandoned);
         }
         finally
         {
