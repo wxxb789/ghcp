@@ -9,7 +9,7 @@ public sealed class MsalRuntimeLoaderFailureTests
 {
     private static readonly AuthenticodeVerifier.Outcome Pass = new(true, false, null);
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     [Arguments("pin", "MSALRuntime image pin mismatch")]
     [Arguments("policy", "policy refused test signature")]
     [Arguments("verifier", "verifier exploded")]

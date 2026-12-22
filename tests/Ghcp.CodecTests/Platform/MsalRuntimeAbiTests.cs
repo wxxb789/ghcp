@@ -8,7 +8,7 @@ namespace Ghcp.CodecTests.Platform;
 [SupportedOSPlatform("windows")]
 public sealed class MsalRuntimeAbiTests
 {
-    [Test, RunOn(OS.Windows), NotInParallel, Timeout(60_000)]
+    [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
     public async Task RealPinnedDllSelfCheckStartupAuthParametersAndContext(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();

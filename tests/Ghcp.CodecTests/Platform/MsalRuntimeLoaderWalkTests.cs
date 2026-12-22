@@ -11,7 +11,7 @@ public sealed class MsalRuntimeLoaderWalkTests
 {
     private static readonly AuthenticodeVerifier.Outcome Pass = new(true, false, null);
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task VolumeRootIsWalkedFirstAndRefusedWhenItGrantsAuthenticatedUsersModify(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();

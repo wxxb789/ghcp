@@ -14,7 +14,7 @@ public sealed class MsalRuntimeChildProcessTests
     private const string ImportDecoy = "WININET.dll";
     private const int SmokeExitCode = 42;
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task SetDefaultDllDirectoriesBlocksExeDirAndCwdDecoysInChildren(CancellationToken ct)
     {
         ChildResult smoke = await RunChildAsync("smoke", [], null, null, ct);
@@ -51,7 +51,7 @@ public sealed class MsalRuntimeChildProcessTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task LoadDecoyChildNeverMapsUninstalledOrImportDecoys(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();

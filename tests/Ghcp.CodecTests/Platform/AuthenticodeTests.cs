@@ -10,7 +10,7 @@ namespace Ghcp.CodecTests.Platform;
 [SupportedOSPlatform("windows")]
 public sealed class AuthenticodeTests
 {
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task RealPinnedImagePassesRevocationNoneAndPolicy(CancellationToken ct)
     {
         string path = MsalRuntimeTestSupport.CachedImage();
@@ -26,7 +26,7 @@ public sealed class AuthenticodeTests
         await Assert.That(loadOutcome.Warning).IsFalse();
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task FlippedTextByteFailsWithBadDigest(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -46,7 +46,7 @@ public sealed class AuthenticodeTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task CatalogSignedSystem32ImageWithoutEmbeddedSignatureFails(CancellationToken ct)
     {
         string path = Path.Combine(

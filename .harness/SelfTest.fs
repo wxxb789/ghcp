@@ -748,7 +748,7 @@ module SelfTest =
                                 match filter, filterPrefix with
                                 | Some value, None -> String.Equals(value, name, StringComparison.Ordinal)
                                 | None, Some value ->
-                                    CultureInfo.InvariantCulture.CompareInfo.IsPrefix(name, value, CompareOptions.IgnoreCase)
+                                    IO.Enumeration.FileSystemName.MatchesSimpleExpression((value + "*").AsSpan(), name.AsSpan(), ignoreCase = true)
                                 | _ -> true
                             if selected then
                                 yield index, item

@@ -3,8 +3,8 @@ namespace Ghcp.Harness
 module DependencyGuard =
 
     open System
-    open System.Globalization
     open System.IO
+    open System.IO.Enumeration
     open System.Collections.Generic
     open System.Text
 
@@ -15,8 +15,6 @@ module DependencyGuard =
           Message: string }
 
     let trackedFindings root =
-        let compare = CultureInfo.InvariantCulture.CompareInfo
-        let isPrefix (text: string) prefix = compare.IsPrefix(text, prefix, CompareOptions.IgnoreCase)
         Repo.trackedFiles root
         |> List.filter (fun path ->
             let name = Path.GetFileName path
@@ -25,8 +23,8 @@ module DependencyGuard =
                 String.Equals(extension, ".cs", StringComparison.OrdinalIgnoreCase)
                 || String.Equals(extension, ".md", StringComparison.OrdinalIgnoreCase)
             not documentation
-            && (isPrefix name "msalruntime"
-                || (isPrefix name "microsoft.identity." && compare.IsSuffix(name, ".nupkg", CompareOptions.IgnoreCase))))
+            && (FileSystemName.MatchesSimpleExpression("msalruntime*".AsSpan(), name.AsSpan(), ignoreCase = true)
+                || (FileSystemName.MatchesSimpleExpression("microsoft.identity.*.nupkg".AsSpan(), name.AsSpan(), ignoreCase = true))))
         |> List.map (fun path ->
             { Rule = "DEPEND.tracked-native"; Path = path; Line = 0; Message = "prohibited tracked native artifact" })
 

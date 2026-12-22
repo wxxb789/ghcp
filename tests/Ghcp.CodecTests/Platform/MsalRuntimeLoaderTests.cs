@@ -13,7 +13,7 @@ public sealed class MsalRuntimeLoaderTests
 {
     private static readonly AuthenticodeVerifier.Outcome Pass = new(true, false, null);
 
-    [Test, RunOn(OS.Windows), NotInParallel, Timeout(30_000)]
+    [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
     public async Task PostLoadFileIdentityMismatchFreesModuleWithoutPublishingPath(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -53,7 +53,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAnd0x900(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -79,7 +79,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task FlippedCachedByteIsRefusedByNormativePinBeforeLoad(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -110,7 +110,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task JunctionInsideNativePathRefused(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -156,7 +156,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task JunctionCreatedAfterWalkCaughtByFinalPathCompare(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -207,7 +207,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task WrongDaclOnUserOwnedNativeDirectoryIsRepaired(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -239,7 +239,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task WrongDaclGrantingUserOnlyModifyIsRepaired(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -292,7 +292,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task ProtectedDaclGrantingModifyOnlyIsRepairedToFullControl(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -343,7 +343,7 @@ public sealed class MsalRuntimeLoaderTests
                 $"{((SecurityIdentifier)rule.IdentityReference).Value}|{rule.AccessControlType}|{rule.FileSystemRights}|{rule.InheritanceFlags}|{rule.PropagationFlags}")
             .ToArray();
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task DaclRepairFailureReportsCouldNotSecureNativeDirectory(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -391,7 +391,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task NativeDirectoryOwnedByAnotherSidIsRefusedNeverAdopted(CancellationToken ct)
     {
         bool elevated = new WindowsPrincipal(WindowsIdentity.GetCurrent())
@@ -439,7 +439,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task PureSddlAncestorVectorsAndGenericMappingAndInheritOnly(CancellationToken ct)
     {
         string current = MsalRuntimePathSecurity.CurrentUserSid();
@@ -470,7 +470,7 @@ public sealed class MsalRuntimeLoaderTests
             $"O:{current}G:SYD:PAI(A;OICI;FA;;;{current})(A;OICI;FA;;;{system})(A;;FA;;;AU)", current)).IsFalse();
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task DefaultLocalAppDataChainPassesAncestorCheck(CancellationToken ct)
     {
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -482,7 +482,7 @@ public sealed class MsalRuntimeLoaderTests
         await Assert.That(MsalRuntimePathSecurity.CheckAncestor(@"C:\", current)).IsNull();
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     [Arguments(2u, "removable")]
     [Arguments(4u, "remote")]
     public async Task RemovableAndRemoteVolumesAreRefused(uint driveType, string cause, CancellationToken ct)
@@ -515,7 +515,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     [Arguments("FAT32")]
     public async Task NonNtfsFileSystemIsRefused(string fileSystem, CancellationToken ct)
     {
@@ -546,7 +546,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     [Arguments(@"\\?\UNC\server\share\ghcp")]
     [Arguments(@"\\server\share\ghcp")]
     public async Task UncAndRemoteUncPathsAreRefused(string path, CancellationToken ct)
@@ -573,7 +573,7 @@ public sealed class MsalRuntimeLoaderTests
         await Assert.That(abi.LoadLibraryCalls.Count).IsEqualTo(0);
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task RealPinnedDllLoadsWithProtectedCacheDirectoryAndStaysUnwritableAndUndeletable(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
@@ -630,7 +630,7 @@ public sealed class MsalRuntimeLoaderTests
         }
     }
 
-    [Test, RunOn(OS.Windows), Timeout(30_000)]
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task ResolverCallsGetModuleHandleExWPerInvocationAndModuleSurvivesOneFreeLibrary(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
