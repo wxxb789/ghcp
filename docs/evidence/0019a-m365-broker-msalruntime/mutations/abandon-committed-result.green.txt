@@ -1,49 +1,52 @@
-commit: 981e6d909a1f3790ef6256ec9533b8d1578d5be7
+commit: 9c7f4fe313ad4343c0af6c9627fd554e6f1d22f2
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeOperationTests/*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:385
-Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes(True) (84ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+restored: src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:441
+
+Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes(True) (113ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes(False) (0ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero (4ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CallbackInvokedSynchronouslyInsideStartReleasesOnceAfterStartReturns (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CallbackConcurrentWithBlockedCancelReleasesOnceByTimeoutPath (21ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero (5ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CallbackInvokedSynchronouslyInsideStartReleasesOnceAfterStartReturns (3ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CallbackConcurrentWithBlockedCancelReleasesOnceByTimeoutPath (35ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed TimeoutSkipsCancelWhenPublishedHandleIsZeroAndReleasesLateOnce (3ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CancelErrorHandleIsReleasedExactlyOnceAndCancelNeverSeesZero (1ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancelErrorHandleIsReleasedExactlyOnceAndCancelNeverSeesZero (2ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed TimeoutAfterBothReferencesAreGoneNeverCallsCancel (1ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DeadlineInAdmissionWindowReturnsCallbackSuccessAndNeverCountsAbandonment (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DeadlineInAdmissionWindowReturnsDiscoverBatchInsteadOfLeakingIt (3ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed DeadlineIsArmedAfterTheStartCallReturns (5ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DeadlineInAdmissionWindowReturnsCallbackSuccessAndNeverCountsAbandonment (3ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DeadlineInAdmissionWindowReturnsDiscoverBatchInsteadOfLeakingIt (5ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DeadlineIsArmedAfterTheStartCallReturns (13ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed UnverifiedStartErrorKeepsCookieUntilLateCallbackFreesIt (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
 passed OperationDeadlineCoversSignInSilentlyAsync (1ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed CancellationDuringBlockedStartCountsAbandonmentAndCancelsTheLateHandle (3ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative (9ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ThrowingReadErrorStillDropsBothReferencesAndReleasesAdmission (11ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed ThrowingReleaseInputsStillReleasesAdmissionAndFreesCookie (2ms)
-  from Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+17/x0/?0] (1s 230ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancellationDuringBlockedStartCountsAbandonmentAndCancelsTheLateHandle (9ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RepeatedCancelledStartErrorsReleaseBothReferencesAndNeverDisableMsal (42ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative (28ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ThrowingReadErrorStillDropsBothReferencesAndReleasesAdmission (38ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ThrowingReleaseInputsStillReleasesAdmissionAndFreesCookie (19ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+18/x0/?0] (2s 732ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-rr-g0019a-d8uixa5i\w0\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Passed!
-  total: 17
+  total: 18
   failed: 0
-  succeeded: 17
+  succeeded: 18
   skipped: 0
-  duration: 1s 705ms
+  duration: 4s 612ms
