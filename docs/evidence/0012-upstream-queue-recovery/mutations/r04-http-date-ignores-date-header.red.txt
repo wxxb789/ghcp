@@ -1,6 +1,6 @@
-commit: ce365341dd0c65bb4e0c111ddc77fc641194f926
+commit: b3960a62ab580ee7c5379ef30e353becef569f8d
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/RetryAfterDateIsMeasuredAgainstUpstreamDateInsteadOfWallClock*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:537
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:546
 -         long reference = RetryAfterValue.ParseUpstreamDate(Header(response, "date")) ?? _clock.GetUtcNow().ToUnixTimeMilliseconds();
 +         long reference = _clock.GetUtcNow().ToUnixTimeMilliseconds();
 
@@ -8,7 +8,7 @@ Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11
 warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
       Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/1)
 Shutting down gracefully...
-failed RetryAfterDateIsMeasuredAgainstUpstreamDateInsteadOfWallClock (10s 028ms)
+failed RetryAfterDateIsMeasuredAgainstUpstreamDateInsteadOfWallClock (10s 034ms)
   [Test Failure] TimeoutException: Test 'RetryAfterDateIsMeasuredAgainstUpstreamDateInsteadOfWallClock' timed out after 00:00:10
 
 --- Task Status: Canceled ---
@@ -219,7 +219,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     Shutting down gracefully...
     
   Error output
-Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (10s 686ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (10s 688ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -230,5 +230,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 11s 086ms
+  duration: 11s 073ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

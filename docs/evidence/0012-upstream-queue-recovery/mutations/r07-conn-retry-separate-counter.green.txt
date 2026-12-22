@@ -1,16 +1,16 @@
-commit: ce365341dd0c65bb4e0c111ddc77fc641194f926
+commit: b3960a62ab580ee7c5379ef30e353becef569f8d
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/RefusalAndCapacitySpendTheSameRetry*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:255
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:258
 
 Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
-passed RefusalAndCapacitySpendTheSameRetry (486ms)
+passed RefusalAndCapacitySpendTheSameRetry (434ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 149ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 074ms)
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
@@ -20,4 +20,4 @@ Test run summary: Passed!
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 1s 547ms
+  duration: 1s 467ms

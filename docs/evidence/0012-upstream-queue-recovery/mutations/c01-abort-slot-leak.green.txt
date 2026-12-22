@@ -1,30 +1,30 @@
-commit: ce365341dd0c65bb4e0c111ddc77fc641194f926
+commit: b3960a62ab580ee7c5379ef30e353becef569f8d
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/ClientAbortPropagationTests/AbortBeforeHeaders*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:405
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:410
 
 Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
-passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/v1/messages) (513ms)
+passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/v1/chat/completions) (524ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/v1/chat/completions) (513ms)
+passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/v1/messages) (524ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/usage) (513ms)
+passed AbortBeforeHeadersCancelsUpstreamWithoutWritingAnError(/usage) (524ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+3/x0/?0] (1s 175ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+3/x0/?0] (1s 212ms)
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
@@ -34,4 +34,4 @@ Test run summary: Passed!
   failed: 0
   succeeded: 3
   skipped: 0
-  duration: 1s 568ms
+  duration: 1s 620ms

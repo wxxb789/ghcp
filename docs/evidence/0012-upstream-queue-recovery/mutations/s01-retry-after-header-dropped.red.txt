@@ -1,6 +1,6 @@
-commit: ce365341dd0c65bb4e0c111ddc77fc641194f926
+commit: b3960a62ab580ee7c5379ef30e353becef569f8d
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/CapacityKeepsValidHeaderAndReplacesInvalidHeader*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:371
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:376
 -                     if (capacity && retryAfter != sourceRetryAfter)
 +                     if (false && capacity && retryAfter != sourceRetryAfter)
 
@@ -11,25 +11,25 @@ Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
-passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, Fri, 18 Dec 2026 00:00:10 GMT, Fri, 18 Dec 2026 00:00:10 GMT) (685ms)
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, Fri, 18 Dec 2026 00:00:10 GMT, Fri, 18 Dec 2026 00:00:10 GMT) (576ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, 2·5, 2·5) (685ms)
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, 7, 7) (576ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, 7, 7) (685ms)
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, 2·5, 2·5) (576ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-failed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, null, 1) (711ms)
+failed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, null, 1) (610ms)
   [Test Failure] AssertionException: Expected to be equal to "1"
 but received ""
 
@@ -47,7 +47,7 @@ at Assert.That(Header(response, "retry-after")).IsEqualTo(retryAfter)
     Shutting down gracefully...
     
   Error output
-failed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, -1, 1) (711ms)
+failed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, -1, 1) (610ms)
   [Test Failure] AssertionException: Expected to be equal to "1"
 but received "-1"
 
@@ -65,7 +65,7 @@ at Assert.That(Header(response, "retry-after")).IsEqualTo(retryAfter)
     Shutting down gracefully...
     
   Error output
-failed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, soon, 1) (711ms)
+failed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, soon, 1) (610ms)
   [Test Failure] AssertionException: Expected to be equal to "1"
 but received "soon"
 
@@ -83,7 +83,7 @@ at Assert.That(Header(response, "retry-after")).IsEqualTo(retryAfter)
     Shutting down gracefully...
     
   Error output
-Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 3 error(s) [+3/x3/?0] (1s 418ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 3 error(s) [+3/x3/?0] (1s 262ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -94,5 +94,5 @@ Test run summary: Failed!
   failed: 3
   succeeded: 3
   skipped: 0
-  duration: 1s 857ms
+  duration: 1s 637ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

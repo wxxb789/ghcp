@@ -1,13 +1,13 @@
-commit: ce365341dd0c65bb4e0c111ddc77fc641194f926
+commit: b3960a62ab580ee7c5379ef30e353becef569f8d
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/LongServerCooldown*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:426
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:431
 -         string retryAfter = RetryAfterValue.Format((long)Math.Ceiling(info.RemainingCooldown.TotalMilliseconds));
 +         string retryAfter = ((long)info.RemainingCooldown.TotalSeconds).ToString(CultureInfo.InvariantCulture);
 
 Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
-failed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(429) (595ms)
+failed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(529) (563ms)
   [Test Failure] AssertionException: Expected to be equal to "29"
 but received "28"
 
@@ -25,7 +25,7 @@ at Assert.That(Header(response, "retry-after")).IsEqualTo(retryAfter)
     Shutting down gracefully...
     
   Error output
-failed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(529) (595ms)
+failed LongServerCooldownIsKeptAndRemainingCooldownRoundsUp(429) (563ms)
   [Test Failure] AssertionException: Expected to be equal to "29"
 but received "28"
 
@@ -43,7 +43,7 @@ at Assert.That(Header(response, "retry-after")).IsEqualTo(retryAfter)
     Shutting down gracefully...
     
   Error output
-Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 2 error(s) [+0/x2/?0] (1s 314ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 2 error(s) [+0/x2/?0] (1s 234ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -54,5 +54,5 @@ Test run summary: Failed!
   failed: 2
   succeeded: 0
   skipped: 0
-  duration: 1s 740ms
+  duration: 1s 651ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
