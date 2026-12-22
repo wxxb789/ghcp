@@ -6,7 +6,6 @@ namespace Ghcp.Platform.Windows;
 
 internal abstract class MsalRuntimeAbi
 {
-    internal const uint LoadLibrarySearchDllLoadDir = 0x00000100;
     internal const uint LoadLibrarySearchSystem32 = 0x00000800;
 
     internal virtual nint Startup() => throw Unsupported();

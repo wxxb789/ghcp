@@ -27,6 +27,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private MsalRuntimeModule? module;
     private string? lastFailure;
     private long lastFailureTimestamp;
+    private long stateGeneration;
     private int drainingInstalls;
     private volatile bool disposed;
     private int lifetimeDisposed;
@@ -94,7 +95,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     M365InstallKind.Installed, loaded.Path, loaded.Version, Verified: true);
             }
 
-            if (installFlight is not null)
+            if (RunningFlight() is not null)
             {
                 return new M365BackendInstallState(M365InstallKind.Installing);
             }
@@ -110,6 +111,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
     public async ValueTask<M365BrokerResult<MsalRuntimeModule>> AcquireModuleAsync(CancellationToken cancellationToken)
     {
+        long generation;
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -118,7 +120,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 return M365BrokerResults.Success(loaded);
             }
 
-            if (installFlight is not null)
+            if (RunningFlight() is not null)
             {
                 return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Installable, "installation in progress");
             }
@@ -127,6 +129,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             {
                 return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, backoffFailure);
             }
+
+            generation = stateGeneration;
         }
 
         string finalPath = FinalPath;
@@ -139,25 +143,51 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             VerifyExisting(finalPath, removeRejected: true);
             MsalRuntimeModule loaded = Load(finalPath, removeRejected: true);
-            if (!PublishLoadedModule(loaded, ownerFlight: null))
+            MsalRuntimeModule? published = PublishColdProbe(loaded, generation);
+            if (published is null)
             {
                 ReleaseModule(loaded);
-                return M365BrokerResults.Fail<MsalRuntimeModule>(
-                    M365FailureClass.Unavailable, "MSALRuntime provisioner disposed");
+                lock (sync)
+                {
+                    return disposed
+                        ? M365BrokerResults.Fail<MsalRuntimeModule>(
+                            M365FailureClass.Unavailable, "MSALRuntime provisioner disposed")
+                        : M365BrokerResults.Fail<MsalRuntimeModule>(
+                            M365FailureClass.Installable, "installation in progress");
+                }
             }
 
-            return M365BrokerResults.Success(loaded);
+            if (!ReferenceEquals(published, loaded))
+            {
+                // A peer probe or an install published first: discard this duplicate image and its handles.
+                ReleaseModule(loaded);
+            }
+
+            return M365BrokerResults.Success(published);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            SetFailure(ex.Message);
+            SetFailureIfGeneration(ex.Message, generation);
             return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, ex.Message);
         }
     }
 
     public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
-        Action<string>? notice, CancellationToken cancellationToken)
+        Action<string>? notice, CancellationToken cancellationToken) =>
+        StartInstallAsync(notice, honorBackoff: false, cancellationToken);
+
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallInBackgroundAsync(
+        Action<string>? notice, CancellationToken cancellationToken) =>
+        StartInstallAsync(notice, honorBackoff: true, cancellationToken);
+
+    private ValueTask<M365BrokerResult<M365BackendInstallState>> StartInstallAsync(
+        Action<string>? notice, bool honorBackoff, CancellationToken cancellationToken)
     {
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return ValueTask.FromCanceled<M365BrokerResult<M365BackendInstallState>>(cancellationToken);
+        }
+
         InstallFlight flight;
         lock (sync)
         {
@@ -168,7 +198,13 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     new M365BackendInstallState(M365InstallKind.Installed, loaded.Path, loaded.Version, Verified: true)));
             }
 
-            if (installFlight is { } existing && !existing.Completion.IsCompleted)
+            if (honorBackoff && lastFailure is { } backoffFailure && IsBackoffActive())
+            {
+                return ValueTask.FromResult(M365BrokerResults.Fail<M365BackendInstallState>(
+                    M365FailureClass.Unavailable, backoffFailure));
+            }
+
+            if (RunningFlight() is { } existing)
             {
                 flight = existing;
             }
@@ -179,6 +215,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 flight = new InstallFlight(cancellation);
                 flight.Start(() => InstallCoreAsync(notice, flight, cancellation.Token));
                 installFlight = flight;
+                stateGeneration++;
                 AttachFlightCleanup(flight);
             }
 
@@ -187,6 +224,13 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
         return WaitFlightAsync(flight, cancellationToken);
     }
+
+    /// <summary>
+    /// The flight a new caller may join. A flight whose task has already completed is detached: its
+    /// terminal state (module, failure, backoff) is authoritative and a new request starts a fresh flight.
+    /// </summary>
+    private InstallFlight? RunningFlight() =>
+        installFlight is { } flight && !flight.Completion.IsCompleted ? flight : null;
 
     private void AttachFlightCleanup(InstallFlight flight)
     {
@@ -519,15 +563,48 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 return false;
             }
 
-            module = loaded;
-            lastFailure = null;
-            if (loaderFactory is null)
+            PublishCore(loaded);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Publishes a cold-probe module, keeping whichever module was published first. A probe whose generation
+    /// is stale, or a peer that already won, is discarded by the caller instead of replacing live state.
+    /// </summary>
+    private MsalRuntimeModule? PublishColdProbe(MsalRuntimeModule loaded, long generation)
+    {
+        lock (sync)
+        {
+            if (disposed)
             {
-                ownedLoader?.Adopt(loaded);
-                MsalRuntimeLoader.PublishProcessVerifiedPath(loaded.Path);
+                return null;
             }
 
-            return true;
+            if (module is { } existing)
+            {
+                return existing;
+            }
+
+            if (generation != stateGeneration)
+            {
+                return null;
+            }
+
+            PublishCore(loaded);
+            return loaded;
+        }
+    }
+
+    private void PublishCore(MsalRuntimeModule loaded)
+    {
+        module = loaded;
+        lastFailure = null;
+        stateGeneration++;
+        if (loaderFactory is null)
+        {
+            ownedLoader?.Adopt(loaded);
+            MsalRuntimeLoader.PublishProcessVerifiedPath(loaded.Path);
         }
     }
 
@@ -624,12 +701,19 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         lastFailure is not null
         && time.GetElapsedTime(lastFailureTimestamp) < backoff;
 
-    private void SetFailure(string cause)
+    /// <summary>Records a cold probe's failure only while no newer install flight or publication happened.</summary>
+    private void SetFailureIfGeneration(string cause, long generation)
     {
         lock (sync)
         {
+            if (generation != stateGeneration)
+            {
+                return;
+            }
+
             lastFailure = cause;
             lastFailureTimestamp = time.GetTimestamp();
+            stateGeneration++;
         }
     }
 
@@ -646,6 +730,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
             lastFailure = cause;
             lastFailureTimestamp = time.GetTimestamp();
+            stateGeneration++;
         }
     }
 

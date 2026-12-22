@@ -5,6 +5,10 @@ namespace Ghcp.Platform.Windows;
 
 internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget where T : class
 {
+    private const int Pending = 0;
+    private const int Abandoned = 1;
+    private const int Completed = 2;
+
     private readonly MsalRuntimeAbi abi;
     private readonly BrokerAbandonment abandonment;
     private readonly Func<nint, M365BrokerResult<T>> readError;
@@ -24,7 +28,10 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private int cookieFreed;
     private int cookieKept;
     private int resourcesReleased;
-    private int abandoned;
+    private int arbitration;
+    private int startedCount;
+    private int insideStart = 1;
+    private int abandonedDuringStart;
     private nint asyncHandle;
     private nint rawResult;
     private GCHandle cookie;
@@ -64,16 +71,18 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     {
         cookie = GCHandle.Alloc(this, GCHandleType.Normal);
         nint cookiePointer = GCHandle.ToIntPtr(cookie);
-        try
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-        }
-        catch (OperationCanceledException)
+        if (cancellationToken.IsCancellationRequested)
         {
             Drop();
             DropCallback();
             return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "MSALRuntime operation cancelled");
         }
+
+        // The native start call is synchronous: a caller cancellation that arrives while it blocks is
+        // observed here, settles the arbitration and keeps the stuck call counted against the
+        // abandonment cap until it returns and its handle is cancelled.
+        using CancellationTokenRegistration interrupted = cancellationToken.Register(
+            static state => ((MsalRuntimeOperation<T>)state!).OnCancelledDuringStart(), this);
 
         nint startError;
         nint handle;
@@ -83,6 +92,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         }
         catch (Exception ex)
         {
+            Volatile.Write(ref insideStart, 0);
             lock (sync)
             {
                 startFailure = M365BrokerResults.Fail<T>(
@@ -91,12 +101,27 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
             Drop();
             DropCallback();
-            return await completion.Task;
+            return Volatile.Read(ref abandonedDuringStart) != 0
+                ? AbandonedStartFailure(cancellationToken)
+                : await completion.Task;
         }
 
+        Volatile.Write(ref insideStart, 0);
         lock (sync)
         {
             asyncHandle = handle;
+        }
+
+        if (Volatile.Read(ref abandonedDuringStart) != 0)
+        {
+            if (startError != 0)
+            {
+                _ = abi.ReleaseError(startError);
+            }
+
+            Drop();
+            CancelAsyncHandle();
+            return AbandonedStartFailure(cancellationToken);
         }
 
         if (startError != 0)
@@ -182,24 +207,68 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
     public void OnCallbackReturned() => DropCallback();
 
+    /// <summary>
+    /// Settles the operation as abandoned from the cancellation callback; a native result that already
+    /// committed wins, and only the caller path observes a cancellation once the start call returned.
+    /// </summary>
+    private void OnCancelledDuringStart()
+    {
+        if (Volatile.Read(ref insideStart) == 0 || !TryAbandon())
+        {
+            return;
+        }
+
+        Volatile.Write(ref abandonedDuringStart, 1);
+    }
+
+    private bool TryAbandon()
+    {
+        if (Interlocked.CompareExchange(ref arbitration, Abandoned, Pending) != Pending)
+        {
+            return false;
+        }
+
+        if (Interlocked.Exchange(ref startedCount, 1) == 0)
+        {
+            abandonment.Started();
+        }
+
+        return true;
+    }
+
+    private static M365BrokerResult<T> AbandonedStartFailure(CancellationToken cancellationToken) =>
+        cancellationToken.IsCancellationRequested
+            ? M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "MSALRuntime operation cancelled")
+            : M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "MSALRuntime operation deadline exceeded");
+
     private M365BrokerResult<T> Abandon(M365FailureClass reason, string message)
     {
+        bool abandonedNow;
+        M365BrokerResult<T>? committedOutcome;
         lock (sync)
         {
             // The last reference commits its outcome under this lock before it releases admission, so
             // a deadline that fires while that release is still in flight returns the received result
             // instead of abandoning it. `completion` is published later, after the release.
-            if (committed is { } committedOutcome)
-            {
-                return committedOutcome;
-            }
-
-            if (Interlocked.Exchange(ref abandoned, 1) == 0)
-            {
-                abandonment.Started();
-            }
+            committedOutcome = committed;
+            abandonedNow = committedOutcome is null && TryAbandon();
         }
 
+        if (committedOutcome is { } outcome)
+        {
+            return outcome;
+        }
+
+        if (abandonedNow)
+        {
+            CancelAsyncHandle();
+        }
+
+        return M365BrokerResults.Fail<T>(reason, message);
+    }
+
+    private void CancelAsyncHandle()
+    {
         if (TryBorrowForCancel())
         {
             try
@@ -224,8 +293,6 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
                 Drop();
             }
         }
-
-        return M365BrokerResults.Fail<T>(reason, message);
     }
 
     private bool TryBorrowForCancel()
@@ -300,7 +367,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         M365BrokerResult<T> result;
         lock (sync)
         {
-            abandonedNow = Volatile.Read(ref abandoned) != 0;
+            abandonedNow = Interlocked.CompareExchange(ref arbitration, Completed, Pending) == Abandoned;
             result = startFailure ?? outcome
                 ?? M365BrokerResults.Fail<T>(M365FailureClass.Backend, "MSALRuntime completion produced no result");
             rejected = abandonedNow || startFailure is not null || result.Value is null;

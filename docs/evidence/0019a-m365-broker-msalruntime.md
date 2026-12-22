@@ -26,8 +26,8 @@ Evidence logs were re-run on that commit and migrated to the canonical 0002c lay
   unavailable.
 - `MsalRuntimeLoader` walks the app-dir path with reparse/DACL/generic-rights checks, uses a final-path compare,
   verifies the normative file hash before load, and calls the function table's
-  `LoadLibraryExW(absolutePath, 0, 0x900)` (`LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
-  LOAD_LIBRARY_SEARCH_SYSTEM32`), never `NativeLibrary.Load(path)`. The process seam
+  `LoadLibraryExW(absolutePath, 0, 0x800)` (`LOAD_LIBRARY_SEARCH_SYSTEM32` only, so the verified image's own
+  directory is never searched for its dependencies), never `NativeLibrary.Load(path)`. The process seam
   (`IProcessStartHooks` / `WindowsProcessStartHooks`) separates `RestrictDllSearch()` (idempotent
   `SetDefaultDllDirectories`) from the once-registered resolver; the resolver calls `GetModuleHandleExW` with
   flag 0 on every `msalruntime` lookup to hand each NativeAOT fixup its own module reference and returns 0 for
@@ -256,7 +256,7 @@ rerun.
 | Install races | `TwoConcurrentInstallersYieldOneVerifiedFile`, `StaleTemporaryFilesAreCleanedAndLockedOnesKept`, `CorruptHeldFinalIsRefusedNeverLoadedAndUnlockedCorruptFinalIsReplaced`, `SyntheticPackageDownloadsVerifiesNoticeFirstAndInstallsOnlyPinnedEntry`, `DeclaredLengthMismatchAndInflatedOverrunAreRefusedAndLeaveNoFile`, `InflatedEntryPastPinnedLengthIsStoppedAtLengthPlusOne`, `Arm64PinnedEntryKeepsArm64FileName`, `ClosedLoopbackPortFailsImmediatelyWithoutFileAndStallHonorsDeadlineBackoffAndCancellation`, `AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason`, `AcquireDeletesThePinnedImageOnlyWhenItsHashOrSignatureFails`, `InstallKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason`, `InstallReplacesThePinnedImageOnlyWhenItsHashOrSignatureFails`  |
 | `m365 install` CLI | `InstallCliPrintsNoticeBeforeFirstRequestAndSecondRunDownloadsNothing`, `BackgroundInstallLogsTheNoticeOnceBeforeFirstRequest`, `InstallCliFailureExitsOneWithUnavailableAndLeavesNoFile`, `InstallCliUsageAndConfigurationErrorsExitExpectedCodes`, `PrimaryHttpErrorFallsBackToV2WithNoticeFirst`, `DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid`, `ProxyEnvRoutingAndOffMode`; `MsalRuntimeUnsupportedCliTests` is `RunOn(Linux/MacOS)` and skipped on Windows  |
 | Path walk | `JunctionInsideNativePathRefused`, `JunctionCreatedAfterWalkCaughtByFinalPathCompare`, `WrongDaclOnUserOwnedNativeDirectoryIsRepaired`, `WrongDaclGrantingUserOnlyModifyIsRepaired`, `ProtectedDaclGrantingModifyOnlyIsRepairedToFullControl`, `DaclRepairFailureReportsCouldNotSecureNativeDirectory`, `NativeDirectoryOwnedByAnotherSidIsRefusedNeverAdopted` (skip non-elevated), `PureSddlAncestorVectorsAndGenericMappingAndInheritOnly`, `DefaultLocalAppDataChainPassesAncestorCheck`, `RemovableAndRemoteVolumesAreRefused`, `NonNtfsFileSystemIsRefused`, `UncAndRemoteUncPathsAreRefused`, `VolumeRootIsWalkedFirstAndRefusedWhenItGrantsAuthenticatedUsersModify`, `NativeDirectoryRequiresFullControlAndInheritanceOnEveryAllowedAce`  |
-| Load | `MsalRuntimeChildProcessTests.LoadDecoyChildNeverMapsUninstalledOrImportDecoys`, `FlippedCachedByteIsRefusedByNormativePinBeforeLoad`, `RealPinnedDllLoadsWithProtectedCacheDirectoryAndStaysUnwritableAndUndeletable`, `LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAnd0x900`, `ResolverCallsGetModuleHandleExWPerInvocationAndModuleSurvivesOneFreeLibrary`, `FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable`; platform R9 self-test fixtures  |
+| Load | `MsalRuntimeChildProcessTests.LoadDecoyChildNeverMapsUninstalledOrImportDecoys` (CWD, `PATH` and same-directory decoys), `FlippedCachedByteIsRefusedByNormativePinBeforeLoad`, `RealPinnedDllLoadsWithProtectedCacheDirectoryAndStaysUnwritableAndUndeletable`, `HeldNativeDirectoriesCannotBeRenamedOrDeletedUntilTheModuleIsReleased`, `LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAndSystem32Only`, `ResolverCallsGetModuleHandleExWPerInvocationAndModuleSurvivesOneFreeLibrary`, `FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable`; platform R9 self-test fixtures  |
 | ABI | `RealPinnedDllSelfCheckStartupAuthParametersAndContext` (all 33 exports, Startup/AuthParameters/Context/Release/Shutdown)  |
 | CL-8 | `SetDefaultDllDirectoriesBlocksExeDirAndCwdDecoysInChildren` (smoke, cl8-control, cl8-call; decoy names `decoy-exe.dll`/`decoy-cwd.dll`; exit 126)  |
 | A failure mapping | `StatusMappingCoversEveryResponseStatusAndFallbacksUseCorrectCauses` (0-22 and `int.MaxValue`), `EmptyAccessTokenIsBackendFailure`, `NotInstalledReportsInstallableWithoutNativeCalls`, `MissingExportFailsSelfCheckWithoutStartup`, `StartupFailureIsUnavailableWithDistinctCause`  |
@@ -395,29 +395,19 @@ were re-recorded there too. P2-4 is documentation-only; P3 is `not run` for the 
 
 ## Mutation proofs
 
-One mutation per run on merge commit `4bf5f6e7bcb7c97de2b58d5ce098624818f02e06` (the ten `ci1-*` rows on commit
-`3d5058f004545b86cdb53992fc9094673f7c81f8` after the binary-descriptor fix, the `r4-dacl-repair-owner` row on
-commit `e2f9add916682d8e39fe00ddbb667331bc22ea9c` after the DACL repair fix, the `download-reset-kind` row on
-commit `0ee176c947c4d448d74ac14f1f20ec993eb70bfc` after the download classifier fix, the `shutdown-callback-release`
-row on commit `696256eff17293faf4f3390662b95873a28021d8` after the callback-shutdown fix, the
-`abandon-committed-result` row on commit `8d91543454dba355a145703c6e8892faf3697a6d` after the committed-result fix, and
-the `download-cancel-classified` and `download-deadline-classified` rows on commit
-`58129ebffe0b955cbbeb66f76860bb7e0b35e131` after the deadline-classification fix) with
-a clean tree apart from the
-single one-line change recorded in each log header. The `signer-policy-offline`, `loader-walk-volume-root`,
-`loader-handles-released`, `provisioner-keeps-valid-dll`, `native-dir-ace-rights`, and `m365-trust-wiring` rows, and
-the 30 previously recorded rows whose target line moved between `0adf146` and `32a52a6`, were run on commit
-`32a52a63a6d48e685f880e7cf2f33c8d597d1245` after the cross-family review fixes; `accounts-find-borrow-atomic` is
-`not run` with its reason in the table. Each red log is the raw console output of the mutated tree;
+One mutation per run with a clean tree apart from the single one-line change recorded in each log header,
+which also names the commit the proof was recorded on. All 77 rows carry a matching red and green log: 22 on
+`b05593a8`, 20 on `cf3b467f`, 11 on `9b18fe45`, 9 on `4bf5f6e7`, 4 on `39a78829`, 4 on `32a52a63`, 4 on
+`2adf96c9`, 2 on `bddc1686` and 1 on `0ee176c9`. Every re-record pass superseded the headers of the rows whose
+target line had moved in the same round; the mutation, the command and the failing test are unchanged by such
+a pass. `accounts-find-borrow-atomic` is `not run` with its reason in the table. Each red log is the raw console
+output of the mutated tree;
 each green log is the restored re-run of the exact same command. TUnit runs use `--output detailed
 --show-test-results all` with a class-scoped `--treenode-filter`; guard and self-test proofs use
 `self-test --filter <case>` (or the full self-test for multi-case rows) and cite `harness:<case>`. Every log is
 complete raw LF UTF-8 output within 64 KiB and 600 lines, with no trimming. `r1fix-windows-trust-hook` has a Linux
 red log (same command and commit) to exercise the Windows-only teardown hook; its green log is the restored
-Windows run of that command. The 21 rows whose target line moved or changed in the round 6 commit
-(`abandon-shutdown-always`, `shutdown-callback-release`, the eight `MsalRuntimeLoader.cs` rows, the ten shifted
-`MsalRuntimeProvisioner.cs` rows and `lifetime-shutdown-outstanding-only`) were re-recorded on commit
-`2adf96c9de795a73b6a787f919569433f1234a9b`, superseding the earlier commit headers for those rows.
+Windows run of that command.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
@@ -439,7 +429,7 @@ Windows run of that command. The 21 rows whose target line moved or changed in t
 | `gate-callback-cas` | `src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:250` — Callback drop gate always drops instead of an atomic exchange | `Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero` | [red](0019a-m365-broker-msalruntime/mutations/gate-callback-cas.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/gate-callback-cas.green.txt) | red |
 | `gate-cancel-zero` | `src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:213` — Cancel is called even when the published async handle is zero | `Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.TimeoutSkipsCancelWhenPublishedHandleIsZeroAndReleasesLateOnce` | [red](0019a-m365-broker-msalruntime/mutations/gate-cancel-zero.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/gate-cancel-zero.green.txt) | red |
 | `load-hash-skip` | `src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:101` — Loader skips the normative file hash before load | `Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.FlippedCachedByteIsRefusedByNormativePinBeforeLoad` | [red](0019a-m365-broker-msalruntime/mutations/load-hash-skip.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-hash-skip.green.txt) | red |
-| `load-native-library` | `src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:117` — Loader passes zero search flags to LoadLibraryExW | `Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAnd0x900` | [red](0019a-m365-broker-msalruntime/mutations/load-native-library.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-native-library.green.txt) | red |
+| `load-native-library` | `src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:121` — Loader passes zero search flags to LoadLibraryExW | `Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAndSystem32Only` | [red](0019a-m365-broker-msalruntime/mutations/load-native-library.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-native-library.green.txt) | red |
 | `load-resolver-no-ref` | `src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:394` — Resolver requests a module reference with GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT | `Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.ResolverCallsGetModuleHandleExWPerInvocationAndModuleSurvivesOneFreeLibrary` | [red](0019a-m365-broker-msalruntime/mutations/load-resolver-no-ref.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-resolver-no-ref.green.txt) | red |
 | `load-resolver-zero` | `src/Ghcp/Platform/Windows/WindowsProcessStartHooks.cs:42` — Resolver returns zero instead of resolving the verified runtime | `Ghcp.CodecTests.Platform.MsalRuntimeChildProcessTests.LoadDecoyChildNeverMapsUninstalledOrImportDecoys` | [red](0019a-m365-broker-msalruntime/mutations/load-resolver-zero.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/load-resolver-zero.green.txt) | red |
 | `notice-drift` | `src/Ghcp/Platform/Windows/MsalRuntimeNative.cs:3` — MIT notice text drifts in the native source header | `Ghcp.CodecTests.Platform.MsalRuntimeNoticeTests.SourceHeaderAndThirdPartyNoticesCarryTheSameMicrosoftMitNotice` | [red](0019a-m365-broker-msalruntime/mutations/notice-drift.red.txt) | [green](0019a-m365-broker-msalruntime/mutations/notice-drift.green.txt) | red |

@@ -74,15 +74,16 @@ internal static class CodecTestsProgram
 
     private static int LoadDecoy(string[] args)
     {
-        if (args.Length < 4)
+        if (args.Length < 5)
         {
-            return Fail("load-decoy expects four paths");
+            return Fail("load-decoy expects five paths");
         }
 
         string fullPath = args[0];
         string cwdImport = args[1];
         string pathImport = args[2];
         string pathMsal = args[3];
+        string siblingImport = args[4];
 
         ProcessStart.RegisterResolver();
         ProcessStart.RegisterResolver();
@@ -119,6 +120,7 @@ internal static class CodecTestsProgram
             {
                 MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
                 pinnedLoaded = module.Handle != 0;
+                module.Handles?.Dispose();
             }
             catch (Exception ex)
             {
@@ -128,9 +130,12 @@ internal static class CodecTestsProgram
         }
 
         bool importDecoyLoaded = ModuleLoaded(cwdImport) || ModuleLoaded(pathImport);
+        bool siblingDecoyLoaded = ModuleLoaded(siblingImport);
         Console.WriteLine($"pinned-load={(pinnedLoaded ? "ok" : "failed")}");
         Console.WriteLine($"import-decoy-loaded={(importDecoyLoaded ? "true" : "false")}");
+        Console.WriteLine($"sibling-decoy-loaded={(siblingDecoyLoaded ? "true" : "false")}");
         return threw && !uninstalledDecoyLoaded && kernelLoaded && other == 0 && pinnedLoaded && !importDecoyLoaded
+            && !siblingDecoyLoaded
             ? 0
             : 21;
     }

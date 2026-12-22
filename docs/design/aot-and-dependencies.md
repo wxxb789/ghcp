@@ -432,9 +432,13 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
        expected relative suffix. A mismatch means a component was redirected between walk and open. With
        every handle held, nothing in the path can change after this point (renames are denied, and a
        non-empty directory cannot become a reparse point).
-    4. **Load.** `LoadLibraryExW(absolutePath, 0, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
-       LOAD_LIBRARY_SEARCH_SYSTEM32)` (`0x100 | 0x800 = 0x900`) through the function table while all
-       handles are held. Then compare `GetModuleFileNameW(module)` -> `GetFileInformationByHandle`
+    4. **Load.** `LoadLibraryExW(absolutePath, 0, LOAD_LIBRARY_SEARCH_SYSTEM32)` (`0x800`) through the
+       function table while all handles are held. Only System32 may satisfy the image's static imports:
+       adding `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR` would put the cache directory on the dependency search
+       path first, so an unverified sibling DLL dropped next to the verified image (nobody else can
+       create it, but the directory is also where the installer writes) would be mapped as a dependency.
+       The pinned image imports only System32/KnownDLLs, and the child-process decoy test keeps a
+       same-directory `WININET.dll` decoy unmapped. Then compare `GetModuleFileNameW(module)` -> `GetFileInformationByHandle`
        (volume serial + file index) with the held handle. On a mismatch, `FreeLibrary` and refuse. This
        is a tripwire; the walk is the control. Spike C confirmed the ids match on a normal load.
        **Why not `NativeLibrary.Load(path)` (P1-4):** decoding the IL of
@@ -557,7 +561,9 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       constants;
     - cover `MsalRuntimeOperation` release-gate cases, broker status/account mapping and deadlines,
       package extraction bounds, the pure path-walk/ACE vectors, the loader flags (`LoadLibraryExW`
-      path, `hFile=0`, flags `0x900`) and the per-call resolver reference;
+      path, `hFile=0`, flags `0x800` = `LOAD_LIBRARY_SEARCH_SYSTEM32` only) and the per-call resolver
+      reference, plus the held-directory sharing test (rename and delete of a held native directory
+      fail until the module's handles are released);
     - run `AuthenticodeVerifier` offline-policy tests and the real pinned DLL load/self-check/ABI test;
     - run child processes for the CL-8 decoy check and the `load-decoy` uninstalled/import decoy check;
       the CodecTests project supplies its own `Main` (`--ghcp-child`) around the testing-platform helper;

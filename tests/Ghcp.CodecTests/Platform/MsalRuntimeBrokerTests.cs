@@ -451,6 +451,8 @@ public sealed class MsalRuntimeBrokerTests
         var clock = new TimerObservingClock();
         var abi = new FakeMsalRuntimeAbi();
         abi.Script(StartKind.DiscoverAccounts).Hold = true;
+        var cancelObserved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        abi.CancelEntered = () => cancelObserved.TrySetResult();
         var pendingAdded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         abi.PendingAdded = () => pendingAdded.TrySetResult();
         using var msal = NewBroker(abi, new FakeMsalRuntimeProvisioner(), clock);
@@ -477,6 +479,7 @@ public sealed class MsalRuntimeBrokerTests
         M365BrokerResult<M365BrokerToken> result = await running.WaitAsync(ct);
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
         await Assert.That(clock.GetUtcNow() - start).IsEqualTo(TimeSpan.FromSeconds(90));
+        await cancelObserved.Task.WaitAsync(ct);
         await Assert.That(abi.CancelCalls).IsEqualTo(1);
         abi.CompletePending(StartKind.DiscoverAccounts);
         await Assert.That(abi.DoubleReleases).IsEqualTo(0);

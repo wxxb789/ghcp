@@ -69,6 +69,9 @@ internal sealed class WinRtM365TokenBroker : IM365TokenBroker, IDisposable
         Action<string>? notice, CancellationToken cancellationToken) =>
         ValueTask.FromResult(M365BrokerResults.Success(GetInstallState()));
 
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallInBackgroundAsync(
+        Action<string>? notice, CancellationToken cancellationToken) => InstallAsync(notice, cancellationToken);
+
     public async ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> ListAccountsAsync(CancellationToken cancellationToken)
     {
         M365BrokerResult<BrokerAccountCache.Borrow> provider = await ProviderAsync(cancellationToken);

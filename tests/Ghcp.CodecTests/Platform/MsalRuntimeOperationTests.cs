@@ -320,6 +320,38 @@ public sealed class MsalRuntimeOperationTests
         harness.Abi.AssertNoCallbackViolations();
     }
 
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task CancellationDuringBlockedStartCountsAbandonmentAndCancelsTheLateHandle(CancellationToken ct)
+    {
+        var harness = new OperationHarness(StartKind.AcquireTokenSilently);
+        StartScript script = harness.Abi.Script(harness.Kind);
+        script.Hold = true;
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        script.Entered = entered;
+        script.Release = release;
+        using var cancellation = new CancellationTokenSource();
+        Task<M365BrokerResult<string>> running = Task.Run(() => harness.Run(cancellation.Token), ct);
+        await Task.Run(() => entered.Wait(ct), ct);
+
+        await cancellation.CancelAsync();
+
+        // The synchronous native start is still blocked, so the abandoned operation stays counted: a
+        // stuck start can never escape the abandonment cap, and no handle exists to cancel yet.
+        await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(1);
+        await Assert.That(harness.Abi.CancelCalls).IsEqualTo(0);
+
+        release.Set();
+        M365BrokerResult<string> result = await running.WaitAsync(ct);
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+        await Assert.That(harness.Abi.CancelCalls).IsEqualTo(1);
+        harness.Abi.CompletePending(harness.Kind);
+        await Assert.That(harness.Abandonment.Outstanding).IsEqualTo(0);
+        await Assert.That(harness.Abi.DoubleReleases).IsEqualTo(0);
+        await Assert.That(IsCookieHeld(harness.Cookie)).IsFalse();
+        harness.Abi.AssertNoCallbackViolations();
+    }
+
     private static bool IsCookieHeld(nint cookie)
     {
         if (cookie == 0)

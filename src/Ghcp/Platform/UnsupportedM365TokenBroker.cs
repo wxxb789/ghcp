@@ -22,6 +22,9 @@ public sealed class UnsupportedM365TokenBroker(string name, string cause) : IM36
         Action<string>? notice, CancellationToken cancellationToken) =>
         ValueTask.FromResult(M365BrokerResults.Success<M365BackendInstallState>(GetInstallState()));
 
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallInBackgroundAsync(
+        Action<string>? notice, CancellationToken cancellationToken) => InstallAsync(notice, cancellationToken);
+
     private ValueTask<M365BrokerResult<T>> Unavailable<T>() where T : class =>
         ValueTask.FromResult(M365BrokerResults.Fail<T>(M365FailureClass.Unavailable, cause));
 }

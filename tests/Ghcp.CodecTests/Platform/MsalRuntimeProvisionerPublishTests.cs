@@ -58,6 +58,12 @@ public sealed class MsalRuntimeProvisionerPublishTests
             M365BrokerResult<MsalRuntimeModule> result = await pending.WaitAsync(ct);
             await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
             await Assert.That((string?)ProcessPath.GetValue(null)).IsEqualTo(sentinel);
+
+            // The discarded load's directory handles are closed, not parked on the loader: the held
+            // native tree can be deleted while the provisioner object is still alive.
+            string native = Path.Combine(appDirectory, "native");
+            Directory.Delete(native, recursive: true);
+            await Assert.That(Directory.Exists(native)).IsFalse();
         });
     }
 
@@ -73,6 +79,44 @@ public sealed class MsalRuntimeProvisionerPublishTests
             pin: MsalRuntimePins.X64,
             revocation: AuthenticodeVerifier.RevocationMode.None,
             verifier: verifier);
+
+    [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
+    public async Task ConcurrentColdProbesKeepOneModuleAndDiscardTheDuplicate(CancellationToken ct)
+    {
+        await WithProcessPath(null, async appDirectory =>
+        {
+            _ = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            using var entered = new ManualResetEventSlim();
+            using var release = new ManualResetEventSlim();
+            int verifications = 0;
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            using MsalRuntimeProvisioner provisioner = NewProvisioner(appDirectory, (_, _, _, _) =>
+            {
+                if (Interlocked.Increment(ref verifications) == 1)
+                {
+                    entered.Set();
+                    release.Wait(ct);
+                }
+
+                return new AuthenticodeVerifier.Outcome(true, false, null);
+            }, abi);
+
+            Task<M365BrokerResult<MsalRuntimeModule>> first =
+                Task.Run(async () => await provisioner.AcquireModuleAsync(ct), ct);
+            await Task.Run(() => entered.Wait(ct), ct);
+            Task<M365BrokerResult<MsalRuntimeModule>> second =
+                Task.Run(async () => await provisioner.AcquireModuleAsync(ct), ct);
+            release.Set();
+            M365BrokerResult<MsalRuntimeModule>[] results = await Task.WhenAll(first, second).WaitAsync(ct);
+
+            await Assert.That(results.All(result => result.Failure is null)).IsTrue();
+            await Assert.That(ReferenceEquals(results[0].Value, results[1].Value)).IsTrue();
+            // Both probes walked the four held native directories; only the published module keeps them,
+            // because the duplicate is discarded together with its handles.
+            await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(4);
+            await Assert.That(results[0].Value!.Handles!.Count).IsEqualTo(0);
+        });
+    }
 
     [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
     public async Task CancelledCachedLoadReleasesHeldDirectoryHandles(CancellationToken ct)

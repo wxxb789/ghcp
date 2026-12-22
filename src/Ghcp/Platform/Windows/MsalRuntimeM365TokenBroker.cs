@@ -143,6 +143,10 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
         Action<string>? notice, CancellationToken cancellationToken) =>
         provisioner.InstallAsync(notice, cancellationToken);
 
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallInBackgroundAsync(
+        Action<string>? notice, CancellationToken cancellationToken) =>
+        provisioner.InstallInBackgroundAsync(notice, cancellationToken);
+
     public async ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> ListAccountsAsync(
         CancellationToken cancellationToken)
     {

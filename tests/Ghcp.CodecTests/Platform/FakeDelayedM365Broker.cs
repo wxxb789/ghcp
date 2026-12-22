@@ -44,4 +44,7 @@ internal sealed class FakeDelayedM365Broker(string name, TimeProvider time, Time
     public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
         Action<string>? notice, CancellationToken cancellationToken) =>
         ValueTask.FromResult(M365BrokerResults.Success(new M365BackendInstallState(M365InstallKind.NotApplicable)));
+
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallInBackgroundAsync(
+        Action<string>? notice, CancellationToken cancellationToken) => InstallAsync(notice, cancellationToken);
 }

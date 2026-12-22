@@ -23,7 +23,9 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal Action<string>? OnFileHandleClosed { get; set; }
     internal int CloseFakeCalls { get; private set; }
     internal int LiveFakeHandles => fakeDirectoryHandles.Count;
+    internal int LiveDirectoryHandles => directoryHandles.Count;
     private readonly Dictionary<nint, string> fakeDirectoryHandles = new();
+    private readonly Dictionary<nint, string> directoryHandles = new();
     private readonly Dictionary<nint, string> fileHandles = new();
     private long nextFake = 0x700000;
     private string? lastLoadedPath;
@@ -44,6 +46,10 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
         if (opened is not 0 and not -1 && string.Equals(Path.GetExtension(path), ".dll", StringComparison.OrdinalIgnoreCase))
         {
             fileHandles[opened] = path;
+        }
+        else if (opened is not 0 and not -1 && Directory.Exists(path))
+        {
+            directoryHandles[opened] = path;
         }
 
         return opened;
@@ -86,6 +92,7 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
             return true;
         }
 
+        directoryHandles.Remove(handle);
         string? closedPath = null;
         if (fileHandles.Remove(handle, out string? tracked))
         {

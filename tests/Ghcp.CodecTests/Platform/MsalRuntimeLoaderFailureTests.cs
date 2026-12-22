@@ -73,6 +73,7 @@ public sealed class MsalRuntimeLoaderFailureTests
             await Assert.That(error).IsNotNull();
             await Assert.That(error!.Message).Contains(expected);
             await Assert.That(abi.LiveFakeHandles).IsEqualTo(0);
+            await Assert.That(loader.HeldHandleCount).IsEqualTo(0);
             await Assert.That(loader.VerifiedPath).IsNull();
             Directory.Delete(native, recursive: true);
             await Assert.That(Directory.Exists(native)).IsFalse();

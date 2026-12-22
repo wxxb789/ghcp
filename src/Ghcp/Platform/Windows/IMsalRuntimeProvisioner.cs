@@ -8,4 +8,7 @@ internal interface IMsalRuntimeProvisioner : IDisposable
 
     ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
         Action<string>? notice, CancellationToken cancellationToken);
+
+    ValueTask<M365BrokerResult<M365BackendInstallState>> InstallInBackgroundAsync(
+        Action<string>? notice, CancellationToken cancellationToken);
 }

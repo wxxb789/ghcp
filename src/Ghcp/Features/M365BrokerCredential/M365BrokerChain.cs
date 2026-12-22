@@ -242,7 +242,7 @@ internal sealed class M365BrokerChain(
     {
         try
         {
-            await backend.InstallAsync(installNotice, token);
+            await backend.InstallInBackgroundAsync(installNotice, token);
         }
         catch (OperationCanceledException)
         {

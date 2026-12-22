@@ -29,12 +29,14 @@ module NativeInteropGuardCases =
   </ItemGroup>
 </Project>"""
 
-    let private writeFile root name (bytes: byte array) =
+    let private writeFileAs root name fileName (bytes: byte array) =
         let directory = Path.Combine(root, "dependency-content", name)
         Directory.CreateDirectory directory |> ignore
-        let path = Path.Combine(directory, "ghcp.exe")
+        let path = Path.Combine(directory, fileName)
         File.WriteAllBytes(path, bytes)
         directory
+
+    let private writeFile root name (bytes: byte array) = writeFileAs root name "ghcp.exe" bytes
 
     let cases (root: string) (scratch: Lazy<string>) =
         let case name check =
@@ -144,6 +146,14 @@ module NativeInteropGuardCases =
                       (Encoding.Unicode.GetBytes("msalruntime https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop.dll/License"))
               let findings = DependencyGuard.binaryFindings root directory
               findings.IsEmpty, sprintf "%d findings" findings.Length))
+
+          yield case "mixed-case-name" (lazy (
+              let directory =
+                  writeFileAs scratch.Value "mixed-case" "Ghcp.Exe"
+                      (Encoding.UTF8.GetBytes("Microsoft.Identity.Client.NativeInterop.dll"))
+              let findings = DependencyGuard.binaryFindings root directory
+              let messages = findings |> List.map (fun finding -> finding.Message)
+              messages = [ "compiled-in NativeInterop module" ], sprintf "%A" messages))
 
           yield case "prefix" (lazy (
               let _, imagePath, cacheStatus = state.Value

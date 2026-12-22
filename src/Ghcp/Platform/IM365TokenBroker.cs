@@ -11,4 +11,11 @@ public interface IM365TokenBroker
     M365BackendInstallState GetInstallState();
     ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
         Action<string>? notice, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Automatic install started from a failed pass. Unlike an explicit install it honors the failure
+    /// backoff, so a backend that just failed is never downloaded again from a stale availability probe.
+    /// </summary>
+    ValueTask<M365BrokerResult<M365BackendInstallState>> InstallInBackgroundAsync(
+        Action<string>? notice, CancellationToken cancellationToken);
 }

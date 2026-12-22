@@ -281,11 +281,11 @@ public sealed class MsalRuntimeInstallPolicyTests
             },
             cancellation.Token).AsTask();
         await Task.Run(() => entered.Wait(ct), ct);
-        await cancellation.CancelAsync();
-        await Assert.That(async () => await first.WaitAsync(TimeSpan.FromSeconds(1), ct))
-            .Throws<OperationCanceledException>();
         try
         {
+            await cancellation.CancelAsync();
+            await Assert.That(async () => await first.WaitAsync(TimeSpan.FromSeconds(1), ct))
+                .Throws<OperationCanceledException>();
             M365BrokerResult<M365BackendInstallState> retry =
                 await provisioner.InstallAsync(null, ct).AsTask().WaitAsync(ct);
             await Assert.That(retry.Failure).IsNull();

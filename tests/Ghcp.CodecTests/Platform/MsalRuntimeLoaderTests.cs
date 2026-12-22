@@ -54,7 +54,7 @@ public sealed class MsalRuntimeLoaderTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
-    public async Task LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAnd0x900(CancellationToken ct)
+    public async Task LoaderCallsLoadLibraryExWOnceWithAbsolutePathZeroFileAndSystem32Only(CancellationToken ct)
     {
         string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
         try
@@ -63,15 +63,22 @@ public sealed class MsalRuntimeLoaderTests
             var abi = new LoaderTestAbi { FakeLoadLibrary = true };
             using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
             MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
-            await Assert.That(module.Handle).IsEqualTo(abi.FakeModule);
-            await Assert.That(loader.VerifiedPath).IsEqualTo(fullPath);
-            await Assert.That(abi.LoadLibraryCalls.Count).IsEqualTo(1);
-            (string path, nint file, uint flags) = abi.LoadLibraryCalls.Single();
-            await Assert.That(path).IsEqualTo(fullPath);
-            await Assert.That(Path.IsPathFullyQualified(path)).IsTrue();
-            await Assert.That(file).IsEqualTo(0);
-            await Assert.That(flags).IsEqualTo(0x900u);
-            await Assert.That(abi.FreeLibraryCalls.Count).IsEqualTo(0);
+            try
+            {
+                await Assert.That(module.Handle).IsEqualTo(abi.FakeModule);
+                await Assert.That(loader.VerifiedPath).IsEqualTo(fullPath);
+                await Assert.That(abi.LoadLibraryCalls.Count).IsEqualTo(1);
+                (string path, nint file, uint flags) = abi.LoadLibraryCalls.Single();
+                await Assert.That(path).IsEqualTo(fullPath);
+                await Assert.That(Path.IsPathFullyQualified(path)).IsTrue();
+                await Assert.That(file).IsEqualTo(0);
+                await Assert.That(flags).IsEqualTo(MsalRuntimeAbi.LoadLibrarySearchSystem32);
+                await Assert.That(abi.FreeLibraryCalls.Count).IsEqualTo(0);
+            }
+            finally
+            {
+                module.Handles?.Dispose();
+            }
         }
         finally
         {
@@ -119,11 +126,12 @@ public sealed class MsalRuntimeLoaderTests
             string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
             var abi = new LoaderTestAbi { FakeLoadLibrary = true };
             using var loader = new MsalRuntimeLoader(abi, (_, _) => Pass);
-            _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            MsalRuntimeModule module = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
 
             (string Path, uint Access, uint Share, uint Flags)[] opens = abi.Opens
                 .Where(open => string.Equals(open.Path, fullPath, StringComparison.OrdinalIgnoreCase))
                 .ToArray();
+            module.Handles?.Dispose();
             await Assert.That(opens.Length).IsEqualTo(2);
             await Assert.That(opens[0]).IsEqualTo((fullPath, 0x80000000u, 0x00000001u, 0x00200000u));
             await Assert.That(opens[1]).IsEqualTo((fullPath, 0x00000080u, 0x00000007u, 0x00200000u));
@@ -730,6 +738,7 @@ public sealed class MsalRuntimeLoaderTests
             await Assert.That(writable).IsFalse();
             await Assert.That(deletable).IsFalse();
             await Assert.That(abi.LoadLibraryCalls.Count).IsEqualTo(1);
+            module.Handles?.Dispose();
         }
         finally
         {
@@ -764,6 +773,7 @@ public sealed class MsalRuntimeLoaderTests
             await Assert.That(unchanged).IsNotEqualTo(0);
             await Assert.That(MsalRuntimeSelfCheck.Check(
                 MsalRuntimeNative.Instance, unchanged, ["MSALRUNTIME_Startup"])).IsNull();
+            module.Handles?.Dispose();
         }
         finally
         {

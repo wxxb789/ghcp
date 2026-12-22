@@ -63,12 +63,16 @@ public sealed class MsalRuntimeChildProcessTests
         string cwdImport = Path.Combine(cwdDirectory, ImportDecoy);
         string pathImport = Path.Combine(pathDirectory, ImportDecoy);
         string pathMsal = Path.Combine(pathDirectory, "msalruntime.dll");
+        string siblingImport = Path.Combine(Path.GetDirectoryName(fullPath)!, ImportDecoy);
         try
         {
             byte[] pinned = await File.ReadAllBytesAsync(MsalRuntimeTestSupport.CachedImage(), ct);
             await File.WriteAllBytesAsync(cwdImport, pinned, ct);
             await File.WriteAllBytesAsync(pathImport, pinned, ct);
             await File.WriteAllBytesAsync(pathMsal, pinned, ct);
+            // A dependency decoy sitting next to the verified image: LoadLibrarySearchSystem32 only
+            // means the image's own directory is never searched, so this file must stay unmapped.
+            await File.WriteAllBytesAsync(siblingImport, pinned, ct);
             string oldPath = Environment.GetEnvironmentVariable("PATH") ?? "";
             var environment = new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -76,7 +80,7 @@ public sealed class MsalRuntimeChildProcessTests
             };
 
             ChildResult result = await RunChildAsync(
-                "load-decoy", [fullPath, cwdImport, pathImport, pathMsal], cwdDirectory, environment, ct);
+                "load-decoy", [fullPath, cwdImport, pathImport, pathMsal, siblingImport], cwdDirectory, environment, ct);
 
             if (result.ExitCode != 0)
             {
@@ -91,6 +95,7 @@ public sealed class MsalRuntimeChildProcessTests
             await Assert.That(result.Stdout).Contains("resolve-other=0");
             await Assert.That(result.Stdout).Contains("pinned-load=ok");
             await Assert.That(result.Stdout).Contains("import-decoy-loaded=false");
+            await Assert.That(result.Stdout).Contains("sibling-decoy-loaded=false");
         }
         finally
         {

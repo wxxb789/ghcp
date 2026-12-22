@@ -21,6 +21,14 @@ internal static class M365BrokerDeadline
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
         {
+            // The backend may have committed its result in the same instant the deadline fired. The
+            // committed result is the single arbiter and wins over a synthesized deadline failure; a
+            // still-pending call is never waited on, so the deadline stays strictly bounded.
+            if (pending is { IsCompletedSuccessfully: true } completed)
+            {
+                return completed.Result;
+            }
+
             if (pending is not null)
             {
                 _ = ObserveAsync(pending);

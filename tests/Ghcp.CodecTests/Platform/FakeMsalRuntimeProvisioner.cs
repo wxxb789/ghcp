@@ -48,5 +48,8 @@ internal sealed class FakeMsalRuntimeProvisioner : IMsalRuntimeProvisioner
         return ValueTask.FromResult(InstallResult);
     }
 
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallInBackgroundAsync(
+        Action<string>? notice, CancellationToken cancellationToken) => InstallAsync(notice, cancellationToken);
+
     public void Dispose() => Disposed = true;
 }

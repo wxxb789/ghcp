@@ -52,6 +52,7 @@ public sealed class MsalRuntimeAbiTests
             }
             finally
             {
+                module.Handles?.Dispose();
                 abi.Shutdown();
             }
         }

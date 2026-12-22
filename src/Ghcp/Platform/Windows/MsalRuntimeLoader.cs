@@ -8,6 +8,7 @@ namespace Ghcp.Platform.Windows;
 [SupportedOSPlatform("windows")]
 internal sealed class MsalRuntimeLoader : IDisposable
 {
+    private const uint FileListDirectory = 0x00000001;
     private const uint FileReadAttributes = 0x00000080;
     private const uint ReadControl = 0x00020000;
     private const uint WriteDac = 0x00040000;
@@ -32,9 +33,11 @@ internal sealed class MsalRuntimeLoader : IDisposable
     private readonly Action? afterLoad;
     private readonly Func<string, string, string?>? ancestorCheck;
     private readonly object sync = new();
+    private readonly object handlesSync = new();
     private readonly List<nint> heldHandles = [];
     private string? verifiedPath;
     private bool disposed;
+    private bool handlesClosed;
 
     internal MsalRuntimeLoader(
         MsalRuntimeAbi abi,
@@ -70,7 +73,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
     {
         get
         {
-            lock (sync)
+            lock (handlesSync)
             {
                 return heldHandles.Count;
             }
@@ -113,8 +116,9 @@ internal sealed class MsalRuntimeLoader : IDisposable
             throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
         }
 
-        nint module = abi.LoadLibraryExW(
-            fullPath, 0, MsalRuntimeAbi.LoadLibrarySearchDllLoadDir | MsalRuntimeAbi.LoadLibrarySearchSystem32);
+        // Only System32 may satisfy the image's static imports: adding the DLL load directory would let an
+        // unverified sibling dropped next to the verified image be mapped as one of its dependencies.
+        nint module = abi.LoadLibraryExW(fullPath, 0, MsalRuntimeAbi.LoadLibrarySearchSystem32);
         if (module == 0)
         {
             throw new InvalidOperationException("MSALRuntime load failed");
@@ -141,10 +145,17 @@ internal sealed class MsalRuntimeLoader : IDisposable
             return;
         }
 
-        lock (sync)
+        // Never blocks on verification I/O: adoption happens while a provisioner holds its own gate.
+        lock (handlesSync)
         {
-            handles.TransferTo(heldHandles);
+            if (!handlesClosed)
+            {
+                handles.TransferTo(heldHandles);
+                return;
+            }
         }
+
+        handles.Dispose();
     }
 
     /// <summary>Publishes the process-wide resolver path only once a provisioner accepts the loaded module.</summary>
@@ -253,8 +264,10 @@ internal sealed class MsalRuntimeLoader : IDisposable
             foreach ((string directory, bool hold) in directories)
             {
                 uint share = hold ? ShareRead | ShareWrite : ShareRead | ShareWrite | ShareDelete;
+                // Deleting or renaming a held directory is only denied while the handle carries
+                // FILE_LIST_DIRECTORY; attribute-only access does not take part in the sharing check.
                 uint access = hold
-                    ? FileReadAttributes | ReadControl | WriteDac
+                    ? FileListDirectory | FileReadAttributes | ReadControl | WriteDac
                     : FileReadAttributes | ReadControl;
                 nint handle = abi.CreateFileW(
                     directory, access, share, 0, OpenExisting,
@@ -262,7 +275,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
                 if (hold && IsInvalidHandle(handle))
                 {
                     handle = abi.CreateFileW(
-                        directory, FileReadAttributes | ReadControl, share, 0, OpenExisting,
+                        directory, FileListDirectory | FileReadAttributes | ReadControl, share, 0, OpenExisting,
                         FlagBackupSemantics | FlagOpenReparsePoint, 0);
                 }
 
@@ -499,6 +512,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
     public void Dispose()
     {
+        nint[] pending;
         lock (sync)
         {
             if (disposed)
@@ -507,12 +521,18 @@ internal sealed class MsalRuntimeLoader : IDisposable
             }
 
             disposed = true;
-            for (int index = heldHandles.Count - 1; index >= 0; index--)
-            {
-                abi.CloseHandle(heldHandles[index]);
-            }
+        }
 
+        lock (handlesSync)
+        {
+            handlesClosed = true;
+            pending = [.. heldHandles];
             heldHandles.Clear();
+        }
+
+        for (int index = pending.Length - 1; index >= 0; index--)
+        {
+            abi.CloseHandle(pending[index]);
         }
     }
 
