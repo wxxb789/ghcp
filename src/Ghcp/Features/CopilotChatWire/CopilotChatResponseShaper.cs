@@ -150,10 +150,16 @@ public sealed class CopilotChatResponseShaper
                 if (wroteFrame)
                 {
                     FlushResult flush = await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, upstreamToken);
+                    if (deadlineAbort.Requested)
+                    {
+                        // The deadline ended this response, even when the writer's aborted flush
+                        // still reported a non-canceled result: the stream was truncated.
+                        throw new OperationCanceledException(upstreamToken);
+                    }
+
                     if (flush.IsCanceled || flush.IsCompleted)
                     {
-                        // A canceled flush is the upstream deadline or the client, never a clean end
-                        // of stream; the throw lets the caller's filter tell the two apart.
+                        // A canceled flush is the client, never a clean end of stream.
                         upstreamToken.ThrowIfCancellationRequested();
                         break;
                     }
@@ -176,8 +182,6 @@ public sealed class CopilotChatResponseShaper
                 {
                     break;
                 }
-
-                upstreamToken.ThrowIfCancellationRequested();
             }
         }
         finally

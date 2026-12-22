@@ -336,11 +336,10 @@ public sealed class ManualApprovalTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task DetachedOutputDuringTeardownKeepsADecidedApproval(CancellationToken ct)
+    public async Task UnrenderedPromptRejectsEvenWithAQueuedYes(CancellationToken ct)
     {
         var keys = new ConcurrentQueue<ConsoleKeyInfo>();
-        // The user types after the prompt is rendered: the writer enqueues the key while failing to
-        // render, so the decision is read exactly as on a terminal that detached mid-prompt.
+        // The operator cannot see the prompt: a queued 'y' must never approve it.
         var output = new DetachedWriter(() => keys.Enqueue(Input('y').KeyInfo));
         var console = new BclApprovalConsole(
             new FakeTimeProvider(),
@@ -353,11 +352,34 @@ public sealed class ManualApprovalTests
             stdinIsBackground: () => false);
         var gate = new ManualApprovalGate(console);
 
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
+
+        // The initial render failed, so the gate never read the queued key.
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.ApprovalRejected);
+        await Assert.That(output.Attempts).IsGreaterThan(0);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task TeardownFailureAfterADecisionKeepsTheApproval(CancellationToken ct)
+    {
+        var keys = new ConcurrentQueue<ConsoleKeyInfo>();
+        // The key arrives after the operator has seen the prompt, exactly as a live terminal types.
+        var output = new TeardownFailingWriter(() => keys.Enqueue(Input('y').KeyInfo));
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => false,
+            _ => { },
+            () => !keys.IsEmpty,
+            () => keys.TryDequeue(out ConsoleKeyInfo key) ? key : throw new InvalidOperationException("No key available."),
+            output,
+            stdinIsBackground: () => false);
+        var gate = new ManualApprovalGate(console);
+
+        // The prompt rendered and the operator answered yes; only the closing newline failed.
         await gate.AcquireAsync(ct);
 
-        // The terminal detached after the key was read: rendering and teardown writes fail, the
-        // already-decided approval still stands and no route turns that into a 500.
-        await Assert.That(output.Attempts).IsGreaterThan(0);
+        await Assert.That(output.ToString()).Contains(Initial);
     }
 
     [Test, Timeout(10_000)]
@@ -586,6 +608,18 @@ public sealed class ManualApprovalTests
         }
     }
 
+    /// <summary>An output writer whose initial writes succeed and whose teardown newline fails.</summary>
+    private sealed class TeardownFailingWriter(Action? onWrite = null) : StringWriter
+    {
+        public override void Write(string? value)
+        {
+            onWrite?.Invoke();
+            base.Write(value);
+        }
+
+        public override void WriteLine() => throw new IOException("Terminal detached while closing.");
+    }
+
     private sealed class ApprovalPollClock : FakeTimeProvider
     {
         private readonly Channel<TimeSpan> _polls = Channel.CreateUnbounded<TimeSpan>();
@@ -617,7 +651,11 @@ public sealed class ManualApprovalTests
             return this;
         }
 
-        public void Prompt(string text) => Prompts.Enqueue(text);
+        public bool Prompt(string text)
+        {
+            Prompts.Enqueue(text);
+            return true;
+        }
 
         public ValueTask<ApprovalInput> ReadAsync(CancellationToken cancellationToken) => _inputs.Reader.ReadAsync(cancellationToken);
 

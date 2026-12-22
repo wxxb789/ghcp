@@ -156,8 +156,7 @@ public sealed class ResponsesResourcesHandler
         {
             payload = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
         }
-        catch (Exception error) when (error is IOException or HttpRequestException or ObjectDisposedException
-                or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
+        catch (Exception error) when (error is IOException or HttpRequestException or ObjectDisposedException or SocketException
             && exchange.Token.IsCancellationRequested
             && !context.RequestAborted.IsCancellationRequested)
         {

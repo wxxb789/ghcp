@@ -8,7 +8,7 @@ public sealed class OracleProvenanceTests
     private const string Codec = "tests/Ghcp.CodecTests/Fixtures/";
     private const string Host = "tests/Ghcp.HostTests/Fixtures/";
     private const string ProbeRoot = "docs/evidence/0012-upstream-queue-recovery/probes";
-    private const string ProvenanceFixture = "tests/Ghcp.CodecTests/Fixtures/Provenance/provenance.json";
+    private const string ProvenanceFixture = "tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/provenance.json";
     private const string LegacyProbeRoot = "docs/evidence/0008-responses-passthrough/probes";
     private const string LegacyManifest = "legacy-0008.manifest.json";
 
@@ -62,7 +62,11 @@ public sealed class OracleProvenanceTests
         var problems = new List<string>();
         foreach ((string directory, string pattern, SearchOption depth, int minimum) in FixtureRoots)
         {
-            string[] files = Directory.GetFiles(Path.Combine(root, directory), pattern, depth);
+            // The provenance manifest is a probe mirror, not an oracle fixture: it is compared
+            // byte-for-byte with the probe copy and has no per-file manifest entry of its own.
+            string[] files = Directory.GetFiles(Path.Combine(root, directory), pattern, depth)
+                .Where(file => !string.Equals(Relative(root, file), ProvenanceFixture, StringComparison.Ordinal))
+                .ToArray();
             if (files.Length < minimum)
             {
                 problems.Add($"{directory}/{pattern}: {files.Length} < {minimum}");

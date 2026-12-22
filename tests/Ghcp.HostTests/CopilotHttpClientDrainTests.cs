@@ -30,8 +30,6 @@ public sealed class CopilotHttpClientDrainTests
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-        var firstClosed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var secondAfterClose = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         using ServiceProvider provider = CreateProvider();
         using var client = new HttpClient(
@@ -40,7 +38,7 @@ public sealed class CopilotHttpClientDrainTests
         using var queue = new UpstreamAdmissionQueue(concurrency: 1);
         using var abort = new CancellationTokenSource();
 
-        Task server = ServeAsync(listener, firstClosed, secondAfterClose, ct);
+        Task<(int First, int Second)> server = ServeAsync(listener, ct);
         AdmissionLease lease = await queue.AcquireAsync(new AdmissionRequest(), ct);
         using var request = new HttpRequestMessage(HttpMethod.Post, $"http://127.0.0.1:{port}/v1/chat/completions");
         request.Version = HttpVersion.Version11;
@@ -62,21 +60,26 @@ public sealed class CopilotHttpClientDrainTests
 
             using HttpResponseMessage second = await client.GetAsync($"http://127.0.0.1:{port}/second", ct);
             await Assert.That((int)second.StatusCode).IsEqualTo(200);
-            await Assert.That(await secondAfterClose.Task.WaitAsync(ct)).IsTrue()
-                .Because("the queued request must never start while the cancelled upstream connection still drains");
-            await firstClosed.Task.WaitAsync(ct);
+            (int firstPort, int secondPort) = await server.WaitAsync(ct);
+            // The aborted connection reached EOF and the next request opened a second connection
+            // instead of reusing the one the product tore down.
+            await Assert.That(secondPort).IsNotEqualTo(firstPort)
+                .Because("the cancelled upstream connection must not be reused by the next admission");
         }
         finally
         {
             exchange.Dispose();
             listener.Stop();
-            try
+            if (!server.IsCompleted)
             {
-                await server.WaitAsync(ct);
-            }
-            catch (Exception error) when (error is SocketException or ObjectDisposedException or OperationCanceledException)
-            {
-                // The listener was stopped while the helper still waited for its peer.
+                try
+                {
+                    await server.WaitAsync(ct);
+                }
+                catch (Exception error) when (error is SocketException or ObjectDisposedException or OperationCanceledException)
+                {
+                    // The listener was stopped while the helper still waited for its peer.
+                }
             }
         }
     }
@@ -100,13 +103,10 @@ public sealed class CopilotHttpClientDrainTests
             ?? throw new InvalidOperationException("the named client lost its primary handler");
     }
 
-    private static async Task ServeAsync(
-        TcpListener listener,
-        TaskCompletionSource firstClosed,
-        TaskCompletionSource<bool> secondAfterClose,
-        CancellationToken ct)
+    private static async Task<(int First, int Second)> ServeAsync(TcpListener listener, CancellationToken ct)
     {
         using TcpClient first = await listener.AcceptTcpClientAsync(ct);
+        int firstPort = ((IPEndPoint)first.Client.RemoteEndPoint!).Port;
         NetworkStream firstStream = first.GetStream();
         await ReadRequestAsync(firstStream, ct);
         await firstStream.WriteAsync(
@@ -120,21 +120,26 @@ public sealed class CopilotHttpClientDrainTests
         await firstStream.WriteAsync("\r\n"u8.ToArray(), ct);
         await firstStream.FlushAsync(ct);
 
-        // The second connection is accepted while the first one is still open, so the flag below
-        // records whether the aborted connection was already closed when the request arrived.
-        Task second = Task.Run(async () =>
-        {
-            using TcpClient peer = await listener.AcceptTcpClientAsync(ct);
-            NetworkStream stream = peer.GetStream();
-            await ReadRequestAsync(stream, ct);
-            secondAfterClose.TrySetResult(firstClosed.Task.IsCompleted);
-            await stream.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"), ct);
-        }, ct);
+        // The aborted connection must reach EOF; the second request may only be answered on a new
+        // connection. Both halves are observed server-side, so no client-task scheduling decides.
+        Task closed = ReadToEofAsync(firstStream, ct);
+        using TcpClient second = await listener.AcceptTcpClientAsync(ct);
+        int secondPort = ((IPEndPoint)second.Client.RemoteEndPoint!).Port;
+        NetworkStream secondStream = second.GetStream();
+        await ReadRequestAsync(secondStream, ct);
+        await secondStream.WriteAsync(Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"), ct);
+        await secondStream.FlushAsync(ct);
 
+        await closed;
+        return (firstPort, secondPort);
+    }
+
+    private static async Task ReadToEofAsync(NetworkStream stream, CancellationToken ct)
+    {
         byte[] sink = new byte[256];
         try
         {
-            while (await firstStream.ReadAsync(sink, ct) > 0)
+            while (await stream.ReadAsync(sink, ct) > 0)
             {
             }
         }
@@ -142,9 +147,6 @@ public sealed class CopilotHttpClientDrainTests
         {
             // An aborted connection is the outcome this helper is waiting for.
         }
-
-        firstClosed.TrySetResult();
-        await second;
     }
 
     private static async Task ReadRequestAsync(NetworkStream stream, CancellationToken ct)

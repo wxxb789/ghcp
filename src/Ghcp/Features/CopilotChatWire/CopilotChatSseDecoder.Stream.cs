@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.IO.Pipelines;
+using System.Net.Sockets;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Sse;
@@ -77,7 +78,9 @@ public sealed partial class CopilotChatSseDecoder
                     pipe.AdvanceTo(reader.Position, result.Buffer.End);
                 }
 
-                if (result.IsCompleted)
+                // A cancellation that interrupted the final buffer truncated the stream: completing
+                // it here would emit a synthetic normal message_stop for a deadline cut.
+                if (result.IsCompleted && !cancellationToken.IsCancellationRequested)
                 {
                     decoder.Complete(emitEvent);
                 }
@@ -105,12 +108,26 @@ public sealed partial class CopilotChatSseDecoder
             {
                 await pipe.CompleteAsync();
             }
+            catch (Exception exception) when (IsTeardown(exception))
+            {
+                // Teardown of an aborted upstream never replaces the terminal classification.
+            }
             finally
             {
-                await upstream.DisposeAsync();
+                try
+                {
+                    await upstream.DisposeAsync();
+                }
+                catch (Exception exception) when (IsTeardown(exception))
+                {
+                    // A detached upstream still released its admission slot.
+                }
             }
         }
     }
+
+    private static bool IsTeardown(Exception exception) =>
+        exception is OperationCanceledException or IOException or SocketException or ObjectDisposedException;
 
     private static async Task<bool> WriteReadFailureAsync(
         CopilotChatSseDecoder decoder,
@@ -119,10 +136,10 @@ public sealed partial class CopilotChatSseDecoder
         Func<CancellationToken, ValueTask<FlushResult>> flush,
         CancellationToken cancellationToken)
     {
-        if (cancellationToken.IsCancellationRequested)
-        {
-            return false;
-        }
+        // A teardown failure under a canceled token is the deadline or the client, never a clean
+        // end of stream: the throw lets the caller's filter tell the two apart and record the
+        // upstream failure when the deadline won.
+        cancellationToken.ThrowIfCancellationRequested();
 
         ProxyError error = ProxyErrorMapping.IsTimeoutLike(exception)
             ? new ProxyError(ProxyErrorKind.Timeout, 504, ProxyErrorMapping.TimeoutMessage)

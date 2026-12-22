@@ -191,7 +191,11 @@ public sealed class RequestGuardRouteTests
 
         public IApprovalPrompt OpenPrompt() => this;
 
-        public void Prompt(string text) => Prompts.Add(text);
+        public bool Prompt(string text)
+        {
+            Prompts.Add(text);
+            return true;
+        }
 
         public ValueTask<ApprovalInput> ReadAsync(CancellationToken cancellationToken)
         {

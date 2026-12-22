@@ -36,6 +36,7 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(ModelCatalogTests), violations);
         Inspect(typeof(CopilotChatWireRequestTests), violations);
         Inspect(typeof(CopilotChatFrameProjectionTests), violations);
+        Inspect(typeof(AnthropicToChatStreamTests), violations);
         Inspect(typeof(OpenAiChatRequestValidatorTests), violations);
         Inspect(typeof(CopilotMessagesWireRequestTests), violations);
         Inspect(typeof(CopilotResponsesWireRequestTests), violations);

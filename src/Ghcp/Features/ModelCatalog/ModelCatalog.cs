@@ -136,8 +136,7 @@ public sealed class ModelCatalog
                 CopilotModelsJsonContext.Default.CopilotModelsResponse,
                 exchange.Token);
         }
-        catch (Exception ex) when (ex is IOException or HttpRequestException or ObjectDisposedException
-                or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or ObjectDisposedException or SocketException
             && exchange.Token.IsCancellationRequested
             && !cancellationToken.IsCancellationRequested)
         {

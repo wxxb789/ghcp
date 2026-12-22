@@ -76,7 +76,12 @@ public sealed partial class ManualApprovalGate(
         {
             cancellationToken.ThrowIfCancellationRequested();
             using IApprovalPrompt prompt = console.OpenPrompt();
-            prompt.Prompt(PromptText + " (Y/n)");
+            if (!prompt.Prompt(PromptText + " (Y/n)"))
+            {
+                // An operator can never approve a prompt that did not reach the terminal.
+                return false;
+            }
+
             bool selectedYes = true;
             while (true)
             {

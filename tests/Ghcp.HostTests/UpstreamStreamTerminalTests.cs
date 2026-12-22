@@ -93,6 +93,42 @@ public sealed class UpstreamStreamTerminalTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task TranslatedMessagesDeadlineTeardownFailureRecordsTheUpstreamFailure(CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        var upstream = new FailingUpstreamStream();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, modelsBody: Catalog,
+            upstreamTimeoutSeconds: 3, upstreamQueueConcurrency: 1, wrapPrimary: inner =>
+            {
+                var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                return new DelegateHttpHandler((request, token) => request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath
+                    ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(upstream) })
+                    : invoker.SendAsync(request, token));
+            });
+        upstream.Frame = Encoding.UTF8.GetBytes(
+            "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"}}]}\n\n");
+
+        var writer = new TerminalDirectWriter();
+        var context = new DefaultHttpContext { RequestAborted = ct };
+        context.Request.ContentType = "application/json";
+        context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(
+            Messages(TranslatedMessagesSource, ",\"stream\":true")));
+        context.Features.Set<IHttpResponseBodyFeature>(new FlowControlledBodyFeature(writer));
+        GenerativePipelineRunner runner = app.Services.GetRequiredService<GenerativePipelineRunner>();
+        Task<PatchOutcome?> pending = runner.ExecuteAsync(context, ClientProtocol.AnthropicMessages, ct);
+        await writer.FirstFlush.WaitAsync(ct);
+
+        clock.Advance(TimeSpan.FromSeconds(3));
+
+        PatchOutcome outcome = await pending.WaitAsync(ct)
+            ?? throw new InvalidOperationException("the failing translated stream did not produce an outcome.");
+        // A teardown IOException under the deadline is the upstream failure, never a clean EOF, and
+        // the truncated stream must not be finalized with a synthetic message_stop.
+        await Assert.That(outcome.Effects.Contains("stream_upstream_failed")).IsTrue();
+        await Assert.That(Encoding.UTF8.GetString(writer.WrittenMemory.Span).Contains("message_stop")).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     [Arguments(ChatPath, ClientProtocol.OpenAiChat)]
     [Arguments(MessagesPath, ClientProtocol.AnthropicMessages)]
     [Arguments(ResponsesPath, ClientProtocol.OpenAiResponses)]
@@ -107,11 +143,16 @@ public sealed class UpstreamStreamTerminalTests
             {
                 var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
                 return new DelegateHttpHandler((request, token) => request.RequestUri?.AbsolutePath == wire
-                    ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body[0]) })
+                    ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new StreamContent(
+                            new ClockAdvancingStream(body, () => clock.Advance(TimeSpan.FromSeconds(3)))),
+                    })
                     : invoker.SendAsync(request, token));
             });
         body[0] = Encoding.UTF8.GetBytes(await FirstFrameAsync(app, route, ct));
 
+        // The deadline fires while EOF is confirmed, after the final flush, before classification.
         var writer = new TerminalDirectWriter();
         var context = new DefaultHttpContext { RequestAborted = ct };
         context.Request.ContentType = "application/json";
@@ -138,7 +179,11 @@ public sealed class UpstreamStreamTerminalTests
             {
                 var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
                 return new DelegateHttpHandler((request, token) => request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath
-                    ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body[0]) })
+                    ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new StreamContent(
+                            new ClockAdvancingStream(body, () => clock.Advance(TimeSpan.FromSeconds(3)))),
+                    })
                     : invoker.SendAsync(request, token));
             });
         body[0] = Encoding.UTF8.GetBytes(
@@ -158,6 +203,59 @@ public sealed class UpstreamStreamTerminalTests
 
         clock.Advance(TimeSpan.FromSeconds(3));
         await Assert.That(outcome.Effects.Contains("stream_upstream_failed")).IsFalse();
+    }
+
+    /// <summary>
+    /// Serves one frame and then reports the deadline teardown as a bare IO failure instead of a
+    /// cancellation, as a detached upstream connection does.
+    /// </summary>
+    private sealed class FailingUpstreamStream : Stream
+    {
+        private readonly TaskCompletionSource _canceled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int _delivered;
+
+        public byte[] Frame { get; set; } = [];
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (Interlocked.Exchange(ref _delivered, 1) == 0)
+            {
+                int count = Math.Min(buffer.Length, Frame.Length);
+                Frame.AsSpan(0, count).CopyTo(buffer.Span);
+                return count;
+            }
+
+            using CancellationTokenRegistration registration = cancellationToken.UnsafeRegister(
+                static state => ((TaskCompletionSource)state!).TrySetResult(), _canceled);
+            await _canceled.Task;
+            throw new IOException("upstream teardown failed");
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 
     /// <summary>Serves one frame and then keeps the connection open until the deadline cancels it.</summary>
@@ -220,6 +318,54 @@ public sealed class UpstreamStreamTerminalTests
         }
     }
 
+    /// <summary>Serves the whole body, then fires the deadline while reporting EOF.</summary>
+    private sealed class ClockAdvancingStream(byte[][] body, Action afterData) : Stream
+    {
+        private int _offset;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            byte[] bytes = body[0];
+            if (_offset < bytes.Length)
+            {
+                int count = Math.Min(buffer.Length, bytes.Length - _offset);
+                bytes.AsSpan(_offset, count).CopyTo(buffer.Span);
+                _offset += count;
+                return ValueTask.FromResult(count);
+            }
+
+            // The final frame was flushed; the deadline fires just before terminal classification.
+            afterData();
+            return ValueTask.FromResult(0);
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
     /// <summary>A downstream writer whose every flush drains immediately.</summary>
     private sealed class TerminalDirectWriter : PipeWriter
     {
@@ -227,6 +373,8 @@ public sealed class UpstreamStreamTerminalTests
         private readonly TaskCompletionSource _firstFlush = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public Task FirstFlush => _firstFlush.Task;
+
+        public ReadOnlyMemory<byte> WrittenMemory => _buffer.WrittenMemory;
 
         public override void Advance(int bytes) => _buffer.Advance(bytes);
 

@@ -165,11 +165,12 @@ public sealed class BclApprovalConsole : IApprovalConsole
         private bool _endOfInput;
         private int _width;
 
-        public void Prompt(string text)
+        public bool Prompt(string text)
         {
             if (console is null)
             {
-                return;
+                // A closed prompt renders nothing; its read path reports end of input and rejects.
+                return true;
             }
 
             try
@@ -188,11 +189,13 @@ public sealed class BclApprovalConsole : IApprovalConsole
 
                 output.Flush();
                 _width = text.Length;
+                return true;
             }
             catch (Exception error) when (error is IOException or InvalidOperationException)
             {
-                // The terminal detached while the prompt was rendered: the request still has to
-                // settle through the input path instead of failing the route with a 500.
+                // The terminal detached before the operator saw the prompt: the caller must reject
+                // instead of reading a decision for a prompt that was never rendered.
+                return false;
             }
         }
 

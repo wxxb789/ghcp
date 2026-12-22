@@ -131,15 +131,17 @@ public sealed class UpstreamTimeoutTests
     [Arguments(ChatPath, "io")]
     [Arguments(ChatPath, "aborted")]
     [Arguments(ChatPath, "disposed")]
+    [Arguments(ChatPath, "reset"), Arguments(MessagesPath, "reset")]
     [Arguments("/v1/responses/resp_bad", "io")]
     [Arguments("/v1/responses/resp_bad", "aborted")]
     [Arguments("/v1/responses/resp_bad", "disposed")]
+    [Arguments("/v1/responses/resp_bad", "reset")]
     [Arguments("/usage", "io")]
     [Arguments("/usage", "aborted")]
     [Arguments("/usage", "disposed")]
     [Arguments("/models", "io")]
     [Arguments("/models", "aborted")]
-    [Arguments("/models", "disposed")]
+    [Arguments("/models", "disposed"), Arguments("/models", "reset")]
     public async Task TotalDeadlineDuringBodyReadMapsTo504(string route, string fault, CancellationToken ct)
     {
         ObservingFakeTimeProvider clock = Clock();
@@ -162,7 +164,7 @@ public sealed class UpstreamTimeoutTests
         await body.Started.WaitAsync(ct);
         clock.Advance(TimeSpan.FromSeconds(3));
         using HttpResponseMessage response = await pending.WaitAsync(ct);
-        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct, anthropic: route == MessagesPath);
     }
 
     [Test, Timeout(10_000)]

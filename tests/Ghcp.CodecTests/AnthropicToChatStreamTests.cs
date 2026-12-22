@@ -125,6 +125,89 @@ public sealed class AnthropicToChatStreamTests
     }
 
     [Test, Timeout(10_000)]
+    [Arguments("io")]
+    [Arguments("socket")]
+    [Arguments("disposed")]
+    public async Task DeadlineTeardownWhileOpeningTheBodyThrowsCancellation(string kind, CancellationToken ct)
+    {
+        using var deadline = new CancellationTokenSource();
+        Exception failure = kind switch
+        {
+            "io" => new IOException("teardown failed"),
+            "socket" => new SocketException((int)SocketError.ConnectionReset),
+            _ => new ObjectDisposedException("upstream response"),
+        };
+        var output = new ArrayBufferWriter<byte>();
+        using var encoder = new AnthropicMessagesStreamEncoder(output);
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => CopilotChatSseDecoder.DecodeAsync(
+            _ =>
+            {
+                deadline.Cancel();
+                return Task.FromException<Stream>(failure);
+            },
+            encoder.Write,
+            FlushOpen,
+            deadline.Token));
+
+        // A teardown under the deadline is never reported as a clean end of stream.
+        await Assert.That(output.WrittenMemory.IsEmpty).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments("io")]
+    [Arguments("socket")]
+    [Arguments("disposed")]
+    public async Task DeadlineTeardownWhileReadingTheBodyThrowsCancellation(string kind, CancellationToken ct)
+    {
+        using var deadline = new CancellationTokenSource();
+        Exception failure = kind switch
+        {
+            "io" => new IOException("teardown failed"),
+            "socket" => new SocketException((int)SocketError.ConnectionReset),
+            _ => new ObjectDisposedException("upstream response"),
+        };
+        using var stream = new DeadlineFailingStream(deadline, failure);
+        var output = new ArrayBufferWriter<byte>();
+        using var encoder = new AnthropicMessagesStreamEncoder(output);
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => CopilotChatSseDecoder.DecodeAsync(
+            _ => Task.FromResult<Stream>(stream),
+            encoder.Write,
+            FlushOpen,
+            deadline.Token));
+
+        await Assert.That(stream.Disposed).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DeadlineDuringTheFinalBufferDecodeDoesNotEmitASyntheticStop(CancellationToken ct)
+    {
+        using var deadline = new CancellationTokenSource();
+        byte[] body = Encoding.UTF8.GetBytes(
+            "data: {\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"}}]}\n\n"
+            + "data: {\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n");
+        var output = new ArrayBufferWriter<byte>();
+        using var encoder = new AnthropicMessagesStreamEncoder(output);
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => CopilotChatSseDecoder.DecodeAsync(
+            _ => Task.FromResult<Stream>(new MemoryStream(body, writable: false)),
+            item =>
+            {
+                encoder.Write(item);
+                if (item.Kind == ConversationStreamEventKind.TextDelta)
+                {
+                    deadline.Cancel();
+                }
+            },
+            FlushOpen,
+            deadline.Token));
+
+        List<TranslatedStreamFixtureEvent> events = ReadEvents(output.WrittenMemory);
+        await Assert.That(events.Any(item => item.Event == "message_stop")).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task EmptyDataLineBeforeDoneCompletesCleanly(CancellationToken ct)
     {
         string sse =
@@ -430,6 +513,56 @@ public sealed class AnthropicToChatStreamTests
     private sealed class DisposalTrackingStream(byte[] bytes) : MemoryStream(bytes, writable: false)
     {
         public bool Disposed { get; private set; }
+
+        protected override void Dispose(bool disposing)
+        {
+            Disposed = true;
+            base.Dispose(disposing);
+        }
+
+        public override ValueTask DisposeAsync()
+        {
+            Disposed = true;
+            return base.DisposeAsync();
+        }
+    }
+
+    /// <summary>Reports the deadline teardown as a bare failure instead of a cancellation.</summary>
+    private sealed class DeadlineFailingStream(CancellationTokenSource deadline, Exception failure) : Stream
+    {
+        public bool Disposed { get; private set; }
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => false;
+
+        public override bool CanWrite => false;
+
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            deadline.Cancel();
+            return ValueTask.FromException<int>(failure);
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 
         protected override void Dispose(bool disposing)
         {
