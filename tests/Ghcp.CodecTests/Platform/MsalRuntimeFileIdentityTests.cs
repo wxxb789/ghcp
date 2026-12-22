@@ -27,6 +27,20 @@ public sealed class MsalRuntimeFileIdentityTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task WideAndNarrowIdentitiesAreDifferentFormatsAndNeverMatch(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        MsalRuntimeFileIdentity wide = Capture(7, 5, 0);
+        MsalRuntimeFileIdentity narrow = MsalRuntimeFileIdentity.Capture(new NoFileIdAbi(), 1, Legacy);
+
+        await Assert.That(wide.Wide).IsTrue();
+        await Assert.That(narrow.Wide).IsFalse();
+        // The low halves are identical, so comparing them would call a ReFS id and a legacy index equal.
+        await Assert.That(wide.Matches(narrow)).IsFalse();
+        await Assert.That(narrow.Matches(wide)).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task UnsupportedFileIdInfoFallsBackToTheLegacyIndex(CancellationToken ct)
     {
         MsalRuntimeFileIdentity fallback = MsalRuntimeFileIdentity.Capture(new NoFileIdAbi(), 1, Legacy);

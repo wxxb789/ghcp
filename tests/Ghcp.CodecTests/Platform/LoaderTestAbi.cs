@@ -12,6 +12,7 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal bool FakeLoadLibrary { get; set; }
     internal bool FakeDirectoryHandles { get; set; }
     internal bool FailLoadLibrary { get; set; }
+    internal bool FailNativeDirectoryHold { get; set; }
     internal uint? DriveTypeOverride { get; set; }
     internal string? FileSystemOverride { get; set; }
     internal string? FakeNativeFinalPath { get; set; }
@@ -65,6 +66,14 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal override nint CreateFileW(
         string path, uint access, uint share, nint securityAttributes, uint disposition, uint flags, nint template)
     {
+        // Holding a directory component is the only open that asks for FileListDirectory.
+        if (FailNativeDirectoryHold
+            && (access & 0x00000001) != 0
+            && string.Equals(Path.GetFileName(path), "native", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("directory handle failed");
+        }
+
         if (FakeDirectoryHandles && access != 0 && Directory.Exists(path))
         {
             lock (gate)

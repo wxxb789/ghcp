@@ -226,6 +226,63 @@ public sealed class M365BrokerChainTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task PassCapThatHitsAnInstallableEntryNeverReportsATopLevelInstallable(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var timeouts = new M365BrokerTimeouts(
+            TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(120), TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(60));
+        var a = new FakeM365Broker("msal", time) { Availability = new(M365AvailabilityKind.Installable, "not installed") };
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var blocked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var b = new FakeM365Broker("winrt", time)
+        {
+            Check = async _ =>
+            {
+                entered.TrySetResult();
+                await blocked.Task;
+                return new(M365AvailabilityKind.Installable, "not installed");
+            },
+        };
+        using var chain = new M365BrokerChain([a, b], time, timeouts, CancellationToken.None);
+        try
+        {
+            Task<M365BrokerResult<M365BrokerToken>> pending =
+                chain.TokenAsync(new(["msal", "winrt"]), static () => null, static _ => { }, ct);
+            await entered.Task.WaitAsync(ct);
+            time.Advance(timeouts.Pass);
+            M365BrokerResult<M365BrokerToken> result = await pending.WaitAsync(ct);
+
+            // The pass cap relabels the cancellation it caused, but the installable entry it landed on
+            // is never promoted to the top-level class.
+            await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
+            await Assert.That(result.Failure!.Entries!.Select(entry => entry.Class).ToArray())
+                .IsEquivalentTo([M365FailureClass.Installable, M365FailureClass.Timeout]);
+        }
+        finally
+        {
+            blocked.TrySetResult();
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task AccountListingThatReportsInstallableIsReportedAsUnavailable(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        var a = new FakeM365Broker("msal", time)
+        {
+            List = _ => ValueTask.FromResult(M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(
+                M365FailureClass.Installable, "listing says an install is required")),
+        };
+        using var chain = new M365BrokerChain([a], time, M365BrokerTimeouts.Default, CancellationToken.None);
+
+        M365BrokerResult<IReadOnlyList<M365BrokerAccount>> result = await chain.AccountsAsync(new(["msal"]), ct);
+
+        // The caller cannot install, so an installable entry is never the top-level result.
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        await Assert.That(result.Failure!.Entries!.Single().Class).IsEqualTo(M365FailureClass.Installable);
+    }
+
+    [Test, Timeout(10_000)]
     [Arguments(M365FailureClass.Backend)]
     [Arguments(M365FailureClass.Timeout)]
     public async Task HealthSkipEndsAtSixtySecondsWithoutStickiness(M365FailureClass kind, CancellationToken ct)

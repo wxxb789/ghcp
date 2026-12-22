@@ -8,41 +8,39 @@ internal static class M365BrokerDeadline
         Func<CancellationToken, ValueTask<M365BrokerResult<T>>> operation, TimeSpan duration,
         TimeProvider time, CancellationToken cancellationToken) where T : class
     {
+        using var attempt = new CancellationTokenSource();
         using var timer = new CancellationTokenSource(duration, time);
-        var gate = new M365DeadlineGate();
-        // Registered before the linked source so the timer's own callback records the ordering even
-        // when nothing else is waiting on the timer yet.
-        using CancellationTokenRegistration fired = timer.Token.Register(gate.TimerFired);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(timer.Token, cancellationToken);
+        var gate = new M365DeadlineGate(attempt);
+        // The timer's own callback records the win before the backend's token is cancelled; the
+        // registration order against the linked source therefore never decides anything.
+        using CancellationTokenRegistration fired = timer.Token.Register(gate.TriggerTimeout);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, attempt.Token);
         Task<M365BrokerResult<T>>? pending = null;
         try
         {
             linked.Token.ThrowIfCancellationRequested();
-            pending = Task.Run(() => operation(linked.Token).AsTask(), CancellationToken.None);
-            _ = pending.ContinueWith(
-                static (completed, state) =>
+            pending = Task.Run(
+                async () =>
                 {
-                    if (completed.IsCompletedSuccessfully)
-                    {
-                        ((M365DeadlineGate)state!).BackendReturned();
-                    }
+                    M365BrokerResult<T> result = await operation(linked.Token);
+                    // Recorded inside the call itself, before the task completes: a genuine backend
+                    // result, including a backend cancellation, is never misclassified.
+                    gate.TryCompleteBackend();
+                    return result;
                 },
-                gate,
-                CancellationToken.None,
-                TaskContinuationOptions.ExecuteSynchronously,
-                TaskScheduler.Default);
+                CancellationToken.None);
             M365BrokerResult<T> result = await pending.WaitAsync(linked.Token);
             linked.Token.ThrowIfCancellationRequested();
             return Settle(result, gate, cancellationToken);
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
         {
-            // The backend may have committed its result in the same instant the deadline fired. The
-            // committed result is the single arbiter and wins over a synthesized deadline failure; a
-            // still-pending call is never waited on, so the deadline stays strictly bounded.
-            if (pending is { IsCompletedSuccessfully: true } completed)
+            // The backend may have returned in the same instant the deadline fired. The gate decided
+            // which side won atomically; a backend that won completes its task immediately after
+            // recording that, and a still-pending call is never waited on, so the deadline stays bounded.
+            if (pending is not null && gate.BackendWon)
             {
-                return Settle(completed.Result, gate, cancellationToken);
+                return Settle(await pending, gate, cancellationToken);
             }
 
             if (pending is not null)
@@ -50,7 +48,7 @@ internal static class M365BrokerDeadline
                 _ = ObserveAsync(pending);
             }
 
-            return timer.IsCancellationRequested && !cancellationToken.IsCancellationRequested
+            return gate.TimedOut && !cancellationToken.IsCancellationRequested
                 ? M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded")
                 : M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
         }
@@ -58,9 +56,9 @@ internal static class M365BrokerDeadline
 
     /// <summary>
     /// A committed backend result stands, except for a cancellation the backend reports because the
-    /// per-call timer cancelled its own token *before* the call returned: that is a deadline failure, so
-    /// the chain keeps falling back instead of treating it as the caller abandoning the request. A
-    /// result the backend produced before the timer fired is never relabelled.
+    /// per-call timer cancelled its own token <em>before</em> the call returned: that is a deadline
+    /// failure, so the chain keeps falling back instead of treating it as the caller abandoning the
+    /// request. A result the backend produced before the timer fired is never relabelled.
     /// </summary>
     private static M365BrokerResult<T> Settle<T>(
         M365BrokerResult<T> result, M365DeadlineGate gate, CancellationToken cancellationToken)

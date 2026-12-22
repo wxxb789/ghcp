@@ -85,8 +85,10 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
     System32, Windows, CWD, `PATH`), not with the `SetDefaultDllDirectories` set. The spike C import table (49
     imports, all in System32 or KnownDLLs) is recorded in the evidence, so today's pinned bytes are not exploitable
     either way; the `0x800` flags remove the dependence on that fact. The pinned imports all resolve from System32
-    either way, so no behavioral test on the real DLL can tell the two flag sets apart; the System32-only flags are
-    proven by the fake function table and the guard rule (Load row), not by a decoy.
+    either way, and the sibling-decoy child process observes the difference directly: the `load-native-library`
+    mutation that adds `0x100` (`LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR`) turns `pinned-load` into `failed`, while the
+    unchanged flags load the same image. The System32-only flags are additionally proven by the fake function table
+    and the guard rule (Load row).
   - **Independent module reference per resolver call (F3).** NativeAOT's `FixupModuleCell` binds a cell with
     `Interlocked.CompareExchange` and calls `FreeLibrary` on the handle of a thread that loses the race. Each resolver
     invocation for `msalruntime` therefore returns a handle carrying its own module reference:
@@ -169,7 +171,11 @@ calls its C API directly. 0019 registered `msal` as `UnsupportedM365TokenBroker(
 - **Install state mapping** (`GetInstallState` / `GetAvailabilityAsync`): not installed and not in backoff ->
   `NotInstalled` / `Installable`; install running -> `Installing` / `Installable`; verified and loaded -> `Installed`
   (path, version `0.20.7`, `Verified = true`) / `Ready`; failed or in backoff -> `Failed` (cause) / `Unavailable`
-  (cause). `GetInstallState` and `GetAvailabilityAsync` never create `<app dir>/native` and never download.
+  (cause), and a cached image that fails verification -> `NotInstalled` / `Installable` (rejection cause), since
+  only an install can replace it. `GetInstallState` and `GetAvailabilityAsync` never create `<app dir>/native`,
+  never download, never delete a rejected image and never record a backoff: reporting the state (`m365 status`) is
+  read-only. The active probe a token request runs before its operation is what removes a rejected image and starts
+  the backoff, so a status query never changes what a later request observes.
 - **One-shot CLI and background install.** `m365 token|login` do not wait for a background install the chain starts.
   The install runs under the chain's `stopping` token; a process exit mid-download leaves at most a `.tmp-*` file,
   which the next start removes (stale-temp row).

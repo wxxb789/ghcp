@@ -72,6 +72,8 @@ public sealed partial class M365BrokerCredential : IDisposable
     {
         Flight current;
         bool start;
+        TokenWaiter waiter;
+        CancellationTokenRegistration registration;
         lock (sync)
         {
             if (ct.IsCancellationRequested)
@@ -87,6 +89,14 @@ public sealed partial class M365BrokerCredential : IDisposable
             start = flight is null;
             current = flight ??= new(options, identity);
             current.Waiters++;
+            waiter = new TokenWaiter(this, current);
+            // Registered under the same gate as the waiter count: the last caller that cancels cancels
+            // the shared flight synchronously, so the chain can never start a fallback or a background
+            // install after every caller is gone.
+            registration = ct.Register(
+                static state => ((TokenWaiter)state!).OnCancelled(),
+                waiter,
+                useSynchronizationContext: false);
         }
 
         if (start)
@@ -94,32 +104,49 @@ public sealed partial class M365BrokerCredential : IDisposable
             _ = AcquireAsync(current);
         }
 
-        try
+        using (registration)
         {
-            return await current.Completion.Task.WaitAsync(ct);
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-            return Cancelled();
-        }
-        finally
-        {
-            lock (sync)
+            try
             {
-                // The shared flight is only abandoned when the waiter that leaves last really asked for
-                // cancellation on its own token, not merely because its completion raced the result.
-                if (--current.Waiters == 0
-                    && !current.Completion.Task.IsCompleted
-                    && ct.IsCancellationRequested)
-                {
-                    if (ReferenceEquals(flight, current))
-                    {
-                        flight = null;
-                    }
-
-                    current.Cancelling = current.Cancellation.CancelAsync();
-                }
+                return await current.Completion.Task.WaitAsync(ct);
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return Cancelled();
+            }
+            finally
+            {
+                LeaveWaiter(waiter, ct.IsCancellationRequested);
+            }
+        }
+    }
+
+    /// <summary>
+    /// One waiter leaves a flight, and the last cancelling waiter cancels the shared operation inline on
+    /// the cancelling thread. Nothing can resume on a continuation between that cancellation and the
+    /// chain observing it, so no fallback or background install starts after the caller left.
+    /// </summary>
+    private void LeaveWaiter(TokenWaiter waiter, bool cancelled)
+    {
+        lock (sync)
+        {
+            if (!waiter.Leave())
+            {
+                return;
+            }
+
+            Flight flight = waiter.Flight;
+            if (--flight.Waiters != 0 || !cancelled || flight.Completion.Task.IsCompleted)
+            {
+                return;
+            }
+
+            if (ReferenceEquals(this.flight, flight))
+            {
+                this.flight = null;
+            }
+
+            flight.Cancel();
         }
     }
 
@@ -185,17 +212,7 @@ public sealed partial class M365BrokerCredential : IDisposable
         }
         finally
         {
-            try
-            {
-                if (item.Cancelling is { } cancelling)
-                {
-                    await cancelling;
-                }
-            }
-            finally
-            {
-                item.Cancellation.Dispose();
-            }
+            item.Cancellation.Dispose();
         }
     }
 
@@ -215,7 +232,30 @@ public sealed partial class M365BrokerCredential : IDisposable
         internal CancellationTokenSource Cancellation { get; } = new();
         internal TaskCompletionSource<M365BrokerResult<M365BrokerToken>> Completion { get; } =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
-        internal Task? Cancelling;
         internal int Waiters;
+
+        /// <summary>Cancels the shared operation synchronously, so the chain observes it immediately.</summary>
+        internal void Cancel()
+        {
+            try
+            {
+                Cancellation.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // The flight already published its result and disposed the source.
+            }
+        }
+    }
+
+    private sealed class TokenWaiter(M365BrokerCredential owner, Flight flight)
+    {
+        private int left;
+
+        internal Flight Flight { get; } = flight;
+
+        internal bool Leave() => Interlocked.Exchange(ref left, 1) == 0;
+
+        internal void OnCancelled() => owner.LeaveWaiter(this, cancelled: true);
     }
 }

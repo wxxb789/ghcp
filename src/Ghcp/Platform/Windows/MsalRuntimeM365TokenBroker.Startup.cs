@@ -2,12 +2,17 @@ namespace Ghcp.Platform.Windows;
 
 internal sealed partial class MsalRuntimeM365TokenBroker
 {
-    private async ValueTask<M365BrokerResult<MsalRuntimeModule>> EnsureStartedAsync(CancellationToken cancellationToken)
+    private async ValueTask<M365BrokerResult<MsalRuntimeModule>> EnsureStartedAsync(
+        bool readOnly, CancellationToken cancellationToken)
     {
         M365BrokerResult<MsalRuntimeModule> prepared;
         try
         {
-            prepared = await provisioner.AcquireModuleAsync(cancellationToken);
+            // A read-only caller is reporting availability: the probe must not remove a rejected image
+            // nor record a backoff, so the state it observed stays exactly as it found it.
+            prepared = readOnly
+                ? await provisioner.CheckModuleAsync(cancellationToken)
+                : await provisioner.AcquireModuleAsync(cancellationToken);
         }
         catch (ObjectDisposedException)
         {

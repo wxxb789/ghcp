@@ -5,29 +5,25 @@ namespace Ghcp.Platform.Windows;
 [SupportedOSPlatform("windows")]
 internal sealed partial class MsalRuntimeProvisioner
 {
+    /// <summary>
+    /// Waits on a flight the caller is already counted on. The cancellation registration was created
+    /// under the same gate as that count, so this method only has to consume it.
+    /// </summary>
     private async ValueTask<M365BrokerResult<M365BackendInstallState>> WaitFlightAsync(
-        InstallFlight flight, CancellationToken cancellationToken)
+        FlightWaiter waiter, CancellationTokenRegistration registration, CancellationToken cancellationToken)
     {
-        var waiter = new FlightWaiter(this, flight);
-        Task<M365BrokerResult<M365BackendInstallState>> waiting =
-            flight.Completion.WaitAsync(cancellationToken);
-        // Registered after the wait, and never through a synchronization context: this callback then
-        // runs ahead of the wait's own cancellation in the same cancel pass, inline on the cancelling
-        // thread and under the gate the final commit takes, so the commit either already happened or
-        // can no longer happen when Cancel returns.
-        using CancellationTokenRegistration registration = cancellationToken.Register(
-            static state => ((FlightWaiter)state!).OnWaiterCancelled(),
-            waiter,
-            useSynchronizationContext: false);
-        try
+        using (registration)
         {
-            return await waiting;
-        }
-        finally
-        {
-            // Last line of defence for a cancellation delivered while this waiter was resuming: the
-            // last waiter that cancelled still decides that the final file is never placed.
-            LeaveFlight(waiter, abandoned: cancellationToken.IsCancellationRequested);
+            try
+            {
+                return await waiter.Flight.Completion.WaitAsync(cancellationToken);
+            }
+            finally
+            {
+                // Last line of defence for a cancellation delivered while this waiter was resuming: the
+                // last waiter that cancelled still decides that the final file is never placed.
+                LeaveFlight(waiter, abandoned: cancellationToken.IsCancellationRequested);
+            }
         }
     }
 

@@ -5,7 +5,24 @@ namespace Ghcp.Platform.Windows;
 [SupportedOSPlatform("windows")]
 internal sealed partial class MsalRuntimeProvisioner
 {
-    public async ValueTask<M365BrokerResult<MsalRuntimeModule>> AcquireModuleAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Active probe used before an operation: a cached image that fails verification is removed, so a
+    /// later install can repair it, and a failure starts the backoff that keeps a broken host from
+    /// re-verifying the same bytes on every request.
+    /// </summary>
+    public ValueTask<M365BrokerResult<MsalRuntimeModule>> AcquireModuleAsync(
+        CancellationToken cancellationToken) =>
+        ValueTask.FromResult(Probe(removeRejected: true, cancellationToken));
+
+    /// <summary>
+    /// Read-only probe for availability reporting: a rejected image is reported instead of deleted and
+    /// no backoff is recorded, so merely reporting the state (`m365 status`) never changes what a later
+    /// request observes.
+    /// </summary>
+    public ValueTask<M365BrokerResult<MsalRuntimeModule>> CheckModuleAsync(CancellationToken cancellationToken) =>
+        ValueTask.FromResult(Probe(removeRejected: false, cancellationToken));
+
+    private M365BrokerResult<MsalRuntimeModule> Probe(bool removeRejected, CancellationToken cancellationToken)
     {
         long generation;
         lock (sync)
@@ -39,8 +56,8 @@ internal sealed partial class MsalRuntimeProvisioner
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            VerifyExisting(finalPath, removeRejected: true, cancellationToken);
-            probed = Load(finalPath, removeRejected: true, cancellationToken);
+            VerifyExisting(finalPath, removeRejected, cancellationToken);
+            probed = Load(finalPath, removeRejected, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             MsalRuntimeModule? published = PublishColdProbe(probed, generation, cancellationToken);
             if (published is null)
@@ -61,7 +78,12 @@ internal sealed partial class MsalRuntimeProvisioner
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            return ColdProbeFailure(ex.Message, generation, cancellationToken);
+            // Only an install can repair a rejected image, so the read-only probe reports it as
+            // installable and leaves the bytes for the install to replace.
+            M365FailureClass kind = !removeRejected && ex is MsalRuntimeImageRejectedException
+                ? M365FailureClass.Installable
+                : M365FailureClass.Unavailable;
+            return ProbeFailure(kind, ex.Message, generation, writeBackoff: removeRejected, cancellationToken);
         }
         finally
         {
@@ -74,11 +96,16 @@ internal sealed partial class MsalRuntimeProvisioner
     }
 
     /// <summary>
-    /// Records a cold probe failure only while no newer publication or flight happened, and otherwise
-    /// reports the state that actually won, so a stale probe never reports a timeout-style backoff.
+    /// Reports a cold probe failure, touching the recorded state only for an active probe: a failure of
+    /// a read-only report is returned without starting a backoff, and a probe the caller cancelled is
+    /// never reported as the on-disk state that would start an install.
     /// </summary>
-    private M365BrokerResult<MsalRuntimeModule> ColdProbeFailure(
-        string cause, long generation, CancellationToken cancellationToken)
+    private M365BrokerResult<MsalRuntimeModule> ProbeFailure(
+        M365FailureClass kind,
+        string cause,
+        long generation,
+        bool writeBackoff,
+        CancellationToken cancellationToken)
     {
         lock (sync)
         {
@@ -87,11 +114,17 @@ internal sealed partial class MsalRuntimeProvisioner
                 return CurrentStateCore();
             }
 
-            // A probe the caller cancelled reports the state that won and never starts a backoff: its
+            // A probe the caller cancelled reports a cancellation and never starts a backoff: its
             // verifier may surface a non-cancellation exception while the caller is already gone.
             if (cancellationToken.IsCancellationRequested)
             {
-                return CurrentStateCore();
+                return M365BrokerResults.Fail<MsalRuntimeModule>(
+                    M365FailureClass.Cancelled, "MSALRuntime availability check cancelled");
+            }
+
+            if (!writeBackoff)
+            {
+                return M365BrokerResults.Fail<MsalRuntimeModule>(kind, cause);
             }
 
             lastFailure = cause;

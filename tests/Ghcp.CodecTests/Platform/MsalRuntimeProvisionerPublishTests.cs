@@ -117,10 +117,10 @@ public sealed class MsalRuntimeProvisionerPublishTests
                 Task.Run(async () => await provisioner.AcquireModuleAsync(ct), ct),
                 Task.Run(async () => await provisioner.AcquireModuleAsync(ct), ct),
             ];
-            M365BrokerResult<MsalRuntimeModule>[] results = await Task.WhenAll(probes).WaitAsync(ct);
 
             try
             {
+                M365BrokerResult<MsalRuntimeModule>[] results = await Task.WhenAll(probes).WaitAsync(ct);
                 await Assert.That(results.All(result => result.Failure is null)).IsTrue();
                 await Assert.That(ReferenceEquals(results[0].Value, results[1].Value)).IsTrue();
                 await Assert.That(loads.Count).IsEqualTo(2);

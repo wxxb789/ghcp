@@ -123,12 +123,9 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private ValueTask<M365BrokerResult<M365BackendInstallState>> StartInstallAsync(
         Action<string>? notice, bool honorBackoff, CancellationToken cancellationToken)
     {
-        if (cancellationToken.IsCancellationRequested)
-        {
-            return ValueTask.FromCanceled<M365BrokerResult<M365BackendInstallState>>(cancellationToken);
-        }
-
         InstallFlight flight;
+        FlightWaiter waiter;
+        CancellationTokenRegistration registration;
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -142,6 +139,12 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             {
                 return ValueTask.FromResult(M365BrokerResults.Fail<M365BackendInstallState>(
                     M365FailureClass.Unavailable, backoffFailure));
+            }
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                // Never counted as a waiter and never the reason a flight (and its worker) starts.
+                return ValueTask.FromCanceled<M365BrokerResult<M365BackendInstallState>>(cancellationToken);
             }
 
             if (RunningFlight() is { } existing)
@@ -162,9 +165,17 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 flight.Start(() => InstallCoreAsync(notice, flight, cancellation.Token));
                 AttachFlightCleanup(flight);
             }
+
+            waiter = new FlightWaiter(this, flight);
+            // Registered under the same gate as the waiter count and the worker start: there is no
+            // window in which a cancelled caller is still counted, or still able to let the flight run.
+            registration = cancellationToken.Register(
+                static state => ((FlightWaiter)state!).OnWaiterCancelled(),
+                waiter,
+                useSynchronizationContext: false);
         }
 
-        return WaitFlightAsync(flight, cancellationToken);
+        return WaitFlightAsync(waiter, registration, cancellationToken);
     }
 
     /// <summary>

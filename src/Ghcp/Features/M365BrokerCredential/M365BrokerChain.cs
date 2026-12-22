@@ -116,7 +116,7 @@ internal sealed class M365BrokerChain(
         Func<IM365TokenBroker, CancellationToken, ValueTask<M365BrokerResult<T>>> operation,
         CancellationToken cancellationToken) where T : class
     {
-        using var cap = mode == PassKind.Silent ? new CancellationTokenSource(timeouts.Pass, time) : null;
+        using M365PassCap? cap = mode == PassKind.Silent ? new M365PassCap(time, timeouts.Pass) : null;
         using var pass = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, cap?.Token ?? default, stopping);
         var entries = new List<M365BackendFailure>();
         foreach (string name in options.AuthBackends)
@@ -124,11 +124,14 @@ internal sealed class M365BrokerChain(
             // Both the caller's own token and the pass token (caller, pass cap and stopping) must be
             // clear before another backend is tried: neither a caller cancellation nor a stopping host
             // may spend a fallback.
-            if (cancellationToken.IsCancellationRequested || pass.IsCancellationRequested)
+            if (cancellationToken.IsCancellationRequested || pass.IsCancellationRequested || cap?.TimedOut == true)
             {
-                return Fail<T>(entries, cap?.IsCancellationRequested == true
-                    && !cancellationToken.IsCancellationRequested
-                    ? M365FailureClass.Timeout : M365FailureClass.Cancelled);
+                return Fail<T>(
+                    entries,
+                    cap?.TimedOut == true && !cancellationToken.IsCancellationRequested
+                        ? M365FailureClass.Timeout
+                        : M365FailureClass.Cancelled,
+                    cancellationToken.IsCancellationRequested);
             }
 
             if (mode == PassKind.Silent && unhealthy.TryGetValue(name, out long since))
@@ -177,12 +180,16 @@ internal sealed class M365BrokerChain(
             }
 
             // Only an ambiguous cancellation is relabelled: a real interaction, account or unavailable
-            // failure that happened to overlap the pass cap keeps its own class.
-            if (failure.Class == M365FailureClass.Cancelled
-                && cap?.IsCancellationRequested == true
-                && !cancellationToken.IsCancellationRequested)
+            // failure that happened to overlap the pass cap keeps its own class. The gate decides
+            // atomically whether the cap fired before this call returned, so a backend's own
+            // cancellation that merely overlapped the cap is never rewritten.
+            if (failure.Class == M365FailureClass.Cancelled)
             {
-                failure = new(M365FailureClass.Timeout, null, "broker pass deadline exceeded");
+                cap?.TryCompleteBackend();
+                if (cap?.TimedOut == true && !cancellationToken.IsCancellationRequested)
+                {
+                    failure = new(M365FailureClass.Timeout, null, "broker pass deadline exceeded");
+                }
             }
 
             entries.Add(new(name, failure.Class, failure.Code, M365FailureText.Bound(failure.Cause)));
@@ -196,16 +203,26 @@ internal sealed class M365BrokerChain(
                 failure.Class is M365FailureClass.InteractionRequired or M365FailureClass.NoUniqueAccount or M365FailureClass.Cancelled ||
                 pass.IsCancellationRequested)
             {
-                return Fail<T>(entries, failure.Class);
+                return Fail<T>(entries, failure.Class, cancellationToken.IsCancellationRequested);
             }
         }
 
-        return Fail<T>(entries, mode == PassKind.Accounts ? M365FailureClass.Unavailable : null);
+        return Fail<T>(
+            entries, mode == PassKind.Accounts ? M365FailureClass.Unavailable : null,
+            cancellationToken.IsCancellationRequested);
     }
 
-    private static M365BrokerResult<T> Fail<T>(List<M365BackendFailure> entries, M365FailureClass? kind = null)
+    private static M365BrokerResult<T> Fail<T>(
+        List<M365BackendFailure> entries, M365FailureClass? kind = null, bool callerCancelled = false)
         where T : class
     {
+        // An exhausted backend that only needs an install is never a top-level installable: the caller
+        // cannot install, so it is reported as unavailable, and a caller that cancelled gets Cancelled.
+        if (kind == M365FailureClass.Installable)
+        {
+            kind = callerCancelled ? M365FailureClass.Cancelled : M365FailureClass.Unavailable;
+        }
+
         kind ??= entries.All(entry => entry.Class is M365FailureClass.Unavailable or M365FailureClass.Installable)
             ? M365FailureClass.Unavailable
             : entries[^1].Class == M365FailureClass.Timeout ? M365FailureClass.Timeout : M365FailureClass.Backend;

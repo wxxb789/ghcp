@@ -5,10 +5,6 @@ namespace Ghcp.Platform.Windows;
 
 internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget where T : class
 {
-    private const int Pending = 0;
-    private const int Abandoned = 1;
-    private const int Completed = 2;
-
     /// <summary>
     /// Where the synchronous native start call stands. Every transition happens under <see cref="sync"/>,
     /// together with the arbitration decision, so the handoff between the start call returning and a
@@ -18,10 +14,14 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     /// </summary>
     private enum StartPhase
     {
+        /// <summary>No native call has been admitted yet, so nothing exists to abandon.</summary>
+        NotStarted,
         Starting,
         Started,
         Failed,
         AbandonedDuringStart,
+        /// <summary>The cancellation won before admission: the export is never called at all.</summary>
+        CancelledBeforeStart,
     }
 
     /// <summary>Who decided the outcome: nobody yet, an abandonment (cancel or deadline), or the commit.</summary>
@@ -53,7 +53,7 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     private int resourcesReleased;
     private int cookieKept;
     private bool abandonmentOutstanding;
-    private StartPhase phase = StartPhase.Starting;
+    private StartPhase phase = StartPhase.NotStarted;
     private Arbitration arbitration = Arbitration.Pending;
     private nint asyncHandle;
     private nint rawResult;
@@ -112,9 +112,10 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
 
         beforeStart?.Invoke();
 
-        if (CancelledBeforeStart(cancellationToken))
+        if (!TryAdmit(cancellationToken))
         {
-            // The cancellation won before the export was invoked, so the export is never called at all.
+            // The cancellation won before the export was admitted, so no native call exists: nothing is
+            // abandoned and the abandonment cap never sees this caller.
             Drop();
             DropCallback();
             return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "MSALRuntime operation cancelled");
@@ -155,17 +156,6 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         if (startError != 0)
         {
             bool keepCookie = keepStartErrorCookie;
-            if (keepCookie)
-            {
-                // Retained before the error handle is decoded or released, under the lock the completion
-                // callback reads it under: a discovery callback that arrives late only releases its
-                // result instead of decoding it over the recorded start failure.
-                lock (sync)
-                {
-                    cookieKept = 1;
-                }
-            }
-
             try
             {
                 M365BrokerResult<T> failure = readError(startError);
@@ -217,14 +207,6 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     {
         if (startError != 0)
         {
-            if (keepStartErrorCookie)
-            {
-                lock (sync)
-                {
-                    cookieKept = 1;
-                }
-            }
-
             _ = abi.ReleaseError(startError);
             if (keepStartErrorCookie)
             {
@@ -305,6 +287,14 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     {
         lock (sync)
         {
+            if (phase == StartPhase.NotStarted)
+            {
+                // The start call was never admitted, so no native call exists and an abandonment slot
+                // must not be spent: admission observes this phase and returns without calling out.
+                phase = StartPhase.CancelledBeforeStart;
+                return;
+            }
+
             if (phase != StartPhase.Starting)
             {
                 return;
@@ -316,28 +306,23 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
     }
 
     /// <summary>
-    /// Refuses to admit the synchronous native start once the cancellation has won, under the same lock
-    /// the start handoff uses. The registration has already run (or runs before this returns), so the
-    /// phase check covers both orders.
+    /// Admits the synchronous native start, or refuses it once the cancellation has won, under the same
+    /// lock the start handoff uses. The registration has already run (or runs before this returns), so
+    /// the phase and token checks cover both orders.
     /// </summary>
-    private bool CancelledBeforeStart(CancellationToken cancellationToken)
+    private bool TryAdmit(CancellationToken cancellationToken)
     {
-        if (!cancellationToken.IsCancellationRequested)
-        {
-            return false;
-        }
-
         lock (sync)
         {
-            if (phase == StartPhase.Starting)
+            if (phase == StartPhase.NotStarted && !cancellationToken.IsCancellationRequested)
             {
-                phase = StartPhase.AbandonedDuringStart;
+                phase = StartPhase.Starting;
+                return true;
             }
 
-            _ = TryAbandon();
+            phase = StartPhase.CancelledBeforeStart;
+            return false;
         }
-
-        return true;
     }
 
     /// <summary>
@@ -349,6 +334,14 @@ internal sealed class MsalRuntimeOperation<T> : MsalRuntimeCompletion.ITarget wh
         lock (sync)
         {
             asyncHandle = handle;
+            if (startError != 0 && keepStartErrorCookie)
+            {
+                // Published under the lock the completion callback reads it under, before this method
+                // returns and the error handle is decoded or released: a callback that arrives late only
+                // releases its result instead of decoding it over the recorded start failure.
+                cookieKept = 1;
+            }
+
             if (phase == StartPhase.AbandonedDuringStart)
             {
                 return true;

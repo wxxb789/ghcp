@@ -19,6 +19,70 @@ public sealed class M365BrokerDeadlineTests
 
         // Only the per-call timer may turn a backend's own cancellation into a deadline failure.
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+
+        // The gate recorded the backend first; a deadline that would have fired later cannot rewrite it.
+        time.Advance(TimeSpan.FromSeconds(30));
+        await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Cancelled);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task TimerThatWinsRelabelsTheBackendCancellationItCaused(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        ValueTask<M365BrokerResult<object>> call = M365BrokerDeadline.RunAsync(
+            token =>
+            {
+                entered.Set();
+                release.Wait(TimeSpan.FromSeconds(5), ct);
+                return ValueTask.FromResult(
+                    M365BrokerResults.Fail<object>(M365FailureClass.Cancelled, "backend saw its token cancelled"));
+            },
+            TimeSpan.FromSeconds(30),
+            time,
+            ct);
+        try
+        {
+            await Task.Run(() => entered.Wait(TimeSpan.FromSeconds(5)), ct);
+            // The deadline records its win before it cancels the backend's token, so the cancellation
+            // the backend reports afterwards is a deadline failure even though it is reported in-band.
+            time.Advance(TimeSpan.FromSeconds(30));
+            M365BrokerResult<object> result = await call.AsTask().WaitAsync(ct);
+            await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task GateKeepsTheSideThatArrivedFirst(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        using (var backendFirst = new CancellationTokenSource())
+        {
+            var gate = new M365DeadlineGate(backendFirst);
+            gate.TryCompleteBackend();
+            gate.TriggerTimeout();
+
+            await Assert.That(gate.BackendWon).IsTrue();
+            await Assert.That(gate.TimedOut).IsFalse();
+            // A backend that already returned is never cancelled by a deadline that lost the race.
+            await Assert.That(backendFirst.IsCancellationRequested).IsFalse();
+        }
+
+        using (var timerFirst = new CancellationTokenSource())
+        {
+            var gate = new M365DeadlineGate(timerFirst);
+            gate.TriggerTimeout();
+            gate.TryCompleteBackend();
+
+            await Assert.That(gate.TimedOut).IsTrue();
+            await Assert.That(gate.BackendWon).IsFalse();
+            await Assert.That(timerFirst.IsCancellationRequested).IsTrue();
+        }
     }
 
     [Test, Timeout(10_000)]

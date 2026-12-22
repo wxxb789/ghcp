@@ -49,30 +49,42 @@ internal sealed partial class MsalRuntimeProvisioner
 
             var user = new SecurityIdentifier(currentUser);
             var directories = new MsalRuntimeInstallDirectories(abi);
-            string? error = HoldComponent(directories, appDirectory, native: false, currentUser);
-            if (error is not null)
+            bool transferred = false;
+            try
             {
-                directories.Dispose();
-                return error;
-            }
-
-            foreach (string directory in NativeDirectories())
-            {
-                if (!Directory.Exists(directory))
-                {
-                    MsalRuntimePathSecurity.CreateProtectedDirectory(directory, user);
-                }
-
-                error = HoldComponent(directories, directory, native: true, currentUser);
+                string? error = HoldComponent(directories, appDirectory, native: false, currentUser);
                 if (error is not null)
                 {
-                    directories.Dispose();
                     return error;
                 }
-            }
 
-            held = directories;
-            return null;
+                foreach (string directory in NativeDirectories())
+                {
+                    if (!Directory.Exists(directory))
+                    {
+                        MsalRuntimePathSecurity.CreateProtectedDirectory(directory, user);
+                    }
+
+                    error = HoldComponent(directories, directory, native: true, currentUser);
+                    if (error is not null)
+                    {
+                        return error;
+                    }
+                }
+
+                transferred = true;
+                held = directories;
+                return null;
+            }
+            finally
+            {
+                // Any failure after the first component, including one thrown while a later component is
+                // created or opened, closes every handle already held instead of parking them.
+                if (!transferred)
+                {
+                    directories.Dispose();
+                }
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.AccessControl.PrivilegeNotHeldException)
         {
@@ -190,8 +202,12 @@ internal sealed partial class MsalRuntimeProvisioner
     {
         uint share = ShareRead | ShareWrite;
         uint access = FileListDirectory | FileReadAttributes | ReadControl;
+        // Only a native component is DACL-repaired, so only it needs WriteDac. `appDirectory` and its
+        // ancestors are verified through their descriptors and never modified, so demanding WriteDac
+        // there would require a right the install never uses.
         nint handle = abi.CreateFileW(
-            path, access | WriteDac, share, 0, OpenExisting, FlagBackupSemantics | FlagOpenReparsePoint, 0);
+            path, native ? access | WriteDac : access, share, 0, OpenExisting,
+            FlagBackupSemantics | FlagOpenReparsePoint, 0);
         if ((handle == 0 || handle == -1) && native)
         {
             handle = abi.CreateFileW(

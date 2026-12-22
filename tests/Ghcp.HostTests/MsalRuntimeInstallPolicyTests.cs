@@ -487,6 +487,35 @@ public sealed class MsalRuntimeInstallPolicyTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task ReadOnlyCheckReportsARejectedImageAndLeavesItForTheInstallToReplace(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using MsalRuntimeProvisioner provisioner = fixture.Create((path, _, _, _) =>
+            Path.GetFileName(path) == "msalruntime.dll"
+                ? new AuthenticodeVerifier.Outcome(false, false, "policy refused test signature")
+                : new AuthenticodeVerifier.Outcome(true, false, null));
+        WindowsTestDirectory.CreateProtectedTree(
+            fixture.Directory,
+            Path.GetRelativePath(fixture.Directory, Path.GetDirectoryName(provisioner.FinalPath)!));
+        await File.WriteAllBytesAsync(provisioner.FinalPath, SyntheticMsalPackage.DefaultImage(), ct);
+
+        M365BrokerResult<MsalRuntimeModule> reported = await provisioner.CheckModuleAsync(ct);
+
+        // Reporting the state never deletes the image and never starts a backoff: a later install is
+        // the only thing that replaces the rejected bytes.
+        await Assert.That(reported.Failure?.Class).IsEqualTo(M365FailureClass.Installable);
+        await Assert.That(reported.Failure!.Cause).Contains("policy refused test signature");
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
+        await Assert.That(provisioner.GetInstallState().Kind).IsEqualTo(M365InstallKind.NotInstalled);
+
+        M365BrokerResult<MsalRuntimeModule> active = await provisioner.AcquireModuleAsync(ct);
+
+        await Assert.That(active.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsFalse();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task AcquireBlocksConcurrentReplacementDuringVerificationAndRemovesRejectedFile(CancellationToken ct)
     {
         await using var fixture = new InstallFixture();

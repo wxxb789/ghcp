@@ -145,6 +145,89 @@ public sealed class MsalRuntimeProvisionerWalkTests
 
     private static readonly Uri LoopbackFeed = new("http://127.0.0.1:1/package");
 
+    [Test, RunOn(OS.Windows), NotInParallel, Timeout(10_000)]
+    public async Task AppDirectoryHoldNeverRequestsWriteDacWhileNativeComponentsDo(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            byte[] package = await File.ReadAllBytesAsync(MsalRuntimeTestSupport.CachedPackage(), ct);
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true };
+            using var provisioner = new MsalRuntimeProvisioner(
+                appDirectory,
+                () => new HttpClient(new PackageHandler(package)),
+                TimeProvider.System,
+                abi: abi,
+                pin: MsalRuntimePins.X64,
+                revocation: AuthenticodeVerifier.RevocationMode.None,
+                primaryFeed: LoopbackFeed,
+                fallbackFeed: LoopbackFeed,
+                verifier: (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null));
+
+            M365BrokerResult<M365BackendInstallState> result = await provisioner.InstallAsync(null, ct);
+
+            await Assert.That(result.Value?.Kind).IsEqualTo(M365InstallKind.Installed);
+            const uint ListDirectory = 0x00000001;
+            const uint WriteDac = 0x00040000;
+            const uint NoDeleteShare = 0x00000003;
+            (string Path, uint Access)[] holds = abi.Opens
+                .Where(open => (open.Access & ListDirectory) != 0 && open.Share == NoDeleteShare)
+                .Select(open => (open.Path, open.Access))
+                .ToArray();
+            string app = Path.GetFullPath(appDirectory);
+            string native = Path.Combine(app, "native");
+            string[] nativeHolds =
+            [
+                native,
+                Path.Combine(native, "msalruntime"),
+                Path.Combine(native, "msalruntime", MsalRuntimePins.Version),
+                Path.GetDirectoryName(provisioner.FinalPath)!,
+            ];
+
+            // `appDirectory` is verified through its descriptors and never DACL-repaired, so holding it
+            // must not demand a right the install never uses.
+            await Assert.That(holds.Any(hold => hold.Path == app)).IsTrue();
+            await Assert.That(holds.Where(hold => hold.Path == app).Any(hold => (hold.Access & WriteDac) != 0))
+                .IsFalse();
+            // Every native component is repaired, so each held handle requested the repair right.
+            await Assert.That(nativeHolds.All(path =>
+                holds.Any(hold => hold.Path == path && (hold.Access & WriteDac) != 0))).IsTrue();
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task FailedNativeDirectorySetupClosesEveryHeldDirectoryHandle(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true, FailNativeDirectoryHold = true };
+            using var provisioner = new MsalRuntimeProvisioner(
+                appDirectory,
+                () => throw new InvalidOperationException("no client expected"),
+                TimeProvider.System,
+                abi: abi,
+                pin: MsalRuntimePins.X64,
+                revocation: AuthenticodeVerifier.RevocationMode.None,
+                verifier: (_, _, _, _) => new AuthenticodeVerifier.Outcome(true, false, null));
+
+            M365BrokerResult<M365BackendInstallState> result = await provisioner.InstallAsync(null, ct);
+
+            await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
+            await Assert.That(result.Failure?.Cause).Contains("directory handle failed");
+            // The app directory was already held when the native component failed: it is closed too.
+            await Assert.That(abi.LiveDirectoryHandles).IsEqualTo(0);
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
     private static DirectorySecurity PermissiveNativeDescriptor()
     {
         var security = new DirectorySecurity();

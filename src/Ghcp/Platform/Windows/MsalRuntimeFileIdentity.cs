@@ -27,7 +27,10 @@ internal readonly struct MsalRuntimeFileIdentity(
                 information.VolumeSerialNumber, (ulong)information.FileIndex, 0, wide: false);
 
     internal bool Matches(MsalRuntimeFileIdentity other) =>
-        VolumeSerialNumber == other.VolumeSerialNumber
+        // A 128-bit FILE_ID_INFO identity and a 64-bit fallback index are different formats: comparing
+        // their low halves would call a FAT32 file and a ReFS file the same object.
+        Wide == other.Wide
+        && VolumeSerialNumber == other.VolumeSerialNumber
         && FileIdLow == other.FileIdLow
-        && (!Wide || !other.Wide || FileIdHigh == other.FileIdHigh);
+        && FileIdHigh == other.FileIdHigh;
 }

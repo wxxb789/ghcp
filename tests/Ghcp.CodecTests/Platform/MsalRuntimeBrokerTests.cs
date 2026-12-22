@@ -40,7 +40,9 @@ public sealed class MsalRuntimeBrokerTests
             await Assert.That(abi.StartupCalls).IsEqualTo(1);
             await Assert.That(abi.LastPiiEnabled).IsEqualTo(0);
             await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
-            await Assert.That(provisioner.AcquireCalls).IsEqualTo(2);
+            // Availability reporting is a read-only probe, never the active acquire.
+            await Assert.That(provisioner.CheckCalls).IsEqualTo(2);
+            await Assert.That(provisioner.AcquireCalls).IsEqualTo(0);
         }
 
         await Assert.That(abi.ShutdownCalls).IsEqualTo(1);

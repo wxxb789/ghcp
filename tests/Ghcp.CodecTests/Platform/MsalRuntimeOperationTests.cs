@@ -463,6 +463,32 @@ public sealed class MsalRuntimeOperationTests
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task CancellationBeforeAdmissionNeverSpendsAnAbandonmentSlot(CancellationToken ct)
+    {
+        var abandonment = new BrokerAbandonment();
+        for (int index = 0; index < 3; index++)
+        {
+            abandonment.Started();
+        }
+
+        using var beforeStart = new CancellationTokenSource();
+        var harness = new OperationHarness(StartKind.DiscoverAccounts)
+        {
+            Abandonment = abandonment,
+            BeforeStart = beforeStart.Cancel,
+        };
+        M365BrokerResult<string> result = await harness.Run(beforeStart.Token);
+
+        // Three stuck native starts already hold the cap's slots; a caller that cancels before the
+        // export is admitted never enters it, so the fourth slot is never spent and the latch stays open.
+        await Assert.That(abandonment.Outstanding).IsEqualTo(3);
+        await Assert.That(abandonment.Disabled).IsFalse();
+        await Assert.That((result.Failure?.Class, harness.StartCalls, harness.Count, harness.CookieAllocated))
+            .IsEqualTo(((M365FailureClass?)M365FailureClass.Cancelled, 0, 0, false));
+        harness.Abi.AssertNoCallbackViolations();
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
     public async Task CancelledDiscoveryStartErrorsKeepTheRetainedCookieButNeverDisableMsal(CancellationToken ct)
     {
         var abandonment = new BrokerAbandonment();

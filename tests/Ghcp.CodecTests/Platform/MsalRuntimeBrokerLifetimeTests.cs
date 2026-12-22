@@ -88,10 +88,10 @@ public sealed class MsalRuntimeBrokerLifetimeTests
         var probe = new TaskCompletionSource<M365BrokerResult<MsalRuntimeModule>>(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var provisionerB = new FakeMsalRuntimeProvisioner();
-        int acquires = 0;
-        provisionerB.Acquire = token =>
+        int probes = 0;
+        provisionerB.Check = token =>
         {
-            if (Interlocked.Increment(ref acquires) == 1)
+            if (Interlocked.Increment(ref probes) == 1)
             {
                 entered.TrySetResult();
                 return new ValueTask<M365BrokerResult<MsalRuntimeModule>>(probe.Task.WaitAsync(token));

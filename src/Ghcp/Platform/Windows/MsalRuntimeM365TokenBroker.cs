@@ -113,7 +113,10 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
+                // Availability reporting is read-only: it never deletes a rejected cached image nor
+                // records a backoff, so `m365 status` cannot change what a later request observes.
+                M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(
+                    readOnly: true, cancellationToken);
                 if (ready.Failure is { } failure)
                 {
                     return new M365BackendAvailability(
@@ -165,7 +168,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
 
         try
         {
-            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
+            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(readOnly: false, cancellationToken);
             if (ready.Failure is { } failure)
             {
                 return M365BrokerResults.Fail<IReadOnlyList<M365BrokerAccount>>(failure);
@@ -265,7 +268,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
 
         try
         {
-            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
+            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(readOnly: false, cancellationToken);
             if (ready.Failure is { } failure)
             {
                 return M365BrokerResults.Fail<M365BrokerToken>(failure);
@@ -317,7 +320,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
 
         try
         {
-            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(cancellationToken);
+            M365BrokerResult<MsalRuntimeModule> ready = await EnsureStartedAsync(readOnly: false, cancellationToken);
             if (ready.Failure is { } failure)
             {
                 return M365BrokerResults.Fail<M365BrokerToken>(failure);
