@@ -1,15 +1,15 @@
 {
   "command": [
     "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-    "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\compare-manifests.ts",
-    "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\committed",
-    "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-    "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\regenerate.json"
+    "Q:\\.tools\\.temp\\tmp.QVMXM6LjHA\\tmp.7nsSAbP6rS\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\compare-manifests.ts",
+    "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/committed",
+    "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+    "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/regenerate.receipt.json"
   ],
   "generators": 5,
   "files": 952,
   "equal": true,
-  "head": "7a07e16fe6ca8b10c086346c122580781f18fb59",
+  "head": "b834717a2f8f81b260365a207aea3d00ba9412ca",
   "reference": {
     "path": "Q:/repos/ghc-proxy",
     "pin": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
@@ -17,167 +17,17 @@
     "sourceChangesRelativeToPin": [
       "A\tsrc/clients/msc-auth-payload.ts",
       "M\tsrc/clients/msc-auth.ts"
-    ]
+    ],
+    "isolation": "Clean local clone at checkoutHead with bun install --frozen-lockfile --ignore-scripts --offline against the Bun packagefeedproxy cache; temporary script copies pointed at the clone, committed scripts and provenance bytes untouched."
   },
   "bun": "1.4.5",
   "legacyCommits": [
-    "6518bd4c6e720fa9c5686329eb5fec7c009dc7e5",
-    "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
-    "fdb37a593119b0d4f7d8d83f5e13cc5e87c7b5a7"
+    "a82f62aaf8d3ffe178d2b4882d9bc6e955ca624d",
+    "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102"
   ],
-  "commands": {
-    "bunVersion": {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "--version"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    },
-    "referenceCommits": {
-      "argv": [
-        "git",
-        "-C",
-        "Q:/repos/ghc-proxy",
-        "rev-parse",
-        "a2ace268cae2ffef08ea228d3b350da9bf089b71^{commit}",
-        "HEAD"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    },
-    "referenceChanges": {
-      "argv": [
-        "git",
-        "-C",
-        "Q:/repos/ghc-proxy",
-        "diff",
-        "--name-status",
-        "a2ace268cae2ffef08ea228d3b350da9bf089b71",
-        "--",
-        "src",
-        "package.json",
-        "bun.lock"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    },
-    "referenceStatus": {
-      "argv": [
-        "git",
-        "-C",
-        "Q:/repos/ghc-proxy",
-        "status",
-        "--porcelain",
-        "--untracked-files=normal"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    },
-    "copy": {
-      "argv": [
-        "git",
-        "clone",
-        "--local",
-        "--no-hardlinks",
-        "--no-checkout",
-        "--config",
-        "core.autocrlf=false",
-        "Q:\\repos\\ghcp-wt\\g0012",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    },
-    "checkout": {
-      "argv": [
-        "git",
-        "-C",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "checkout",
-        "--detach",
-        "7a07e16fe6ca8b10c086346c122580781f18fb59"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    },
-    "candidateCommit": {
-      "argv": [
-        "git",
-        "-C",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "rev-parse",
-        "HEAD"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    },
-    "candidatePristine": {
-      "argv": [
-        "git",
-        "-C",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "status",
-        "--porcelain",
-        "--untracked-files=all"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    },
-    "legacyCommits": {
-      "argv": [
-        "git",
-        "-C",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "rev-parse",
-        "6518bd4^{commit}",
-        "a276373^{commit}",
-        "fdb37a593119b0d4f7d8d83f5e13cc5e87c7b5a7^{commit}"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    },
-    "regenerate": {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\run-oracles.ts"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0,
-      "env": {
-        "GHCP_REPO_ROOT": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "TEMP": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-        "TMP": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-        "TMPDIR": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y"
-      }
-    },
-    "compare": {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\compare-manifests.ts",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\committed",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\regenerate.json"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "exitCode": 0
-    }
-  },
-  "baseline": "Copied exact manifest bytes out of the clean detached checkout before deleting its old generator and auxiliary manifests.",
   "generatorCommands": [
     {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\capture-legacy-0008.ts"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "env": {
-        "GHCP_REPO_ROOT": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\capture-legacy-0008.ts",
-        "USERPROFILE": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\capture-legacy-0008.ts",
-        "XDG_CONFIG_HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\capture-legacy-0008.ts"
-      },
-      "stdout": "capture-legacy-0008.out.txt",
+      "script": "capture-legacy-0008.ts",
       "exitCode": 0,
       "result": {
         "generators": 5,
@@ -186,123 +36,52 @@
       }
     },
     {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\generate-admission-schedules.ts"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "env": {
-        "GHCP_REPO_ROOT": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-admission-schedules.ts",
-        "USERPROFILE": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-admission-schedules.ts",
-        "XDG_CONFIG_HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-admission-schedules.ts"
-      },
-      "stdout": "generate-admission-schedules.out.txt",
+      "script": "generate-admission-schedules.ts",
       "exitCode": 0,
       "result": {
-        "script": "generate-admission-schedules.ts",
         "bun": "1.4.5",
         "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
         "files": 735
       }
     },
     {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\generate-guard-spec.ts"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "env": {
-        "GHCP_REPO_ROOT": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-guard-spec.ts",
-        "USERPROFILE": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-guard-spec.ts",
-        "XDG_CONFIG_HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-guard-spec.ts"
-      },
-      "stdout": "generate-guard-spec.out.txt",
+      "script": "generate-guard-spec.ts",
       "exitCode": 0,
       "result": {
-        "script": "generate-guard-spec.ts",
         "bun": "1.4.5",
         "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
         "files": 2
       }
     },
     {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\generate-overload-fallback.ts"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "env": {
-        "GHCP_REPO_ROOT": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-overload-fallback.ts",
-        "USERPROFILE": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-overload-fallback.ts",
-        "XDG_CONFIG_HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-overload-fallback.ts"
-      },
-      "stdout": "generate-overload-fallback.out.txt",
+      "script": "generate-overload-fallback.ts",
       "exitCode": 0,
       "result": {
-        "script": "generate-overload-fallback.ts",
         "bun": "1.4.5",
         "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
         "files": 3
       }
     },
     {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\generate-recovery-policy.ts"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "env": {
-        "GHCP_REPO_ROOT": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-recovery-policy.ts",
-        "USERPROFILE": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-recovery-policy.ts",
-        "XDG_CONFIG_HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-recovery-policy.ts"
-      },
-      "stdout": "generate-recovery-policy.out.txt",
+      "script": "generate-recovery-policy.ts",
       "exitCode": 0,
       "result": {
-        "script": "generate-recovery-policy.ts",
         "bun": "1.4.5",
         "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
         "files": 2
       }
     },
     {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\generate-route-fixtures.ts"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "env": {
-        "GHCP_REPO_ROOT": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-route-fixtures.ts",
-        "USERPROFILE": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-route-fixtures.ts",
-        "XDG_CONFIG_HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\generate-route-fixtures.ts"
-      },
-      "stdout": "generate-route-fixtures.out.txt",
+      "script": "generate-route-fixtures.ts",
       "exitCode": 0,
       "result": {
-        "script": "generate-route-fixtures.ts",
         "bun": "1.4.5",
         "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
         "files": 210
       }
     },
     {
-      "argv": [
-        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
-        "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\provenance-ast.ts"
-      ],
-      "cwd": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y",
-      "env": {
-        "GHCP_REPO_ROOT": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\candidate",
-        "HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\provenance-ast.ts",
-        "USERPROFILE": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\provenance-ast.ts",
-        "XDG_CONFIG_HOME": "Q:\\.tools\\.temp\\ghcp-0012-regenerate-6z3rg12y\\ghcp-0012-oracle-home-yNIF8p\\provenance-ast.ts"
-      },
-      "stdout": "provenance-ast.out.txt",
+      "script": "provenance-ast.ts",
       "exitCode": 0,
       "result": {
         "typescript": "5.9.3",
@@ -331,5 +110,141 @@
       "byteEqual": true
     }
   },
-  "scratchRemoved": true
+  "baseline": "Copied exact manifest bytes out of the clean detached checkout before deleting its old generator and auxiliary manifests.",
+  "scratchRemoved": true,
+  "commands": {
+    "bunVersion": {
+      "argv": [
+        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
+        "--version"
+      ],
+      "exitCode": 0
+    },
+    "referenceClone": {
+      "argv": [
+        "git",
+        "clone",
+        "--quiet",
+        "--local",
+        "--no-hardlinks",
+        "--config",
+        "core.autocrlf=false",
+        "Q:/repos/ghc-proxy",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot/ghc-proxy"
+      ],
+      "exitCode": 0
+    },
+    "referenceCheckout": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot/ghc-proxy",
+        "checkout",
+        "--quiet",
+        "--detach",
+        "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f"
+      ],
+      "exitCode": 0
+    },
+    "referenceInstall": {
+      "argv": [
+        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
+        "install",
+        "--frozen-lockfile",
+        "--ignore-scripts",
+        "--offline"
+      ],
+      "env": {
+        "npm_config_registry": "https://packagefeedproxy.microsoft.io/npm/"
+      },
+      "cwd": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot/ghc-proxy",
+      "exitCode": 0
+    },
+    "referenceChanges": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot/ghc-proxy",
+        "diff",
+        "--name-status",
+        "a2ace268cae2ffef08ea228d3b350da9bf089b71",
+        "--",
+        "src",
+        "package.json",
+        "bun.lock"
+      ],
+      "exitCode": 0
+    },
+    "candidateClone": {
+      "argv": [
+        "git",
+        "clone",
+        "--quiet",
+        "--local",
+        "--no-hardlinks",
+        "--config",
+        "core.autocrlf=false",
+        "Q:/repos/ghcp-wt/g0012",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate"
+      ],
+      "exitCode": 0
+    },
+    "checkout": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+        "checkout",
+        "--quiet",
+        "--detach",
+        "b834717a2f8f81b260365a207aea3d00ba9412ca"
+      ],
+      "exitCode": 0
+    },
+    "candidatePristine": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      "exitCode": 0
+    },
+    "legacyCommits": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+        "rev-parse",
+        "a82f62aaf8d3ffe178d2b4882d9bc6e955ca624d^{commit}",
+        "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102^{commit}"
+      ],
+      "exitCode": 0
+    },
+    "regenerate": {
+      "argv": [
+        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate/docs/evidence/0012-upstream-queue-recovery/probes/run-oracles.ts"
+      ],
+      "env": {
+        "NODE_PATH": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot",
+        "GHCP_REPO_ROOT": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate"
+      },
+      "cwd": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS",
+      "exitCode": 0
+    },
+    "compare": {
+      "argv": [
+        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate/docs/evidence/0012-upstream-queue-recovery/probes/compare-manifests.ts",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/committed",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/regenerate.receipt.json"
+      ],
+      "cwd": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS",
+      "exitCode": 0
+    }
+  }
 }
