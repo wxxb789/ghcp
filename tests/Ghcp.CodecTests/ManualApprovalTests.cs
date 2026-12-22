@@ -20,25 +20,25 @@ public sealed class ManualApprovalTests
     [Arguments("capital-yes", "Y", "")]
     [Arguments("no", "n", "")]
     [Arguments("capital-no", "N", "")]
-    [Arguments("enter", "\r", "")]
-    [Arguments("left", "←\r", "N")]
-    [Arguments("right", "→\r", "N")]
-    [Arguments("up", "↑\r", "N")]
-    [Arguments("down", "↓\r", "N")]
-    [Arguments("h", "h\r", "N")]
-    [Arguments("j", "j\r", "N")]
-    [Arguments("k", "k\r", "N")]
-    [Arguments("l", "l\r", "N")]
-    [Arguments("capital-h", "H\r", "N")]
-    [Arguments("capital-j", "J\r", "N")]
-    [Arguments("capital-k", "K\r", "N")]
-    [Arguments("capital-l", "L\r", "N")]
-    [Arguments("twice", "→←\r", "NY")]
-    [Arguments("ignored-x", "x\r", "")]
-    [Arguments("ignored-tab", "\t\r", "")]
-    [Arguments("escape", "\u001b", "")]
-    [Arguments("escape", "\u0001", "")]
-    [Arguments("control-c", "\u0003", "")]
+    [Arguments("enter", "↵", "")]
+    [Arguments("left", "←↵", "N")]
+    [Arguments("right", "→↵", "N")]
+    [Arguments("up", "↑↵", "N")]
+    [Arguments("down", "↓↵", "N")]
+    [Arguments("h", "h↵", "N")]
+    [Arguments("j", "j↵", "N")]
+    [Arguments("k", "k↵", "N")]
+    [Arguments("l", "l↵", "N")]
+    [Arguments("capital-h", "H↵", "N")]
+    [Arguments("capital-j", "J↵", "N")]
+    [Arguments("capital-k", "K↵", "N")]
+    [Arguments("capital-l", "L↵", "N")]
+    [Arguments("twice", "→←↵", "NY")]
+    [Arguments("ignored-x", "x↵", "")]
+    [Arguments("ignored-tab", "⇥↵", "")]
+    [Arguments("escape", "⎋", "")]
+    [Arguments("escape", "⊗", "")]
+    [Arguments("control-c", "⌃", "")]
     public async Task DecisionMatchesReference(string id, string keys, string cursors, CancellationToken ct)
     {
         using JsonDocument oracle = await RequestGuardOracle.OpenAsync("manual-approval", ct);
@@ -296,11 +296,11 @@ public sealed class ManualApprovalTests
 
     private static ApprovalInput Input(char key) => key switch
     {
-        '\u0001' => ApprovalInput.Cancel,
-        '\u0003' => ApprovalInput.Key(ConsoleKey.C, key, ConsoleModifiers.Control),
-        '\u001b' => ApprovalInput.Key(ConsoleKey.Escape, key),
-        '\r' => ApprovalInput.Key(ConsoleKey.Enter, key),
-        '\t' => ApprovalInput.Key(ConsoleKey.Tab, key),
+        '⊗' or '\u0001' => ApprovalInput.Cancel,
+        '⌃' or '\u0003' => ApprovalInput.Key(ConsoleKey.C, '\u0003', ConsoleModifiers.Control),
+        '⎋' or '\u001b' => ApprovalInput.Key(ConsoleKey.Escape, '\u001b'),
+        '↵' or '\r' => ApprovalInput.Key(ConsoleKey.Enter, '\r'),
+        '⇥' or '\t' => ApprovalInput.Key(ConsoleKey.Tab, '\t'),
         '←' => ApprovalInput.Key(ConsoleKey.LeftArrow, '\0'),
         '→' => ApprovalInput.Key(ConsoleKey.RightArrow, '\0'),
         '↑' => ApprovalInput.Key(ConsoleKey.UpArrow, '\0'),
