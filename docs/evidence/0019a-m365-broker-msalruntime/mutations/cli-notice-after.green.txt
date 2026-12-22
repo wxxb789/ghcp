@@ -1,13 +1,13 @@
-commit: 39a78829af39283b008aeba358f3ddc756961b4a
+commit: b05593a893698638cf66eb2daeada4eabd8836ff
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallTests/InstallCliPrintsNoticeBeforeFirstRequestAndSecondRunDownloadsNothing*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:310
-Running tests from Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:321
+Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
 Trust store CurrentUser/Root: 54 -> 54; changed: False
 Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
 Trust store LocalMachine/Root: 54 -> 54; changed: False
-passed InstallCliPrintsNoticeBeforeFirstRequestAndSecondRunDownloadsNothing (1s 215ms)
-  from Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed InstallCliPrintsNoticeBeforeFirstRequestAndSecondRunDownloadsNothing (679ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
     Trust store CurrentUser/Root: 54 -> 54; changed: False
@@ -15,14 +15,14 @@ passed InstallCliPrintsNoticeBeforeFirstRequestAndSecondRunDownloadsNothing (1s 
     Trust store LocalMachine/Root: 54 -> 54; changed: False
     
   Error output
-Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (2s 214ms)
+Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 364ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 1
   failed: 0
   succeeded: 1
   skipped: 0
-  duration: 2s 953ms
+  duration: 1s 904ms

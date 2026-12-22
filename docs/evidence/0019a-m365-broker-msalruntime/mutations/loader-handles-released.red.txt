@@ -1,91 +1,41 @@
-commit: 39a78829af39283b008aeba358f3ddc756961b4a
+commit: b05593a893698638cf66eb2daeada4eabd8836ff
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderFailureTests/FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:285
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:299
 -                     walked.Add(handle);
 +                     heldHandles.Add(handle);
-Running tests from Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(load, MSALRuntime load failed) (218ms)
+Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(load, MSALRuntime load failed) (176ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(identity, loaded module file identity mismatch) (174ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(verifier, verifier exploded) (176ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(policy, policy refused test signature) (174ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(pin, MSALRuntime image pin mismatch) (176ms)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(final-path, final path mismatch) (194ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 4
 
-at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-  from Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+at Assert.That(abi.LiveFakeHandles).IsEqualTo(0)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0
   but found 4
   
-  at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(String stage, String expected, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderFailureTests.cs:75
+  at Assert.That(abi.LiveFakeHandles).IsEqualTo(0)
+    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(String stage, String expected, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderFailureTests.cs:75
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(verifier, verifier exploded) (221ms)
-  [Test Failure] AssertionException: Expected to be 0
-but found 4
-
-at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-  from Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0
-  but found 4
-  
-  at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(String stage, String expected, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderFailureTests.cs:75
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(policy, policy refused test signature) (219ms)
-  [Test Failure] AssertionException: Expected to be 0
-but found 4
-
-at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-  from Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0
-  but found 4
-  
-  at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(String stage, String expected, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderFailureTests.cs:75
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(pin, MSALRuntime image pin mismatch) (218ms)
-  [Test Failure] AssertionException: Expected to be 0
-but found 4
-
-at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-  from Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0
-  but found 4
-  
-  at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(String stage, String expected, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderFailureTests.cs:75
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(final-path, final path mismatch) (218ms)
-  [Test Failure] AssertionException: Expected to be 0
-but found 4
-
-at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-  from Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0
-  but found 4
-  
-  at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(String stage, String expected, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderFailureTests.cs:75
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(identity, loaded module file identity mismatch) (218ms)
-  [Test Failure] AssertionException: Expected to be 0
-but found 4
-
-at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-  from Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0
-  but found 4
-  
-  at Assert.That(loader.HeldHandleCount).IsEqualTo(0)
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(String stage, String expected, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderFailureTests.cs:75
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 6 error(s) [+0/x6/?0] (1s 383ms)
+Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+5/x1/?0] (1s 416ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0019a-r7b-2er8oa09\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 6
-  failed: 6
-  succeeded: 0
+  failed: 1
+  succeeded: 5
   skipped: 0
-  duration: 2s 128ms
+  duration: 1s 914ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

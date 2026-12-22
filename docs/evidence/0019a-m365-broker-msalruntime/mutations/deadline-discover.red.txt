@@ -1,10 +1,10 @@
-commit: cf3b467fdf3fbe1144d9b1411ba03a21b9fdd9fb
+commit: b05593a893698638cf66eb2daeada4eabd8836ff
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeBrokerTests/DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs:189
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs:190
 -                 callTimeout, time, cancellationToken);
 +                 Timeout.InfiniteTimeSpan, time, cancellationToken);
-Running tests from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle (10s 099ms)
+Running tests from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle (10s 070ms)
   [Test Failure] TimeoutException: Test 'DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle' timed out after 00:00:10
 
 --- Task Status: Canceled ---
@@ -54,7 +54,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
    at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-   at Ghcp.CodecTests.Platform.MsalRuntimeBrokerTests.DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle(CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\tests\Ghcp.CodecTests\Platform\MsalRuntimeBrokerTests.cs:line 330
+   at Ghcp.CodecTests.Platform.MsalRuntimeBrokerTests.DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle(CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeBrokerTests.cs:line 330
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
    at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
    at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -70,7 +70,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
    at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
    at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
    at System.Threading.Thread.StartCallback(Thread* pThread)
-  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  from Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] TimeoutException: Test 'DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle' timed out after 00:00:10
   
   --- Task Status: Canceled ---
@@ -120,7 +120,7 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
      at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
      at System.Threading.Tasks.Task.TrySetCanceled(CancellationToken tokenToRecord, Object cancellationException)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
-     at Ghcp.CodecTests.Platform.MsalRuntimeBrokerTests.DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle(CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\tests\Ghcp.CodecTests\Platform\MsalRuntimeBrokerTests.cs:line 330
+     at Ghcp.CodecTests.Platform.MsalRuntimeBrokerTests.DiscoverAccountsDeadlineIsThirtySecondsAndCancelsPublishedHandle(CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimeBrokerTests.cs:line 330
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
      at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
      at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
@@ -141,16 +141,16 @@ Note: This is the timeout handler's stack trace, not the blocked test's stack.
     at TUnit.Engine.TestExecutor.ExecuteAsync(AbstractExecutableTest executableTest, TestInitializer testInitializer, CancellationToken cancellationToken, Nullable`1 testTimeout)
     at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
     at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
-Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (11s 426ms)
+Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (11s 127ms)
 Exit code: 2
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+    - Q:\.tools\.temp\ghcp-rr-g0019a-v6so2_60\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
 
 Test run summary: Failed!
   total: 1
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 12s 168ms
+  duration: 12s 294ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
