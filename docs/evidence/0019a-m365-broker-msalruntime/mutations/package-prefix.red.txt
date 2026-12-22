@@ -1,11 +1,7 @@
-commit: 4bf5f6e7bcb7c97de2b58d5ce098624818f02e06
-command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter dependency-guard.fail-identity-package
-mutation: .harness/DependencyGuard.fs:25
--         Regex(@"(?<![\w.])Microsoft\.Identity\.[\w.-]+", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-+         Regex(@"(?<![\w.])Microsoft\.Identity\.Client[\w.-]*", RegexOptions.IgnoreCase ||| RegexOptions.CultureInvariant)
-
-
-.harness\Smoke.fs(598,19): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
-
+commit: 5acaeb5f473f751cef39e6d82b270faffea13538
+command: dotnet fsi build.fsx self-test --filter dependency-guard.fail-identity-package
+mutation: .harness/analyzers/DependencyRules.fs:120
+-             |> List.exists (textSegments >> hasProhibitedSegments false))
++             |> List.exists (textSegments >> hasProhibitedSegments true))
 FAIL dependency-guard.fail-identity-package (0 findings)
 SELF-TEST: FAIL

@@ -1,11 +1,7 @@
-commit: 4bf5f6e7bcb7c97de2b58d5ce098624818f02e06
+commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.unsigned
-mutation: .harness/DependencyGuard.fs:99
--                         || (NativeInteropFetch.unsignedHash bytes offset |> Option.exists unsigned.Contains)
-+                         || (bytes.Length < 0 && (NativeInteropFetch.unsignedHash bytes offset |> Option.exists unsigned.Contains))
-
-
-.harness\Smoke.fs(598,19): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
-
+mutation: .harness/DependencyGuard.fs:94
+-                                 || (NativeInteropFetch.unsignedHash bytes offset |> Option.exists unsigned.Contains)
++                                 || (bytes.Length < 0 && (NativeInteropFetch.unsignedHash bytes offset |> Option.exists unsigned.Contains))
 FAIL dependency-guard.CL-7.unsigned ([])
 SELF-TEST: FAIL

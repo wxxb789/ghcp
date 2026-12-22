@@ -1,24 +1,26 @@
-commit: 4bf5f6e7bcb7c97de2b58d5ce098624818f02e06
+commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/PureSddlAncestorVectorsAndGenericMappingAndInheritOnly*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimePathSecurity.cs:216
--             if (!IsAllowAce(ace) || ace.Flags.Contains("IO", StringComparison.Ordinal))
-+             if (!IsAllowAce(ace))
+mutation: src/Ghcp/Platform/Windows/MsalRuntimePathSecurity.cs:68
+-                 continue;
++                 _ = generic;
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed PureSddlAncestorVectorsAndGenericMappingAndInheritOnly (39ms)
+failed PureSddlAncestorVectorsAndGenericMappingAndInheritOnly (63ms)
   [Test Failure] AssertionException: Expected to be true
 but found False
 
 at Assert.That(MsalRuntimePathSecurity.IsAncestorSafe(
-            "O:TIG:SYD:PAI(A;IO;0xE0010000;;;AU)(A;;0x4;;;AU)", current)).IsTrue()
+            $"O:{MsalRuntimePathSecurity.TrustedInstallerSid}G:SYD:PAI(A;IO;0xE0010000;;;AU)(A;;0x4;;;AU)",
+            current)).IsTrue()
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
   TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
   but found False
   
   at Assert.That(MsalRuntimePathSecurity.IsAncestorSafe(
-              "O:TIG:SYD:PAI(A;IO;0xE0010000;;;AU)(A;;0x4;;;AU)", current)).IsTrue()
-    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.PureSddlAncestorVectorsAndGenericMappingAndInheritOnly(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:297
+              $"O:{MsalRuntimePathSecurity.TrustedInstallerSid}G:SYD:PAI(A;IO;0xE0010000;;;AU)(A;;0x4;;;AU)",
+              current)).IsTrue()
+    at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.PureSddlAncestorVectorsAndGenericMappingAndInheritOnly(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:450
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (843ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 207ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -29,5 +31,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 141ms
+  duration: 1s 842ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
