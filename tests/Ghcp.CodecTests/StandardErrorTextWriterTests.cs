@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.IO.Pipes;
 using System.Text;
 using Ghcp.CodecTests.Platform;
 using Ghcp.Features.RequestGuard;
@@ -143,6 +144,63 @@ public sealed class StandardErrorTextWriterTests
         // ExactSpelling probes the exact symbol, and kernel32 exports WriteConsoleW but no
         // WriteConsole: a console write that names the bare symbol could never resolve.
         await Assert.That(StandardErrorProbe.HasWriteConsoleW()).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ConsolePathWritesThroughWriteConsoleW(CancellationToken ct)
+    {
+        if (!StandardErrorProbe.IsWindows)
+        {
+            ct.ThrowIfCancellationRequested();
+            return;
+        }
+
+        using SafeFileHandle buffer = StandardErrorProbe.OpenConsoleScreenBuffer();
+        if (buffer.IsInvalid)
+        {
+            // A test host without a console cannot create one; the export probe above still covers
+            // the entry point name, and every host that has a console exercises the real call.
+            ct.ThrowIfCancellationRequested();
+            return;
+        }
+
+        using TextWriter writer = StandardErrorTextWriter.Open(buffer.DangerousGetHandle());
+
+        // A console handle takes UTF-16 through WriteConsoleW: an EntryPoint that named the missing
+        // WriteConsole export would throw here instead of only failing a symbol probe.
+        writer.Write("Accept incoming request?");
+        await Assert.That(buffer.IsInvalid).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task FullPipeFailsClosedAndCancelsItsBlockedWrite(CancellationToken ct)
+    {
+        if (!StandardErrorProbe.IsWindows)
+        {
+            ct.ThrowIfCancellationRequested();
+            return;
+        }
+
+        using var read = new AnonymousPipeServerStream(PipeDirection.In);
+        await using var write = new AnonymousPipeClientStream(PipeDirection.Out, read.ClientSafePipeHandle);
+        using TextWriter writer = StandardErrorTextWriter.Open(write.SafePipeHandle.DangerousGetHandle());
+
+        // Nobody drains the read end, so the pipe fills and a plain WriteFile would block forever. The
+        // prompt must be refused instead of holding the approval queue for a reader that is gone.
+        await Assert.That(() => writer.Write(new string('x', 64 * 1024))).Throws<IOException>();
+
+        // The blocked write was cancelled rather than abandoned: draining the pipe now cannot deliver
+        // a prompt this writer already rejected.
+        await write.DisposeAsync();
+        byte[] drained = new byte[8192];
+        long received = 0;
+        int count;
+        while ((count = await read.ReadAsync(drained, ct)) > 0)
+        {
+            received += count;
+        }
+
+        await Assert.That(received).IsEqualTo(0);
     }
 
     private static string TempPath() =>

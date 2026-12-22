@@ -339,7 +339,7 @@ module EvidenceClauses =
 
         let mutable skipped = 0
 
-        for result in report.Executed do
+        for result in report.Results do
             TrxCounters.requireProject path project result
             let fqn = result.ClassName.FullName + "." + result.MethodName
 
@@ -555,7 +555,7 @@ module EvidenceClauses =
         let run: TrxCounters.RunOrigin = { Commit = String('1', 40); RunId = 7L; Attempt = 2L }
         try
             let writeReport path index project total =
-                File.WriteAllText(path, sprintf """<TestRun id="r%d" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions><UnitTest id="t"><Execution id="e"/><TestMethod codeBase="/test/%s.dll" className="%s.SampleTests" name="Test"/></UnitTest></TestDefinitions><Results><UnitTestResult testId="t" executionId="e" outcome="Passed"/></Results><ResultSummary><Counters total="%d" passed="1" failed="0"/></ResultSummary></TestRun>""" index project project total)
+                File.WriteAllText(path, sprintf """<TestRun id="r%d" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions><UnitTest id="t"><Execution id="e"/><TestMethod codeBase="/test/%s.dll" className="%s.SampleTests" name="Test"/></UnitTest></TestDefinitions><Results><UnitTestResult testId="t" executionId="e" outcome="Passed"/></Results><ResultSummary outcome="Completed"><Counters total="%d" executed="1" passed="1" failed="0"/></ResultSummary></TestRun>""" index project project total)
             let files =
                 fixtureReportKeys
                 |> List.mapi (fun index (job, rid, suite) ->

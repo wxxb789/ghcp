@@ -105,6 +105,14 @@ public sealed partial class ManualApprovalGate(
                     return false;
                 }
 
+                if (key.Key == 0)
+                {
+                    // A keyless reading has no ConsoleKey value, so it is never a decision: a printable
+                    // character the terminal reported without a key (or the character it was told ends
+                    // input) must not approve or reject the request on its own.
+                    continue;
+                }
+
                 switch (key.KeyChar)
                 {
                     case 'y' or 'Y': return true;

@@ -97,6 +97,14 @@ public sealed partial class UpstreamDispatcher
             ownedTimeout = null; // Ownership passes to the exchange, including through its body read.
             return exchange;
         }
+        catch (Exception) when (cancellationToken.IsCancellationRequested)
+        {
+            // A caller cancellation outranks every dispatch failure: an admission rejection or a
+            // transport error on an aborted request is that cancellation, not a local capacity error,
+            // and the request keeps the caller's token instead of the deadline it outlived.
+            cancellationToken.ThrowIfCancellationRequested();
+            throw;
+        }
         catch (Exception error) when (token.IsCancellationRequested
             && (IsCanceledTransportFailure(error)
                 || (!cancellationToken.IsCancellationRequested && error is IOException or HttpRequestException)))
@@ -187,10 +195,7 @@ public sealed partial class UpstreamDispatcher
             }
             else
             {
-                var callback = new AdmissionRecoveryCallback(this, attempt, recovery, lastConnectionError);
-                lease = await _admission.AcquireAsync(new AdmissionRequest(
-                    attempt.EffectiveModel, _policy.RecoveryBudget, recovery.Deadline,
-                    attempt.FallbackAttempt, offerModelCooldown, callback.Invoke), token);
+                lease = await AcquireLeaseAsync(attempt, recovery, lastConnectionError, offerModelCooldown, token);
             }
 
             offerModelCooldown = false;
@@ -411,6 +416,31 @@ public sealed partial class UpstreamDispatcher
                     }
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Waits for an admission slot. A total deadline that the wait crossed outranks the local capacity
+    /// error the queue reports, so an aborted or timed-out request still ends as a cancellation.
+    /// </summary>
+    private async Task<AdmissionLease> AcquireLeaseAsync(
+        UpstreamAttempt attempt,
+        UpstreamRecoveryRecord recovery,
+        Exception? lastConnectionError,
+        bool offerModelCooldown,
+        CancellationToken token)
+    {
+        var callback = new AdmissionRecoveryCallback(this, attempt, recovery, lastConnectionError);
+        try
+        {
+            return await _admission.AcquireAsync(new AdmissionRequest(
+                attempt.EffectiveModel, _policy.RecoveryBudget, recovery.Deadline,
+                attempt.FallbackAttempt, offerModelCooldown, callback.Invoke), token);
+        }
+        catch
+        {
+            token.ThrowIfCancellationRequested();
+            throw;
         }
     }
 

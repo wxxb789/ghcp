@@ -87,10 +87,10 @@ public sealed partial class CopilotChatSseDecoder
                 if (result.IsCompleted)
                 {
                     // A completed read is the upstream's genuine end of stream. Completing it after a
-                    // declared finish reason loses no content, while a deadline that canceled this
-                    // stream before one truncated it: completing there would emit a synthetic normal
-                    // message_stop for the cut, so the cancellation is reported instead.
-                    if (cancellationToken.IsCancellationRequested && !decoder.HasStopReason)
+                    // declared finish reason or a decoded [DONE] loses no content, while a deadline
+                    // that canceled this stream before either truncated it: completing there would
+                    // emit a synthetic normal message_stop for the cut, so the cancellation stands.
+                    if (cancellationToken.IsCancellationRequested && !decoder.CleanTerminal && !decoder.HasStopReason)
                     {
                         throw new OperationCanceledException(cancellationToken);
                     }

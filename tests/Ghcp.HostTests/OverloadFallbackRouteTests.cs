@@ -173,6 +173,28 @@ public sealed class OverloadFallbackRouteTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task LocalBackoffEqualToTheRemainingBudgetNeverPostsTheFallback(CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, jitter: static () => 1,
+            upstreamRecoveryBudgetSeconds: 1, upstreamQueueBaseDelaySeconds: 5, upstreamQueueMaxRetries: 1,
+            modelsBody: Catalog, overloadFallbacks: Fallback());
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: null), new MockScriptStep(Body: ChatJson));
+        long checkpoint = clock.TimerSequence;
+        Task<HttpResponseMessage> pending = PostAsync(app, ChatPath, ct);
+        // The jittered local backoff is clamped to the remaining budget, so equality waits the whole
+        // budget out: the absolute deadline ends the request there with the local capacity error of
+        // the source status, and the configured fallback model is never dispatched.
+        await clock.WaitForTimerAsync(TimeSpan.FromSeconds(1), checkpoint).WaitAsync(ct);
+        clock.Advance(TimeSpan.FromSeconds(1));
+
+        using HttpResponseMessage response = await pending.WaitAsync(ct);
+
+        await Assert.That((int)response.StatusCode).IsEqualTo(529);
+        await Assert.That(app.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(1);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task AccountRateLimitDoesNotFallBack(CancellationToken ct)
     {
         ObservingFakeTimeProvider clock = Clock();

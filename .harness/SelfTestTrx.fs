@@ -32,7 +32,16 @@ module SelfTestTrx =
                     """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest><UnitTest id="2"><Execution id="2" /><TestMethod className="%s" codeBase="Sample.dll" name="%s" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="Passed" /><UnitTestResult testId="2" executionId="2" outcome="NotExecuted" /></Results>"""
                     className
                     methodName)
-                """<Counters total="2" passed="1" failed="0" notExecuted="1" />"""
+                """<Counters total="2" executed="1" passed="1" failed="0" notExecuted="1" />"""
+
+        /// A one-pass report whose ResultSummary declares the given run outcome.
+        let summarised (summaryOutcome: string) (counters: string) =
+            sprintf
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?><TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\">%s<ResultSummary outcome=\"%s\">%s</ResultSummary></TestRun>"
+                (sprintf
+                    """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="Passed" /></Results>""")
+                summaryOutcome
+                counters
 
         try
             let passing = write "passing.trx" (summary "<Counters total=\"5\" executed=\"5\" passed=\"5\" failed=\"0\" />")
@@ -42,10 +51,14 @@ module SelfTestTrx =
             let failedNamesPath =
                 write "failed-result.trx"
                     """<?xml version="1.0" encoding="utf-8"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><Results><UnitTestResult testId="1" executionId="1" outcome="Failed" testName="Sample.FailedTest" /></Results></TestRun>"""
-            let completed = write "completed.trx" (report "Passed" """<Counters total="1" passed="1" failed="0" />""")
-            let truncated = write "truncated.trx" (report "Passed" """<Counters total="2" passed="1" failed="0" />""")
-            let inflated = write "inflated.trx" (report "Passed" """<Counters total="2" passed="2" failed="0" />""")
-            let incomplete = write "incomplete.trx" (report "NotExecuted" """<Counters total="1" passed="0" failed="0" notExecuted="1" />""")
+            let completed = write "completed.trx" (report "Passed" """<Counters total="1" executed="1" passed="1" failed="0" />""")
+            let truncated = write "truncated.trx" (report "Passed" """<Counters total="2" executed="1" passed="1" failed="0" />""")
+            let inflated = write "inflated.trx" (report "Passed" """<Counters total="2" executed="2" passed="2" failed="0" />""")
+            let incomplete =
+                write "incomplete.trx" (report "NotExecuted" """<Counters total="1" executed="0" passed="0" failed="0" notExecuted="1" />""")
+            let aborted = write "aborted.trx" (summarised "Aborted" """<Counters total="1" executed="1" passed="1" failed="0" />""")
+            let abortedCounters =
+                write "aborted-counters.trx" (summarised "Completed" """<Counters total="1" executed="0" passed="1" failed="0" />""")
             let platformSkipped =
                 write "platform-skipped.trx"
                     (skippedReport "Ghcp.CodecTests.Platform.WinRtAbiTests" "ConstantsAgreeWithWinMetadata")
@@ -79,6 +92,8 @@ module SelfTestTrx =
             let truncatedResult = TrxCounters.readCompleted "win-x64" truncated
             let inflatedResult = TrxCounters.readCompleted "win-x64" inflated
             let incompleteResult = TrxCounters.readCompleted "win-x64" incomplete
+            let abortedResult = TrxCounters.readCompleted "win-x64" aborted
+            let abortedCountersResult = TrxCounters.readCompleted "win-x64" abortedCounters
             let platformSkipResult = TrxCounters.readCompleted "linux-x64" platformSkipped
             let platformSkipOnWindows = TrxCounters.readCompleted "win-x64" platformSkipped
             let unexpectedSkipResult = TrxCounters.readCompleted "linux-x64" unexpectedSkipped
@@ -105,6 +120,8 @@ module SelfTestTrx =
               ("trx-counters.truncated", Result.isError truncatedResult && Result.isError inflatedResult,
                completionDetail truncatedResult + "; " + completionDetail inflatedResult)
               ("trx-counters.incomplete", Result.isError incompleteResult, completionDetail incompleteResult)
+              ("trx-counters.aborted-run", Result.isError abortedResult, completionDetail abortedResult)
+              ("trx-counters.aborted-counters", Result.isError abortedCountersResult, completionDetail abortedCountersResult)
               ("trx-counters.allowed-skip",
                platformSkipResult = Ok { Counters = { Total = 2; Passed = 1; Failed = 0 }
                                          Skipped = Set.singleton "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" },

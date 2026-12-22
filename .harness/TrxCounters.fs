@@ -17,12 +17,15 @@ module TrxCounters =
 
     let tier1Rids = [ "win-x64"; "linux-x64"; "osx-arm64" ]
 
+    let private matchesPattern (pattern: string) (name: string) =
+        FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), name.AsSpan(), ignoreCase = false)
+
     /// The one test a non-Windows host legitimately reports as skipped: it reads Windows metadata.
     let private nonWindowsSkipped = set [ "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" ]
 
     /// True only for that test on a non-Windows host; every other non-passing result is a failure.
     let allowsSkip (rid: string) (fqn: string) =
-        not (rid.StartsWith("win-", StringComparison.Ordinal)) && nonWindowsSkipped.Contains fqn
+        not (matchesPattern "win-*" rid) && nonWindowsSkipped.Contains fqn
 
     type Counters =
         { Total: int
@@ -39,7 +42,7 @@ module TrxCounters =
           MethodName: string
           Outcome: string }
 
-    type Report = { Counters: Counters; Executed: ResultRecord array }
+    type Report = { Counters: Counters; SummaryOutcome: string; Executed: int; Results: ResultRecord array }
 
     let private outcomeCounters =
         [ "Passed", "passed"
@@ -163,7 +166,7 @@ module TrxCounters =
         if int64 totals.Passed + int64 totals.Failed > int64 totals.Total then
             invalid "%s: passed and failed counts exceed total" path
 
-        counters, totals
+        summary, counters, totals
 
     /// Reads TestRun/ResultSummary/Counters. Invalid input is an Error; failed tests stay in the counters.
     let readSummary (path: string) : Result<Counters, string> =
@@ -172,7 +175,7 @@ module TrxCounters =
         else
             try
                 use reader = XmlReader.Create(path, xmlSettings ())
-                let _, counters = readTestRun path reader |> readCounterSummary path
+                let _, _, counters = readTestRun path reader |> readCounterSummary path
                 Ok counters
             with
             | :? InvalidDataException as ex -> Error ex.Message
@@ -217,7 +220,7 @@ module TrxCounters =
         name
 
     let private parseReport path root : Report =
-        let countersElement, counters = readCounterSummary path root
+        let summaryElement, countersElement, counters = readCounterSummary path root
         let definitionsElement = requireChild path root "TestDefinitions"
         let resultsElement = requireChild path root "Results"
         let definitions = Dictionary<string, TypeName * string * string * string>(StringComparer.Ordinal)
@@ -274,7 +277,10 @@ module TrxCounters =
                 invalid "%s: missing Counters/@%s for %d %s UnitTestResult elements" path counterName actual outcome
             | _ -> ()
 
-        { Counters = counters; Executed = executed.ToArray() }
+        { Counters = counters
+          SummaryOutcome = attribute path summaryElement "outcome"
+          Executed = requireCounter path countersElement "executed"
+          Results = executed.ToArray() }
 
     let private readReport (path: string) =
         use reader = XmlReader.Create(path, xmlSettings ())
@@ -293,7 +299,15 @@ module TrxCounters =
                 let skipped = HashSet<string>(StringComparer.Ordinal)
                 let mutable unexpected = None
 
-                for result in report.Executed do
+                if report.SummaryOutcome <> "Completed" then
+                    unexpected <- Some(sprintf "%s: ResultSummary outcome is %s, not Completed" path report.SummaryOutcome)
+                elif report.Executed <> counters.Passed then
+                    unexpected <-
+                        Some(
+                            sprintf "%s: Counters executed=%d does not match passed=%d, so the run was aborted"
+                                path report.Executed counters.Passed)
+
+                for result in report.Results do
                     let fqn = result.ClassName.FullName + "." + result.MethodName
 
                     match result.Outcome with
@@ -355,9 +369,6 @@ module TrxCounters =
 
     let private fileRoot = Uri("file:///")
 
-    let private matchesPattern (pattern: string) (name: string) =
-        FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), name.AsSpan(), ignoreCase = false)
-
     let rec private declaringClass (name: TypeName) =
         if name.IsNested then declaringClass name.DeclaringType else name
 
@@ -382,7 +393,7 @@ module TrxCounters =
 
     let private validateReport path project name (report: Report) =
         let pattern = classPattern name
-        for result in report.Executed do
+        for result in report.Results do
             requireProject path project result
             if not (matchesPattern pattern (declaringClass result.ClassName).Name) then
                 invalid "%s: executed test class %s is outside the requested filter %s" path result.ClassName.FullName pattern
@@ -549,7 +560,7 @@ module TrxCounters =
                     sprintf """<UnitTestResult testId="t%d" executionId="e%d" outcome="%s"/>""" (index + 1) (index + 1) outcome)
                 |> String.concat ""
 
-            sprintf """<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions>%s</TestDefinitions><Results>%s</Results><ResultSummary><Counters total="%d" passed="%d" failed="%d"/></ResultSummary></TestRun>""" definitions results total passed failed
+            sprintf """<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions>%s</TestDefinitions><Results>%s</Results><ResultSummary outcome="Completed"><Counters total="%d" executed="%d" passed="%d" failed="%d"/></ResultSummary></TestRun>""" definitions results total (passed + failed) passed failed
 
         let windowsAssembly = @"C:\test\artifacts\Ghcp.CodecTests.dll"
         let sampleClass = "Ghcp.CodecTests.Platform.SampleTests"

@@ -12,6 +12,7 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     private const int Broken = 109;
     private const int NoData = 232;
     private const int PipeWriteTimeoutMilliseconds = 250;
+    private const uint ThreadTerminate = 0x0001;
 
     private readonly nint _handle;
     private readonly bool _console;
@@ -102,6 +103,9 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         worker.Start();
         if (!worker.Join(PipeWriteTimeoutMilliseconds))
         {
+            // The blocked write is cancelled on the worker's own thread instead of being abandoned,
+            // so nothing can reach the pipe after this refusal and no thread outlives the prompt.
+            EndBlockedWrite(write, worker);
             throw new IOException("standard error is a pipe that is not being drained");
         }
 
@@ -111,6 +115,40 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         }
 
         return write.Written;
+    }
+
+    /// <summary>
+    /// Cancels the worker's blocked pipe write on the worker's own thread and waits for it to unwind,
+    /// so the rejected prompt is never delivered late and no worker thread is left behind.
+    /// </summary>
+    private static void EndBlockedWrite(PipeWrite write, Thread worker)
+    {
+        // The worker publishes its native thread id before it writes, and the wait above proves it is
+        // inside WriteFile, so CancelSynchronousIo aborts exactly that one synchronous call.
+        nint thread = OpenThread(ThreadTerminate, 0, write.ThreadId);
+        if (thread is 0)
+        {
+            // The worker exited between the timeout and this call; there is nothing left to cancel.
+            return;
+        }
+
+        try
+        {
+            if (CancelSynchronousIo(thread) == 0)
+            {
+                // A cancel the OS refused must not turn the refusal back into a hang: the write stays
+                // abandoned on a background thread that cannot keep the process alive.
+                worker.Join(PipeWriteTimeoutMilliseconds);
+                return;
+            }
+        }
+        finally
+        {
+            CloseHandle(thread);
+        }
+
+        // The aborted WriteFile returns at once, so this wait cannot outlast the cancel.
+        worker.Join();
     }
 
     private static IOException Failure(int error) =>
@@ -129,6 +167,22 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     private static partial uint GetFileType(nint handle);
 
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [LibraryImport("kernel32.dll")]
+    private static partial uint GetCurrentThreadId();
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    private static partial nint OpenThread(uint access, int inheritHandle, uint threadId);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    private static partial int CancelSynchronousIo(nint threadHandle);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    private static partial int CloseHandle(nint handle);
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [LibraryImport("kernel32.dll", SetLastError = true)]
     private static partial int GetConsoleMode(nint handle, out uint mode);
 
@@ -141,15 +195,22 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     [LibraryImport("kernel32.dll", SetLastError = true)]
     private static unsafe partial int WriteFile(nint handle, byte* buffer, uint length, uint* written, nint overlapped);
 
-    /// <summary>One blocking pipe write on its own thread so a full pipe can be abandoned.</summary>
+    /// <summary>One blocking pipe write on its own thread so a full pipe can be cancelled.</summary>
     private sealed class PipeWrite(nint handle, byte[] bytes)
     {
+        private uint _threadId;
+
+        /// <summary>The worker's native thread id, published before the write starts.</summary>
+        public uint ThreadId => Volatile.Read(ref _threadId);
+
         public uint Written { get; private set; }
 
         public int Error { get; private set; }
 
         public unsafe void Run()
         {
+            // Published first so a caller that times out can cancel this thread's WriteFile.
+            Volatile.Write(ref _threadId, GetCurrentThreadId());
             uint written;
             fixed (byte* buffer = bytes)
             {

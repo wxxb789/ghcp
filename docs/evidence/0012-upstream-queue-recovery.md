@@ -61,31 +61,38 @@ shut down the proxy with exit code 0. WinPTY can deliver Ctrl+C as raw ETX witho
 the codec regression case reproduces that `ConsoleKeyInfo` shape.
 
 The codec suite counts come from `artifacts/test-trx/test-aot/{jit,aot}/tests.trx`. The filtered
-counts below were read from `ResultSummary/Counters/@passed` of the per-class runs recorded at
-`8f3b0e12` (the tree this table was measured on) on Windows x64. Each run used
+counts below were read from `ResultSummary/Counters/@passed` of the final per-class runs on
+Windows x64. Each run used
 `--treenode-filter '/*/*/<class>/*' --report-trx --report-trx-filename <run>.trx`.
 
-| Filter class | Codec JIT | Codec NativeAOT | Host JIT |
-|---|---:|---:|---:|
-| `UpstreamAdmissionScheduleTests` | 245 | 245 | — |
-| `UpstreamAdmissionQueueTests` | 28 | 28 | — |
-| `AdmissionStressTests` | 3 | 3 | — |
-| `RetryAfterValueTests` | 55 | 55 | — |
-| `UpstreamRecoveryPolicyTests` | 85 | 85 | — |
-| `OverloadFallbackEligibilityTests` | 613 | 613 | — |
-| `OverloadFallbackDisclosureTests` | 13 | 13 | — |
-| `OracleProvenanceTests` | 5 | 5 | — |
-| `DeltaRegistryTests` | 2 | 2 | — |
-| `CodecTestTimeoutPolicyTests` | 1 | 1 | — |
-| `RequestRateLimiterTests` | 16 | 16 | — |
-| `ManualApprovalTests` | 36 | 36 | — |
-| `UpstreamRecoveryRouteTests` | — | — | 77 |
-| `OverloadFallbackRouteTests` | — | — | 45 |
-| `UpstreamTimeoutTests` | — | — | 34 |
-| `ClientAbortPropagationTests` | — | — | 18 |
-| `QueueConfigTests` | — | — | 57 |
-| `HostTestTimeoutPolicyTests` | — | — | 1 |
-| `RequestGuardRouteTests` | — | — | 27 |
+| Filter class | Project | Windows x64 |
+|---|---|---:|
+| `UpstreamAdmissionScheduleTests` | Codec | 245 |
+| `UpstreamAdmissionQueueTests` | Codec | 28 |
+| `AdmissionStressTests` | Codec | 3 |
+| `RetryAfterValueTests` | Codec | 55 |
+| `UpstreamRecoveryPolicyTests` | Codec | 88 |
+| `OverloadFallbackEligibilityTests` | Codec | 613 |
+| `OverloadFallbackDisclosureTests` | Codec | 13 |
+| `OracleProvenanceTests` | Codec | 5 |
+| `DeltaRegistryTests` | Codec | 2 |
+| `CodecTestTimeoutPolicyTests` | Codec | 1 |
+| `RequestRateLimiterTests` | Codec | 18 |
+| `ManualApprovalTests` | Codec | 49 |
+| `UpstreamRecoveryRouteTests` | Host | 77 |
+| `OverloadFallbackRouteTests` | Host | 46 |
+| `UpstreamTimeoutTests` | Host | 42 |
+| `ClientAbortPropagationTests` | Host | 19 |
+| `QueueConfigTests` | Host | 58 |
+| `HostTestTimeoutPolicyTests` | Host | 1 |
+| `RequestGuardRouteTests` | Host | 27 |
+
+Every class is platform-neutral, so the counts are the same on each tier-1 RID. The same thresholds
+live in [count-thresholds.json](0012-upstream-queue-recovery/count-thresholds.json), which the
+tier-1 CI job passes to `trx-counts --capture`: `win-x64`, `linux-x64` and `osx-arm64` each run
+every filter, record the per-RID TRX and its SHA-256 sidecar, and fail the job below the threshold.
+The JIT and NativeAOT suites run these classes from the same sources, and `test --aot` requires the
+two runs to report the same passing count.
 
 ## S1 before/after macro benchmark
 
@@ -113,7 +120,7 @@ compare: no regression
 
 ## Mutation proofs
 
-60 mutations (50 Part A + 10 Part B) were executed one per run in clean detached worktrees (`47d7cdf5` (1 row), `8ad474f6` (2 rows), `8f3b0e12` (11 rows), `a441f7a5` (7 rows), `b144904b` (23 rows), `b3960a62` (16 rows)), `8ad474f6` (2 rows), `8f3b0e12` (11 rows), `a441f7a5` (7 rows), `b144904b` (24 rows), `ce365341` (15 rows)) and restored before the green re-run. All 60 mutations were killed (`0` not run).
+60 mutations (50 Part A + 10 Part B) were executed one per run in clean detached worktrees (`47d7cdf5` (1 row), `8ad474f6` (2 rows), `8f3b0e12` (11 rows), `a441f7a5` (7 rows), `b144904b` (23 rows), `b3960a62` (16 rows)) and restored before the green re-run. All 60 mutations were killed (`0` not run).
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|

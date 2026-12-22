@@ -219,16 +219,12 @@ public sealed class ManualApprovalTests
     [Test, Timeout(10_000)]
     [Arguments("nul")]
     [Arguments("eot")]
-    [Arguments("veol")]
     public async Task KeylessConsoleEofIsNotAnIgnoredKey(string label, CancellationToken ct)
     {
         char character = label switch
         {
             "nul" => '\0',
             "eot" => '\u0004',
-            // A terminal told that 'y' ends input reports it exactly like the default end-of-input
-            // key: keyless and therefore never an approval.
-            "veol" => 'y',
             _ => throw new ArgumentOutOfRangeException(nameof(label), label, null),
         };
         bool keyAvailable = false;
@@ -251,6 +247,64 @@ public sealed class ManualApprovalTests
         ApprovalInput input = await prompt.ReadAsync(ct);
 
         await Assert.That(input.Kind).IsEqualTo(ApprovalInputKind.EndOfInput);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments('=')]
+    [Arguments('!')]
+    public async Task KeylessPrintableIsIgnoredInsteadOfEndingInput(char character, CancellationToken ct)
+    {
+        var clock = new ApprovalPollClock();
+        var keys = new ConcurrentQueue<ConsoleKeyInfo>();
+        var console = new BclApprovalConsole(
+            clock,
+            () => false,
+            () => false,
+            _ => { },
+            () => !keys.IsEmpty,
+            () => keys.TryDequeue(out ConsoleKeyInfo key) ? key : throw new InvalidOperationException("No key available."),
+            TextWriter.Null,
+            stdinIsBackground: () => false);
+        var gate = new ManualApprovalGate(console);
+
+        // Unix ReadKey reports an ordinary printable key without a ConsoleKey value. Treating that as
+        // end of input would refuse a request the operator never answered.
+        keys.Enqueue(new ConsoleKeyInfo(character, 0, shift: false, alt: false, control: false));
+        Task approval = gate.AcquireAsync(ct).AsTask();
+        TimeSpan next = await clock.Polls.ReadAsync(ct);
+        await Assert.That(approval.IsCompleted).IsFalse();
+        keys.Enqueue(Input('y').KeyInfo);
+        clock.Advance(next);
+        await approval.WaitAsync(ct);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task KeylessLetterNeverApprovesTheRequest(CancellationToken ct)
+    {
+        var clock = new ApprovalPollClock();
+        var keys = new ConcurrentQueue<ConsoleKeyInfo>();
+        var console = new BclApprovalConsole(
+            clock,
+            () => false,
+            () => false,
+            _ => { },
+            () => !keys.IsEmpty,
+            () => keys.TryDequeue(out ConsoleKeyInfo key) ? key : throw new InvalidOperationException("No key available."),
+            TextWriter.Null,
+            stdinIsBackground: () => false);
+        var gate = new ManualApprovalGate(console);
+
+        // A keyless 'y' is the character a terminal can be told ends input, so it is never a decision:
+        // only a real ConsoleKey.Y approves, and the following 'n' is what the gate acts on.
+        keys.Enqueue(new ConsoleKeyInfo('y', 0, shift: false, alt: false, control: false));
+        Task approval = gate.AcquireAsync(ct).AsTask();
+        TimeSpan next = await clock.Polls.ReadAsync(ct);
+        await Assert.That(approval.IsCompleted).IsFalse();
+        keys.Enqueue(Input('n').KeyInfo);
+        clock.Advance(next);
+        var refused = await Assert.ThrowsAsync<ProxyErrorException>(() => approval.WaitAsync(ct));
+
+        await Assert.That(refused!.Error.Kind).IsEqualTo(ProxyErrorKind.ApprovalRejected);
     }
 
     [Test, Timeout(10_000)]

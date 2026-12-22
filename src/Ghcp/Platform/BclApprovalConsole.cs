@@ -110,7 +110,9 @@ public sealed class BclApprovalConsole : IApprovalConsole
                     return false;
                 }
 
-                if (TryReadInput() is not { Kind: ApprovalInputKind.Key })
+                // A keyless reading is the terminal's end of input; keys it ignored leave nothing to
+                // consume, so only that one finding proves the buffer unclean.
+                if (TryReadInput() is { Kind: ApprovalInputKind.EndOfInput })
                 {
                     return true;
                 }
@@ -151,12 +153,17 @@ public sealed class BclApprovalConsole : IApprovalConsole
             }
 
             ConsoleKeyInfo key = _readKey();
-            // Unix ReadKey reports the terminal's end of input (VEOF/VEOL/VEOL2) as a keyless
-            // ConsoleKeyInfo whose KeyChar is the character the terminal was told ends input, which
-            // can be a letter: any keyless reading is end of input and never an approval answer.
-            return key.Key == 0
-                ? ApprovalInput.EndOfInput
-                : new ApprovalInput(ApprovalInputKind.Key, key);
+            if (key.Key != 0)
+            {
+                return new ApprovalInput(ApprovalInputKind.Key, key);
+            }
+
+            // Unix ReadKey reports the terminal's end of input (VEOF/NUL or EOT) as a keyless
+            // ConsoleKeyInfo; every other keyless reading is an ordinary printable key ('.', '=',
+            // '!', or the letter a terminal was configured to treat as VEOL) and carries no ConsoleKey
+            // value, so it is never a decision: ignoring it keeps the prompt open instead of refusing
+            // a request the operator never answered.
+            return key.KeyChar is '\0' or '\u0004' ? ApprovalInput.EndOfInput : null;
         }
         catch (Exception error) when (error is IOException or InvalidOperationException)
         {

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.ProxyErrors;
@@ -238,6 +239,44 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
             .IsFalse();
     }
 
+    [Test, Timeout(10_000)]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task TotalDeadlineOutranksTheLocalAdmissionRejection(bool cancelDeadline, CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        using var total = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        using var admission = new UpstreamAdmissionQueue(clock, observer: new RejectionObserver(cancelDeadline ? total : null));
+        admission.InstallCooldown(CooldownScope.Model, UpstreamDispatcherBoundaryTests.BusyModel, TimeSpan.FromSeconds(5));
+        int sends = 0;
+        using var dispatch = new Fixture(clock, _ =>
+        {
+            sends++;
+            return Task.FromResult(UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.OK));
+        }, admission: admission);
+        dispatch.StartRecovery();
+        const string model = UpstreamDispatcherBoundaryTests.BusyModel;
+
+        if (cancelDeadline)
+        {
+            // The queue rejects the request with its local 529 while the total deadline fires: the
+            // deadline is the 504 the caller sees, never the local capacity error.
+            var cancelled = await Assert.ThrowsAsync<OperationCanceledException>(
+                async () => (await dispatch.SendAsync(total.Token, model: model, offerModelCooldown: true)).Dispose());
+            await Assert.That(cancelled!.CancellationToken).IsEqualTo(total.Token);
+        }
+        else
+        {
+            // The local 529 is the terminal capacity error the fallback path consumes, not the
+            // cancellation the same rejection becomes once the total deadline has fired.
+            var failure = await Assert.ThrowsAsync<TerminalCapacityException>(
+                async () => (await dispatch.SendAsync(total.Token, model: model, offerModelCooldown: true)).Dispose());
+            await Assert.That(((ProxyErrorException)failure!.InnerException!).Error.HttpStatus).IsEqualTo(529);
+        }
+
+        await Assert.That(sends).IsEqualTo(0);
+    }
+
     private sealed class BaseUrlBearer(Uri apiBase) : IUpstreamBearerSource
     {
         public string CurrentToken => "test-bearer";
@@ -346,6 +385,20 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
             }
 
             return base.CreateTimer(callback, state, dueTime, period);
+        }
+    }
+
+    /// <summary>Cancels the request's total deadline exactly when the queue rejects the request.</summary>
+    private sealed class RejectionObserver(CancellationTokenSource? cancel) : IUpstreamAdmissionObserver
+    {
+        public void OnEvent(AdmissionEvent admissionEvent)
+        {
+            if (admissionEvent.Kind == AdmissionEventKind.Rejected)
+            {
+                // The rejection is thrown before any waiter registers, so canceling inline here cannot
+                // re-enter the queue lock it is called under.
+                cancel?.Cancel();
+            }
         }
     }
 }

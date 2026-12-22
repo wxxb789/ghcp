@@ -207,6 +207,33 @@ public sealed class AnthropicToChatStreamTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task DeadlineAtTheFinalEndOfStreamStillDeliversTheDoneCompletion(CancellationToken ct)
+    {
+        using var deadline = new CancellationTokenSource();
+        // The [DONE] marker ends with bare CRs, so the frame reader holds it until the final block:
+        // it completes the stream without any earlier finish_reason frame.
+        byte[] body = Encoding.UTF8.GetBytes(
+            "data: {\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"}}]}\n\n"
+            + "data: [DONE]\r\r");
+        var output = new ArrayBufferWriter<byte>();
+        using var encoder = new AnthropicMessagesStreamEncoder(output);
+        using var stream = new EofRacingStream(body, deadline);
+
+        bool failed = await CopilotChatSseDecoder.DecodeAsync(
+            _ => Task.FromResult<Stream>(stream),
+            encoder.Write,
+            FlushOpen,
+            deadline.Token);
+
+        // The deadline fires as the upstream reports its end of stream with the [DONE] marker in the
+        // final buffer: that marker already ended the stream cleanly, so it is not reported as a cut.
+        List<TranslatedStreamFixtureEvent> events = ReadEvents(output.WrittenMemory);
+        await Assert.That(failed).IsFalse();
+        await Assert.That(events.Any(item => item.Event == "error")).IsFalse();
+        await Assert.That(events[^1].Event).IsEqualTo("message_stop");
+    }
+
+    [Test, Timeout(10_000)]
     public async Task MalformedChunkErrorFlushStaysUnderTheTotalDeadline(CancellationToken ct)
     {
         using var deadline = new CancellationTokenSource();

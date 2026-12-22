@@ -18,6 +18,7 @@ public sealed class UpstreamDispatcherBoundaryTests
     internal const string ErrorBody = """{"error":{"message":"upstream response","type":"fixture_error"}}""";
     internal const string BudgetExhausted = "recovery.budget_exhausted";
     internal static readonly TimeSpan Budget = TimeSpan.FromSeconds(1);
+    internal const string BusyModel = "busy-model";
 
     [Test, Timeout(10_000)]
     public async Task PositiveSubMillisecondFetchBudgetCancelsAtOneMillisecond(CancellationToken ct)
@@ -657,10 +658,11 @@ public sealed class UpstreamDispatcherBoundaryTests
         }
 
         public Task<UpstreamExchange> SendAsync(CancellationToken ct, TestBearer? bearer = null, bool fallback = false,
-            UpstreamRecoveryRecord? recovery = null, UpstreamTimeoutPolicy? timeout = null, string path = "/test") =>
+            UpstreamRecoveryRecord? recovery = null, UpstreamTimeoutPolicy? timeout = null, string path = "/test",
+            string? model = null, bool offerModelCooldown = false) =>
             _dispatcher.SendAsync(new UpstreamAttempt(bearer ?? new TestBearer(), HttpMethod.Get, path,
-                null, null, UpstreamRetryClass.EffectFree, Recovery: recovery ?? Recovery, Timeout: timeout,
-                FallbackAttempt: fallback), ct);
+                null, null, UpstreamRetryClass.EffectFree, model, recovery ?? Recovery, timeout,
+                FallbackAttempt: fallback, OfferLocalModelCooldown: offerModelCooldown), ct);
 
         public HttpClient CreateClient(string name) => _client;
 
