@@ -1,15 +1,15 @@
-commit: 774b6af292ff57da5f2ee9b6534e11b1ea09c3bb
+commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallPolicyTests/AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.ColdProbe.cs:86
+restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.ColdProbe.cs:97
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(path) (315ms)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(acl) (319ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(load) (315ms)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(share) (319ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(acl) (315ms)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(load) (319ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(share) (409ms)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(path) (420ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 053ms)
 
@@ -21,4 +21,4 @@ Test run summary: Passed!
   failed: 0
   succeeded: 4
   skipped: 0
-  duration: 1s 425ms
+  duration: 1s 421ms

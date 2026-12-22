@@ -1,11 +1,11 @@
-commit: fe70aa88c8586544616b0f31c8c8d203caba768c
+commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderTests/JunctionCreatedAfterWalkCaughtByFinalPathCompare*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:452
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:486
 -         if (!string.Equals(fileFinal, expected, StringComparison.OrdinalIgnoreCase))
 +         if (fullPath.Length < 0 && !string.Equals(fileFinal, expected, StringComparison.OrdinalIgnoreCase))
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed JunctionCreatedAfterWalkCaughtByFinalPathCompare (196ms)
+failed JunctionCreatedAfterWalkCaughtByFinalPathCompare (230ms)
   [Test Failure] AssertionException: Expected to not be null
 but received null
 
@@ -17,7 +17,7 @@ at Assert.That(error).IsNotNull()
   at Assert.That(error).IsNotNull()
     at Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests.JunctionCreatedAfterWalkCaughtByFinalPathCompare(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeLoaderTests.cs:277
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 040ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 131ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -28,5 +28,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 406ms
+  duration: 1s 522ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

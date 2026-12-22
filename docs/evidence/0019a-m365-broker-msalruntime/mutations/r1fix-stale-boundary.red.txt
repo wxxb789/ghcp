@@ -1,13 +1,13 @@
-commit: 774b6af292ff57da5f2ee9b6534e11b1ea09c3bb
+commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeProvisionerTests/StaleTemporaryFilesAreCleanedAndLockedOnesKept*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:615
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.cs:630
 -             return time.GetUtcNow() - File.GetLastWriteTimeUtc(path) > fetchTimeout;
 +             return time.GetUtcNow() - File.GetLastWriteTimeUtc(path) >= fetchTimeout;
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed StaleTemporaryFilesAreCleanedAndLockedOnesKept (448ms)
-  [Test Failure] AssertionException: Expected to be equal to "C:\Users\lhan\AppData\Local\ghcp-tests\cbb71d984f67445b981c802909ccd019\native\msalruntime\0.20.7\w…"
-but received "C:\Users\lhan\AppData\Local\ghcp-tests\cbb71d984f67445b981c802909ccd019\native\msalruntime\0.20.7\w…" which differs at index 373:
+failed StaleTemporaryFilesAreCleanedAndLockedOnesKept (434ms)
+  [Test Failure] AssertionException: Expected to be equal to "C:\Users\lhan\AppData\Local\ghcp-tests\a48ef66e02584ab9b04753eee6d00476\native\msalruntime\0.20.7\w…"
+but received "C:\Users\lhan\AppData\Local\ghcp-tests\a48ef66e02584ab9b04753eee6d00476\native\msalruntime\0.20.7\w…" which differs at index 374:
                             ↓
    "lruntime\0.20.7\win-x64\msalruntime.dll"
    "lruntime\0.20.7\win-x64\.tmp-recent,C:\"
@@ -16,8 +16,8 @@ but received "C:\Users\lhan\AppData\Local\ghcp-tests\cbb71d984f67445b981c802909c
 at Assert.That(remaining).IsEqualTo(string.Join(",", new[] { lockedPath, recent, live, provisioner.FinalPath }
                         .Order(StringComparer.Ordinal)))
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "C:\Users\lhan\AppData\Local\ghcp-tests\cbb71d984f67445b981c802909ccd019\native\msalruntime\0.20.7\w…"
-  but received "C:\Users\lhan\AppData\Local\ghcp-tests\cbb71d984f67445b981c802909ccd019\native\msalruntime\0.20.7\w…" which differs at index 373:
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "C:\Users\lhan\AppData\Local\ghcp-tests\a48ef66e02584ab9b04753eee6d00476\native\msalruntime\0.20.7\w…"
+  but received "C:\Users\lhan\AppData\Local\ghcp-tests\a48ef66e02584ab9b04753eee6d00476\native\msalruntime\0.20.7\w…" which differs at index 374:
                               ↓
      "lruntime\0.20.7\win-x64\msalruntime.dll"
      "lruntime\0.20.7\win-x64\.tmp-recent,C:\"
@@ -28,7 +28,7 @@ at Assert.That(remaining).IsEqualTo(string.Join(",", new[] { lockedPath, recent,
     at Ghcp.HostTests.MsalRuntimeProvisionerTests.StaleTemporaryFilesAreCleanedAndLockedOnesKept(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:366
     at Ghcp.HostTests.MsalRuntimeProvisionerTests.StaleTemporaryFilesAreCleanedAndLockedOnesKept(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeProvisionerTests.cs:373
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (850ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (822ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -39,5 +39,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 233ms
+  duration: 1s 200ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

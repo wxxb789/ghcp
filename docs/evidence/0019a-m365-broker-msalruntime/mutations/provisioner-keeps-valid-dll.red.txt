@@ -1,11 +1,11 @@
-commit: 774b6af292ff57da5f2ee9b6534e11b1ea09c3bb
+commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallPolicyTests/AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.ColdProbe.cs:86
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.ColdProbe.cs:97
 -             return ProbeFailure(kind, ex.Message, generation, writeBackoff: removeRejected, cancellationToken);
 +             if (File.Exists(finalPath)) File.Delete(finalPath); return ProbeFailure(kind, ex.Message, generation, writeBackoff: removeRejected, cancellationToken);
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(load) (320ms)
+failed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(path) (328ms)
   [Test Failure] AssertionException: Expected to be true
 but found False
 
@@ -18,43 +18,43 @@ at Assert.That(File.Exists(provisioner.FinalPath)).IsTrue()
     at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:459
     at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:460
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(acl) (320ms)
-  [Test Failure] AssertionException: Expected to be true
-but found False
-
-at Assert.That(File.Exists(provisioner.FinalPath)).IsTrue()
+failed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(share) (328ms)
+  [Test Failure] IOException: IO_SharingViolation_File, C:\Users\lhan\AppData\Local\ghcp-tests\37a80fdb1c64410b8067107d09bc4edb\native\msalruntime\0.20.7\win-x64\msalruntime.dll
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
-  but found False
-  
-  at Assert.That(File.Exists(provisioner.FinalPath)).IsTrue()
-    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:459
-    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:460
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(path) (320ms)
-  [Test Failure] AssertionException: Expected to be true
-but found False
-
-at Assert.That(File.Exists(provisioner.FinalPath)).IsTrue()
-  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
-  but found False
-  
-  at Assert.That(File.Exists(provisioner.FinalPath)).IsTrue()
-    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:459
-    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:460
-       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(share) (320ms)
-  [Test Failure] IOException: IO_SharingViolation_File, C:\Users\lhan\AppData\Local\ghcp-tests\a4f01825709541599e2f46f8f0774ca1\native\msalruntime\0.20.7\win-x64\msalruntime.dll
-  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] IOException: IO_SharingViolation_File, C:\Users\lhan\AppData\Local\ghcp-tests\a4f01825709541599e2f46f8f0774ca1\native\msalruntime\0.20.7\win-x64\msalruntime.dll
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] IOException: IO_SharingViolation_File, C:\Users\lhan\AppData\Local\ghcp-tests\37a80fdb1c64410b8067107d09bc4edb\native\msalruntime\0.20.7\win-x64\msalruntime.dll
     at System.IO.FileSystem.DeleteFile(String fullPath)
-    at Ghcp.Platform.Windows.MsalRuntimeProvisioner.Probe(Boolean removeRejected, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0019a\src\Ghcp\Platform\Windows\MsalRuntimeProvisioner.ColdProbe.cs:86
+    at Ghcp.Platform.Windows.MsalRuntimeProvisioner.Probe(Boolean removeRejected, CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0019a\src\Ghcp\Platform\Windows\MsalRuntimeProvisioner.ColdProbe.cs:97
     at Ghcp.Platform.Windows.MsalRuntimeProvisioner.AcquireModuleAsync(CancellationToken cancellationToken) in Q:\repos\ghcp-wt\g0019a\src\Ghcp\Platform\Windows\MsalRuntimeProvisioner.ColdProbe.cs:15
     at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:450
     at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:460
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 4 error(s) [+0/x4/?0] (1s 012ms)
+failed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(acl) (328ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(File.Exists(provisioner.FinalPath)).IsTrue()
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(File.Exists(provisioner.FinalPath)).IsTrue()
+    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:459
+    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:460
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(load) (328ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(File.Exists(provisioner.FinalPath)).IsTrue()
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(File.Exists(provisioner.FinalPath)).IsTrue()
+    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:459
+    at Ghcp.HostTests.MsalRuntimeInstallPolicyTests.AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(String failure, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\MsalRuntimeInstallPolicyTests.cs:460
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 4 error(s) [+0/x4/?0] (1s 002ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -65,5 +65,5 @@ Test run summary: Failed!
   failed: 4
   succeeded: 0
   skipped: 0
-  duration: 1s 413ms
+  duration: 1s 374ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

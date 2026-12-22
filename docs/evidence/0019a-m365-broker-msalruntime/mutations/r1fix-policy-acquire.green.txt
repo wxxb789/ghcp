@@ -1,15 +1,15 @@
-commit: 774b6af292ff57da5f2ee9b6534e11b1ea09c3bb
+commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallPolicyTests/OnlyNewImageUsesOnlineRevocation*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.ColdProbe.cs:59
+restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.ColdProbe.cs:70
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed OnlyNewImageUsesOnlineRevocation(existing) (327ms)
+passed OnlyNewImageUsesOnlineRevocation(existing) (319ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed OnlyNewImageUsesOnlineRevocation(acquire) (327ms)
+passed OnlyNewImageUsesOnlineRevocation(acquire) (419ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed OnlyNewImageUsesOnlineRevocation(collision) (443ms)
+passed OnlyNewImageUsesOnlineRevocation(collision) (434ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+3/x0/?0] (843ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+3/x0/?0] (817ms)
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.HostTests-windows-net11.0-report.html
@@ -19,4 +19,4 @@ Test run summary: Passed!
   failed: 0
   succeeded: 3
   skipped: 0
-  duration: 1s 327ms
+  duration: 1s 219ms

@@ -1,21 +1,21 @@
-commit: fe70aa88c8586544616b0f31c8c8d203caba768c
+commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeLoaderFailureTests/FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:317
+restored: src/Ghcp/Platform/Windows/MsalRuntimeLoader.cs:312
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(pin, MSALRuntime image pin mismatch) (216ms)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(pin, MSALRuntime image pin mismatch) (145ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(verifier, verifier exploded) (192ms)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(verifier, verifier exploded) (145ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(load, MSALRuntime load failed) (216ms)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(load, MSALRuntime load failed) (145ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(identity, loaded module file identity mismatch) (214ms)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(final-path, final path mismatch) (145ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(final-path, final path mismatch) (321ms)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(identity, loaded module file identity mismatch) (146ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(policy, policy refused test signature) (598ms)
+passed FailedLoadClosesWalkedDirectoryHandlesAndLeavesTheTreeDeletable(policy, policy refused test signature) (145ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+6/x0/?0] (8s 208ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+6/x0/?0] (971ms)
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
@@ -25,4 +25,4 @@ Test run summary: Passed!
   failed: 0
   succeeded: 6
   skipped: 0
-  duration: 10s 337ms
+  duration: 1s 288ms
