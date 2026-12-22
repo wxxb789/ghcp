@@ -1,5 +1,5 @@
-commit: bddc1686c14cec7c6ffa26ab31b8690e35dc2842
-command: dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.utf16; dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.native-fixture
+commit: 39a78829af39283b008aeba358f3ddc756961b4a
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.utf16; env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.native-fixture
 mutation: .harness/DependencyGuard.fs:32
 -         use stream = new MemoryStream(Encoding.UTF8.GetBytes "Microsoft.Identity.Client.NativeInterop.dll", false)
 +         use stream = new MemoryStream(Encoding.Unicode.GetBytes "Microsoft.Identity.Client.NativeInterop.dll", false)
