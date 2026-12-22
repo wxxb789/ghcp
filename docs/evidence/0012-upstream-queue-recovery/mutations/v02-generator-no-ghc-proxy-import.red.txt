@@ -1,13 +1,13 @@
-commit: 3c461ab49a00458d455c191f0e891ece03db1617
+commit: a441f7a58ddda6c75ff1ce903873aeb64a2f76ef
 command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/OracleProvenanceTests/*" --output detailed --show-test-results all --progress off
-mutation: tests/Ghcp.CodecTests/Fixtures/Provenance/provenance.json:2
+mutation: tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/provenance.json:2
 -   {"path":"docs/evidence/0008-responses-passthrough/probes/generate-bench-scenarios.ts","sha256":"7ecbe7fc046c5debf4725215fafe57bf70170a3ea3f303d6a4cb509a623eb637","imports":[{"kind":"ImportDeclaration","specifier":"node:crypto","bindings":["crypto"],"position":0},{"kind":"ImportDeclaration","specifier":"node:fs","bindings":["fs"],"position":33},{"kind":"ImportDeclaration","specifier":"node:path","bindings":["path"],"position":58},{"kind":"ImportDeclaration","specifier":"ghc-proxy/src/clients/factory.ts","bindings":["configureUpstreamRequestQueue"],"position":87},{"kind":"ImportDeclaration","specifier":"ghc-proxy/src/server.ts","bindings":["createServer"],"position":168},{"kind":"ImportDeclaration","specifier":"ghc-proxy/src/state/index.ts","bindings":["authStore","configStore","modelCache","runtimeStore"],"position":223}],"callIdentifiers":["Buffer","Date","Error","JSON","Object","Request","Response","Set","app","buildRequest","byteLength","cacheModels","configureUpstreamRequestQueue","console","createHash","createServer","crypto","cwd","digest","dirname","effectListFromSnapshot","emit","entries","existing","extractPlanHeaders","filter","fitRequest","from","fromEntries","fs","functions","handle","id","join","key","line","log","mkdirSync","modelCache","now","parse","path","process","push","readFileSync","relPath","repeat","replaceAll","request","requests","reset","response","result","runtimeStore","scenarios","snapshot","startsWith","stringify","structuredClone","text","toLowerCase","update","writeFileSync"],"calledBindings":["configureUpstreamRequestQueue","createServer","modelCache","runtimeStore"],"pins":{},"firstSourceImport":null},
 +   {"path":"docs/evidence/0008-responses-passthrough/probes/generate-bench-scenarios.ts","sha256":"7ecbe7fc046c5debf4725215fafe57bf70170a3ea3f303d6a4cb509a623eb637","imports":[{"kind":"ImportDeclaration","specifier":"node:crypto","bindings":["crypto"],"position":0},{"kind":"ImportDeclaration","specifier":"node:fs","bindings":["fs"],"position":33},{"kind":"ImportDeclaration","specifier":"node:path","bindings":["path"],"position":58},{"kind":"ImportDeclaration","specifier":"other-pkg/src/clients/factory.ts","bindings":["configureUpstreamRequestQueue"],"position":87},{"kind":"ImportDeclaration","specifier":"other-pkg/src/server.ts","bindings":["createServer"],"position":168},{"kind":"ImportDeclaration","specifier":"other-pkg/src/state/index.ts","bindings":["authStore","configStore","modelCache","runtimeStore"],"position":223}],"callIdentifiers":["Buffer","Date","Error","JSON","Object","Request","Response","Set","app","buildRequest","byteLength","cacheModels","configureUpstreamRequestQueue","console","createHash","createServer","crypto","cwd","digest","dirname","effectListFromSnapshot","emit","entries","existing","extractPlanHeaders","filter","fitRequest","from","fromEntries","fs","functions","handle","id","join","key","line","log","mkdirSync","modelCache","now","parse","path","process","push","readFileSync","relPath","repeat","replaceAll","request","requests","reset","response","result","runtimeStore","scenarios","snapshot","startsWith","stringify","structuredClone","text","toLowerCase","update","writeFileSync"],"calledBindings":["configureUpstreamRequestQueue","createServer","modelCache","runtimeStore"],"pins":{},"firstSourceImport":null},
 
 Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed SupersededFilesAreAbsentAndMatchTheirPriorManifest (38ms)
+passed SupersededFilesAreAbsentAndMatchTheirPriorManifest (48ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes (69ms)
+failed AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes (80ms)
   [Test Failure] AssertionException: Expected to be greater than 0, because docs/evidence/0008-responses-passthrough/probes/generate-bench-scenarios.ts
 but received 0
 
@@ -17,15 +17,15 @@ at Assert.That(imports.Length).IsGreaterThan(0).Because("docs/evidence/0008-resp
   but received 0
   
   at Assert.That(imports.Length).IsGreaterThan(0).Because("docs/evidence/0008-responses-passthrough/probes/generate-bench-scenarios.ts")
-    at Ghcp.CodecTests.OracleProvenanceTests.AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\OracleProvenanceTests.cs:184
+    at Ghcp.CodecTests.OracleProvenanceTests.AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\OracleProvenanceTests.cs:188
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed GeneratedQueueAndRouteMetadataRecordsVirtualDeterminism (191ms)
+passed GeneratedQueueAndRouteMetadataRecordsVirtualDeterminism (213ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FrozenManifestMatchesFilesOrSupersededEntries (587ms)
+passed FrozenManifestMatchesFilesOrSupersededEntries (665ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EveryScopedFileHasExactlyOneMatchingManifestEntry (960ms)
+passed EveryScopedFileHasExactlyOneMatchingManifestEntry (1s 123ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+4/x1/?0] (1s 770ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+4/x1/?0] (2s 081ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -36,5 +36,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 4
   skipped: 0
-  duration: 2s 112ms
+  duration: 2s 553ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

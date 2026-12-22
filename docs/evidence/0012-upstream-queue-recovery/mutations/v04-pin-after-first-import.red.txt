@@ -1,13 +1,13 @@
-commit: 3c461ab49a00458d455c191f0e891ece03db1617
+commit: a441f7a58ddda6c75ff1ce903873aeb64a2f76ef
 command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/OracleProvenanceTests/*" --output detailed --show-test-results all --progress off
-mutation: tests/Ghcp.CodecTests/Fixtures/Provenance/provenance.json:7
+mutation: tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/provenance.json:7
 -   {"path":"docs/evidence/0012-upstream-queue-recovery/probes/generate-admission-schedules.ts","sha256":"c3e1cc0631f1d14f6ff3cac7a5bfd482fb1d741f119d758e1acdb99adf5b4347","imports":[{"kind":"ImportDeclaration","specifier":"node:crypto","bindings":["nodeCrypto"],"position":0},{"kind":"ImportDeclaration","specifier":"./oracle-clock","bindings":["clock","quiesce","start"],"position":37},{"kind":"ImportDeclaration","specifier":"./oracle-files","bindings":["oracleFiles"],"position":92},{"kind":"ImportDeclaration","specifier":"./schedule-data","bindings":["designed","randomized","requestBody","successBody","errorBody"],"position":137},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/src/clients/upstream-queue.ts","bindings":["UpstreamRequestQueue","FallbackCooldownError"],"position":715},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/src/clients/copilot-client.ts","bindings":["CopilotClient"],"position":814},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/src/lib/error.ts","bindings":["HTTPError"],"position":909},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/src/util/duration.ts","bindings":["formatDurationMs"],"position":998},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/node_modules/consola/dist/index.mjs","bindings":["consola"],"position":1091}],"callIdentifiers":["AbortController","Array","CopilotClient","Date","Error","Headers","JSON","Map","Math","Number","Object","Promise","ReadableStream","Request","Response","String","TextEncoder","URL","UpstreamRequestQueue","WeakMap","abort","addEventListener","advance","assign","catch","clock","controller","crypto","designed","emit","encode","enqueue","error","errorBody","errors","events","files","finish","floor","formatDurationMs","from","get","has","headers","ids","json","log","next","normalized","now","oracleFiles","ordinal","push","queue","quiesce","randomUUID","randomized","record","reject","release","removeEventListener","request","requestBody","requestStreamable","requests","reset","response","return","set","settle","signal","snapshot","some","sort","sse","state","stream","stringify","text","throwIfAborted","toISOString","transport","useRandom","uuids","v","values","withResolvers"],"calledBindings":["CopilotClient","UpstreamRequestQueue","formatDurationMs"],"pins":{"Math.random":[248],"performance.now":[271],"Date.now":[295],"globalThis.setTimeout":[316],"globalThis.clearTimeout":[353],"crypto.randomUUID":[394]},"firstSourceImport":715},
 +   {"path":"docs/evidence/0012-upstream-queue-recovery/probes/generate-admission-schedules.ts","sha256":"c3e1cc0631f1d14f6ff3cac7a5bfd482fb1d741f119d758e1acdb99adf5b4347","imports":[{"kind":"ImportDeclaration","specifier":"node:crypto","bindings":["nodeCrypto"],"position":0},{"kind":"ImportDeclaration","specifier":"./oracle-clock","bindings":["clock","quiesce","start"],"position":37},{"kind":"ImportDeclaration","specifier":"./oracle-files","bindings":["oracleFiles"],"position":92},{"kind":"ImportDeclaration","specifier":"./schedule-data","bindings":["designed","randomized","requestBody","successBody","errorBody"],"position":137},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/src/clients/upstream-queue.ts","bindings":["UpstreamRequestQueue","FallbackCooldownError"],"position":715},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/src/clients/copilot-client.ts","bindings":["CopilotClient"],"position":814},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/src/lib/error.ts","bindings":["HTTPError"],"position":909},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/src/util/duration.ts","bindings":["formatDurationMs"],"position":998},{"kind":"ImportCall","specifier":"file:///Q:/repos/ghc-proxy/node_modules/consola/dist/index.mjs","bindings":["consola"],"position":1091}],"callIdentifiers":["AbortController","Array","CopilotClient","Date","Error","Headers","JSON","Map","Math","Number","Object","Promise","ReadableStream","Request","Response","String","TextEncoder","URL","UpstreamRequestQueue","WeakMap","abort","addEventListener","advance","assign","catch","clock","controller","crypto","designed","emit","encode","enqueue","error","errorBody","errors","events","files","finish","floor","formatDurationMs","from","get","has","headers","ids","json","log","next","normalized","now","oracleFiles","ordinal","push","queue","quiesce","randomUUID","randomized","record","reject","release","removeEventListener","request","requestBody","requestStreamable","requests","reset","response","return","set","settle","signal","snapshot","some","sort","sse","state","stream","stringify","text","throwIfAborted","toISOString","transport","useRandom","uuids","v","values","withResolvers"],"calledBindings":["CopilotClient","UpstreamRequestQueue","formatDurationMs"],"pins":{"Math.random":[815],"performance.now":[271],"Date.now":[295],"globalThis.setTimeout":[316],"globalThis.clearTimeout":[353],"crypto.randomUUID":[394]},"firstSourceImport":715},
 
 Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed SupersededFilesAreAbsentAndMatchTheirPriorManifest (43ms)
+passed SupersededFilesAreAbsentAndMatchTheirPriorManifest (45ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes (83ms)
+failed AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes (86ms)
   [Test Failure] AssertionException: Expected to be true, because docs/evidence/0012-upstream-queue-recovery/probes/generate-admission-schedules.ts: Math.random
 but found False
 
@@ -17,15 +17,15 @@ at Assert.That(positions.EnumerateArray().All(node => node.GetInt32() < firstImp
   but found False
   
   at Assert.That(positions.EnumerateArray().All(node => node.GetInt32() < firstImport)).IsTrue().Because("docs/evidence/0012-upstream-queue-recovery/probes/generate-admission-schedules.ts: Math.random")
-    at Ghcp.CodecTests.OracleProvenanceTests.AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\OracleProvenanceTests.cs:198
+    at Ghcp.CodecTests.OracleProvenanceTests.AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\OracleProvenanceTests.cs:202
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-passed GeneratedQueueAndRouteMetadataRecordsVirtualDeterminism (197ms)
+passed GeneratedQueueAndRouteMetadataRecordsVirtualDeterminism (211ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed FrozenManifestMatchesFilesOrSupersededEntries (631ms)
+passed FrozenManifestMatchesFilesOrSupersededEntries (660ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-passed EveryScopedFileHasExactlyOneMatchingManifestEntry (1s 000ms)
+passed EveryScopedFileHasExactlyOneMatchingManifestEntry (1s 152ms)
   from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+4/x1/?0] (1s 856ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+4/x1/?0] (2s 129ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -36,5 +36,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 4
   skipped: 0
-  duration: 2s 233ms
+  duration: 2s 584ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
