@@ -2,10 +2,11 @@ using Ghcp.Features.GhcpConfiguration;
 
 namespace Ghcp.CodecTests;
 
+[Timeout(10_000)]
 public sealed class GhcpOptionsResolverTests
 {
     [Test]
-    public async Task DefaultsAreTaggedDefault()
+    public async Task DefaultsAreTaggedDefault(CancellationToken ct)
     {
         (GhcpOptions options, List<string> warnings) = await ResolveAsync(config: null);
 
@@ -25,7 +26,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task CliBeatsEnvironmentBeatsFileBeatsDefault()
+    public async Task CliBeatsEnvironmentBeatsFileBeatsDefault(CancellationToken ct)
     {
         const string fileConfig = """{"githubApiBaseUrl":"https://file.test/"}""";
 
@@ -48,7 +49,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task InvalidFileBaseUrlIsRefusedAndNeverFallsBackToTheDefault()
+    public async Task InvalidFileBaseUrlIsRefusedAndNeverFallsBackToTheDefault(CancellationToken ct)
     {
         GhcpConfigurationException? error = null;
         try
@@ -65,7 +66,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task AFileBaseUrlWithAWrongJsonTypeIsRefused()
+    public async Task AFileBaseUrlWithAWrongJsonTypeIsRefused(CancellationToken ct)
     {
         GhcpConfigurationException? error = null;
         try
@@ -82,7 +83,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task InvalidCliAndEnvironmentBaseUrlsAreUsageErrorsNamingTheSource()
+    public async Task InvalidCliAndEnvironmentBaseUrlsAreUsageErrorsNamingTheSource(CancellationToken ct)
     {
         GhcpUsageException? cliError = null;
         try
@@ -113,7 +114,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task PortComesFromTheHandlerParser()
+    public async Task PortComesFromTheHandlerParser(CancellationToken ct)
     {
         (GhcpOptions options, _) = await ResolveAsync(config: null, inputs: new GhcpOptionInputs { Port = " 8080 " });
         await Assert.That(options.Port.Value).IsEqualTo(8080);
@@ -134,7 +135,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task ProxyModeFollowsCliThenEnvironmentThenOff()
+    public async Task ProxyModeFollowsCliThenEnvironmentThenOff(CancellationToken ct)
     {
         (GhcpOptions flag, _) = await ResolveAsync(config: null, inputs: new GhcpOptionInputs { ProxyEnv = true });
         await Assert.That(flag.UpstreamProxyMode.Value).IsEqualTo(UpstreamProxyMode.Environment);
@@ -161,7 +162,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task EditorVersionUrlAndProbeFollowTheirSources()
+    public async Task EditorVersionUrlAndProbeFollowTheirSources(CancellationToken ct)
     {
         (GhcpOptions options, _) = await ResolveAsync(
             """{"editorVersionUrl":"https://file.test/version","editorVersionLocalProbe":false}""",
@@ -174,7 +175,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough()
+    public async Task ModelFallbackIsEnvironmentThenFileThenDefaultAndEmptyEnvironmentFallsThrough(CancellationToken ct)
     {
         const string config = """{"modelFallback":{"claudeOpus":"file-opus","claudeSonnet":"file-sonnet"}}""";
 
@@ -196,7 +197,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task LegacyFallbackRuleOnlyAppliesToDefaults()
+    public async Task LegacyFallbackRuleOnlyAppliesToDefaults(CancellationToken ct)
     {
         var catalog = new HashSet<string>(StringComparer.Ordinal) { "claude-sonnet-5" };
 
@@ -213,7 +214,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task PendingKeysWarnOnce()
+    public async Task PendingKeysWarnOnce(CancellationToken ct)
     {
         (_, List<string> warnings) = await ResolveAsync(
             """{"modelRewrites":[],"upstreamQueueConcurrency":1}""");
@@ -239,7 +240,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task ExtraCaCertsPathUsesEnvironmentThenFileWithoutPendingWarning()
+    public async Task ExtraCaCertsPathUsesEnvironmentThenFileWithoutPendingWarning(CancellationToken ct)
     {
         const string config = """{"extraCaCertsPath":"/file.pem"}""";
         (GhcpOptions file, List<string> fileWarnings) = await ResolveAsync(
@@ -256,7 +257,7 @@ public sealed class GhcpOptionsResolverTests
     [Test]
     [Arguments("""{"extraCaCertsPath":5}""")]
     [Arguments("""{"extraCaCertsPath":""}""")]
-    public async Task InvalidExtraCaCertsFieldWarnsAndFallsBackToNone(string config)
+    public async Task InvalidExtraCaCertsFieldWarnsAndFallsBackToNone(string config, CancellationToken ct)
     {
         (GhcpOptions options, List<string> warnings) = await ResolveAsync(config);
         await Assert.That(options.ExtraCaCertsPath.Value).IsNull();
@@ -265,7 +266,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task EditorVersionUrlAcceptsOffHttpsAndLoopbackHttpFromEitherSource()
+    public async Task EditorVersionUrlAcceptsOffHttpsAndLoopbackHttpFromEitherSource(CancellationToken ct)
     {
         (GhcpOptions off, _) = await ResolveAsync(
             config: null,
@@ -285,7 +286,7 @@ public sealed class GhcpOptionsResolverTests
     }
 
     [Test]
-    public async Task AnInvalidFileEditorVersionUrlWarnsAndUsesTheDefaultWithoutEchoingIt()
+    public async Task AnInvalidFileEditorVersionUrlWarnsAndUsesTheDefaultWithoutEchoingIt(CancellationToken ct)
     {
         (GhcpOptions options, List<string> warnings) = await ResolveAsync(
             """{"editorVersionUrl":"https://u:p@example.test/"}""");
@@ -302,7 +303,7 @@ public sealed class GhcpOptionsResolverTests
     [Arguments("ftp://example.test/")]
     [Arguments("not a url")]
     [Arguments("https://u:p@example.test/")]
-    public async Task AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable(string value)
+    public async Task AnInvalidEnvironmentEditorVersionUrlExitsTwoNamingTheVariable(string value, CancellationToken ct)
     {
         GhcpUsageException? error = null;
         try

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Ghcp.Kernel.JsonText;
 
@@ -10,54 +11,54 @@ public sealed class PendingTextFixtureTests
     public async Task ObsoleteNonNativeMessageIsAbsentFromJsonFixtureLeaves(CancellationToken ct)
     {
         string tests = Path.Combine(RepoRoot(), "tests");
-        List<string> offenders = [];
+        var offenders = new ConcurrentBag<string>();
         int scanned = 0;
-        foreach (string project in Directory.EnumerateDirectories(tests))
+        string[] fixtures = [.. Directory.EnumerateDirectories(tests)
+            .Select(project => Path.Combine(project, "Fixtures"))
+            .Where(Directory.Exists)
+            .SelectMany(fixtures => Directory.EnumerateFiles(fixtures, "*.json", SearchOption.AllDirectories))];
+        Parallel.ForEach(fixtures, new ParallelOptions { CancellationToken = ct }, fixture =>
         {
-            string fixtures = Path.Combine(project, "Fixtures");
-            if (!Directory.Exists(fixtures))
+            Interlocked.Increment(ref scanned);
+            try
             {
-                continue;
-            }
+                byte[] bytes = File.ReadAllBytes(fixture);
+                ReadOnlySpan<byte> json = bytes.AsSpan();
+                if (json.Length >= 3 && json[0] == 0xEF && json[1] == 0xBB && json[2] == 0xBF)
+                {
+                    json = json[3..];
+                }
 
-            foreach (string fixture in Directory.EnumerateFiles(fixtures, "*.json", SearchOption.AllDirectories))
-            {
-                ct.ThrowIfCancellationRequested();
-                scanned++;
-                try
+                if (ContainsObsoleteText(json))
                 {
-                    using FileStream stream = File.OpenRead(fixture);
-                    using JsonDocument document = JsonDocument.Parse(stream, new JsonDocumentOptions { MaxDepth = 1024 });
-                    if (ContainsObsoleteText(document.RootElement))
-                    {
-                        offenders.Add(Path.GetRelativePath(tests, fixture));
-                    }
-                }
-                catch (JsonException)
-                {
-                    // Some validation input fixtures intentionally carry malformed JSON. They have no JSON leaves.
+                    offenders.Add(Path.GetRelativePath(tests, fixture));
                 }
             }
-        }
+            catch (JsonException)
+            {
+                // Some validation input fixtures intentionally carry malformed JSON. They have no JSON leaves.
+            }
+        });
 
         await Assert.That(scanned).IsGreaterThan(0);
         await Assert.That(offenders).IsEmpty().Because(string.Join(Environment.NewLine, offenders));
     }
 
-    private static bool ContainsObsoleteText(JsonElement element)
+    private static bool ContainsObsoleteText(ReadOnlySpan<byte> json)
     {
         const string pending = "until the Chat and Responses paths exist";
-        switch (element.ValueKind)
+        var reader = new Utf8JsonReader(json, new JsonReaderOptions { MaxDepth = 1024 });
+        while (reader.Read())
         {
-            case JsonValueKind.String:
-                return JsonText.TryReadString(element, out string value) && value.Contains(pending, StringComparison.Ordinal);
-            case JsonValueKind.Array:
-                return element.EnumerateArray().Any(ContainsObsoleteText);
-            case JsonValueKind.Object:
-                return element.EnumerateObject().Any(property => ContainsObsoleteText(property.Value));
-            default:
-                return false;
+            if (reader.TokenType == JsonTokenType.String
+                && JsonText.TryReadString(ref reader, out string value)
+                && value.Contains(pending, StringComparison.Ordinal))
+            {
+                return true;
+            }
         }
+
+        return false;
     }
 
     private static string RepoRoot()

@@ -12,7 +12,9 @@ public sealed class MockControlState
     private readonly ConcurrentDictionary<string, MockScriptGate> _scriptGates = new(StringComparer.Ordinal);
     private int _devicePollIndex;
     private int _copilotTokenSequence;
-    private int? _errorStatus;
+    private int _errorStatusCode;
+    private int _hasScripts;
+    private volatile string[]? _activeCopilotTokensSnapshot;
     private int? _tokenStatus;
     private int? _userStatus;
     private int? _modelsStatus;
@@ -39,10 +41,8 @@ public sealed class MockControlState
     {
         get
         {
-            lock (_gate)
-            {
-                return _errorStatus;
-            }
+            int status = Volatile.Read(ref _errorStatusCode);
+            return status == 0 ? null : status;
         }
     }
 
@@ -125,10 +125,7 @@ public sealed class MockControlState
 
     public void SetErrorStatus(int? errorStatus)
     {
-        lock (_gate)
-        {
-            _errorStatus = errorStatus;
-        }
+        Volatile.Write(ref _errorStatusCode, errorStatus ?? 0);
     }
 
     public void SetTokenStatus(int? tokenStatus)
@@ -222,6 +219,8 @@ public sealed class MockControlState
         {
             _scripts[path] = new Queue<MockScriptStep>(steps);
         }
+
+        Volatile.Write(ref _hasScripts, _scripts.Count == 0 ? 0 : 1);
     }
 
     public MockScriptGate ScriptGate(string name) => _scriptGates.GetOrAdd(name, static _ => new MockScriptGate());
@@ -229,6 +228,11 @@ public sealed class MockControlState
     /// <summary>Consumes a refused connection before an in-process request reaches the mock HTTP server.</summary>
     public bool TryRefuseScriptStep(string path)
     {
+        if (Volatile.Read(ref _hasScripts) == 0)
+        {
+            return false;
+        }
+
         lock (_gate)
         {
             if (!_scripts.TryGetValue(path, out Queue<MockScriptStep>? queue)
@@ -244,6 +248,11 @@ public sealed class MockControlState
 
     internal MockScriptStep? TakeScriptStep(string path)
     {
+        if (Volatile.Read(ref _hasScripts) == 0)
+        {
+            return null;
+        }
+
         lock (_gate)
         {
             return _scripts.TryGetValue(path, out Queue<MockScriptStep>? queue)
@@ -258,6 +267,10 @@ public sealed class MockControlState
         if (steps.Count == 0)
         {
             _scripts.Remove(path);
+            if (_scripts.Count == 0)
+            {
+                Volatile.Write(ref _hasScripts, 0);
+            }
         }
 
         return step;
@@ -270,6 +283,7 @@ public sealed class MockControlState
             _copilotTokenSequence++;
             string token = MockCredentials.FormatCopilotBearer(_copilotTokenSequence);
             _activeCopilotTokens.Add(token);
+            _activeCopilotTokensSnapshot = _activeCopilotTokens.ToArray();
             return token;
         }
     }
@@ -279,20 +293,19 @@ public sealed class MockControlState
         lock (_gate)
         {
             _activeCopilotTokens.Clear();
+            _activeCopilotTokensSnapshot = _copilotTokenSequence == 0 ? null : [];
         }
     }
 
     public bool IsCopilotTokenActive(string token)
     {
-        lock (_gate)
+        string[]? active = _activeCopilotTokensSnapshot;
+        if (active is null)
         {
-            if (_copilotTokenSequence == 0)
-            {
-                return string.Equals(token, MockCredentials.CopilotBearer, StringComparison.Ordinal);
-            }
-
-            return _activeCopilotTokens.Contains(token);
+            return string.Equals(token, MockCredentials.CopilotBearer, StringComparison.Ordinal);
         }
+
+        return Array.IndexOf(active, token) >= 0;
     }
 
     public string NextDeviceScriptStep()

@@ -128,6 +128,40 @@ public sealed class UpstreamTimeoutTests
     }
 
     [Test, Timeout(10_000)]
+    [Arguments(ChatPath, "io")]
+    [Arguments(ChatPath, "aborted")]
+    [Arguments("/v1/responses/resp_bad", "io")]
+    [Arguments("/v1/responses/resp_bad", "aborted")]
+    [Arguments("/usage", "io")]
+    [Arguments("/usage", "aborted")]
+    [Arguments("/models", "io")]
+    [Arguments("/models", "aborted")]
+    public async Task TotalDeadlineDuringBodyReadMapsTo504(string route, string fault, CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        string wire = WirePath(route);
+        var bodyStarted = new TaskCompletionSource<FaultingBodyContent>(TaskCreationOptions.RunContinuationsAsynchronously);
+        int faultModels = 0;
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: clock,
+            modelsBody: route == "/models" ? """{"data":[]}""" : Catalog,
+            upstreamTimeoutSeconds: 3,
+            wrapPrimary: FaultBodyAt(wire, fault, bodyStarted,
+                () => wire != MockEndpointMap.ModelsPath || Volatile.Read(ref faultModels) != 0));
+        if (wire == MockEndpointMap.ModelsPath)
+        {
+            Volatile.Write(ref faultModels, 1);
+        }
+
+        Task<HttpResponseMessage> pending = SendRouteAsync(app, route, ct);
+        FaultingBodyContent body = await bodyStarted.Task.WaitAsync(ct);
+        await body.Started.WaitAsync(ct);
+        clock.Advance(TimeSpan.FromSeconds(3));
+        using HttpResponseMessage response = await pending.WaitAsync(ct);
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task DeadlineWhileQueuedDoesNotSendTheTimedOutRequest(CancellationToken ct)
     {
         ObservingFakeTimeProvider clock = Clock();
@@ -269,7 +303,7 @@ public sealed class UpstreamTimeoutTests
     [Arguments(ChatPath)]
     [Arguments(MessagesPath)]
     [Arguments(ResponsesPath)]
-    public async Task TotalDeadlineUnderKestrelFlowControlEndsWithCleanEof(string route, CancellationToken ct)
+    public async Task TotalDeadlineUnderKestrelFlowControlTerminatesConnection(string route, CancellationToken ct)
     {
         const int streamWindow = 65_535;
         ObservingFakeTimeProvider clock = Clock();
@@ -312,7 +346,7 @@ public sealed class UpstreamTimeoutTests
             try
             {
                 await next(context);
-                pipelineReturned.TrySetResult(!context.RequestAborted.IsCancellationRequested);
+                pipelineReturned.TrySetResult(true);
             }
             finally
             {
@@ -343,15 +377,29 @@ public sealed class UpstreamTimeoutTests
             UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
             await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
 
-            // Withhold HTTP/2 window updates by not consuming the second frame. The producer
-            // must unwind and dispose the exchange while Kestrel still holds unsent bytes.
+            // Withhold HTTP/2 window updates by not consuming the second frame. The deadline
+            // unwinds the producer, releases the exchange, and aborts the stalled response so
+            // Kestrel terminates the stream without the client closing its side first.
             clock.Advance(TimeSpan.FromSeconds(3));
             await Assert.That(await pipelineReturned.Task.WaitAsync(ct)).IsTrue();
             await gate.Cancelled.WaitAsync(ct);
             await Assert.That(queue.Snapshot().Active).IsEqualTo(0);
 
-            // Reading again grants credit to transmit the already-buffered frame and END_STREAM.
-            await Assert.That(await reader.ReadToEndAsync(ct)).IsEqualTo(blockedFrame);
+            string? trailing = null;
+            Exception? failure = null;
+            try
+            {
+                trailing = await reader.ReadToEndAsync(ct)
+                    .WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
+            }
+            catch (Exception error) when (error is not OperationCanceledException)
+            {
+                failure = error;
+            }
+
+            await Assert.That(failure is IOException).IsTrue()
+                .Because($"failure={failure?.GetType().FullName ?? "none"}");
+            await Assert.That(trailing).IsNull();
         }
         finally
         {
@@ -368,15 +416,19 @@ public sealed class UpstreamTimeoutTests
         await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, jitter: static () => 0,
             modelsBody: Catalog, overloadFallbacks: Fallback(TranslatedMessagesSource, TranslatedMessagesTarget),
             upstreamTimeoutSeconds: 3, upstreamQueueMaxRetries: 0);
+        MockScriptGate source = app.Control.ScriptGate("translated-source-deadline");
         MockScriptGate fallback = app.Control.ScriptGate("translated-fallback-deadline");
-        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: null),
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: null) with { Gate = "translated-source-deadline" },
             new MockScriptStep(Gate: "translated-fallback-deadline"));
         Task<HttpResponseMessage> pending = PostAsync(app, MessagesPath, ct,
             Messages(TranslatedMessagesSource, stream ? ",\"stream\":true" : string.Empty));
         try
         {
+            await source.Entered.WaitAsync(ct);
+            clock.Advance(TimeSpan.FromSeconds(2));
+            source.Release();
             await fallback.Entered.WaitAsync(ct);
-            clock.Advance(TimeSpan.FromSeconds(3));
+            clock.Advance(TimeSpan.FromSeconds(1));
             using HttpResponseMessage response = await pending.WaitAsync(ct);
             await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct, anthropic: true);
             await fallback.Cancelled.WaitAsync(ct);
@@ -384,6 +436,7 @@ public sealed class UpstreamTimeoutTests
         }
         finally
         {
+            source.Release();
             fallback.Release();
         }
     }
@@ -430,7 +483,7 @@ public sealed class UpstreamTimeoutTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task TranslatedMessagesDeadlineUnderDefaultKestrelReleasesPipelineOnPersistentBackpressure(CancellationToken ct)
+    public async Task TranslatedMessagesDeadlineUnderDefaultKestrelTerminatesStalledConnection(CancellationToken ct)
     {
         const string firstFrame = "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"}}]}\n\n";
         string blockedFrame = "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\""
@@ -464,7 +517,7 @@ public sealed class UpstreamTimeoutTests
             try
             {
                 await next(context);
-                pipelineReturned.TrySetResult(!context.RequestAborted.IsCancellationRequested);
+                pipelineReturned.TrySetResult(true);
             }
             finally
             {
@@ -483,18 +536,43 @@ public sealed class UpstreamTimeoutTests
                 Messages(TranslatedMessagesSource, ",\"stream\":true"));
             string headers = $"POST /v1/messages HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
                 + "Content-Type: application/json\r\n"
-                + $"Content-Length: {body.Length}\r\nConnection: close\r\n\r\n";
+                + $"Content-Length: {body.Length}\r\n\r\n";
             await stream.WriteAsync(Encoding.ASCII.GetBytes(headers), ct);
             await stream.WriteAsync(body, ct);
             await stream.FlushAsync(ct);
-            await pendingFlush.Task.WaitAsync(ct);
+            await Assert.That(await pendingFlush.Task.WaitAsync(ct)).IsTrue();
             await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
 
-            // The client never drains its receive window. The deadline still unwinds the
-            // producer and releases admission; the transport is closed by the peer reset.
+            // The client never drains its receive window. The deadline unwinds the producer,
+            // releases admission, and aborts the response so Kestrel closes the stalled socket.
             clock.Advance(TimeSpan.FromSeconds(3));
             await Assert.That(await pipelineReturned.Task.WaitAsync(ct)).IsTrue();
             await Assert.That(queue.Snapshot().Active).IsEqualTo(0);
+
+            using var received = new MemoryStream();
+            byte[] buffer = new byte[4096];
+            bool closed = false;
+            try
+            {
+                while (true)
+                {
+                    int read = await stream.ReadAsync(buffer, ct).AsTask()
+                        .WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
+                    if (read == 0)
+                    {
+                        closed = true;
+                        break;
+                    }
+
+                    received.Write(buffer, 0, read);
+                }
+            }
+            catch (Exception error) when (error is IOException or SocketException)
+            {
+                closed = true;
+            }
+
+            await Assert.That(closed).IsTrue();
         }
         finally
         {

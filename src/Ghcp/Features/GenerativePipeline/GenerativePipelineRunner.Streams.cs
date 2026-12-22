@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.IO.Pipelines;
+using System.Net.Sockets;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
@@ -29,22 +30,22 @@ public sealed partial class GenerativePipelineRunner
         if (protocol == ClientProtocol.AnthropicMessages && output == GenerationOutput.TranslatedMessages)
         {
             byte[] translated = await ReadBodyBytesAsync(exchange, clientAbort);
-            CopyDiagnosticHeaders(exchange.Response, response);
             ConversationResponse result = CopilotChatResponseDecoder.Decode(translated, effects);
             if (disclosure is not null)
             {
                 result = result with { ServedModel = ConversationText.FromOwned(disclosure.Model) };
             }
 
+            var encoded = new ArrayBufferWriter<byte>(Math.Max(256, translated.Length));
+            AnthropicMessagesResponseEncoder.Write(encoded, result);
+            CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
             response.ContentType = "application/json";
-            AnthropicMessagesResponseEncoder.Write(response.BodyWriter, result);
-            await response.BodyWriter.FlushAsync(clientAbort);
+            await response.Body.WriteAsync(encoded.WrittenMemory, clientAbort);
             return PatchTerminal.None;
         }
 
         ReadOnlyMemory<byte> body = await ReadBodyBytesAsync(exchange, clientAbort);
-        CopyDiagnosticHeaders(exchange.Response, response);
         PatchTerminal terminal = PatchTerminal.None;
         if (protocol == ClientProtocol.OpenAiChat)
         {
@@ -72,6 +73,7 @@ public sealed partial class GenerativePipelineRunner
             body = disclosure?.RewriteJson(body, parsed) ?? body;
         }
 
+        CopyDiagnosticHeaders(exchange.Response, response);
         response.StatusCode = 200;
         response.ContentType = "application/json";
         await response.Body.WriteAsync(body, clientAbort);
@@ -85,6 +87,7 @@ public sealed partial class GenerativePipelineRunner
             return await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
         }
         catch (Exception error) when (error is IOException or HttpRequestException
+                or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
             && exchange.Token.IsCancellationRequested
             && !clientAbort.IsCancellationRequested)
         {
@@ -102,6 +105,7 @@ public sealed partial class GenerativePipelineRunner
         CancellationToken clientAbort)
     {
         CancellationToken token = exchange.Token;
+        var deadlineAbort = new SseOutput.DeadlineAbort(response);
         try
         {
             if (protocol == ClientProtocol.AnthropicMessages && output == GenerationOutput.TranslatedMessages)
@@ -111,6 +115,7 @@ public sealed partial class GenerativePipelineRunner
                     response,
                     effects,
                     disclosure,
+                    deadlineAbort,
                     token,
                     clientAbort);
             }
@@ -120,7 +125,8 @@ public sealed partial class GenerativePipelineRunner
             {
                 case ClientProtocol.OpenAiChat:
                     if (await CopilotChatResponseShaper.WriteStreamAsync(
-                            response, upstream, disclosure is null ? null : disclosure.RewriteData, token, clientAbort))
+                            response, upstream, deadlineAbort,
+                            disclosure is null ? null : disclosure.RewriteData, token, clientAbort))
                     {
                         effects.Add("stream_frame_unprojectable");
                     }
@@ -128,10 +134,11 @@ public sealed partial class GenerativePipelineRunner
                     token.ThrowIfCancellationRequested();
                     break;
                 case ClientProtocol.AnthropicMessages:
-                    await WriteMessagesStreamAsync(upstream, response, effects, disclosure, token, clientAbort);
+                    await WriteMessagesStreamAsync(upstream, response, effects, disclosure, deadlineAbort, token, clientAbort);
                     break;
                 case ClientProtocol.OpenAiResponses:
-                    return await WriteResponsesStreamAsync(upstream, response, effects, disclosure, token, clientAbort);
+                    return await WriteResponsesStreamAsync(
+                        upstream, response, effects, disclosure, deadlineAbort, token, clientAbort);
             }
         }
         catch (Exception error) when (error is OperationCanceledException or IOException or HttpRequestException)
@@ -140,6 +147,10 @@ public sealed partial class GenerativePipelineRunner
             {
                 effects.Add("stream_upstream_failed");
             }
+        }
+        finally
+        {
+            deadlineAbort.AbortIfRequested();
         }
 
         return PatchTerminal.None;
@@ -150,6 +161,7 @@ public sealed partial class GenerativePipelineRunner
         HttpResponse response,
         List<string> effects,
         OverloadFallbackModelDisclosure? disclosure,
+        SseOutput.DeadlineAbort deadlineAbort,
         CancellationToken token,
         CancellationToken clientAbort)
     {
@@ -178,7 +190,7 @@ public sealed partial class GenerativePipelineRunner
 
                 encoder.Write(item);
             },
-            _ => SseOutput.FlushAsync(output, clientAbort, token),
+            _ => SseOutput.FlushAsync(output, deadlineAbort, clientAbort, token),
             token,
             effects.Add);
         if (!emitted)
@@ -199,6 +211,7 @@ public sealed partial class GenerativePipelineRunner
         HttpResponse response,
         List<string> effects,
         OverloadFallbackModelDisclosure? disclosure,
+        SseOutput.DeadlineAbort deadlineAbort,
         CancellationToken token,
         CancellationToken clientAbort)
     {
@@ -259,7 +272,7 @@ public sealed partial class GenerativePipelineRunner
                 reader.AdvanceTo(consumed, buffer.End);
                 if (wroteFrame)
                 {
-                    FlushResult flush = await SseOutput.FlushAsync(writer, clientAbort, token);
+                    FlushResult flush = await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, token);
                     if (flush.IsCanceled || flush.IsCompleted || token.IsCancellationRequested)
                     {
                         token.ThrowIfCancellationRequested();

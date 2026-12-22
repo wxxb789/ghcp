@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.JsonText;
@@ -136,6 +137,7 @@ public sealed class ModelCatalog
                 exchange.Token);
         }
         catch (Exception ex) when (ex is IOException or HttpRequestException
+                or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
             && exchange.Token.IsCancellationRequested
             && !cancellationToken.IsCancellationRequested)
         {

@@ -43,6 +43,74 @@ public sealed class UpstreamDispatcherBoundaryTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task PositiveSubMillisecondRefreshBudgetWaitsAtLeastOneMillisecond(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        var refreshStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var refresh = new TaskCompletionSource<UpstreamBearer?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var bearer = new TestBearer(_ =>
+        {
+            refreshStarted.TrySetResult();
+            return new ValueTask<UpstreamBearer?>(refresh.Task);
+        });
+        using var dispatch = new DispatchFixture(clock, _ =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized)
+            {
+                Content = new StringContent(ErrorBody),
+            }));
+        dispatch.StartRecovery();
+        TimeSpan halfMillisecond = TimeSpan.FromTicks(TimeSpan.TicksPerMillisecond / 2);
+        clock.Advance(Budget - halfMillisecond);
+
+        Task<UpstreamExchange> pending = dispatch.SendAsync(ct, bearer);
+        await refreshStarted.Task.WaitAsync(ct);
+        clock.Advance(halfMillisecond);
+        await Assert.That(pending.IsCompleted).IsFalse();
+        clock.Advance(halfMillisecond);
+
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await pending.WaitAsync(ct)).Dispose());
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(504);
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
+        refresh.TrySetCanceled(CancellationToken.None);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task CanceledTotalDeadlineWinsOverRefreshBudgetTimeout(bool clientAbort, CancellationToken ct)
+    {
+        var clock = new CancelingFakeTimeProvider();
+        var refreshStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var refresh = new TaskCompletionSource<UpstreamBearer?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var bearer = new TestBearer(_ =>
+        {
+            refreshStarted.TrySetResult();
+            return new ValueTask<UpstreamBearer?>(refresh.Task);
+        });
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        using var dispatch = new DispatchFixture(clock, _ =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized)
+            {
+                Content = new StringContent(ErrorBody),
+            }), upstreamTimeout: clientAbort ? TimeSpan.Zero : Budget + TimeSpan.FromMilliseconds(5));
+        using UpstreamTimeoutPolicy? total = clientAbort
+            ? null
+            : dispatch.Dispatcher.CreateTimeout(cancellation.Token);
+        dispatch.StartRecovery();
+        clock.AfterTimer = () => cancellation.Cancel();
+
+        Task<UpstreamExchange> pending = clientAbort
+            ? dispatch.SendAsync(cancellation.Token, bearer)
+            : dispatch.SendAsync(ct, bearer, timeout: total);
+        await refreshStarted.Task.WaitAsync(ct);
+        clock.Advance(Budget);
+        await Assert.That(cancellation.IsCancellationRequested).IsTrue();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => (await pending.WaitAsync(ct)).Dispose());
+        refresh.TrySetCanceled(CancellationToken.None);
+    }
+
+    [Test, Timeout(10_000)]
     [Arguments(false, true, false)]
     [Arguments(false, true, true)]
     [Arguments(true, true, false)]
@@ -445,6 +513,7 @@ public sealed class UpstreamDispatcherBoundaryTests
 
         public List<string> Effects { get; } = [];
         public UpstreamRecoveryRecord Recovery { get; }
+        public UpstreamDispatcher Dispatcher => _dispatcher;
 
         public void StartRecovery()
         {
@@ -453,9 +522,10 @@ public sealed class UpstreamDispatcherBoundaryTests
         }
 
         public Task<UpstreamExchange> SendAsync(CancellationToken ct, TestBearer? bearer = null, bool fallback = false,
-            UpstreamRecoveryRecord? recovery = null) =>
+            UpstreamRecoveryRecord? recovery = null, UpstreamTimeoutPolicy? timeout = null) =>
             _dispatcher.SendAsync(new UpstreamAttempt(bearer ?? new TestBearer(), HttpMethod.Get, "/test",
-                null, null, UpstreamRetryClass.EffectFree, Recovery: recovery ?? Recovery, FallbackAttempt: fallback), ct);
+                null, null, UpstreamRetryClass.EffectFree, Recovery: recovery ?? Recovery, Timeout: timeout,
+                FallbackAttempt: fallback), ct);
 
         public HttpClient CreateClient(string name) => _client;
 
@@ -532,4 +602,17 @@ public sealed class UpstreamDispatcherBoundaryTests
             return timer;
         }
     }
+
+    private sealed class CancelingFakeTimeProvider : FakeTimeProvider
+    {
+        public Action? AfterTimer { get; set; }
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            base.CreateTimer(s =>
+            {
+                AfterTimer?.Invoke();
+                callback(s);
+            }, state, dueTime, period);
+    }
+
 }

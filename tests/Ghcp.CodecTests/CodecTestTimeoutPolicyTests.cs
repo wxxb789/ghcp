@@ -11,6 +11,12 @@ public sealed class CodecTestTimeoutPolicyTests
     {
         ct.ThrowIfCancellationRequested();
         var violations = new List<string>();
+        Inspect(typeof(CodecTestTimeoutPolicyTests), violations);
+        Inspect(typeof(ChatRequestFactsDifferentialTests), violations);
+        Inspect(typeof(GhcpConfigResilienceTests), violations);
+        Inspect(typeof(GhcpOptionsResolverTests), violations);
+        Inspect(typeof(PendingTextFixtureTests), violations);
+        Inspect(typeof(Platform.ExternalProcessLauncherTests), violations);
         Inspect(typeof(AdmissionStressTests), violations);
         Inspect(typeof(UpstreamAdmissionQueueTests), violations);
         Inspect(typeof(UpstreamAdmissionScheduleTests), violations);

@@ -182,6 +182,43 @@ public sealed class ClientAbortPropagationTests
     }
 
     [Test, Timeout(10_000)]
+    [Arguments(ChatPath, "io")]
+    [Arguments(ChatPath, "aborted")]
+    [Arguments("/v1/responses/resp_bad", "io")]
+    [Arguments("/v1/responses/resp_bad", "aborted")]
+    [Arguments("/usage", "io")]
+    [Arguments("/usage", "aborted")]
+    [Arguments("/models", "io")]
+    [Arguments("/models", "aborted")]
+    public async Task DisconnectDuringBodyReadAbortsWithoutErrorResponse(string route, string fault, CancellationToken ct)
+    {
+        var observation = new AbortObserver(route);
+        string wire = WirePath(route);
+        var bodyStarted = new TaskCompletionSource<FaultingBodyContent>(TaskCreationOptions.RunContinuationsAsynchronously);
+        int faultModels = 0;
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: Clock(),
+            modelsBody: route == "/models" ? """{"data":[]}""" : Catalog,
+            upstreamQueueConcurrency: 1,
+            configureBuilder: builder => builder.Services.AddSingleton<IStartupFilter>(observation),
+            wrapPrimary: FaultBodyAt(wire, fault, bodyStarted,
+                () => wire != MockEndpointMap.ModelsPath || Volatile.Read(ref faultModels) != 0));
+        if (wire == MockEndpointMap.ModelsPath)
+        {
+            Volatile.Write(ref faultModels, 1);
+        }
+
+        UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
+        using var client = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        Task<HttpResponseMessage> pending = SendRouteAsync(app, route, client.Token);
+        FaultingBodyContent body = await bodyStarted.Task.WaitAsync(ct);
+        await body.Started.WaitAsync(ct);
+        await client.CancelAsync();
+        await AssertNoResponseStartedAsync(pending, observation, ct);
+        await Assert.That(queue.Snapshot().Active).IsEqualTo(0);
+    }
+
+    [Test, Timeout(10_000)]
     [Arguments(false)]
     [Arguments(true)]
     public async Task TranslatedMessagesAbortDuringFallbackCancelsItAndFreesSlot(bool stream, CancellationToken ct)

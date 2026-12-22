@@ -5,7 +5,7 @@ public sealed class UpstreamTimeoutPolicy : IDisposable
     private static readonly TimeSpan MaximumTimerDelay = TimeSpan.FromMilliseconds(uint.MaxValue - 1L);
 
     private readonly CancellationTokenSource? _deadline;
-    private readonly CancellationTokenSource? _linked;
+    private readonly CancellationTokenRegistration _callerRegistration;
     private readonly TimeProvider _clock;
     private readonly TimeSpan _duration;
     private readonly long _startedAt;
@@ -22,8 +22,13 @@ public sealed class UpstreamTimeoutPolicy : IDisposable
         }
 
         _deadline = duration <= MaximumTimerDelay ? new CancellationTokenSource(duration, clock) : new CancellationTokenSource();
-        _linked = caller.CanBeCanceled ? CancellationTokenSource.CreateLinkedTokenSource(caller, _deadline.Token) : null;
-        Token = (_linked ?? _deadline).Token;
+        if (caller.CanBeCanceled)
+        {
+            _callerRegistration = caller.UnsafeRegister(
+                static state => ((CancellationTokenSource)state!).Cancel(), _deadline);
+        }
+
+        Token = _deadline.Token;
         if (duration > MaximumTimerDelay)
         {
             // CLI seconds can exceed the BCL's per-timer limit. Keep the requested deadline
@@ -47,7 +52,7 @@ public sealed class UpstreamTimeoutPolicy : IDisposable
             }
         }
 
-        _linked?.Dispose();
+        _callerRegistration.Dispose();
         _deadline?.Dispose();
     }
 

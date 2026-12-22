@@ -13,6 +13,7 @@ public sealed partial class GenerativePipelineRunner
         HttpResponse response,
         List<string> effects,
         OverloadFallbackModelDisclosure? disclosure,
+        SseOutput.DeadlineAbort deadlineAbort,
         CancellationToken token,
         CancellationToken clientAbort)
     {
@@ -75,7 +76,7 @@ public sealed partial class GenerativePipelineRunner
                 {
                     try
                     {
-                        FlushResult flush = await SseOutput.FlushAsync(writer, clientAbort, token);
+                        FlushResult flush = await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, token);
                         if (flush.IsCanceled || flush.IsCompleted)
                         {
                             downstreamEnded = true;

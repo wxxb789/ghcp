@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.ModelsList;
@@ -73,6 +74,7 @@ public sealed class UsageStatusHandler
             body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
         }
         catch (Exception error) when (error is IOException or HttpRequestException
+                or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
             && cancellationToken.IsCancellationRequested
             && !context.RequestAborted.IsCancellationRequested)
         {

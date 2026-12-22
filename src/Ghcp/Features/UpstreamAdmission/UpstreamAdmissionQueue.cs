@@ -42,6 +42,11 @@ public sealed class UpstreamAdmissionQueue : IDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
             cancellationToken.ThrowIfCancellationRequested();
+            if (request.RecoveryDeadline is null && TryGrantImmediateLocked())
+            {
+                return ValueTask.FromResult(new AdmissionLease(this, TimeSpan.Zero));
+            }
+
             long sequence = _observer is null ? 0 : ++_requestSequence;
             long now = _timeProvider.GetTimestamp();
             CooldownWindow? cooldown = ActiveCooldown(request.EffectiveModel, now);
@@ -115,6 +120,38 @@ public sealed class UpstreamAdmissionQueue : IDisposable
         }
     }
 
+    /// <summary>Grants a slot without constructing a recovery callback when the queue is uncontended.</summary>
+    internal AdmissionLease? TryAcquireImmediate(CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            cancellationToken.ThrowIfCancellationRequested();
+            return TryGrantImmediateLocked() ? new AdmissionLease(this, TimeSpan.Zero) : null;
+        }
+    }
+
+    private bool TryGrantImmediateLocked()
+    {
+        if (_observer is not null || _modelCooldowns is not null || _waiters.Count != 0 || _active >= _concurrency)
+        {
+            return false;
+        }
+
+        if (_accountCooldown is long account)
+        {
+            if (account > _timeProvider.GetTimestamp())
+            {
+                return false;
+            }
+
+            _accountCooldown = null;
+        }
+
+        _active++;
+        return true;
+    }
+
     public long InstallCooldown(CooldownScope scope, string? model, TimeSpan delay)
     {
         lock (_gate)
@@ -184,7 +221,7 @@ public sealed class UpstreamAdmissionQueue : IDisposable
         lock (_gate)
         {
             _active--;
-            if (!_disposed)
+            if (!_disposed && (_waiters.Count != 0 || _modelCooldowns is not null))
             {
                 Drain(_timeProvider.GetTimestamp());
             }
@@ -313,6 +350,11 @@ public sealed class UpstreamAdmissionQueue : IDisposable
             {
                 _modelCooldowns.Remove(model);
             }
+        }
+
+        if (_modelCooldowns.Count == 0)
+        {
+            _modelCooldowns = null;
         }
     }
 

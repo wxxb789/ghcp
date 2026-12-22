@@ -210,10 +210,16 @@ public sealed class ManualApprovalTests
     }
 
     [Test, Timeout(10_000)]
-    [Arguments('\0')]
-    [Arguments('\u0004')]
-    public async Task KeylessConsoleEofIsNotAnIgnoredKey(char character, CancellationToken ct)
+    [Arguments("nul")]
+    [Arguments("eot")]
+    public async Task KeylessConsoleEofIsNotAnIgnoredKey(string label, CancellationToken ct)
     {
+        char character = label switch
+        {
+            "nul" => '\0',
+            "eot" => '\u0004',
+            _ => throw new ArgumentOutOfRangeException(nameof(label), label, null),
+        };
         bool keyAvailable = true;
         var console = new BclApprovalConsole(
             new FakeTimeProvider(),

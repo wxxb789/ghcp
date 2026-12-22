@@ -3,6 +3,7 @@ namespace Ghcp.Features.UpstreamRecovery;
 public sealed class UpstreamRecoveryRecord
 {
     private readonly List<string>? _effects;
+    private Guid? _requestId;
     private bool _deadlineExhausted;
 
     internal UpstreamRecoveryRecord(string? sourceModel, int retryLimit, List<string>? effects)
@@ -28,7 +29,7 @@ public sealed class UpstreamRecoveryRecord
 
     public bool FallbackFetchStarted { get; internal set; }
 
-    public Guid RequestId { get; } = Guid.NewGuid();
+    public Guid RequestId => _requestId ??= Guid.NewGuid();
 
     internal void Start(long timestamp, long deadline)
     {

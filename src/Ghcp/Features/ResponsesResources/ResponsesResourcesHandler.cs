@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Net.Sockets;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Features.OpenAiChatProtocol;
@@ -156,19 +157,20 @@ public sealed class ResponsesResourcesHandler
             payload = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
         }
         catch (Exception error) when (error is IOException or HttpRequestException
+                or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted }
             && exchange.Token.IsCancellationRequested
             && !context.RequestAborted.IsCancellationRequested)
         {
             throw new OperationCanceledException(error.Message, error, exchange.Token);
         }
 
-        CopyDiagnosticHeaders(exchange.Response, response);
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(payload, rejectDuplicateKeys: false);
         if (!parsed.Success)
         {
             throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
         }
 
+        CopyDiagnosticHeaders(exchange.Response, response);
         response.StatusCode = 200;
         response.ContentType = "application/json";
         await response.Body.WriteAsync(payload, context.RequestAborted);

@@ -154,22 +154,28 @@ module TrxCounters =
 
         counters, totals
 
-    /// Reads TestRun/ResultSummary/Counters. Invalid input or a failed test is an Error.
-    let read (path: string) : Result<Counters, string> =
+    /// Reads TestRun/ResultSummary/Counters. Invalid input is an Error; failed tests stay in the counters.
+    let readSummary (path: string) : Result<Counters, string> =
         if not (File.Exists path) then
             Error(sprintf "TRX file not found: %s" path)
         else
             try
                 use reader = XmlReader.Create(path, xmlSettings ())
                 let _, counters = readTestRun path reader |> readCounterSummary path
-                if counters.Failed > 0 then
-                    Error(sprintf "TRX reports %d failed test(s): %s" counters.Failed path)
-                else
-                    Ok counters
+                Ok counters
             with
             | :? InvalidDataException as ex -> Error ex.Message
             | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
             | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
+
+    /// Reads TestRun/ResultSummary/Counters. Invalid input or a failed test is an Error.
+    let read (path: string) : Result<Counters, string> =
+        readSummary path
+        |> Result.bind (fun counters ->
+            if counters.Failed > 0 then
+                Error(sprintf "TRX reports %d failed test(s): %s" counters.Failed path)
+            else
+                Ok counters)
 
     let passed (path: string) : Result<int, string> =
         read path |> Result.map (fun counters -> counters.Passed)

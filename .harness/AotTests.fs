@@ -82,29 +82,34 @@ module AotTests =
                     let egressClean =
                         egress |> List.forall (fun (_, result) -> match result with Ok _ -> true | Error _ -> false)
 
-                    let jitFailedNames =
-                        if jit.ExitCode <> 0 then
-                            match TrxCounters.failedTestNames (EvidenceClauses.reportFile root jitEgress) with
+                    let jitCounters = EvidenceClauses.readCounters root jitEgress
+                    let aotCounters = EvidenceClauses.readCounters root aotEgress
+
+                    let failedNames report (counters: Result<TrxCounters.Counters, string>) exitCode =
+                        let failed =
+                            match counters with
+                            | Ok values -> values.Failed
+                            | Error _ -> if exitCode <> 0 then 1 else 0
+
+                        if exitCode <> 0 || failed > 0 then
+                            match TrxCounters.failedTestNames report with
                             | Ok names -> names
                             | Error message -> [ "unreadable TRX failed test names: " + message ]
                         else
                             []
 
-                    let aotFailedNames =
-                        if aot.ExitCode <> 0 then
-                            match TrxCounters.failedTestNames (EvidenceClauses.reportFile root aotEgress) with
-                            | Ok names -> names
-                            | Error message -> [ "unreadable TRX failed test names: " + message ]
-                        else
-                            []
+                    let jitFailedNames = failedNames (EvidenceClauses.reportFile root jitEgress) jitCounters jit.ExitCode
+                    let aotFailedNames = failedNames (EvidenceClauses.reportFile root aotEgress) aotCounters aot.ExitCode
 
-                    match EvidenceClauses.readCounters root jitEgress, EvidenceClauses.readCounters root aotEgress with
+                    match jitCounters, aotCounters with
                     | Ok jitCounts, Ok aotCounts ->
                         let passed =
                             jitCounts.Total > 0
                             && jitCounts.Passed > 0
+                            && jitCounts.Failed = 0
                             && aotCounts.Total = jitCounts.Total
                             && aotCounts.Passed = jitCounts.Passed
+                            && aotCounts.Failed = 0
                             && jit.ExitCode = 0
                             && aot.ExitCode = 0
                             && egressClean

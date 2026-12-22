@@ -12,7 +12,7 @@ namespace Ghcp.CodecTests.Platform;
 [NotInParallel("exec-script")]
 public sealed class ExternalProcessLauncherTests
 {
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task TheOperatingSystemsChildProcessRunsAndItsStdoutIsRead(CancellationToken ct)
     {
         var environment = new ConfigPlatformEnvironment();
@@ -51,7 +51,7 @@ public sealed class ExternalProcessLauncherTests
         }
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task ANonExeTargetIsRefusedOnWindowsAndRunsOnUnix(CancellationToken ct)
     {
         var environment = new ConfigPlatformEnvironment();
@@ -279,7 +279,7 @@ public sealed class ExternalProcessLauncherTests
         }
     }
 
-    [Test, Timeout(20_000)]
+    [Test, Timeout(10_000)]
     public async Task ABackgroundDescendantHoldingThePipesIsBoundedByTheDeadline(CancellationToken ct)
     {
         var clock = new TimerObservingFakeTimeProvider();
@@ -301,7 +301,7 @@ public sealed class ExternalProcessLauncherTests
         });
     }
 
-    [Test, Timeout(20_000)]
+    [Test, Timeout(10_000)]
     public async Task ATimedOutCallWaitsForTheKilledTreesPipes(CancellationToken ct)
     {
         var clock = new TimerObservingFakeTimeProvider();
@@ -326,7 +326,7 @@ public sealed class ExternalProcessLauncherTests
         });
     }
 
-    [Test, Timeout(20_000)]
+    [Test, Timeout(10_000)]
     public async Task AnOrphanHoldingThePipesIsAbandonedAfterTheKillGrace(CancellationToken ct)
     {
         var clock = new TimerObservingFakeTimeProvider();
@@ -353,7 +353,7 @@ public sealed class ExternalProcessLauncherTests
         });
     }
 
-    [Test, Timeout(20_000)]
+    [Test, Timeout(10_000)]
     public async Task CancellingBeforeReadyStillStopsTheOrphanedHolder(CancellationToken ct)
     {
         var clock = new TimerObservingFakeTimeProvider();
@@ -379,7 +379,7 @@ public sealed class ExternalProcessLauncherTests
         await Assert.That(Directory.Exists(stoppedTree.Directory)).IsFalse();
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task ARealChildExitCodeIsReported(CancellationToken ct)
     {
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System);
@@ -396,7 +396,7 @@ public sealed class ExternalProcessLauncherTests
         await Assert.That(result.TimedOut).IsFalse();
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task BareNamesAreResolvedOnlyOnUnixAndWindowsRequireAFullyQualifiedPath(CancellationToken ct)
     {
         var environment = new ConfigPlatformEnvironment();
@@ -441,7 +441,7 @@ public sealed class ExternalProcessLauncherTests
         });
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task WindowsRefusesUnsafeFileNameCharactersBeforeStartingAnything(CancellationToken ct)
     {
         await InTempDirectoryAsync(async directory =>
@@ -502,7 +502,7 @@ public sealed class ExternalProcessLauncherTests
         });
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task WindowsRequiresAFullyQualifiedDrivePathAndNeverSearchesPath(CancellationToken ct)
     {
         if (OperatingSystem.IsWindows())
@@ -542,7 +542,7 @@ public sealed class ExternalProcessLauncherTests
         });
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task WindowsRequiresAnExistingRegularExeWithoutStreamsOrTrailingCharacters(CancellationToken ct)
     {
         await InTempDirectoryAsync(async directory =>
@@ -589,7 +589,7 @@ public sealed class ExternalProcessLauncherTests
         });
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task WindowsNeverExecutesBatchContentRenamedToExe(CancellationToken ct)
     {
         await InTempDirectoryAsync(async directory =>
@@ -629,7 +629,7 @@ public sealed class ExternalProcessLauncherTests
         });
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task TheLauncherPassesArgumentsOnlyThroughArgumentListWithoutAShell(CancellationToken ct)
     {
         if (OperatingSystem.IsWindows())
@@ -656,7 +656,7 @@ public sealed class ExternalProcessLauncherTests
         });
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task AQualifiedExistingExeTargetRunsWithCapturedStdout(CancellationToken ct)
     {
         string host = Environment.ProcessPath!;
@@ -666,7 +666,7 @@ public sealed class ExternalProcessLauncherTests
             .IsEqualTo((0, false, true));
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     public async Task StdoutOverSixtyFourKiBIsCapped(CancellationToken ct)
     {
         IExternalProcessLauncher launcher = CurrentLauncher(new ConfigPlatformEnvironment(), TimeProvider.System);

@@ -134,8 +134,6 @@ public sealed partial class UpstreamDispatcher
         bool refreshAttempted = false;
         bool offerModelCooldown = attempt.OfferLocalModelCooldown;
         Exception? lastConnectionError = null;
-        Exception? AdmitRecovery(AdmissionRecovery info) =>
-            OnAdmissionRecovery(info, attempt, recovery, lastConnectionError);
 
         while (true)
         {
@@ -145,9 +143,22 @@ public sealed partial class UpstreamDispatcher
                 ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
             }
 
-            AdmissionLease lease = await _admission.AcquireAsync(new AdmissionRequest(
-                attempt.EffectiveModel, _policy.RecoveryBudget, recovery.Deadline,
-                attempt.FallbackAttempt, offerModelCooldown, AdmitRecovery), token);
+            AdmissionLease? immediate = recovery.Deadline is null
+                ? _admission.TryAcquireImmediate(token)
+                : null;
+            AdmissionLease lease;
+            if (immediate is not null)
+            {
+                lease = immediate;
+            }
+            else
+            {
+                var callback = new AdmissionRecoveryCallback(this, attempt, recovery, lastConnectionError);
+                lease = await _admission.AcquireAsync(new AdmissionRequest(
+                    attempt.EffectiveModel, _policy.RecoveryBudget, recovery.Deadline,
+                    attempt.FallbackAttempt, offerModelCooldown, callback.Invoke), token);
+            }
+
             offerModelCooldown = false;
             HttpResponseMessage? response = null;
             bool transferred = false;
@@ -242,14 +253,16 @@ public sealed partial class UpstreamDispatcher
                             throw BudgetFailure(recovery, lastConnectionError);
                         }
 
+                        TimeSpan wait = TimeSpan.FromTicks(Math.Max(remaining.Ticks, TimeSpan.TicksPerMillisecond));
                         try
                         {
                             // Do not cancel the shared refresh: only this caller's wait is bounded.
                             replacement = await attempt.BearerSource.RefreshAfterUnauthorizedAsync(token)
-                                .AsTask().WaitAsync(remaining, _clock, token);
+                                .AsTask().WaitAsync(wait, _clock, token);
                         }
                         catch (TimeoutException)
                         {
+                            token.ThrowIfCancellationRequested();
                             throw BudgetFailure(recovery, lastConnectionError);
                         }
 
@@ -593,4 +606,14 @@ public sealed partial class UpstreamDispatcher
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Upstream {Status}; retrying {Method} {Path} in {Duration} (attempt {Attempt}/{Limit})", EventName = "UpstreamRetry")]
     private static partial void LogRetry(ILogger logger, string status, string method, string path, string duration, int attempt, int limit);
+
+    private sealed class AdmissionRecoveryCallback(
+        UpstreamDispatcher dispatcher,
+        UpstreamAttempt attempt,
+        UpstreamRecoveryRecord recovery,
+        Exception? lastConnectionError)
+    {
+        public Exception? Invoke(AdmissionRecovery info) =>
+            dispatcher.OnAdmissionRecovery(info, attempt, recovery, lastConnectionError);
+    }
 }

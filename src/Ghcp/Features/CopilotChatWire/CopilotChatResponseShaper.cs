@@ -72,14 +72,24 @@ public sealed class CopilotChatResponseShaper
             ? CancellationTokenSource.CreateLinkedTokenSource(clientAbort, cancellationToken)
             : null;
         CancellationToken upstreamToken = linked?.Token ?? (cancellationToken.CanBeCanceled ? cancellationToken : clientAbort);
-        bool unprojectable = await WriteStreamAsync(response, upstreamStream, rewriteData: null, upstreamToken, clientAbort);
-        upstreamToken.ThrowIfCancellationRequested();
-        return unprojectable;
+        var deadlineAbort = new SseOutput.DeadlineAbort(response);
+        try
+        {
+            bool unprojectable = await WriteStreamAsync(
+                response, upstreamStream, deadlineAbort, rewriteData: null, upstreamToken, clientAbort);
+            upstreamToken.ThrowIfCancellationRequested();
+            return unprojectable;
+        }
+        finally
+        {
+            deadlineAbort.AbortIfRequested();
+        }
     }
 
     internal static async Task<bool> WriteStreamAsync(
         HttpResponse response,
         Stream upstreamStream,
+        SseOutput.DeadlineAbort deadlineAbort,
         Func<ReadOnlyMemory<byte>, ReadOnlyMemory<byte>>? rewriteData,
         CancellationToken upstreamToken,
         CancellationToken clientAbort)
@@ -139,7 +149,7 @@ public sealed class CopilotChatResponseShaper
 
                 if (wroteFrame)
                 {
-                    FlushResult flush = await SseOutput.FlushAsync(writer, clientAbort, upstreamToken);
+                    FlushResult flush = await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, upstreamToken);
                     if (flush.IsCanceled || flush.IsCompleted || upstreamToken.IsCancellationRequested)
                     {
                         break;

@@ -1,4 +1,6 @@
+using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.UpstreamAdmission;
@@ -73,7 +75,45 @@ internal static class RecoveryRouteProbe
         ChatPath => MockEndpointMap.ChatPath,
         MessagesPath => MockEndpointMap.MessagesPath,
         ResponsesPath => MockEndpointMap.ResponsesPath,
+        "/v1/responses/resp_bad" => "/responses/resp_bad",
+        "/usage" => MockEndpointMap.UsagePath,
+        "/models" => MockEndpointMap.ModelsPath,
         _ => throw new ArgumentException($"Unknown generative route: {route}", nameof(route)),
+    };
+
+    internal static Exception BodyReadFault(string kind) => kind switch
+    {
+        "io" => new IOException("simulated body read failure"),
+        "aborted" => new SocketException((int)SocketError.OperationAborted),
+        "interrupted" => new SocketException((int)SocketError.Interrupted),
+        _ => throw new ArgumentException($"Unknown body read fault: {kind}", nameof(kind)),
+    };
+
+    internal static Func<HttpMessageHandler, HttpMessageHandler> FaultBodyAt(
+        string wire,
+        string fault,
+        TaskCompletionSource<FaultingBodyContent> started,
+        Func<bool>? enabled = null) =>
+        inner =>
+        {
+            var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+            return new DelegateHttpHandler((request, token) =>
+            {
+                if (request.RequestUri?.AbsolutePath == wire && (enabled?.Invoke() ?? true))
+                {
+                    var content = new FaultingBodyContent(() => BodyReadFault(fault));
+                    started.TrySetResult(content);
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+                }
+
+                return invoker.SendAsync(request, token);
+            });
+        };
+
+    internal static Task<HttpResponseMessage> SendRouteAsync(TestApp app, string route, CancellationToken ct) => route switch
+    {
+        ChatPath or MessagesPath or ResponsesPath => PostAsync(app, route, ct),
+        _ => SendAsync(app, HttpMethod.Get, route, null, ct),
     };
 
     internal static async Task<HttpResponseMessage> SendAsync(
@@ -224,6 +264,72 @@ internal static class RecoveryRouteProbe
         {
             onRequest(request);
             return base.SendAsync(request, cancellationToken);
+        }
+    }
+
+    internal sealed class FaultingBodyContent(Func<Exception> fault) : HttpContent
+    {
+        private readonly TaskCompletionSource _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _canceled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        internal Task Started => _started.Task;
+
+        internal async Task WaitForCancellationAsync(CancellationToken cancellationToken)
+        {
+            _started.TrySetResult();
+            using CancellationTokenRegistration registration = cancellationToken.UnsafeRegister(
+                static state => ((TaskCompletionSource)state!).TrySetResult(), _canceled);
+            await _canceled.Task;
+            throw fault();
+        }
+
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken) =>
+            WaitForCancellationAsync(cancellationToken);
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+
+        protected override Task<Stream> CreateContentReadStreamAsync(CancellationToken cancellationToken)
+        {
+            _started.TrySetResult();
+            return Task.FromResult<Stream>(new FaultingStream(this, cancellationToken));
+        }
+
+        private sealed class FaultingStream(FaultingBodyContent owner, CancellationToken contentToken) : Stream
+        {
+            public override bool CanRead => true;
+            public override bool CanSeek => false;
+            public override bool CanWrite => false;
+            public override long Length => throw new NotSupportedException();
+            public override long Position
+            {
+                get => throw new NotSupportedException();
+                set => throw new NotSupportedException();
+            }
+
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                await owner.WaitForCancellationAsync(cancellationToken.CanBeCanceled ? cancellationToken : contentToken);
+                return 0;
+            }
+
+            public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+                ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+            public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+            public override void Flush()
+            {
+            }
+
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         }
     }
 }
