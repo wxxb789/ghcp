@@ -210,8 +210,21 @@ public sealed class ClientAbortPropagationTests
 
         Task<HttpResponseMessage> pending = PostAsync(app, ChatPath, client.Token);
 
-        await AssertNoResponseStartedAsync(pending, observation, ct);
+        // Observe the refused request first so TestServer cannot synthesize a response for a body pipe
+        // the client already closed, then assert the fallback never reached the wire: the count is what
+        // proves it, so it must run after the request has settled instead of behind a start flag.
+        bool started = await observation.ResponseStarted.WaitAsync(ct);
+        try
+        {
+            (await pending.WaitAsync(ct)).Dispose();
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // The transport can also acknowledge the client disconnect by canceling the send.
+        }
+
         await Assert.That(app.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(1);
+        await Assert.That(started).IsFalse();
         await Assert.That(queue.Snapshot().Active).IsEqualTo(0);
     }
 
