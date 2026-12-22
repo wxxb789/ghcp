@@ -17,6 +17,11 @@ public sealed class BclApprovalConsole : IApprovalConsole
     private readonly Func<bool> _stdinIsBackground;
 
     public BclApprovalConsole(TimeProvider timeProvider)
+        : this(timeProvider, Console.Error)
+    {
+    }
+
+    public BclApprovalConsole(TimeProvider timeProvider, TextWriter output)
         : this(
             timeProvider,
             static () => Console.IsInputRedirected,
@@ -24,7 +29,7 @@ public sealed class BclApprovalConsole : IApprovalConsole
             static value => Console.TreatControlCAsInput = value,
             static () => Console.KeyAvailable,
             static () => Console.ReadKey(intercept: true),
-            Console.Error,
+            output,
             DefaultStdinIsBackground)
     {
     }
@@ -110,8 +115,9 @@ public sealed class BclApprovalConsole : IApprovalConsole
         }
         catch (Exception error) when (error is IOException or InvalidOperationException)
         {
-            // A detached or redirected console reports no usable keys; the first read decides.
-            return false;
+            // A console that cannot report its buffered keys cannot be proven clean either: a
+            // detached TTY would otherwise render an unanswerable prompt.
+            return true;
         }
     }
 
@@ -166,20 +172,28 @@ public sealed class BclApprovalConsole : IApprovalConsole
                 return;
             }
 
-            TextWriter output = console._output;
-            if (_width != 0)
+            try
             {
-                output.Write('\r');
-            }
+                TextWriter output = console._output;
+                if (_width != 0)
+                {
+                    output.Write('\r');
+                }
 
-            output.Write(text);
-            for (int i = text.Length; i < _width; i++)
+                output.Write(text);
+                for (int i = text.Length; i < _width; i++)
+                {
+                    output.Write(' ');
+                }
+
+                output.Flush();
+                _width = text.Length;
+            }
+            catch (Exception error) when (error is IOException or InvalidOperationException)
             {
-                output.Write(' ');
+                // The terminal detached while the prompt was rendered: the request still has to
+                // settle through the input path instead of failing the route with a 500.
             }
-
-            output.Flush();
-            _width = text.Length;
         }
 
         public async ValueTask<ApprovalInput> ReadAsync(CancellationToken cancellationToken)
@@ -233,9 +247,18 @@ public sealed class BclApprovalConsole : IApprovalConsole
                 }
             }
 
-            if (_width != 0)
+            if (_width == 0)
+            {
+                return;
+            }
+
+            try
             {
                 console._output.WriteLine();
+            }
+            catch (Exception error) when (error is IOException or InvalidOperationException)
+            {
+                // A detached terminal must not turn the teardown of a decided approval into a failure.
             }
         }
     }

@@ -298,15 +298,23 @@ public sealed partial class GenerativePipelineRunner
                     FlushResult flush = await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, token);
                     if (flush.IsCanceled)
                     {
+                        // A canceled flush is the deadline or the client, never a clean end of
+                        // stream: the throw lets the outer filter decide which one it was.
                         token.ThrowIfCancellationRequested();
                         return;
                     }
 
                     if (flush.IsCompleted)
                     {
-                        // The peer stopped reading; a final frame that was read before it stays clean.
-                        if (!result.IsCompleted)
+                        if (deadlineAbort.Requested)
                         {
+                            // The deadline aborted the final flush even though the writer reported
+                            // a completed one: the response was truncated, not drained.
+                            effects.Add("stream_upstream_failed");
+                        }
+                        else if (!result.IsCompleted)
+                        {
+                            // The peer stopped reading; a final frame that was read before it stays clean.
                             token.ThrowIfCancellationRequested();
                         }
 
@@ -316,8 +324,14 @@ public sealed partial class GenerativePipelineRunner
 
                 if (result.IsCompleted)
                 {
-                    // The final frame was read and flushed before the deadline: a late deadline
-                    // must not retroactively fail a stream that completed cleanly.
+                    // The final frame was read and flushed. A clean EOF never re-checks a token
+                    // that fires afterwards; only a deadline that aborted the final flush truncated
+                    // the stream even though the writer reported a non-canceled flush.
+                    if (deadlineAbort.Requested)
+                    {
+                        effects.Add("stream_upstream_failed");
+                    }
+
                     break;
                 }
 

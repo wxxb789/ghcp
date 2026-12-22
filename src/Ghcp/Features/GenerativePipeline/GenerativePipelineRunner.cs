@@ -92,7 +92,7 @@ public sealed partial class GenerativePipelineRunner
             throw;
         }
         catch (Exception ex) when (cancellationToken.IsCancellationRequested
-            && ex is IOException or HttpRequestException or SocketException)
+            && ex is IOException or HttpRequestException or SocketException or ObjectDisposedException)
         {
             throw new OperationCanceledException(ex.Message, ex, cancellationToken);
         }

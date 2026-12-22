@@ -40,22 +40,28 @@ public sealed partial class CopilotChatSseDecoder
 
         try
         {
-            while (!cancellationToken.IsCancellationRequested)
+            while (true)
             {
                 ReadResult result;
                 try
                 {
                     result = await pipe.ReadAsync(cancellationToken);
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    // The deadline or the client canceled the wait for the next frame. Only the
+                    // caller can tell which one it was, so never report it as a clean end of stream.
+                    throw;
+                }
                 catch (Exception exception)
                 {
                     return await WriteReadFailureAsync(decoder, exception, emit, flush, cancellationToken);
                 }
 
-                if (result.IsCanceled || cancellationToken.IsCancellationRequested)
+                if (result.IsCanceled)
                 {
                     pipe.AdvanceTo(result.Buffer.Start);
-                    return false;
+                    throw new OperationCanceledException(cancellationToken);
                 }
 
                 {
@@ -69,11 +75,6 @@ public sealed partial class CopilotChatSseDecoder
                     }
 
                     pipe.AdvanceTo(reader.Position, result.Buffer.End);
-                }
-
-                if (cancellationToken.IsCancellationRequested)
-                {
-                    return false;
                 }
 
                 if (result.IsCompleted)
@@ -97,12 +98,6 @@ public sealed partial class CopilotChatSseDecoder
                     return failed;
                 }
             }
-
-            return false;
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            return false;
         }
         finally
         {

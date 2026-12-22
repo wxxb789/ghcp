@@ -84,22 +84,24 @@ public sealed class SseOutputTests
     [Test, Timeout(10_000)]
     public async Task DeadlineFiringBeforeTheFlushIsClaimedAbortsTheResponse(CancellationToken ct)
     {
-        Scenario scenario = Scenario.Create();
+        var source = new ControlledFlushSource();
+        Scenario scenario = Scenario.CreateWith(new ControlledFlushWriter(source));
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
-        await scenario.Gate.Started.WaitAsync(ct);
 
-        // The writer finished the flush, but the caller has not observed the result yet. The
-        // deadline callback cannot inspect the ValueTask (a pooled source may already be reset),
-        // so the atomic claim decides: a flush nobody claimed yet belongs to the deadline.
-        scenario.Gate.Complete(new FlushResult(isCanceled: false, isCompleted: false));
+        // The writer finished the flush, but its continuation is still held: the awaiting caller
+        // cannot have claimed the result yet, whatever the thread pool happens to do.
+        source.Complete(new FlushResult(isCanceled: false, isCompleted: false));
         scenario.UpstreamToken.Cancel();
 
-        await Assert.That((await flush).IsCanceled).IsFalse();
-        scenario.DeadlineAbort.AbortIfRequested();
-        await Assert.That(scenario.Aborted).IsTrue();
         await Assert.That(scenario.DeadlineAbort.Requested).IsTrue();
-        await Assert.That(scenario.Gate.CancelRequests).IsEqualTo(1);
+        await Assert.That(scenario.Aborted).IsTrue();
+        source.Resume();
+
+        // The deadline callback cannot inspect the ValueTask (a pooled source may already be
+        // reset), so the atomic claim decides: a flush nobody claimed yet belongs to the deadline.
+        await Assert.That((await flush).IsCanceled).IsFalse();
+        await Assert.That(((ControlledFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(1);
     }
 
     [Test, Timeout(10_000)]
@@ -153,18 +155,19 @@ public sealed class SseOutputTests
     {
         var source = new VersionedFlushSource();
         Scenario scenario = Scenario.CreateWith(new VersionedFlushWriter(source));
+        // Cancel inside the window this test exists for: the await has consumed the pooled source
+        // and its owner already reset it, but SseOutput has not disposed the registration yet. A
+        // deadline callback that inspected the ValueTask would throw out of Cancel right here.
+        source.AfterConsumed = scenario.UpstreamToken.Cancel;
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
         source.Complete(new FlushResult(isCanceled: false, isCompleted: false));
 
-        // Awaiting consumed the pooled source, and its owner reset it: the ValueTask is dead.
         await Assert.That((await flush).IsCanceled).IsFalse();
-        scenario.UpstreamToken.Cancel();
-
-        // A deadline callback that inspected the consumed ValueTask would throw out of Cancel here.
-        await Assert.That(scenario.DeadlineAbort.Requested).IsFalse();
-        await Assert.That(scenario.Aborted).IsFalse();
-        await Assert.That(((VersionedFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(0);
+        // The deadline claimed a flush it could not see claimed and ended the response server-side.
+        await Assert.That(scenario.DeadlineAbort.Requested).IsTrue();
+        await Assert.That(scenario.Aborted).IsTrue();
+        await Assert.That(((VersionedFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(1);
     }
 
     [Test, Timeout(10_000)]
@@ -329,6 +332,89 @@ public sealed class SseOutputTests
             source.AsValueTask();
     }
 
+    private sealed class ControlledFlushWriter(ControlledFlushSource source) : PipeWriter
+    {
+        public int CancelRequests { get; private set; }
+
+        public override void Advance(int bytes)
+        {
+        }
+
+        public override Memory<byte> GetMemory(int sizeHint = 0) => new byte[Math.Max(sizeHint, 1)];
+
+        public override Span<byte> GetSpan(int sizeHint = 0) => new byte[Math.Max(sizeHint, 1)];
+
+        public override void CancelPendingFlush() => CancelRequests++;
+
+        public override void Complete(Exception? exception = null)
+        {
+        }
+
+        public override ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default) =>
+            source.AsValueTask();
+    }
+
+    /// <summary>A flush source whose continuation the test releases explicitly.</summary>
+    private sealed class ControlledFlushSource : IValueTaskSource<FlushResult>
+    {
+        private readonly Lock _sync = new();
+        private FlushResult _result;
+        private Action<object?>? _continuation;
+        private object? _state;
+        private bool _completed;
+
+        public ValueTask<FlushResult> AsValueTask() => new(this, 0);
+
+        public void Complete(FlushResult result)
+        {
+            lock (_sync)
+            {
+                _result = result;
+                _completed = true;
+            }
+        }
+
+        /// <summary>Resumes the awaiting caller: no continuation runs before this call.</summary>
+        public void Resume()
+        {
+            Action<object?>? continuation;
+            object? state;
+            lock (_sync)
+            {
+                continuation = _continuation;
+                state = _state;
+            }
+
+            continuation?.Invoke(state);
+        }
+
+        public FlushResult GetResult(short token)
+        {
+            lock (_sync)
+            {
+                return _result;
+            }
+        }
+
+        public ValueTaskSourceStatus GetStatus(short token)
+        {
+            lock (_sync)
+            {
+                return _completed ? ValueTaskSourceStatus.Succeeded : ValueTaskSourceStatus.Pending;
+            }
+        }
+
+        public void OnCompleted(
+            Action<object?> continuation, object? state, short token, ValueTaskSourceOnCompletedFlags flags)
+        {
+            lock (_sync)
+            {
+                _continuation = continuation;
+                _state = state;
+            }
+        }
+    }
+
     /// <summary>A pooled flush source that rejects any use of a token it already handed out.</summary>
     private sealed class VersionedFlushSource : IValueTaskSource<FlushResult>
     {
@@ -336,6 +422,9 @@ public sealed class SseOutputTests
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         private int _version = 1;
+
+        /// <summary>Runs in the window where the source is already reset but the registration is live.</summary>
+        internal Action? AfterConsumed { get; set; }
 
         public ValueTask<FlushResult> AsValueTask() => new(this, (short)_version);
 
@@ -352,6 +441,7 @@ public sealed class SseOutputTests
             {
                 // The owner may now reset this source for the next flush.
                 _version++;
+                AfterConsumed?.Invoke();
             }
         }
 

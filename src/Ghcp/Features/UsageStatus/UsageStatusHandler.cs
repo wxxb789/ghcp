@@ -27,7 +27,7 @@ public sealed class UsageStatusHandler
         using UpstreamTimeoutPolicy timeout = _usage.CreateTimeout(context.RequestAborted);
         try
         {
-            using HttpResponseMessage response = await _usage.GetAsync(timeout.Token);
+            using HttpResponseMessage response = await GetResponseAsync(timeout.Token, context.RequestAborted);
             await HandleResponseAsync(context, response, timeout.Token);
         }
         catch (Exception ex)
@@ -49,6 +49,20 @@ public sealed class UsageStatusHandler
         }
     }
 
+    // The headers wait is the other window where the deadline aborts the transport: a handler that
+    // reports the aborted connection as a disposal or a bare socket error is still a timeout.
+    private async Task<HttpResponseMessage> GetResponseAsync(CancellationToken cancellationToken, CancellationToken clientAbort)
+    {
+        try
+        {
+            return await _usage.GetAsync(cancellationToken);
+        }
+        catch (Exception error) when (IsAbortedTransport(error, cancellationToken, clientAbort))
+        {
+            throw new OperationCanceledException(error.Message, error, cancellationToken);
+        }
+    }
+
     private static async Task HandleResponseAsync(
         HttpContext context,
         HttpResponseMessage response,
@@ -64,7 +78,7 @@ public sealed class UsageStatusHandler
                     response,
                     cancellationToken);
             }
-            catch (Exception error) when (IsAbortedBodyRead(error, cancellationToken, context.RequestAborted))
+            catch (Exception error) when (IsAbortedTransport(error, cancellationToken, context.RequestAborted))
             {
                 throw new OperationCanceledException(error.Message, error, cancellationToken);
             }
@@ -85,7 +99,7 @@ public sealed class UsageStatusHandler
         {
             body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
         }
-        catch (Exception error) when (IsAbortedBodyRead(error, cancellationToken, context.RequestAborted))
+        catch (Exception error) when (IsAbortedTransport(error, cancellationToken, context.RequestAborted))
         {
             throw new OperationCanceledException(error.Message, error, cancellationToken);
         }
@@ -124,11 +138,11 @@ public sealed class UsageStatusHandler
         }
     }
 
-    // An aborted upstream read under the total deadline is a timeout, not an internal error;
-    // a client abort keeps its own cancellation priority and is never reclassified.
-    private static bool IsAbortedBodyRead(Exception error, CancellationToken deadline, CancellationToken clientAbort) =>
+    // An aborted upstream wait (headers or body) under the total deadline is a timeout, not an
+    // internal error; a client abort keeps its own cancellation priority and is never reclassified.
+    private static bool IsAbortedTransport(Exception error, CancellationToken deadline, CancellationToken clientAbort) =>
         (error is IOException or HttpRequestException or ObjectDisposedException
-            or SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted })
+            or SocketException)
         && deadline.IsCancellationRequested
         && !clientAbort.IsCancellationRequested;
 }

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.CopilotRequestHeaders;
@@ -272,6 +273,76 @@ public sealed class OperatorRoutesTests
         await Assert.That(body.RootElement.GetProperty("error").GetProperty("message").GetString())
             .Contains("Connection refused (mock)");
     }
+
+    [Test]
+    [Arguments("socket")]
+    [Arguments("disposed")]
+    public async Task UsageHeadersWaitUnderTheDeadlineReportsTheTimeoutEnvelope(string failure, CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        UsageStatusHandler usageHandler = UsageHandler(FailingAfterCancellation(failure), clock, TimeSpan.FromSeconds(1));
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+
+        Task handling = usageHandler.HandleAsync(context);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        await handling.WaitAsync(ct);
+
+        // A bare socket error or a disposed response under the expired deadline is the timeout
+        // envelope, never a local 500 for a request that arrived in time.
+        await Assert.That(context.Response.StatusCode).IsEqualTo(504);
+        using JsonDocument body = JsonDocument.Parse(((MemoryStream)context.Response.Body).ToArray());
+        await Assert.That(body.RootElement.GetProperty("error").GetProperty("type").GetString())
+            .IsEqualTo("timeout_error");
+    }
+
+    [Test]
+    [Arguments("socket")]
+    [Arguments("disposed")]
+    public async Task UsageHeadersWaitUnderAClientAbortNeverWritesAnError(string failure, CancellationToken ct)
+    {
+        using var clientAbort = new CancellationTokenSource();
+        UsageStatusHandler usageHandler = UsageHandler(FailingAfterCancellation(failure), new FakeTimeProvider(), null);
+        var context = new DefaultHttpContext { RequestAborted = clientAbort.Token };
+        context.Response.Body = new MemoryStream();
+
+        Task handling = usageHandler.HandleAsync(context);
+        clientAbort.Cancel();
+        await handling.WaitAsync(ct);
+
+        // A disconnect has priority over the deadline: nothing is written for a request nobody reads.
+        await Assert.That(context.Response.HasStarted).IsFalse();
+        await Assert.That(((MemoryStream)context.Response.Body).Length).IsEqualTo(0);
+    }
+
+    private static UsageStatusHandler UsageHandler(
+        HttpMessageHandler handler, FakeTimeProvider clock, TimeSpan? upstreamTimeout)
+    {
+        var dispatcher = new UpstreamDispatcher(new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion,
+            clock, upstreamTimeout: upstreamTimeout ?? TimeSpan.FromMinutes(30));
+        var options = new GhcpRuntimeOptions
+        {
+            GitHubToken = MockCredentials.GitHubToken,
+            GitHubApiBaseUrl = new Uri("https://github.api.test/"),
+        };
+        return new UsageStatusHandler(CopilotUsageClient.FromOptions(options, dispatcher));
+    }
+
+    // Blocks the headers wait until the deadline or the client cancels the transport, then reports
+    // the abort as the handler would.
+    private static DelegateHttpHandler FailingAfterCancellation(string failure) =>
+        new(async (_, token) =>
+        {
+            var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using CancellationTokenRegistration registration =
+                token.Register(static state => ((TaskCompletionSource)state!).TrySetResult(), canceled);
+            await canceled.Task;
+            throw failure switch
+            {
+                "socket" => new SocketException((int)SocketError.ConnectionReset),
+                _ => new ObjectDisposedException("upstream response"),
+            };
+        });
 
     [Test]
     public async Task LazyModelLoadTransportFailureUsesTheErrorEnvelope(CancellationToken ct)

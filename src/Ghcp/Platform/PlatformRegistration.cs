@@ -9,9 +9,10 @@ namespace Ghcp.Platform;
 
 public static class PlatformRegistration
 {
-    public static IServiceCollection AddGhcpApprovalConsole(IServiceCollection services)
+    public static IServiceCollection AddGhcpApprovalConsole(IServiceCollection services, TextWriter? consoleError = null)
     {
-        services.TryAddSingleton<IApprovalConsole, BclApprovalConsole>();
+        services.TryAddSingleton<IApprovalConsole>(provider =>
+            new BclApprovalConsole(provider.GetRequiredService<TimeProvider>(), consoleError ?? Console.Error));
         return services;
     }
 

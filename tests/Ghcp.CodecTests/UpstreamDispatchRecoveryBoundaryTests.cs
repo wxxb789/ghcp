@@ -150,6 +150,40 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task RetryWarningStripsTheInputItemsCursorBeforeRedacting(CancellationToken ct)
+    {
+        var clock = new TimerClock();
+        var logger = new RecordingLogger();
+        int calls = 0;
+        using var dispatch = new Fixture(clock, _ =>
+        {
+            if (++calls == 1)
+            {
+                HttpResponseMessage limited = UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.TooManyRequests);
+                limited.Headers.TryAddWithoutValidation("retry-after", "0");
+                return Task.FromResult(limited);
+            }
+
+            return Task.FromResult(UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.OK));
+        }, new UpstreamRecoveryOptions(1, Budget, Budget, jitter: static () => 0.5), logger: logger);
+
+        Task<UpstreamExchange> pending = dispatch.Dispatcher.SendAsync(
+            new UpstreamAttempt(new TestBearer(), HttpMethod.Get,
+                "/responses/resp_secret/input_items?after=item_secret&limit=10", null, null,
+                UpstreamRetryClass.EffectFree, Recovery: dispatch.Recovery), ct);
+        clock.Advance(TimeSpan.Zero);
+        using UpstreamExchange exchange = await pending.WaitAsync(ct);
+
+        // The cursor names a caller-supplied item, so it is stripped together with the id.
+        RecordingLogger.RetryRecord entry = logger.Entries.Single();
+        await Assert.That(entry.Path).IsEqualTo("/responses/{id}/input_items");
+        await Assert.That(logger.Messages.Any(static message => message.Contains("resp_secret", StringComparison.Ordinal)))
+            .IsFalse();
+        await Assert.That(logger.Messages.Any(static message => message.Contains("item_secret", StringComparison.Ordinal)))
+            .IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task RetryWarningRedactsTheIdEvenWhenTheBaseUrlContainsTheResponsesSegment(CancellationToken ct)
     {
         var clock = new TimerClock();

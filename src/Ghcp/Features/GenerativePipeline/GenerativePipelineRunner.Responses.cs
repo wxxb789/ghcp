@@ -81,8 +81,10 @@ public sealed partial class GenerativePipelineRunner
                         if (flush.IsCanceled || flush.IsCompleted)
                         {
                             downstreamEnded = true;
-                            upstreamFailed = (token.IsCancellationRequested && !clientAbort.IsCancellationRequested)
-                                || deadlineAbort.Requested;
+                            // Only a flush the deadline aborted truncated the stream; a response the
+                            // client ended stays clean, and a clean EOF never re-checks a token that
+                            // fires afterwards.
+                            upstreamFailed = deadlineAbort.Requested;
                             break;
                         }
                     }
@@ -122,6 +124,9 @@ public sealed partial class GenerativePipelineRunner
             response.StatusCode = 200;
         }
 
+        // A deadline that aborted any flush truncated the response, even when the writer reported a
+        // non-canceled result for it.
+        upstreamFailed |= deadlineAbort.Requested;
         if (upstreamFailed)
         {
             effects.Add("stream_upstream_failed");

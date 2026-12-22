@@ -538,7 +538,9 @@ public sealed partial class UpstreamDispatcher
         OperationCanceledException { InnerException: OperationCanceledException inner } =>
             inner.CancellationToken.IsCancellationRequested && IsCanceledTransportFailure(inner),
         OperationCanceledException => true,
-        SocketException { SocketErrorCode: SocketError.OperationAborted or SocketError.Interrupted } => true,
+        // Under an expired deadline every socket and disposed-object failure is the aborted
+        // connection, whatever code the handler happened to report for it.
+        SocketException or ObjectDisposedException => true,
         HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError or HttpRequestError.ProxyTunnelError } => false,
         HttpRequestException or IOException => error.InnerException is { } cause && IsCanceledTransportFailure(cause),
         _ => false,
@@ -553,6 +555,14 @@ public sealed partial class UpstreamDispatcher
 
     private static string SanitizeLogPath(HttpMethod method, string path)
     {
+        // Query parameters and fragments are caller-supplied too: strip them before matching so a
+        // cursor such as `input_items?after=<item id>` never reaches a log line.
+        int suffix = path.IndexOfAny(['?', '#']);
+        if (suffix >= 0)
+        {
+            path = path[..suffix];
+        }
+
         // The attempt's own relative path, never the resolved URI: a base address that happens to
         // contain /responses/ must not shift the segment this redacts. Logged paths keep the
         // leading slash of the request target.

@@ -60,8 +60,9 @@ shut down the proxy with exit code 0. WinPTY can deliver Ctrl+C as raw ETX witho
 the codec regression case reproduces that `ConsoleKeyInfo` shape.
 
 The codec suite counts come from `artifacts/aot-tests/win-x64/trx/{jit,aot}.trx`. The filtered
-counts below were read from `ResultSummary/Counters/@passed` in `artifacts/goal0012-trx/win-x64/`.
-Each run used `--treenode-filter '/*/*/<class>/*' --report-trx --report-trx-filename <run>.trx`.
+counts below were read from `ResultSummary/Counters/@passed` of the per-class runs recorded at
+`8f3b0e12` (the tree this table was measured on) on Windows x64. Each run used
+`--treenode-filter '/*/*/<class>/*' --report-trx --report-trx-filename <run>.trx`.
 
 | Filter class | Codec JIT | Codec NativeAOT | Host JIT |
 |---|---:|---:|---:|
@@ -111,7 +112,7 @@ compare: no regression
 
 ## Mutation proofs
 
-60 mutations (50 Part A + 10 Part B) were executed one per run in clean detached worktrees (`47d7cdf5` (16 rows), `66617bbe` (2 rows), `8ad474f6` (7 rows), `8f3b0e12` (11 rows), `b144904b` (24 rows)) and restored before the green re-run. All 60 mutations were killed (`0` not run).
+60 mutations (50 Part A + 10 Part B) were executed one per run in clean detached worktrees (`47d7cdf5` (16 rows), `66617bbe` (2 rows), `8ad474f6` (4 rows), `89a902f8` (3 rows), `8f3b0e12` (11 rows), `b144904b` (24 rows)) and restored before the green re-run. All 60 mutations were killed (`0` not run).
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|

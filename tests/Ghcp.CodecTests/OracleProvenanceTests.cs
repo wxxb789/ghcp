@@ -8,6 +8,7 @@ public sealed class OracleProvenanceTests
     private const string Codec = "tests/Ghcp.CodecTests/Fixtures/";
     private const string Host = "tests/Ghcp.HostTests/Fixtures/";
     private const string ProbeRoot = "docs/evidence/0012-upstream-queue-recovery/probes";
+    private const string ProvenanceFixture = "tests/Ghcp.CodecTests/Fixtures/Provenance/provenance.json";
     private const string LegacyProbeRoot = "docs/evidence/0008-responses-passthrough/probes";
     private const string LegacyManifest = "legacy-0008.manifest.json";
 
@@ -166,7 +167,9 @@ public sealed class OracleProvenanceTests
         string[] current = Directory.GetFiles(Path.Combine(root, ProbeRoot), "generate-*.ts");
         await Assert.That(legacy.Length).IsGreaterThanOrEqualTo(5);
         await Assert.That(current.Length).IsGreaterThanOrEqualTo(5);
-        using JsonDocument document = Load(Path.Combine(root, ProbeRoot, "provenance.json"));
+        byte[] fixtureBytes = File.ReadAllBytes(Path.Combine(root, ProvenanceFixture));
+        byte[] probeBytes = File.ReadAllBytes(Path.Combine(root, ProbeRoot, "provenance.json"));
+        using JsonDocument document = JsonDocument.Parse(fixtureBytes);
         Dictionary<string, JsonElement> inventory = document.RootElement.EnumerateArray()
             .ToDictionary(node => node.GetProperty("path").GetString()!, StringComparer.Ordinal);
         await Assert.That(inventory.Count).IsEqualTo(legacy.Length + current.Length);
@@ -200,6 +203,8 @@ public sealed class OracleProvenanceTests
                 await Assert.That(File.Exists(output + ".manifest.json")).IsTrue().Because(path);
             }
         }
+
+        await Assert.That(fixtureBytes.AsSpan().SequenceEqual(probeBytes)).IsTrue().Because(ProvenanceFixture);
     }
 
     [Test, Timeout(10_000)]

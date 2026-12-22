@@ -29,12 +29,22 @@ public sealed class AnthropicToChatStreamTests
         var output = new ArrayBufferWriter<byte>();
         var effects = new List<string>();
         using var encoder = new AnthropicMessagesStreamEncoder(output);
-        bool failed = await CopilotChatSseDecoder.DecodeAsync(
-            _ => Task.FromResult<Stream>(source),
-            encoder.Write,
-            FlushOpen,
-            requestAbort.Token,
-            effects.Add);
+        bool failed;
+        try
+        {
+            failed = await CopilotChatSseDecoder.DecodeAsync(
+                _ => Task.FromResult<Stream>(source),
+                encoder.Write,
+                FlushOpen,
+                requestAbort.Token,
+                effects.Add);
+        }
+        catch (OperationCanceledException) when (requestAbort.IsCancellationRequested)
+        {
+            // A canceled wait for the next frame is the client abort the caller classifies, never a
+            // clean end of stream; the frames delivered before it must still match the oracle.
+            failed = false;
+        }
 
         byte[] expected = AnthropicToChatResponseFixture.ReadExpected(name, metadata);
         List<TranslatedStreamFixtureEvent> events = ReadEvents(expected);

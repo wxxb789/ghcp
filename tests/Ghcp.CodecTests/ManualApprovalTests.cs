@@ -312,6 +312,55 @@ public sealed class ManualApprovalTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task KeyProbeFailureWhileDrainingRejectsWithoutRenderingAPrompt(CancellationToken ct)
+    {
+        var modes = new List<bool>();
+        using var output = new StringWriter();
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => false,
+            modes.Add,
+            () => throw new IOException("Terminal detached before reporting a key."),
+            () => throw new InvalidOperationException("No key available."),
+            output,
+            stdinIsBackground: () => false);
+        var gate = new ManualApprovalGate(console);
+
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
+
+        // A console that cannot prove its buffer clean is refused: no prompt the user cannot answer.
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.ApprovalRejected);
+        await Assert.That(output.ToString()).IsEqualTo(string.Empty);
+        await Assert.That(modes.SequenceEqual([true, false])).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DetachedOutputDuringTeardownKeepsADecidedApproval(CancellationToken ct)
+    {
+        var keys = new ConcurrentQueue<ConsoleKeyInfo>();
+        // The user types after the prompt is rendered: the writer enqueues the key while failing to
+        // render, so the decision is read exactly as on a terminal that detached mid-prompt.
+        var output = new DetachedWriter(() => keys.Enqueue(Input('y').KeyInfo));
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => false,
+            _ => { },
+            () => !keys.IsEmpty,
+            () => keys.TryDequeue(out ConsoleKeyInfo key) ? key : throw new InvalidOperationException("No key available."),
+            output,
+            stdinIsBackground: () => false);
+        var gate = new ManualApprovalGate(console);
+
+        await gate.AcquireAsync(ct);
+
+        // The terminal detached after the key was read: rendering and teardown writes fail, the
+        // already-decided approval still stands and no route turns that into a 500.
+        await Assert.That(output.Attempts).IsGreaterThan(0);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task UnboundedKeyFloodWhileDrainingRejectsWithoutOpeningAPrompt(CancellationToken ct)
     {
         var modes = new List<bool>();
@@ -500,6 +549,42 @@ public sealed class ManualApprovalTests
         '↓' => ApprovalInput.Key(ConsoleKey.DownArrow, '\0'),
         _ => ApprovalInput.Key((ConsoleKey)char.ToUpperInvariant(key), key),
     };
+
+    /// <summary>An output writer whose terminal detached: every write fails.</summary>
+    private sealed class DetachedWriter(Action? onWrite = null) : StringWriter
+    {
+        public int Attempts { get; private set; }
+
+        private void BeforeWrite()
+        {
+            Attempts++;
+            onWrite?.Invoke();
+        }
+
+        public override void Write(char value)
+        {
+            BeforeWrite();
+            throw new IOException("Terminal detached while writing.");
+        }
+
+        public override void Write(string? value)
+        {
+            BeforeWrite();
+            throw new IOException("Terminal detached while writing.");
+        }
+
+        public override void WriteLine()
+        {
+            BeforeWrite();
+            throw new IOException("Terminal detached while writing.");
+        }
+
+        public override void Flush()
+        {
+            BeforeWrite();
+            throw new IOException("Terminal detached while flushing.");
+        }
+    }
 
     private sealed class ApprovalPollClock : FakeTimeProvider
     {

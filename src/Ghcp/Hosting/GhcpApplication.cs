@@ -160,7 +160,7 @@ public static class GhcpApplication
     {
         if (options.Manual)
         {
-            PlatformRegistration.AddGhcpApprovalConsole(services);
+            PlatformRegistration.AddGhcpApprovalConsole(services, options.ConsoleError);
         }
 
         if (options.RateLimitSeconds > 0 || options.Manual)
