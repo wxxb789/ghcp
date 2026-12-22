@@ -126,6 +126,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         InstallFlight flight;
         FlightWaiter waiter;
         CancellationTokenRegistration registration;
+        InstallFlight? cancelledFlight = null;
+        CancellationTokenRegistration cancelledRegistration = default;
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
@@ -176,17 +178,26 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 {
                     // The registration ran while it was armed: the caller was already gone, so the flight
                     // never becomes the running install and no worker is started for it.
-                    registration.Dispose();
-                    flight.Cancellation.Dispose();
-                    return ValueTask.FromCanceled<M365BrokerResult<M365BackendInstallState>>(cancellationToken);
+                    // Dispose outside the lock so we never deadlock with a concurrent cancellation callback.
+                    cancelledRegistration = registration;
+                    cancelledFlight = flight;
                 }
-
-                drainingInstalls++;
-                installFlight = flight;
-                stateGeneration++;
-                flight.Start(() => InstallCoreAsync(notice, flight, flight.Cancellation.Token));
-                AttachFlightCleanup(flight);
+                else
+                {
+                    drainingInstalls++;
+                    installFlight = flight;
+                    stateGeneration++;
+                    flight.Start(() => InstallCoreAsync(notice, flight, flight.Cancellation.Token));
+                    AttachFlightCleanup(flight);
+                }
             }
+        }
+
+        if (cancelledFlight is not null)
+        {
+            cancelledRegistration.Dispose();
+            cancelledFlight.Cancellation.Dispose();
+            return ValueTask.FromCanceled<M365BrokerResult<M365BackendInstallState>>(cancellationToken);
         }
 
         return WaitFlightAsync(waiter, registration, cancellationToken);

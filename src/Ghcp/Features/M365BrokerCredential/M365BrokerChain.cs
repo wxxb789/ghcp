@@ -195,14 +195,14 @@ internal sealed class M365BrokerChain(
             }
 
             bool terminal = failure.Class is not (M365FailureClass.Unavailable or M365FailureClass.Installable);
-            if ((called && mode is PassKind.Interactive or PassKind.Accounts) ||
+            bool stopsPass = (called && mode is PassKind.Interactive or PassKind.Accounts) ||
                 (mode == PassKind.Interactive && terminal) ||
-                failure.Class is M365FailureClass.InteractionRequired or M365FailureClass.NoUniqueAccount or M365FailureClass.Cancelled ||
-                pass.IsCancellationRequested)
+                failure.Class is M365FailureClass.InteractionRequired or M365FailureClass.NoUniqueAccount or M365FailureClass.Cancelled;
+            if (stopsPass || pass.IsCancellationRequested)
             {
                 // A non-terminal result ends the pass here only because its token was cancelled before the
                 // next fallback, so the pass reports why the fallback stopped instead of this backend's class.
-                M365FailureClass kind = pass.IsCancellationRequested && !terminal
+                M365FailureClass kind = pass.IsCancellationRequested && !stopsPass
                     ? StoppedClass(cap, cancellationToken) ?? failure.Class
                     : failure.Class;
                 return Fail<T>(entries, kind, cancellationToken.IsCancellationRequested);

@@ -410,7 +410,7 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
     *inside* the loader lock, so a probe that waited behind another load and was cancelled meanwhile
     never hashes, verifies or maps the image, and the provisioner checks it again under its own gate
     before a mapped image may be published. A cancelled probe that fails through its verifier reports
-    the state that actually won and never starts the 10-minute backoff.
+    `Cancelled` and never starts the 10-minute backoff.
     1. **Path walk.** From the volume root of `<app dir>` down to the file, open each component with
        `FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS` and refuse if any has
        `FILE_ATTRIBUTE_REPARSE_POINT` (junction, symlink, mount point). Hold the directory handles from

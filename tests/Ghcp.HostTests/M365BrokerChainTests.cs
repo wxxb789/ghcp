@@ -313,38 +313,69 @@ public sealed class M365BrokerChainTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task PassCapStoppingTheFallbackAfterAnInstallableEntryReportsTimeout(CancellationToken ct)
+    [Arguments(M365FailureClass.Installable)]
+    [Arguments(M365FailureClass.Backend)]
+    public async Task PassCapStoppingTheFallbackAfterARetriableEntryReportsTimeout(
+        M365FailureClass firstClass, CancellationToken ct)
     {
         var time = new FakeTimeProvider();
         var timeouts = new M365BrokerTimeouts(
             TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(120), TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(60));
-        var msal = new FakeM365Broker("msal", time) { Availability = new(M365AvailabilityKind.Installable, "not installed") };
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        var msal = new FakeM365Broker("msal", time);
+        if (firstClass == M365FailureClass.Installable)
+        {
+            msal.Check = _ =>
+            {
+                entered.Set();
+                release.Wait(ct);
+                return ValueTask.FromResult(new M365BackendAvailability(M365AvailabilityKind.Installable, "not installed"));
+            };
+        }
+        else
+        {
+            msal.Acquire = (_, _) =>
+            {
+                entered.Set();
+                release.Wait(ct);
+                return ValueTask.FromResult(M365BrokerResults.Fail<M365BrokerToken>(firstClass, "backend error"));
+            };
+        }
+
         var winrt = new FakeM365Broker("winrt", time);
         using var chain = new M365BrokerChain([msal, winrt], time, timeouts, CancellationToken.None);
         SynchronizationContext? previous = SynchronizationContext.Current;
         var deferred = new DeferredContinuations();
         Task<M365BrokerResult<M365BrokerToken>> pending;
+        bool posted;
         try
         {
             SynchronizationContext.SetSynchronizationContext(deferred);
             pending = chain.TokenAsync(
                 new(["msal", "winrt"]), static () => FakeM365Broker.First.HomeAccountId, static _ => { }, ct);
+            if (firstClass == M365FailureClass.Backend)
+            {
+                PumpUntil(() => msal.SilentCalls > 0, deferred);
+            }
 
-            // The availability call is the chain's first await and records its own result inside itself,
-            // then the cap fires while the chain's continuation is still pending.
-            deferred.WaitForPost();
+            entered.Wait(ct);
+            release.Set();
+            posted = deferred.WaitForPost();
             time.Advance(timeouts.Pass);
         }
         finally
         {
+            release.Set();
             SynchronizationContext.SetSynchronizationContext(previous);
         }
 
         Drain(pending, deferred);
         M365BrokerResult<M365BrokerToken> result = await pending.WaitAsync(ct);
 
-        // The cap, not the installable entry, ended the pass, so the class does not depend on where the
+        // The cap, not the retriable entry, ended the pass, so the class does not depend on where the
         // chain noticed: the untried fallback is what makes this a deadline failure.
+        await Assert.That(posted).IsTrue();
         await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
         await Assert.That(winrt.AvailabilityCalls).IsEqualTo(0);
     }

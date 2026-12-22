@@ -31,7 +31,7 @@ internal static class M365BrokerDeadline
                     // result, including a backend cancellation, is never misclassified, and the pass cap
                     // cannot claim a cancellation that was already produced when it fires.
                     gate.TryCompleteBackend();
-                    if (result.Failure?.Class == M365FailureClass.Cancelled)
+                    if (gate.BackendWon && result.Failure?.Class == M365FailureClass.Cancelled)
                     {
                         pass?.TryCompleteBackend();
                     }

@@ -28,6 +28,12 @@ internal sealed partial class MsalRuntimeProvisioner
         lock (sync)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return M365BrokerResults.Fail<MsalRuntimeModule>(
+                    M365FailureClass.Cancelled, "MSALRuntime availability check cancelled");
+            }
+
             if (module is { } loaded)
             {
                 return M365BrokerResults.Success(loaded);
