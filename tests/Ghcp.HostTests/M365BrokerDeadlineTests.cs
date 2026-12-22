@@ -75,13 +75,50 @@ public sealed class M365BrokerDeadlineTests
 
         using (var timerFirst = new CancellationTokenSource())
         {
+            using var cancelled = new ManualResetEventSlim();
+            using CancellationTokenRegistration reg = timerFirst.Token.Register(cancelled.Set);
             var gate = new M365DeadlineGate(timerFirst);
             gate.TriggerTimeout();
             gate.TryCompleteBackend();
 
             await Assert.That(gate.TimedOut).IsTrue();
             await Assert.That(gate.BackendWon).IsFalse();
+            await Task.Run(() => cancelled.Wait(TimeSpan.FromSeconds(5), ct), ct);
             await Assert.That(timerFirst.IsCancellationRequested).IsTrue();
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task BlockingBackendCancelCallbackNeverStallsTimeoutReturn(CancellationToken ct)
+    {
+        var time = new FakeTimeProvider();
+        using var entered = new ManualResetEventSlim();
+        using var releaseCancel = new ManualResetEventSlim();
+        using var releaseOp = new ManualResetEventSlim();
+        ValueTask<M365BrokerResult<object>> call = M365BrokerDeadline.RunAsync(
+            token =>
+            {
+                // Register a blocking cancellation callback (simulating a stalled native CancelAsyncOperation).
+                using CancellationTokenRegistration block = token.Register(() => releaseCancel.Wait(TimeSpan.FromSeconds(5)));
+                entered.Set();
+                releaseOp.Wait(TimeSpan.FromSeconds(5), ct);
+                return ValueTask.FromResult(M365BrokerResults.Success(new object()));
+            },
+            TimeSpan.FromSeconds(30),
+            time,
+            ct);
+        try
+        {
+            await Task.Run(() => entered.Wait(TimeSpan.FromSeconds(5)), ct);
+            time.Advance(TimeSpan.FromSeconds(30));
+            // Caller MUST receive Timeout immediately even while the backend cancel callback is blocked!
+            M365BrokerResult<object> result = await call.AsTask().WaitAsync(TimeSpan.FromSeconds(2), ct);
+            await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
+        }
+        finally
+        {
+            releaseCancel.Set();
+            releaseOp.Set();
         }
     }
 

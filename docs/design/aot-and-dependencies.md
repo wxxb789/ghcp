@@ -529,11 +529,13 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
       gate. A per-attempt `M365DeadlineGate` records whether the per-call timer fired before the backend
       returned, so a committed result is only relabelled `Timeout` when the deadline genuinely won; a
       backend that reports its own cancellation, and any real failure class that overlaps the pass cap,
-      keeps its own class and the chain stops on it. The pass cap's own gate is completed in the same
-      instant a call produces a cancellation, inside that call, so a cap that fires while the caller's
-      continuation is still pending cannot claim a call that already returned; where the cap did stop the
-      fallback, the pass reports `Timeout` whether the chain notices at the next backend or at the end of
-      the list. Each backend caches the provider and the account for
+      keeps its own class and the chain stops on it. Each in-flight call attaches its own
+      `M365DeadlineGate` directly to the pass cap (`M365PassCap.Attach`/`Detach`), so expiry of either
+      the per-call timer or the pass cap settles that call's gate directly, wakes the caller before
+      queueing backend cancellation asynchronously (preventing a slow native cancel from stalling
+      timeout return), and rejects late successes once a timer wins; where the cap stopped a remaining
+      fallback, the pass reports `Timeout`, while an exhausted final backend preserves its real
+      failure. Each backend caches the provider and the account for
       the pinned id (the account cache above),
       so the steady state is one silent call.
     - Offline, or after a download failure, A is `Unavailable` and is not retried for 10 minutes, except
