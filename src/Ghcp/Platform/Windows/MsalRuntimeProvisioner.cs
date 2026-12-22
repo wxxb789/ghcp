@@ -320,6 +320,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         image = await MsalRuntimePackage.ReadImageAsync(packageStream, pin, token);
                     }
 
+                    flight.ThrowIfCancelled(token);
                     using (var imageStream = new FileStream(
                         imageTemp, FileMode.CreateNew, FileAccess.Write, FileShare.None, 64 * 1024,
                         FileOptions.Asynchronous | FileOptions.SequentialScan))
@@ -329,6 +330,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         imageStream.Flush(flushToDisk: true);
                     }
 
+                    flight.ThrowIfCancelled(token);
                     AuthenticodeVerifier.Outcome signature =
                         VerifyFile(imageTemp, load: false, cancellationToken: token);
                     if (signature.Warning)
@@ -336,7 +338,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         notice?.Invoke("MSALRuntime signature warning: " + signature.Cause);
                     }
 
-                    token.ThrowIfCancellationRequested();
+                    flight.ThrowIfCancelled(token);
                     ObjectDisposedException.ThrowIf(disposed, this);
                     // Last step before the commit gate; a test seam for racing a cancellation into the
                     // window between the cancellation check above and the final move.

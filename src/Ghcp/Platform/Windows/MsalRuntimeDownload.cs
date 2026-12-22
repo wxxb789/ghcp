@@ -143,11 +143,11 @@ internal sealed class MsalRuntimeDownload(
                     ThrowIfCancelled(token);
                     using HttpResponseMessage fallback =
                         await RequestAsync(fallbackFeed ?? new Uri(MsalRuntimePins.FallbackFeed), isAbandoned, token);
-                    await CopyAndVerifyAsync(fallback, destination, token);
+                    await CopyAndVerifyAsync(fallback, destination, isAbandoned, token);
                 }
                 else
                 {
-                    await CopyAndVerifyAsync(primary!, destination, token);
+                    await CopyAndVerifyAsync(primary!, destination, isAbandoned, token);
                 }
             }
         }
@@ -213,8 +213,15 @@ internal sealed class MsalRuntimeDownload(
         }
     }
 
-    private async Task CopyAndVerifyAsync(HttpResponseMessage response, Stream destination, CancellationToken cancellationToken)
+    private async Task CopyAndVerifyAsync(
+        HttpResponseMessage response, Stream destination, Func<bool>? isAbandoned, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (isAbandoned?.Invoke() == true)
+        {
+            throw new OperationCanceledException(cancellationToken);
+        }
+
         response.EnsureSuccessStatusCode();
         long? length = response.Content.Headers.ContentLength;
         if (length > limit)
@@ -229,10 +236,21 @@ internal sealed class MsalRuntimeDownload(
         long written = 0;
         while (true)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (isAbandoned?.Invoke() == true)
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+
             int read = await source.ReadAsync(buffer.AsMemory(0, buffer.Length), cancellationToken);
             if (read == 0)
             {
                 break;
+            }
+
+            if (isAbandoned?.Invoke() == true)
+            {
+                throw new OperationCanceledException(cancellationToken);
             }
 
             long remaining = limit - total;

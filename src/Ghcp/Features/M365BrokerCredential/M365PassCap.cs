@@ -58,6 +58,23 @@ internal sealed class M365PassCap : IDisposable
         }
     }
 
+    /// <summary>True as soon as the raw caller token, raw host stopping token, or pass stop gate has cancelled.</summary>
+    internal bool IsStopRequested
+    {
+        get
+        {
+            if (callerToken.IsCancellationRequested || hostStoppingToken.IsCancellationRequested)
+            {
+                return true;
+            }
+
+            lock (sync)
+            {
+                return stopped;
+            }
+        }
+    }
+
     /// <summary>
     /// Runs <paramref name="start"/> inside the pass gate only while the pass has neither expired nor
     /// stopped, so an expiring cap, a caller cancellation and a background install launch arbitrate

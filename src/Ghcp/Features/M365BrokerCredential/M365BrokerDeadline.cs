@@ -34,7 +34,7 @@ internal static class M365BrokerDeadline
         Task<M365BrokerResult<T>>? pending = null;
         try
         {
-            if (cancellationToken.IsCancellationRequested)
+            if (cancellationToken.IsCancellationRequested || pass?.IsStopRequested == true)
             {
                 gate.TriggerCallerCancel();
                 return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
@@ -50,7 +50,9 @@ internal static class M365BrokerDeadline
                 {
                     // Atomically claim start permission through the same gate before invoking operation:
                     // if a timeout or caller cancellation already won, operation is NEVER called!
-                    if (cancellationToken.IsCancellationRequested || !gate.TryAdmitBackend())
+                    if (cancellationToken.IsCancellationRequested
+                        || pass?.IsStopRequested == true
+                        || !gate.TryAdmitBackend())
                     {
                         return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
                     }
