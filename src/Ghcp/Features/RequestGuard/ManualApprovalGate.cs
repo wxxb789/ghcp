@@ -120,7 +120,11 @@ public sealed partial class ManualApprovalGate(
                     || key.KeyChar is 'h' or 'j' or 'k' or 'l' or 'H' or 'J' or 'K' or 'L')
                 {
                     selectedYes = !selectedYes;
-                    prompt.Prompt(selectedYes ? PromptText + " (Yes)" : PromptText + " (No)");
+                    if (!prompt.Prompt(selectedYes ? PromptText + " (Yes)" : PromptText + " (No)"))
+                    {
+                        // The operator never saw the selection the queued Enter would confirm.
+                        return false;
+                    }
                 }
             }
         }

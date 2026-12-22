@@ -21,6 +21,9 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
     private bool _started;
     private bool _terminal;
 
+    /// <summary>True once the upstream declared a finish reason: a later cut loses no content.</summary>
+    public bool HasStopReason => _stopReason != ConversationStopReason.None;
+
     /// <summary>Consumes a single borrowed frame. False means no further frames are wanted.</summary>
     public bool DecodeFrame(ReadOnlyMemory<byte> data, Action<ConversationStreamEvent> emit)
     {

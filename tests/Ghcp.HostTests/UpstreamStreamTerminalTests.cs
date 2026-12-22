@@ -174,6 +174,7 @@ public sealed class UpstreamStreamTerminalTests
     {
         ObservingFakeTimeProvider clock = Clock();
         byte[][] body = new byte[1][];
+        bool clockAdvanced = false;
         await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, modelsBody: Catalog,
             upstreamTimeoutSeconds: 3, upstreamQueueConcurrency: 1, wrapPrimary: inner =>
             {
@@ -182,13 +183,18 @@ public sealed class UpstreamStreamTerminalTests
                     ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                     {
                         Content = new StreamContent(
-                            new ClockAdvancingStream(body, () => clock.Advance(TimeSpan.FromSeconds(3)))),
+                            new ClockAdvancingStream(body, () =>
+                            {
+                                clockAdvanced = true;
+                                clock.Advance(TimeSpan.FromSeconds(3));
+                            })),
                     })
                     : invoker.SendAsync(request, token));
             });
+        // No [DONE]: the finish reason is the last frame, so the decoder reads the real end of the
+        // upstream stream, and that read is where the deadline fires.
         body[0] = Encoding.UTF8.GetBytes(
-            "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}\n\n"
-            + "data: [DONE]\n\n");
+            "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"},\"finish_reason\":\"stop\"}]}\n\n");
 
         var writer = new TerminalDirectWriter();
         var context = new DefaultHttpContext { RequestAborted = ct };
@@ -199,6 +205,12 @@ public sealed class UpstreamStreamTerminalTests
         GenerativePipelineRunner runner = app.Services.GetRequiredService<GenerativePipelineRunner>();
         PatchOutcome outcome = await runner.ExecuteAsync(context, ClientProtocol.AnthropicMessages, ct).WaitAsync(ct)
             ?? throw new InvalidOperationException("the finished translated stream did not produce an outcome.");
+
+        // The deadline fired while the end of stream was being confirmed, before the terminal state
+        // was classified: the stream is still delivered as complete, never as an upstream failure.
+        await Assert.That(clockAdvanced).IsTrue();
+        await Assert.That(Encoding.UTF8.GetString(writer.WrittenMemory.Span).Contains("event: message_stop", StringComparison.Ordinal))
+            .IsTrue();
         await Assert.That(outcome.Effects.Contains("stream_upstream_failed")).IsFalse();
 
         clock.Advance(TimeSpan.FromSeconds(3));

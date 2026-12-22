@@ -81,16 +81,18 @@ public sealed partial class GenerativePipelineRunner
                         if (flush.IsCanceled || flush.IsCompleted)
                         {
                             downstreamEnded = true;
-                            // Only a flush the deadline aborted truncated the stream; a response the
-                            // client ended stays clean, and a clean EOF never re-checks a token that
-                            // fires afterwards.
-                            upstreamFailed = deadlineAbort.Requested;
+                            // Only a flush the deadline aborted truncated the stream; its cancellation
+                            // wins even when it also canceled RequestAborted. A flush the peer ended
+                            // stays clean, and a clean EOF never re-checks a token that fires later.
+                            upstreamFailed = flush.IsCanceled
+                                ? SseOutput.DeadlineWon(deadlineAbort, token, clientAbort)
+                                : deadlineAbort.Requested;
                             break;
                         }
                     }
                     catch (OperationCanceledException) when (token.IsCancellationRequested)
                     {
-                        downstreamEnded = clientAbort.IsCancellationRequested && !deadlineAbort.Requested;
+                        downstreamEnded = !SseOutput.DeadlineWon(deadlineAbort, token, clientAbort);
                         upstreamFailed = !downstreamEnded;
                         break;
                     }

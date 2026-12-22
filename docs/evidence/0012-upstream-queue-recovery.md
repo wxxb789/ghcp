@@ -49,7 +49,8 @@ deleted fixtures' hashes and their legacy manifest links.
 `CI=false`, `NuGetAudit=false`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and
 `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` set only in the process environment. The build had zero
 warnings. Guards had zero findings and passed 323 self-tests. CodecTests passed 3,412 tests in
-both JIT and NativeAOT; HostTests passed 877. All three suites reported zero egress violations.
+both JIT and NativeAOT; HostTests passed 877 (recorded at `2d95374f`). All three suites reported
+zero egress violations.
 Published NativeAOT smoke passed 44 checks.
 
 An actual Windows pseudo-terminal run against the published NativeAOT proxy also observed
@@ -112,7 +113,7 @@ compare: no regression
 
 ## Mutation proofs
 
-60 mutations (50 Part A + 10 Part B) were executed one per run in clean detached worktrees (`3c461ab4` (2 rows), `47d7cdf5` (12 rows), `8ad474f6` (4 rows), `8f3b0e12` (11 rows), `a441f7a5` (7 rows), `b144904b` (24 rows)), `47d7cdf5` (16 rows), `89a902f8` (1 row), `8ad474f6` (4 rows), `8f3b0e12` (11 rows), `b144904b` (24 rows)) and restored before the green re-run. All 60 mutations were killed (`0` not run).
+60 mutations (50 Part A + 10 Part B) were executed one per run in clean detached worktrees (`3c461ab4` (2 rows), `47d7cdf5` (12 rows), `8ad474f6` (4 rows), `8f3b0e12` (11 rows), `a441f7a5` (7 rows), `b144904b` (24 rows)) and restored before the green re-run. All 60 mutations were killed (`0` not run).
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|

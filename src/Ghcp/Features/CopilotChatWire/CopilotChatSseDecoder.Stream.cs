@@ -78,10 +78,17 @@ public sealed partial class CopilotChatSseDecoder
                     pipe.AdvanceTo(reader.Position, result.Buffer.End);
                 }
 
-                // A cancellation that interrupted the final buffer truncated the stream: completing
-                // it here would emit a synthetic normal message_stop for a deadline cut.
-                if (result.IsCompleted && !cancellationToken.IsCancellationRequested)
+                if (result.IsCompleted)
                 {
+                    // A completed read is the upstream's genuine end of stream. Completing it after a
+                    // declared finish reason loses no content, while a deadline that canceled this
+                    // stream before one truncated it: completing there would emit a synthetic normal
+                    // message_stop for the cut, so the cancellation is reported instead.
+                    if (cancellationToken.IsCancellationRequested && !decoder.HasStopReason)
+                    {
+                        throw new OperationCanceledException(cancellationToken);
+                    }
+
                     decoder.Complete(emitEvent);
                 }
 

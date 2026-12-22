@@ -16,8 +16,19 @@ public sealed class BclApprovalConsole : IApprovalConsole
     private readonly TextWriter _output;
     private readonly Func<bool> _stdinIsBackground;
 
+    /// <summary>
+    /// The real standard error as a raw stream: <see cref="Console.Error"/> drops a broken pipe on
+    /// Unix, which would leave a prompt the operator never saw waiting for an answer. Writing to the
+    /// stream surfaces the failure instead, so the approval is refused.
+    /// </summary>
+    public static TextWriter StandardError { get; } =
+        new StreamWriter(Console.OpenStandardError(), Console.OutputEncoding, bufferSize: 256, leaveOpen: true)
+        {
+            AutoFlush = true,
+        };
+
     public BclApprovalConsole(TimeProvider timeProvider)
-        : this(timeProvider, Console.Error)
+        : this(timeProvider, StandardError)
     {
     }
 

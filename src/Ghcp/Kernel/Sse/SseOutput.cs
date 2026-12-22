@@ -94,6 +94,14 @@ internal static class SseOutput
     private static bool DeadlineWon(CancellationToken clientAbort, CancellationToken upstreamToken) =>
         upstreamToken.IsCancellationRequested && !clientAbort.IsCancellationRequested;
 
+    /// <summary>
+    /// Uniform terminal precedence: only the deadline ends a response as an upstream failure. A
+    /// deadline abort also cancels RequestAborted, so the client flag alone never decides, and a
+    /// clean end of stream keeps its verdict when the token fires afterwards.
+    /// </summary>
+    internal static bool DeadlineWon(DeadlineAbort deadlineAbort, CancellationToken upstreamToken, CancellationToken clientAbort) =>
+        deadlineAbort.Requested || DeadlineWon(clientAbort, upstreamToken);
+
     internal sealed class DeadlineAbort(HttpResponse response)
     {
         private int _requested;

@@ -271,7 +271,7 @@ public sealed partial class UpstreamDispatcher
 
                 if (response.StatusCode == HttpStatusCode.Unauthorized && !refreshAttempted)
                 {
-                    // Do not wait for the unauthorized body or hold admission during refresh.
+                    // Release admission without awaiting the 401 body (stalled body must not block refresh/queue; original 401 body is preserved on refresh failure, disposed in finally before replay).
                     lease.Release();
                     refreshAttempted = true;
                     UpstreamBearer? replacement;

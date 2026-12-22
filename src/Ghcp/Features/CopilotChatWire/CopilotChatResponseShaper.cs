@@ -77,7 +77,6 @@ public sealed class CopilotChatResponseShaper
         {
             bool unprojectable = await WriteStreamAsync(
                 response, upstreamStream, deadlineAbort, rewriteData: null, upstreamToken, clientAbort);
-            upstreamToken.ThrowIfCancellationRequested();
             return unprojectable;
         }
         finally

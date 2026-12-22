@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.UpstreamRecovery;
@@ -58,7 +59,8 @@ public sealed class UpstreamFailureException : Exception
         // InvalidDataException covers a corrupt gzip/deflate/brotli error body: an unreadable
         // payload must not turn the upstream status (for example a capacity 529) into a local 500.
         catch (Exception ex) when (ex is HttpRequestException or IOException or ObjectDisposedException
-            or TimeoutException or OperationCanceledException or InvalidOperationException or InvalidDataException)
+            or TimeoutException or OperationCanceledException or InvalidOperationException or InvalidDataException
+            or SocketException)
         {
             cancellationToken.ThrowIfCancellationRequested();
             rawBytes = [];

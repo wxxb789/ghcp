@@ -360,6 +360,23 @@ public sealed class ManualApprovalTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task FailedRedrawRejectsTheYesQueuedBehindIt(CancellationToken ct)
+    {
+        var console = new ScriptedConsole { SuccessfulRenders = 1 };
+        var gate = new ManualApprovalGate(console);
+        // Two cursor moves leave Yes selected; the redraws that would show each move fail, so the
+        // queued Enter must never approve a selection the operator never saw.
+        console.Send(Input('→'));
+        console.Send(Input('→'));
+        console.Send(Input('↵'));
+
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
+
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.ApprovalRejected);
+        await Assert.That(console.Prompts.SequenceEqual([Initial, No])).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
     public async Task TeardownFailureAfterADecisionKeepsTheApproval(CancellationToken ct)
     {
         var keys = new ConcurrentQueue<ConsoleKeyInfo>();
@@ -641,6 +658,9 @@ public sealed class ManualApprovalTests
 
         internal ConcurrentQueue<string> Prompts { get; } = new();
 
+        /// <summary>Renders that reach the terminal before one reports a detached terminal.</summary>
+        internal int SuccessfulRenders { get; init; } = int.MaxValue;
+
         public IApprovalPrompt OpenPrompt()
         {
             if (Interlocked.Exchange(ref _open, 1) != 0)
@@ -654,7 +674,7 @@ public sealed class ManualApprovalTests
         public bool Prompt(string text)
         {
             Prompts.Enqueue(text);
-            return true;
+            return Prompts.Count <= SuccessfulRenders;
         }
 
         public ValueTask<ApprovalInput> ReadAsync(CancellationToken cancellationToken) => _inputs.Reader.ReadAsync(cancellationToken);
