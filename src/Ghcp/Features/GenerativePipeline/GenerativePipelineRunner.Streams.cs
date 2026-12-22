@@ -28,7 +28,8 @@ public sealed partial class GenerativePipelineRunner
     {
         if (protocol == ClientProtocol.AnthropicMessages && output == GenerationOutput.TranslatedMessages)
         {
-            byte[] translated = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
+            byte[] translated = await ReadBodyBytesAsync(exchange, clientAbort);
+            CopyDiagnosticHeaders(exchange.Response, response);
             ConversationResponse result = CopilotChatResponseDecoder.Decode(translated, effects);
             if (disclosure is not null)
             {
@@ -42,7 +43,8 @@ public sealed partial class GenerativePipelineRunner
             return PatchTerminal.None;
         }
 
-        ReadOnlyMemory<byte> body = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
+        ReadOnlyMemory<byte> body = await ReadBodyBytesAsync(exchange, clientAbort);
+        CopyDiagnosticHeaders(exchange.Response, response);
         PatchTerminal terminal = PatchTerminal.None;
         if (protocol == ClientProtocol.OpenAiChat)
         {
@@ -74,6 +76,20 @@ public sealed partial class GenerativePipelineRunner
         response.ContentType = "application/json";
         await response.Body.WriteAsync(body, clientAbort);
         return terminal;
+    }
+
+    private static async Task<byte[]> ReadBodyBytesAsync(UpstreamExchange exchange, CancellationToken clientAbort)
+    {
+        try
+        {
+            return await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
+        }
+        catch (Exception error) when (error is IOException or HttpRequestException
+            && exchange.Token.IsCancellationRequested
+            && !clientAbort.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(error.Message, error, exchange.Token);
+        }
     }
 
     private static async Task<PatchTerminal> WriteGenerationStreamAsync(

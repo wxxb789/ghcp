@@ -31,6 +31,7 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(OpenAiChatRequestValidatorTests), violations);
         Inspect(typeof(CopilotMessagesWireRequestTests), violations);
         Inspect(typeof(CopilotResponsesWireRequestTests), violations);
+        Inspect(typeof(EditorVersionResolverTests), violations);
 
         await Assert.That(violations).IsEmpty();
     }

@@ -272,7 +272,9 @@ module EvidenceClauses =
 
     let reportPath (directory: string) = Path.Combine(directory, trxFile)
 
-    let readCounters root egressDirectory = reportDirectory root egressDirectory |> reportPath |> TrxCounters.read
+    let reportFile root egressDirectory = reportDirectory root egressDirectory |> reportPath
+
+    let readCounters root egressDirectory = reportFile root egressDirectory |> TrxCounters.read
 
     let recordReportOrigin root directory (result: Proc.ProcessResult) =
         // Local reports are useful diagnostics, but cannot supply a CI code-commit attestation.

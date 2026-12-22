@@ -150,8 +150,19 @@ public sealed class ResponsesResourcesHandler
             new UpstreamAttempt(_bearerSource, method, relativePath, body, headers, retryClass, DefaultError: defaultError),
             context.RequestAborted);
         HttpResponse response = context.Response;
+        byte[] payload;
+        try
+        {
+            payload = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
+        }
+        catch (Exception error) when (error is IOException or HttpRequestException
+            && exchange.Token.IsCancellationRequested
+            && !context.RequestAborted.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(error.Message, error, exchange.Token);
+        }
+
         CopyDiagnosticHeaders(exchange.Response, response);
-        byte[] payload = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(payload, rejectDuplicateKeys: false);
         if (!parsed.Success)
         {

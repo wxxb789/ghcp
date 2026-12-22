@@ -459,9 +459,12 @@ before that, they surface through the decision/outcome object returned to the ca
   valid because the runner disposes the lease only at the end of the exchange (section 3). It then
   re-runs model resolution, wire selection and the passthrough decision for the configured
   fallback model, using eligibility facts from the protocol scanners. Goal 0012 keeps the same
-  wire: Messages candidates that would change wire are rejected (`cross-wire-pending`), and Goal
-  0011 adds cross-wire fallback. The fallback gets one dispatch, no new retry allowance and the
-  same upstream deadline. A successful fallback discloses the served model in JSON and SSE.
+  selected wire: Messages candidates whose `WireSelector` wire differs from the source selection
+  are rejected (`cross-wire-pending`), so a native Messages source falls back only to native
+  Messages and a 0007a translated Messages source (`CopilotChat`) only to another `CopilotChat`
+  target; Goal 0011 adds cross-wire fallback. The fallback gets one dispatch, no new retry
+  allowance and the same upstream deadline. A successful fallback discloses the served model in
+  JSON and SSE.
 
 **Per-wire patch lists.** Parity, audited from ghc-proxy source. Ops apply in the order listed.
 

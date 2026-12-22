@@ -17,7 +17,11 @@ internal static class SseOutput
         ValueTask<FlushResult> flush, PipeWriter writer, CancellationToken upstreamToken)
     {
         // Kestrel aborts the response if a pending flush's token is canceled. A deadline only
-        // interrupts the pending flush, leaving Kestrel free to finish the response.
+        // interrupts the pending flush, leaving Kestrel free to finish the response and deliver
+        // a clean EOF when the peer drains. A peer that never drains wedged transport buffers
+        // releases the request pipeline at the deadline, but Kestrel can retain the connection
+        // until the transport resets or times out; no server-side abort is forced here because
+        // that would discard bytes already handed to Kestrel for a draining client.
         using CancellationTokenRegistration registration =
             upstreamToken.UnsafeRegister(static state => ((PipeWriter)state!).CancelPendingFlush(), writer);
         return await flush;

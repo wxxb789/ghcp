@@ -97,7 +97,9 @@ public sealed partial class UpstreamDispatcher
             ownedTimeout = null; // Ownership passes to the exchange, including through its body read.
             return exchange;
         }
-        catch (Exception error) when (token.IsCancellationRequested && IsCanceledTransportFailure(error))
+        catch (Exception error) when (token.IsCancellationRequested
+            && (IsCanceledTransportFailure(error)
+                || (!cancellationToken.IsCancellationRequested && error is IOException or HttpRequestException)))
         {
             if (!cancellationToken.IsCancellationRequested)
             {
@@ -231,8 +233,38 @@ public sealed partial class UpstreamDispatcher
                     // Do not wait for the unauthorized body or hold admission during refresh.
                     lease.Release();
                     refreshAttempted = true;
-                    UpstreamBearer? replacement = await attempt.BearerSource.RefreshAfterUnauthorizedAsync(token);
-                    token.ThrowIfCancellationRequested();
+                    UpstreamBearer? replacement;
+                    if (recovery.Deadline is { } refreshDeadline)
+                    {
+                        TimeSpan remaining = _clock.GetElapsedTime(_clock.GetTimestamp(), refreshDeadline);
+                        if (remaining <= TimeSpan.Zero)
+                        {
+                            throw BudgetFailure(recovery, lastConnectionError);
+                        }
+
+                        try
+                        {
+                            // Do not cancel the shared refresh: only this caller's wait is bounded.
+                            replacement = await attempt.BearerSource.RefreshAfterUnauthorizedAsync(token)
+                                .AsTask().WaitAsync(remaining, _clock, token);
+                        }
+                        catch (TimeoutException)
+                        {
+                            throw BudgetFailure(recovery, lastConnectionError);
+                        }
+
+                        token.ThrowIfCancellationRequested();
+                        if (replacement is null && IsExpired(recovery))
+                        {
+                            throw BudgetFailure(recovery, lastConnectionError);
+                        }
+                    }
+                    else
+                    {
+                        replacement = await attempt.BearerSource.RefreshAfterUnauthorizedAsync(token);
+                        token.ThrowIfCancellationRequested();
+                    }
+
                     if (replacement is { } refreshed)
                     {
                         bearer = refreshed;

@@ -210,6 +210,34 @@ public sealed class OpenAiChatRequestValidatorTests
         await AssertAcceptedBodyAsync("{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}],\"temperature\":2,\"top_p\":1,\"frequency_penalty\":-2,\"presence_penalty\":2,\"logit_bias\":{\"12\":-100},\"stop\":[],\"n\":1,\"seed\":0,\"thinking_budget\":1,\"stream\":false,\"logprobs\":false,\"user\":null,\"response_format\":{\"type\":\"json_object\"},\"tools\":[],\"tool_choice\":\"required\"}", ct);
     }
 
+    [Test, Timeout(10_000)]
+    public async Task SchemaValidationPathMatchesScannerFallbackFacts(CancellationToken ct)
+    {
+        byte[] body = Encoding.UTF8.GetBytes("""
+            {"model":"m","messages":[{"role":"user","content":[{"type":"image_url","image_url":{"url":"u"}}]}],
+             "tools":[{"type":"function","function":{"name":"lookup","parameters":{"type":"object"}}}],
+             "parallel_tool_calls":true,"reasoning_effort":"high","response_format":{"type":"json_object"}}
+            """);
+        OpenAiChatValidationResult full = OpenAiChatRequestValidator.Validate(body, "application/json");
+        OpenAiChatValidationResult schema = OpenAiChatRequestValidator.ValidateSchema(
+            body, "application/json", OpenAiChatRequestValidator.ParseSyntax(body, "application/json"));
+        await Assert.That(full.Error is null).IsTrue();
+        await Assert.That(schema.Error is null).IsTrue();
+        OpenAiChatRequestFacts fast = full.Facts!;
+        OpenAiChatRequestFacts guarded = schema.Facts!;
+        await Assert.That(guarded.FallbackVision).IsEqualTo(fast.FallbackVision);
+        await Assert.That(guarded.FallbackVision).IsTrue();
+        await Assert.That(guarded.EffectiveToolCount).IsEqualTo(fast.EffectiveToolCount);
+        await Assert.That(guarded.EffectiveToolCount).IsEqualTo(1);
+        await Assert.That(guarded.ParallelToolCalls).IsEqualTo(fast.ParallelToolCalls);
+        await Assert.That(guarded.ParallelToolCalls).IsTrue();
+        await Assert.That(guarded.ReasoningEffortRequested).IsEqualTo(fast.ReasoningEffortRequested);
+        await Assert.That(guarded.ReasoningEffortRequested).IsTrue();
+        await Assert.That(guarded.StructuredOutputRequested).IsEqualTo(fast.StructuredOutputRequested);
+        await Assert.That(guarded.StructuredOutputRequested).IsTrue();
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
     private static async Task AssertFieldAcceptedAsync(string field, CancellationToken ct)
     {
         string body = "{\"model\":\"m\",\"messages\":[{\"role\":\"user\",\"content\":\"x\"}]," + field + "}";

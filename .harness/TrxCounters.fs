@@ -174,6 +174,25 @@ module TrxCounters =
     let passed (path: string) : Result<int, string> =
         read path |> Result.map (fun counters -> counters.Passed)
 
+    /// Reads the testName values of UnitTestResult elements whose outcome is Failed.
+    let failedTestNames (path: string) : Result<string list, string> =
+        if not (File.Exists path) then
+            Error(sprintf "TRX file not found: %s" path)
+        else
+            try
+                use reader = XmlReader.Create(path, xmlSettings ())
+                let root = readTestRun path reader
+                let results = requireChild path root "Results"
+                Ok
+                    [ for result in results.Elements(ns + "UnitTestResult") do
+                          let outcome = attribute path result "outcome"
+                          if outcome = "Failed" then
+                              yield attribute path result "testName" ]
+            with
+            | :? InvalidDataException as ex -> Error ex.Message
+            | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
+            | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
+
     let private parseClassName path (value: string) =
         let mutable name = Unchecked.defaultof<TypeName>
         if not (TypeName.TryParse(value.AsSpan(), &name)) || not name.IsSimple || not (isNull name.AssemblyName) then

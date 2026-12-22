@@ -42,7 +42,8 @@ internal static class DeltaIds
         "messages-sse-multiline", "messages-family-native", "runtime-error-message", "chat-validation-current-fields",
         "chat-duplicate-keys", "chat-invalid-utf8", "chat-content-type", "chat-response-no-choices", "diagnostic-headers",
         "responses-schema-annotation-scope", "responses-duplicate-keys", "responses-invalid-utf8", "responses-content-type",
-        "responses-response-bytes", "responses-sse-multiline");
+        "responses-response-bytes", "responses-sse-multiline",
+        "lossy-counted", "messages-schema-precision", "tokenizer");
 
     private static FrozenSet<string> Set(params string[] ids) => ids.ToFrozenSet(StringComparer.Ordinal);
 }

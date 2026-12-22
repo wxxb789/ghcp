@@ -135,6 +135,12 @@ public sealed class ModelCatalog
                 CopilotModelsJsonContext.Default.CopilotModelsResponse,
                 exchange.Token);
         }
+        catch (Exception ex) when (ex is IOException or HttpRequestException
+            && exchange.Token.IsCancellationRequested
+            && !cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(ex.Message, ex, exchange.Token);
+        }
         catch (JsonException ex)
         {
             throw new ModelCatalogException($"the model catalog is not valid JSON: {ex.Message}");

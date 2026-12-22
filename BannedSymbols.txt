@@ -91,26 +91,26 @@ M:System.Text.RegularExpressions.Regex.Split(System.String,System.String,System.
 T:Microsoft.Extensions.Logging.LoggerExtensions
 T:System.Text.RegularExpressions.GeneratedRegexAttribute
 T:System.Text.RegularExpressions.Regex
-M:System.Threading.Thread.Sleep(System.Int32); Use Task.Delay with an injected TimeProvider.
-M:System.Threading.Thread.Sleep(System.TimeSpan); Use Task.Delay with an injected TimeProvider.
-M:System.Threading.Tasks.Task.Delay(System.Int32); Use Task.Delay with an injected TimeProvider.
-M:System.Threading.Tasks.Task.Delay(System.TimeSpan); Use Task.Delay with an injected TimeProvider.
-M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken); Use Task.Delay with an injected TimeProvider.
-M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken); Use Task.Delay with an injected TimeProvider.
-P:System.DateTime.Now; Use an injected TimeProvider.
-P:System.DateTime.UtcNow; Use an injected TimeProvider.
-P:System.DateTimeOffset.Now; Use an injected TimeProvider.
-P:System.DateTimeOffset.UtcNow; Use an injected TimeProvider.
-T:System.Diagnostics.Stopwatch; Measure elapsed time with an injected TimeProvider.
-P:System.Environment.TickCount; Use TimeProvider.GetTimestamp.
-P:System.Environment.TickCount64; Use TimeProvider.GetTimestamp.
-M:System.Threading.CancellationTokenSource.#ctor(System.TimeSpan); Pass an injected TimeProvider.
-M:System.Threading.CancellationTokenSource.#ctor(System.Int32); Pass an injected TimeProvider.
-M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan); Pass an injected TimeProvider.
-M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan,System.Threading.CancellationToken); Pass an injected TimeProvider.
-M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan); Pass an injected TimeProvider.
-M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan,System.Threading.CancellationToken); Pass an injected TimeProvider.
-M:System.Threading.PeriodicTimer.#ctor(System.TimeSpan); Pass an injected TimeProvider.
-T:System.Threading.Timer; Use TimeProvider.CreateTimer.
-T:System.Timers.Timer; Use TimeProvider.CreateTimer.
-T:System.Threading.SpinWait; Wait asynchronously or use explicit synchronization.
+M:System.Threading.Thread.Sleep(System.Int32)
+M:System.Threading.Thread.Sleep(System.TimeSpan)
+M:System.Threading.Tasks.Task.Delay(System.Int32)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan)
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken)
+P:System.DateTime.Now
+P:System.DateTime.UtcNow
+P:System.DateTimeOffset.Now
+P:System.DateTimeOffset.UtcNow
+T:System.Diagnostics.Stopwatch
+P:System.Environment.TickCount
+P:System.Environment.TickCount64
+M:System.Threading.CancellationTokenSource.#ctor(System.TimeSpan)
+M:System.Threading.CancellationTokenSource.#ctor(System.Int32)
+M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan)
+M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan,System.Threading.CancellationToken)
+M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan)
+M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan,System.Threading.CancellationToken)
+M:System.Threading.PeriodicTimer.#ctor(System.TimeSpan)
+T:System.Threading.Timer
+T:System.Timers.Timer
+T:System.Threading.SpinWait

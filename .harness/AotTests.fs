@@ -83,10 +83,20 @@ module AotTests =
                         egress |> List.forall (fun (_, result) -> match result with Ok _ -> true | Error _ -> false)
 
                     let jitFailedNames =
-                        if jit.ExitCode <> 0 then DotNet.failedTestNames jit else []
+                        if jit.ExitCode <> 0 then
+                            match TrxCounters.failedTestNames (EvidenceClauses.reportFile root jitEgress) with
+                            | Ok names -> names
+                            | Error message -> [ "unreadable TRX failed test names: " + message ]
+                        else
+                            []
 
                     let aotFailedNames =
-                        if aot.ExitCode <> 0 then DotNet.failedTestNames aot else []
+                        if aot.ExitCode <> 0 then
+                            match TrxCounters.failedTestNames (EvidenceClauses.reportFile root aotEgress) with
+                            | Ok names -> names
+                            | Error message -> [ "unreadable TRX failed test names: " + message ]
+                        else
+                            []
 
                     match EvidenceClauses.readCounters root jitEgress, EvidenceClauses.readCounters root aotEgress with
                     | Ok jitCounts, Ok aotCounts ->
@@ -136,7 +146,17 @@ module AotTests =
                                       | Error message -> yield message ] }
                     | Error message, _
                     | _, Error message ->
+                        let failedNames =
+                            [ if not jitFailedNames.IsEmpty then
+                                  yield "JIT failed tests: " + String.concat ", " jitFailedNames
+                              if not aotFailedNames.IsEmpty then
+                                  yield "AOT failed tests: " + String.concat ", " aotFailedNames ]
+                            |> String.concat "; "
+
                         fail
-                            ("could not read JIT/AOT TRX counters: " + message)
-                            (Output.failLines (Output.combined jit.Stdout jit.Stderr)
+                            ("could not read JIT/AOT TRX counters: " + message
+                             + (if failedNames = "" then "" else "; " + failedNames))
+                            ([ for testName in jitFailedNames -> "JIT failed test: " + testName ]
+                             @ [ for testName in aotFailedNames -> "AOT failed test: " + testName ]
+                             @ Output.failLines (Output.combined jit.Stdout jit.Stderr)
                              @ Output.failLines (Output.combined aot.Stdout aot.Stderr))

@@ -51,6 +51,8 @@ public sealed class DeltaRegistryTests
             (nameof(DeltaIds.ResponsesWire), DeltaIds.ResponsesWire),
             (nameof(DeltaIds.ErrorRoute), DeltaIds.ErrorRoute),
             (nameof(DeltaIds.ResponsesResources), DeltaIds.ResponsesResources),
+            (nameof(FixtureJson.AllowedTranslationDeltas),
+                FixtureJson.AllowedTranslationDeltas.ToFrozenSet(StringComparer.Ordinal)),
         ];
         await Assert.That(DeltaIds.All.Contains("queue-pending")).IsFalse();
         foreach ((string name, FrozenSet<string> ids) in registries)

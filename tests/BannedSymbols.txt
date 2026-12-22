@@ -91,18 +91,18 @@ M:System.Text.RegularExpressions.Regex.Split(System.String,System.String,System.
 T:Microsoft.Extensions.Logging.LoggerExtensions
 T:System.Text.RegularExpressions.GeneratedRegexAttribute
 T:System.Text.RegularExpressions.Regex
-M:System.Threading.Thread.Sleep(System.Int32); Drive a fake clock; use an explicit TimeProvider only for safety bounds.
-M:System.Threading.Thread.Sleep(System.TimeSpan); Drive a fake clock; use an explicit TimeProvider only for safety bounds.
-M:System.Threading.Tasks.Task.Delay(System.Int32); Pass an explicit TimeProvider.
-M:System.Threading.Tasks.Task.Delay(System.TimeSpan); Pass an explicit TimeProvider.
-M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken); Pass an explicit TimeProvider.
-M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken); Pass an explicit TimeProvider.
-T:System.Threading.SpinWait; Wait asynchronously or use explicit synchronization.
-M:System.Threading.CancellationTokenSource.#ctor(System.TimeSpan); Pass an explicit TimeProvider.
-M:System.Threading.CancellationTokenSource.#ctor(System.Int32); Pass an explicit TimeProvider.
-M:System.Threading.CancellationTokenSource.CancelAfter(System.TimeSpan); Use a cancellation source with an explicit TimeProvider.
-M:System.Threading.CancellationTokenSource.CancelAfter(System.Int32); Use a cancellation source with an explicit TimeProvider.
-M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan); Pass an explicit TimeProvider.
-M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan,System.Threading.CancellationToken); Pass an explicit TimeProvider.
-M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan); Pass an explicit TimeProvider.
-M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan,System.Threading.CancellationToken); Pass an explicit TimeProvider.
+M:System.Threading.Thread.Sleep(System.Int32)
+M:System.Threading.Thread.Sleep(System.TimeSpan)
+M:System.Threading.Tasks.Task.Delay(System.Int32)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan)
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken)
+T:System.Threading.SpinWait
+M:System.Threading.CancellationTokenSource.#ctor(System.TimeSpan)
+M:System.Threading.CancellationTokenSource.#ctor(System.Int32)
+M:System.Threading.CancellationTokenSource.CancelAfter(System.TimeSpan)
+M:System.Threading.CancellationTokenSource.CancelAfter(System.Int32)
+M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan)
+M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan,System.Threading.CancellationToken)
+M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan)
+M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan,System.Threading.CancellationToken)

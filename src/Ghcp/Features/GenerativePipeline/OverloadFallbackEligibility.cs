@@ -57,6 +57,9 @@ internal static class OverloadFallbackEligibility
                 : "cross-wire-pending";
         }
 
+        // sourceWire is the source selection's wire: CopilotMessages for a native Messages
+        // request, or CopilotChat for a 0007a translated Messages request. The fallback stays
+        // on that same wire.
         return selection.Decision.Wire == sourceWire ? null : "cross-wire-pending";
     }
 

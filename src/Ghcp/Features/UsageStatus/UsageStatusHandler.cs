@@ -67,7 +67,18 @@ public sealed class UsageStatusHandler
             return;
         }
 
-        byte[] body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        byte[] body;
+        try
+        {
+            body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        }
+        catch (Exception error) when (error is IOException or HttpRequestException
+            && cancellationToken.IsCancellationRequested
+            && !context.RequestAborted.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(error.Message, error, cancellationToken);
+        }
+
         if (!IsValidJson(body))
         {
             await ModelsListProjection.WriteErrorAsync(

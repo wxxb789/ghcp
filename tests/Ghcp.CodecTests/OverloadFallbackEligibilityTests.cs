@@ -7,6 +7,7 @@ using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Kernel.JsonRewrite;
+using Ghcp.Kernel.Wire;
 
 namespace Ghcp.CodecTests;
 
@@ -67,6 +68,25 @@ public sealed class OverloadFallbackEligibilityTests
             """);
 
         await Assert.That(Rejection("chat", body, profile)).IsEqualTo(hasTools ? "unsupported-tools" : null);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task TranslatedMessagesSourceFallsBackOnlyWithinChatWire(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        ModelProfile Profile(string name) => new(Oracle.GetProperty("targets").GetProperty(name)
+            .Deserialize(CopilotModelsJsonContext.Default.CopilotModel)!);
+        byte[] body = Encoding.UTF8.GetBytes(
+            """{"model":"claude-sonnet-5","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""");
+        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true);
+        AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestFacts.Create(body, parsed.Root!, parsed.HadBom);
+
+        await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("chatOnly"), UpstreamWire.CopilotChat))
+            .IsNull();
+        await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("messagesOnly"), UpstreamWire.CopilotChat))
+            .IsEqualTo("cross-wire-pending");
+        await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("chatOnly"), UpstreamWire.CopilotMessages))
+            .IsEqualTo("cross-wire-pending");
     }
 
     private static string? Rejection(string protocol, ReadOnlyMemory<byte> body, ModelProfile profile)

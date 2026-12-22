@@ -19,6 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Ghcp.HostTests;
 
+[Timeout(10_000)]
 public sealed class MessagesTranslatedParityTests
 {
     private const string ChatResponse = """{"id":"completion","model":"served","choices":[{"index":0,"message":{"role":"assistant","content":"answer"},"finish_reason":"stop"}],"usage":{"prompt_tokens":12,"completion_tokens":3,"prompt_tokens_details":{"cached_tokens":2}}}""";

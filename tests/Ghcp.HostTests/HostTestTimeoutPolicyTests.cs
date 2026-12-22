@@ -34,6 +34,7 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(GhcpCliTests),
         typeof(MessagesParityTests),
         typeof(MessagesTerminalProofTests),
+        typeof(MessagesTranslatedParityTests),
         typeof(ResponsesParityTests),
     ];
 

@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.IO.Pipelines;
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.CopilotChatWire;
@@ -355,6 +356,149 @@ public sealed class UpstreamTimeoutTests
         finally
         {
             gate.Release();
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task TranslatedMessagesFallbackSharesOriginalDeadline(bool stream, CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, jitter: static () => 0,
+            modelsBody: Catalog, overloadFallbacks: Fallback(TranslatedMessagesSource, TranslatedMessagesTarget),
+            upstreamTimeoutSeconds: 3, upstreamQueueMaxRetries: 0);
+        MockScriptGate fallback = app.Control.ScriptGate("translated-fallback-deadline");
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: null),
+            new MockScriptStep(Gate: "translated-fallback-deadline"));
+        Task<HttpResponseMessage> pending = PostAsync(app, MessagesPath, ct,
+            Messages(TranslatedMessagesSource, stream ? ",\"stream\":true" : string.Empty));
+        try
+        {
+            await fallback.Entered.WaitAsync(ct);
+            clock.Advance(TimeSpan.FromSeconds(3));
+            using HttpResponseMessage response = await pending.WaitAsync(ct);
+            await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct, anthropic: true);
+            await fallback.Cancelled.WaitAsync(ct);
+            await Assert.That(app.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(2);
+        }
+        finally
+        {
+            fallback.Release();
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task TranslatedMessagesDeadlineCancelsAFlushStalledAfterTheFirstFrame(CancellationToken ct)
+    {
+        const string firstFrame = "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"}}]}\n\n";
+        ObservingFakeTimeProvider clock = Clock();
+        FrameStream upstream = null!;
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, modelsBody: Catalog,
+            upstreamTimeoutSeconds: 3, upstreamQueueConcurrency: 1, wrapPrimary: inner =>
+            {
+                var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                return new DelegateHttpHandler((request, token) => request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath
+                    ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(upstream) })
+                    : invoker.SendAsync(request, token));
+            });
+        upstream = new FrameStream(Encoding.UTF8.GetBytes(firstFrame));
+
+        var writer = new BackpressuredWriter();
+        var context = new DefaultHttpContext { RequestAborted = ct };
+        context.Request.ContentType = "application/json";
+        context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(
+            Messages(TranslatedMessagesSource, ",\"stream\":true")));
+        context.Features.Set<IHttpResponseBodyFeature>(new BackpressuredBodyFeature(writer));
+        GenerativePipelineRunner runner = app.Services.GetRequiredService<GenerativePipelineRunner>();
+        UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
+        Task<PatchOutcome?> pending = runner.ExecuteAsync(context, ClientProtocol.AnthropicMessages, ct);
+        await writer.Blocked.WaitAsync(ct);
+        await Assert.That(writer.FlushToken).IsEqualTo(ct);
+        await Assert.That(writer.CommittedFrame).Contains("event: message_start");
+        await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
+
+        clock.Advance(TimeSpan.FromSeconds(3));
+        PatchOutcome? outcome = await pending.WaitAsync(ct)
+            ?? throw new InvalidOperationException("the translated stream did not produce an outcome.");
+        await Assert.That(outcome.Effects.Contains("stream_upstream_failed")).IsTrue();
+        await Assert.That(context.Response.StatusCode).IsEqualTo(200);
+        await Assert.That(writer.Flushes).IsEqualTo(2);
+        await Assert.That(upstream.CanRead).IsFalse();
+        await Assert.That(queue.Snapshot().Active).IsEqualTo(0);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task TranslatedMessagesDeadlineUnderDefaultKestrelReleasesPipelineOnPersistentBackpressure(CancellationToken ct)
+    {
+        const string firstFrame = "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"}}]}\n\n";
+        string blockedFrame = "data: {\"id\":\"c\",\"model\":\"served\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\""
+            + new string('x', 2 * 65_535) + "\"}}]}\n\n";
+        ObservingFakeTimeProvider clock = Clock();
+        await using HostMockServer mock = await HostMockServer.StartAsync();
+        mock.Control.SetModelsBody(Catalog);
+        mock.Control.SetScript(MockEndpointMap.ChatPath, new MockScriptStep(
+            Headers: Headers("Content-Type", "text/event-stream"), Body: firstFrame + blockedFrame));
+
+        var pendingFlush = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pipelineReturned = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        int port = HostFixture.FindFreePort();
+        await using WebApplication app = await GhcpApplication.CreateAsync(new GhcpRuntimeOptions
+        {
+            Host = "127.0.0.1",
+            Port = port,
+            GitHubToken = MockCredentials.GitHubToken,
+            GitHubApiBaseUrl = new Uri(mock.Url),
+            TimeProvider = clock,
+            UpstreamTimeoutSeconds = 3,
+            UpstreamQueueConcurrency = 1,
+            ConsoleOut = TextWriter.Null,
+            ConsoleError = TextWriter.Null,
+            ConfigureSocketsHandler = OutboundGuard.Configure,
+        }, configureBuilder: null, ct);
+        app.Use(async (context, next) =>
+        {
+            var body = context.Features.GetRequiredFeature<IHttpResponseBodyFeature>();
+            context.Features.Set<IHttpResponseBodyFeature>(new ObservedBodyFeature(body, pendingFlush));
+            try
+            {
+                await next(context);
+                pipelineReturned.TrySetResult(!context.RequestAborted.IsCancellationRequested);
+            }
+            finally
+            {
+                context.Features.Set(body);
+            }
+        });
+        await app.StartAsync(ct);
+        UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
+
+        using var tcp = new TcpClient { ReceiveBufferSize = 4096, NoDelay = true };
+        try
+        {
+            await tcp.ConnectAsync(IPAddress.Loopback, port, ct);
+            using NetworkStream stream = tcp.GetStream();
+            byte[] body = Encoding.UTF8.GetBytes(
+                Messages(TranslatedMessagesSource, ",\"stream\":true"));
+            string headers = $"POST /v1/messages HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
+                + "Content-Type: application/json\r\n"
+                + $"Content-Length: {body.Length}\r\nConnection: close\r\n\r\n";
+            await stream.WriteAsync(Encoding.ASCII.GetBytes(headers), ct);
+            await stream.WriteAsync(body, ct);
+            await stream.FlushAsync(ct);
+            await pendingFlush.Task.WaitAsync(ct);
+            await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
+
+            // The client never drains its receive window. The deadline still unwinds the
+            // producer and releases admission; the transport is closed by the peer reset.
+            clock.Advance(TimeSpan.FromSeconds(3));
+            await Assert.That(await pipelineReturned.Task.WaitAsync(ct)).IsTrue();
+            await Assert.That(queue.Snapshot().Active).IsEqualTo(0);
+        }
+        finally
+        {
+            tcp.Dispose();
         }
     }
 

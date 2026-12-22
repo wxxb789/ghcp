@@ -1,10 +1,13 @@
+using System.IO.Pipelines;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamRecovery;
+using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.Wire;
 using Ghcp.MockUpstream;
+using Ghcp.Platform;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using static Ghcp.HostTests.RecoveryRouteProbe;
@@ -383,6 +386,104 @@ public sealed class OverloadFallbackRouteTests
         }
     }
 
+    [Test, Timeout(10_000)]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(bool stream, CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        using var capture = new Capture();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, jitter: static () => 0,
+            upstreamQueueMaxRetries: 0, modelsBody: Catalog, captureDirectory: capture.DirectoryPath,
+            overloadFallbacks: Fallback(TranslatedMessagesSource, TranslatedMessagesTarget));
+        MockScriptGate fallback = app.Control.ScriptGate("translated-fallback");
+        MockScriptStep success = stream
+            ? new MockScriptStep(Headers: Headers("Content-Type", "text/event-stream"),
+                Body: StreamFor(ChatPath), Gate: "translated-fallback")
+            : new MockScriptStep(Body: ChatJson, Gate: "translated-fallback");
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: null), success);
+        string extra = stream ? ",\"stream\":true" : string.Empty;
+        byte[] pristine = Encoding.UTF8.GetBytes(Messages(TranslatedMessagesSource, extra));
+        var context = new DefaultHttpContext { RequestAborted = ct };
+        context.Request.ContentType = "application/json";
+        context.Request.Body = new MemoryStream(pristine);
+        await using var body = new MemoryStream();
+        context.Response.Body = body;
+        GenerativePipelineRunner runner = app.Services.GetRequiredService<GenerativePipelineRunner>();
+        RequestBufferLease? lease = null;
+        async ValueTask<RequestBufferLease> ReadLease(PipeReader reader, CancellationToken token)
+        {
+            lease = await RequestBufferLease.ReadAsync(reader, token);
+            return lease;
+        }
+
+        Task<PatchOutcome?> handling = runner.ExecuteAsync(
+            context, ClientProtocol.AnthropicMessages, ReadLease, ct);
+        try
+        {
+            await fallback.Entered.WaitAsync(ct);
+            await Assert.That(lease).IsNotNull();
+            await Assert.That(lease!.Memory.Length).IsEqualTo(pristine.Length);
+            await Assert.That(app.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(2);
+        }
+        finally
+        {
+            fallback.Release();
+        }
+
+        PatchOutcome? outcome = await handling.WaitAsync(ct);
+        await Assert.That(outcome).IsNotNull();
+        await Assert.That(outcome!.OverloadFallback)
+            .IsEqualTo(new OverloadFallback(TranslatedMessagesSource, TranslatedMessagesTarget));
+        await Assert.That(() => lease!.Memory).Throws<ObjectDisposedException>();
+        List<Call> calls = capture.At(MockEndpointMap.ChatPath);
+        await Assert.That(calls.Count).IsEqualTo(2);
+        await Assert.That(Model(calls[0].Body)).IsEqualTo(TranslatedMessagesSource);
+        await Assert.That(Model(calls[1].Body)).IsEqualTo(TranslatedMessagesTarget);
+        string output = Encoding.UTF8.GetString(body.ToArray());
+        if (stream)
+        {
+            ResponsesParitySupport.ParsedSse frames = ResponsesParitySupport.ParseSse(output);
+            await Assert.That(frames.Complete).IsTrue();
+            string start = frames.Events.Single(frame => frame.Event == "message_start").Data;
+            using JsonDocument payload = JsonDocument.Parse(start);
+            await Assert.That(payload.RootElement.GetProperty("message").GetProperty("model").GetString())
+                .IsEqualTo(TranslatedMessagesTarget);
+        }
+        else
+        {
+            using JsonDocument payload = JsonDocument.Parse(output);
+            await Assert.That(payload.RootElement.GetProperty("model").GetString())
+                .IsEqualTo(TranslatedMessagesTarget);
+            await Assert.That(payload.RootElement.GetProperty("content")[0].GetProperty("text").GetString())
+                .IsEqualTo("ok");
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RateLimitAndManualGuardStillAllowGuardedChatFallback(CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        using var capture = new Capture();
+        var console = new ApproveOnceConsole();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, jitter: static () => 0,
+            upstreamQueueMaxRetries: 0, modelsBody: Catalog, captureDirectory: capture.DirectoryPath,
+            overloadFallbacks: Fallback(), rateLimitSeconds: 30, manual: true,
+            configureBuilder: builder => builder.Services.AddSingleton<IApprovalConsole>(console));
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: null), new MockScriptStep(Body: ChatJson));
+        using HttpResponseMessage response = await PostAsync(app, ChatPath, ct,
+            Chat(extra: ",\"tools\":[],\"reasoning_effort\":\"high\",\"response_format\":{\"type\":\"json_object\"}"));
+        await Assert.That((int)response.StatusCode).IsEqualTo(200);
+        await Assert.That(Model(await response.Content.ReadAsStringAsync(ct))).IsEqualTo(Target);
+        await Assert.That(console.Prompts.SequenceEqual(["Accept incoming request? (Y/n)"])).IsTrue();
+        List<Call> calls = capture.At(MockEndpointMap.ChatPath);
+        await Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([Source, Target])).IsTrue();
+
+        using HttpResponseMessage limited = await PostAsync(app, ChatPath, ct);
+        await ErrorAsync(limited, 429, "rate_limit_error", "Rate limit exceeded", ct);
+        await Assert.That(console.Prompts.Count).IsEqualTo(1);
+    }
+
     private static string Model(string json)
     {
         using JsonDocument document = JsonDocument.Parse(json);
@@ -417,4 +518,21 @@ public sealed class OverloadFallbackRouteTests
         _ => "event: response.completed\ndata: {\"type\":\"response.completed\",\"response\":" + ResponsesJson + "}\n\n"
             + "event: response.output_text.delta\ndata: {\"type\":\"response.output_text.delta\",\"delta\":\"ok\"}\n\n",
     };
+
+    private sealed class ApproveOnceConsole : IApprovalConsole, IApprovalPrompt
+    {
+        internal List<string> Prompts { get; } = [];
+
+        public IApprovalPrompt OpenPrompt() => this;
+
+        public void Prompt(string text) => Prompts.Add(text);
+
+        public ValueTask<ApprovalInput> ReadAsync(CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return ValueTask.FromResult(ApprovalInput.Key(ConsoleKey.Y, 'y'));
+        }
+
+        public void Dispose() { }
+    }
 }

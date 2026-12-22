@@ -128,7 +128,7 @@ for (const [label, random] of [['low', 0.0004], ['mid', 0.5], ['high', 0.9995]] 
 }
 
 const superseded = []
-const reviewedResponsesCommit = 'fdb37a593119b0d4f7d8d83f5e13cc5e87c7b5a7'
+const reviewedResponsesCommit = 'a82f62aaf8d3ffe178d2b4882d9bc6e955ca624d'
 for (const [name, revision, manifest] of [
   ['ErrorDialect/messages-upstream-429', 'a276373', null],
   ['ErrorDialect/messages-upstream-529', 'a276373', null],

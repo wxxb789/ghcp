@@ -35,7 +35,7 @@ if (process.argv[2] === '--capture') {
   const scratch = fs.mkdtempSync(join(tmpdir(), 'ghcp-0012-0008-'))
   try {
     const bench = 'bench/scenarios/scenarios.json'
-    const prior = Bun.spawnSync(['git', '-C', files.root, 'show', `6518bd4:${bench}`])
+    const prior = Bun.spawnSync(['git', '-C', files.root, 'show', `a82f62aaf8d3ffe178d2b4882d9bc6e955ca624d:${bench}`])
     if (prior.exitCode !== 0) throw new Error(prior.stderr.toString())
     fs.mkdirSync(dirname(join(scratch, bench)), { recursive: true })
     fs.writeFileSync(join(scratch, bench), prior.stdout)

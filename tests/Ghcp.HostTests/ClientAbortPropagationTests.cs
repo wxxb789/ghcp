@@ -181,6 +181,43 @@ public sealed class ClientAbortPropagationTests
         }
     }
 
+    [Test, Timeout(10_000)]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task TranslatedMessagesAbortDuringFallbackCancelsItAndFreesSlot(bool stream, CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        var observation = new AbortObserver(MessagesPath);
+        using var logs = new CapturingLoggerProvider();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: clock, jitter: static () => 0,
+            modelsBody: Catalog, overloadFallbacks: Fallback(TranslatedMessagesSource, TranslatedMessagesTarget),
+            upstreamQueueConcurrency: 1, upstreamQueueMaxRetries: 0, configureBuilder: builder =>
+            {
+                builder.Services.AddSingleton<IStartupFilter>(observation);
+                builder.Logging.AddProvider(logs);
+            });
+        MockScriptGate gate = app.Control.ScriptGate("cancel-translated-fallback");
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: null), new MockScriptStep(Gate: "cancel-translated-fallback"));
+        using var client = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        Task<HttpResponseMessage> pending = PostAsync(app, MessagesPath, client.Token,
+            Messages(TranslatedMessagesSource, stream ? ",\"stream\":true" : string.Empty));
+        try
+        {
+            await gate.Entered.WaitAsync(ct);
+            await client.CancelAsync();
+            await AssertNoResponseStartedAsync(pending, observation, ct);
+            await gate.Cancelled.WaitAsync(ct);
+            await AssertNoWarningAsync(logs);
+            await Assert.That(app.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(2);
+            using HttpResponseMessage next = await PostAsync(app, ResponsesPath, ct);
+            await Assert.That((int)next.StatusCode).IsEqualTo(200);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
     private static async Task AssertNoResponseStartedAsync(
         Task<HttpResponseMessage> pending, AbortObserver observation, CancellationToken ct)
     {

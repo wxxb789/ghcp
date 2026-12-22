@@ -364,6 +364,64 @@ public sealed class UpstreamDispatcherBoundaryTests
         await Assert.That(calls).IsEqualTo(2);
     }
 
+    [Test, Timeout(10_000)]
+    public async Task RefreshWaitingPastRecoveryBudgetFailsWithoutCancellingSharedRefresh(CancellationToken ct)
+    {
+        var clock = new TimerClock();
+        using var admission = new UpstreamAdmissionQueue(clock, concurrency: 1);
+        var refresh = new TaskCompletionSource<UpstreamBearer?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationToken refreshToken = default;
+        var bearer = new TestBearer(token =>
+        {
+            refreshToken = token;
+            return new ValueTask<UpstreamBearer?>(refresh.Task);
+        });
+        using var dispatch = new DispatchFixture(clock, _ =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized)
+            {
+                Content = new StringContent(ErrorBody),
+            }), admission: admission);
+        dispatch.StartRecovery();
+
+        Task<UpstreamExchange> pending = dispatch.SendAsync(ct, bearer);
+        await clock.FirstTimer.WaitAsync(ct);
+        await Assert.That(admission.Snapshot().Active).IsEqualTo(0);
+        clock.Advance(Budget);
+
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await pending.WaitAsync(ct)).Dispose());
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(504);
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
+        await Assert.That(dispatch.Recovery.RetryCount).IsEqualTo(0);
+        await Assert.That(refreshToken.IsCancellationRequested).IsFalse();
+        await Assert.That(refresh.Task.IsCompleted).IsFalse();
+        refresh.TrySetCanceled(CancellationToken.None);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task RefreshReturningNullAfterRecoveryBudgetExpiresFailsWithBudgetError(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        using var admission = new UpstreamAdmissionQueue(clock, concurrency: 1);
+        var bearer = new TestBearer(_ =>
+        {
+            clock.Advance(Budget);
+            return ValueTask.FromResult<UpstreamBearer?>(null);
+        });
+        using var dispatch = new DispatchFixture(clock, _ =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.Unauthorized)
+            {
+                Content = new StringContent(ErrorBody),
+            }), admission: admission);
+        dispatch.StartRecovery();
+
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(
+            async () => (await dispatch.SendAsync(ct, bearer)).Dispose());
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(504);
+        await Assert.That(failure.Error.Kind).IsEqualTo(ProxyErrorKind.LocalCapacity);
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
+        await Assert.That(admission.Snapshot().Active).IsEqualTo(0);
+    }
+
     private static HttpRequestException Refused(string message) =>
         new(HttpRequestError.ConnectionError, message, new SocketException((int)SocketError.ConnectionRefused));
 

@@ -1,4 +1,5 @@
 using System.IO.Pipelines;
+using System.Net.Sockets;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
@@ -89,6 +90,11 @@ public sealed partial class GenerativePipelineRunner
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
+        }
+        catch (Exception ex) when (cancellationToken.IsCancellationRequested
+            && ex is IOException or HttpRequestException or SocketException)
+        {
+            throw new OperationCanceledException(ex.Message, ex, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -215,17 +221,10 @@ public sealed partial class GenerativePipelineRunner
         {
             effects.InsertRange(0, plan.Effects);
             OverloadFallbackModelDisclosure? disclosure = fallback is null ? null : new(fallback.Target);
-            CopyDiagnosticHeaders(exchange.Response, response);
-            terminal = request.Stream
-                ? await WriteGenerationStreamAsync(
-                    clientProtocol,
-                    plan.Output,
-                    exchange,
-                    response,
-                    effects,
-                    disclosure,
-                    cancellationToken)
-                : await WriteGenerationJsonAsync(
+            if (request.Stream)
+            {
+                CopyDiagnosticHeaders(exchange.Response, response);
+                terminal = await WriteGenerationStreamAsync(
                     clientProtocol,
                     plan.Output,
                     exchange,
@@ -233,6 +232,18 @@ public sealed partial class GenerativePipelineRunner
                     effects,
                     disclosure,
                     cancellationToken);
+            }
+            else
+            {
+                terminal = await WriteGenerationJsonAsync(
+                    clientProtocol,
+                    plan.Output,
+                    exchange,
+                    response,
+                    effects,
+                    disclosure,
+                    cancellationToken);
+            }
         }
 
         return new PatchOutcome(plan.Headers, effects, plan.Selection)

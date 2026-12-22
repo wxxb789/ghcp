@@ -375,11 +375,14 @@ error. The generated virtual-clock oracle pins the wait-then-dispatch behavior.
      with `model` set to the target. The pristine bytes are the handler-owned buffer on `main`, or 0007's
      `RequestBufferLease` if 0007 merged first (see "Stacking").
   5. Set `RetryLimit = RetryCount` and dispatch once with `FallbackAttempt = true`.
-- **Same wire only.** The target's wire must equal the source route's wire: Chat route -> `CopilotChat` (ghc-proxy's
-  Chat eligibility never checks endpoints); Messages route -> the target must be native `/v1/messages`; Responses
-  route -> the target must advertise `/responses`. A Messages target that ghc-proxy would serve through its chat or
-  responses strategy is rejected with reason `cross-wire-pending` and the source error. This is delta
-  `overload-fallback-cross-wire-pending` (Q7), and 0011 removes it.
+- **Same wire only.** The target's selected upstream wire must equal the source selection's wire: Chat route ->
+  `CopilotChat` (ghc-proxy's Chat eligibility never checks endpoints); Messages route -> the target must select the
+  same wire as the source, i.e. native `/v1/messages` (`CopilotMessages`) when the source is native, or the 0007a
+  translated `CopilotChat` when the source is translated; Responses route -> the target must advertise
+  `/responses`. A Messages target that `WireSelector` would serve through a different wire (chat or responses for a
+  native source; native Messages or Responses for a translated source) is rejected with reason
+  `cross-wire-pending` and the source error. This is delta `overload-fallback-cross-wire-pending` (Q7), and 0011
+  removes it.
 - Eligibility checks are facts read from the protocol scanners. `OpenAiChatRequestFacts`,
   `AnthropicMessagesRequestFacts` and `OpenAiResponsesRequestFacts` gain any missing booleans: tools non-empty,
   `parallel_tool_calls === true`, `stream === true`, vision part (recursive `image|image_url|input_image`),

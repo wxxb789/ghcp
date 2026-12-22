@@ -5,8 +5,6 @@ namespace Ghcp.CodecTests;
 
 public sealed class PendingTextFixtureTests
 {
-    private static readonly byte[] ObsoleteText = "until the Chat and Responses paths exist"u8.ToArray();
-
     [Test]
     [Timeout(10_000)]
     public async Task ObsoleteNonNativeMessageIsAbsentFromJsonFixtureLeaves(CancellationToken ct)
@@ -26,11 +24,6 @@ public sealed class PendingTextFixtureTests
             {
                 ct.ThrowIfCancellationRequested();
                 scanned++;
-                if (File.ReadAllBytes(fixture).AsSpan().IndexOf(ObsoleteText) < 0)
-                {
-                    continue;
-                }
-
                 try
                 {
                     using FileStream stream = File.OpenRead(fixture);
