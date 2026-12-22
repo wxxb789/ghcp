@@ -1,0 +1,47 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamTimeoutTests/*Stream*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Streams.cs:141
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+      Rate limit reached. Waiting 10 seconds before proceeding...
+Shutting down gracefully...
+passed RateLimitWaitIsNotPartOfUpstreamDeadline (918ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+          Rate limit reached. Waiting 10 seconds before proceeding...
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/chat/completions) (917ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/responses) (918ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/messages) (918ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 952ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 3s 081ms

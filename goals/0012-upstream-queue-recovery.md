@@ -1,6 +1,6 @@
 # 0012 - Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval
 
-Status: Ready (refined 2026-12-19 by Opus; r2 applies review r1 `g0012-contract-review-r1.md`, see "Change log";
+Status: Done (refined 2026-12-19 by Opus; r2 applies review r1 `g0012-contract-review-r1.md`, see "Change log";
 operator questions Q1-Q9 in `briefs/g0012-notes.md` were accepted as written, and Q2 turned out to be parity)
 Prerequisites: 0006 merged (`a276373`, PR #16). **0008 merged** (Q1: Responses create and resource routes are in
 scope unconditionally; 0008 is in pre-merge review r2 on `feat/0008-responses-passthrough` `6518bd4`). If 0008 has not

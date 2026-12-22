@@ -1,0 +1,65 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/OverloadFallbackDisclosureTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/GenerativePipeline/OverloadFallbackModelDisclosure.cs:19
+-         data.Span.IndexOf("\"model\""u8) < 0 ? data : RewriteJson(data);
++         data.Span.IndexOf("\"model\""u8) < 0 ? System.Text.Encoding.UTF8.GetBytes("{\"model\":\"" + _model + "\"}") : RewriteJson(data);
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(json-all-paths, claude-sonnet-4·5, False, {"model":"stale","message":{"model":"stale"},"response":{"model":"stale"},"private":{"model":"private"}}, {"model":"claude-sonnet-4·5","message":{"model":"claude-sonnet-4·5"},"response":{"model":"claude-sonnet-4·5"},"private":{"model":"private"}}) (104ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(sse-response-created, claude-sonnet-4·5, True, {"type":"response·created","response":{"model":"stale","id":"r"}}, {"type":"response·created","response":{"model":"claude-sonnet-4·5","id":"r"}}) (107ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(json-escaped-key, claude-sonnet-4·5, False, {"mo\u0064el":"stale"}, {"model":"claude-sonnet-4·5"}) (107ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(sse-unrelated-binding, claude-sonnet-4·5, True, { "other" : {"model":"private"} }, { "other" : {"model":"private"} }) (83ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(sse-message-start, claude-sonnet-4·5, True, {"type":"message_start","message":{"model":"stale","id":"m"}}, {"type":"message_start","message":{"model":"claude-sonnet-4·5","id":"m"}}) (107ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(json-array-root, claude-sonnet-4·5, False, [{"model":"stale"}], [{"model":"stale"}]) (83ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(sse-non-string, claude-sonnet-4·5, True, { "model" : false }, { "model" : false }) (83ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(sse-chat-chunk, claude-sonnet-4·5, True, {"object":"chat·completion·chunk","model":"stale","choices":[]}, {"object":"chat·completion·chunk","model":"claude-sonnet-4·5","choices":[]}) (104ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(json-non-string-paths, claude-sonnet-4·5, False, {"model":null,"message":{"model":17},"response":{"model":["stale"]}}, {"model":null,"message":{"model":17},"response":{"model":["stale"]}}) (80ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(sse-invalid-json, claude-sonnet-4·5, True, {"model":, {"model":) (80ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DisclosureReplacesOnlyKnownStringFields(sse-non-object, claude-sonnet-4·5, True, [ {"model":"stale"} ], [ {"model":"stale"} ]) (81ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed DisclosureReplacesOnlyKnownStringFields(sse-done, claude-sonnet-4·5, True, [DONE], [DONE]) (124ms)
+  [Test Failure] AssertionException: Expected to be equal to "[DONE]", because sse-done
+but received "{"model":"claude-sonnet-4.5"}"
+
+at Assert.That(actual).IsEqualTo(expected).Because("sse-done")
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "[DONE]", because sse-done
+  but received "{"model":"claude-sonnet-4.5"}"
+  
+  at Assert.That(actual).IsEqualTo(expected).Because("sse-done")
+    at Ghcp.CodecTests.OverloadFallbackDisclosureTests.DisclosureReplacesOnlyKnownStringFields(String name, String target, Boolean stream, String input, String expected, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\OverloadFallbackDisclosureTests.cs:32
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DisclosureReplacesOnlyKnownStringFields(sse-model-free, claude-sonnet-4·5, True, {"type" : "message_stop" }, {"type" : "message_stop" }) (127ms)
+  [Test Failure] AssertionException: Expected to be equal to "{"type" : "message_stop" }", because sse-model-free
+but received "{"model":"claude-sonnet-4.5"}"
+
+at Assert.That(actual).IsEqualTo(expected).Because("sse-model-free")
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "{"type" : "message_stop" }", because sse-model-free
+  but received "{"model":"claude-sonnet-4.5"}"
+  
+  at Assert.That(actual).IsEqualTo(expected).Because("sse-model-free")
+    at Ghcp.CodecTests.OverloadFallbackDisclosureTests.DisclosureReplacesOnlyKnownStringFields(String name, String target, Boolean stream, String input, String expected, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\OverloadFallbackDisclosureTests.cs:32
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+11/x2/?0] (1s 898ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 13
+  failed: 2
+  succeeded: 11
+  skipped: 0
+  duration: 2s 999ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

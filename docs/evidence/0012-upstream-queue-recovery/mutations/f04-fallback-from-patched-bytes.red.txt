@@ -1,0 +1,539 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/OverloadFallbackRouteTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:69
+-             ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
++             ReadOnlyMemory<byte> body = output.WrittenMemory;
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /v1/messages in 0ms (attempt 1/1)
+warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+      Clamped max_tokens from 20000 to 8000 for /v1/messages.
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /responses in 0ms (attempt 1/1)
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+Shutting down gracefully...
+warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+      Clamped max_tokens from 20000 to 8000 for /v1/messages.
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/1)
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/1)
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/1)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /responses in 0ms (attempt 1/1)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /v1/messages in 0ms (attempt 1/1)
+warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+      Clamped max_tokens from 20000 to 8000 for /v1/messages.
+Shutting down gracefully...
+passed FallbackFetchSharesOriginalDeadline(True) (1s 087ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, ,"stream":true) (1s 295ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, null, null, ) (797ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, claude-sonnet-4·5, ,"thinking":{"type":"enabled","budget_tokens":1024}) (961ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Unobserved task exception: System.AggregateException: TaskExceptionHolder_UnhandledException (ObjectDisposed_StreamClosed)
+ ---> System.ObjectDisposedException: ObjectDisposed_StreamClosed
+   at System.IO.MemoryStream.Write(Byte[] buffer, Int32 offset, Int32 count)
+   at System.IO.MemoryStream.WriteAsync(ReadOnlyMemory`1 buffer, CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Ghcp.Features.AnthropicMessagesProtocol.AnthropicErrorEncoder.WriteAsync(HttpContext context, ProxyError error) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\src\Ghcp\Features\AnthropicMessagesProtocol\AnthropicErrorEncoder.cs:line 49
+   at Ghcp.Features.GenerativePipeline.GenerativePipelineRunner.ExecuteAsync(HttpContext context, ClientProtocol clientProtocol, Func`3 readLease, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\src\Ghcp\Features\GenerativePipeline\GenerativePipelineRunner.cs:line 109
+   at Ghcp.HostTests.OverloadFallbackRouteTests.<>c__DisplayClass14_0.<<HandlerCanPoisonPristineBytesOnlyAfterFallbackHasConsumedThem>g__ExecuteThenPoisonAsync|1>d.MoveNext() in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:line 384
+   Exception_EndOfInnerExceptionStack
+passed CooledTargetDoesNotReplaceSourceErrorOrItsSynthesizedHeader (1s 270ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CooledSourceWithoutUsableFallbackWaitsThenDispatchesOnce(False) (1s 260ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, ,"reasoning":{"effort":"high"}) (1s 278ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, vision) (1s 274ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, not-a-catalog-model, ) (998ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CooledSourceWithoutUsableFallbackWaitsThenDispatchesOnce(True) (1s 240ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed FallbackReadmissionCooldownPreservesSourceUnlessClientAborts(False) (1s 243ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, gpt-4·1, ) (914ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed FallbackFetchSharesOriginalDeadline(False) (1s 233ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, claude-sonnet-4·5, vision) (1s 037ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed AccountRateLimitDoesNotFallBack (1s 268ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, chat-only, ) (1s 282ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed FallbackReadmissionCooldownPreservesSourceUnlessClientAborts(True) (1s 244ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, claude-sonnet-4·5, ,"tools":[{"name":"lookup","input_schema":{"type":"object"}}]) (1s 030ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, ,"tools":[{"type":"function","name":"lookup","parameters":{"type":"object"}}]) (1s 280ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, ,"text":{"format":{"type":"json_object"}}) (1s 294ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(False) (1s 144ms)
+  [Test Failure] JsonReaderException: ExpectedJsonTokens LineNumber: 0 | BytePositionInLine: 0.
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] JsonReaderException: ExpectedJsonTokens LineNumber: 0 | BytePositionInLine: 0.
+    at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+    at System.Text.Json.Utf8JsonReader.Read()
+    at System.Text.Json.JsonDocument.Parse(ReadOnlySpan`1 utf8JsonSpan, JsonReaderOptions readerOptions, MetadataDb& database, StackRowStack& stack)
+    at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 utf8Json, JsonReaderOptions readerOptions, Byte[] extraRentedArrayPoolBytes, PooledByteBufferWriter extraPooledByteBufferWriter, Boolean allowDuplicateProperties)
+    at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 json, JsonDocumentOptions options)
+    at System.Text.Json.JsonDocument.Parse(String json, JsonDocumentOptions options)
+    at Ghcp.HostTests.OverloadFallbackRouteTests.Model(String json) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:489
+    at Ghcp.HostTests.OverloadFallbackRouteTests.TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:442
+    at Ghcp.HostTests.OverloadFallbackRouteTests.TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:460
+    at Ghcp.HostTests.OverloadFallbackRouteTests.TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:460
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/messages, True) (998ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:81
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:85
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /v1/messages in 0ms (attempt 1/1)
+    warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+          Clamped max_tokens from 20000 to 8000 for /v1/messages.
+    Shutting down gracefully...
+    
+  Error output
+failed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/chat/completions, True) (1s 026ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:81
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:85
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+failed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/messages, False) (1s 060ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:81
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:85
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /v1/messages in 0ms (attempt 1/1)
+    warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+          Clamped max_tokens from 20000 to 8000 for /v1/messages.
+    Shutting down gracefully...
+    
+  Error output
+failed HandlerCanPoisonPristineBytesOnlyAfterFallbackHasConsumedThem (1s 070ms)
+  [Test Failure] AssertionException: Expected to be 8000
+but found 20000
+
+at Assert.That(sent.RootElement.GetProperty("max_tokens").GetInt32()).IsEqualTo(8000)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 8000
+  but found 20000
+  
+  at Assert.That(sent.RootElement.GetProperty("max_tokens").GetInt32()).IsEqualTo(8000)
+    at Ghcp.HostTests.OverloadFallbackRouteTests.HandlerCanPoisonPristineBytesOnlyAfterFallbackHasConsumedThem(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:371
+    at Ghcp.HostTests.OverloadFallbackRouteTests.HandlerCanPoisonPristineBytesOnlyAfterFallbackHasConsumedThem(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:380
+    at Ghcp.HostTests.OverloadFallbackRouteTests.HandlerCanPoisonPristineBytesOnlyAfterFallbackHasConsumedThem(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:380
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+          Clamped max_tokens from 20000 to 8000 for /v1/messages.
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed DashSpelledRequestUsesResolvedKeyAndChatDoesNotCheckEndpoints (1s 327ms)
+  [Test Failure] AssertionException: Expected to be equal to "thin-responses"
+but received "gpt-4.1"
+
+at Assert.That(Model(calls[1].Body)).IsEqualTo("thin-responses")
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "thin-responses"
+  but received "gpt-4.1"
+  
+  at Assert.That(Model(calls[1].Body)).IsEqualTo("thin-responses")
+    at Ghcp.HostTests.OverloadFallbackRouteTests.DashSpelledRequestUsesResolvedKeyAndChatDoesNotCheckEndpoints(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:155
+    at Ghcp.HostTests.OverloadFallbackRouteTests.DashSpelledRequestUsesResolvedKeyAndChatDoesNotCheckEndpoints(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:155
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/responses, False) (737ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:81
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:85
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /responses in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+failed FallbackFailureIsTerminalAndDoesNotHopAgain (1s 313ms)
+  [Test Failure] AssertionException: Expected to be equal to "gpt-4.1-mini"
+but received "gpt-4.1"
+
+at Assert.That(Model(calls[1].Body)).IsEqualTo(Target)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "gpt-4.1-mini"
+  but received "gpt-4.1"
+  
+  at Assert.That(Model(calls[1].Body)).IsEqualTo(Target)
+    at Ghcp.HostTests.OverloadFallbackRouteTests.FallbackFailureIsTerminalAndDoesNotHopAgain(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:172
+    at Ghcp.HostTests.OverloadFallbackRouteTests.FallbackFailureIsTerminalAndDoesNotHopAgain(CancellationToken ct)
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/responses, True) (892ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:81
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:85
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /responses in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+failed CooledSourceBypassesOnlySourceAndUsesEligibleFallback (1s 307ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([Source, Target, Target])).IsTrue()
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([Source, Target, Target])).IsTrue()
+    at Ghcp.HostTests.OverloadFallbackRouteTests.CooledSourceBypassesOnlySourceAndUsesEligibleFallback(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:205
+    at Ghcp.HostTests.OverloadFallbackRouteTests.CooledSourceBypassesOnlySourceAndUsesEligibleFallback(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:205
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(True) (1s 094ms)
+  [Test Failure] JsonReaderException: ExpectedJsonTokens LineNumber: 0 | BytePositionInLine: 0.
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] JsonReaderException: ExpectedJsonTokens LineNumber: 0 | BytePositionInLine: 0.
+    at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+    at System.Text.Json.Utf8JsonReader.Read()
+    at System.Text.Json.JsonDocument.Parse(ReadOnlySpan`1 utf8JsonSpan, JsonReaderOptions readerOptions, MetadataDb& database, StackRowStack& stack)
+    at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 utf8Json, JsonReaderOptions readerOptions, Byte[] extraRentedArrayPoolBytes, PooledByteBufferWriter extraPooledByteBufferWriter, Boolean allowDuplicateProperties)
+    at System.Text.Json.JsonDocument.Parse(ReadOnlyMemory`1 json, JsonDocumentOptions options)
+    at System.Text.Json.JsonDocument.Parse(String json, JsonDocumentOptions options)
+    at Ghcp.HostTests.OverloadFallbackRouteTests.Model(String json) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:489
+    at Ghcp.HostTests.OverloadFallbackRouteTests.TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:442
+    at Ghcp.HostTests.OverloadFallbackRouteTests.TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:460
+    at Ghcp.HostTests.OverloadFallbackRouteTests.TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:460
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+failed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/chat/completions, False) (1s 329ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([source, source, target])).IsTrue()
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:81
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RetryThenFallbackReencodesAndDisclosesServedModel(String route, Boolean stream, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:85
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, gpt-4-1-mini, ) (139ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"parallel_tool_calls":true) (157ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, vision) (81ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4-1, gpt-4·1-mini, ) (186ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"tools":[{"type":"function","function":{"name":"lookup","parameters":{"type":"object"}}}]) (95ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"response_format":{"type":"json_object"}) (111ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, chat-only, ) (106ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"stream":true) (274ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, unroutable, ) (207ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"thinking_budget":2000) (244ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed RateLimitAndManualGuardStillAllowGuardedChatFallback (235ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([Source, Target])).IsTrue()
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(calls.Select(static call => Model(call.Body)).SequenceEqual([Source, Target])).IsTrue()
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RateLimitAndManualGuardStillAllowGuardedChatFallback(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:480
+    at Ghcp.HostTests.OverloadFallbackRouteTests.RateLimitAndManualGuardStillAllowGuardedChatFallback(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\OverloadFallbackRouteTests.cs:484
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"reasoning_effort":null) (333ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, claude-sonnet-4·5, ,"thinking":{"type":"adaptive"}) (244ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 13 error(s) [+32/x13/?0] (3s 214ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 45
+  failed: 13
+  succeeded: 32
+  skipped: 0
+  duration: 4s 072ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

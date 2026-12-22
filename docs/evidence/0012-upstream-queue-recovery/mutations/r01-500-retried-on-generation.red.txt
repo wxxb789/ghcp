@@ -1,0 +1,239 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/UpstreamRecoveryPolicyTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamAttempt.cs:23
+-         UpstreamRetryClass.Capacity => UpstreamRecoveryPolicy.IsCapacity(status),
++         UpstreamRetryClass.Capacity => UpstreamRecoveryPolicy.IsTransient(status),
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(28) (141ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(17) (144ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(9) (144ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(11) (133ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(31) (141ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(30) (132ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(21) (132ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(20) (144ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(12) (148ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(10) (132ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(13) (133ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(27) (134ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(29) (133ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LongUpstreamDeadlineDoesNotExpireAtTimerMaximum (130ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(6) (148ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(23) (133ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(18) (133ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(10) (144ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(14) (133ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(26) (134ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(16) (149ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(12) (132ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(25) (134ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(24) (144ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(22) (144ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(7) (149ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(5) (138ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(8) (152ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(0) (133ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(15) (133ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(11) (145ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(19) (143ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(3) (103ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(0) (102ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(2) (102ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(4) (105ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RetriesOnlyMeasuredConnectionErrors(1) (107ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(33) (109ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(32) (109ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(17) (109ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(34) (109ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(7) (110ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(9) (112ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(15) (110ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(11) (108ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(13) (109ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(35) (108ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(6) (95ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(4) (95ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(1) (96ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(2) (100ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(3) (101ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(5) (101ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(9) (115ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(10) (119ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(7) (113ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(8) (114ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(12) (106ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BodyCompletionReleasesTheSlotBeforeExchangeDisposal(True) (28ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ReplaysOnlyAllowedStatusClasses(14) (160ms)
+  [Test Failure] AssertionException: Expected to be equal to False
+but received True
+
+at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
+  but received True
+  
+  at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+    at Ghcp.CodecTests.UpstreamRecoveryPolicyTests.ReplaysOnlyAllowedStatusClasses(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\UpstreamRecoveryPolicyTests.cs:42
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ReplaysOnlyAllowedStatusClasses(16) (159ms)
+  [Test Failure] AssertionException: Expected to be equal to False
+but received True
+
+at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
+  but received True
+  
+  at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+    at Ghcp.CodecTests.UpstreamRecoveryPolicyTests.ReplaysOnlyAllowedStatusClasses(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\UpstreamRecoveryPolicyTests.cs:42
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ReplaysOnlyAllowedStatusClasses(20) (138ms)
+  [Test Failure] AssertionException: Expected to be equal to False
+but received True
+
+at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
+  but received True
+  
+  at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+    at Ghcp.CodecTests.UpstreamRecoveryPolicyTests.ReplaysOnlyAllowedStatusClasses(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\UpstreamRecoveryPolicyTests.cs:42
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ReplaysOnlyAllowedStatusClasses(18) (141ms)
+  [Test Failure] AssertionException: Expected to be equal to False
+but received True
+
+at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
+  but received True
+  
+  at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+    at Ghcp.CodecTests.UpstreamRecoveryPolicyTests.ReplaysOnlyAllowedStatusClasses(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\UpstreamRecoveryPolicyTests.cs:42
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ReplaysOnlyAllowedStatusClasses(19) (148ms)
+  [Test Failure] AssertionException: Expected to be equal to False
+but received True
+
+at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to False
+  but received True
+  
+  at Assert.That(UpstreamAttempt.CanReplayStatus(retryClass, row.GetProperty("status").GetInt32())).IsEqualTo(row.GetProperty("replay").GetBoolean())
+    at Ghcp.CodecTests.UpstreamRecoveryPolicyTests.ReplaysOnlyAllowedStatusClasses(Int32 index, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\UpstreamRecoveryPolicyTests.cs:42
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed BodyCompletionReleasesTheSlotBeforeExchangeDisposal(False) (258ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(5) (231ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(21) (234ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(4) (229ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(1) (227ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(3) (227ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(6) (235ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(0) (227ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(8) (226ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(29) (225ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullJitterDelayMatchesReference(2) (228ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(26) (225ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(32) (227ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(31) (225ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(28) (225ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(25) (224ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(23) (223ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(27) (225ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(22) (220ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(30) (219ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ReplaysOnlyAllowedStatusClasses(24) (225ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 5 error(s) [+80/x5/?0] (8s 489ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 85
+  failed: 5
+  succeeded: 80
+  skipped: 0
+  duration: 11s 514ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

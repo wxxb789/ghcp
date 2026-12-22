@@ -1,0 +1,384 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/OverloadFallbackRouteTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:70
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+      Clamped max_tokens from 20000 to 8000 for /v1/messages.
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /v1/messages in 0ms (attempt 1/1)
+warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+      Clamped max_tokens from 20000 to 8000 for /v1/messages.
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /responses in 0ms (attempt 1/1)
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/1)
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/1)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /v1/messages in 0ms (attempt 1/1)
+warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+      Clamped max_tokens from 20000 to 8000 for /v1/messages.
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/1)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /responses in 0ms (attempt 1/1)
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, vision) (953ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed AccountRateLimitDoesNotFallBack (958ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed CooledTargetDoesNotReplaceSourceErrorOrItsSynthesizedHeader (987ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed FallbackFailureIsTerminalAndDoesNotHopAgain (992ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/chat/completions, True) (1s 109ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed FallbackReadmissionCooldownPreservesSourceUnlessClientAborts(False) (1s 108ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, chat-only, ) (951ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, claude-sonnet-4·5, vision) (1s 112ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, claude-sonnet-4·5, ,"thinking":{"type":"enabled","budget_tokens":1024}) (1s 108ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed CooledSourceWithoutUsableFallbackWaitsThenDispatchesOnce(True) (972ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, claude-sonnet-4·5, ,"tools":[{"name":"lookup","input_schema":{"type":"object"}}]) (1s 110ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed FallbackFetchSharesOriginalDeadline(True) (991ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed FallbackReadmissionCooldownPreservesSourceUnlessClientAborts(True) (998ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/chat/completions, False) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, null, null, ) (1s 108ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DashSpelledRequestUsesResolvedKeyAndChatDoesNotCheckEndpoints (949ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, gpt-4·1, ) (1s 111ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/responses, False) (1s 108ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /responses in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed CooledSourceWithoutUsableFallbackWaitsThenDispatchesOnce(False) (969ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, ,"text":{"format":{"type":"json_object"}}) (963ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed HandlerCanPoisonPristineBytesOnlyAfterFallbackHasConsumedThem (1s 109ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+          Clamped max_tokens from 20000 to 8000 for /v1/messages.
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, ,"tools":[{"type":"function","name":"lookup","parameters":{"type":"object"}}]) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, ,"stream":true) (1s 112ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(False) (1s 131ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/responses, gpt-4·1, thin-responses, ,"reasoning":{"effort":"high"}) (980ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, not-a-catalog-model, ) (1s 113ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CooledSourceBypassesOnlySourceAndUsesEligibleFallback (1s 108ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 30 more seconds.
+
+passed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/messages, False) (1s 005ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /v1/messages in 0ms (attempt 1/1)
+    warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+          Clamped max_tokens from 20000 to 8000 for /v1/messages.
+    Shutting down gracefully...
+    
+  Error output
+passed TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive(True) (1s 127ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/messages, True) (1s 115ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /v1/messages in 0ms (attempt 1/1)
+    warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+          Clamped max_tokens from 20000 to 8000 for /v1/messages.
+    Shutting down gracefully...
+    
+  Error output
+passed FallbackFetchSharesOriginalDeadline(False) (1s 153ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed RetryThenFallbackReencodesAndDisclosesServedModel(/v1/responses, True) (1s 157ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /responses in 0ms (attempt 1/1)
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, gpt-4-1-mini, ) (145ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"reasoning_effort":null) (141ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4-1, gpt-4·1-mini, ) (146ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"parallel_tool_calls":true) (149ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"thinking_budget":2000) (152ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"stream":true) (163ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"tools":[{"type":"function","function":{"name":"lookup","parameters":{"type":"object"}}}]) (152ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, vision) (151ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, chat-only, ) (92ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/chat/completions, gpt-4·1, thin-responses, ,"response_format":{"type":"json_object"}) (190ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, unroutable, ) (117ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RejectedCandidateDoesNotReplaceSourceError(/v1/messages, claude-opus-5·5, claude-sonnet-4·5, ,"thinking":{"type":"adaptive"}) (129ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RateLimitAndManualGuardStillAllowGuardedChatFallback (158ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 30 more seconds.
+    
+    
+  Error output
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+45/x0/?0] (2s 593ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 45
+  failed: 0
+  succeeded: 45
+  skipped: 0
+  duration: 3s 374ms
