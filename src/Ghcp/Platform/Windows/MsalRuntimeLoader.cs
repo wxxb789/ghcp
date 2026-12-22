@@ -267,6 +267,11 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
         catch
         {
+            if (!IsInvalidHandle(fileHandle))
+            {
+                abi.CloseHandle(fileHandle);
+            }
+
             for (int index = walked.Count - 1; index >= 0; index--)
             {
                 abi.CloseHandle(walked[index]);
