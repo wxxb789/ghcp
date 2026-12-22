@@ -88,6 +88,8 @@ internal sealed partial class MsalRuntimeProvisioner
 
     private sealed class InstallFlight(CancellationTokenSource cancellation)
     {
+        private int abandoned;
+
         internal Task<M365BrokerResult<M365BackendInstallState>>? Completion { get; private set; }
 
         internal CancellationTokenSource Cancellation { get; } = cancellation;
@@ -97,9 +99,9 @@ internal sealed partial class MsalRuntimeProvisioner
 
         internal int Waiters;
 
-        internal bool Abandoned { get; private set; }
+        internal bool Abandoned => Volatile.Read(ref abandoned) != 0;
 
-        internal bool IsCancellationRequested => Cancellation.IsCancellationRequested;
+        internal bool IsCancellationRequested => Abandoned || Cancellation.IsCancellationRequested;
 
         internal void Start(Func<Task<M365BrokerResult<M365BackendInstallState>>> operation) =>
             Completion = Task.Run(operation);
@@ -109,7 +111,7 @@ internal sealed partial class MsalRuntimeProvisioner
         {
             lock (CommitSync)
             {
-                Abandoned = true;
+                Volatile.Write(ref abandoned, 1);
             }
         }
 
@@ -125,6 +127,16 @@ internal sealed partial class MsalRuntimeProvisioner
 
                 commit();
                 return true;
+            }
+        }
+
+        /// <summary>Throws <see cref="OperationCanceledException"/> as soon as the flight is abandoned or its token is cancelled.</summary>
+        internal void ThrowIfCancelled(CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (Abandoned)
+            {
+                throw new OperationCanceledException(token);
             }
         }
 

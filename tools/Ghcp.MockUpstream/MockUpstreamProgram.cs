@@ -279,9 +279,9 @@ public static class MockUpstreamProgram
             return $"--token-status must be an HTTP status code (got {token})";
         }
 
-        if (nugetPrimaryStatus is int nugetStatus and (< 100 or > 599))
+        if (nugetPrimaryStatus is int nugetStatus and (< 200 or > 599))
         {
-            return $"--nuget-primary-status must be an HTTP status code (got {nugetStatus})";
+            return $"--nuget-primary-status must be a final HTTP status code between 200 and 599 (got {nugetStatus})";
         }
 
         if (nugetRedirectCount < 0)

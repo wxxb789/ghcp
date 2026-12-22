@@ -11,7 +11,8 @@ internal sealed class M365PassCap : IDisposable
 {
     private readonly object sync = new();
     private readonly ITimer? timer;
-    private readonly CancellationToken stopToken;
+    private readonly CancellationToken callerToken;
+    private readonly CancellationToken hostStoppingToken;
     private readonly CancellationTokenRegistration stopRegistration;
     private M365DeadlineGate? activeCall;
     private bool expired;
@@ -21,9 +22,15 @@ internal sealed class M365PassCap : IDisposable
     /// Arms the pass deadline when <paramref name="duration"/> is present, and always marks the pass
     /// stopped when <paramref name="stop"/> cancels, so a pass that stopped never launches an install.
     /// </summary>
-    internal M365PassCap(TimeProvider time, TimeSpan? duration, CancellationToken stop)
+    internal M365PassCap(
+        TimeProvider time,
+        TimeSpan? duration,
+        CancellationToken caller,
+        CancellationToken hostStopping,
+        CancellationToken stop)
     {
-        stopToken = stop;
+        callerToken = caller;
+        hostStoppingToken = hostStopping;
         if (duration is { } window)
         {
             timer = time.CreateTimer(
@@ -60,7 +67,9 @@ internal sealed class M365PassCap : IDisposable
     {
         lock (sync)
         {
-            if (expired || stopped || stopToken.IsCancellationRequested)
+            if (expired || stopped
+                || callerToken.IsCancellationRequested
+                || hostStoppingToken.IsCancellationRequested)
             {
                 return false;
             }

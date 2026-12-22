@@ -117,6 +117,12 @@ public static partial class MockEndpointMap
 
         if (options.NuGetPrimaryStatus is int status)
         {
+            if (status is StatusCodes.Status204NoContent or StatusCodes.Status205ResetContent or StatusCodes.Status304NotModified)
+            {
+                context.Response.StatusCode = status;
+                return;
+            }
+
             await WriteJsonAsync(context, status, UpstreamErrorBody);
             return;
         }

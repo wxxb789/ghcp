@@ -120,7 +120,12 @@ internal sealed class M365BrokerChain(
         using var callerOrStopping = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stopping);
         // One gate for every pass: the silent pass arms its deadline, and every pass stops when the caller
         // or the host shuts down, so a background install launch can never outrun either signal.
-        using M365PassCap cap = new(time, mode == PassKind.Silent ? timeouts.Pass : null, callerOrStopping.Token);
+        using M365PassCap cap = new(
+            time,
+            mode == PassKind.Silent ? timeouts.Pass : null,
+            cancellationToken,
+            stopping,
+            callerOrStopping.Token);
         var entries = new List<M365BackendFailure>();
         for (int index = 0; index < options.AuthBackends.Count; index++)
         {

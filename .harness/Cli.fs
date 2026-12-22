@@ -612,9 +612,18 @@ module Cli =
             match jsonPath, selectedFilter with
             | Some None, Some _ when results.Length - notRun = 0 -> 1
             | Some None, _ -> if failed > 0 || results.IsEmpty then 1 else 0
-            // A filter that selected no executable case proves nothing: reporting PASS would let a typo,
-            // or a host that skips every selected case, pass for a green run.
-            | _, Some value when results.Length - notRun = 0 -> FilterOutcome.unmatched value
+            // A filter that matched zero cases is a typo/unmatched filter; a filter that matched only
+            // NotRun cases prints those cases and fails closed instead of misreporting them as unmatched.
+            | _, Some value when results.IsEmpty -> FilterOutcome.unmatched value
+            | _, Some _ when results.Length - notRun = 0 ->
+                for result in results do
+                    Console.Out.WriteLine(
+                        sprintf "%s %s (%s)" (SelfTest.status result) result.Case result.Detail
+                    )
+
+                Console.Out.WriteLine(sprintf "  %d case(s) not run" notRun)
+                Console.Out.WriteLine("SELF-TEST: FAIL (selected cases did not run)")
+                1
             | _ ->
                 for result in results do
                     Console.Out.WriteLine(

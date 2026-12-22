@@ -241,7 +241,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         {
             try
             {
-                token.ThrowIfCancellationRequested();
+                flight.ThrowIfCancelled(token);
                 ObjectDisposedException.ThrowIf(disposed, this);
                 string? cause = EnsureDirectories(out heldDirectories);
                 if (cause is not null)
@@ -258,7 +258,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     {
                         VerifyExisting(finalPath, removeRejected: true, cancellationToken: token);
                         MsalRuntimeModule existing = Load(finalPath, removeRejected: true, cancellationToken: token);
-                        if (token.IsCancellationRequested)
+                        if (flight.IsCancellationRequested)
                         {
                             ReleaseModule(existing);
                             throw new OperationCanceledException(token);
@@ -294,12 +294,14 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 string directory = Path.GetDirectoryName(finalPath)!;
                 string packageTemp = Path.Combine(directory, $".tmp-{Environment.ProcessId}-{Guid.NewGuid():N}");
                 string imageTemp = Path.Combine(directory, $".tmp-{Environment.ProcessId}-{Guid.NewGuid():N}");
+                flight.ThrowIfCancelled(token);
                 try
                 {
                     using (var packageStream = new FileStream(
                         packageTemp, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 64 * 1024,
                         FileOptions.Asynchronous | FileOptions.SequentialScan))
                     {
+                        flight.ThrowIfCancelled(token);
                         using HttpClient client = clientFactory();
                         var download = new MsalRuntimeDownload(
                             client, time, primaryFeed, fallbackFeed, allowedRedirect, fetchTimeout, packageSha256,
