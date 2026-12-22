@@ -28,7 +28,8 @@ public static class StartCommand
         IPlatformEnvironment environment,
         Action<SocketsHttpHandler>? configureSocketsHandler,
         ILogger? configurationLogger = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        TextWriter? approvalError = null)
     {
         var host = new Option<string?>("--host")
         {
@@ -182,7 +183,8 @@ public static class StartCommand
             consoleOut,
             consoleError,
             cancellationToken,
-            configurationLogger: configurationLogger));
+            configurationLogger: configurationLogger,
+            approvalError: approvalError));
 
         return command;
     }
@@ -195,7 +197,8 @@ public static class StartCommand
         TextWriter consoleError,
         CancellationToken cancellationToken,
         Func<HttpMessageHandler>? bootstrapPrimaryHandlerFactory = null,
-        ILogger? configurationLogger = null)
+        ILogger? configurationLogger = null,
+        TextWriter? approvalError = null)
     {
         ArgumentNullException.ThrowIfNull(requested);
         ArgumentNullException.ThrowIfNull(environment);
@@ -360,7 +363,9 @@ public static class StartCommand
             ShutdownTimeout = requested.ShutdownTimeout,
             TimeProvider = timeProvider,
             ConsoleOut = consoleOut,
-            ConsoleError = consoleError,
+            // Only a host-injected writer replaces the platform's fail-closed standard error: the
+            // CLI's own Console.Error would swallow a broken pipe and leave an unanswerable prompt.
+            ConsoleError = approvalError,
             ConfigureSocketsHandler = requested.ConfigureSocketsHandler,
         };
 

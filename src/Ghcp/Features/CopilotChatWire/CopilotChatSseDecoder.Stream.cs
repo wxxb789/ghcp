@@ -15,7 +15,8 @@ public sealed partial class CopilotChatSseDecoder
         Action<ConversationStreamEvent> emit,
         Func<CancellationToken, ValueTask<FlushResult>> flush,
         CancellationToken cancellationToken,
-        Action<string>? addEffect = null)
+        Action<string>? addEffect = null,
+        Func<ValueTask<FlushResult>>? flushFinal = null)
     {
         var decoder = new CopilotChatSseDecoder(addEffect);
         Stream upstream;
@@ -94,7 +95,11 @@ public sealed partial class CopilotChatSseDecoder
 
                 if (wrote)
                 {
-                    FlushResult flushed = await flush(cancellationToken);
+                    // A terminal frame completes the translated response: the upstream is done, so
+                    // only the client may interrupt it, never a deadline that just expired.
+                    FlushResult flushed = decoder._terminal && flushFinal is not null
+                        ? await flushFinal()
+                        : await flush(cancellationToken);
                     if (flushed.IsCanceled || flushed.IsCompleted)
                     {
                         return false;

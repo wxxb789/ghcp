@@ -79,6 +79,45 @@ public sealed class UpstreamDispatcherBoundaryTests
     [Test, Timeout(10_000)]
     [Arguments(false)]
     [Arguments(true)]
+    public async Task CredentialCallPastRecoveryBudgetFailsWhileCredentialIsPending(bool refresh, CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        Task? sharedCredential = null;
+        CancellationToken sourceToken = default;
+        var bearer = new TestBearer(
+            refresh: refresh ? SpendBudget<UpstreamBearer?> : null,
+            get: refresh ? null : SpendBudget<UpstreamBearer>);
+        int sends = 0;
+        using var dispatch = new DispatchFixture(clock, _ =>
+        {
+            sends++;
+            return Task.FromResult(Response(HttpStatusCode.Unauthorized));
+        });
+        dispatch.StartRecovery();
+
+        Task<UpstreamExchange> pending = dispatch.SendAsync(ct, bearer);
+        await Assert.That(pending.IsCompleted).IsTrue();
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await pending).Dispose());
+        await Assert.That(failure!.Error.HttpStatus).IsEqualTo(504);
+        await Assert.That(failure.Error.Kind).IsEqualTo(ProxyErrorKind.LocalCapacity);
+        await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
+        await Assert.That(sharedCredential?.IsCompleted).IsFalse();
+        await Assert.That(sourceToken.IsCancellationRequested).IsFalse();
+        await Assert.That(sends).IsEqualTo(refresh ? 1 : 0);
+
+        ValueTask<T> SpendBudget<T>(CancellationToken token)
+        {
+            sourceToken = token;
+            clock.Advance(Budget + TimeSpan.FromMilliseconds(1));
+            var credential = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+            sharedCredential = credential.Task;
+            return new ValueTask<T>(credential.Task);
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task CanceledTotalDeadlineWinsOverRefreshBudgetTimeout(bool clientAbort, CancellationToken ct)
     {
         var clock = new FakeTimeProvider();
@@ -304,11 +343,14 @@ public sealed class UpstreamDispatcherBoundaryTests
     [Arguments(1, "30", false)]
     [Arguments(0, "1", true)]
     [Arguments(0, null, true)]
+    [Arguments(0, "invalid", true)]
     public async Task DelayDoesNotFitOnlyWhenRetryAllowanceRemains(int retriesUsed, string? retryAfter, bool exhaustedBudget, CancellationToken ct)
     {
         var clock = new TimerClock();
+        int sends = 0;
         using var dispatch = new DispatchFixture(clock, _ =>
         {
+            sends++;
             HttpResponseMessage response = Response(HttpStatusCode.TooManyRequests);
             if (retryAfter is not null)
             {
@@ -319,11 +361,24 @@ public sealed class UpstreamDispatcherBoundaryTests
         }, new UpstreamRecoveryOptions(1, Budget, Budget, jitter: static () => 1));
         dispatch.Recovery.RetryCount = retriesUsed;
 
-        var failure = await Assert.ThrowsAsync<UpstreamFailureException>(async () => (await dispatch.SendAsync(ct)).Dispose());
-        await Assert.That(failure!.RetryAfter).IsEqualTo(retryAfter ?? "1");
-        await Assert.That(failure.Body).IsEqualTo(ErrorBody);
+        if (retryAfter is null or "invalid")
+        {
+            var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await dispatch.SendAsync(ct)).Dispose());
+            await Assert.That(failure!.Error.HttpStatus).IsEqualTo(429);
+            await Assert.That(failure.Error.Kind).IsEqualTo(ProxyErrorKind.LocalCapacity);
+            await Assert.That(failure.Error.RetryAfter).IsEqualTo("1");
+        }
+        else
+        {
+            var failure = await Assert.ThrowsAsync<UpstreamFailureException>(async () => (await dispatch.SendAsync(ct)).Dispose());
+            await Assert.That(failure!.StatusCode).IsEqualTo(429);
+            await Assert.That(failure.RetryAfter).IsEqualTo(retryAfter);
+            await Assert.That(failure.Body).IsEqualTo(ErrorBody);
+        }
+
         await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsEqualTo(exhaustedBudget);
         await Assert.That(dispatch.Recovery.RetryCount).IsEqualTo(retriesUsed);
+        await Assert.That(sends).IsEqualTo(1);
         await Assert.That(clock.TimerCount).IsEqualTo(0);
     }
 

@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -64,9 +65,12 @@ public sealed class OracleProvenanceTests
         {
             // The provenance manifest is a probe mirror, not an oracle fixture: it is compared
             // byte-for-byte with the probe copy and has no per-file manifest entry of its own.
-            string[] files = Directory.GetFiles(Path.Combine(root, directory), pattern, depth)
-                .Where(file => !string.Equals(Relative(root, file), ProvenanceFixture, StringComparison.Ordinal))
-                .ToArray();
+            string fullDirectory = Path.Combine(root, directory);
+            string[] files = Directory.Exists(fullDirectory)
+                ? Directory.GetFiles(fullDirectory, pattern, depth)
+                    .Where(file => !string.Equals(Relative(root, file), ProvenanceFixture, StringComparison.Ordinal))
+                    .ToArray()
+                : [];
             if (files.Length < minimum)
             {
                 problems.Add($"{directory}/{pattern}: {files.Length} < {minimum}");
@@ -92,9 +96,21 @@ public sealed class OracleProvenanceTests
             }
         }
 
+        foreach (IGrouping<string, OracleManifestEntry> entries in manifest)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!covered.Contains(entries.Key)
+                && entries.FirstOrDefault(static row => row.Manifest != LegacyManifest) is { } entry
+                && IsInFixtureScope(entry.Path))
+            {
+                problems.Add($"{entry.Path}: missing file listed in {entry.Manifest}");
+            }
+        }
+
         foreach ((string directory, string pattern, int minimum) in LegacyOracleThresholds)
         {
-            int count = Directory.GetFiles(Path.Combine(root, directory), pattern).Length;
+            string fullDirectory = Path.Combine(root, directory);
+            int count = Directory.Exists(fullDirectory) ? Directory.GetFiles(fullDirectory, pattern).Length : 0;
             if (count < minimum)
             {
                 problems.Add($"{directory}/{pattern}: {count} < {minimum}");
@@ -271,6 +287,11 @@ public sealed class OracleProvenanceTests
     private static JsonDocument Load(string path) => JsonDocument.Parse(File.ReadAllBytes(path));
     private static string Sha256(string path) => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
     private static string Relative(string root, string path) => Path.GetRelativePath(root, path).Replace('\\', '/');
+
+    private static bool IsInFixtureScope(string path) => FixtureRoots.Any(fixture =>
+        path.StartsWith(fixture.Directory + "/", StringComparison.Ordinal)
+        && (fixture.Depth == SearchOption.AllDirectories || Path.GetDirectoryName(path.AsSpan()).SequenceEqual(fixture.Directory))
+        && FileSystemName.MatchesSimpleExpression(fixture.Pattern, Path.GetFileName(path.AsSpan()), ignoreCase: false));
 
     internal static string FindRepoRoot()
     {

@@ -211,6 +211,9 @@ public sealed class UpstreamStreamTerminalTests
         await Assert.That(clockAdvanced).IsTrue();
         await Assert.That(Encoding.UTF8.GetString(writer.WrittenMemory.Span).Contains("event: message_stop", StringComparison.Ordinal))
             .IsTrue();
+        // The terminal frame reached the writer, not just the encoder's buffer: a deadline that
+        // expires after a clean upstream end never leaves message_stop undelivered.
+        await Assert.That(writer.FlushedBytes).IsEqualTo(writer.WrittenMemory.Length);
         await Assert.That(outcome.Effects.Contains("stream_upstream_failed")).IsFalse();
 
         clock.Advance(TimeSpan.FromSeconds(3));
@@ -388,6 +391,9 @@ public sealed class UpstreamStreamTerminalTests
 
         public ReadOnlyMemory<byte> WrittenMemory => _buffer.WrittenMemory;
 
+        /// <summary>Bytes this writer actually flushed: a frame left buffered was never delivered.</summary>
+        public int FlushedBytes { get; private set; }
+
         public override void Advance(int bytes) => _buffer.Advance(bytes);
 
         public override Memory<byte> GetMemory(int sizeHint = 0) => _buffer.GetMemory(sizeHint);
@@ -404,6 +410,10 @@ public sealed class UpstreamStreamTerminalTests
 
         public override ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default)
         {
+            // Kestrel's response writer rejects an already-canceled token by throwing, so a flush
+            // the deadline owns can never be mistaken for a delivered frame here either.
+            cancellationToken.ThrowIfCancellationRequested();
+            FlushedBytes = _buffer.WrittenCount;
             _firstFlush.TrySetResult();
             return ValueTask.FromResult(new FlushResult(isCanceled: false, isCompleted: false));
         }

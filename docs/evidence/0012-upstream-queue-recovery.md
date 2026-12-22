@@ -60,7 +60,7 @@ loopback mock, `/health` remained 200 after the in-prompt Ctrl+C, and Ctrl+C out
 shut down the proxy with exit code 0. WinPTY can deliver Ctrl+C as raw ETX without modifier flags;
 the codec regression case reproduces that `ConsoleKeyInfo` shape.
 
-The codec suite counts come from `artifacts/aot-tests/win-x64/trx/{jit,aot}.trx`. The filtered
+The codec suite counts come from `artifacts/test-trx/test-aot/{jit,aot}/tests.trx`. The filtered
 counts below were read from `ResultSummary/Counters/@passed` of the per-class runs recorded at
 `8f3b0e12` (the tree this table was measured on) on Windows x64. Each run used
 `--treenode-filter '/*/*/<class>/*' --report-trx --report-trx-filename <run>.trx`.

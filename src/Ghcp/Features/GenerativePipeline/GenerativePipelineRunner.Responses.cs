@@ -77,7 +77,11 @@ public sealed partial class GenerativePipelineRunner
                 {
                     try
                     {
-                        FlushResult flush = await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, token);
+                        FlushResult flush = result.IsCompleted
+                            // These are the frames of the upstream's clean end of stream: only the
+                            // client may interrupt them, never a deadline that just expired.
+                            ? await SseOutput.FlushEndAsync(writer, clientAbort)
+                            : await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, token);
                         if (flush.IsCanceled || flush.IsCompleted)
                         {
                             downstreamEnded = true;

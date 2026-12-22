@@ -22,7 +22,7 @@ module AotTests =
         Path.Combine(root, "artifacts", "test-egress", "test-aot", name)
 
     /// Publishes the codec suite as a NativeAOT executable for the host RID, runs it, and requires the
-    /// same number of tests as the JIT run with zero failures and a clean egress report from both.
+    /// same number of passing tests as the JIT run and a clean egress report from both.
     let run (root: string) (rid: string) (captureRun: string) : AotTestOutcome =
         let output = Path.Combine(root, "artifacts", "aot-tests", rid)
         Directory.CreateDirectory output |> ignore
@@ -82,34 +82,41 @@ module AotTests =
                     let egressClean =
                         egress |> List.forall (fun (_, result) -> match result with Ok _ -> true | Error _ -> false)
 
-                    let jitCounters = EvidenceClauses.readCounters root jitEgress
-                    let aotCounters = EvidenceClauses.readCounters root aotEgress
+                    let jitReport = EvidenceClauses.reportFile root jitEgress
+                    let aotReport = EvidenceClauses.reportFile root aotEgress
+                    let jitCounters = TrxCounters.readCompleted jitReport
+                    let aotCounters = TrxCounters.readCompleted aotReport
 
                     let failedNames report (counters: Result<TrxCounters.Counters, string>) exitCode =
-                        let failed =
-                            match counters with
-                            | Ok values -> values.Failed
-                            | Error _ -> if exitCode <> 0 then 1 else 0
-
-                        if exitCode <> 0 || failed > 0 then
+                        match counters with
+                        | Ok _ when exitCode = 0 -> []
+                        | _ ->
                             match TrxCounters.failedTestNames report with
                             | Ok names -> names
                             | Error message -> [ "unreadable TRX failed test names: " + message ]
-                        else
-                            []
 
-                    let jitFailedNames = failedNames (EvidenceClauses.reportFile root jitEgress) jitCounters jit.ExitCode
-                    let aotFailedNames = failedNames (EvidenceClauses.reportFile root aotEgress) aotCounters aot.ExitCode
+                    let jitFailedNames = failedNames jitReport jitCounters jit.ExitCode
+                    let aotFailedNames = failedNames aotReport aotCounters aot.ExitCode
+
+                    let failedNamesDetail =
+                        [ if not jitFailedNames.IsEmpty then
+                              yield "; JIT failed tests: " + String.concat ", " jitFailedNames
+                          if not aotFailedNames.IsEmpty then
+                              yield "; AOT failed tests: " + String.concat ", " aotFailedNames ]
+                        |> String.concat ""
+
+                    let failureLines () =
+                        [ for testName in jitFailedNames do
+                              yield "JIT failed test: " + testName
+                          for testName in aotFailedNames do
+                              yield "AOT failed test: " + testName
+                          yield! Output.failLines (Output.combined jit.Stdout jit.Stderr)
+                          yield! Output.failLines (Output.combined aot.Stdout aot.Stderr) ]
 
                     match jitCounters, aotCounters with
                     | Ok jitCounts, Ok aotCounts ->
                         let passed =
-                            jitCounts.Total > 0
-                            && jitCounts.Passed > 0
-                            && jitCounts.Failed = 0
-                            && aotCounts.Total = jitCounts.Total
-                            && aotCounts.Passed = jitCounts.Passed
-                            && aotCounts.Failed = 0
+                            aotCounts = jitCounts
                             && jit.ExitCode = 0
                             && aot.ExitCode = 0
                             && egressClean
@@ -126,42 +133,23 @@ module AotTests =
                                 (Publish.megabytes (FileInfo(executable).Length) |> sprintf "%.2f MB")
                                 (String.concat "; " egressLines)
 
-                        let failedNames =
-                            [ if not jitFailedNames.IsEmpty then
-                                  yield "JIT failed tests: " + String.concat ", " jitFailedNames
-                              if not aotFailedNames.IsEmpty then
-                                  yield "AOT failed tests: " + String.concat ", " aotFailedNames ]
-                            |> String.concat "; "
-
                         { Passed = passed
-                          Detail = if failedNames = "" then detail else detail + "; " + failedNames
+                          Detail = detail + failedNamesDetail
                           Lines =
                             if passed then
                                 []
                             else
-                                [ for testName in jitFailedNames do
-                                      yield "JIT failed test: " + testName
-                                  for testName in aotFailedNames do
-                                      yield "AOT failed test: " + testName
-                                  yield! Output.failLines (Output.combined jit.Stdout jit.Stderr)
-                                  yield! Output.failLines (Output.combined aot.Stdout aot.Stderr)
+                                [ yield! failureLines ()
                                   for _, result in egress do
                                       match result with
                                       | Ok _ -> ()
                                       | Error message -> yield message ] }
-                    | Error message, _
-                    | _, Error message ->
-                        let failedNames =
-                            [ if not jitFailedNames.IsEmpty then
-                                  yield "JIT failed tests: " + String.concat ", " jitFailedNames
-                              if not aotFailedNames.IsEmpty then
-                                  yield "AOT failed tests: " + String.concat ", " aotFailedNames ]
+                    | _ ->
+                        let messages =
+                            [ for counters in [ jitCounters; aotCounters ] do
+                                  match counters with
+                                  | Ok _ -> ()
+                                  | Error message -> yield message ]
                             |> String.concat "; "
 
-                        fail
-                            ("could not read JIT/AOT TRX counters: " + message
-                             + (if failedNames = "" then "" else "; " + failedNames))
-                            ([ for testName in jitFailedNames -> "JIT failed test: " + testName ]
-                             @ [ for testName in aotFailedNames -> "AOT failed test: " + testName ]
-                             @ Output.failLines (Output.combined jit.Stdout jit.Stderr)
-                             @ Output.failLines (Output.combined aot.Stdout aot.Stderr))
+                        fail ("could not read JIT/AOT TRX counters: " + messages + failedNamesDetail) (failureLines ())

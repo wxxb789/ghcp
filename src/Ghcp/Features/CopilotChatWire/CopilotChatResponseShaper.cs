@@ -148,7 +148,11 @@ public sealed class CopilotChatResponseShaper
 
                 if (wroteFrame)
                 {
-                    FlushResult flush = await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, upstreamToken);
+                    FlushResult flush = result.IsCompleted
+                        // The upstream ended on this buffer: these frames complete the response, so
+                        // only the client may interrupt them, never a deadline that just expired.
+                        ? await SseOutput.FlushEndAsync(writer, clientAbort)
+                        : await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, upstreamToken);
                     if (deadlineAbort.Requested)
                     {
                         // The deadline ended this response, even when the writer's aborted flush
@@ -158,8 +162,8 @@ public sealed class CopilotChatResponseShaper
 
                     if (flush.IsCanceled || flush.IsCompleted)
                     {
-                        // A canceled flush is the client, never a clean end of stream.
-                        upstreamToken.ThrowIfCancellationRequested();
+                        // Past the deadline check a canceled or completed flush is the peer: the
+                        // client stopped reading, which is not an upstream failure.
                         break;
                     }
                 }

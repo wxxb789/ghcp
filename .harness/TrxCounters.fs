@@ -269,6 +269,26 @@ module TrxCounters =
         use reader = XmlReader.Create(path, xmlSettings ())
         readTestRun path reader |> parseReport path
 
+    /// Requires a consistent report with at least one test and a passing result for every test.
+    let readCompleted (path: string) : Result<Counters, string> =
+        if not (File.Exists path) then
+            Error(sprintf "TRX file not found: %s" path)
+        else
+            try
+                let counters = (readReport path).Counters
+                if counters.Total = 0 then
+                    Error(sprintf "%s: no tests were executed" path)
+                elif counters.Failed > 0 then
+                    Printf.ksprintf Error "%s: %d tests failed" path counters.Failed
+                elif counters.Passed <> counters.Total then
+                    Printf.ksprintf Error "%s: %d tests did not complete" path (counters.Total - counters.Passed)
+                else
+                    Ok counters
+            with
+            | :? InvalidDataException as ex -> Error ex.Message
+            | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
+            | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
+
     let readAttestedReport path digest =
         let bytes = File.ReadAllBytes path
         if (SHA256.HashData bytes |> Convert.ToHexStringLower) <> digest then

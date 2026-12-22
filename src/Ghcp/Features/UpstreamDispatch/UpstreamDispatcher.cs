@@ -124,11 +124,13 @@ public sealed partial class UpstreamDispatcher
     private async Task<UpstreamBearer> AcquireBearerAsync(
         UpstreamAttempt attempt, UpstreamRecoveryRecord recovery, Exception? lastConnectionError, CancellationToken token)
     {
-        if (recovery.Deadline is not { } deadline)
+        ValueTask<UpstreamBearer> lookup = attempt.BearerSource.GetBearerAsync(token);
+        if (lookup.IsCompletedSuccessfully || recovery.Deadline is not { } deadline)
         {
-            return await attempt.BearerSource.GetBearerAsync(token);
+            return await lookup;
         }
 
+        // Measure the remaining budget after starting lookup to deduct synchronous credential work.
         TimeSpan remaining = _clock.GetElapsedTime(_clock.GetTimestamp(), deadline);
         if (remaining <= TimeSpan.Zero)
         {
@@ -141,7 +143,7 @@ public sealed partial class UpstreamDispatcher
         try
         {
             // Do not cancel a shared credential refresh: only this caller's wait is bounded.
-            return await attempt.BearerSource.GetBearerAsync(token).AsTask().WaitAsync(wait, _clock, token);
+            return await lookup.AsTask().WaitAsync(wait, _clock, token);
         }
         catch (TimeoutException)
         {
@@ -274,9 +276,11 @@ public sealed partial class UpstreamDispatcher
                     // Release admission without awaiting the 401 body (stalled body must not block refresh/queue; original 401 body is preserved on refresh failure, disposed in finally before replay).
                     lease.Release();
                     refreshAttempted = true;
+                    ValueTask<UpstreamBearer?> refresh = attempt.BearerSource.RefreshAfterUnauthorizedAsync(token);
                     UpstreamBearer? replacement;
-                    if (recovery.Deadline is { } refreshDeadline)
+                    if (!refresh.IsCompletedSuccessfully && recovery.Deadline is { } refreshDeadline)
                     {
+                        // Measure the remaining budget after starting refresh to deduct synchronous credential work.
                         TimeSpan remaining = _clock.GetElapsedTime(_clock.GetTimestamp(), refreshDeadline);
                         if (remaining <= TimeSpan.Zero)
                         {
@@ -287,25 +291,23 @@ public sealed partial class UpstreamDispatcher
                         try
                         {
                             // Do not cancel the shared refresh: only this caller's wait is bounded.
-                            replacement = await attempt.BearerSource.RefreshAfterUnauthorizedAsync(token)
-                                .AsTask().WaitAsync(wait, _clock, token);
+                            replacement = await refresh.AsTask().WaitAsync(wait, _clock, token);
                         }
                         catch (TimeoutException)
                         {
                             token.ThrowIfCancellationRequested();
                             throw BudgetFailure(recovery, lastConnectionError);
                         }
-
-                        token.ThrowIfCancellationRequested();
-                        if (replacement is null && IsExpired(recovery))
-                        {
-                            throw BudgetFailure(recovery, lastConnectionError);
-                        }
                     }
                     else
                     {
-                        replacement = await attempt.BearerSource.RefreshAfterUnauthorizedAsync(token);
-                        token.ThrowIfCancellationRequested();
+                        replacement = await refresh;
+                    }
+
+                    token.ThrowIfCancellationRequested();
+                    if (replacement is null && IsExpired(recovery))
+                    {
+                        throw BudgetFailure(recovery, lastConnectionError);
                     }
 
                     if (replacement is { } refreshed)
@@ -324,13 +326,14 @@ public sealed partial class UpstreamDispatcher
                 long delayMs = 0;
                 string? retryAfter = null;
                 string? sourceRetryAfter = null;
+                bool serverDelay = false;
                 if (capacity || canReplay)
                 {
                     StartRecovery(recovery);
                     sourceRetryAfter = Header(response, "retry-after");
-                    if (TryGetServerDelay(response, sourceRetryAfter, out long serverDelay))
+                    serverDelay = TryGetServerDelay(response, sourceRetryAfter, out delayMs);
+                    if (serverDelay)
                     {
-                        delayMs = serverDelay;
                         retryAfter = sourceRetryAfter;
                     }
                     else
@@ -354,6 +357,12 @@ public sealed partial class UpstreamDispatcher
                 bool retryBudgetExhausted = retryAvailable && RetryDelayExhaustsBudget(delayMs, recovery);
                 if (retryBudgetExhausted)
                 {
+                    if (!serverDelay)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
+                    }
+
                     recovery.RecordDeadlineExhausted();
                 }
 
@@ -451,10 +460,7 @@ public sealed partial class UpstreamDispatcher
         UpstreamRecoveryPolicy.BackoffMilliseconds(_policy, recovery.RetryCount, RemainingMilliseconds(recovery));
 
     private bool RetryDelayExhaustsBudget(long delayMs, UpstreamRecoveryRecord recovery) =>
-        // The delay is terminal here, before a timer is armed. The reference (ghc-proxy a2ace26)
-        // instead waits out a delay that fills the budget and then raises its local capacity
-        // envelope; its recovery-policy oracle pins the delay/remaining values only, and our
-        // boundary tests pin this committed-upstream error (budget effect included).
+        // Decide before arming a timer; the caller distinguishes server delay from local backoff.
         recovery.Deadline is not null && delayMs >= RemainingMilliseconds(recovery);
 
     private async Task WaitForRetryAsync(long delayMs, CancellationToken token)

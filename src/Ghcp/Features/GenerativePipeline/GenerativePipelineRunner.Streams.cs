@@ -211,7 +211,11 @@ public sealed partial class GenerativePipelineRunner
             },
             _ => SseOutput.FlushAsync(output, deadlineAbort, clientAbort, token),
             token,
-            effects.Add);
+            effects.Add,
+            // The upstream response already ended cleanly, so the terminal frame is only the
+            // client's to interrupt; a deadline that expired while EOF was confirmed cannot
+            // truncate a message_stop the upstream's stop reason already validated.
+            flushFinal: () => SseOutput.FlushEndAsync(output, clientAbort));
         if (!emitted)
         {
             response.StatusCode = 200;
@@ -294,7 +298,11 @@ public sealed partial class GenerativePipelineRunner
                 reader.AdvanceTo(consumed, buffer.End);
                 if (wroteFrame)
                 {
-                    FlushResult flush = await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, token);
+                    FlushResult flush = result.IsCompleted
+                        // These are the frames of the upstream's clean end of stream: only the
+                        // client may interrupt them, never a deadline that just expired.
+                        ? await SseOutput.FlushEndAsync(writer, clientAbort)
+                        : await SseOutput.FlushAsync(writer, deadlineAbort, clientAbort, token);
                     if (flush.IsCanceled)
                     {
                         // A canceled flush is the deadline or the client, never a clean end of
@@ -311,12 +319,9 @@ public sealed partial class GenerativePipelineRunner
                             // a completed one: the response was truncated, not drained.
                             effects.Add("stream_upstream_failed");
                         }
-                        else if (!result.IsCompleted)
-                        {
-                            // The peer stopped reading; a final frame that was read before it stays clean.
-                            token.ThrowIfCancellationRequested();
-                        }
 
+                        // Otherwise the peer stopped reading: a peer-ended response is not an
+                        // upstream failure, and a token that fires afterwards never reclassifies it.
                         return;
                     }
                 }

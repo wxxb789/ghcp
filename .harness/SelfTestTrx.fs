@@ -14,19 +14,30 @@ module SelfTestTrx =
             File.WriteAllText(path, content)
             path
 
-        let document (counters: string) =
+        let document (testElements: string) (counters: string) =
             sprintf
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?><TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\"><ResultSummary outcome=\"Completed\">%s</ResultSummary></TestRun>"
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?><TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\">%s<ResultSummary outcome=\"Completed\">%s</ResultSummary></TestRun>"
+                testElements
                 counters
 
+        let summary = document ""
+
+        let report (outcome: string) =
+            document
+                (sprintf """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="%s" /></Results>""" outcome)
+
         try
-            let passing = write "passing.trx" (document "<Counters total=\"5\" executed=\"5\" passed=\"5\" failed=\"0\" />")
-            let failed = write "failed.trx" (document "<Counters total=\"5\" executed=\"5\" passed=\"4\" failed=\"1\" />")
-            let missingCounters = write "missing-counters.trx" (document "")
-            let nonInteger = write "non-integer.trx" (document "<Counters total=\"5\" passed=\"many\" failed=\"0\" />")
+            let passing = write "passing.trx" (summary "<Counters total=\"5\" executed=\"5\" passed=\"5\" failed=\"0\" />")
+            let failed = write "failed.trx" (summary "<Counters total=\"5\" executed=\"5\" passed=\"4\" failed=\"1\" />")
+            let missingCounters = write "missing-counters.trx" (summary "")
+            let nonInteger = write "non-integer.trx" (summary "<Counters total=\"5\" passed=\"many\" failed=\"0\" />")
             let failedNamesPath =
                 write "failed-result.trx"
                     """<?xml version="1.0" encoding="utf-8"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><Results><UnitTestResult testId="1" executionId="1" outcome="Failed" testName="Sample.FailedTest" /></Results></TestRun>"""
+            let completed = write "completed.trx" (report "Passed" """<Counters total="1" passed="1" failed="0" />""")
+            let truncated = write "truncated.trx" (report "Passed" """<Counters total="2" passed="1" failed="0" />""")
+            let inflated = write "inflated.trx" (report "Passed" """<Counters total="2" passed="2" failed="0" />""")
+            let incomplete = write "incomplete.trx" (report "NotExecuted" """<Counters total="1" passed="0" failed="0" notExecuted="1" />""")
 
             let detail (result: Result<TrxCounters.Counters, string>) =
                 match result with
@@ -41,7 +52,13 @@ module SelfTestTrx =
             let failedResult = TrxCounters.read failed
             let missingResult = TrxCounters.read missingCounters
             let nonIntegerResult = TrxCounters.read nonInteger
-            let missingFile = TrxCounters.read (Path.Combine(directory, "missing.trx"))
+            let missing = Path.Combine(directory, "missing.trx")
+            let missingFile = TrxCounters.read missing
+            let missingCompleted = TrxCounters.readCompleted missing
+            let completedResult = TrxCounters.readCompleted completed
+            let truncatedResult = TrxCounters.readCompleted truncated
+            let inflatedResult = TrxCounters.readCompleted inflated
+            let incompleteResult = TrxCounters.readCompleted incomplete
             let failedNamesResult = TrxCounters.failedTestNames failedNamesPath
             let failedNamesOk =
                 match failedNamesResult with
@@ -58,6 +75,11 @@ module SelfTestTrx =
               ("trx-counters.missing-counters", Result.isError missingResult, detail missingResult)
               ("trx-counters.non-integer", Result.isError nonIntegerResult, detail nonIntegerResult)
               ("trx-counters.missing-file", Result.isError missingFile, detail missingFile)
+              ("trx-counters.completed-missing-file", Result.isError missingCompleted, detail missingCompleted)
+              ("trx-counters.completed", completedResult = Ok { Total = 1; Passed = 1; Failed = 0 }, detail completedResult)
+              ("trx-counters.truncated", Result.isError truncatedResult && Result.isError inflatedResult,
+               detail truncatedResult + "; " + detail inflatedResult)
+              ("trx-counters.incomplete", Result.isError incompleteResult, detail incompleteResult)
               ("trx-counters.failed-names", failedNamesOk, namesDetail failedNamesResult) ]
         finally
             if Directory.Exists directory then

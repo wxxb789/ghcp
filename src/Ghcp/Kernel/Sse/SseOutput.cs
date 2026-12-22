@@ -33,6 +33,14 @@ internal static class SseOutput
             : AwaitFlushAsync(flush, writer, deadlineAbort, clientAbort, upstreamToken);
     }
 
+    /// <summary>
+    /// Flushes the frames that carried the upstream's clean end of stream. The upstream response is
+    /// already complete, so only the client may interrupt this flush: a deadline that expired while
+    /// the end of stream was being confirmed must not truncate a frame the upstream delivered.
+    /// </summary>
+    internal static ValueTask<FlushResult> FlushEndAsync(PipeWriter writer, CancellationToken clientAbort) =>
+        writer.FlushAsync(clientAbort);
+
     private static ValueTask<FlushResult> Completed(
         ValueTask<FlushResult> flush,
         DeadlineAbort deadlineAbort,
@@ -65,21 +73,23 @@ internal static class SseOutput
         CancellationToken clientAbort,
         CancellationToken upstreamToken)
     {
-        var state = new PendingFlush(writer, deadlineAbort, clientAbort, upstreamToken);
+        // A Task can be inspected any number of times, unlike the flush's ValueTask whose pooled
+        // source is reset once it is consumed: the deadline callback must never touch that source.
+        // The task also records the writer's completion before this method's continuation runs, so
+        // a frame the writer drained is never invalidated by a deadline that fired at that moment.
+        // Only a flush that did not complete inline pays for that: a Task-backed ValueTask reuses
+        // its task, and a pooled source costs one task while the flush is pending.
+        Task<FlushResult> completion = flush.AsTask();
+        var state = new PendingFlush(writer, deadlineAbort, completion, clientAbort, upstreamToken);
         using CancellationTokenRegistration registration =
             upstreamToken.UnsafeRegister(static value => ((PendingFlush)value!).OnDeadline(), state);
         try
         {
-            FlushResult result = await flush;
+            FlushResult result = await completion;
             if (result.IsCanceled)
             {
                 // A flush the deadline interrupted is reported by the writer; the response ends.
                 state.Abort();
-            }
-            else
-            {
-                // The peer drained in time: claim the outcome before a late deadline can abort it.
-                state.Complete();
             }
 
             return result;
@@ -128,24 +138,16 @@ internal static class SseOutput
     private sealed class PendingFlush(
         PipeWriter writer,
         DeadlineAbort deadlineAbort,
+        Task<FlushResult> completion,
         CancellationToken clientAbort,
         CancellationToken upstreamToken)
     {
-        private const int FlushPending = 0;
-        private const int FlushCompleted = 1;
-        private const int DeadlineAborted = 2;
-
-        private int _state;
-
         public void OnDeadline()
         {
-            // This callback never touches the flush's ValueTask: the caller consumes it, and a
-            // pooled source may already be reset, so reading IsCompleted here is undefined. The
-            // atomic state decides instead -- a flush that completed before the deadline drained
-            // in time and must not be disturbed, one still pending is the stalled response the
-            // deadline exists to end.
-            if (!DeadlineWon(clientAbort, upstreamToken)
-                || Interlocked.CompareExchange(ref _state, DeadlineAborted, FlushPending) != FlushPending)
+            // The task carries the writer's own completion flag, so a flush that drained before the
+            // deadline delivered its frame and must not be disturbed; one still pending is the
+            // stalled response the deadline exists to end.
+            if (!DeadlineWon(clientAbort, upstreamToken) || completion.IsCompletedSuccessfully)
             {
                 return;
             }
@@ -157,14 +159,10 @@ internal static class SseOutput
             writer.CancelPendingFlush();
         }
 
-        /// <summary>Claims a flush that completed without the deadline interrupting it.</summary>
-        public void Complete() => Interlocked.CompareExchange(ref _state, FlushCompleted, FlushPending);
-
         /// <summary>Ends the response when the deadline, not the client, canceled this flush.</summary>
         public void Abort()
         {
-            if (DeadlineWon(clientAbort, upstreamToken)
-                && Interlocked.CompareExchange(ref _state, DeadlineAborted, FlushPending) == FlushPending)
+            if (DeadlineWon(clientAbort, upstreamToken))
             {
                 deadlineAbort.AbortNow();
             }

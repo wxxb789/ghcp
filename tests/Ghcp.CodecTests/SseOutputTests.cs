@@ -82,26 +82,25 @@ public sealed class SseOutputTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task DeadlineFiringBeforeTheFlushIsClaimedAbortsTheResponse(CancellationToken ct)
+    public async Task FlushThatCompletedBeforeTheDeadlineIsNeverAbortedBeforeItsContinuationRuns(CancellationToken ct)
     {
         var source = new ControlledFlushSource();
         Scenario scenario = Scenario.CreateWith(new ControlledFlushWriter(source));
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
 
-        // The writer finished the flush, but its continuation is still held: the awaiting caller
-        // cannot have claimed the result yet, whatever the thread pool happens to do.
+        // The writer finished the flush and published the result, but the awaiting caller's
+        // continuation has not run yet: the writer's own completion flag must still decide.
         source.Complete(new FlushResult(isCanceled: false, isCompleted: false));
+        source.Resume();
         scenario.UpstreamToken.Cancel();
 
-        await Assert.That(scenario.DeadlineAbort.Requested).IsTrue();
-        await Assert.That(scenario.Aborted).IsTrue();
-        source.Resume();
-
-        // The deadline callback cannot inspect the ValueTask (a pooled source may already be
-        // reset), so the atomic claim decides: a flush nobody claimed yet belongs to the deadline.
+        // A delivered frame belongs to the response: a deadline that fires afterwards never
+        // retracts it, whatever the thread pool happens to do with the continuation.
+        await Assert.That(scenario.DeadlineAbort.Requested).IsFalse();
+        await Assert.That(scenario.Aborted).IsFalse();
         await Assert.That((await flush).IsCanceled).IsFalse();
-        await Assert.That(((ControlledFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(1);
+        await Assert.That(((ControlledFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(0);
     }
 
     [Test, Timeout(10_000)]
@@ -157,14 +156,16 @@ public sealed class SseOutputTests
         Scenario scenario = Scenario.CreateWith(new VersionedFlushWriter(source));
         // Cancel inside the window this test exists for: the await has consumed the pooled source
         // and its owner already reset it, but SseOutput has not disposed the registration yet. A
-        // deadline callback that inspected the ValueTask would throw out of Cancel right here.
+        // deadline callback that inspected the ValueTask would throw out of Cancel right here; it
+        // reads the flush's completion task instead, which stays valid after the source is reset.
         source.AfterConsumed = scenario.UpstreamToken.Cancel;
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
         source.Complete(new FlushResult(isCanceled: false, isCompleted: false));
 
         await Assert.That((await flush).IsCanceled).IsFalse();
-        // The deadline claimed a flush it could not see claimed and ended the response server-side.
+        // The result had not been published when the token fired, so the deadline ended the
+        // response server-side without ever touching the consumed source.
         await Assert.That(scenario.DeadlineAbort.Requested).IsTrue();
         await Assert.That(scenario.Aborted).IsTrue();
         await Assert.That(((VersionedFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(1);

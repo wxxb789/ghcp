@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.ProxyErrors;
@@ -87,6 +88,27 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
         var upstream = (UpstreamFailureException)failure!.InnerException!;
         await Assert.That(upstream.StatusCode).IsEqualTo(529);
         await Assert.That(upstream.Body.Contains("overloaded_error", StringComparison.Ordinal)).IsTrue();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task SocketExceptionReadingErrorBodyPreservesTerminal529(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        var body = new SocketFaultStream();
+        using var dispatch = new Fixture(clock, _ =>
+        {
+            var response = new HttpResponseMessage((HttpStatusCode)529) { Content = new StreamContent(body) };
+            response.Headers.TryAddWithoutValidation("retry-after", "2");
+            return Task.FromResult(response);
+        }, new UpstreamRecoveryOptions(0, Budget, Budget));
+
+        var failure = await Assert.ThrowsAsync<TerminalCapacityException>(
+            async () => (await dispatch.SendAsync(ct)).Dispose());
+        var upstream = (UpstreamFailureException)failure!.InnerException!;
+        await Assert.That(body.ReadAttempted).IsTrue();
+        await Assert.That(upstream.StatusCode).IsEqualTo(529);
+        await Assert.That(upstream.RetryAfter).IsEqualTo("2");
+        await Assert.That(failure.IsTerminalCapacity529).IsTrue();
     }
 
     [Test, Timeout(10_000)]
@@ -236,6 +258,32 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
         {
             length = 0;
             return true;
+        }
+    }
+
+    private sealed class SocketFaultStream : Stream
+    {
+        public bool ReadAttempted { get; private set; }
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw ReadFailure();
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            ValueTask.FromException<int>(ReadFailure());
+
+        public override void Flush() => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        private SocketException ReadFailure()
+        {
+            ReadAttempted = true;
+            return new SocketException((int)SocketError.ConnectionReset);
         }
     }
 
