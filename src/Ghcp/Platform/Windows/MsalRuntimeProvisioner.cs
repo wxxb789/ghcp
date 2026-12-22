@@ -306,10 +306,12 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         var download = new MsalRuntimeDownload(
                             client, time, primaryFeed, fallbackFeed, allowedRedirect, fetchTimeout, packageSha256,
                             limit);
-                        await download.FetchAsync(packageStream, notice, token);
+                        await download.FetchAsync(packageStream, notice, () => flight.Abandoned, token);
                         await packageStream.FlushAsync(token);
                         packageStream.Flush(flushToDisk: true);
                     }
+
+                    flight.ThrowIfCancelled(token);
 
                     byte[] image;
                     using (var packageStream = new FileStream(

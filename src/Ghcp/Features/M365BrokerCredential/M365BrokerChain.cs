@@ -134,7 +134,8 @@ internal sealed class M365BrokerChain(
             // Both the caller's own token and the pass token (caller, pass cap and stopping) must be
             // clear before another backend is tried: neither a caller cancellation nor a stopping host
             // may spend a fallback.
-            if (cancellationToken.IsCancellationRequested || callerOrStopping.IsCancellationRequested || cap.TimedOut)
+            if (cancellationToken.IsCancellationRequested || stopping.IsCancellationRequested
+                || callerOrStopping.IsCancellationRequested || cap.TimedOut)
             {
                 return Fail<T>(
                     entries, StoppedClass(cap, cancellationToken, stopping) ?? M365FailureClass.Cancelled,
@@ -195,7 +196,8 @@ internal sealed class M365BrokerChain(
             bool stopsPass = (called && mode is PassKind.Interactive or PassKind.Accounts) ||
                 (mode == PassKind.Interactive && terminal) ||
                 failure.Class is M365FailureClass.InteractionRequired or M365FailureClass.NoUniqueAccount or M365FailureClass.Cancelled;
-            bool passStopped = callerOrStopping.IsCancellationRequested || cap.TimedOut;
+            bool passStopped = cancellationToken.IsCancellationRequested || stopping.IsCancellationRequested
+                || callerOrStopping.IsCancellationRequested || cap.TimedOut;
             if (stopsPass || (hasNext && passStopped))
             {
                 // A retriable result ends the pass early only when another backend was still left and

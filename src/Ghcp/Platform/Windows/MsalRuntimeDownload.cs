@@ -97,27 +97,41 @@ internal sealed class MsalRuntimeDownload(
 
     internal static string Describe(Exception exception) => FailurePrefix + Classify(exception);
 
-    internal async Task FetchAsync(Stream destination, Action<string>? notice, CancellationToken cancellationToken)
+    internal async Task FetchAsync(
+        Stream destination,
+        Action<string>? notice,
+        Func<bool>? isAbandoned,
+        CancellationToken cancellationToken)
     {
+        void ThrowIfCancelled(CancellationToken current)
+        {
+            current.ThrowIfCancellationRequested();
+            if (isAbandoned?.Invoke() == true)
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+        }
+
         using var deadline = new CancellationTokenSource(timeout ?? TimeSpan.FromSeconds(120), timeProvider);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token, cancellationToken);
         CancellationToken token = linked.Token;
         try
         {
-            token.ThrowIfCancellationRequested();
+            ThrowIfCancelled(token);
             notice?.Invoke(
                 "ghcp fetches " + MsalRuntimePins.PackageId + " " + MsalRuntimePins.Version +
                 " from nuget.org under the Microsoft Software License Terms: https://www.nuget.org/packages/" +
                 MsalRuntimePins.PackageId + "/" + MsalRuntimePins.Version + "/License");
+            ThrowIfCancelled(token);
 
             HttpResponseMessage? primary = null;
             bool useFallback;
             try
             {
-                primary = await RequestAsync(primaryFeed ?? new Uri(MsalRuntimePins.PrimaryFeed), token);
+                primary = await RequestAsync(primaryFeed ?? new Uri(MsalRuntimePins.PrimaryFeed), isAbandoned, token);
                 useFallback = primary.StatusCode == HttpStatusCode.NotFound || (int)primary.StatusCode >= 500;
             }
-            catch (HttpRequestException) when (!cancellationToken.IsCancellationRequested && !deadline.IsCancellationRequested)
+            catch (HttpRequestException) when (!cancellationToken.IsCancellationRequested && !deadline.IsCancellationRequested && isAbandoned?.Invoke() != true)
             {
                 useFallback = true;
             }
@@ -126,8 +140,9 @@ internal sealed class MsalRuntimeDownload(
             {
                 if (useFallback)
                 {
+                    ThrowIfCancelled(token);
                     using HttpResponseMessage fallback =
-                        await RequestAsync(fallbackFeed ?? new Uri(MsalRuntimePins.FallbackFeed), token);
+                        await RequestAsync(fallbackFeed ?? new Uri(MsalRuntimePins.FallbackFeed), isAbandoned, token);
                     await CopyAndVerifyAsync(fallback, destination, token);
                 }
                 else
@@ -136,11 +151,11 @@ internal sealed class MsalRuntimeDownload(
                 }
             }
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || isAbandoned?.Invoke() == true)
         {
             throw;
         }
-        catch (Exception ex) when (cancellationToken.IsCancellationRequested)
+        catch (Exception ex) when (cancellationToken.IsCancellationRequested || isAbandoned?.Invoke() == true)
         {
             throw new OperationCanceledException("MSALRuntime fetch cancelled.", ex, cancellationToken);
         }
@@ -162,10 +177,20 @@ internal sealed class MsalRuntimeDownload(
         }
     }
 
-    private async Task<HttpResponseMessage> RequestAsync(Uri uri, CancellationToken cancellationToken)
+    internal Task FetchAsync(Stream destination, Action<string>? notice, CancellationToken cancellationToken) =>
+        FetchAsync(destination, notice, isAbandoned: null, cancellationToken);
+
+    private async Task<HttpResponseMessage> RequestAsync(
+        Uri uri, Func<bool>? isAbandoned, CancellationToken cancellationToken)
     {
         for (int redirects = 0; ; redirects++)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (isAbandoned?.Invoke() == true)
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+
             HttpResponseMessage response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             if (response.StatusCode is not (HttpStatusCode.Moved or HttpStatusCode.Found or HttpStatusCode.SeeOther
                 or HttpStatusCode.TemporaryRedirect or HttpStatusCode.PermanentRedirect))
