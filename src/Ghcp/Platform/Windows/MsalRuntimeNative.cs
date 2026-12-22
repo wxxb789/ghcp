@@ -25,6 +25,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Text;
 
 namespace Ghcp.Platform.Windows;
 
@@ -35,6 +36,18 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
 
     /// <summary><c>FILE_INFO_BY_HANDLE_CLASS.FileIdInfo</c>.</summary>
     private const int FileIdInfoClass = 0x12;
+
+    /// <summary><c>FILE_INFO_BY_HANDLE_CLASS.FileRenameInfo</c>.</summary>
+    private const int FileRenameInfoClass = 0x3;
+
+    /// <summary>
+    /// Offsets of <c>FILE_RENAME_INFO</c> on a 64-bit ABI: <c>ReplaceIfExists</c> (4 bytes, padded), then
+    /// <c>RootDirectory</c> (a pointer), then <c>FileNameLength</c>, then the UTF-16 <c>FileName</c>.
+    /// </summary>
+    private const int RenameRootDirectoryOffset = 8;
+
+    private const int RenameFileNameLengthOffset = 16;
+    private const int RenameFileNameOffset = 20;
 
     internal static MsalRuntimeNative Instance { get; } = new();
 
@@ -193,6 +206,21 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
     {
         byte value = delete ? (byte)1 : (byte)0;
         return NativeSetFileInformationByHandle(handle, 4, ref value, 1) != 0;
+    }
+
+    internal override unsafe bool RenameByHandle(nint handle, string destination)
+    {
+        int length = Encoding.Unicode.GetByteCount(destination);
+        byte[] buffer = new byte[RenameFileNameOffset + length];
+        fixed (byte* start = buffer)
+        {
+            *(uint*)start = 0;
+            *(nint*)(start + RenameRootDirectoryOffset) = 0;
+            *(uint*)(start + RenameFileNameLengthOffset) = (uint)length;
+            Encoding.Unicode.GetBytes(destination, new Span<byte>(start + RenameFileNameOffset, length));
+            return NativeSetFileInformationByHandleBuffer(
+                handle, FileRenameInfoClass, start, (uint)buffer.Length) != 0;
+        }
     }
 
     internal override RawSecurityDescriptor? GetHandleSecurity(nint handle) =>
@@ -355,6 +383,10 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
     [LibraryImport("kernel32.dll", EntryPoint = "SetFileInformationByHandle", SetLastError = true)]
     private static partial int NativeSetFileInformationByHandle(
         nint handle, int fileInformationClass, ref byte info, uint bufferSize);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "SetFileInformationByHandle", SetLastError = true)]
+    private static unsafe partial int NativeSetFileInformationByHandleBuffer(
+        nint handle, int fileInformationClass, byte* info, uint bufferSize);
 
     [LibraryImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW", SetLastError = true)]
     private static unsafe partial uint NativeGetFinalPathNameByHandleW(nint handle, char* buffer, uint size, uint flags);

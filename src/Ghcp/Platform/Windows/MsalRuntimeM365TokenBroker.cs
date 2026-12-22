@@ -23,7 +23,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
     private readonly SemaphoreSlim startupGate = new(1, 1);
     private long ignoredAccounts;
     private bool started;
-    private string? startupFailure;
+    private M365BrokerFailure? startupFailure;
     private bool admissionClosed;
     private bool shutdownDone;
     private int disposed;
@@ -465,38 +465,17 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
         CancellationToken cancellationToken)
     {
         nint parameters = 0;
-        M365BrokerResult<M365BrokerToken>? setupFailure = null;
-        nint createError = abi.CreateAuthParameters(
-            M365BrokerParameters.ClientId, M365BrokerParameters.Authority, out parameters);
-        if (createError != 0)
+        M365BrokerResult<M365BrokerToken>? setupFailure;
+        try
         {
-            M365BrokerFailure failure = ReadError(createError);
-            setupFailure = M365BrokerResults.Fail<M365BrokerToken>(failure);
+            setupFailure = ConfigureParameters(ref parameters, interactive, borrow);
         }
-        else
+        catch (Exception)
         {
-            nint scopeError = abi.SetRequestedScopes(parameters, M365BrokerParameters.Scope);
-            if (scopeError != 0)
-            {
-                setupFailure = M365BrokerResults.Fail<M365BrokerToken>(ReadError(scopeError));
-            }
-            else
-            {
-                nint redirectError = abi.SetRedirectUri(
-                    parameters, RedirectUriPrefix + M365BrokerParameters.ClientId);
-                if (redirectError != 0)
-                {
-                    setupFailure = M365BrokerResults.Fail<M365BrokerToken>(ReadError(redirectError));
-                }
-                else if (interactive && borrow is not null)
-                {
-                    nint promptError = abi.SetAdditionalParameter(parameters, "prompt", "select_account");
-                    if (promptError != 0)
-                    {
-                        setupFailure = M365BrokerResults.Fail<M365BrokerToken>(ReadError(promptError));
-                    }
-                }
-            }
+            // A throwing setup call must not keep the native parameters or the borrowed account alive.
+            ReleaseParameters(parameters);
+            borrow?.Dispose();
+            throw;
         }
 
         if (setupFailure is not null)
@@ -521,6 +500,55 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
             onCallback: processLifetime.ObserveCallback);
         admission.Retain();
 
+        return await ExecuteOperationAsync(operation, parameters, borrow, entry, homeAccountId, interactive, loginHint,
+            cancellationToken);
+    }
+
+    /// <summary>Configures the native auth parameters, reporting the first setup call that failed.</summary>
+    private M365BrokerResult<M365BrokerToken>? ConfigureParameters(
+        ref nint parameters, bool interactive, BrokerAccountCache.Borrow? borrow)
+    {
+        nint createError = abi.CreateAuthParameters(
+            M365BrokerParameters.ClientId, M365BrokerParameters.Authority, out parameters);
+        if (createError != 0)
+        {
+            return M365BrokerResults.Fail<M365BrokerToken>(ReadError(createError));
+        }
+
+        nint scopeError = abi.SetRequestedScopes(parameters, M365BrokerParameters.Scope);
+        if (scopeError != 0)
+        {
+            return M365BrokerResults.Fail<M365BrokerToken>(ReadError(scopeError));
+        }
+
+        nint redirectError = abi.SetRedirectUri(parameters, RedirectUriPrefix + M365BrokerParameters.ClientId);
+        if (redirectError != 0)
+        {
+            return M365BrokerResults.Fail<M365BrokerToken>(ReadError(redirectError));
+        }
+
+        if (interactive && borrow is not null)
+        {
+            nint promptError = abi.SetAdditionalParameter(parameters, "prompt", "select_account");
+            if (promptError != 0)
+            {
+                return M365BrokerResults.Fail<M365BrokerToken>(ReadError(promptError));
+            }
+        }
+
+        return null;
+    }
+
+    private async ValueTask<M365BrokerResult<M365BrokerToken>> ExecuteOperationAsync(
+        MsalRuntimeOperation<M365BrokerToken> operation,
+        nint parameters,
+        BrokerAccountCache.Borrow? borrow,
+        BrokerAccountCache.AccountEntry? entry,
+        string? homeAccountId,
+        bool interactive,
+        string? loginHint,
+        CancellationToken cancellationToken)
+    {
         M365BrokerResult<M365BrokerToken> result = await operation.RunAsync(
             cookie =>
             {

@@ -183,9 +183,53 @@ public sealed class MsalRuntimeLoaderTests
             await Assert.That(replaced).IsTrue();
             await Assert.That(error).IsNotNull();
             await Assert.That(error!.Removed).IsFalse();
+            // The quarantine rename runs on the identity-verified handle only, so the replacement that
+            // appeared at the same path is never renamed by the older rejection.
+            await Assert.That(abi.RenameCalls.Count).IsEqualTo(0);
+            await Assert.That(Directory.GetFiles(appDirectory, "*.bad-*")).IsEmpty();
             await Assert.That(File.Exists(fullPath)).IsTrue();
             await Assert.That(File.Exists(backup)).IsTrue();
             await Assert.That(abi.LoadLibraryCalls.Count).IsEqualTo(0);
+        }
+        finally
+        {
+            MsalRuntimeTestSupport.DeleteAppDirectory(appDirectory);
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task RefusedDeletionQuarantinesTheVerifiedHandleAndNeverThePath(CancellationToken ct)
+    {
+        string appDirectory = MsalRuntimeTestSupport.NewAppDirectory();
+        try
+        {
+            string fullPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
+            var abi = new LoaderTestAbi { FakeLoadLibrary = true, RefuseDisposition = true };
+            using var loader = new MsalRuntimeLoader(
+                abi, (_, _) => new AuthenticodeVerifier.Outcome(false, false, "policy refused test signature"));
+            MsalRuntimeImageRejectedException? error = null;
+            try
+            {
+                _ = loader.Load(fullPath, MsalRuntimePins.Version, MsalRuntimePins.X64, ct, removeRejected: true);
+            }
+            catch (MsalRuntimeImageRejectedException ex)
+            {
+                error = ex;
+            }
+
+            await Assert.That(error).IsNotNull();
+            await Assert.That(error!.Removed).IsTrue();
+            await Assert.That(abi.RenameCalls.Count).IsEqualTo(1);
+            (nint handle, string destination) = abi.RenameCalls[0];
+            // The rename names the file object of the handle opened with DELETE access for the identity
+            // check, so a file swapped in at the same path can never be moved instead.
+            await Assert.That(abi.DeleteHandles.Contains(handle)).IsTrue();
+            await Assert.That(Path.GetDirectoryName(destination)).IsEqualTo(Path.GetDirectoryName(fullPath));
+            await Assert.That(
+                Path.GetFileName(destination).StartsWith(Path.GetFileName(fullPath) + ".bad-", StringComparison.Ordinal))
+                .IsTrue();
+            await Assert.That(File.Exists(fullPath)).IsFalse();
+            await Assert.That(File.Exists(destination)).IsTrue();
         }
         finally
         {

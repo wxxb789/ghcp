@@ -209,6 +209,9 @@ internal sealed class MsalRuntimeLoader : IDisposable
     /// <summary>
     /// Marks the exact verified file object for deletion by reopening the path and comparing its identity
     /// with the held verified handle, so a replacement at the same path is never deleted by an older rejection.
+    /// A deletion the file system refuses (a mapped image, a share lock that permits rename only) falls back to
+    /// renaming that same verified handle to <c>.bad-&lt;guid&gt;</c>: both paths name one file object, so a
+    /// concurrent file at the same path is never moved by an older rejection.
     /// </summary>
     private bool RemoveVerifiedHandle(MsalRuntimeFileIdentity verified, string fullPath)
     {
@@ -227,27 +230,12 @@ internal sealed class MsalRuntimeLoader : IDisposable
                 return false;
             }
 
-            if (abi.SetFileDisposition(handle, delete: true))
-            {
-                return true;
-            }
+            return abi.SetFileDisposition(handle, delete: true)
+                || abi.RenameByHandle(handle, $"{fullPath}.bad-{Guid.NewGuid():N}");
         }
         finally
         {
             abi.CloseHandle(handle);
-        }
-
-        // If immediate deletion was refused (e.g. mapped or sharing lock that permits rename), try the
-        // documented `.bad-<guid>` quarantine rename so a subsequent install can replace the image.
-        try
-        {
-            string quarantine = $"{fullPath}.bad-{Guid.NewGuid():N}";
-            File.Move(fullPath, quarantine, overwrite: false);
-            return true;
-        }
-        catch (Exception)
-        {
-            return false;
         }
     }
 

@@ -41,7 +41,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker
 
             if (startupFailure is { } failed)
             {
-                return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, failed);
+                return M365BrokerResults.Fail<MsalRuntimeModule>(failed);
             }
 
             if (started)
@@ -68,7 +68,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker
 
                 if (startupFailure is { } failed)
                 {
-                    return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, failed);
+                    return M365BrokerResults.Fail<MsalRuntimeModule>(failed);
                 }
             }
 
@@ -126,11 +126,14 @@ internal sealed partial class MsalRuntimeM365TokenBroker
 
     private M365BrokerResult<MsalRuntimeModule> FailStartup(string cause, int? code = null)
     {
+        var failure = new M365BrokerFailure(M365FailureClass.Unavailable, code, cause);
         lock (lifetimeSync)
         {
-            startupFailure = cause;
+            // The cached failure keeps its native code: a later caller must see the same class, code and
+            // cause the first failed startup reported, not a code-less restatement.
+            startupFailure = failure;
         }
 
-        return M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, cause, code);
+        return M365BrokerResults.Fail<MsalRuntimeModule>(failure);
     }
 }

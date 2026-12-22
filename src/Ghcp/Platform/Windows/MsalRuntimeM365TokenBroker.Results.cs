@@ -170,22 +170,30 @@ internal sealed partial class MsalRuntimeM365TokenBroker
 
     private unsafe M365BrokerFailure ReadError(nint errorHandle)
     {
-        int status = 0;
-        long code = 0;
-        int tag = 0;
-        nint statusError = abi.GetStatus(errorHandle, &status);
-        ReleaseReturned(statusError);
-        nint codeError = abi.GetErrorCode(errorHandle, &code);
-        ReleaseReturned(codeError);
-        nint tagError = abi.GetTag(errorHandle, &tag);
-        ReleaseReturned(tagError);
-        ReadContextDiscarded(errorHandle);
-        _ = abi.ReleaseError(errorHandle);
-        int? failureCode = code != 0 && code >= int.MinValue && code <= int.MaxValue ? (int)code : status;
-        string cause = string.Create(
-            CultureInfo.InvariantCulture,
-            $"MSALRuntime error status {status} code 0x{code:X} tag 0x{(uint)tag:X8}");
-        return new M365BrokerFailure(ClassifyStatus(status), failureCode, cause);
+        try
+        {
+            int status = 0;
+            long code = 0;
+            int tag = 0;
+            nint statusError = abi.GetStatus(errorHandle, &status);
+            ReleaseReturned(statusError);
+            nint codeError = abi.GetErrorCode(errorHandle, &code);
+            ReleaseReturned(codeError);
+            nint tagError = abi.GetTag(errorHandle, &tag);
+            ReleaseReturned(tagError);
+            ReadContextDiscarded(errorHandle);
+            int? failureCode = code != 0 && code >= int.MinValue && code <= int.MaxValue ? (int)code : status;
+            string cause = string.Create(
+                CultureInfo.InvariantCulture,
+                $"MSALRuntime error status {status} code 0x{code:X} tag 0x{(uint)tag:X8}");
+            return new M365BrokerFailure(ClassifyStatus(status), failureCode, cause);
+        }
+        finally
+        {
+            // The decoded handle belongs to this method on the throwing path too, so a failed read never
+            // leaks the native error object that the caller already handed over.
+            _ = abi.ReleaseError(errorHandle);
+        }
     }
 
     private unsafe void ReadContextDiscarded(nint errorHandle)

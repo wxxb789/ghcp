@@ -97,6 +97,7 @@ public sealed class M365BrokerDeadlineTests
         using var cancelExited = new ManualResetEventSlim();
         using var releaseCancel = new ManualResetEventSlim();
         using var releaseOp = new ManualResetEventSlim();
+        using var opExited = new ManualResetEventSlim();
         ValueTask<M365BrokerResult<object>> call = M365BrokerDeadline.RunAsync(
             token =>
             {
@@ -114,8 +115,15 @@ public sealed class M365BrokerDeadlineTests
                     }
                 });
                 entered.Set();
-                releaseOp.Wait(TimeSpan.FromSeconds(5), ct);
-                return ValueTask.FromResult(M365BrokerResults.Success(new object()));
+                try
+                {
+                    releaseOp.Wait(TimeSpan.FromSeconds(5), ct);
+                    return ValueTask.FromResult(M365BrokerResults.Success(new object()));
+                }
+                finally
+                {
+                    opExited.Set();
+                }
             },
             TimeSpan.FromSeconds(30),
             time,
@@ -137,7 +145,11 @@ public sealed class M365BrokerDeadlineTests
         {
             releaseCancel.Set();
             releaseOp.Set();
-            cancelExited.Wait(TimeSpan.FromSeconds(2), CancellationToken.None);
+            // Both threads must be done before the events they wait on are disposed by the using scopes.
+            bool cancelled = cancelExited.Wait(TimeSpan.FromSeconds(2), CancellationToken.None);
+            bool operated = opExited.Wait(TimeSpan.FromSeconds(2), CancellationToken.None);
+            await Assert.That(cancelled).IsTrue();
+            await Assert.That(operated).IsTrue();
         }
     }
 

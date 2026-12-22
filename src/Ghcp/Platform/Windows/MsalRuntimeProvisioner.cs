@@ -387,7 +387,10 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     FileDeletion.TryDelete(imageTemp);
                 }
             }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            // Disposal abandons the flight under its commit gate and then cancels it off the disposing
+            // thread, so a refused commit is classified as disposed even when that cancel has not been
+            // observed on this worker yet.
+            catch (OperationCanceledException) when (token.IsCancellationRequested || disposed)
             {
                 string cancelled = disposed ? "MSALRuntime provisioner disposed" : "download cancelled";
                 SetFailureForFlight(flight, cancelled);
@@ -721,20 +724,39 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             }
         }
 
-        // Cancel transport tokens OUTSIDE sync so a blocking HTTP/transport callback cannot hold sync.
-        flightToCancel?.Cancel();
-        try
-        {
-            lifetime.Cancel();
-        }
-        catch (ObjectDisposedException)
-        {
-        }
-
         loader?.Dispose();
-        if (!draining)
-        {
-            DisposeLifetime();
-        }
+
+        // Marking the flight abandoned above already refused its commit under the flight's own gate, so the
+        // transport cancels only have to wake a worker: they are dispatched to the thread pool in one step
+        // with the lifetime release, because a blocking native or HTTP cancellation callback must never
+        // stall Dispose (nor skip the loader teardown above).
+        QueueTeardown(flightToCancel, release: !draining);
     }
+
+    /// <summary>
+    /// Runs the transport cancels and the lifetime release off the disposing thread, disposing the lifetime
+    /// source only after its cancel ran so no draining install is ever left without its lifetime token.
+    /// </summary>
+    private void QueueTeardown(InstallFlight? flight, bool release) =>
+        ThreadPool.UnsafeQueueUserWorkItem(
+            static state =>
+            {
+                var (owner, cancelledFlight, releaseLifetime) =
+                    ((MsalRuntimeProvisioner, InstallFlight?, bool))state!;
+                cancelledFlight?.Cancel();
+                try
+                {
+                    owner.lifetime.Cancel();
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+
+                if (releaseLifetime)
+                {
+                    owner.DisposeLifetime();
+                }
+            },
+            (this, flight, release),
+            preferLocal: false);
 }

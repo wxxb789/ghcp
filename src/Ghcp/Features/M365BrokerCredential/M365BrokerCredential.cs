@@ -141,16 +141,15 @@ public sealed partial class M365BrokerCredential : IDisposable
                 return;
             }
 
+            // Cancel BEFORE detaching, both inside sync: M365BrokerDeadline routes cancellation through a
+            // non-blocking M365DeadlineGate (waking callerWake and queueing native backend cancel on the
+            // thread pool), so Cancellation.Cancel() publishes IsCancellationRequested while this flight is
+            // still the one a new caller would join: nothing can observe a detached but uncancelled flight.
+            flight.Cancel();
             if (ReferenceEquals(this.flight, flight))
             {
                 this.flight = null;
             }
-
-            // Cancel synchronously inside sync: M365BrokerDeadline routes cancellation through a
-            // non-blocking M365DeadlineGate (waking callerWake and queueing native backend cancel
-            // on the thread pool), so Cancellation.Cancel() is guaranteed non-blocking AND publishes
-            // IsCancellationRequested BEFORE flight is detached so the chain can never start fallback!
-            flight.Cancel();
         }
     }
 

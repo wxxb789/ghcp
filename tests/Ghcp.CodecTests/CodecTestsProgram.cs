@@ -7,7 +7,9 @@ using Ghcp.Platform.Windows;
 
 namespace Ghcp.CodecTests;
 
-// TUnit0034 assumes generated Main; this assembly intentionally supplies its own for --ghcp-child dispatch.
+// TUnit0034 is an error, not a warning, and this assembly needs its own Main: the --ghcp-child modes must
+// dispatch before the testing platform starts, and a separate entry assembly would have to be published
+// beside these tests. Without the pragma the build fails, so the entry point stays declared here.
 #pragma warning disable TUnit0034
 [SupportedOSPlatform("windows")]
 internal static class CodecTestsProgram

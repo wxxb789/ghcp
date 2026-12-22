@@ -149,6 +149,15 @@ module Repo =
           "GIT_COMMON_DIR" ]
         |> List.map (fun name -> name, None)
 
+    /// The overrides for one `git` call at `root`: a separate temp or fixture repository must never
+    /// inherit a `GIT_DIR`, `GIT_WORK_TREE` or `GIT_INDEX_FILE` that points into this repository, while
+    /// the real repository keeps them so a hook running on a temporary index sees the staged index.
+    let private gitEnvironmentFor (root: string) : (string * string option) list =
+        if String.Equals(Path.GetFullPath root, repoRoot (), StringComparison.Ordinal) then
+            []
+        else
+            cleanGitEnvironment
+
     let gitLines (root: string) (arguments: string list) : string list =
         let result = Proc.runCaptureIn root "git" arguments
 
@@ -174,7 +183,7 @@ module Repo =
         let result =
             Proc.runCaptureInEnv
                 root
-                cleanGitEnvironment
+                (gitEnvironmentFor root)
                 "git"
                 (if includeUntracked then
                      [ "ls-files"; "-z"; "--cached"; "--others"; "--exclude-standard" ]

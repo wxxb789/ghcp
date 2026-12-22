@@ -22,6 +22,9 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
     internal List<(uint Flags, string Name)> ModuleHandleCalls { get; } = [];
     internal List<string> FreeLibraryCalls { get; } = [];
     internal List<(string Path, uint Access, uint Share, uint Flags)> Opens { get; } = [];
+    internal List<(nint Handle, string Destination)> RenameCalls { get; } = [];
+    internal List<nint> DeleteHandles { get; } = [];
+    internal bool RefuseDisposition { get; set; }
     internal Action<string>? OnFileHandleClosed { get; set; }
     internal int CloseFakeCalls
     {
@@ -103,10 +106,28 @@ internal sealed class LoaderTestAbi : MsalRuntimeAbi
                 {
                     directoryHandles[opened] = path;
                 }
+
+                if ((access & 0x00010000) != 0)
+                {
+                    DeleteHandles.Add(opened);
+                }
             }
         }
 
         return opened;
+    }
+
+    internal override bool SetFileDisposition(nint handle, bool delete) =>
+        !RefuseDisposition && MsalRuntimeNative.Instance.SetFileDisposition(handle, delete);
+
+    internal override bool RenameByHandle(nint handle, string destination)
+    {
+        lock (gate)
+        {
+            RenameCalls.Add((handle, destination));
+        }
+
+        return MsalRuntimeNative.Instance.RenameByHandle(handle, destination);
     }
 
     internal override bool GetFileInformationByHandle(nint handle, out ByHandleFileInfo information)

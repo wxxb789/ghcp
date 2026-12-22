@@ -611,7 +611,9 @@ module Cli =
             let selectedFilter = filter |> Option.orElse filterPrefix
             match jsonPath, selectedFilter with
             | Some None, _ -> if failed > 0 || results.IsEmpty then 1 else 0
-            | _, Some value when results.IsEmpty -> FilterOutcome.unmatched value
+            // A filter that selected no executable case proves nothing: reporting PASS would let a typo,
+            // or a host that skips every selected case, pass for a green run.
+            | _, Some value when results.Length - notRun = 0 -> FilterOutcome.unmatched value
             | _ ->
                 for result in results do
                     Console.Out.WriteLine(

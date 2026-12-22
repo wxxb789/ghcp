@@ -155,6 +155,13 @@ internal abstract class MsalRuntimeAbi
 
     internal virtual bool SetFileDisposition(nint handle, bool delete) => throw Unsupported();
 
+    /// <summary>
+    /// Renames the file object <paramref name="handle"/> refers to with <c>FILE_RENAME_INFO.ReplaceIfExists = 0</c>.
+    /// <paramref name="destination"/> is a full path, resolved independently of <c>RootDirectory</c>, so the
+    /// rename can never reach a different file object than the one the caller verified through the handle.
+    /// </summary>
+    internal virtual bool RenameByHandle(nint handle, string destination) => throw Unsupported();
+
     internal virtual RawSecurityDescriptor? GetHandleSecurity(nint handle) => throw Unsupported();
 
     internal virtual bool SetHandleProtectedDacl(nint handle, SecurityIdentifier user) => throw Unsupported();
