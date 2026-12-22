@@ -10,6 +10,7 @@ module NativeInteropFetch =
     open System.Reflection.PortableExecutable
     open System.Security.Cryptography
     open System.Text.Json
+    open System.Threading
 
     type Pin =
         { Rid: string
@@ -109,8 +110,11 @@ module NativeInteropFetch =
         let url = Uri(defaultArg feed defaultUrl, UriKind.Absolute)
         if url.Scheme <> Uri.UriSchemeHttps then failwith "msalruntime-fetch requires an HTTPS feed"
 
-        use client = new HttpClient(Timeout = TimeSpan.FromSeconds 120.)
-        use response = client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult()
+        use deadline = new CancellationTokenSource(TimeSpan.FromSeconds 120.)
+        use client = new HttpClient(Timeout = Timeout.InfiniteTimeSpan)
+        use response =
+            client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, deadline.Token)
+                .GetAwaiter().GetResult()
         response.EnsureSuccessStatusCode() |> ignore
         use stream = response.Content.ReadAsStream()
         use data = new MemoryStream()
@@ -118,11 +122,11 @@ module NativeInteropFetch =
         let buffer = ArrayPool<byte>.Shared.Rent 65536
 
         try
-            let mutable count = stream.Read(buffer, 0, buffer.Length)
+            let mutable count = stream.ReadAsync(buffer, 0, buffer.Length, deadline.Token).GetAwaiter().GetResult()
             while count > 0 do
                 if data.Length + int64 count > int64 limit then failwith "msalruntime nupkg exceeds 64 MiB"
                 data.Write(buffer, 0, count)
-                count <- stream.Read(buffer, 0, buffer.Length)
+                count <- stream.ReadAsync(buffer, 0, buffer.Length, deadline.Token).GetAwaiter().GetResult()
         finally
             ArrayPool<byte>.Shared.Return buffer
 

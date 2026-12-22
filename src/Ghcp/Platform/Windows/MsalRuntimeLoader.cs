@@ -129,10 +129,13 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
 
         verifiedPath = fullPath;
-        Volatile.Write(ref processVerifiedPath, fullPath);
         opened.TransferDirectories(heldHandles);
         return new MsalRuntimeModule(module, fullPath, version);
     }
+
+    /// <summary>Publishes the process-wide resolver path only once a provisioner accepts the loaded module.</summary>
+    internal static void PublishProcessVerifiedPath(string fullPath) =>
+        Volatile.Write(ref processVerifiedPath, fullPath);
 
     /// <summary>Walks and holds the protected directory chain, opens one handle, hashes and verifies it.</summary>
     internal AuthenticodeVerifier.Outcome VerifyFile(

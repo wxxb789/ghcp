@@ -384,7 +384,7 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
     {
         lock (lifetimeSync)
         {
-            if (!admissionClosed || !started || shutdownDone)
+            if (!admissionClosed || shutdownDone)
             {
                 return;
             }
@@ -428,7 +428,17 @@ internal sealed partial class MsalRuntimeM365TokenBroker : IM365TokenBroker, IDi
 
     private async ValueTask<M365BrokerResult<MsalRuntimeModule>> EnsureStartedAsync(CancellationToken cancellationToken)
     {
-        M365BrokerResult<MsalRuntimeModule> prepared = await provisioner.AcquireModuleAsync(cancellationToken);
+        M365BrokerResult<MsalRuntimeModule> prepared;
+        try
+        {
+            prepared = await provisioner.AcquireModuleAsync(cancellationToken);
+        }
+        catch (ObjectDisposedException)
+        {
+            return M365BrokerResults.Fail<MsalRuntimeModule>(
+                M365FailureClass.Unavailable, "MSALRuntime broker disposed");
+        }
+
         if (prepared.Failure is { } failure)
         {
             return M365BrokerResults.Fail<MsalRuntimeModule>(failure);

@@ -19,12 +19,23 @@ internal sealed class FakeMsalRuntimeProvisioner : IMsalRuntimeProvisioner
     internal int InstallCalls { get; private set; }
     internal Action<string>? LastNotice { get; private set; }
     internal bool Disposed { get; private set; }
+    internal Func<CancellationToken, ValueTask<M365BrokerResult<MsalRuntimeModule>>>? Acquire { get; set; }
+    internal Action? BeforeAcquire { get; set; }
+    internal bool ThrowWhenDisposed { get; set; }
 
     public M365BackendInstallState GetInstallState() => State;
 
     public ValueTask<M365BrokerResult<MsalRuntimeModule>> AcquireModuleAsync(CancellationToken cancellationToken)
     {
         AcquireCalls++;
+        BeforeAcquire?.Invoke();
+        ObjectDisposedException.ThrowIf(ThrowWhenDisposed && Disposed, this);
+
+        if (Acquire is { } acquire)
+        {
+            return acquire(cancellationToken);
+        }
+
         return ValueTask.FromResult(ModuleResult);
     }
 

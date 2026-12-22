@@ -78,8 +78,9 @@ module DependencyGuard =
                     let saved = stream.Position
                     stream.Position <- int64 offset + 60L
                     let pe = reader.ReadInt32()
-                    if pe >= 64 && offset + pe <= length - 4 then
-                        stream.Position <- int64 (offset + pe)
+                    let peOffset = int64 offset + int64 pe
+                    if pe >= 64 && peOffset >= 0L && peOffset <= int64 length - 4L then
+                        stream.Position <- peOffset
                         let signature = reader.ReadUInt32()
                         if signature = 0x4550u then
                             let prefixMatch =

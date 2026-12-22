@@ -14,7 +14,7 @@ internal static class M365BrokerDeadline
         try
         {
             linked.Token.ThrowIfCancellationRequested();
-            pending = operation(linked.Token).AsTask();
+            pending = Task.Run(() => operation(linked.Token).AsTask(), CancellationToken.None);
             M365BrokerResult<T> result = await pending.WaitAsync(linked.Token);
             linked.Token.ThrowIfCancellationRequested();
             return result;

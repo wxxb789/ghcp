@@ -174,6 +174,12 @@ public sealed class M365BrokerCredentialTests
         Task<M365BrokerResult<M365BrokerToken>>[] callers = Enumerable.Range(0, 32)
             .Select(_ => credential.TokenAsync(ct)).ToArray();
 
+        while (b.SilentCalls == 0)
+        {
+            ct.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
+
         int before = b.SilentCalls;
         signal.SetResult(Token(time.GetUtcNow().AddMinutes(10)));
         M365BrokerResult<M365BrokerToken>[] results = await Task.WhenAll(callers).WaitAsync(ct);

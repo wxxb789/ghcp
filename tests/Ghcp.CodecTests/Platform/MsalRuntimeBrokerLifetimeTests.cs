@@ -73,4 +73,54 @@ public sealed class MsalRuntimeBrokerLifetimeTests
         await Assert.That(abi.ShutdownCalls).IsEqualTo(2);
         abi.AssertNoCallbackViolations();
     }
+
+    [Test, Timeout(10_000)]
+    public async Task UnstartedBrokerProbeFailureCompletesShutdownDeferredByDisposedStartedBroker(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var clock = new FakeTimeProvider();
+        using var brokerA = NewBroker(abi, new FakeMsalRuntimeProvisioner(), clock);
+        await Assert.That((await brokerA.GetAvailabilityAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Ready);
+        await Assert.That(abi.StartupCalls).IsEqualTo(1);
+
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var probe = new TaskCompletionSource<M365BrokerResult<MsalRuntimeModule>>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        var provisionerB = new FakeMsalRuntimeProvisioner
+        {
+            Acquire = token =>
+            {
+                entered.TrySetResult();
+                return new ValueTask<M365BrokerResult<MsalRuntimeModule>>(probe.Task.WaitAsync(token));
+            },
+        };
+        using var brokerB = NewBroker(abi, provisionerB, clock);
+        Task<M365BackendAvailability> probing = brokerB.GetAvailabilityAsync(ct).AsTask();
+        await entered.Task.WaitAsync(ct);
+
+        brokerA.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+        brokerB.Dispose();
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
+
+        probe.SetResult(M365BrokerResults.Fail<MsalRuntimeModule>(M365FailureClass.Unavailable, "probe failed"));
+        await Assert.That((await probing.WaitAsync(ct)).Kind).IsEqualTo(M365AvailabilityKind.Unavailable);
+        await Assert.That(abi.ShutdownCalls).IsEqualTo(1);
+        abi.AssertNoCallbackViolations();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task DisposalBetweenAdmissionAndModuleAcquireReturnsUnavailableInsteadOfThrowing(CancellationToken ct)
+    {
+        var abi = new FakeMsalRuntimeAbi();
+        var provisioner = new FakeMsalRuntimeProvisioner { ThrowWhenDisposed = true };
+        using var broker = NewBroker(abi, provisioner, new FakeTimeProvider());
+        provisioner.BeforeAcquire = broker.Dispose;
+
+        M365BackendAvailability availability = await broker.GetAvailabilityAsync(ct);
+
+        await Assert.That(availability.Kind).IsEqualTo(M365AvailabilityKind.Unavailable);
+        await Assert.That(availability.Cause).IsEqualTo("MSALRuntime broker disposed");
+        await Assert.That(provisioner.Disposed).IsTrue();
+    }
 }

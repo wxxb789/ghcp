@@ -18,13 +18,28 @@ public sealed class MsalRuntimeDownloadTests
     [Test, Timeout(10_000)]
     public async Task DefaultFeedCannotLeaveLoopback(CancellationToken ct)
     {
-        using ServiceProvider provider = CreateServices();
+        var destinations = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        var services = new ServiceCollection();
+        CopilotHttpClientSetup.AddUpstreamClients(services, null, null, handler =>
+        {
+            OutboundGuard.Configure(handler);
+            Func<SocketsHttpConnectionContext, CancellationToken, ValueTask<Stream>> guard =
+                handler.ConnectCallback!;
+            handler.ConnectCallback = (context, token) =>
+            {
+                destinations.Enqueue(context.DnsEndPoint.Host);
+                return guard(context, token);
+            };
+        }, null);
+        using ServiceProvider provider = services.BuildServiceProvider();
         using HttpClient client = provider.GetRequiredService<MsalRuntimeHttpClient>()();
         var fetch = new MsalRuntimeDownload(client, TimeProvider.System);
         using var body = new MemoryStream();
         var error = await Assert.That(async () => await fetch.FetchAsync(body, notice: null, ct))
             .Throws<MsalRuntimeDownloadException>();
         await Assert.That(error!.Message).IsEqualTo("could not read package: connection");
+        await Assert.That(destinations).Contains("api.nuget.org");
+        await Assert.That(destinations).Contains("www.nuget.org");
         await Assert.That(Chain(error!).Any(item =>
             item.Message.Contains(OutboundGuard.Marker + ": www.nuget.org:443", StringComparison.Ordinal))).IsTrue();
         await Assert.That(body.Length).IsEqualTo(0);

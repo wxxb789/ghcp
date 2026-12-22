@@ -17,6 +17,7 @@ public sealed class MsalRuntimeAbiTests
             string finalPath = MsalRuntimeTestSupport.InstallPinnedImage(appDirectory);
             using var loader = new MsalRuntimeLoader(MsalRuntimeNative.Instance);
             MsalRuntimeModule module = loader.Load(finalPath, MsalRuntimePins.Version, MsalRuntimePins.X64);
+            MsalRuntimeLoader.PublishProcessVerifiedPath(finalPath);
             await Assert.That(module.Handle).IsNotEqualTo(0);
             await Assert.That(MsalRuntimeSelfCheck.ExportNames.Length).IsEqualTo(33);
             await Assert.That(MsalRuntimeSelfCheck.Check(MsalRuntimeNative.Instance, module.Handle)).IsNull();
@@ -39,6 +40,10 @@ public sealed class MsalRuntimeAbiTests
                 await Assert.That(probe.ReleaseParametersError).IsEqualTo(0);
                 await Assert.That(probe.ErrorHandle).IsNotEqualTo(0);
                 await Assert.That(probe.Status).IsEqualTo(6);
+                await Assert.That(probe.CodeError).IsEqualTo(0);
+                await Assert.That(probe.Code).IsEqualTo(0);
+                await Assert.That(probe.TagError).IsEqualTo(0);
+                await Assert.That(probe.Tag).IsNotEqualTo(0);
                 await Assert.That(probe.ContextProbeNonZero).IsTrue();
                 await Assert.That(probe.ContextSize).IsGreaterThan(0);
                 await Assert.That(probe.ContextError).IsEqualTo(0);
@@ -123,7 +128,7 @@ public sealed class MsalRuntimeAbiTests
 
         int releaseErrorResult = error != 0 ? abi.ReleaseError(error) : 0;
         return new AbiProbe(createError, parameters, scopeError, releaseParametersError, error, status, code, tag,
-            probeError != 0, size, contextError, context, releaseErrorResult);
+            codeError, tagError, probeError != 0, size, contextError, context, releaseErrorResult);
     }
 
     private sealed record AbiProbe(
@@ -135,6 +140,8 @@ public sealed class MsalRuntimeAbiTests
         int Status,
         long Code,
         int Tag,
+        nint CodeError,
+        nint TagError,
         bool ContextProbeNonZero,
         int ContextSize,
         nint ContextError,

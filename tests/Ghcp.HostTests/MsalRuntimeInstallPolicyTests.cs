@@ -138,9 +138,7 @@ public sealed class MsalRuntimeInstallPolicyTests
         Task<M365BrokerResult<M365BackendInstallState>> second =
             provisioner.InstallAsync(null, ct).AsTask();
         await cancellation.CancelAsync();
-        M365BrokerResult<M365BackendInstallState> firstResult = await first.WaitAsync(ct);
-        await Assert.That(firstResult.Failure?.Class).IsEqualTo(M365FailureClass.Unavailable);
-        await Assert.That(firstResult.Failure?.Cause).IsEqualTo("download cancelled");
+        await Assert.That(async () => await first.WaitAsync(ct)).Throws<OperationCanceledException>();
 
         release.Set();
         M365BrokerResult<M365BackendInstallState> secondResult = await second.WaitAsync(ct);
@@ -258,6 +256,80 @@ public sealed class MsalRuntimeInstallPolicyTests
         {
             await Assert.That(Directory.EnumerateFiles(finalDirectory, ".tmp-*").Any()).IsFalse();
         }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(20_000)]
+    public async Task RetryAfterLastWaiterCancellationStartsFreshFlightAndSucceeds(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        int notices = 0;
+        using MsalRuntimeProvisioner provisioner = fixture.Create((_, _, _, _) =>
+            new AuthenticodeVerifier.Outcome(true, false, null));
+        using var cancellation = new CancellationTokenSource();
+        Task<M365BrokerResult<M365BackendInstallState>> first = provisioner.InstallAsync(
+            _ =>
+            {
+                if (Interlocked.Increment(ref notices) == 1)
+                {
+                    entered.Set();
+                    release.Wait(ct);
+                }
+            },
+            cancellation.Token).AsTask();
+        await Task.Run(() => entered.Wait(ct), ct);
+        await cancellation.CancelAsync();
+        await Assert.That(async () => await first.WaitAsync(TimeSpan.FromSeconds(1), ct))
+            .Throws<OperationCanceledException>();
+        try
+        {
+            M365BrokerResult<M365BackendInstallState> retry =
+                await provisioner.InstallAsync(null, ct).AsTask().WaitAsync(ct);
+            await Assert.That(retry.Failure).IsNull();
+            await Assert.That(retry.Value?.Kind).IsEqualTo(M365InstallKind.Installed);
+            await Assert.That(entered.IsSet).IsTrue();
+        }
+        finally
+        {
+            release.Set();
+        }
+    }
+
+    [Test, RunOn(OS.Windows), Timeout(10_000)]
+    public async Task CancelledLastWaiterDoesNotPublishVerifiedCachedImage(CancellationToken ct)
+    {
+        await using var fixture = new InstallFixture();
+        await fixture.StartAsync(ct);
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using MsalRuntimeProvisioner provisioner = fixture.Create((path, _, _, load) =>
+        {
+            if (load && Path.GetFileName(path) == "msalruntime.dll")
+            {
+                entered.Set();
+                release.Wait(ct);
+            }
+
+            return new AuthenticodeVerifier.Outcome(true, false, null);
+        });
+        WindowsTestDirectory.CreateProtectedTree(
+            fixture.Directory,
+            Path.GetRelativePath(fixture.Directory, Path.GetDirectoryName(provisioner.FinalPath)!));
+        await File.WriteAllBytesAsync(provisioner.FinalPath, SyntheticMsalPackage.DefaultImage(), ct);
+        using var cancellation = new CancellationTokenSource();
+        Task<M365BrokerResult<M365BackendInstallState>> install =
+            provisioner.InstallAsync(null, cancellation.Token).AsTask();
+        await Task.Run(() => entered.Wait(ct), ct);
+        await cancellation.CancelAsync();
+        await Assert.That(async () => await install.WaitAsync(TimeSpan.FromSeconds(1), ct))
+            .Throws<OperationCanceledException>();
+        release.Set();
+
+        await WaitUntilAsync(() => provisioner.GetInstallState().Kind != M365InstallKind.Installing, ct);
+        await Assert.That(provisioner.GetInstallState().Kind).IsNotEqualTo(M365InstallKind.Installed);
+        await Assert.That(File.Exists(provisioner.FinalPath)).IsTrue();
     }
 
     [Test, RunOn(OS.Windows), Timeout(10_000)]
