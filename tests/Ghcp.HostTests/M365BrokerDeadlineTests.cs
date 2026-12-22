@@ -94,6 +94,7 @@ public sealed class M365BrokerDeadlineTests
         var time = new FakeTimeProvider();
         using var entered = new ManualResetEventSlim();
         using var cancelEntered = new ManualResetEventSlim();
+        using var cancelExited = new ManualResetEventSlim();
         using var releaseCancel = new ManualResetEventSlim();
         using var releaseOp = new ManualResetEventSlim();
         ValueTask<M365BrokerResult<object>> call = M365BrokerDeadline.RunAsync(
@@ -103,7 +104,14 @@ public sealed class M365BrokerDeadlineTests
                 using CancellationTokenRegistration block = token.Register(() =>
                 {
                     cancelEntered.Set();
-                    releaseCancel.Wait(TimeSpan.FromSeconds(5));
+                    try
+                    {
+                        releaseCancel.Wait(TimeSpan.FromSeconds(5));
+                    }
+                    finally
+                    {
+                        cancelExited.Set();
+                    }
                 });
                 entered.Set();
                 releaseOp.Wait(TimeSpan.FromSeconds(5), ct);
@@ -120,13 +128,16 @@ public sealed class M365BrokerDeadlineTests
             M365BrokerResult<object> result = await call.AsTask().WaitAsync(TimeSpan.FromSeconds(2), ct);
             await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
             // Verify the backend cancel callback was dispatched and is STILL blocked when Timeout returned!
-            await Task.Run(() => cancelEntered.Wait(TimeSpan.FromSeconds(2), ct), ct);
+            bool enteredCancel = await Task.Run(() => cancelEntered.Wait(TimeSpan.FromSeconds(2), ct), ct);
+            await Assert.That(enteredCancel).IsTrue();
+            await Assert.That(cancelExited.IsSet).IsFalse();
             await Assert.That(releaseCancel.IsSet).IsFalse();
         }
         finally
         {
             releaseCancel.Set();
             releaseOp.Set();
+            cancelExited.Wait(TimeSpan.FromSeconds(2), CancellationToken.None);
         }
     }
 

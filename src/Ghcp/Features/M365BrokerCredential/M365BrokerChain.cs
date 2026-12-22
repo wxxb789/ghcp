@@ -119,7 +119,6 @@ internal sealed class M365BrokerChain(
     {
         using M365PassCap? cap = mode == PassKind.Silent ? new M365PassCap(time, timeouts.Pass) : null;
         using var callerOrStopping = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stopping);
-        using var pass = CancellationTokenSource.CreateLinkedTokenSource(callerOrStopping.Token, cap?.Token ?? default);
         var entries = new List<M365BackendFailure>();
         for (int index = 0; index < options.AuthBackends.Count; index++)
         {
@@ -128,7 +127,7 @@ internal sealed class M365BrokerChain(
             // Both the caller's own token and the pass token (caller, pass cap and stopping) must be
             // clear before another backend is tried: neither a caller cancellation nor a stopping host
             // may spend a fallback.
-            if (cancellationToken.IsCancellationRequested || pass.IsCancellationRequested || cap?.TimedOut == true)
+            if (cancellationToken.IsCancellationRequested || callerOrStopping.IsCancellationRequested || cap?.TimedOut == true)
             {
                 return Fail<T>(
                     entries, StoppedClass(cap, cancellationToken, stopping) ?? M365FailureClass.Cancelled,
@@ -170,10 +169,16 @@ internal sealed class M365BrokerChain(
                 if (state.Kind == M365AvailabilityKind.Installable
                     && mode != PassKind.Accounts
                     && !cancellationToken.IsCancellationRequested
-                    && !pass.IsCancellationRequested
-                    && cap?.TimedOut != true)
+                    && !callerOrStopping.IsCancellationRequested)
                 {
-                    StartInstall(backend);
+                    if (cap is not null)
+                    {
+                        cap.TryRunWhileActive(() => StartInstall(backend));
+                    }
+                    else
+                    {
+                        StartInstall(backend);
+                    }
                 }
 
                 failure = new(state.Kind == M365AvailabilityKind.Installable
@@ -191,12 +196,13 @@ internal sealed class M365BrokerChain(
             bool stopsPass = (called && mode is PassKind.Interactive or PassKind.Accounts) ||
                 (mode == PassKind.Interactive && terminal) ||
                 failure.Class is M365FailureClass.InteractionRequired or M365FailureClass.NoUniqueAccount or M365FailureClass.Cancelled;
-            if (stopsPass || (hasNext && (pass.IsCancellationRequested || cap?.TimedOut == true)))
+            bool passStopped = callerOrStopping.IsCancellationRequested || cap?.TimedOut == true;
+            if (stopsPass || (hasNext && passStopped))
             {
                 // A retriable result ends the pass early only when another backend was still left and
                 // caller cancellation, host shutdown, or the pass cap blocked that fallback. When the
                 // last backend has already returned its own failure, no fallback was blocked.
-                M365FailureClass kind = !stopsPass && hasNext && (pass.IsCancellationRequested || cap?.TimedOut == true)
+                M365FailureClass kind = !stopsPass && hasNext && passStopped
                     ? StoppedClass(cap, cancellationToken, stopping) ?? failure.Class
                     : failure.Class;
                 return Fail<T>(entries, kind, cancellationToken.IsCancellationRequested);

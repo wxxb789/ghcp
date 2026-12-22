@@ -15,8 +15,16 @@ internal sealed class M365DeadlineGate(
     private const int TimerFirst = 1;
     private const int BackendFirst = 2;
     private const int CallerCancelled = 3;
+    private const int Admitted = 4;
 
     private int order;
+
+    /// <summary>
+    /// Atomically admits the backend call into execution before invoking the operation. Returns false
+    /// if a deadline or caller cancellation has already won; once admitted, a later deadline/cancel
+    /// can still win arbitration while the operation is running.
+    /// </summary>
+    internal bool TryAdmitBackend() => Interlocked.CompareExchange(ref order, Admitted, Waiting) == Waiting;
 
     /// <summary>
     /// Records the deadline win atomically, wakes the caller immediately, and dispatches backend
@@ -24,7 +32,7 @@ internal sealed class M365DeadlineGate(
     /// </summary>
     internal void TriggerTimeout()
     {
-        if (Interlocked.CompareExchange(ref order, TimerFirst, Waiting) != Waiting)
+        if (!TryTransitionToTerminal(TimerFirst))
         {
             // The backend already returned: its exact result stands and it is not cancelled.
             return;
@@ -40,13 +48,30 @@ internal sealed class M365DeadlineGate(
     /// </summary>
     internal void TriggerCallerCancel()
     {
-        if (Interlocked.CompareExchange(ref order, CallerCancelled, Waiting) != Waiting)
+        if (!TryTransitionToTerminal(CallerCancelled))
         {
             return;
         }
 
         wakeCancelled?.Invoke();
         QueueBackendCancel();
+    }
+
+    private bool TryTransitionToTerminal(int target)
+    {
+        while (true)
+        {
+            int current = Volatile.Read(ref order);
+            if (current is not (Waiting or Admitted))
+            {
+                return false;
+            }
+
+            if (Interlocked.CompareExchange(ref order, target, current) == current)
+            {
+                return true;
+            }
+        }
     }
 
     private void QueueBackendCancel() =>
@@ -66,7 +91,7 @@ internal sealed class M365DeadlineGate(
             preferLocal: false);
 
     /// <summary>Called when the backend's call returned, before its result is judged.</summary>
-    internal bool TryCompleteBackend() => Interlocked.CompareExchange(ref order, BackendFirst, Waiting) == Waiting;
+    internal bool TryCompleteBackend() => TryTransitionToTerminal(BackendFirst);
 
     /// <summary>True only when a deadline won before the backend returned.</summary>
     internal bool TimedOut => Volatile.Read(ref order) == TimerFirst;
@@ -75,5 +100,5 @@ internal sealed class M365DeadlineGate(
     internal bool BackendWon => Volatile.Read(ref order) == BackendFirst;
 
     /// <summary>True once any terminal state (timeout, caller cancel, or backend completion) has won.</summary>
-    internal bool Settled => Volatile.Read(ref order) != Waiting;
+    internal bool Settled => Volatile.Read(ref order) is TimerFirst or BackendFirst or CallerCancelled;
 }

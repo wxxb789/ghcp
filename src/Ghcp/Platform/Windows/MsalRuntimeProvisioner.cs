@@ -694,6 +694,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     {
         bool draining;
         MsalRuntimeLoader? loader = null;
+        InstallFlight? flightToCancel = null;
         lock (sync)
         {
             if (disposed)
@@ -706,17 +707,28 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             // Disposal takes part in the same commit arbitration as the last cancelled waiter: the
             // current flight is marked abandoned under its commit gate before the lifetime token can
             // cancel it, so a draining install can no longer place the final file once this returns.
-            installFlight?.Abandon();
+            if (installFlight is { } current)
+            {
+                current.MarkAbandoned();
+                flightToCancel = current;
+            }
+
             draining = drainingInstalls > 0;
             if (activeLoads == 0)
             {
                 loader = ownedLoader;
                 ownedLoader = null;
             }
+        }
 
-            // Cancel under the gate: a draining flight that reaches zero disposes the linked
-            // source, so cancelling after the gate could observe it already disposed.
+        // Cancel transport tokens OUTSIDE sync so a blocking HTTP/transport callback cannot hold sync.
+        flightToCancel?.Cancel();
+        try
+        {
             lifetime.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
         }
 
         loader?.Dispose();

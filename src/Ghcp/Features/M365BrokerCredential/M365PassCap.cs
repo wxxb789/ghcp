@@ -8,7 +8,6 @@ namespace Ghcp.Features.M365BrokerCredential;
 internal sealed class M365PassCap : IDisposable
 {
     private readonly object sync = new();
-    private readonly CancellationTokenSource cancellation = new();
     private readonly ITimer timer;
     private M365DeadlineGate? activeCall;
     private bool expired;
@@ -22,8 +21,6 @@ internal sealed class M365PassCap : IDisposable
             Timeout.InfiniteTimeSpan);
     }
 
-    internal CancellationToken Token => cancellation.Token;
-
     /// <summary>True once the pass deadline has expired.</summary>
     internal bool TimedOut
     {
@@ -33,6 +30,24 @@ internal sealed class M365PassCap : IDisposable
             {
                 return expired;
             }
+        }
+    }
+
+    /// <summary>
+    /// Runs <paramref name="start"/> inside the pass cap's expiry gate only while the cap has not
+    /// expired, so an expiring cap and a background install launch arbitrate atomically.
+    /// </summary>
+    internal bool TryRunWhileActive(Action start)
+    {
+        lock (sync)
+        {
+            if (expired)
+            {
+                return false;
+            }
+
+            start();
+            return true;
         }
     }
 
@@ -86,19 +101,10 @@ internal sealed class M365PassCap : IDisposable
             activeCall = null;
             expired = true;
         }
-
-        try
-        {
-            cancellation.Cancel();
-        }
-        catch (ObjectDisposedException)
-        {
-        }
     }
 
     public void Dispose()
     {
         timer.Dispose();
-        cancellation.Dispose();
     }
 }

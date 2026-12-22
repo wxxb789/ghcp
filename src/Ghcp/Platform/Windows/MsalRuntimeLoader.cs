@@ -227,11 +227,27 @@ internal sealed class MsalRuntimeLoader : IDisposable
                 return false;
             }
 
-            return abi.SetFileDisposition(handle, delete: true);
+            if (abi.SetFileDisposition(handle, delete: true))
+            {
+                return true;
+            }
         }
         finally
         {
             abi.CloseHandle(handle);
+        }
+
+        // If immediate deletion was refused (e.g. mapped or sharing lock that permits rename), try the
+        // documented `.bad-<guid>` quarantine rename so a subsequent install can replace the image.
+        try
+        {
+            string quarantine = $"{fullPath}.bad-{Guid.NewGuid():N}";
+            File.Move(fullPath, quarantine, overwrite: false);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 

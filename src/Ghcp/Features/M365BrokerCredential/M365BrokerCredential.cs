@@ -128,7 +128,6 @@ public sealed partial class M365BrokerCredential : IDisposable
     /// </summary>
     private void LeaveWaiter(TokenWaiter waiter, bool cancelled)
     {
-        Flight? toCancel = null;
         lock (sync)
         {
             if (!waiter.Leave())
@@ -147,11 +146,12 @@ public sealed partial class M365BrokerCredential : IDisposable
                 this.flight = null;
             }
 
-            toCancel = flight;
+            // Cancel synchronously inside sync: M365BrokerDeadline routes cancellation through a
+            // non-blocking M365DeadlineGate (waking callerWake and queueing native backend cancel
+            // on the thread pool), so Cancellation.Cancel() is guaranteed non-blocking AND publishes
+            // IsCancellationRequested BEFORE flight is detached so the chain can never start fallback!
+            flight.Cancel();
         }
-
-        // Cancel outside sync so a blocking cancellation callback can never hold sync across other callers.
-        toCancel?.Cancel();
     }
 
     public async Task<M365BrokerResult<M365BrokerToken>> SignInAsync(CancellationToken ct = default)
@@ -238,7 +238,7 @@ public sealed partial class M365BrokerCredential : IDisposable
             new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal int Waiters;
 
-        /// <summary>Cancels the shared operation synchronously, so the chain observes it immediately.</summary>
+        /// <summary>Cancels the shared operation synchronously; downstream deadline gates are non-blocking.</summary>
         internal void Cancel()
         {
             try

@@ -48,9 +48,9 @@ internal static class M365BrokerDeadline
             pending = Task.Run(
                 async () =>
                 {
-                    // Re-check committed gate state BEFORE invoking the backend so a timeout or caller
-                    // cancellation that won between Task.Run queueing and execution never starts the call.
-                    if (gate.Settled || cancellationToken.IsCancellationRequested)
+                    // Atomically claim start permission through the same gate before invoking operation:
+                    // if a timeout or caller cancellation already won, operation is NEVER called!
+                    if (cancellationToken.IsCancellationRequested || !gate.TryAdmitBackend())
                     {
                         return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
                     }

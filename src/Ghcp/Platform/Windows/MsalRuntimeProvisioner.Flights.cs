@@ -39,6 +39,7 @@ internal sealed partial class MsalRuntimeProvisioner
             return;
         }
 
+        InstallFlight? toCancel = null;
         lock (sync)
         {
             if (--waiter.Flight.Waiters != 0)
@@ -53,12 +54,17 @@ internal sealed partial class MsalRuntimeProvisioner
                 return;
             }
 
-            waiter.Flight.Abandon();
+            waiter.Flight.MarkAbandoned();
             if (ReferenceEquals(installFlight, waiter.Flight))
             {
                 installFlight = null;
             }
+
+            toCancel = waiter.Flight;
         }
+
+        // Fire transport cancellation callbacks OUTSIDE sync so a stalled callback never blocks the provisioner.
+        toCancel?.Cancel();
     }
 
     private sealed class FlightWaiter(MsalRuntimeProvisioner owner, InstallFlight flight)
@@ -90,15 +96,13 @@ internal sealed partial class MsalRuntimeProvisioner
         internal void Start(Func<Task<M365BrokerResult<M365BackendInstallState>>> operation) =>
             Completion = Task.Run(operation);
 
-        /// <summary>Marks the flight abandoned under its commit gate, then cancels it synchronously.</summary>
-        internal void Abandon()
+        /// <summary>Marks the flight abandoned under its commit gate without firing callbacks under caller locks.</summary>
+        internal void MarkAbandoned()
         {
             lock (CommitSync)
             {
                 Abandoned = true;
             }
-
-            Cancel();
         }
 
         /// <summary>Runs the final commit unless the flight was abandoned by a waiter or by disposal.</summary>
