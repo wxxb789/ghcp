@@ -1,17 +1,17 @@
-commit: fe70aa88c8586544616b0f31c8c8d203caba768c
+commit: 774b6af292ff57da5f2ee9b6534e11b1ea09c3bb
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallPolicyTests/AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.ColdProbe.cs:64
+restored: src/Ghcp/Platform/Windows/MsalRuntimeProvisioner.ColdProbe.cs:86
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(share) (387ms)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(path) (315ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(acl) (387ms)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(load) (315ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(path) (387ms)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(acl) (315ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(load) (478ms)
+passed AcquireKeepsThePinnedImageWhenLoadingFailsForANonCorruptionReason(share) (409ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 240ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 053ms)
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.HostTests-windows-net11.0-report.html
@@ -21,4 +21,4 @@ Test run summary: Passed!
   failed: 0
   succeeded: 4
   skipped: 0
-  duration: 1s 750ms
+  duration: 1s 425ms

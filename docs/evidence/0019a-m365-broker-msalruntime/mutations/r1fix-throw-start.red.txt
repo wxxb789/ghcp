@@ -1,11 +1,11 @@
-commit: fe70aa88c8586544616b0f31c8c8d203caba768c
+commit: 774b6af292ff57da5f2ee9b6534e11b1ea09c3bb
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeOperationTests/ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:136
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:137
 -                 startFailure = M365BrokerResults.Fail<T>(
 +                 startFailure = readError(unchecked((int)0x80004005)); _ = M365BrokerResults.Fail<T>(
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
-failed ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative (63ms)
+failed ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative (46ms)
   [Test Failure] AssertionException: Expected to be equal to (Backend, MSALRuntime start call failed: EntryPointNotFoundException, , 0, 0, 0, 1, 0, 0)
 but received (Backend, mapped, , 1, 1, 0, 1, 0, 0) (differs at member Item2: expected "MSALRuntime start call failed: EntryPointNotFoundException" but found "mapped")
 
@@ -21,9 +21,9 @@ at Assert.That((result.Failure?.Class, result.Failure?.Cause, result.Value,
                   harness.Abi.GetStatusCalls, harness.Abi.ErrorReleaseAttempts, harness.Abi.ReleaseAsyncHandleCalls,
                   harness.ReleaseInputsCalls, harness.Count, harness.Abandonment.Outstanding)).IsEqualTo(((M365FailureClass?)M365FailureClass.Backend,
                   "MSALRuntime start call failed: EntryPointNotFoundException", (string?)null, 0, 0, 0, 1, 0, 0))
-    at Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeOperationTests.cs:536
+    at Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeOperationTests.cs:562
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 194ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (837ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -34,5 +34,5 @@ Test run summary: Failed!
   failed: 1
   succeeded: 0
   skipped: 0
-  duration: 1s 723ms
+  duration: 1s 230ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes
