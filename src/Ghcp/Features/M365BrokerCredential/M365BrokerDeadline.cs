@@ -51,8 +51,15 @@ internal static class M365BrokerDeadline
                     // Atomically claim start permission through the same gate before invoking operation:
                     // if a timeout or caller cancellation already won, operation is NEVER called!
                     if (cancellationToken.IsCancellationRequested
-                        || pass?.IsStopRequested == true
-                        || !gate.TryAdmitBackend())
+                        || pass?.IsStopRequested == true)
+                    {
+                        // Settle the gate and wake callerWake synchronously so callerWake never waits
+                        // for a delayed linked-token callback or loses to a per-call timeout.
+                        gate.TriggerCallerCancel();
+                        return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
+                    }
+
+                    if (!gate.TryAdmitBackend())
                     {
                         return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
                     }
@@ -90,7 +97,7 @@ internal static class M365BrokerDeadline
                 CancellationToken.None);
             _ = ObserveAndDisposeAsync(pending, backendCancellation);
             M365BrokerResult<T> result = await callerWake.Task;
-            return Settle(result, gate, cancellationToken);
+            return Settle(result, gate, pass, cancellationToken);
         }
         finally
         {
@@ -108,9 +115,9 @@ internal static class M365BrokerDeadline
     /// unless the caller itself cancelled.
     /// </summary>
     private static M365BrokerResult<T> Settle<T>(
-        M365BrokerResult<T> result, M365DeadlineGate gate, CancellationToken cancellationToken)
+        M365BrokerResult<T> result, M365DeadlineGate gate, M365PassCap? pass, CancellationToken cancellationToken)
         where T : class =>
-        cancellationToken.IsCancellationRequested
+        cancellationToken.IsCancellationRequested || pass?.IsStopRequested == true
             ? M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled")
             : gate.TimedOut
                 ? M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded")

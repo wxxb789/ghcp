@@ -172,17 +172,18 @@ internal sealed class MsalRuntimeLoader : IDisposable
     /// </summary>
     internal AuthenticodeVerifier.Outcome VerifyFile(
         string absolutePath, MsalRuntimePins.Entry pin, bool load, CancellationToken cancellationToken,
-        bool removeRejected = false, bool readOnly = false)
+        bool removeRejected = false, bool readOnly = false, Func<bool>? isAbandoned = null)
     {
         lock (sync)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            return VerifyFileCore(absolutePath, pin, load, removeRejected, readOnly);
+            ThrowIfCancelled(isAbandoned, cancellationToken);
+            return VerifyFileCore(absolutePath, pin, load, removeRejected, readOnly, isAbandoned, cancellationToken);
         }
     }
 
     private AuthenticodeVerifier.Outcome VerifyFileCore(
-        string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected, bool readOnly)
+        string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected, bool readOnly,
+        Func<bool>? isAbandoned, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
@@ -190,6 +191,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
         try
         {
             VerifyHash(opened.FileHandle, pin);
+            ThrowIfCancelled(isAbandoned, cancellationToken);
             AuthenticodeVerifier.Outcome verified = VerifyHandle(fullPath, opened.FileHandle, load);
             if (!verified.Passed)
             {
@@ -203,6 +205,15 @@ internal sealed class MsalRuntimeLoader : IDisposable
             MsalRuntimeFileIdentity identity = opened.Identity;
             opened.ReleaseFileHandle();
             throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
+        }
+    }
+
+    private static void ThrowIfCancelled(Func<bool>? isAbandoned, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (isAbandoned?.Invoke() == true)
+        {
+            throw new OperationCanceledException(cancellationToken);
         }
     }
 

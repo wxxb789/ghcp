@@ -243,14 +243,14 @@ internal sealed class MsalRuntimeDownload(
             }
 
             int read = await source.ReadAsync(buffer.AsMemory(0, buffer.Length), cancellationToken);
-            if (read == 0)
-            {
-                break;
-            }
-
             if (isAbandoned?.Invoke() == true)
             {
                 throw new OperationCanceledException(cancellationToken);
+            }
+
+            if (read == 0)
+            {
+                break;
             }
 
             long remaining = limit - total;

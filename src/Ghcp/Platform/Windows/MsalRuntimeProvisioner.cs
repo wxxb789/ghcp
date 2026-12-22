@@ -256,7 +256,9 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 {
                     try
                     {
-                        VerifyExisting(finalPath, removeRejected: true, cancellationToken: token);
+                        flight.ThrowIfCancelled(token);
+                        VerifyExisting(finalPath, removeRejected: true, isAbandoned: () => flight.Abandoned, cancellationToken: token);
+                        flight.ThrowIfCancelled(token);
                         MsalRuntimeModule existing = Load(finalPath, removeRejected: true, cancellationToken: token);
                         if (flight.IsCancellationRequested)
                         {
@@ -307,7 +309,9 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                             client, time, primaryFeed, fallbackFeed, allowedRedirect, fetchTimeout, packageSha256,
                             limit);
                         await download.FetchAsync(packageStream, notice, () => flight.Abandoned, token);
+                        flight.ThrowIfCancelled(token);
                         await packageStream.FlushAsync(token);
+                        flight.ThrowIfCancelled(token);
                         packageStream.Flush(flushToDisk: true);
                     }
 
@@ -332,7 +336,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
                     flight.ThrowIfCancelled(token);
                     AuthenticodeVerifier.Outcome signature =
-                        VerifyFile(imageTemp, load: false, cancellationToken: token);
+                        VerifyFile(imageTemp, load: false, isAbandoned: () => flight.Abandoned, cancellationToken: token);
                     if (signature.Warning)
                     {
                         notice?.Invoke("MSALRuntime signature warning: " + signature.Cause);
@@ -361,7 +365,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                             available = true;
                             if (loaderFactory is not null)
                             {
-                                await VerifyExistingFinalAsync(finalPath, token);
+                                flight.ThrowIfCancelled(token);
+                                await VerifyExistingFinalAsync(finalPath, () => flight.Abandoned, token);
                             }
                         }
                     }
@@ -377,6 +382,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         throw new OperationCanceledException(token);
                     }
 
+                    flight.ThrowIfCancelled(token);
                     MsalRuntimeModule loaded = Load(finalPath, cancellationToken: token);
                     if (!PublishLoadedModule(loaded, flight))
                     {
@@ -427,23 +433,29 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     }
 
     private void VerifyExisting(
-        string path, bool removeRejected = false, bool readOnly = false, CancellationToken cancellationToken = default)
+        string path, bool removeRejected = false, bool readOnly = false,
+        Func<bool>? isAbandoned = null, CancellationToken cancellationToken = default)
     {
         if (loaderFactory is not null)
         {
-            VerifyFile(path, load: true, removeRejected, readOnly, cancellationToken);
+            VerifyFile(path, load: true, removeRejected, readOnly, isAbandoned, cancellationToken);
         }
     }
 
     private AuthenticodeVerifier.Outcome VerifyFile(
         string path, bool load, bool removeRejected = false, bool readOnly = false,
-        CancellationToken cancellationToken = default)
+        Func<bool>? isAbandoned = null, CancellationToken cancellationToken = default)
     {
         MsalRuntimeLoader loader = BorrowLoader();
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return loader.VerifyFile(path, pin, load, cancellationToken, removeRejected, readOnly);
+            if (isAbandoned?.Invoke() == true)
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+
+            return loader.VerifyFile(path, pin, load, cancellationToken, removeRejected, readOnly, isAbandoned);
         }
         finally
         {
@@ -451,13 +463,14 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
     }
 
-    private async ValueTask VerifyExistingFinalAsync(string path, CancellationToken cancellationToken)
+    private async ValueTask VerifyExistingFinalAsync(
+        string path, Func<bool>? isAbandoned, CancellationToken cancellationToken)
     {
         for (int attempt = 0; ; attempt++)
         {
             try
             {
-                VerifyFile(path, load: true, cancellationToken: cancellationToken);
+                VerifyFile(path, load: true, isAbandoned: isAbandoned, cancellationToken: cancellationToken);
                 return;
             }
             catch (InvalidOperationException ex) when (
@@ -465,6 +478,11 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 && ex.Message.Contains("could not open native file", StringComparison.Ordinal))
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (isAbandoned?.Invoke() == true)
+                {
+                    throw new OperationCanceledException(cancellationToken);
+                }
+
                 await Task.Yield();
             }
         }
