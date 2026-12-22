@@ -1,11 +1,11 @@
-commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
+commit: 43a118c6bf57bc6520ffa764d617e4f01752ebd9
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/M365BrokerChainTests/ReverseOrderFallsThroughOnceWhenMsalCannotRun*" --output detailed --show-test-results all --progress off
-mutation: src/Ghcp/Features/M365BrokerCredential/M365BrokerChain.cs:167
+mutation: src/Ghcp/Features/M365BrokerCredential/M365BrokerChain.cs:170
 -                 if (state.Kind == M365AvailabilityKind.Installable
 +                 if ((state.Kind == M365AvailabilityKind.Installable || state.Kind == M365AvailabilityKind.Unavailable)
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(not installed) (85ms)
+failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(offline) (82ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 1
 
@@ -17,7 +17,7 @@ at Assert.That(a.InstallCalls).IsEqualTo(0)
   at Assert.That(a.InstallCalls).IsEqualTo(0)
     at Ghcp.HostTests.M365BrokerChainTests.ReverseOrderFallsThroughOnceWhenMsalCannotRun(String reason, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\M365BrokerChainTests.cs:42
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(self-check failed) (85ms)
+failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(not installed) (82ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 1
 
@@ -29,7 +29,7 @@ at Assert.That(a.InstallCalls).IsEqualTo(0)
   at Assert.That(a.InstallCalls).IsEqualTo(0)
     at Ghcp.HostTests.M365BrokerChainTests.ReverseOrderFallsThroughOnceWhenMsalCannotRun(String reason, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\M365BrokerChainTests.cs:42
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(signature rejected) (85ms)
+failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(hash rejected) (82ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 1
 
@@ -41,7 +41,7 @@ at Assert.That(a.InstallCalls).IsEqualTo(0)
   at Assert.That(a.InstallCalls).IsEqualTo(0)
     at Ghcp.HostTests.M365BrokerChainTests.ReverseOrderFallsThroughOnceWhenMsalCannotRun(String reason, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\M365BrokerChainTests.cs:42
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(load failed) (85ms)
+failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(load failed) (82ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 1
 
@@ -53,7 +53,7 @@ at Assert.That(a.InstallCalls).IsEqualTo(0)
   at Assert.That(a.InstallCalls).IsEqualTo(0)
     at Ghcp.HostTests.M365BrokerChainTests.ReverseOrderFallsThroughOnceWhenMsalCannotRun(String reason, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\M365BrokerChainTests.cs:42
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(offline) (85ms)
+failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(self-check failed) (82ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 1
 
@@ -65,7 +65,7 @@ at Assert.That(a.InstallCalls).IsEqualTo(0)
   at Assert.That(a.InstallCalls).IsEqualTo(0)
     at Ghcp.HostTests.M365BrokerChainTests.ReverseOrderFallsThroughOnceWhenMsalCannotRun(String reason, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\M365BrokerChainTests.cs:42
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(hash rejected) (85ms)
+failed ReverseOrderFallsThroughOnceWhenMsalCannotRun(signature rejected) (82ms)
   [Test Failure] AssertionException: Expected to be 0
 but found 1
 
@@ -77,7 +77,7 @@ at Assert.That(a.InstallCalls).IsEqualTo(0)
   at Assert.That(a.InstallCalls).IsEqualTo(0)
     at Ghcp.HostTests.M365BrokerChainTests.ReverseOrderFallsThroughOnceWhenMsalCannotRun(String reason, CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\M365BrokerChainTests.cs:42
        --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 6 error(s) [+0/x6/?0] (766ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 6 error(s) [+0/x6/?0] (782ms)
 Exit code: 2
 
   In process file artifacts produced:
@@ -88,5 +88,5 @@ Test run summary: Failed!
   failed: 6
   succeeded: 0
   skipped: 0
-  duration: 1s 145ms
+  duration: 1s 386ms
 Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

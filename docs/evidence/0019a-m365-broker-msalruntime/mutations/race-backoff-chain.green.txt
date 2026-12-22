@@ -1,21 +1,21 @@
-commit: 1f0ba5f316419e2b37d9468d255d07f1b09fddca
+commit: 43a118c6bf57bc6520ffa764d617e4f01752ebd9
 command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/M365BrokerChainTests/ReverseOrderFallsThroughOnceWhenMsalCannotRun*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Features/M365BrokerCredential/M365BrokerChain.cs:167
+restored: src/Ghcp/Features/M365BrokerCredential/M365BrokerChain.cs:170
 
 Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(offline) (73ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(signature rejected) (65ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(load failed) (73ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(not installed) (67ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(self-check failed) (67ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(signature rejected) (68ms)
+passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(hash rejected) (72ms)
   from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(load failed) (67ms)
-  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(offline) (67ms)
-  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(not installed) (68ms)
-  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-passed ReverseOrderFallsThroughOnceWhenMsalCannotRun(hash rejected) (68ms)
-  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+6/x0/?0] (771ms)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+6/x0/?0] (1s 447ms)
 
   In process file artifacts produced:
     - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.HostTests-windows-net11.0-report.html
@@ -25,4 +25,4 @@ Test run summary: Passed!
   failed: 0
   succeeded: 6
   skipped: 0
-  duration: 1s 231ms
+  duration: 2s 233ms
