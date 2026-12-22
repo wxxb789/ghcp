@@ -5,6 +5,7 @@ namespace Ghcp.Platform;
 public sealed class BclApprovalConsole : IApprovalConsole
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(25);
+    private const int MaximumDrainedKeys = 64;
 
     private readonly TimeProvider _timeProvider;
     private readonly Func<bool> _inputRedirected;
@@ -61,7 +62,14 @@ public sealed class BclApprovalConsole : IApprovalConsole
         {
             bool previousMode = _getControlCMode();
             _setControlCMode(true);
-            DrainBufferedKeys();
+            if (DrainBufferedKeys())
+            {
+                // stdin hung up while draining: a TTY that reports keys available and returns EOF
+                // on every read would otherwise be polled forever. Restore the terminal and refuse.
+                RestoreControlCMode(previousMode);
+                return TerminalPrompt.EndOfInput;
+            }
+
             return new TerminalPrompt(this, previousMode);
         }
         catch (IOException)
@@ -73,19 +81,44 @@ public sealed class BclApprovalConsole : IApprovalConsole
     private static bool DefaultStdinIsBackground() =>
         !OperatingSystem.IsWindows() && UnixTerminal.StdinIsBackgroundProcessGroup();
 
-    private void DrainBufferedKeys()
+    /// <summary>Discards buffered keys; true when stdin reported EOF instead of a key.</summary>
+    private bool DrainBufferedKeys()
     {
         try
         {
             // A key pressed after the previous prompt closed would otherwise approve this one.
-            while (_keyAvailable())
+            // The drain is bounded: a hung-up TTY claims a key forever and reads as EOF.
+            for (int drained = 0; drained < MaximumDrainedKeys; drained++)
             {
-                _ = _readKey();
+                if (!_keyAvailable())
+                {
+                    return false;
+                }
+
+                if (TryReadInput() is not { Kind: ApprovalInputKind.Key })
+                {
+                    return true;
+                }
             }
+
+            return false;
         }
         catch (Exception error) when (error is IOException or InvalidOperationException)
         {
             // A detached or redirected console reports no usable keys; the first read decides.
+            return false;
+        }
+    }
+
+    private void RestoreControlCMode(bool previousMode)
+    {
+        try
+        {
+            _setControlCMode(previousMode);
+        }
+        catch (Exception error) when (error is IOException or InvalidOperationException)
+        {
+            // The terminal may have detached together with stdin; the rejection still stands.
         }
     }
 
@@ -114,6 +147,9 @@ public sealed class BclApprovalConsole : IApprovalConsole
     private sealed class TerminalPrompt(BclApprovalConsole? console, bool previousMode) : IApprovalPrompt
     {
         internal static readonly TerminalPrompt Closed = new(null, false);
+
+        /// <summary>Opened after stdin reported EOF while draining; every read is EOF.</summary>
+        internal static readonly TerminalPrompt EndOfInput = new(null, false);
 
         private bool _endOfInput;
         private int _width;

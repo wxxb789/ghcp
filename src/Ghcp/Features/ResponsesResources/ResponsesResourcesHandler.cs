@@ -170,6 +170,8 @@ public sealed class ResponsesResourcesHandler
             throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
         }
 
+        // The deadline may have expired while the body was projected; a 200 must not follow it.
+        exchange.Token.ThrowIfCancellationRequested();
         CopyDiagnosticHeaders(exchange.Response, response);
         response.StatusCode = 200;
         response.ContentType = "application/json";

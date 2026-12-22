@@ -121,6 +121,24 @@ public sealed class ModelCatalogTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task DeadlineExpiringWhileTheIndexIsBuiltIsNeverPublished(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        var handler = new CatalogHttpHandler((_, _) => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new DeadlineExpiringContent(Encoding.UTF8.GetBytes(CatalogJson), clock),
+        });
+        ModelCatalogCache catalog = CreateCatalog(
+            handler, timeProvider: clock, upstreamTimeout: TimeSpan.FromSeconds(3));
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => catalog.GetModelsAsync(ct));
+
+        // The bytes arrived in time, but the deadline expired before the index was published.
+        await Assert.That(catalog.IsLoaded).IsFalse();
+        await Assert.That(handler.Calls).IsEqualTo(1);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task RateLimitStatusAndRetryAfterAreCarriedOver(CancellationToken ct)
     {
         var handler = new CatalogHttpHandler((_, _) =>
@@ -311,11 +329,13 @@ public sealed class ModelCatalogTests
         CatalogHttpHandler handler,
         CatalogBearerSource? bearer = null,
         UpstreamRecoveryOptions? recovery = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        TimeSpan? upstreamTimeout = null)
     {
         var factory = new CatalogHttpClientFactory(handler);
         return new ModelCatalogCache(
-            new UpstreamDispatcher(factory, CopilotHeaders.FallbackEditorVersion, timeProvider ?? new FakeTimeProvider(), recovery: recovery),
+            new UpstreamDispatcher(factory, CopilotHeaders.FallbackEditorVersion, timeProvider ?? new FakeTimeProvider(),
+                recovery: recovery, upstreamTimeout: upstreamTimeout),
             bearer ?? new CatalogBearerSource());
     }
 
@@ -339,5 +359,62 @@ public sealed class ModelCatalogTests
 
             return timer;
         }
+    }
+
+    /// <summary>Delivers the body, then expires the deadline on the read that reports EOF.</summary>
+    private sealed class DeadlineExpiringContent(byte[] body, FakeTimeProvider clock) : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            stream.WriteAsync(body).AsTask();
+
+        protected override Stream CreateContentReadStream(CancellationToken cancellationToken) =>
+            new DeadlineExpiringStream(body, clock);
+
+        protected override Task<Stream> CreateContentReadStreamAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<Stream>(new DeadlineExpiringStream(body, clock));
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = body.Length;
+            return true;
+        }
+    }
+
+    private sealed class DeadlineExpiringStream(byte[] body, FakeTimeProvider clock) : Stream
+    {
+        private int _position;
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        public override int Read(Span<byte> buffer)
+        {
+            if (_position >= body.Length)
+            {
+                clock.Advance(TimeSpan.FromSeconds(3));
+                return 0;
+            }
+
+            int count = Math.Min(buffer.Length, body.Length - _position);
+            body.AsSpan(_position, count).CopyTo(buffer);
+            _position += count;
+            return count;
+        }
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            ValueTask.FromResult(Read(buffer.Span));
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
     }
 }

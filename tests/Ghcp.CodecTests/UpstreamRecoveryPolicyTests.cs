@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Text.Json;
@@ -131,6 +132,127 @@ public sealed class UpstreamRecoveryPolicyTests
         using AdmissionLease granted = await next;
         exchange.Dispose();
         await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task CancellationTearsTheResponseDownBeforeReleasingTheSlot(CancellationToken ct)
+    {
+        using var queue = new UpstreamAdmissionQueue(concurrency: 1);
+        using var cancellation = new CancellationTokenSource();
+        AdmissionLease lease = await queue.AcquireAsync(new AdmissionRequest(), ct);
+        var content = new ObservingContent(() => queue.Snapshot().Active);
+        var exchange = new UpstreamExchange(
+            new HttpResponseMessage { Content = content }, lease, null, cancellation.Token);
+        try
+        {
+            Task<AdmissionLease> next = queue.AcquireAsync(new AdmissionRequest(), ct).AsTask();
+            await Assert.That(next.IsCompleted).IsFalse();
+
+            cancellation.Cancel();
+
+            // The abort disposes the upstream response first: the slot is still held at that
+            // moment, so the queued request can never start on a draining connection.
+            await Assert.That(content.Disposed).IsTrue();
+            await Assert.That(content.ActiveAtDispose).IsEqualTo(1);
+
+            using AdmissionLease granted = await next.WaitAsync(ct);
+            await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
+        }
+        finally
+        {
+            exchange.Dispose();
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task FailedBodyReadKeepsTheSlotUntilTheExchangeIsDisposed(CancellationToken ct)
+    {
+        using var queue = new UpstreamAdmissionQueue(concurrency: 1);
+        AdmissionLease lease = await queue.AcquireAsync(new AdmissionRequest(), ct);
+        var exchange = new UpstreamExchange(
+            new HttpResponseMessage { Content = new FaultingReadContent() }, lease, null, ct);
+        try
+        {
+            Task<AdmissionLease> next = queue.AcquireAsync(new AdmissionRequest(), ct).AsTask();
+            await Assert.That(next.IsCompleted).IsFalse();
+
+            Stream body = await exchange.Response.Content.ReadAsStreamAsync(exchange.Token);
+            await Assert.ThrowsAsync<IOException>(() => body.ReadAsync(new byte[1], exchange.Token).AsTask());
+
+            // A failed copy is not a completed body: the slot returns only after teardown.
+            await Assert.That(next.IsCompleted).IsFalse();
+            await Assert.That(queue.Snapshot().Active).IsEqualTo(1);
+
+            exchange.Dispose();
+            using AdmissionLease granted = await next.WaitAsync(ct);
+        }
+        finally
+        {
+            exchange.Dispose();
+        }
+    }
+
+    private sealed class ObservingContent(Func<int> activeSlots) : HttpContent
+    {
+        public bool Disposed { get; private set; }
+
+        public int ActiveAtDispose { get; private set; } = -1;
+
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            Task.CompletedTask;
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return true;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            ActiveAtDispose = activeSlots();
+            Disposed = true;
+            base.Dispose(disposing);
+        }
+    }
+
+    private sealed class FaultingReadContent : HttpContent
+    {
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            Task.FromException(new IOException("failed body read"));
+
+        protected override Stream CreateContentReadStream(CancellationToken cancellationToken) => new FailedBodyStream();
+
+        protected override Task<Stream> CreateContentReadStreamAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<Stream>(new FailedBodyStream());
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return true;
+        }
+
+        private sealed class FailedBodyStream : Stream
+        {
+            public override bool CanRead => true;
+            public override bool CanSeek => false;
+            public override bool CanWrite => false;
+            public override long Length => throw new NotSupportedException();
+            public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+            public override int Read(byte[] buffer, int offset, int count) =>
+                throw new IOException("failed body read");
+
+            public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+                ValueTask.FromException<int>(new IOException("failed body read"));
+
+            public override void Flush()
+            {
+            }
+
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        }
     }
 
     private static HttpRequestException Connection(SocketError code) => new("Connect", new SocketException((int)code));

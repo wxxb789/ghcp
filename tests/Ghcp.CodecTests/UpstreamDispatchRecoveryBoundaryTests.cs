@@ -117,6 +117,36 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
             .IsFalse();
     }
 
+    [Test, Timeout(10_000)]
+    public async Task RetryWarningKeepsTheFixedInputTokensPath(CancellationToken ct)
+    {
+        var clock = new TimerClock();
+        var logger = new RecordingLogger();
+        int calls = 0;
+        using var dispatch = new Fixture(clock, _ =>
+        {
+            if (++calls == 1)
+            {
+                HttpResponseMessage limited = UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.TooManyRequests);
+                limited.Headers.TryAddWithoutValidation("retry-after", "0");
+                return Task.FromResult(limited);
+            }
+
+            return Task.FromResult(UpstreamDispatcherBoundaryTests.Response(HttpStatusCode.OK));
+        }, new UpstreamRecoveryOptions(1, Budget, Budget, jitter: static () => 0.5), logger: logger);
+
+        Task<UpstreamExchange> pending = dispatch.SendAsync(ct, path: "/responses/input_tokens");
+        clock.Advance(TimeSpan.Zero);
+        using UpstreamExchange exchange = await pending.WaitAsync(ct);
+
+        // Token counting is a fixed route: only a caller-supplied Responses ID gets redacted.
+        RecordingLogger.RetryRecord entry = logger.Entries.Single();
+        await Assert.That(entry.EventId.Name).IsEqualTo("UpstreamRetry");
+        await Assert.That(entry.Path).IsEqualTo("/responses/input_tokens");
+        await Assert.That(entry.Message).IsEqualTo(
+            "Upstream rate limited (429); retrying GET /responses/input_tokens in 0ms (attempt 1/1)");
+    }
+
     private sealed class CorruptContent : HttpContent
     {
         protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
@@ -131,18 +161,20 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
 
     private sealed class RecordingLogger : ILogger<UpstreamDispatcher>
     {
-        private readonly List<string> _messages = [];
+        private readonly List<RetryRecord> _entries = [];
 
-        public IReadOnlyList<string> Messages
+        internal IReadOnlyList<RetryRecord> Entries
         {
             get
             {
-                lock (_messages)
+                lock (_entries)
                 {
-                    return [.. _messages];
+                    return [.. _entries];
                 }
             }
         }
+
+        public IReadOnlyList<string> Messages => [.. Entries.Select(static entry => entry.Message)];
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
@@ -156,10 +188,18 @@ public sealed class UpstreamDispatchRecoveryBoundaryTests
                 return;
             }
 
-            lock (_messages)
+            IReadOnlyDictionary<string, object?> values = state is IEnumerable<KeyValuePair<string, object?>> pairs
+                ? pairs.ToDictionary(static pair => pair.Key, static pair => pair.Value)
+                : new Dictionary<string, object?>();
+            lock (_entries)
             {
-                _messages.Add(formatter(state, exception));
+                _entries.Add(new RetryRecord(eventId, values, formatter(state, exception)));
             }
+        }
+
+        internal sealed record RetryRecord(EventId EventId, IReadOnlyDictionary<string, object?> Values, string Message)
+        {
+            internal string? Path => Values.TryGetValue("Path", out object? value) ? value as string : null;
         }
     }
 

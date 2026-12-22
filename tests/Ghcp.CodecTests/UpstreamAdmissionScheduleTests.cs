@@ -408,12 +408,27 @@ public sealed class UpstreamAdmissionScheduleTests
                 ReleaseRequested = true;
                 if (Exchange is { } exchange)
                 {
-                    if (Body is { } body && body.ReadByte() != -1)
+                    // An aborted exchange has already torn its body down; otherwise the scripted
+                    // body must be fully consumed before the slot is returned.
+                    if (Body is { } body && ErrsAfterScriptedBody(body))
                     {
                         throw new InvalidOperationException("Unexpected trailing bytes in a scripted body.");
                     }
+
                     exchange.Dispose();
                     Body = null;
+                }
+            }
+
+            private static bool ErrsAfterScriptedBody(Stream body)
+            {
+                try
+                {
+                    return body.ReadByte() != -1;
+                }
+                catch (ObjectDisposedException)
+                {
+                    return false;
                 }
             }
         }

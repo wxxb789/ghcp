@@ -99,8 +99,8 @@ path's dialect. `ChatCompletionsHandlerTests` pins the 413 response as `invalid_
 | Overload model fallback (`overloadFallbacks`, one hop after terminal 529 or local model cooldown; re-encodes in `GenerativePipelineRunner`) | `src/pipeline/runner.ts`, `src/pipeline/fallback-eligibility.ts` | `GenerativePipeline` | P1 | 0012 (same wire), 0011 (cross wire) |
 | Upstream queue: concurrency (default 10), FIFO with cooled waiters skipped, depth 1000 -> 503, 429 account / 529 model cooldowns, retries 0..2, recovery budget, jitter and `Retry-After` synthesis | `src/clients/upstream-queue*.ts`, `docs/design/upstream-request-queue.md` | `UpstreamAdmission`, `UpstreamRecovery` | P0 | 0012 |
 | Timeouts (`--upstream-timeout`, `--idle-timeout`), client-abort propagation | `src/lib/request-timeout.ts`, `src/lib/upstream-signal.ts` | `UpstreamDispatch`, `Hosting` | P0 | 0012 |
-| Local rate limit (`--rate-limit/-r`, `--wait/-w`) | `src/state/rate-limiter.ts` | `RequestGuard` | P1 | 0012 |
-| Manual approval (`--manual`) | `src/guard/approval.ts` | `RequestGuard` | P1 (D4) | 0012 |
+| Local rate limit (`--rate-limit/-r`, `--wait/-w`; `--wait` waiters capped at 1000 -> 503 `Rate limit queue full`) | `src/state/rate-limiter.ts` | `RequestGuard` | P1 | 0012 |
+| Manual approval (`--manual`; pending prompts capped at 1000 -> 503 `Approval queue full`) | `src/guard/approval.ts` | `RequestGuard` | P1 (D4) | 0012 |
 | CORS (loopback origins only, no credentials; operator routes excluded) | `src/lib/cors-policy.ts` | `LoopbackCors` | P0 | 0016 |
 | `x-request-id` correlation (preserve or generate) | `src/lib/request-logger.ts` | `RequestCorrelation` | P0 | 0016 |
 

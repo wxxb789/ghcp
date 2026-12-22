@@ -84,6 +84,34 @@ public sealed class RequestRateLimiterTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task FullWaitQueueRejectsWithoutAdvancingTheSchedule(CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        var limiter = new RequestRateLimiter(10, wait: true, clock, maxPending: 1);
+        await limiter.AcquireAsync(ct);
+
+        Task queued = limiter.AcquireAsync(ct).AsTask();
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => limiter.AcquireAsync(ct).AsTask());
+
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.QueueFull);
+        await Assert.That(failure.Error.HttpStatus).IsEqualTo(503);
+        await Assert.That(failure.Error.Message).IsEqualTo("Rate limit queue full");
+
+        // The refusal consumed no slot: the queued waiter still starts when its slot is due.
+        clock.Advance(TimeSpan.FromMilliseconds(9_999));
+        await Assert.That(queued.IsCompleted).IsFalse();
+        clock.Advance(TimeSpan.FromMilliseconds(1));
+        await queued.WaitAsync(ct);
+
+        // The waiter left the queue on completion, so the next request waits instead of failing.
+        Task next = limiter.AcquireAsync(ct).AsTask();
+        clock.Advance(TimeSpan.FromMilliseconds(9_999));
+        await Assert.That(next.IsCompleted).IsFalse();
+        clock.Advance(TimeSpan.FromMilliseconds(1));
+        await next.WaitAsync(ct);
+    }
+
+    [Test, Timeout(10_000)]
     public async Task WallClockChangesCannotReopenOrExtendTheSlot(CancellationToken ct)
     {
         var clock = new RateLimitClock(new DateTimeOffset(2026, 12, 19, 0, 0, 0, TimeSpan.Zero));

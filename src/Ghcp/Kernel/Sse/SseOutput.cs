@@ -9,11 +9,41 @@ internal static class SseOutput
         PipeWriter writer, DeadlineAbort deadlineAbort, CancellationToken clientAbort, CancellationToken upstreamToken)
     {
         // The upstream token is the union of the client abort and the upstream deadline, so a
-        // pending flush observes both. A flush that already completed needs no supervision.
+        // pending flush observes both. A flush without a live deadline cannot be aborted.
         ValueTask<FlushResult> flush = writer.FlushAsync(upstreamToken);
-        return flush.IsCompleted || !upstreamToken.CanBeCanceled
-            ? flush
+        if (!upstreamToken.CanBeCanceled)
+        {
+            return flush;
+        }
+
+        return flush.IsCompleted
+            ? Completed(flush, deadlineAbort, clientAbort, upstreamToken)
             : AwaitFlushAsync(flush, writer, deadlineAbort, clientAbort, upstreamToken);
+    }
+
+    private static ValueTask<FlushResult> Completed(
+        ValueTask<FlushResult> flush,
+        DeadlineAbort deadlineAbort,
+        CancellationToken clientAbort,
+        CancellationToken upstreamToken)
+    {
+        // A writer that reports the deadline's cancellation inline never reaches the supervised
+        // path, so arbitrate here: only a flush the deadline canceled ends the response.
+        try
+        {
+            FlushResult result = flush.GetAwaiter().GetResult();
+            if (result.IsCanceled && DeadlineWon(clientAbort, upstreamToken))
+            {
+                deadlineAbort.AbortNow();
+            }
+
+            return new ValueTask<FlushResult>(result);
+        }
+        catch (OperationCanceledException) when (DeadlineWon(clientAbort, upstreamToken))
+        {
+            deadlineAbort.AbortNow();
+            throw;
+        }
     }
 
     private static async ValueTask<FlushResult> AwaitFlushAsync(
@@ -29,19 +59,22 @@ internal static class SseOutput
         try
         {
             FlushResult result = await flush;
-            // A flush the deadline interrupted is reported by the writer or was still pending when
-            // the deadline observed it; the response already aborted at that point. A flush that
-            // completed before the deadline means the peer drained in time: it keeps a clean EOF.
-            if (result.IsCanceled && DeadlineWon(clientAbort, upstreamToken))
+            if (result.IsCanceled)
             {
-                deadlineAbort.Request();
+                // A flush the deadline interrupted is reported by the writer; the response ends.
+                state.Abort();
+            }
+            else
+            {
+                // The peer drained in time: claim the outcome before a late deadline can abort it.
+                state.Complete();
             }
 
             return result;
         }
-        catch (OperationCanceledException) when (DeadlineWon(clientAbort, upstreamToken))
+        catch (OperationCanceledException)
         {
-            deadlineAbort.Request();
+            state.Abort();
             throw;
         }
     }
@@ -53,9 +86,8 @@ internal static class SseOutput
     {
         private int _requested;
 
+        /// <summary>True when the deadline, not the client, ended the response server-side.</summary>
         public bool Requested => Volatile.Read(ref _requested) != 0;
-
-        public void Request() => Volatile.Write(ref _requested, 1);
 
         public void AbortIfRequested()
         {
@@ -68,7 +100,7 @@ internal static class SseOutput
         /// <summary>Aborts immediately from the deadline path so a flush no writer cancels unwinds.</summary>
         public void AbortNow()
         {
-            Request();
+            Volatile.Write(ref _requested, 1);
             response.HttpContext.Abort();
         }
     }
@@ -80,6 +112,12 @@ internal static class SseOutput
         CancellationToken clientAbort,
         CancellationToken upstreamToken)
     {
+        private const int FlushPending = 0;
+        private const int FlushCompleted = 1;
+        private const int DeadlineAborted = 2;
+
+        private int _state;
+
         public void OnDeadline()
         {
             // A flush that already completed before the deadline drained in time and must not be
@@ -92,8 +130,24 @@ internal static class SseOutput
             // Abort here rather than after the flush: a writer that ignores cancellation (Kestrel's
             // HTTP/1.1 output producer) otherwise keeps the request blocked past the deadline. The
             // abort completes the pending flush, and the caller records the stream's effects.
-            deadlineAbort.AbortNow();
-            writer.CancelPendingFlush();
+            if (Interlocked.CompareExchange(ref _state, DeadlineAborted, FlushPending) == FlushPending)
+            {
+                deadlineAbort.AbortNow();
+                writer.CancelPendingFlush();
+            }
+        }
+
+        /// <summary>Claims a flush that completed without the deadline interrupting it.</summary>
+        public void Complete() => Interlocked.CompareExchange(ref _state, FlushCompleted, FlushPending);
+
+        /// <summary>Ends the response when the deadline, not the client, canceled this flush.</summary>
+        public void Abort()
+        {
+            if (DeadlineWon(clientAbort, upstreamToken)
+                && Interlocked.CompareExchange(ref _state, DeadlineAborted, FlushPending) == FlushPending)
+            {
+                deadlineAbort.AbortNow();
+            }
         }
     }
 }

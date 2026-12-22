@@ -20,7 +20,7 @@ public sealed class UpstreamExchange : IDisposable, IAsyncDisposable
         Token = token;
         _lease = lease;
         _ownedTimeout = ownedTimeout;
-        _abort = token.UnsafeRegister(static value => ((AdmissionLease)value!).Release(), lease);
+        _abort = token.UnsafeRegister(static value => ((UpstreamExchange)value!).AbortResponse(), this);
     }
 
     public HttpResponseMessage Response { get; }
@@ -36,9 +36,9 @@ public sealed class UpstreamExchange : IDisposable, IAsyncDisposable
 
         try
         {
-            // Stop the deadline release before tearing the response down. The cancellation
-            // callback releases the lease too, so an in-flight deadline would otherwise hand the
-            // admission slot to a queued request while this upstream connection still drains.
+            // Teardown order: stop the deadline callback, tear the upstream response down, and
+            // only then hand the admission slot to a queued request. Releasing first would admit
+            // a request while this upstream connection still drains.
             _abort.Dispose();
             Response.Dispose();
         }
@@ -47,6 +47,16 @@ public sealed class UpstreamExchange : IDisposable, IAsyncDisposable
             _lease.Release();
             _ownedTimeout?.Dispose();
         }
+    }
+
+    /// <summary>
+    /// Ends the upstream connection as soon as the deadline or the client cancellation fires, and
+    /// only then returns the admission slot — never while this connection still drains.
+    /// </summary>
+    private void AbortResponse()
+    {
+        Response.Dispose();
+        _lease.Release();
     }
 
     public ValueTask DisposeAsync()

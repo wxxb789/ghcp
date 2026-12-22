@@ -148,7 +148,10 @@ public sealed class ModelCatalog
             throw new ModelCatalogException($"the model catalog is not valid JSON: {ex.Message}");
         }
 
-        return BuildIndex(payload);
+        Index index = BuildIndex(payload);
+        // Never publish an index built after the deadline expired.
+        exchange.Token.ThrowIfCancellationRequested();
+        return index;
     }
 
     private static Index BuildIndex(CopilotModelsResponse? payload)

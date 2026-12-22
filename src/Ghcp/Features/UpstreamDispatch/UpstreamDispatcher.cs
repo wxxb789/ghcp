@@ -451,6 +451,10 @@ public sealed partial class UpstreamDispatcher
         UpstreamRecoveryPolicy.BackoffMilliseconds(_policy, recovery.RetryCount, RemainingMilliseconds(recovery));
 
     private bool RetryDelayExhaustsBudget(long delayMs, UpstreamRecoveryRecord recovery) =>
+        // The delay is terminal here, before a timer is armed. The reference (ghc-proxy a2ace26)
+        // instead waits out a delay that fills the budget and then raises its local capacity
+        // envelope; its recovery-policy oracle pins the delay/remaining values only, and our
+        // boundary tests pin this committed-upstream error (budget effect included).
         recovery.Deadline is not null && delayMs >= RemainingMilliseconds(recovery);
 
     private async Task WaitForRetryAsync(long delayMs, CancellationToken token)
@@ -559,6 +563,12 @@ public sealed partial class UpstreamDispatcher
         // A resource lookup carries a caller-supplied Responses ID; keep it out of default logs.
         start += marker.Length;
         int end = path.IndexOf('/', start);
+        if (path.AsSpan(start, end < 0 ? path.Length - start : end - start).SequenceEqual("input_tokens"))
+        {
+            // Token counting is a fixed route with nothing caller-supplied to hide.
+            return path;
+        }
+
         return end < 0
             ? string.Concat(path.AsSpan(0, start), "{id}")
             : string.Concat(path.AsSpan(0, start), "{id}", path.AsSpan(end));

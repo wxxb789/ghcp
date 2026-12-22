@@ -19,7 +19,9 @@ internal static partial class UnixTerminal
         }
 
         int foreground = TerminalForegroundProcessGroup(StdinDescriptor);
-        return foreground >= 0 && foreground != ProcessGroup();
+        // tcgetpgrp reports -1 when stdin has no controlling terminal: there is no foreground
+        // group to read from, so treat it as non-interactive instead of polling it forever.
+        return foreground <= 0 || foreground != ProcessGroup();
     }
 
     [LibraryImport("libc", EntryPoint = "isatty")]

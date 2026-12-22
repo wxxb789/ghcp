@@ -37,14 +37,15 @@ public sealed partial class GenerativePipelineRunner
                 }
                 catch (Exception)
                 {
-                    upstreamFailed = !clientAbort.IsCancellationRequested;
+                    // A server-side deadline abort also cancels RequestAborted, so the flag decides.
+                    upstreamFailed = !clientAbort.IsCancellationRequested || deadlineAbort.Requested;
                     break;
                 }
 
                 if (result.IsCanceled || clientAbort.IsCancellationRequested)
                 {
                     reader.AdvanceTo(result.Buffer.Start, result.Buffer.End);
-                    upstreamFailed = !clientAbort.IsCancellationRequested;
+                    upstreamFailed = !clientAbort.IsCancellationRequested || deadlineAbort.Requested;
                     break;
                 }
 
@@ -80,19 +81,20 @@ public sealed partial class GenerativePipelineRunner
                         if (flush.IsCanceled || flush.IsCompleted)
                         {
                             downstreamEnded = true;
-                            upstreamFailed = token.IsCancellationRequested && !clientAbort.IsCancellationRequested;
+                            upstreamFailed = (token.IsCancellationRequested && !clientAbort.IsCancellationRequested)
+                                || deadlineAbort.Requested;
                             break;
                         }
                     }
                     catch (OperationCanceledException) when (token.IsCancellationRequested)
                     {
-                        downstreamEnded = clientAbort.IsCancellationRequested;
+                        downstreamEnded = clientAbort.IsCancellationRequested && !deadlineAbort.Requested;
                         upstreamFailed = !downstreamEnded;
                         break;
                     }
                 }
 
-                if (clientAbort.IsCancellationRequested)
+                if (clientAbort.IsCancellationRequested && !deadlineAbort.Requested)
                 {
                     break;
                 }

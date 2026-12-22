@@ -69,6 +69,67 @@ public sealed class UpstreamProjectionDeadlineTests
         await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
     }
 
+    [Test, Timeout(10_000)]
+    public async Task TotalDeadlineExpiringAroundProjectionStillReturns504ForTheResponsesResource(CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: clock,
+            modelsBody: Catalog,
+            upstreamTimeoutSeconds: 3,
+            wrapPrimary: Advancing(clock, "/responses/resp_bad", """{"id":"resp_ok","object":"response"}"""));
+
+        using HttpResponseMessage response = await SendAsync(app, HttpMethod.Get, "/v1/responses/resp_bad", null, ct);
+
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task TotalDeadlineExpiringAroundProjectionStillReturns504ForUsage(CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: clock,
+            modelsBody: Catalog,
+            upstreamTimeoutSeconds: 3,
+            wrapPrimary: Advancing(clock, MockEndpointMap.UsagePath, """{"copilot_plan":"individual"}"""));
+
+        using HttpResponseMessage response = await SendAsync(app, HttpMethod.Get, "/usage", null, ct);
+
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct);
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(ChatPath)]
+    [Arguments(MessagesPath)]
+    public async Task InvalidProjectedBodyUnderAnExpiredDeadlineIsATimeoutNotAnInternalError(string route, CancellationToken ct)
+    {
+        ObservingFakeTimeProvider clock = Clock();
+        string requestBody = route == MessagesPath ? Messages(TranslatedMessagesSource) : Chat();
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: clock,
+            modelsBody: Catalog,
+            upstreamTimeoutSeconds: 3,
+            wrapPrimary: Advancing(clock, MockEndpointMap.ChatPath, """{"choices":"""));
+
+        using HttpResponseMessage response = await PostAsync(app, route, ct, requestBody);
+
+        await ErrorAsync(response, 504, "timeout_error", TimeoutMessage, ct, anthropic: route == MessagesPath);
+    }
+
+    private static Func<HttpMessageHandler, HttpMessageHandler> Advancing(
+        ObservingFakeTimeProvider clock, string wire, string body) => inner =>
+    {
+        var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+        return new DelegateHttpHandler((request, token) =>
+            request.RequestUri?.AbsolutePath == wire
+                ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new DeadlineAdvancingContent(clock, Encoding.UTF8.GetBytes(body)),
+                })
+                : invoker.SendAsync(request, token));
+    };
+
     private static void ExpireDeadline(ObservingFakeTimeProvider clock) => clock.Advance(TimeSpan.FromSeconds(3));
 
     private sealed class DeadlineAdvancingContent(ObservingFakeTimeProvider clock, byte[] body) : HttpContent

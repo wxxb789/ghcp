@@ -89,6 +89,9 @@ public sealed class UsageStatusHandler
 
         if (!IsValidJson(body))
         {
+            // The deadline may have expired while the body was validated: report the timeout,
+            // never a local 500 for a response that arrived in time.
+            cancellationToken.ThrowIfCancellationRequested();
             await ModelsListProjection.WriteErrorAsync(
                 context,
                 500,
@@ -98,6 +101,7 @@ public sealed class UsageStatusHandler
             return;
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         string contentType = response.Content.Headers.ContentType?.ToString() ?? "application/json";
         context.Response.StatusCode = StatusCodes.Status200OK;
         context.Response.ContentType = contentType;

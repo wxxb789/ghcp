@@ -120,7 +120,16 @@ public sealed class UpstreamDispatcherBoundaryTests
         await refreshStarted.Task.WaitAsync(ct);
         clock.Advance(Budget);
         await Assert.That(pending.IsCompleted).IsFalse();
-        cancellation.Cancel();
+        if (clientAbort)
+        {
+            cancellation.Cancel();
+        }
+        else
+        {
+            // Fire the real total-deadline timer (budget + 5 ms) instead of canceling by hand.
+            clock.Advance(TimeSpan.FromMilliseconds(5));
+        }
+
         await pump.RunUntilAsync(pending, ct);
 
         var canceled = await Assert.ThrowsAsync<OperationCanceledException>(async () => (await pending).Dispose());

@@ -32,26 +32,16 @@ internal sealed class AdmissionHttpContent : HttpContent
 
     protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken)
     {
-        try
-        {
-            await _inner.CopyToAsync(stream, context, cancellationToken);
-        }
-        finally
-        {
-            _lease.Release();
-        }
+        // Only a fully drained body frees the slot here. A failed or canceled copy leaves the
+        // release to disposal, which tears the upstream response down before admitting anyone.
+        await _inner.CopyToAsync(stream, context, cancellationToken);
+        _lease.Release();
     }
 
     protected override void SerializeToStream(Stream stream, TransportContext? context, CancellationToken cancellationToken)
     {
-        try
-        {
-            _inner.CopyTo(stream, context, cancellationToken);
-        }
-        finally
-        {
-            _lease.Release();
-        }
+        _inner.CopyTo(stream, context, cancellationToken);
+        _lease.Release();
     }
 
     protected override Stream CreateContentReadStream(CancellationToken cancellationToken) =>
@@ -66,14 +56,7 @@ internal sealed class AdmissionHttpContent : HttpContent
     {
         if (disposing)
         {
-            try
-            {
-                _inner.Dispose();
-            }
-            finally
-            {
-                _lease.Release();
-            }
+            _inner.Dispose();
         }
 
         base.Dispose(disposing);

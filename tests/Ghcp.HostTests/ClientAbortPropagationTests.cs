@@ -182,6 +182,40 @@ public sealed class ClientAbortPropagationTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task AbortOnTheCapacityResponsePreventsTheFallbackDispatch(CancellationToken ct)
+    {
+        var observation = new AbortObserver(ChatPath);
+        using var client = new CancellationTokenSource();
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: Clock(), jitter: static () => 0, modelsBody: Catalog, overloadFallbacks: Fallback(),
+            upstreamQueueConcurrency: 1, upstreamQueueMaxRetries: 0,
+            configureBuilder: builder => builder.Services.AddSingleton<IStartupFilter>(observation),
+            wrapPrimary: inner =>
+            {
+                var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                return new DelegateHttpHandler(async (request, token) =>
+                {
+                    HttpResponseMessage response = await invoker.SendAsync(request, token);
+                    if (request.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath)
+                    {
+                        // The client hangs up on the terminal 529 before the fallback is dispatched.
+                        client.Cancel();
+                    }
+
+                    return response;
+                });
+            });
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity());
+        UpstreamAdmissionQueue queue = app.Services.GetRequiredService<UpstreamAdmissionQueue>();
+
+        Task<HttpResponseMessage> pending = PostAsync(app, ChatPath, client.Token);
+
+        await AssertNoResponseStartedAsync(pending, observation, ct);
+        await Assert.That(app.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(1);
+        await Assert.That(queue.Snapshot().Active).IsEqualTo(0);
+    }
+
+    [Test, Timeout(10_000)]
     [Arguments(ChatPath, "io")]
     [Arguments(ChatPath, "aborted")]
     [Arguments("/v1/responses/resp_bad", "io")]

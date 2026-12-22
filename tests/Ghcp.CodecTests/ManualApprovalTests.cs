@@ -250,6 +250,44 @@ public sealed class ManualApprovalTests
     }
 
     [Test, Timeout(10_000)]
+    public async Task HungUpStdinWhileDrainingRejectsWithoutPollingItForever(CancellationToken ct)
+    {
+        var modes = new List<bool>();
+        bool mode = false;
+        int reads = 0;
+        var console = new BclApprovalConsole(
+            new FakeTimeProvider(),
+            () => false,
+            () => mode,
+            value =>
+            {
+                mode = value;
+                modes.Add(value);
+            },
+            // A hung-up TTY keeps reporting a key available and returns EOF on every read.
+            () => true,
+            () =>
+            {
+                reads++;
+                return new ConsoleKeyInfo('\0', 0, false, false, false);
+            },
+            TextWriter.Null,
+            stdinIsBackground: () => false);
+        var logger = new RequestGuardTestLogger<ManualApprovalGate>();
+        var gate = new ManualApprovalGate(console, logger);
+
+        var failure = await Assert.ThrowsAsync<ProxyErrorException>(() => gate.AcquireAsync(ct).AsTask());
+
+        await Assert.That(failure!.Error.Kind).IsEqualTo(ProxyErrorKind.ApprovalRejected);
+        await Assert.That(failure.Error.HttpStatus).IsEqualTo(403);
+        await Assert.That(reads).IsEqualTo(1);
+        await Assert.That(modes.SequenceEqual([true, false])).IsTrue();
+        RequestGuardTestLogger<ManualApprovalGate>.Warning warning = logger.Warnings.Single();
+        await Assert.That(warning.EventName).IsEqualTo("WarnEndOfInput");
+        await Assert.That(warning.Message).IsEqualTo("Manual approval requires interactive input. Request rejected.");
+    }
+
+    [Test, Timeout(10_000)]
     public async Task DetachedConsoleRejectsApprovalEvenIfControlCModeCannotBeRestored(CancellationToken ct)
     {
         var console = new BclApprovalConsole(

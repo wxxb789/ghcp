@@ -40,14 +40,9 @@ internal sealed class AdmissionReadStream(Stream inner, AdmissionLease lease) : 
     {
         if (disposing)
         {
-            try
-            {
-                inner.Dispose();
-            }
-            finally
-            {
-                lease.Release();
-            }
+            // A partially read body keeps its slot until the exchange tears the upstream
+            // response down; only reaching EOF (in End) frees it early.
+            inner.Dispose();
         }
 
         base.Dispose(disposing);

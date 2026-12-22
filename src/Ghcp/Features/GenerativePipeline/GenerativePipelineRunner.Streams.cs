@@ -66,6 +66,9 @@ public sealed partial class GenerativePipelineRunner
             JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: false);
             if (!parsed.Success)
             {
+                // The deadline may have expired while the body was projected: a local 500 must
+                // not replace the timeout.
+                exchange.Token.ThrowIfCancellationRequested();
                 throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
             }
 
@@ -148,7 +151,8 @@ public sealed partial class GenerativePipelineRunner
         }
         catch (Exception error) when (error is OperationCanceledException or IOException or HttpRequestException)
         {
-            if (!clientAbort.IsCancellationRequested)
+            // A server-side deadline abort also cancels RequestAborted, so the flag decides here.
+            if (!clientAbort.IsCancellationRequested || deadlineAbort.Requested)
             {
                 effects.Add("stream_upstream_failed");
             }
@@ -203,7 +207,7 @@ public sealed partial class GenerativePipelineRunner
             response.StatusCode = 200;
         }
 
-        if (!clientAbort.IsCancellationRequested && (failed || token.IsCancellationRequested))
+        if ((!clientAbort.IsCancellationRequested || deadlineAbort.Requested) && (failed || token.IsCancellationRequested))
         {
             effects.Add("stream_upstream_failed");
         }
@@ -238,7 +242,7 @@ public sealed partial class GenerativePipelineRunner
                 }
                 catch (Exception)
                 {
-                    if (!clientAbort.IsCancellationRequested)
+                    if (!clientAbort.IsCancellationRequested || deadlineAbort.Requested)
                     {
                         effects.Add("stream_upstream_failed");
                     }
@@ -249,7 +253,7 @@ public sealed partial class GenerativePipelineRunner
                 if (result.IsCanceled || clientAbort.IsCancellationRequested)
                 {
                     reader.AdvanceTo(result.Buffer.Start, result.Buffer.End);
-                    if (!clientAbort.IsCancellationRequested)
+                    if (!clientAbort.IsCancellationRequested || deadlineAbort.Requested)
                     {
                         effects.Add("stream_upstream_failed");
                     }

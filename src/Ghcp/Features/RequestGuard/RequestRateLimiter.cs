@@ -10,19 +10,24 @@ public sealed partial class RequestRateLimiter
     private readonly Lock _sync = new();
     private readonly Int128 _interval;
     private readonly bool _wait;
+    private readonly int _maxPending;
     private readonly TimeProvider _timeProvider;
     private readonly long _frequency;
     private readonly ILogger<RequestRateLimiter> _logger;
     private Int128 _nextSlot;
+    private int _pendingWaiters;
 
     public RequestRateLimiter(
         long intervalSeconds,
         bool wait,
         TimeProvider? timeProvider = null,
-        ILogger<RequestRateLimiter>? logger = null)
+        ILogger<RequestRateLimiter>? logger = null,
+        int maxPending = 1000)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(intervalSeconds);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxPending);
         _wait = wait;
+        _maxPending = maxPending;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _frequency = _timeProvider.TimestampFrequency;
         _interval = (Int128)intervalSeconds * _frequency;
@@ -40,6 +45,7 @@ public sealed partial class RequestRateLimiter
         cancellationToken.ThrowIfCancellationRequested();
         Int128 slot;
         Int128 remaining;
+        bool full;
         lock (_sync)
         {
             long now = _timeProvider.GetTimestamp();
@@ -51,10 +57,23 @@ public sealed partial class RequestRateLimiter
 
             slot = _nextSlot;
             remaining = slot - now;
+            full = false;
             if (_wait)
             {
-                _nextSlot += _interval;
+                // Bound the waiter queue. A refused request does not advance the schedule, so the
+                // requests already queued keep their slots.
+                full = Volatile.Read(ref _pendingWaiters) >= _maxPending;
+                if (!full)
+                {
+                    _pendingWaiters++;
+                    _nextSlot += _interval;
+                }
             }
+        }
+
+        if (full)
+        {
+            throw new ProxyErrorException(new ProxyError(ProxyErrorKind.QueueFull, 503, "Rate limit queue full"));
         }
 
         long seconds = long.CreateSaturating((remaining - 1) / _frequency + 1);
@@ -70,18 +89,25 @@ public sealed partial class RequestRateLimiter
 
     private async ValueTask WaitForSlotAsync(Int128 slot, CancellationToken cancellationToken)
     {
-        // A valid interval can exceed the platform timer limit. Always measure against the reserved slot.
-        Int128 maximumTimerTicks = (Int128)MaximumTimerMilliseconds * _frequency / 1000;
-        Int128 remaining;
-        while ((remaining = slot - _timeProvider.GetTimestamp()) > 0)
+        try
         {
-            long milliseconds = remaining > maximumTimerTicks
-                ? MaximumTimerMilliseconds
-                : (long)((remaining * 1000 - 1) / _frequency + 1);
-            await Task.Delay(TimeSpan.FromMilliseconds(milliseconds), _timeProvider, cancellationToken);
-        }
+            // A valid interval can exceed the platform timer limit. Always measure against the reserved slot.
+            Int128 maximumTimerTicks = (Int128)MaximumTimerMilliseconds * _frequency / 1000;
+            Int128 remaining;
+            while ((remaining = slot - _timeProvider.GetTimestamp()) > 0)
+            {
+                long milliseconds = remaining > maximumTimerTicks
+                    ? MaximumTimerMilliseconds
+                    : (long)((remaining * 1000 - 1) / _frequency + 1);
+                await Task.Delay(TimeSpan.FromMilliseconds(milliseconds), _timeProvider, cancellationToken);
+            }
 
-        cancellationToken.ThrowIfCancellationRequested();
-        DebugRateLimitWaitCompleted(_logger);
+            cancellationToken.ThrowIfCancellationRequested();
+            DebugRateLimitWaitCompleted(_logger);
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _pendingWaiters);
+        }
     }
 }

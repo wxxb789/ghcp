@@ -575,12 +575,12 @@ public sealed class UpstreamTimeoutTests
                 closed = true;
             }
 
-            // The deadline ends the response within the bound: either the deadline aborted the
-            // stalled transport (closed without a terminator) or the flush drained in time and the
-            // response completed with its chunked terminator. A hang or a truncated chunk stream
-            // with a clean FIN fails.
-            await Assert.That(closed || completed).IsTrue();
-            await Assert.That(completed).IsEqualTo(EndsWithChunkTerminator(received));
+            // The deadline must reset the stalled transport: a clean `0\r\n\r\n` terminator would
+            // mean Kestrel completed a response the deadline was supposed to abort, and a hang
+            // would mean the producer never unwound.
+            await Assert.That(closed).IsTrue();
+            await Assert.That(completed).IsFalse();
+            await Assert.That(EndsWithChunkTerminator(received)).IsFalse();
         }
         finally
         {

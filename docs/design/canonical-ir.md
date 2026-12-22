@@ -167,7 +167,7 @@ strings with a versioned prefix and decode back to Responses `reasoning`/`compac
 | LocalRefusal | 403 (loopback guard, M365 peer gate), 400 (M365 path gate), 503 (M365 unavailable) | `invalid_request_error` | `rejectNonLoopbackPeer`, `pathRefusalResponse` |
 | MisdirectedHost | 421 | `invalid_request_error` | `pathRefusalResponse` in the account-routing wrapper |
 | NotFound | 404 | `not_found_error` ("Unknown endpoint. Check the request path.") | `localErrorType`, `NOT_FOUND_MESSAGE` |
-| QueueFull | 503 | `overloaded_error`, no `Retry-After`; `Upstream queue full` | upstream queue |
+| QueueFull | 503 | `overloaded_error`, no `Retry-After`; message names the bounded queue (`Upstream queue full`, `Approval queue full`, `Rate limit queue full`) | upstream queue, manual approval pending prompts, `--wait` rate-limit waiters (each capped at 1000) |
 | LocalCapacity | 429 / 529 / 504 | `rate_limit_error` / `overloaded_error` / `timeout_error` | upstream queue and recovery budget |
 | RateLimited | 429 | `rate_limit_error`, no `Retry-After`; `Rate limit exceeded` | local request guard |
 | ApprovalRejected | 403 | `forbidden`; `Request rejected` | manual approval |
