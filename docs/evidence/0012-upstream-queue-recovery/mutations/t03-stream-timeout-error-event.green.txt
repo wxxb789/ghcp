@@ -1,47 +1,48 @@
-commit: 8ad474f6bd19a820d32279a607e3d96782e649f7
+commit: 89a902f84ad95166b5400625a429f2259d3a72ee
 command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamTimeoutTests/*Stream*" --output detailed --show-test-results all --progress off
-restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Streams.cs:157
-Running tests from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Streams.cs:168
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
 Shutting down gracefully...
 Shutting down gracefully...
 Shutting down gracefully...
 warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
       Rate limit reached. Waiting 10 seconds before proceeding...
 Shutting down gracefully...
-passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/responses) (786ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/responses) (724ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/messages) (781ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/messages) (740ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     Shutting down gracefully...
     
   Error output
-passed RateLimitWaitIsNotPartOfUpstreamDeadline (787ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/chat/completions) (743ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RateLimitWaitIsNotPartOfUpstreamDeadline (743ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
   Standard output
     warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
           Rate limit reached. Waiting 10 seconds before proceeding...
     Shutting down gracefully...
     
   Error output
-passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/chat/completions) (786ms)
-  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
-  Standard output
-    Shutting down gracefully...
-    
-  Error output
-Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 647ms)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (1s 970ms)
 
   In process file artifacts produced:
-    - Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
 
 Test run summary: Passed!
   total: 4
   failed: 0
   succeeded: 4
   skipped: 0
-  duration: 2s 217ms
+  duration: 2s 941ms
