@@ -304,7 +304,17 @@ module SelfTest =
           rejects "egress-report.self-check-failed" "self-check-failed"
           rejects "egress-report.one-violation" "one-violation"
           rejects "egress-report.one-pending" "one-pending"
-          rejects "egress-report.two-reports" "two-reports" ]
+          rejects "egress-report.two-reports" "two-reports"
+          "test-egress.report-fields", lazy (
+              match TestEgress.evaluateDirectory (Path.Combine(directory, "fields")) with
+              | Ok summary ->
+                  let seals = summary.SealViolations |> List.map (fun value -> value.Test, value.Address, value.Completed)
+                  summary.Blind
+                  && seals = [ ("Ghcp.CodecTests.ExampleTests.Case", "192.0.2.1:9", true) ]
+                  && summary.Printed = [ "EGRESS one" ]
+                  && summary.Connects = 2,
+                  sprintf "blind=%b seals=%A printed=%A connects=%d" summary.Blind seals summary.Printed summary.Connects
+              | Error message -> false, message) ]
 
     let private writeFixtureFile (root: string) (relative: string) (content: string) : unit =
         let path = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar))
@@ -393,15 +403,11 @@ module SelfTest =
         try
             copyDirectory (fixtureRoot root "evidence-guard" "fail-old-text") tree
             initGitTree tree
-            let redPath = Path.Combine(tree, "docs", "evidence", "fail-old-text", "mutations", "old.red.txt")
-            let greenPath = Path.Combine(tree, "docs", "evidence", "fail-old-text", "mutations", "old.green.txt")
-            let redText = File.ReadAllText redPath
-            let greenText = File.ReadAllText greenPath
-            File.Delete redPath
-            File.Delete greenPath
+            let descriptorPath = Path.Combine(tree, "docs", "evidence", "fail-old-text", "mutations", "old.json")
+            let descriptorText = File.ReadAllText descriptorPath
+            File.Delete descriptorPath
             let sourceCommit = commitAll tree "chore: source"
-            File.WriteAllText(redPath, redText.Replace("PLACEHOLDER_COMMIT", sourceCommit))
-            File.WriteAllText(greenPath, greenText.Replace("PLACEHOLDER_COMMIT", sourceCommit))
+            File.WriteAllText(descriptorPath, descriptorText.Replace("PLACEHOLDER_COMMIT", sourceCommit))
             commitAll tree "chore: logs" |> ignore
             withEvidenceBase None (fun () -> evidenceRulesAt tree)
         finally
@@ -413,6 +419,17 @@ module SelfTest =
             withEvidenceBase (Some "no-such-ref")
                 (fun () -> evidenceRulesAt (fixtureRoot root "evidence-guard" caseName))
         | "fail-old-text" -> scanOldTextFixture root
+        | "fail-size" ->
+            let tree = evidenceTempTree "fixture-size"
+            try
+                copyDirectory (fixtureRoot root "evidence-guard" caseName) tree
+                writeFixtureFile tree "docs/evidence/fail-size/mutations/case.red.json"
+                    ("{\"schema\":1,\"cases\":[{\"name\":\"fixture.case\",\"passed\":false,\"rule\":\"\",\"rules\":[],\"detail\":\""
+                     + String.replicate 300000 "x"
+                     + "\"}]}")
+                withEvidenceBase None (fun () -> evidenceRulesAt tree)
+            finally
+                deleteTreeIfPresent tree
         | _ ->
             withEvidenceBase None (fun () -> evidenceRulesAt (fixtureRoot root "evidence-guard" caseName))
 
@@ -420,7 +437,7 @@ module SelfTest =
         let tree = evidenceTempTree "frozen-head"
         try
             writeFixtureFile tree ".harness/Fixture.fs" "let value = 1\n"
-            writeFixtureFile tree ".harness/evidence-frozen.txt" "# base\n"
+            writeFixtureFile tree ".harness/evidence-frozen.txt" ""
             writeFixtureFile tree "goals/0044-frozen-head-fixture.md" "# 0044\n\nStatus: Done\n"
             writeFixtureFile tree "docs/design.md"
                 "# design\n\n| Goal | Title | Status | Prerequisite |\n|---|---|---|---|\n| [0044](../goals/0044-frozen-head-fixture.md) | Fixture | Done | none |\n"
@@ -428,45 +445,66 @@ module SelfTest =
             let baseCommit = commitAll tree "chore: base"
             writeFixtureFile tree ".harness/evidence-frozen.txt" "0044-frozen-head-fixture\n"
             writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture.md"
-                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](0044-frozen-head-fixture/mutations/case.red.txt) | [green](0044-frozen-head-fixture/mutations/case.green.txt) | red |\n"
-            writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture/mutations/case.red.txt"
-                (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nmutation: .harness/Fixture.fs:1\n- let value = 2\n+ let value = 3\n\nFAIL fixture.case (detail)\nSELF-TEST: FAIL (1 cases)\n" baseCommit)
-            writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture/mutations/case.green.txt"
-                (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nrestored: .harness/Fixture.fs:1\n\nPASS fixture.case (detail)\nSELF-TEST: PASS (1 cases)\n" baseCommit)
+                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](0044-frozen-head-fixture/mutations/case.red.json) | [green](0044-frozen-head-fixture/mutations/case.green.json) | red |\n"
+            writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture/mutations/case.json"
+                (sprintf "{\n  \"schema\": 2,\n  \"commit\": \"%s\",\n  \"command\": \"dotnet fsi build.fsx self-test\",\n  \"mutation\": {\"path\": \".harness/Fixture.fs\", \"line\": 1, \"old\": \"let value = 2\", \"new\": \"let value = 3\"},\n  \"restored\": {\"path\": \".harness/Fixture.fs\", \"line\": 1}\n}\n" baseCommit)
+            writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture/mutations/case.red.json"
+                "{\"schema\":1,\"cases\":[{\"name\":\"fixture.case\",\"passed\":false,\"rule\":\"\",\"rules\":[],\"detail\":\"detail\"}]}\n"
+            writeFixtureFile tree "docs/evidence/0044-frozen-head-fixture/mutations/case.green.json"
+                "{\"schema\":1,\"cases\":[{\"name\":\"fixture.case\",\"passed\":true,\"rule\":\"\",\"rules\":[],\"detail\":\"\"}]}\n"
             commitAll tree "chore: head" |> ignore
             withEvidenceBase (Some baseCommit) (fun () -> evidenceRulesAt tree)
         finally
             deleteTreeIfPresent tree
 
     let private squashHistory () : string list * string list =
-        let tree = evidenceTempTree "squash"
-        try
-            writeFixtureFile tree "README.md" "fixture\n"
-            initGitTree tree
-            let baseCommit = commitAll tree "chore: base"
-            writeFixtureFile tree ".harness/Fixture.fs" "let value = 1\n"
-            let logCommit = commitAll tree "chore: branch log commit"
-            writeFixtureFile tree ".harness/Fixture.fs" "let value = 2\n"
-            writeFixtureFile tree "goals/0042-squash-goal.md" "# 0042\n\nStatus: Done\n"
-            writeFixtureFile tree "docs/design.md"
-                "# design\n\n| Goal | Title | Status | Prerequisite |\n|---|---|---|---|\n| [0042](../goals/0042-squash-goal.md) | Fixture | Done | none |\n"
-            writeFixtureFile tree "docs/evidence/0042-squash-goal.md"
-                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](0042-squash-goal/mutations/case.red.txt) | [green](0042-squash-goal/mutations/case.green.txt) | red |\n"
-            writeFixtureFile tree "docs/evidence/0042-squash-goal/mutations/case.red.txt"
-                (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nmutation: .harness/Fixture.fs:1\n- let value = 1\n+ let value = 9\n\nFAIL fixture.case (detail)\nSELF-TEST: FAIL (1 cases)\n" logCommit)
-            writeFixtureFile tree "docs/evidence/0042-squash-goal/mutations/case.green.txt"
-                (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nrestored: .harness/Fixture.fs:1\n\nPASS fixture.case (detail)\nSELF-TEST: PASS (1 cases)\n" logCommit)
-            commitAll tree "chore: branch edit" |> ignore
-            writeFixtureFile tree ".harness/evidence-frozen.txt" "0042-squash-goal\n"
-            runGit tree [ "add"; "-A" ] |> ignore
-            runGit tree [ "reset"; "--soft"; baseCommit ] |> ignore
-            runGit tree [ "-c"; "user.name=fixture"; "-c"; "user.email=fixture@example.invalid"; "commit"; "-q"; "-m"; "feat: Goal 0042 squash goal (#9)" ] |> ignore
-            let squashCommit = runGit tree [ "rev-parse"; "HEAD" ]
-            let withSquash = withEvidenceBase (Some squashCommit) (fun () -> evidenceRulesAt tree)
-            let withParent = withEvidenceBase (Some baseCommit) (fun () -> evidenceRulesAt tree)
-            withSquash, withParent
-        finally
-            deleteTreeIfPresent tree
+        // A frozen goal keeps v1 logs; the same squashed history read at its parent makes the goal
+        // non-frozen, so its v2 descriptor is checked against the branch log commit that the squash replaced.
+        let scan (v2: bool) (squashBase: bool) =
+            let tree = evidenceTempTree "squash"
+            try
+                writeFixtureFile tree "README.md" "fixture\n"
+                initGitTree tree
+                let baseCommit = commitAll tree "chore: base"
+                writeFixtureFile tree ".harness/Fixture.fs" "let value = 1\n"
+                let logCommit = commitAll tree "chore: branch log commit"
+                writeFixtureFile tree ".harness/Fixture.fs" "let value = 2\n"
+                writeFixtureFile tree "goals/0042-squash-goal.md" "# 0042\n\nStatus: Done\n"
+                writeFixtureFile tree "docs/design.md"
+                    "# design\n\n| Goal | Title | Status | Prerequisite |\n|---|---|---|---|\n| [0042](../goals/0042-squash-goal.md) | Fixture | Done | none |\n"
+                let extension = if v2 then "json" else "txt"
+                writeFixtureFile tree "docs/evidence/0042-squash-goal.md"
+                    (sprintf "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| `case` | `.harness/Fixture.fs:1` changes the value | `harness:fixture.case` | [red](0042-squash-goal/mutations/case.red.%s) | [green](0042-squash-goal/mutations/case.green.%s) | red |\n" extension extension)
+                let redRelative = "docs/evidence/0042-squash-goal/mutations/case.red." + extension
+                let greenRelative = "docs/evidence/0042-squash-goal/mutations/case.green." + extension
+                if v2 then
+                    writeFixtureFile tree "docs/evidence/0042-squash-goal/mutations/case.json"
+                        (sprintf "{\n  \"schema\": 2,\n  \"commit\": \"%s\",\n  \"command\": \"dotnet fsi build.fsx self-test\",\n  \"mutation\": {\"path\": \".harness/Fixture.fs\", \"line\": 1, \"old\": \"let value = 1\", \"new\": \"let value = 9\"},\n  \"restored\": {\"path\": \".harness/Fixture.fs\", \"line\": 1}\n}\n" logCommit)
+                    writeFixtureFile tree redRelative
+                        "{\"schema\":1,\"cases\":[{\"name\":\"fixture.case\",\"passed\":false,\"rule\":\"\",\"rules\":[],\"detail\":\"expected\"}]}\n"
+                    writeFixtureFile tree greenRelative
+                        "{\"schema\":1,\"cases\":[{\"name\":\"fixture.case\",\"passed\":true,\"rule\":\"\",\"rules\":[],\"detail\":\"\"}]}\n"
+                else
+                    writeFixtureFile tree redRelative
+                        (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nmutation: .harness/Fixture.fs:1\n- let value = 1\n+ let value = 9\nFAIL fixture.case\nSELF-TEST: FAIL\n" logCommit)
+                    writeFixtureFile tree greenRelative
+                        (sprintf "commit: %s\ncommand: dotnet fsi build.fsx self-test\nrestored: .harness/Fixture.fs:1\nPASS fixture.case\nSELF-TEST: PASS\n" logCommit)
+                    let redHash = EvidenceResults.fileSha256 (Path.Combine(tree, redRelative)) |> Option.defaultValue ""
+                    let greenHash = EvidenceResults.fileSha256 (Path.Combine(tree, greenRelative)) |> Option.defaultValue ""
+                    writeFixtureFile tree "docs/evidence/v1-manifest.json"
+                        (sprintf "{\n  \"schema\": 1,\n  \"files\": {\n    \"%s\": \"%s\",\n    \"%s\": \"%s\"\n  }\n}\n" redRelative redHash greenRelative greenHash)
+                commitAll tree "chore: branch edit" |> ignore
+                writeFixtureFile tree ".harness/evidence-frozen.txt" "0042-squash-goal\n"
+                runGit tree [ "add"; "-A" ] |> ignore
+                runGit tree [ "reset"; "--soft"; baseCommit ] |> ignore
+                runGit tree [ "-c"; "user.name=fixture"; "-c"; "user.email=fixture@example.invalid"; "commit"; "-q"; "-m"; "feat: Goal 0042 squash goal (#9)" ] |> ignore
+                let squashCommit = runGit tree [ "rev-parse"; "HEAD" ]
+                let evidenceBase = if squashBase then squashCommit else baseCommit
+                withEvidenceBase (Some evidenceBase) (fun () -> evidenceRulesAt tree)
+            finally
+                deleteTreeIfPresent tree
+
+        scan false true, scan true false
 
     let private bootstrapCase () : bool * string =
         let tree = evidenceTempTree "bootstrap"
@@ -523,7 +561,11 @@ module SelfTest =
               try
                   let check text tableStatus frozen =
                       writeFixtureFile tree goal text
-                      let findings = EvidenceLifecycle.lifecycleFindings tree [ (stem, tableStatus, 1) ] frozen []
+                      let entries =
+                          match EvidenceResults.readMarkdown tree [ goal ] with
+                          | Ok files -> EvidenceLifecycle.goalEntriesFrom files [ goal ]
+                          | Error _ -> []
+                      let findings = EvidenceLifecycle.lifecycleFindings tree [ (stem, tableStatus, 1) ] entries frozen []
                       findings |> List.map _.Rule
                   let doneWithSpaces = check "# Status\n\nStatus:  Done\n" "Done" [ stem ]
                   let unknown = check "# Status\n\nStatus: Finished\n" "Ready" []
@@ -536,7 +578,12 @@ module SelfTest =
     let private locCapName = "loc.cap"
 
     let private catalog =
-        locCapName :: (SelfTestMore.primitiveCaseNames @ SelfTestScrape.primitiveCaseNames @ SelfTestSecurity.primitiveCaseNames @ SelfTestCli.caseNames)
+        locCapName
+        :: (SelfTestMore.primitiveCaseNames
+            @ SelfTestScrape.primitiveCaseNames
+            @ SelfTestSecurity.primitiveCaseNames
+            @ SelfTestCli.caseNames
+            @ SelfTestEvidence.primitiveCaseNames)
 
     let configureCatalog () = AnalyzerHost.setSelfTestCases catalog
 
@@ -605,19 +652,7 @@ module SelfTest =
                       directory.Delete(true)) ]
 
     let private verdictCases root =
-        let totals name lines expected =
-            name, lazy (
-                let actual = DotNet.summaryTotals lines
-                actual = expected, sprintf "%A" actual)
-
-        [ // SGR colour plus the trailing cursor sequence emitted by the runner.
-          totals "dotnet.summary-ansi" [| "\u001b[m  total: 14"; "\u001b[31mfailed: 0\u001b[m"; "\u001b[?25h" |] (Some(14, 0))
-          totals "dotnet.summary-plain" [| "  total: 21"; "failed: 1" |] (Some(21, 1))
-          totals "dotnet.summary-incomplete" [| "\u001b[m  total: 14" |] None
-          "dotnet.failed-test-names", lazy (
-              let names = DotNet.failedTestNamesFromText "\u001b[31mfailed\u001b[m Ns.Class.Method \u001b[90m(1s 538ms)\u001b[m\n  total: 3\nfailed: 1\nfailed Ns.Class.Other(\"a b\") (12ms)\nfailed with 1 error(s)\nfailed Ns.Class.Method (900ms)"
-              names = [ "Ns.Class.Method"; "Ns.Class.Other(\"a b\")" ], sprintf "%A" names)
-          "smoke.failed-case-detail", lazy (
+        [ "smoke.failed-case-detail", lazy (
               let detail = SmokeSupport.failedCaseDetail [ { Name = "ok"; Passed = true; Detail = "fine" }; { Name = "bad"; Passed = false; Detail = "boom" } ]
               detail = "bad (boom)", detail)
           "dotnet.telemetry-environment", lazy (

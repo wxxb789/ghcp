@@ -8,6 +8,10 @@ open System.Text.Json
 open FSharp.Compiler.CodeAnalysis
 open FSharp.Compiler.Diagnostics
 open FSharp.Compiler.Syntax
+open Markdig
+open Markdig.Extensions.Tables
+open Markdig.Syntax
+open Markdig.Syntax.Inlines
 open Microsoft.CodeAnalysis
 open Microsoft.CodeAnalysis.CSharp
 
@@ -111,6 +115,217 @@ module HostMain =
                           | _ -> failwith "a #load must name a literal path" ]
         File.WriteAllText(outPath, JsonSerializer.Serialize loads)
 
+    let private markdownPipeline =
+        MarkdownPipelineBuilder().UsePipeTables().UsePreciseSourceLocation().Build()
+
+    let private markdownChildren (node: MarkdownObject) : seq<MarkdownObject> =
+        seq {
+            match node with
+            | :? LeafBlock as leaf when not (isNull leaf.Inline) -> yield leaf.Inline :> MarkdownObject
+            | _ ->
+                match box node with
+                | :? System.Collections.IEnumerable as items ->
+                    for item in items do
+                        match item with
+                        | :? MarkdownObject as child -> yield child
+                        | _ -> ()
+                | _ -> ()
+        }
+
+    let rec private markdownDescendants (node: MarkdownObject) =
+        seq {
+            for child in markdownChildren node do
+                yield child
+                yield! markdownDescendants child
+        }
+
+    let private inlineText (node: MarkdownObject) =
+        let builder = System.Text.StringBuilder()
+
+        let rec visit (item: MarkdownObject) =
+            match item with
+            | :? LiteralInline as literal -> builder.Append(literal.Content.ToString()) |> ignore
+            | :? CodeInline as code -> builder.Append(code.Content) |> ignore
+            | :? LineBreakInline -> builder.Append(' ') |> ignore
+            | :? AutolinkInline as link -> builder.Append(link.Url) |> ignore
+            | :? LeafBlock as leaf when not (isNull leaf.Inline) -> visit leaf.Inline
+            | _ ->
+                for child in markdownChildren item do
+                    visit child
+
+        visit node
+        builder.ToString()
+
+    let private writeMarkdown (paths: string list) (outPath: string) =
+        use stream = new FileStream(outPath, FileMode.Create, FileAccess.Write, FileShare.Read)
+        use writer = new Utf8JsonWriter(stream, JsonWriterOptions(Indented = false))
+        writer.WriteStartObject()
+        writer.WriteNumber("schema", 1)
+        writer.WriteStartArray("files")
+
+        for path in paths do
+            let document = Markdown.Parse(File.ReadAllText path, markdownPipeline)
+            let headings = ResizeArray<HeadingBlock>()
+            let paragraphs = ResizeArray<ParagraphBlock>()
+            let tables = ResizeArray<Table>()
+            let tableCellNodes = ResizeArray<MarkdownObject>()
+            let linkPositions = ResizeArray<MarkdownObject * int * int>()
+
+            for item in markdownDescendants document do
+                match item with
+                | :? HeadingBlock as heading -> headings.Add heading
+                | :? Table as table -> tables.Add table
+                | _ -> ()
+
+            for table in tables do
+                for row in markdownChildren table do
+                    match row with
+                    | :? TableRow as tableRow ->
+                        let mutable column = 0
+
+                        for cell in markdownChildren tableRow do
+                            for node in markdownDescendants cell do
+                                tableCellNodes.Add node
+
+                                match node with
+                                | :? LinkInline as link -> linkPositions.Add(link, column, tableRow.Line + 1)
+                                | :? AutolinkInline as link -> linkPositions.Add(link, column, tableRow.Line + 1)
+                                | _ -> ()
+
+                            column <- column + 1
+                    | _ -> ()
+
+            for item in markdownDescendants document do
+                match item with
+                | :? ParagraphBlock as paragraph ->
+                    if not (tableCellNodes |> Seq.exists (fun node -> obj.ReferenceEquals(node, paragraph))) then
+                        paragraphs.Add paragraph
+                | _ -> ()
+
+            writer.WriteStartObject()
+            writer.WriteString("path", path)
+            writer.WriteStartArray("headings")
+
+            for heading in headings do
+                writer.WriteStartObject()
+                writer.WriteNumber("level", heading.Level)
+                writer.WriteNumber("line", heading.Line + 1)
+                writer.WriteString("text", inlineText heading)
+                writer.WriteEndObject()
+
+            writer.WriteEndArray()
+            writer.WriteStartArray("paragraphs")
+
+            for paragraph in paragraphs do
+                writer.WriteStartObject()
+                writer.WriteNumber("line", paragraph.Line + 1)
+                writer.WriteString("text", inlineText paragraph)
+                writer.WriteEndObject()
+
+            writer.WriteEndArray()
+            writer.WriteStartArray("tables")
+
+            for table in tables do
+                let section =
+                    headings
+                    |> Seq.filter (fun heading -> heading.Line < table.Line)
+                    |> Seq.tryLast
+
+                let rows =
+                    markdownChildren table
+                    |> Seq.choose (function
+                        | :? TableRow as row -> Some row
+                        | _ -> None)
+                    |> Seq.toList
+
+                let header = rows |> List.tryFind (fun row -> row.IsHeader) |> Option.defaultValue (if rows.IsEmpty then null else rows.Head)
+                let bodyRows = rows |> List.filter (fun row -> not row.IsHeader)
+
+                writer.WriteStartObject()
+                writer.WriteNumber("line", table.Line + 1)
+                writer.WriteString("section", section |> Option.map inlineText |> Option.defaultValue "")
+
+                match section with
+                | Some heading ->
+                    writer.WriteNumber("sectionLevel", heading.Level)
+                    writer.WriteNumber("sectionLine", heading.Line + 1)
+                | None ->
+                    writer.WriteNumber("sectionLevel", 0)
+                    writer.WriteNumber("sectionLine", 0)
+
+                writer.WriteNumber("headerLine", if isNull header then 0 else header.Line + 1)
+                writer.WriteStartArray("header")
+
+                if not (isNull header) then
+                    for cell in markdownChildren header do
+                        writer.WriteStringValue(inlineText cell)
+
+                writer.WriteEndArray()
+                writer.WriteStartArray("rows")
+
+                for row in bodyRows do
+                    writer.WriteStartObject()
+                    writer.WriteNumber("line", row.Line + 1)
+                    writer.WriteStartArray("cells")
+
+                    for cell in markdownChildren row do
+                        writer.WriteStartObject()
+                        writer.WriteString("text", inlineText cell)
+                        writer.WriteStartArray("links")
+
+                        for child in markdownDescendants cell do
+                            match child with
+                            | :? LinkInline as link -> writer.WriteStringValue(if isNull link.Url then "" else link.Url)
+                            | :? AutolinkInline as link -> writer.WriteStringValue(link.Url)
+                            | _ -> ()
+
+                        writer.WriteEndArray()
+                        writer.WriteEndObject()
+
+                    writer.WriteEndArray()
+                    writer.WriteEndObject()
+
+                writer.WriteEndArray()
+                writer.WriteEndObject()
+
+            writer.WriteEndArray()
+            writer.WriteStartArray("links")
+
+            for item in markdownDescendants document do
+                let addLink (url: string) (image: bool) (definition: bool) (line: int) =
+                    let position =
+                        linkPositions
+                        |> Seq.tryFind (fun (node, _, _) -> obj.ReferenceEquals(node, item))
+                        |> Option.map (fun (_, column, rowLine) -> column, rowLine)
+                    writer.WriteStartObject()
+                    writer.WriteNumber("line", line)
+                    writer.WriteString("url", if isNull url then "" else url)
+                    writer.WriteBoolean("image", image)
+                    writer.WriteBoolean("definition", definition)
+
+                    match position with
+                    | Some(column, rowLine) ->
+                        writer.WriteNumber("column", column)
+                        writer.WriteNumber("rowLine", rowLine)
+                    | None ->
+                        writer.WriteNumber("column", -1)
+                        writer.WriteNumber("rowLine", 0)
+
+                    writer.WriteEndObject()
+
+                match item with
+                | :? LinkInline as link -> addLink link.Url link.IsImage false (link.Line + 1)
+                | :? AutolinkInline as link -> addLink link.Url false false (link.Line + 1)
+                | :? LinkReferenceDefinition as definition -> addLink definition.Url false true (definition.Line + 1)
+                | _ -> ()
+
+            writer.WriteEndArray()
+            writer.WriteEndObject()
+
+        writer.WriteEndArray()
+        writer.WriteEndObject()
+        writer.Flush()
+
     let private runServer directory pipeName =
         use pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut)
         pipe.Connect(120000)
@@ -133,6 +348,11 @@ module HostMain =
                             0
                         | 3 -> ScanParityRules.run (reader.ReadString()) (reader.ReadString())
                         | 4 -> sourceLiteral (Path.Combine(directory, "msbuild.json")) outPath (reader.ReadBoolean())
+                        | 5 ->
+                            let count = reader.ReadInt32()
+                            let paths = [ for _ in 1 .. count -> reader.ReadString() ]
+                            writeMarkdown paths outPath
+                            0
                         | _ -> failwithf "unknown analyzer host request %d" value
                     with ex ->
                         Console.Error.WriteLine(ex.ToString())

@@ -117,7 +117,7 @@ if wroteArtifacts then Console.Error.WriteLine "a whitespace-only filter started
 let missingCode, missingOutput, missingError =
     invoke [| "self-test"; "--filter"; "no-such-case"; "--json"; "missing.json" |]
 let selectedCode, _, selectedError =
-    invoke [| "self-test"; "--filter"; "dotnet.summary-plain"; "--json"; "selected.json" |]
+    invoke [| "self-test"; "--filter"; "dotnet.telemetry-environment"; "--json"; "selected.json" |]
 let ruleCode, ruleOutput, ruleError =
     invoke [| "self-test"; "--json"; "--filter"; "scan.sdk-mismatch" |]
 let blankPathCode, blankPathOutput, _ = invoke [| "self-test"; "--json"; "" |]
@@ -129,7 +129,7 @@ let selectedCases (json: string) =
 let missing = missingCode = 1 && missingError = "" &&
               missingOutput = "0 cases matched filter 'no-such-case'" + Environment.NewLine &&
               selectedCases (File.ReadAllText "missing.json") = []
-let selected = selectedCode = 0 && selectedError = "" && selectedCases (File.ReadAllText "selected.json") = [ "dotnet.summary-plain", true, "", [] ]
+let selected = selectedCode = 0 && selectedError = "" && selectedCases (File.ReadAllText "selected.json") = [ "dotnet.telemetry-environment", true, "" ]
 let ruleBearing = ruleCode = 0 && ruleError = "" && selectedCases ruleOutput = [ "scan.sdk-mismatch", true, "SCAN.sdk-mismatch", [ "SCAN.sdk-mismatch" ] ]
 if not (missing && selected) then Console.Error.WriteLine "self-test evaluated work outside its selection"
 if not ruleBearing then Console.Error.WriteLine "self-test JSON did not carry the selected guard rule"

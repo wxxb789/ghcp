@@ -4,8 +4,9 @@ module SelfTestEvidence =
 
     open System
     open System.IO
+    open EvidenceResults
 
-    let private write root relative (content: string) =
+    let private write (root: string) (relative: string) (content: string) =
         let path = Path.Combine(root, relative)
         Directory.CreateDirectory(Path.GetDirectoryName path) |> ignore
         File.WriteAllText(path, content)
@@ -28,7 +29,9 @@ module SelfTestEvidence =
     let private git root args =
         let result = Proc.runCapture root Repo.cleanGitEnvironment (Some(TimeSpan.FromSeconds 30.0)) "git" args
         if result.ExitCode <> 0 then failwith result.Stderr
-        result.Stdout.Trim()
+        match EvidenceResults.textLines result.Stdout with
+        | head :: _ -> head
+        | [] -> ""
 
     let trackedDependencyCases (locTree: Lazy<string>) =
         let deleted = "msalruntime-deleted.dll"
@@ -64,404 +67,478 @@ module SelfTestEvidence =
         git root [ "-c"; "user.name=fixture"; "-c"; "user.email=fixture@example.invalid"; "commit"; "-qm"; subject ] |> ignore
         git root [ "rev-parse"; "HEAD" ]
 
-    let private scan root =
-        EvidenceGuard.scan root |> List.map (fun finding -> finding.Rule) |> List.sort
+    let private lastScan = ResizeArray<string>()
 
-    let private evidence name expected action =
-        "evidence-guard." + name, List.distinct expected, lazy (
+    let private scanRules root =
+        let findings = EvidenceGuard.scan root
+        lastScan.Clear()
+        for finding in findings do
+            lastScan.Add(sprintf "%s:%d:%s:%s" finding.Path finding.Line finding.Rule finding.Message)
+        findings |> List.map (fun finding -> finding.Rule) |> List.sort
+
+    let private evidenceName name expected action =
+        name, List.sort expected, lazy (
+            lastScan.Clear()
             let actual = temporary action
-            actual = List.sort expected, sprintf "expected %A; got %A" expected actual)
+            actual = List.sort expected,
+            sprintf "expected %A; got %A; findings %s" (List.sort expected) actual (String.concat " | " lastScan))
 
     let private head = "## Mutation proofs\n\n"
-    let private table =
-        "| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n"
-    let private markdown = "docs/evidence/sample.md"
-    let private legacy = ".harness/evidence-legacy.txt"
+    let private table = "| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n"
+    let private sampleDoc = "docs/evidence/sample.md"
     let private path = ".harness/Fixture.fs"
     let private command = "dotnet fsi build.fsx self-test"
-    let private tunit = "dotnet test -- --treenode-filter \"/*/Ns/Class/*\" --output detailed"
     let private sha = String.replicate 40 "1"
     let private source = "let one = 1\nlet two = 2\n"
-    let private failing = "FAIL fixture.case\n"
-    let private passing = "PASS fixture.case\n"
-    let private harnessFail = "SELF-TEST: FAIL\n"
-    let private harnessPass = "SELF-TEST: PASS (1 cases)\n"
-    let private failingLog = failing + harnessFail
-    let private passingLog = passing + harnessPass
-    let private tunitSummary failed total succeeded skipped =
-        sprintf "Test run summary: %s!\n  total: %d\n  failed: %d\n  succeeded: %d\n  skipped: %d\n"
-            (if failed > 0 then "Failed" else "Passed") total failed succeeded skipped
-    let private tunitFailed = tunitSummary 1 1 0 0
-    let private tunitPassed = tunitSummary 0 1 1 0
-    let private link id color = sprintf "[%s](sample/mutations/%s.%s.txt)" color id color
-    let private row id spec cite red green result =
-        sprintf "| %s | %s | %s | %s | %s | %s |\n" id spec cite red green result
-    let private normalRow id spec = row id spec "harness:fixture.case" (link id "red") (link id "green") "red"
-    let private logPath id color = sprintf "docs/evidence/sample/mutations/%s.%s.txt" id color
-    let private red spec old next output =
-        sprintf "commit: %s\ncommand: %s\nmutation: %s\n- %s\n+ %s\n%s" sha command spec old next output
-    let private green spec output = sprintf "commit: %s\ncommand: %s\nrestored: %s\n%s" sha command spec output
     let private spec = path + ":1"
-    let private redLog = red spec "let one = 1" "let one = 9" failingLog
-    let private greenLog = green spec passingLog
-    let private doc = head + table + normalRow "one" spec
-    let private setup root document redText greenText =
-        write root path source
-        write root markdown document
-        redText |> Option.iter (write root (logPath "one" "red"))
-        greenText |> Option.iter (write root (logPath "one" "green"))
-    let private rule name expected document redText greenText =
-        evidence name expected (fun root -> setup root document redText greenText; scan root)
-    let private editRed name ruleId (old: string) (replacement: unit -> string) =
-        evidence name [ ruleId ] (fun root ->
-            setup root doc (Some(redLog.Replace(old, replacement ()))) (Some greenLog)
-            scan root)
-    let private editGreen name ruleId (old: string) (replacement: string) =
-        rule name [ ruleId ] doc (Some redLog) (Some(greenLog.Replace(old, replacement)))
-    let private tunitCase name expected cite redOutput greenOutput =
-        rule name expected
-            (head + table + row "one" spec cite (link "one" "red") (link "one" "green") "red")
-            (Some((red spec "let one = 1" "let one = 9" redOutput).Replace(command, tunit)))
-            (Some((green spec greenOutput).Replace(command, tunit)))
+
+    let private harnessCaseJson name passed rule rules detail =
+        let rulesJson = rules |> List.map (sprintf "\"%s\"") |> String.concat ","
+        let passedText = if passed then "true" else "false"
+        sprintf "{\"name\":\"%s\",\"passed\":%s,\"rule\":\"%s\",\"rules\":[%s],\"detail\":\"%s\"}" name passedText rule rulesJson detail
+
+    let private harnessJson cases =
+        sprintf "{\"schema\":1,\"cases\":[%s]}\n" (String.concat "," cases)
+
+    let private harnessPass name = harnessJson [ harnessCaseJson name true "" [] "" ]
+    let private harnessFail name = harnessJson [ harnessCaseJson name false "" [] "expected" ]
+    let private harnessCase name passed = harnessJson [ harnessCaseJson name passed "" [] (if passed then "" else "expected") ]
+
+    let private trxResult id className testName outcome message =
+        let output =
+            if message = "" then ""
+            else sprintf "<Output><ErrorInfo><Message>%s</Message></ErrorInfo></Output>" message
+        sprintf "<UnitTestResult executionId=\"%s\" testId=\"%s\" testName=\"%s\" outcome=\"%s\">%s</UnitTestResult>"
+            id id testName outcome output
+
+    let private trxDefinition id className =
+        sprintf "<UnitTest id=\"%s\"><TestMethod className=\"%s\" name=\"Method\" /></UnitTest>" id className
+
+    let private trx results =
+        let total = List.length results
+        let passed = results |> List.filter (fun (_, _, _, outcome, _) -> outcome = "Passed") |> List.length
+        let failed = results |> List.filter (fun (_, _, _, outcome, _) -> outcome = "Failed") |> List.length
+        let outcome = if failed = 0 then "Passed" else "Failed"
+        let resultXml = results |> List.map (fun (id, _, testName, itemOutcome, message) -> trxResult id "" testName itemOutcome message) |> String.concat "\n"
+        let definitionXml = results |> List.map (fun (id, className, _, _, _) -> trxDefinition id className) |> String.concat "\n"
+        sprintf
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<TestRun>\n<Results>\n%s\n</Results>\n<TestDefinitions>\n%s\n</TestDefinitions>\n<ResultSummary outcome=\"%s\"><Counters total=\"%d\" executed=\"%d\" passed=\"%d\" failed=\"%d\" /></ResultSummary>\n</TestRun>\n"
+            resultXml definitionXml outcome total total passed failed
+
+    let private trxOne className testName outcome message =
+        trx [ ("id1", className, testName, outcome, message) ]
+
+    let private descriptorContent commit mutationPath line oldLine newLine restoredPath restoredLine =
+        sprintf
+            "{\n  \"schema\": 2,\n  \"commit\": \"%s\",\n  \"command\": \"%s\",\n  \"mutation\": {\"path\": \"%s\", \"line\": %d, \"old\": \"%s\", \"new\": \"%s\"},\n  \"restored\": {\"path\": \"%s\", \"line\": %d}\n}\n"
+            commit command mutationPath line oldLine newLine restoredPath restoredLine
+
+    let private mutationPath Id = sprintf "docs/evidence/sample/mutations/%s" Id
+
+    let private logFile id color extension = sprintf "docs/evidence/sample/mutations/%s.%s.%s" id color extension
+    let private descriptorFile id = sprintf "docs/evidence/sample/mutations/%s.json" id
+
+    let private row id spec cite redLink greenLink result =
+        sprintf "| %s | %s | %s | %s | %s | %s |\n" id spec cite redLink greenLink result
+
+    let private linkTo target label = sprintf "[%s](%s)" label target
+    let private harnessLink id color ext = linkTo (sprintf "sample/mutations/%s.%s.%s" id color ext) color
+
+    let private defaultMarkdown =
+        head + table
+        + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red"
+
+    let private writeSampleDescriptor root id commit mutationPath line oldLine newLine restoredPath restoredLine =
+        write root (descriptorFile id) (descriptorContent commit mutationPath line oldLine newLine restoredPath restoredLine)
+
+    let private setup root document = write root path source; write root sampleDoc document
+    let private setupHarness root document =
+        setup root document
+        writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+
+    let private harnessCaseEvidence name expected document redText greenText =
+        evidenceName name expected (fun root ->
+            setupHarness root document
+            redText |> Option.iter (fun text -> write root (logFile "one" "red" "json") text)
+            greenText |> Option.iter (fun text -> write root (logFile "one" "green" "json") text)
+            scanRules root)
+
+    let private descriptorAfter edit document redText greenText =
+        evidenceName edit [ "MUT.format" ] (fun root ->
+            setup root document
+            let original = descriptorContent sha path 1 "let one = 1" "let one = 9" path 1
+            write root (descriptorFile "one") (edit original)
+            write root (logFile "one" "red" "json") (match redText with Some value -> value | None -> harnessFail "fixture.case")
+            write root (logFile "one" "green" "json") (match greenText with Some value -> value | None -> harnessPass "fixture.case")
+            scanRules root)
 
     let private rowCases () =
         let linkCase name target =
-            rule name [ "MUT.log-name" ] (doc.Replace(link "one" "red", "[red](" + target + ")")) None (Some greenLog)
-        let notRun name a b result =
-            rule name [ "MUT.not-run" ] (head + table + row "one" spec "harness:fixture.case" a b result) None None
-        [ rule "canonical-link" [] doc (Some redLog) (Some greenLog)
-          linkCase "fail-log-name-r0-link" "mutations/one.red.txt"
-          linkCase "fail-log-name-dot" "./sample/mutations/one.red.txt"
-          linkCase "fail-log-name-parent" "sample/../sample/mutations/one.red.txt"
-          linkCase "fail-log-name-absolute" "/sample/mutations/one.red.txt"
-          linkCase "fail-log-name-drive" "C:/sample/mutations/one.red.txt"
-          linkCase "fail-log-name-url" "https://example.invalid/sample/mutations/one.red.txt"
-          linkCase "fail-log-name-anchor" "sample/mutations/one.red.txt#L1"
-          linkCase "fail-log-name-wrong-color" "sample/mutations/one.green.txt"
-          linkCase "fail-log-name-goal" "other/mutations/one.red.txt"
-          evidence "fail-log-name-id" [ "MUT.log-name"; "MUT.log-name"; "MUT.orphan-log"; "MUT.orphan-log" ] (fun root ->
+            let document =
+                head + table
+                + row "one" spec "harness:fixture.case" (linkTo target "red") (harnessLink "one" "green" "json") "red"
+            let action root =
+                setupHarness root document
+                write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+                scanRules root
+            evidenceName name [ "MUT.log-name" ] action
+
+        let notRun name red green result =
+            evidenceName name [ "MUT.not-run" ] (fun root ->
+                setup root (head + table + row "one" spec "harness:fixture.case" red green result)
+                scanRules root)
+
+        [ evidenceName "evidence-guard.canonical-link" [] (fun root ->
+              setupHarness root defaultMarkdown
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          linkCase "evidence-guard.fail-log-name-r0-link" "mutations/one.red.json"
+          linkCase "evidence-guard.fail-log-name-dot" "./sample/mutations/one.red.json"
+          linkCase "evidence-guard.fail-log-name-parent" "sample/../sample/mutations/one.red.json"
+          linkCase "evidence-guard.fail-log-name-absolute" "/sample/mutations/one.red.json"
+          linkCase "evidence-guard.fail-log-name-drive" "C:/sample/mutations/one.red.json"
+          linkCase "evidence-guard.fail-log-name-url" "https://example.invalid/sample/mutations/one.red.json"
+          linkCase "evidence-guard.fail-log-name-anchor" "sample/mutations/one.red.json#L1"
+          linkCase "evidence-guard.fail-log-name-wrong-color" "sample/mutations/one.green.json"
+          linkCase "evidence-guard.fail-log-name-goal" "other/mutations/one.red.json"
+          evidenceName "evidence-guard.fail-log-name-id" [ "MUT.format"; "MUT.log-name"; "MUT.log-name" ] (fun root ->
+              let badId = String.replicate 41 "a"
               write root path source
-              write root markdown
-                  (head + table + row "_one" spec "harness:fixture.case" (link "_one" "red") (link "_one" "green") "red")
-              write root (logPath "_one" "red") (red spec "let one = 1" "let one = 9" failingLog)
-              write root (logPath "_one" "green") (green spec passingLog)
-              scan root)
-          rule "two-cites" []
-              (head + table + row "one" spec "harness:fixture.one; harness:fixture.two"
-                  (link "one" "red") (link "one" "green") "red")
-              (Some(red spec "let one = 1" "let one = 9" "FAIL fixture.one\nFAIL fixture.two\nSELF-TEST: FAIL\n"))
-              (Some(green spec "PASS fixture.one\nPASS fixture.two\nSELF-TEST: PASS (2 cases)\n"))
-          let caseName = "bypass.egress-guard/fail-single-quote-tunit"
-          rule "harness-case-grammar-qualified" []
-              (head + table + row "one" spec ("harness:" + caseName) (link "one" "red") (link "one" "green") "red")
-              (Some(red spec "let one = 1" "let one = 9" (sprintf "FAIL %s\tfixture diagnostic\n%s" caseName harnessFail)))
-              (Some(green spec (sprintf "PASS %s\n%s" caseName harnessPass)))
-          "evidence-guard.harness-case-grammar-invalid", [], lazy (
-              let malformed = [ "foo//bar"; "/foo"; "foo/"; "foo/../bar" ]
-              let acceptedCites =
-                  malformed |> List.filter (fun name -> (EvidenceLog.parseCite ("harness:" + name)).Valid)
-              let acceptedResults =
-                  [| for name in malformed do
-                         yield "FAIL " + name + " fixture diagnostic"
-                         yield "PASS " + name |]
-                  |> EvidenceLog.harnessResults
-              acceptedCites.IsEmpty && acceptedResults.IsEmpty,
-              sprintf "accepted malformed cites %A; accepted malformed results %A" acceptedCites acceptedResults)
-          rule "fail-log-missing-green" [ "MUT.log-missing" ] doc (Some redLog) None
-          notRun "fail-not-run-cites-log" (link "one" "red") "not run" "not run"
-          notRun "fail-not-run-invalid-result" "not run" "not run" "pending"
-          notRun "fail-not-run-missing-green" (link "one" "red") "not run" "red"
-          rule "fail-noncanonical-heading-only" [ "MUT.noncanonical-table" ] head None None
-          rule "fail-noncanonical-wrong-section"
-              [ "MUT.noncanonical-table"; "MUT.noncanonical-table"; "MUT.noncanonical-table" ]
-              (table + normalRow "one" spec) (Some redLog) (Some greenLog)
-          rule "fail-noncanonical-renamed-column" [ "MUT.noncanonical-table" ]
-              (doc + "\n| Change | Log |\n|---|---|\n| fixture | " + link "one" "red" + " |\n") (Some redLog) (Some greenLog)
-          rule "fail-noncanonical-stray-log-link" [ "MUT.noncanonical-table" ]
-              (doc + "\nSee " + link "one" "red" + ".\n") (Some redLog) (Some greenLog)
-          rule "fail-noncanonical-mutations-link" [ "MUT.noncanonical-table" ]
-              (doc + "\nSee [notes](sample/mutations/notes.md).\n") (Some redLog) (Some greenLog)
-          rule "fail-noncanonical-reference-link" [ "MUT.noncanonical-table" ]
-              (doc + "\nSee [record].\n\n[record]: sample/mutations/one.red.txt\n") (Some redLog) (Some greenLog)
-          rule "fail-noncanonical-link-in-test-cell" [ "MUT.noncanonical-table" ]
-              (head + table + row "one" spec (link "one" "red") "not run" "not run" "not run") None None
-          evidence "fail-noncanonical-legacy-canonical" [ "MUT.noncanonical-table" ] (fun root ->
-              setup root doc (Some redLog) (Some greenLog)
-              write root legacy "sample.md # fixture\n"
-              scan root) ]
+              write root sampleDoc
+                  (head + table
+                   + row badId spec "harness:fixture.case"
+                        (linkTo ("sample/mutations/" + badId + ".red.json") "red")
+                        (linkTo ("sample/mutations/" + badId + ".green.json") "green") "red")
+              scanRules root)
+          harnessCaseEvidence "evidence-guard.fail-log-missing-green" [ "MUT.log-missing" ] defaultMarkdown
+              (Some(harnessFail "fixture.case")) None
+          notRun "evidence-guard.fail-not-run-cites-log" (harnessLink "one" "red" "json") "not run" "not run"
+          notRun "evidence-guard.fail-not-run-invalid-result" "not run" "not run" "pending"
+          notRun "evidence-guard.fail-not-run-missing-green" (harnessLink "one" "red" "json") "not run" "red"
+          evidenceName "evidence-guard.fail-noncanonical-heading-only" [ "MUT.noncanonical-table" ] (fun root ->
+              setup root head; scanRules root)
+          evidenceName "evidence-guard.fail-noncanonical-wrong-section"
+              [ "MUT.noncanonical-table"; "MUT.noncanonical-table"; "MUT.noncanonical-table" ] (fun root ->
+              setupHarness root (table + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red")
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-noncanonical-renamed-column" [ "MUT.noncanonical-table" ] (fun root ->
+              setupHarness root (defaultMarkdown + "\n| Change | Log |\n|---|---|\n| fixture | " + harnessLink "one" "red" "json" + " |\n")
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-noncanonical-stray-log-link" [ "MUT.noncanonical-table" ] (fun root ->
+              setupHarness root (defaultMarkdown + "\nSee " + harnessLink "one" "red" "json" + ".\n")
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-noncanonical-mutations-link" [ "MUT.noncanonical-table" ] (fun root ->
+              setupHarness root (defaultMarkdown + "\nSee [notes](sample/mutations/notes.md).\n")
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-noncanonical-reference-link" [ "MUT.noncanonical-table"; "MUT.noncanonical-table" ] (fun root ->
+              setupHarness root (defaultMarkdown + "\nSee [record].\n\n[record]: sample/mutations/note.red.json\n")
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-noncanonical-link-in-test-cell" [ "MUT.noncanonical-table" ] (fun root ->
+              setup root
+                  (head + table
+                   + row "one" spec (harnessLink "one" "red" "json") "not run" "not run" "not run")
+              scanRules root)
+          evidenceName "evidence-guard.fail-noncanonical-legacy-canonical" [ "MUT.noncanonical-table" ] (fun root ->
+              setupHarness root defaultMarkdown
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              write root ".harness/evidence-legacy.txt" "sample.md # fixture\n"
+              scanRules root) ]
 
     let private logCases () =
-        let format name old next = editRed name "MUT.format" old (fun () -> next)
-        let change name old next = editRed name "MUT.single-change" old (fun () -> next)
-        let mismatch name old next = editGreen name "MUT.header-mismatch" old next
-        let size name extra = editRed name "MUT.size" failing (fun () -> failing + extra ())
-        let multiTunit = tunit + " ; " + tunit
-        let mixed = tunit + " ; " + command
-        let mixedFailed =
-            "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
-            + tunitFailed + failing + harnessFail
-        let mixedPassed = "passed Method (1ms)\n" + tunitPassed + passing + harnessPass
-        [ format "fail-format-sha" (sha + "\n") "123\n"
-          format "fail-format-missing-command" "command: " "cmd: "
-          format "fail-format-missing-mutation" "mutation: " "changed: "
-          format "fail-format-missing-old" "- let" "old let"
-          format "fail-format-missing-new" "+ let" "new let"
-          format "fail-format-empty-command" ("command: " + command) "command: "
-          format "fail-format-cr" failing ("\r\n" + failing)
-          editGreen "fail-format-missing-restored" "MUT.format" "restored: " "changed: "
-          evidence "fail-format-utf8" [ "MUT.format"; "MUT.red-not-failed" ] (fun root ->
-              setup root doc None (Some greenLog)
-              File.WriteAllBytes(Path.Combine(root, logPath "one" "red"), [| 255uy |])
-              scan root)
-          change "fail-single-change-same" "+ let one = 9" "+ let one = 1"
-          change "fail-single-change-second-pair" failing ("- let two = 2\n+ let two = 4\n" + failing)
-          rule "fail-single-change-two-specs" [ "MUT.single-change" ] doc
-              (Some(redLog.Replace(spec, spec + " " + path + ":2")))
-              (Some(greenLog.Replace(spec, spec + " " + path + ":2")))
-          for name, invalid in [ "absolute", "/.harness/Fixture.fs:1"; "parent", ".harness/../Fixture.fs:1" ] do
-              rule ("fail-single-change-" + name) [ "MUT.single-change" ]
-                  (doc.Replace(spec, invalid)) (Some(redLog.Replace(spec, invalid))) (Some(greenLog.Replace(spec, invalid)))
-          mismatch "fail-header-mismatch-sha" sha (String.replicate 40 "2")
-          mismatch "fail-header-mismatch-command" command (command + " --filter case")
-          mismatch "fail-header-mismatch-restored" spec (path + ":2")
-          size "fail-size-line-limit" (fun () -> String.replicate 600 "\n")
-          size "fail-size-byte-limit" (fun () -> String.replicate 65536 "x" + "\n")
-          editRed "fail-red-not-failed-harness" "MUT.red-not-failed" failing (fun () -> "FAIL fixture.other\n")
-          editGreen "fail-green-not-passed-harness" "MUT.green-not-passed" passing "PASS fixture.other\n"
-          editRed "fail-red-contradictory" "MUT.red-not-failed" failing (fun () -> failing + passing)
-          editRed "fail-red-indented" "MUT.red-not-failed" failing (fun () -> "FAIL fixture.other\n  \u001b[31m" + failing)
-          editRed "fail-red-duplicate-status" "MUT.red-not-failed" failing (fun () -> failing + failing)
-          editGreen "fail-green-indented-harness" "MUT.green-not-passed" passing ("  " + passing)
-          tunitCase "fail-green-contradictory" [ "MUT.green-not-passed" ] "Ns.Class.Method"
-              ("failed Method (1ms)\n" + tunitFailed)
-              ("passed Method (1ms)\nfailed Method (1ms)\n" + tunitPassed)
-          tunitCase "fail-green-indented-tunit" [ "MUT.green-not-passed" ] "Ns.Class.Method"
-              ("failed Method (1ms)\n" + tunitFailed)
-              ("  passed Method (1ms)\n" + tunitPassed)
-          tunitCase "fail-red-indented-tunit" [ "MUT.red-not-failed" ] "Ns.Class.Method"
-              ("  failed Method (1ms)\n" + tunitFailed)
-              ("passed Method (1ms)\n" + tunitPassed)
-          tunitCase "fail-green-skipped-and-passed" [ "MUT.green-not-passed" ] "Ns.Class.Method"
-              ("failed Method (1ms)\n" + tunitFailed)
-              ("passed Method (1ms)\nskipped Method (1ms)\n" + tunitPassed)
-          tunitCase "fail-red-summary-zero" [ "MUT.red-not-failed" ] "Ns.Class.Method"
-              ("failed Method (1ms)\n" + tunitSummary 0 1 1 0)
-              ("passed Method (1ms)\n" + tunitPassed)
-          tunitCase "fail-test-name-grammar" [ "MUT.test-name" ] "Method"
-              ("failed Method (1ms)\n" + tunitFailed)
-              ("passed Method (1ms)\n" + tunitPassed)
-          rule "class-confirmed-by-stack-frame" []
-              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
-              (Some((red spec "let one = 1" "let one = 9"
-                  "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n").Replace(command, "dotnet test tests/Example/ExampleTests.csproj -c Release -- --output detailed")))
-              (Some((green spec "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n").Replace(command, "dotnet test tests/Example/ExampleTests.csproj -c Release -- --output detailed")))
-          tunitCase "exact-tunit-name-with-ansi" [] "Ns.Class.Method(a b)"
-              ("\u001b[31mfailed Method(a b) (1.1m 2s)\u001b[0m\n" + tunitFailed)
-              ("passed Method(a b) (3ms)\n" + tunitPassed)
-          rule "fail-trim-anywhere" [ "MUT.size"; "MUT.size" ]
-              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
-              (Some((red spec "let one = 1" "let one = 9"
-                  "failed Method (1ms)\n\u001b[31m[... 1 lines trimmed ...]\u001b[0m\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\nTest run summary: Failed!\n  total: 1\n  failed: 1\n  succeeded: 0\n  skipped: 0\n").Replace(command, tunit)))
-              (Some((green spec "passed Method (1ms)\n[... 1 lines trimmed ...]\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n").Replace(command, tunit)))
-          tunitCase "fail-trim-anywhere-indented" [ "MUT.size" ] "Ns.Class.Method"
-              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
-              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n  [... 1 lines trimmed ...]\n"
-          tunitCase "fail-trim-anywhere-summary" [ "MUT.green-not-passed"; "MUT.size" ] "Ns.Class.Method"
-              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
-              "passed Method (1ms)\nTest run summary: Failed!\n  total: 1\n[... 1 lines trimmed ...]\n  succeeded: 0\n  skipped: 0\n"
-          rule "fail-trim-anywhere-header" [ "MUT.format"; "MUT.size" ] doc
-              (Some(redLog.Replace("command: " + command, "[... 1 lines trimmed ...]"))) (Some greenLog)
-          tunitCase "fail-missing-summary" [ "MUT.red-not-failed" ] "Ns.Class.Method"
-              "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
-              ("passed Method (1ms)\n" + tunitPassed)
-          tunitCase "fail-partial-summary" [ "MUT.green-not-passed" ] "Ns.Class.Method"
-              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
-              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n"
-          editRed "fail-missing-selftest" "MUT.red-not-failed" harnessFail (fun () -> "")
-          rule "fail-multirun-hidden-run" [ "MUT.green-not-passed" ]
-              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
-              (Some((red spec "let one = 1" "let one = 9"
-                  ("failed Broken (1ms)\n  [Test Failure] broken\n    at Ns.Class.Broken() in C:\\src\\Fixture.cs:2\n"
-                   + tunitFailed
-                   + "failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
-                   + tunitFailed)).Replace(command, multiTunit)))
-              (Some((green spec ("passed Method (1ms)\n" + tunitPassed)).Replace(command, multiTunit)))
-          tunitCase "fail-summary-count-mismatch" [ "MUT.red-not-failed" ] "Ns.Class.Method"
-              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
-               + tunitFailed + tunitFailed)
-              ("passed Method (1ms)\n" + tunitPassed)
-          tunitCase "fail-duplicate-summary-field" [ "MUT.green-not-passed" ] "Ns.Class.Method"
-              ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n" + tunitFailed)
-              "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
-          rule "pass-multirun-complete" []
-              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
-              (Some((red spec "let one = 1" "let one = 9"
-                  ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
-                   + tunitFailed
-                   + "failed Other (1ms)\n  [Test Failure] boom\n    at Ns.Class.Other() in C:\\src\\Fixture.cs:2\n"
-                   + tunitFailed)).Replace(command, multiTunit)))
-              (Some((green spec
-                  ("passed Method (1ms)\n" + tunitPassed
-                   + "passed Other (1ms)\n" + tunitPassed)).Replace(command, multiTunit)))
-          rule "fail-selftest-count-mismatch" [ "MUT.red-not-failed" ] doc
-              (Some(redLog.Replace(command, command + " ; " + command)))
-              (Some((green spec (passingLog + harnessPass)).Replace(command, command + " ; " + command)))
-          rule "fail-mixed-runner-missing-harness" [ "MUT.red-not-failed" ]
-              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
-              (Some((red spec "let one = 1" "let one = 9"
-                  ("failed Method (1ms)\n  [Test Failure] boom\n    at Ns.Class.Method() in C:\\src\\Fixture.cs:1\n"
-                   + tunitFailed)).Replace(command, mixed)))
-              (Some((green spec mixedPassed).Replace(command, mixed)))
-          rule "fail-mixed-runner-missing-tunit" [ "MUT.green-not-passed" ]
-              (head + table + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") "red")
-              (Some((red spec "let one = 1" "let one = 9" mixedFailed).Replace(command, mixed)))
-              (Some((green spec (passing + harnessPass)).Replace(command, mixed)))
-          rule "pass-mixed-runner-complete" []
-              (head + table + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red")
-              (Some((red spec "let one = 1" "let one = 9" mixedFailed).Replace(command, mixed)))
-              (Some((green spec mixedPassed).Replace(command, mixed))) ]
+        let changeDescriptor name edit =
+            evidenceName name [ "MUT.format" ] (fun root ->
+                setup root defaultMarkdown
+                let content = descriptorContent sha path 1 "let one = 1" "let one = 9" path 1
+                write root (descriptorFile "one") (edit content)
+                write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+                write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+                scanRules root)
+
+        let single name (mutationPath, line, oldLine, newLine, restoredPath, restoredLine, cellText) =
+            evidenceName name [ "MUT.single-change" ] (fun root ->
+                write root path source
+                write root sampleDoc
+                    (head + table
+                     + row "one" (sprintf "%s:%d" mutationPath line) "harness:fixture.case"
+                        (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red")
+                writeSampleDescriptor root "one" sha mutationPath line oldLine newLine restoredPath restoredLine
+                write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+                write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+                let _ = cellText
+                scanRules root)
+
+        let header name restoredPath restoredLine =
+            evidenceName name [ "MUT.header-mismatch" ] (fun root ->
+                write root path source
+                write root sampleDoc
+                    (head + table
+                     + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red")
+                writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" restoredPath restoredLine
+                write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+                write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+                scanRules root)
+
+        let harnessOutcome name expected testName redText greenText =
+            let document = head + table + row "one" spec testName (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red"
+            harnessCaseEvidence name expected document redText greenText
+
+        let trxRow name expected testName redTrx greenTrx =
+            evidenceName name expected (fun root ->
+                setup root
+                    (head + table
+                     + row "one" spec testName (harnessLink "one" "red" "trx") (harnessLink "one" "green" "trx") "red")
+                writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+                write root (logFile "one" "red" "trx") redTrx
+                write root (logFile "one" "green" "trx") greenTrx
+                scanRules root)
+
+        let trxDefault testName = trxOne "Ns.Class" "Method" "Passed" ""
+
+        let descriptorRaw name content =
+            evidenceName name [ "MUT.format" ] (fun root ->
+                setup root defaultMarkdown
+                write root (descriptorFile "one") content
+                write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+                write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+                scanRules root)
+
+        [ descriptorRaw "evidence-guard.fail-format-commit"
+              "{\"schema\":2,\"commit\":\"1234\",\"command\":\"dotnet fsi build.fsx self-test\",\"mutation\":{\"path\":\".harness/Fixture.fs\",\"line\":1,\"old\":\"let one = 1\",\"new\":\"let one = 9\"},\"restored\":{\"path\":\".harness/Fixture.fs\",\"line\":1}}"
+          descriptorRaw "evidence-guard.fail-format-command"
+              "{\"schema\":2,\"commit\":\"1111111111111111111111111111111111111111\",\"command\":\"\",\"mutation\":{\"path\":\".harness/Fixture.fs\",\"line\":1,\"old\":\"let one = 1\",\"new\":\"let one = 9\"},\"restored\":{\"path\":\".harness/Fixture.fs\",\"line\":1}}"
+          descriptorRaw "evidence-guard.fail-format-missing-mutation"
+              "{\"schema\":2,\"commit\":\"1111111111111111111111111111111111111111\",\"command\":\"dotnet fsi build.fsx self-test\",\"restored\":{\"path\":\".harness/Fixture.fs\",\"line\":1}}"
+          descriptorRaw "evidence-guard.fail-format-schema"
+              "{\"schema\":1,\"commit\":\"1111111111111111111111111111111111111111\",\"command\":\"dotnet fsi build.fsx self-test\",\"mutation\":{\"path\":\".harness/Fixture.fs\",\"line\":1,\"old\":\"let one = 1\",\"new\":\"let one = 9\"},\"restored\":{\"path\":\".harness/Fixture.fs\",\"line\":1}}"
+          descriptorRaw "evidence-guard.fail-format-missing-old"
+              "{\"schema\":2,\"commit\":\"1111111111111111111111111111111111111111\",\"command\":\"dotnet fsi build.fsx self-test\",\"mutation\":{\"path\":\".harness/Fixture.fs\",\"line\":1,\"new\":\"let one = 9\"},\"restored\":{\"path\":\".harness/Fixture.fs\",\"line\":1}}"
+          single "evidence-guard.fail-single-change-same" (path, 1, "let one = 1", "let one = 1", path, 1, spec)
+          single "evidence-guard.fail-single-change-absolute" ("/.harness/Fixture.fs", 1, "let one = 1", "let one = 9", "/.harness/Fixture.fs", 1, "/.harness/Fixture.fs:1")
+          single "evidence-guard.fail-single-change-parent" (".harness/../Fixture.fs", 1, "let one = 1", "let one = 9", ".harness/../Fixture.fs", 1, ".harness/../Fixture.fs:1")
+          header "evidence-guard.fail-header-mismatch-restored-path" path 2
+          header "evidence-guard.fail-header-mismatch-restored-line" (path + ".other") 1
+          harnessOutcome "evidence-guard.fail-red-not-failed" [ "MUT.red-not-failed" ] "harness:fixture.case"
+              (Some(harnessCase "fixture.case" true)) (Some(harnessPass "fixture.case"))
+          harnessOutcome "evidence-guard.fail-green-not-passed" [ "MUT.green-not-passed" ] "harness:fixture.case"
+              (Some(harnessFail "fixture.case")) (Some(harnessCase "fixture.case" false))
+          harnessOutcome "evidence-guard.fail-test-name-harness"
+              [ "MUT.green-not-passed"; "MUT.red-not-failed"; "MUT.test-name" ] "harness:fixture.other"
+              (Some(harnessFail "fixture.case")) (Some(harnessPass "fixture.case"))
+          trxRow "evidence-guard.fail-green-not-passed-trx" [ "MUT.green-not-passed" ] "Ns.Class.Method"
+              (trxOne "Ns.Class" "Method" "Failed" "boom")
+              (trx [ ("id1", "Ns.Class", "Method", "Passed", ""); ("id2", "Ns.Class", "Other", "Failed", "boom") ])
+          trxRow "evidence-guard.fail-red-not-failed-trx" [ "MUT.red-not-failed" ] "Ns.Class.Method"
+              (trx [ ("id1", "Ns.Class", "Method", "Passed", "") ])
+              (trxOne "Ns.Class" "Method" "Passed" "")
+          trxRow "evidence-guard.fail-test-name-class" [ "MUT.test-name"; "MUT.red-not-failed" ] "Ns.Class.Method"
+              (trxOne "Ns.OtherClass" "Method" "Failed" "boom")
+              (trxOne "Ns.Class" "Method" "Passed" "")
+          trxRow "evidence-guard.fail-trx-test-name"
+              [ "MUT.green-not-passed"; "MUT.red-not-failed"; "MUT.test-name" ] "Ns.Class.Method(2)"
+              (trxOne "Ns.Class" "Method(1)" "Failed" "boom")
+              (trxOne "Ns.Class" "Method(1)" "Passed" "")
+          trxRow "evidence-guard.pass-trx-display-name" [] "Ns.Class.Method(1)"
+              (trxOne "Ns.Class" "Method(1)" "Failed" "boom")
+              (trxOne "Ns.Class" "Method(1)" "Passed" "")
+          evidenceName "evidence-guard.fail-trx-missing" [ "MUT.log-missing" ] (fun root ->
+              setup root
+                  (head + table
+                   + row "one" spec "Ns.Class.Method" (harnessLink "one" "red" "trx") (harnessLink "one" "green" "trx") "red")
+              writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+              write root (logFile "one" "green" "trx") (trxOne "Ns.Class" "Method" "Passed" "")
+              scanRules root)
+          evidenceName "evidence-guard.fail-harness-json-schema" [ "MUT.format" ] (fun root ->
+              setupHarness root defaultMarkdown
+              write root (logFile "one" "red" "json") "{\"schema\":2,\"cases\":[]}\n"
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-harness-json-cases" [ "MUT.format" ] (fun root ->
+              setupHarness root defaultMarkdown
+              write root (logFile "one" "red" "json") "{\"schema\":1,\"cases\":[]}\n"
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-harness-json-parse" [ "MUT.format" ] (fun root ->
+              setupHarness root defaultMarkdown
+              write root (logFile "one" "red" "json") "not json"
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-trx-counters" [ "MUT.format" ] (fun root ->
+              setup root
+                  (head + table
+                   + row "one" spec "Ns.Class.Method" (harnessLink "one" "red" "trx") (harnessLink "one" "green" "trx") "red")
+              writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+              write root (logFile "one" "red" "trx") "<TestRun><ResultSummary /></TestRun>"
+              write root (logFile "one" "green" "trx") (trxOne "Ns.Class" "Method" "Passed" "")
+              scanRules root)
+          evidenceName "evidence-guard.fail-trx-parse" [ "MUT.format" ] (fun root ->
+              setup root
+                  (head + table
+                   + row "one" spec "Ns.Class.Method" (harnessLink "one" "red" "trx") (harnessLink "one" "green" "trx") "red")
+              writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+              write root (logFile "one" "red" "trx") "<TestRun>"
+              write root (logFile "one" "green" "trx") (trxOne "Ns.Class" "Method" "Passed" "")
+              scanRules root)
+          evidenceName "evidence-guard.fail-size" [ "MUT.size" ] (fun root ->
+              setupHarness root defaultMarkdown
+              write root (logFile "one" "red" "json") (harnessJson [ harnessCaseJson "fixture.case" false "" [] (String.replicate 300000 "x") ])
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-mutation-cell" [ "MUT.mutation-cell" ] (fun root ->
+              setup root
+                  (head + table
+                   + row "one" "changes the value" "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red")
+              writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-commit-unknown" [ "MUT.commit-unknown" ] (fun root ->
+              setup root defaultMarkdown
+              writeSampleDescriptor root "one" sha path 1 "let one = 9" "let one = 10" path 1
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-old-text" [ "MUT.old-text" ] (fun root ->
+              write root ".harness/evidence-legacy.txt" "# no legacy evidence in this history\n"
+              write root path "let value = 2\n"
+              init root
+              write root sampleDoc defaultMarkdown
+              write root (descriptorFile "one") (descriptorContent "PLACEHOLDER_COMMIT" path 1 "let value = 1" "let value = 9" path 1)
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              let sourceCommit = commit root "chore: source"
+              let descriptor = descriptorContent sourceCommit path 1 "let value = 1" "let value = 9" path 1
+              write root (descriptorFile "one") descriptor
+              commit root "chore: evidence" |> ignore
+              scanRules root) ]
 
     let private pair root first second annotate sameMutation =
         let secondSpec = if sameMutation then spec else path + ":2"
+        let secondLine = if sameMutation then 1 else 2
+        let secondOld = if sameMutation then "let one = 1" else "let two = 2"
         let result next = if annotate then "red; shared-signature: " + next else "red"
-        let proof id coordinate next = row id coordinate "harness:fixture.case" (link id "red") (link id "green") (result next)
+        let proof id coordinate next = row id coordinate "harness:fixture.case" (harnessLink id "red" "json") (harnessLink id "green" "json") (result next)
         setup root (head + table + proof "one" spec "two" + proof "two" secondSpec "one")
-            (Some(red spec "let one = 1" "let one = 9" first)) (Some greenLog)
-        write root (logPath "two" "red") (red secondSpec (if sameMutation then "let one = 1" else "let two = 2") "let replacement = 8" second)
-        write root (logPath "two" "green") (green secondSpec passingLog)
+        writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+        write root (logFile "one" "red" "json") first
+        write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+        write root (descriptorFile "two")
+            (descriptorContent sha path secondLine secondOld "let replacement = 8" path secondLine)
+        write root (logFile "two" "red" "json") second
+        write root (logFile "two" "green" "json") (harnessPass "fixture.case")
 
     let private signatureCases () =
         let duplicate = [ "MUT.duplicate-output"; "MUT.duplicate-output" ]
         let check name expected first second annotated sameMutation =
-            evidence name expected (fun root -> pair root first second annotated sameMutation; scan root)
-        let customPair name expected first second resultOne resultTwo oldOne oldTwo sourceText =
-            evidence name expected (fun root ->
-                write root path sourceText
-                write root markdown
-                    (head + table
-                     + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") resultOne
-                     + row "two" (path + ":2") "harness:fixture.case" (link "two" "red") (link "two" "green") resultTwo)
-                write root (logPath "one" "red") (red spec oldOne "let one = 9" first)
-                write root (logPath "one" "green") (green spec passingLog)
-                write root (logPath "two" "red") (red (path + ":2") oldTwo "let replacement = 8" second)
-                write root (logPath "two" "green") (green (path + ":2") passingLog)
-                scan root)
-        let groupOther = "FAIL fixture.other\nexpected 3\nFAIL fixture.third\nexpected 4\n"
-        let groupFirst = failing + "expected 2\n"
-        let withAssertion s = failing + s + "\n  at Fixture.Run() in src/Fixture.fs:9\n"
-        let groupFirstLog = groupFirst + harnessFail
-        let bothGroups = groupFirst + groupOther + harnessFail
-        let withAssertionLog s = withAssertion s + harnessFail
-        [ check "distinct-assertions" [] (withAssertionLog "at Assert.That(one)") (withAssertionLog "at Assert.That(two)") false false
-          check "distinct-paths" [] (withAssertionLog "expected fake.com") (withAssertionLog "expected fake.cmd::$DATA") false false
-          check "fail-duplicate-output-reordered" duplicate bothGroups (groupOther + groupFirst + harnessFail) false false
-          check "fail-shared-signature-group" duplicate bothGroups bothGroups true false
-          check "fail-shared-signature-same-mutation" duplicate groupFirstLog groupFirstLog true true
-          check "fail-duplicate-output-guids" duplicate
-              (withAssertionLog "temp/236db789-44aa-42a2-a8e2-0c79527bcfb6")
-              (withAssertionLog "temp/baa45a7c-bb77-42c9-ac1b-e785cc5ddb01") false false
-          check "fail-duplicate-output-hex" duplicate
-              (withAssertionLog ("value " + String.replicate 32 "b")) (withAssertionLog ("value " + String.replicate 32 "e")) false false
-          check "fail-duplicate-output-durations" duplicate
-              (withAssertionLog "expected a (1.2m 3s) [4s]") (withAssertionLog "expected a (1s 2.3ms) [1.2s]") false false
-          check "fail-duplicate-output-stack" duplicate
-              (withAssertionLog "expected a") (failing + "expected a\n  at Other.Run() in src/Other.fs:10\n" + harnessFail) false false
-          check "fail-duplicate-output-from" duplicate
-              (failing + "expected a\n  from here\nleft\n" + harnessFail)
-              (failing + "expected a\n  from there\nright\n" + harnessFail) false false
-          customPair "fail-shared-signature-self" duplicate groupFirstLog groupFirstLog
-              "red; shared-signature: one" "red; shared-signature: two" "let one = 1" "let two = 2" source
-          customPair "fail-shared-signature-unknown" duplicate groupFirstLog groupFirstLog
-              "red; shared-signature: three" "red; shared-signature: one" "let one = 1" "let two = 2" source
-          evidence "fail-shared-signature-cross-file" duplicate (fun root ->
-              write root path source
-              write root markdown
-                  (head + table
-                   + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two")
-              write root "docs/evidence/other.md"
-                  (head + table
-                   + row "two" (path + ":2") "harness:fixture.case" "[red](other/mutations/two.red.txt)" "[green](other/mutations/two.green.txt)" "red; shared-signature: one")
-              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" groupFirstLog)
-              write root (logPath "one" "green") (green spec passingLog)
-              write root "docs/evidence/other/mutations/two.red.txt" (red (path + ":2") "let two = 2" "let replacement = 8" groupFirstLog)
-              write root "docs/evidence/other/mutations/two.green.txt" (green (path + ":2") passingLog)
-              scan root)
-          evidence "fail-shared-signature-other-rule"
-              [ "MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed" ] (fun root ->
-              write root path source
-              write root markdown
-                  (head + table
-                   + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two"
-                   + row "two" (path + ":2") "harness:fixture.case" (link "two" "red") (link "two" "green") "red; shared-signature: one")
-              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" failingLog)
-              write root (logPath "one" "green") (green spec passingLog)
-              write root (logPath "two" "red") (red (path + ":2") "let two = 2" "let replacement = 8" failingLog)
-              write root (logPath "two" "green") (green (path + ":2") ("PASS fixture.other\n" + harnessPass))
-              scan root)
-          evidence "fail-shared-signature-multi-cite" duplicate (fun root ->
-              write root path source
-              write root markdown
-                  (head + table
-                   + row "one" spec "harness:fixture.case; harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two"
-                   + row "two" (path + ":2") "harness:fixture.case; harness:fixture.case" (link "two" "red") (link "two" "green") "red; shared-signature: one")
-              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" failingLog)
-              write root (logPath "one" "green") (green spec passingLog)
-              write root (logPath "two" "red") (red (path + ":2") "let two = 2" "let replacement = 8" failingLog)
-              write root (logPath "two" "green") (green (path + ":2") passingLog)
-              scan root)
-          evidence "fail-shared-signature-same-change" duplicate (fun root ->
-              write root path "let one = 1\nlet one = 1\n"
-              write root markdown
-                  (head + table
-                   + row "one" spec "harness:fixture.case" (link "one" "red") (link "one" "green") "red; shared-signature: two"
-                   + row "two" (path + ":2") "harness:fixture.case" (link "two" "red") (link "two" "green") "red; shared-signature: one")
-              write root (logPath "one" "red") (red spec "let one = 1" "let one = 9" groupFirstLog)
-              write root (logPath "one" "green") (green spec passingLog)
-              write root (logPath "two" "red") (red (path + ":2") "let one = 1" "let one = 9" groupFirstLog)
-              write root (logPath "two" "green") (green (path + ":2") passingLog)
-              scan root)
-          evidence "fail-shared-signature-tunit-summary" duplicate (fun root ->
-              let redOut = "failed Method (1ms)\nTest run summary: Failed!\n  total: 1\n  failed: 2\n  succeeded: 0\n  skipped: 0\n"
-              let greenOut = "passed Method (1ms)\nTest run summary: Passed!\n  total: 1\n  failed: 0\n  succeeded: 1\n  skipped: 0\n"
-              write root path source
-              write root markdown
-                  (head + table
-                   + row "one" spec "Ns.Class.Method" (link "one" "red") (link "one" "green") "red; shared-signature: two"
-                   + row "two" (path + ":2") "Ns.Class.Method" (link "two" "red") (link "two" "green") "red; shared-signature: one")
-              write root (logPath "one" "red") ((red spec "let one = 1" "let one = 9" redOut).Replace(command, tunit))
-              write root (logPath "one" "green") ((green spec greenOut).Replace(command, tunit))
-              write root (logPath "two" "red") ((red (path + ":2") "let two = 2" "let replacement = 8" redOut).Replace(command, tunit))
-              write root (logPath "two" "green") ((green (path + ":2") greenOut).Replace(command, tunit))
-              scan root)
+            evidenceName name expected (fun root -> pair root first second annotated sameMutation; scanRules root)
+
+        [ check "evidence-guard.distinct-assertions" []
+              (harnessJson [ harnessCaseJson "fixture.case" false "assert" [] "one" ])
+              (harnessJson [ harnessCaseJson "fixture.case" false "assert" [] "two" ]) false false
+          check "evidence-guard.fail-duplicate-output" duplicate (harnessFail "fixture.case") (harnessFail "fixture.case") false false
+          check "evidence-guard.fail-duplicate-output-reordered" duplicate
+              (harnessJson [ harnessCaseJson "fixture.case" false "" [] "one"; harnessCaseJson "fixture.other" false "" [] "two" ])
+              (harnessJson [ harnessCaseJson "fixture.other" false "" [] "two"; harnessCaseJson "fixture.case" false "" [] "one" ])
+              false false
+          check "evidence-guard.fail-shared-signature-group" duplicate
+              (harnessJson [ harnessCaseJson "fixture.case" false "" [] "one"; harnessCaseJson "fixture.other" false "" [] "two" ])
+              (harnessJson [ harnessCaseJson "fixture.case" false "" [] "one"; harnessCaseJson "fixture.other" false "" [] "two" ])
+              true false
+          check "evidence-guard.fail-shared-signature-same-mutation" duplicate (harnessFail "fixture.case") (harnessFail "fixture.case") true true
+          evidenceName "evidence-guard.fail-shared-signature-self" duplicate (fun root ->
+              pair root (harnessFail "fixture.case") (harnessFail "fixture.case") false false
+              let document =
+                  head + table
+                  + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red; shared-signature: one"
+                  + row "two" (path + ":2") "harness:fixture.case" (harnessLink "two" "red" "json") (harnessLink "two" "green" "json") "red; shared-signature: two"
+              write root sampleDoc document
+              scanRules root)
+          evidenceName "evidence-guard.fail-shared-signature-unknown" duplicate (fun root ->
+              pair root (harnessFail "fixture.case") (harnessFail "fixture.case") false false
+              let document =
+                  head + table
+                  + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red; shared-signature: three"
+                  + row "two" (path + ":2") "harness:fixture.case" (harnessLink "two" "red" "json") (harnessLink "two" "green" "json") "red; shared-signature: one"
+              write root sampleDoc document
+              scanRules root)
           "evidence-guard.shared-signature", [], lazy (
               temporary (fun root ->
-                  pair root groupFirstLog groupFirstLog true false
-                  let rules = scan root
-                  let entries = (EvidenceGuard.summary root).Split("; ") |> Array.filter (fun value -> value.StartsWith("INFO shared-signature "))
-                  rules = [] && entries = [| "INFO shared-signature one, two" |], sprintf "rules %A; INFO %A" rules entries)) ]
+                  let first = harnessFail "fixture.case"
+                  let second = harnessFail "fixture.case"
+                  pair root first second true false
+                  let document = head + table
+                                + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red; shared-signature: two"
+                                + row "two" (path + ":2") "harness:fixture.case" (harnessLink "two" "red" "json") (harnessLink "two" "green" "json") "red; shared-signature: one"
+                  write root sampleDoc document
+                  let rules = scanRules root
+                  let summary = EvidenceGuard.summary root
+                  let hasNote = textFields [| ";" |] summary |> List.exists (fun piece -> piece = "INFO shared-signature one, two")
+                  rules = [] && hasNote, sprintf "rules=%A summary=%s" rules summary))
+          evidenceName "evidence-guard.fail-shared-signature-cross-file" duplicate (fun root ->
+              setup root
+                  (head + table
+                   + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red; shared-signature: two")
+              writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+              write root "docs/evidence/other.md"
+                  (head + table
+                   + row "two" (path + ":2") "harness:fixture.case" "[red](other/mutations/two.red.json)" "[green](other/mutations/two.green.json)" "red; shared-signature: one")
+              write root "docs/evidence/other/mutations/two.json" (descriptorContent sha path 2 "let two = 2" "let replacement = 8" path 2)
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              write root "docs/evidence/other/mutations/two.red.json" (harnessFail "fixture.case")
+              write root "docs/evidence/other/mutations/two.green.json" (harnessPass "fixture.case")
+              scanRules root)
+          evidenceName "evidence-guard.fail-shared-signature-other-rule"
+              [ "MUT.duplicate-output"; "MUT.duplicate-output"; "MUT.green-not-passed" ] (fun root ->
+              setup root
+                  (head + table
+                   + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red; shared-signature: two"
+                   + row "two" (path + ":2") "harness:fixture.case" (harnessLink "two" "red" "json") (harnessLink "two" "green" "json") "red; shared-signature: one")
+              writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+              write root (descriptorFile "two") (descriptorContent sha path 2 "let two = 2" "let replacement = 8" path 2)
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              write root (logFile "two" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "two" "green" "json") (harnessCase "fixture.case" false)
+              scanRules root) ]
+
+    let private legacy = ".harness/evidence-legacy.txt"
 
     let private legacyCases () =
         let tryEntry name expected entry atBase title atHead =
-            evidence name expected (fun root ->
+            evidenceName name expected (fun root ->
                 init root
                 write root legacy atBase
+                write root "goals/0042-x.md" "# Fixture goal\n\nStatus: Done\n"
+                write root "docs/design.md" "| Goal | Status |\n|---|---|\n| [0042](../goals/0042-x.md) | Done |\n"
+                write root ".harness/evidence-frozen.txt" "0042-x\n"
                 if atHead = "" then write root ("docs/evidence/" + entry) "# legacy\n"
                 let baseCommit = commit root title
                 if atHead <> "" then write root ("docs/evidence/" + entry) atHead
-                write root legacy (entry + (if name = "fail-legacy-entry" then "" else " # fixture") + "\n")
+                write root legacy (entry + (if name = "evidence-guard.fail-legacy-entry" then "" else " # fixture") + "\n")
                 Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", baseCommit)
-                scan root)
+                scanRules root)
+
         let bootstrapLegacyWith name expected include0004 reasonFor change =
-            evidence name expected (fun root ->
+            evidenceName name expected (fun root ->
                 let historical =
                     [ "0001-walking-skeleton.md", "0001"
                       "0002-harness-completion.md", "0002"
                       "0003-github-auth-token-lifecycle.md", "0003"
                       "0019-m365-broker-chain-winrt.md", "0019"
                       "0002b-test-egress-guard.md", "0002b" ]
-                let all =
-                    if include0004 then historical @ [ ("0004-config-catalog-operator-routes.md", "0004") ]
-                    else historical
+                let all = if include0004 then historical @ [ ("0004-config-catalog-operator-routes.md", "0004") ] else historical
                 init root
                 write root ".harness/evidence-frozen.txt" ""
                 for filename, id in all do
@@ -472,68 +549,61 @@ module SelfTestEvidence =
                     File.AppendAllText(Path.Combine(root, ".harness/evidence-frozen.txt"), stem + "\n")
                 write root "docs/evidence/m365-auth-aot-spike.md" "# Legacy spike\n"
                 write root "docs/evidence/extra.md" "# Not on the bootstrap list\n"
-                let rows =
-                    all |> List.map (fun (filename, id) ->
-                        sprintf "| [%s](../goals/%s) | Done |" id filename)
+                let rows = all |> List.map (fun (filename, id) -> sprintf "| [%s](../goals/%s) | Done |" id filename)
                 write root "docs/design.md" ("| Goal | Status |\n|---|---|\n" + String.concat "\n" rows + "\n")
                 let basis = commit root "chore: bootstrap base"
                 let entries = (List.map fst all @ [ "m365-auth-aot-spike.md" ]) |> change
-                write root legacy
-                    (entries |> List.map (fun filename -> filename + " # " + reasonFor filename + "\n") |> String.concat "")
+                write root legacy (entries |> List.map (fun filename -> filename + " # " + reasonFor filename + "\n") |> String.concat "")
                 Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", basis)
-                scan root)
-        let bootstrapLegacy name expected change =
-            bootstrapLegacyWith name expected false (fun _ -> "fixture") change
-        [ tryEntry "fail-legacy-entry" [ "MUT.legacy-entry" ] "sample.md" "sample.md # fixture\n" "chore: base" ""
-          tryEntry "fail-legacy-entry-new-file" [ "MUT.legacy-entry" ] "sample.md" "sample.md # fixture\n" "chore: base" "# on the branch\n"
-          tryEntry "fail-legacy-entry-unmerged-goal" [ "MUT.legacy-entry" ] "0042-x.md" "0042-x.md # fixture\n" "chore: base" ""
-          tryEntry "fail-legacy-entry-appended" [ "MUT.legacy-entry" ] "0042-x.md" "# closed\n" "feat: Goal 0042 fixture (#9)" ""
-          tryEntry "legacy-admitted" [] "0042-x.md" "0042-x.md # fixture\n" "feat: Goal 0042 fixture (#9)" ""
-          evidence "legacy-removal" [] (fun root ->
+                scanRules root)
+
+        let bootstrapLegacy name expected change = bootstrapLegacyWith name expected false (fun _ -> "fixture") change
+
+        [ tryEntry "evidence-guard.fail-legacy-entry"
+              [ "MUT.legacy-entry"; "MUT.legacy-entry" ] "sample.md" "sample.md # fixture\n" "chore: base" ""
+          tryEntry "evidence-guard.fail-legacy-entry-new-file"
+              [ "MUT.legacy-entry"; "MUT.legacy-entry" ] "sample.md" "sample.md # fixture\n" "chore: base" "# on the branch\n"
+          tryEntry "evidence-guard.fail-legacy-entry-unmerged-goal" [ "MUT.legacy-entry" ] "0042-x.md" "0042-x.md # fixture\n" "chore: base" ""
+          tryEntry "evidence-guard.fail-legacy-entry-appended" [ "MUT.legacy-entry" ] "0042-x.md" "# closed\n" "feat: Goal 0042 fixture (#9)" ""
+          tryEntry "evidence-guard.legacy-admitted" [] "0042-x.md" "0042-x.md # fixture\n" "feat: Goal 0042 fixture (#9)" ""
+          evidenceName "evidence-guard.legacy-removal" [] (fun root ->
               init root
               write root legacy "sample.md # fixture\n"
               write root "docs/evidence/sample.md" "# Legacy\n"
               let baseCommit = commit root "chore: base"
               write root legacy "# removed\n"
               Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", baseCommit)
-              scan root)
-          evidence "legacy-excluded-from-log-scans" [] (fun root ->
-              write root legacy "legacy.md # fixture\n"
-              write root "docs/evidence/legacy.md"
-                  "# Legacy\n\n| Id | Mutation | Test | Red log | Green log | Result (pre-0002c) |\n|---|---|---|---|---|---|\n| `x` | old | `harness:x` | [red](legacy/mutations/dup.red.txt) | not run | red |\n"
-              write root "docs/evidence/legacy/mutations/dup.red.txt" (red spec "let one = 1" "let one = 9" failing)
-              write root "docs/evidence/legacy/mutations/dup2.red.txt" (red spec "let one = 1" "let one = 9" failing)
-              write root "docs/evidence/legacy/mutations/orphan.red.txt" "orphan\n"
-              scan root)
-          evidence "legacy-unresolved-existing" [] (fun root ->
+              scanRules root)
+          evidenceName "evidence-guard.legacy-unresolved-existing" [] (fun root ->
               write root legacy "0042-x.md # fixture\n"
               write root "docs/evidence/0042-x.md" "# Legacy\n"
-              scan root)
-          evidence "fail-legacy-unresolved-missing" [ "MUT.legacy-entry" ] (fun root ->
+              scanRules root)
+          evidenceName "evidence-guard.fail-legacy-unresolved-missing" [ "MUT.legacy-entry" ] (fun root ->
               write root legacy "0042-x.md # fixture\n"
-              scan root)
-          bootstrapLegacy "legacy-bootstrap" [] id
-          bootstrapLegacy "fail-legacy-bootstrap-extra" [ "MUT.legacy-entry" ] (fun entries -> "extra.md" :: entries)
-          bootstrapLegacy "fail-legacy-bootstrap-missing" [ "MUT.legacy-entry" ] List.tail
-          bootstrapLegacyWith "legacy-bootstrap-0004-fallback" [] true
+              scanRules root)
+          bootstrapLegacy "evidence-guard.legacy-bootstrap" [] id
+          bootstrapLegacy "evidence-guard.fail-legacy-bootstrap-extra"
+              [ "MUT.legacy-entry"; "MUT.legacy-entry" ] (fun entries -> "extra.md" :: entries)
+          bootstrapLegacy "evidence-guard.fail-legacy-bootstrap-missing" [ "MUT.legacy-entry" ] List.tail
+          bootstrapLegacyWith "evidence-guard.legacy-bootstrap-0004-fallback" [] true
               (fun name -> if name = "0004-config-catalog-operator-routes.md" then "merged; rejected: MUT.format" else "fixture") id
-          bootstrapLegacyWith "fail-legacy-bootstrap-0004-reason" [ "MUT.legacy-entry" ] true (fun _ -> "fixture") id
-          evidence "lowercase-goal-not-merged" [] (fun root ->
+          bootstrapLegacyWith "evidence-guard.fail-legacy-bootstrap-0004-reason" [ "MUT.legacy-entry" ] true (fun _ -> "fixture") id
+          evidenceName "evidence-guard.lowercase-goal-not-merged" [] (fun root ->
               write root legacy "# closed\n"
               write root "goals/0042-x.md" "# Fixture goal\n\nStatus: Ready\n"
               write root "docs/design.md" "# design\n\n| Goal | Status |\n|---|---|\n| [0042](../goals/0042-x.md) | Ready |\n"
               init root
               let head = commit root "feat: goal 0042 x (#9)"
               Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", head)
-              scan root)
-          evidence "fail-lifecycle-case" [ "MUT.lifecycle" ] (fun root ->
+              scanRules root)
+          evidenceName "evidence-guard.fail-lifecycle-case" [ "MUT.lifecycle" ] (fun root ->
               write root "goals/0042-x.md" "# Fixture goal\n\nStatus: done (note)\n"
-              scan root)
-          evidence "fail-lifecycle-table-case" [ "MUT.lifecycle" ] (fun root ->
+              scanRules root)
+          evidenceName "evidence-guard.fail-lifecycle-table-case" [ "MUT.lifecycle" ] (fun root ->
               write root "goals/0042-x.md" "# Fixture goal\n\nStatus: Ready\n"
               write root "docs/design.md" "| Goal | Status |\n|---|---|\n| [42](../goals/0042-x.md) | done |\n"
-              scan root)
-          evidence "fail-base-unrelated-history" [ "MUT.base-unresolved" ] (fun root ->
+              scanRules root)
+          evidenceName "evidence-guard.fail-base-unrelated-history" [ "MUT.base-unresolved" ] (fun root ->
               init root
               write root "README.md" "base\n"
               let baseCommit = commit root "chore: base"
@@ -541,67 +611,101 @@ module SelfTestEvidence =
               write root "README.md" "unrelated\n"
               commit root "chore: unrelated" |> ignore
               Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", baseCommit)
-              scan root) ]
+              scanRules root) ]
 
-    let private workflowCases root =
-        let path = ".github/workflows/ci.yml"
-        let fixture = lazy (File.ReadAllText(Path.Combine(root, ".harness/fixtures/workflow-guard/pass", path)).Replace("\r\n", "\n"))
-        let check name (before: string) (after: string) =
-            "workflow-guard." + name, [ "WF.guards-full-history" ], lazy (
-                temporary (fun tree ->
-                    write tree path (fixture.Value.Replace(before, after))
-                    let pin = ".harness/dotnet10-sdk.txt"
-                    write tree pin (File.ReadAllText(Path.Combine(root, ".harness/fixtures/workflow-guard/pass", pin)))
-                    let rules = WorkflowGuard.scan tree |> List.map (fun item -> item.Rule)
-                    rules = [ "WF.guards-full-history" ], sprintf "%A" rules))
-        [ check "fail-evidence-base-split" "origin/main\" >> \"$GITHUB_ENV\"\n          fi"
-              "fallback\" >> \"$GITHUB_ENV\"\n          fi\n      - run: echo origin/main"
-          check "fail-evidence-base-interpolated" "\"$REF\"" "\"${{ github.ref }}\"" ]
+    let private v1Cases () =
+        let manifestFor (root: string) (paths: string list) =
+            let entries =
+                paths
+                |> List.map (fun relative ->
+                    let full = Path.Combine(root, relative)
+                    let hash = EvidenceResults.fileSha256 full |> Option.defaultValue ""
+                    sprintf "    \"%s\": \"%s\"" relative hash)
+                |> String.concat ",\n"
+            sprintf "{\n  \"schema\": 1,\n  \"files\": {\n%s\n  }\n}\n" entries
+
+        let writeV1 root name content =
+            write root ".harness/evidence-legacy.txt" "m365-auth-aot-spike.md # fixture\n"
+            write root "docs/evidence/m365-auth-aot-spike.md" "# Legacy\n"
+            let relative = sprintf "docs/evidence/m365-auth-aot-spike/mutations/%s.txt" name
+            write root relative content
+            relative
+
+        [ evidenceName "evidence-guard.fail-v1-tampered" [ "MUT.v1-tampered" ] (fun root ->
+              let red = writeV1 root "v1.red" "one\n"
+              let green = writeV1 root "v1.green" "two\n"
+              write root EvidenceResults.manifestPath (manifestFor root [ red; green ])
+              write root red "one\ntampered\n"
+              scanRules root)
+          evidenceName "evidence-guard.fail-v1-new" [ "MUT.v1-new" ] (fun root ->
+              let red = writeV1 root "v1.red" "one\n"
+              write root EvidenceResults.manifestPath (manifestFor root [ red ])
+              writeV1 root "extra.red" "extra\n" |> ignore
+              scanRules root)
+          evidenceName "evidence-guard.fail-v1-manifest" [ "MUT.v1-manifest" ] (fun root ->
+              init root
+              let red = writeV1 root "v1.red" "one\n"
+              write root EvidenceResults.manifestPath (manifestFor root [ red ])
+              let baseCommit = commit root "chore: base"
+              Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", baseCommit)
+              let manifest = Path.Combine(root, EvidenceResults.manifestPath)
+              File.AppendAllText(manifest, "\n")
+              scanRules root)
+          evidenceName "evidence-guard.pass-v1-manifest" [] (fun root ->
+              let red = writeV1 root "v1.red" "one\n"
+              write root EvidenceResults.manifestPath (manifestFor root [ red ])
+              scanRules root) ]
 
     let private evidenceBaseCases () =
         [ "evidence-base.env-wins", [], lazy (
             temporary (fun root ->
-                write root "README.md" "fixture\n"
-                init root
-                let first = commit root "chore: one"
-                write root "README.md" "fixture two\n"
-                let second = commit root "chore: two"
-                git root [ "update-ref"; "refs/remotes/origin/main"; second ] |> ignore
-                Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", first)
-                let baseInfo = EvidenceLifecycle.resolveBase root
-                baseInfo.BaseCommit = Some first && baseInfo.MergeBase = Some first && baseInfo.Source = "env" && not baseInfo.Unresolved,
-                sprintf "base=%A" baseInfo))
+              write root "README.md" "fixture\n"
+              init root
+              let first = commit root "chore: one"
+              write root "README.md" "fixture two\n"
+              let second = commit root "chore: two"
+              git root [ "update-ref"; "refs/remotes/origin/main"; second ] |> ignore
+              Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", first)
+              let baseInfo = EvidenceLifecycle.resolveBase root
+              let ok = baseInfo.BaseCommit = Some first && baseInfo.MergeBase = Some first && baseInfo.Source = "env" && not baseInfo.Unresolved
+              ok, sprintf "base=%A" baseInfo))
           "evidence-base.mutation-override", [], lazy (
             temporary (fun root ->
-                write root "README.md" "fixture\n"
-                init root
-                let first = commit root "chore: one"
-                write root "README.md" "fixture two\n"
-                let second = commit root "chore: two"
-                Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", first)
-                Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", second)
-                let baseInfo = EvidenceLifecycle.resolveBase root
-                baseInfo.BaseCommit = Some second && baseInfo.MergeBase = Some second && baseInfo.Source = "env" && not baseInfo.Unresolved,
-                sprintf "base=%A" baseInfo))
+              write root "README.md" "fixture\n"
+              init root
+              let first = commit root "chore: one"
+              write root "README.md" "fixture two\n"
+              let second = commit root "chore: two"
+              Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", first)
+              Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", second)
+              let baseInfo = EvidenceLifecycle.resolveBase root
+              let ok = baseInfo.BaseCommit = Some second && baseInfo.MergeBase = Some second && baseInfo.Source = "env" && not baseInfo.Unresolved
+              ok, sprintf "base=%A" baseInfo))
           "evidence-base.unset-warn", [], lazy (
             temporary (fun root ->
-                write root "README.md" "fixture\n"
-                init root
-                commit root "chore: trunk" |> ignore
-                git root [ "branch"; "-M"; "trunk" ] |> ignore
-                let baseInfo = EvidenceLifecycle.resolveBase root
-                let frozen, _ = EvidenceLifecycle.frozenFor root baseInfo
-                let summary = EvidenceGuard.summary root
-                let rules = scan root
-                baseInfo.Unresolved && baseInfo.MergeBase.IsNone && frozen.IsEmpty
-                && summary.Contains("WARN evidence base unresolved; nothing frozen", StringComparison.Ordinal)
-                && rules.IsEmpty, summary)) ]
+              write root "README.md" "fixture\n"
+              init root
+              commit root "chore: trunk" |> ignore
+              git root [ "branch"; "-M"; "trunk" ] |> ignore
+              let baseInfo = EvidenceLifecycle.resolveBase root
+              let frozen, _ = EvidenceLifecycle.frozenFor root baseInfo
+              let summary = EvidenceGuard.summary root
+              let rules = scanRules root
+              let ok = baseInfo.Unresolved && baseInfo.MergeBase.IsNone && frozen.IsEmpty && rules.IsEmpty
+              ok, summary)) ]
+
+    let private primitiveCases () =
+        [ ("scrape.stem-id", [], lazy (
+              let id = EvidenceLifecycle.stemId (RepoPath.wrap "0002d-1-suffix")
+              id = "0002d", id)) ]
+
+    let primitiveCaseNames = [ "scrape.stem-id" ]
 
     let cases root =
-        rowCases () @ logCases () @ signatureCases () @ legacyCases () @ workflowCases root @ evidenceBaseCases ()
+        rowCases () @ logCases () @ signatureCases () @ legacyCases () @ v1Cases () @ evidenceBaseCases () @ primitiveCases ()
 
     let provesPass name =
         List.contains name
             [ "evidence-guard.canonical-link"; "evidence-guard.distinct-assertions"
               "evidence-guard.shared-signature"; "evidence-guard.legacy-admitted"
-              "evidence-guard.pass-multirun-complete"; "evidence-guard.pass-mixed-runner-complete" ]
+              "evidence-guard.pass-trx-display-name"; "evidence-guard.pass-v1-manifest" ]

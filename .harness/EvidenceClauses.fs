@@ -10,7 +10,6 @@ module EvidenceClauses =
     open System.Text.Json
     open System.Xml
 
-    let private trxFile = "tests.trx"
     let private selfTestOriginFile = CaseResults.selfTestOriginFile
     let private pinnedReference = "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f"
     let private expectedSuites = [ "test/codec"; "test/host"; "test-aot/jit"; "test-aot/aot" ]
@@ -29,7 +28,12 @@ module EvidenceClauses =
               "test-aot/jit", "Ghcp.CodecTests"
               "test-aot/aot", "Ghcp.CodecTests" ]
 
-    let trxSwitches = [ "--report-trx"; "--report-trx-filename"; trxFile ]
+    /// The report file is named after its own suite folder, so `test/codec` yields `codec.trx`.
+    let reportPath (directory: string) = Path.Combine(directory, Path.GetFileName directory + ".trx")
+
+    /// The MTP switches that make a run publish exactly `reportPath directory`.
+    let trxSwitches (directory: string) =
+        [ "--report-trx"; "--report-trx-filename"; Path.GetFileName directory + ".trx" ]
 
     let private invalid format = Printf.ksprintf (fun s -> raise (InvalidDataException s)) format
 
@@ -259,9 +263,10 @@ module EvidenceClauses =
     let private reportDirectory root egressDirectory =
         let artifacts = Path.Combine(root, "artifacts")
         let relativeSuite = Path.GetRelativePath(Path.Combine(artifacts, "test-egress"), egressDirectory)
-        Path.Combine(artifacts, "test-trx", relativeSuite)
+        Path.Combine(artifacts, "test-results", relativeSuite)
 
-    /// Each test invocation gets a distinct folder so JIT, AOT and HostTests cannot clobber one another.
+    /// Each test invocation gets a distinct folder under `artifacts/test-results/<check>/<suite>`, so
+    /// JIT, AOT and HostTests cannot clobber one another and the report path follows the egress tree.
     let prepareReportDirectory root egressDirectory =
         let directory = reportDirectory root egressDirectory
         if Directory.Exists directory then
@@ -269,8 +274,6 @@ module EvidenceClauses =
 
         Directory.CreateDirectory directory |> ignore
         directory
-
-    let reportPath (directory: string) = Path.Combine(directory, trxFile)
 
     let reportFile root egressDirectory = reportDirectory root egressDirectory |> reportPath
 
@@ -285,7 +288,7 @@ module EvidenceClauses =
                 if not (File.Exists report) then invalid "successful CI test run did not publish TRX: %s" directory
                 let job = Environment.GetEnvironmentVariable "GITHUB_JOB"
                 let rid = Host.hostRuntimeIdentifier ()
-                let baseDirectory = Path.Combine(root, "artifacts", "test-trx")
+                let baseDirectory = Path.Combine(root, "artifacts", "test-results")
                 let fullPath = Path.GetFullPath directory
 
                 match expectedReports |> List.tryFind (fun (expectedJob, expectedRid, suite) ->

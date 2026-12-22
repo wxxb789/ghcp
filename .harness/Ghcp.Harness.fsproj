@@ -35,11 +35,13 @@
     <Compile Include="RestorePolicy.fs" />
     <Compile Include="MockCaptures.fs" />
     <Compile Include="DotNet.fs" />
+    <Compile Include="TestTrx.fs" />
     <Compile Include="HostTypes.fs" />
     <Compile Include="AnalyzerHostSupport.fs" />
     <Compile Include="AnalyzerHostBaseline.fs" />
     <Compile Include="AnalyzerHost.fs" />
     <Compile Include="ScanParity.fs" />
+    <Compile Include="EgressReports.fs" />
     <Compile Include="TestEgress.fs" />
     <Compile Include="CSharpDeclarations.fs" />
     <Compile Include="LocGuard.fs" />
@@ -52,7 +54,7 @@
     <Compile Include="DependencyGuard.fs" />
     <Compile Include="NativeInteropGuardCases.fs" />
     <Compile Include="EgressGuard.fs" />
-    <Compile Include="EvidenceLog.fs" />
+    <Compile Include="EvidenceResults.fs" />
     <Compile Include="EvidenceLifecycle.fs" />
     <Compile Include="EvidenceGuard.fs" />
     <Compile Include="DeprecatedFieldGuard.fs" />
@@ -89,6 +91,7 @@
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="CliUsage.fs" />
+    <Compile Include="CliRuns.fs" />
     <Compile Include="Cli.fs" />
   </ItemGroup>
 

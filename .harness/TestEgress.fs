@@ -4,32 +4,12 @@ module TestEgress =
 
     open System
     open System.IO
-    open System.Text.Json
+    open EgressReports
 
     type CheckOutcome =
         { Passed: bool
           Detail: string
           Lines: string list }
-
-    type ReportViolation =
-        { Test: string
-          Kind: string
-          Transport: string
-          Address: string
-          Port: int
-          Name: string
-          Error: string
-          ElapsedMs: float }
-
-    type ReportSummary =
-        { File: string
-          Assembly: string
-          SelfCheck: string
-          Connects: int
-          Loopbacks: int
-          Dns: int
-          Pending: int
-          Violations: ReportViolation list }
 
     type private CanaryCase =
         { Name: string
@@ -40,10 +20,10 @@ module TestEgress =
         { Class: string
           Directory: string
           ExitCode: int
-          Output: string
           Reports: ReportSummary list
           ReportCount: int
-          ReportError: string option }
+          ReportError: string option
+          Trx: Result<TestTrx.TrxSummary, string> }
 
     [<Literal>]
     let private CanaryProject = "tests/Ghcp.TestEgress.Canary/Ghcp.TestEgress.Canary.csproj"
@@ -96,124 +76,9 @@ module TestEgress =
     let isDeniedMode () : bool =
         Environment.GetEnvironmentVariable ExpectDeniedVariable = "1"
 
-    let private stringOf (element: JsonElement) (name: string) : string =
-        match element.TryGetProperty name with
-        | true, value when value.ValueKind = JsonValueKind.String -> Option.ofObj (value.GetString()) |> Option.defaultValue ""
-        | _ -> ""
+    let evaluateDirectory = EgressReports.evaluateDirectory
 
-    let private intOf (element: JsonElement) (name: string) : int =
-        match element.TryGetProperty name with
-        | true, value when value.ValueKind = JsonValueKind.Number ->
-            let ok, parsed = value.TryGetInt32()
-            if ok then parsed else 0
-        | _ -> 0
-
-    let private floatOf (element: JsonElement) (name: string) : float =
-        match element.TryGetProperty name with
-        | true, value when value.ValueKind = JsonValueKind.Number ->
-            let ok, parsed = value.TryGetDouble()
-            if ok then parsed else 0.0
-        | _ -> 0.0
-
-    let private violationOf (element: JsonElement) : ReportViolation =
-        { Test = stringOf element "test"
-          Kind = stringOf element "kind"
-          Transport = stringOf element "transport"
-          Address = stringOf element "address"
-          Port = intOf element "port"
-          Name = stringOf element "name"
-          Error = stringOf element "error"
-          ElapsedMs = floatOf element "elapsed_ms" }
-
-    let private summaryOf (path: string) (root: JsonElement) : ReportSummary =
-        { File = Path.GetFileName path
-          Assembly = stringOf root "assembly"
-          SelfCheck = stringOf root "self_check"
-          Connects = intOf root "connects_total"
-          Loopbacks = intOf root "loopback_connects"
-          Dns = intOf root "dns_lookups"
-          Pending = intOf root "pending_connects"
-          Violations =
-            match root.TryGetProperty "violations" with
-            | true, array when array.ValueKind = JsonValueKind.Array ->
-                [ for item in array.EnumerateArray() -> violationOf item ]
-            | _ -> [] }
-
-    let violationLine (violation: ReportViolation) : string =
-        let target =
-            match violation.Kind with
-            | "pending" -> "unknown, never completed"
-            | "dns" -> "dns " + violation.Name
-            | _ -> violation.Transport + " " + violation.Address + ":" + string violation.Port
-
-        let suffix = if violation.Error = "" then "" else " (" + violation.Error + ")"
-        sprintf "EGRESS %s -> %s%s" violation.Test target suffix
-
-    let private parseReport (path: string) (text: string) : Result<ReportSummary, string> =
-        try
-            use document = JsonDocument.Parse text
-            Ok(summaryOf path document.RootElement)
-        with ex ->
-            Error(sprintf "%s: %s" (Path.GetFileName path) ex.Message)
-
-    /// Exactly one report; a missing report is "the detector did not load". Violations fail the evaluation.
-    let evaluateReports (files: (string * string) list) : Result<ReportSummary, string> =
-        match files with
-        | [] -> Error "egress detector not loaded: no report"
-        | [ (path, text) ] ->
-            match parseReport path text with
-            | Error message -> Error message
-            | Ok summary ->
-                if summary.SelfCheck <> "passed" then
-                    Error(sprintf "%s: self_check %s" summary.File summary.SelfCheck)
-                elif not summary.Violations.IsEmpty then
-                    Error(sprintf "%s: %s" summary.File (summary.Violations |> List.map violationLine |> String.concat "; "))
-                else
-                    Ok summary
-        | files ->
-            Error(
-                sprintf
-                    "egress reports: expected exactly one, found %d (%s)"
-                    files.Length
-                    (files |> List.map (fun (path, _) -> Path.GetFileName path) |> String.concat ", ")
-            )
-
-    let private reportTexts (directory: string) : (string * string) list =
-        if not (Directory.Exists directory) then
-            []
-        else
-            Directory.EnumerateFiles(directory, "*.json", SearchOption.TopDirectoryOnly)
-            |> Seq.sort
-            |> Seq.map (fun path -> path, File.ReadAllText path)
-            |> Seq.toList
-
-    let private readReports (directory: string) : int * Result<ReportSummary list, string> =
-        let files = reportTexts directory
-
-        let parsed =
-            try
-                files
-                |> List.map (fun (path, text) ->
-                    use document = JsonDocument.Parse text
-                    summaryOf path document.RootElement)
-                |> Ok
-            with ex ->
-                Error ex.Message
-
-        files.Length, parsed
-
-    let evaluateDirectory (directory: string) : Result<ReportSummary, string> =
-        evaluateReports (reportTexts directory)
-
-    /// The per-suite line `test` and `test --aot` print for every suite process.
-    let checkSuiteReport (directory: string) : Result<string, string> =
-        evaluateDirectory directory
-        |> Result.map (fun summary ->
-            sprintf
-                "egress: %d violations, %d loopback connects, %d pending, self-check passed"
-                summary.Violations.Length
-                summary.Loopbacks
-                summary.Pending)
+    let checkSuiteReport = EgressReports.checkSuiteReport
 
     let private canaryEnvironment (directory: string) (denied: bool) : (string * string option) list =
         [ "GHCP_TEST_EGRESS_DIR", Some directory
@@ -223,20 +88,32 @@ module TestEgress =
 
     let private filter (className: string) : string = sprintf "/*/%s/%s/*" CanaryNamespace className
 
-    let private invocationOf (className: string) (directory: string) (result: Proc.ProcessResult) : Invocation =
+    let private invocationOf
+        (className: string)
+        (directory: string)
+        (resultsDirectory: string)
+        (result: Proc.ProcessResult)
+        : Invocation =
         let count, reports = readReports directory
 
         { Class = className
           Directory = directory
           ExitCode = result.ExitCode
-          Output = Output.combined result.Stdout result.Stderr
           Reports = (match reports with Ok value -> value | Error _ -> [])
           ReportCount = count
-          ReportError = (match reports with Error message -> Some message | Ok _ -> None) }
+          ReportError = (match reports with Error message -> Some message | Ok _ -> None)
+          Trx = TestTrx.read (Path.Combine(resultsDirectory, className + ".trx")) }
 
-    let private invokeJit (root: string) (runDirectory: string) (denied: bool) (className: string) : Invocation =
+    let private invokeJit
+        (root: string)
+        (runDirectory: string)
+        (resultsDirectory: string)
+        (denied: bool)
+        (className: string)
+        : Invocation =
         let directory = Path.Combine(runDirectory, "jit", className)
         Directory.CreateDirectory directory |> ignore
+        Directory.CreateDirectory resultsDirectory |> ignore
 
         try
             let result =
@@ -252,27 +129,35 @@ module TestEgress =
                       "Release"
                       "--"
                       "--treenode-filter"
-                      filter className ]
+                      filter className
+                      "--report-trx"
+                      "--report-trx-filename"
+                      className + ".trx"
+                      "--results-directory"
+                      resultsDirectory ]
 
-            invocationOf className directory result
+            invocationOf className directory resultsDirectory result
         with ex ->
             { Class = className
               Directory = directory
               ExitCode = -1
-              Output = ex.Message
               Reports = []
               ReportCount = 0
-              ReportError = Some ex.Message }
+              ReportError = Some ex.Message
+              Trx = Error ex.Message }
 
     let private invokeAot
+        (root: string)
         (runDirectory: string)
         (aotDirectory: string)
+        (resultsDirectory: string)
         (denied: bool)
         (className: string)
         : Invocation =
         let directory = Path.Combine(runDirectory, "aot", className)
         Directory.CreateDirectory directory |> ignore
-        let executable = Path.Combine(aotDirectory, "Ghcp.TestEgress.Canary" + Host.executableSuffix())
+        Directory.CreateDirectory resultsDirectory |> ignore
+        let artifact = Path.Combine(aotDirectory, "Ghcp.TestEgress.Canary" + Host.executableSuffix())
 
         try
             let result =
@@ -280,21 +165,35 @@ module TestEgress =
                     aotDirectory
                     (canaryEnvironment directory denied)
                     (Some(TimeSpan.FromMinutes 20.0))
-                    executable
-                    [ "--treenode-filter"; filter className ]
+                    (Proc.publishedExecutable root artifact)
+                    [ "--treenode-filter"
+                      filter className
+                      "--report-trx"
+                      "--report-trx-filename"
+                      className + ".trx"
+                      "--results-directory"
+                      resultsDirectory ]
 
-            invocationOf className directory result
+            invocationOf className directory resultsDirectory result
         with ex ->
             { Class = className
               Directory = directory
               ExitCode = -1
-              Output = ex.Message
               Reports = []
               ReportCount = 0
-              ReportError = Some ex.Message }
+              ReportError = Some ex.Message
+              Trx = Error ex.Message }
 
     let private violationsOf (invocation: Invocation) : ReportViolation list =
         invocation.Reports |> List.collect (fun report -> report.Violations)
+
+    let private sealViolationsOf (invocation: Invocation) : SealViolation list =
+        invocation.Reports |> List.collect (fun report -> report.SealViolations)
+
+    let private trxTotals (invocation: Invocation) : (int * int) option =
+        match invocation.Trx with
+        | Ok summary -> Some(summary.Total, summary.Failed)
+        | Error _ -> None
 
     let private selfCheckPassed (invocation: Invocation) : bool =
         invocation.ReportError.IsNone
@@ -304,9 +203,19 @@ module TestEgress =
     let private identity (className: string) (methodName: string) : string =
         sprintf "%s.%s.%s" CanaryNamespace className methodName
 
+    let private targetOf (violation: ReportViolation) : string =
+        match violation.Kind with
+        | "pending" -> "unknown, never completed"
+        | "dns" -> "dns " + violation.Name
+        | _ -> violation.Transport + " " + violation.Address + ":" + string violation.Port
+
     let private printed (invocation: Invocation) (className: string) (methodName: string) (target: string) : bool =
-        let line = sprintf "EGRESS %s -> %s" (identity className methodName) target
-        invocation.Output.Contains(line, StringComparison.Ordinal)
+        let testName = identity className methodName
+
+        invocation.Reports
+        |> List.exists (fun report ->
+            report.Violations
+            |> List.exists (fun violation -> violation.Test = testName && targetOf violation = target))
 
     let private judge (prefix: string) (name: string) (passed: bool) (detail: string) : CanaryCase =
         { Name = prefix + "." + name
@@ -343,7 +252,7 @@ module TestEgress =
             testNetMethods
             |> List.filter (fun methodName -> printed invocation testNetClass methodName "tcp 192.0.2.1:9")
 
-        let totals = DotNet.summaryTotals (Output.nonEmptyLines invocation.Output)
+        let totals = trxTotals invocation
 
         // The session-end hook fails the run on every recorded violation too, so TUnit's summary adds
         // one session entry to the three failing tests.
@@ -442,7 +351,7 @@ module TestEgress =
               (sprintf "exit %d, %d dns violations [%s]" invocation.ExitCode dns.Length names) ]
 
     let private blindnessCases (prefix: string) (invocation: Invocation) : CanaryCase list =
-        let blind = invocation.Output.Contains("egress detector blind", StringComparison.Ordinal)
+        let blind = invocation.Reports |> List.exists (fun report -> report.Blind)
 
         let failedSelfCheck =
             invocation.ReportError.IsNone
@@ -470,7 +379,7 @@ module TestEgress =
                 && violation.Test = identity earlyFinishClass earlyFinishMethod
                 && violation.Address = "unknown, never completed")
 
-        let totals = DotNet.summaryTotals (Output.nonEmptyLines invocation.Output)
+        let totals = trxTotals invocation
 
         // The pending violation fails this test through the framework hook, and the session-end hook fails
         // the run on the same record, so TUnit's summary carries the test and one session entry.
@@ -506,10 +415,16 @@ module TestEgress =
         (loopback: Invocation)
         (marker: string option)
         : CanaryCase list =
-        let started =
-            printed start postSealStartClass postSealStartMethod "tcp 192.0.2.1:9"
+        let seals = sealViolationsOf start
 
-        let afterSeal = start.Output.Contains("after session seal", StringComparison.Ordinal)
+        let started =
+            seals
+            |> List.exists (fun violation ->
+                violation.Test = identity postSealStartClass postSealStartMethod
+                && violation.Address = "192.0.2.1"
+                && violation.Completed)
+
+        let afterSeal = not seals.IsEmpty && start.Reports |> List.exists (fun report -> not report.Printed.IsEmpty)
         let loopbackClean =
             loopback.ExitCode = 0
             && selfCheckPassed loopback
@@ -542,11 +457,19 @@ module TestEgress =
                   loopback.ReportCount) ]
 
     let private postSealInFlightCases (prefix: string) (invocation: Invocation) : CanaryCase list =
+        let seals = sealViolationsOf invocation
+
         let reported =
-            printed invocation postSealInFlightClass postSealInFlightMethod "tcp 192.0.2.1:9"
+            seals
+            |> List.exists (fun violation ->
+                violation.Test = identity postSealInFlightClass postSealInFlightMethod
+                && violation.Address = "192.0.2.1")
 
         let neverCompleted =
-            invocation.Output.Contains("after session seal, never completed", StringComparison.Ordinal)
+            seals
+            |> List.exists (fun violation ->
+                violation.Test = identity postSealInFlightClass postSealInFlightMethod
+                && not violation.Completed)
 
         [ judge
               prefix
@@ -575,7 +498,7 @@ module TestEgress =
                 && violation.Address = "unknown, never completed")
 
         // The body passes (its manual call throws and is caught); the session-end entry is the failure.
-        let totals = DotNet.summaryTotals (Output.nonEmptyLines invocation.Output)
+        let totals = trxTotals invocation
 
         [ judge
               prefix
@@ -604,7 +527,7 @@ module TestEgress =
                 && violation.Port = 9)
 
         let reported = printed invocation resultOverrideClass resultOverrideMethod "tcp 192.0.2.1:9"
-        let totals = DotNet.summaryTotals (Output.nonEmptyLines invocation.Output)
+        let totals = trxTotals invocation
 
         // The override keeps the test result green; only the session-end entry fails the run.
         [ judge
@@ -704,6 +627,13 @@ module TestEgress =
             Directory.Delete(runDirectory, recursive = true)
 
         Directory.CreateDirectory runDirectory |> ignore
+        let resultsRoot = Path.Combine(root, "artifacts", "test-results", "test-egress", rid)
+
+        if Directory.Exists resultsRoot then
+            Directory.Delete(resultsRoot, recursive = true)
+
+        let resultsDirectory (mode: string) (className: string) =
+            Path.Combine(resultsRoot, mode, className)
 
         let restore = DotNet.restore root
 
@@ -711,7 +641,12 @@ module TestEgress =
             failure "restore" restore
         else
             let classes = if denied then canaryClasses @ [ reverseDnsClass ] else canaryClasses
-            let jit = classes |> List.map (invokeJit root runDirectory denied)
+
+            let jit =
+                classes
+                |> List.map (fun className ->
+                    invokeJit root runDirectory (resultsDirectory "jit" className) denied className)
+
             let aotDirectory = Path.Combine(root, "artifacts", "test-egress-canary", rid)
 
             if Directory.Exists aotDirectory then
@@ -724,7 +659,10 @@ module TestEgress =
             if publish.ExitCode <> 0 then
                 failure "publish" publish
             else
-                let aot = classes |> List.map (invokeAot runDirectory aotDirectory denied)
+                let aot =
+                    classes
+                    |> List.map (fun className ->
+                        invokeAot root runDirectory aotDirectory (resultsDirectory "aot" className) denied className)
 
                 let cases =
                     [ yield! evaluateMode "jit" jit denied

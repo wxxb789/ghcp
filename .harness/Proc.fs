@@ -175,6 +175,10 @@ module Proc =
             not (isNull parent)
             && (if shippedRids.Contains parent.Name then
                     isExpected (Path.Combine(root, "artifacts", "publish", parent.Name, "ghcp" + suffix))
+                elif not (isNull parent.Parent) && parent.Parent.Name = "aot-tests" && shippedRids.Contains parent.Name then
+                    isExpected (Path.Combine(root, "artifacts", "aot-tests", parent.Name, "Ghcp.CodecTests" + suffix))
+                elif not (isNull parent.Parent) && parent.Parent.Name = "test-egress-canary" && shippedRids.Contains parent.Name then
+                    isExpected (Path.Combine(root, "artifacts", "test-egress-canary", parent.Name, "Ghcp.TestEgress.Canary" + suffix))
                 elif not (isNull parent.Parent) && shippedRids.Contains parent.Parent.Name then
                     [ "ghcp-mock"; "ghcp-load" ]
                     |> List.exists (fun name ->

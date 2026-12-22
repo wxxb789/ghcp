@@ -42,7 +42,8 @@ module AotTests =
                     (sprintf "dotnet publish %s exited %d" CodecProject publish.ExitCode)
                     (Output.failLines (Output.combined publish.Stdout publish.Stderr))
             else
-                let executable = Path.Combine(output, "Ghcp.CodecTests" + Host.executableSuffix())
+                let executable =
+                    Proc.publishedExecutable root (Path.Combine(output, "Ghcp.CodecTests" + Host.executableSuffix()))
 
                 if not (File.Exists executable) then
                     fail (sprintf "published AOT test executable missing: %s" executable) []
@@ -55,7 +56,6 @@ module AotTests =
                         Directory.Delete(aotEgress, recursive = true)
 
                     Directory.CreateDirectory aotEgress |> ignore
-
                     let reportDirectory = EvidenceClauses.prepareReportDirectory root aotEgress
 
                     let aot =
@@ -63,8 +63,8 @@ module AotTests =
                             output
                             (DotNet.environment @ [ ("GHCP_TEST_EGRESS_DIR", Some aotEgress) ])
                             (Some(TimeSpan.FromMinutes 20.0))
-                            executable
-                            ([ "--results-directory"; reportDirectory ] @ EvidenceClauses.trxSwitches)
+                            (Proc.publishedExecutable root executable)
+                            ([ "--results-directory"; reportDirectory ] @ EvidenceClauses.trxSwitches reportDirectory)
                         |> EvidenceClauses.recordReportOrigin root reportDirectory
 
                     let egress =
@@ -122,6 +122,7 @@ module AotTests =
                             |> Map.toSeq
                             |> Seq.map (fun (name, count) -> if count = 1 then name else sprintf "%s (x%d)" name count)
                             |> String.concat ", "
+
                         let passed =
                             // Equal records mean the same passing count and the same skipped tests.
                             aotCounts = jitCounts

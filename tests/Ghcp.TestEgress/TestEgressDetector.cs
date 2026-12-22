@@ -50,6 +50,7 @@ internal static class TestEgressDetector
     private static TaskCompletionSource? _listenerProbe;
     private static int _selfCheckPort;
     private static bool _reportWritten;
+    private static TestEgressReport? _sealedReport;
 
     /// <summary>
     /// Canary-only seam: the one-shot gate the canary sets by reflection so the finalization self-check holds
@@ -260,15 +261,20 @@ internal static class TestEgressDetector
                     typeof(TestEgressDetector).Assembly.GetName().Name ?? "tests",
                     DetectorName,
                     _selfCheckPassed ? "passed" : "failed",
+                    !_selfCheckPassed,
                     _connectsTotal,
                     _loopbackConnects,
                     _dnsLookups,
                     _pendingConnects,
-                    [.. Violations]
+                    [.. Violations],
+                    [],
+                    [.. Violations.Select(violation => violation.Describe())]
                 );
 
                 blindDetail = _selfCheckPassed ? null : _selfCheckFailure;
                 _reportWritten = true;
+                _sealedReport = report;
+                TestEgressReportWriter.Write(report);
             }
             else
             {
@@ -284,7 +290,6 @@ internal static class TestEgressDetector
             return;
         }
 
-        TestEgressReportWriter.Write(report);
         SignalSealed();
 
         if (blindDetail is not null)
@@ -627,6 +632,33 @@ internal static class TestEgressDetector
     {
         var line = violation.Describe();
         var reason = neverCompleted ? " (after session seal, never completed)" : " (after session seal)";
+        TestEgressReport? updated = null;
+
+        lock (Gate)
+        {
+            if (_sealedReport is { } report)
+            {
+                updated = report with
+                {
+                    SealViolations =
+                    [
+                        .. report.SealViolations,
+                        new TestEgressSealViolation(
+                            violation.Test,
+                            violation.Address ?? violation.Name ?? "",
+                            !neverCompleted
+                        ),
+                    ],
+                    Printed = [.. report.Printed, line],
+                };
+                _sealedReport = updated;
+            }
+        }
+
+        if (updated is not null)
+        {
+            TestEgressReportWriter.Write(updated);
+        }
 
         Console.Error.WriteLine(line);
         Console.Error.Flush();

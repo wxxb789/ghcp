@@ -172,6 +172,14 @@ module SelfTestMore =
               let wrongId = parse 0 (SquashTitle.parse [ "0002d" ])
               let rightId = parse 1 (SquashTitle.parse [ "0002d" ])
               wrongId.IsNone && rightId = Some "0002d", sprintf "wrong=%A right=%A" wrongId rightId)) ]
+        @ [ "squash-title.rejects-hyphen-suffix", lazy (
+                let wrongId = parse 1 (SquashTitle.parse [ "0002d" ])
+                wrongId.IsNone, sprintf "parsed=%A" wrongId)
+            "squash-title.accepts-letter-suffix", lazy (
+                let goalIds = [ "0002d-a" ]
+                use document = JsonDocument.Parse("[\"fix: Goal 0002d-a right (#9)\"]")
+                let parsed = SquashTitle.parse goalIds (ParsedText.ofJsonString document.RootElement.[0])
+                parsed = Some "0002d-a", sprintf "parsed=%A" parsed) ]
 
     let private evidenceStatusPunctuation () =
         let directory = Directory.CreateTempSubdirectory("ghcp-self-test-goal-status-")
@@ -181,19 +189,22 @@ module SelfTestMore =
             Directory.CreateDirectory(Path.Combine(directory.FullName, "goals")) |> ignore
             let check fileStatus tableStatus frozen =
                 File.WriteAllText(Path.Combine(directory.FullName, goal), "# Status\n\nStatus: " + fileStatus + "\n")
-                EvidenceLifecycle.lifecycleFindings directory.FullName [ (stem, tableStatus, 1) ] frozen []
+                let entries =
+                    match EvidenceResults.readMarkdown directory.FullName [ goal ] with
+                    | Ok files -> EvidenceLifecycle.goalEntriesFrom files [ goal ]
+                    | Error _ -> []
+                EvidenceLifecycle.lifecycleFindings directory.FullName [ (stem, tableStatus, 1) ] entries frozen []
                 |> List.map (fun f -> f.Rule, f.Path, f.Message)
             let doneWithNotes = check "Done (file note)" "Done (table note)" [ stem ]
             let badFile = check "Done, file note" "Done" [ stem ]
             let badTable = check "Done" "Done, table note" [ stem ]
             let onlyBadStatus = check "Ready" "Done, table note" []
-            let invalidTable = "MUT.lifecycle", "docs/design.md", "goal 0041-status has unrecognized goal-table status 'Done,'"
             let mismatch tableDone fileDone =
                 "MUT.lifecycle", "docs/design.md", sprintf "goal 0041-status disagrees: goal-table Done=%b, goal-file Done=%b, frozen=true" tableDone fileDone
             (doneWithNotes.IsEmpty
              && badFile = [ ("MUT.lifecycle", goal, "unrecognized goal status 'Done,'"); mismatch true false ]
-             && badTable = [ invalidTable; mismatch false true ]
-             && onlyBadStatus = [ invalidTable ]),
+             && badTable = [ mismatch false true ]
+             && onlyBadStatus.IsEmpty),
             sprintf "valid=%A, file=%A, table=%A, non-frozen=%A" doneWithNotes badFile badTable onlyBadStatus
         finally
             directory.Delete(true)

@@ -369,7 +369,9 @@ module ScrapeBody =
     let private executables = set [ "dotnet"; "git"; "gitleaks"; "ast-grep"; "ghcp"; "ghcp.exe"; "Ghcp.CodecTests"; "Ghcp.CodecTests.exe" ]
 
     let private gitForwarders =
-        Map.ofList [ "Repo.gitLines", ".harness/Repo.fs"; "EvidenceLifecycle.gitRaw", ".harness/EvidenceLifecycle.fs"
+        Map.ofList [ "Repo.gitLines", ".harness/Repo.fs"
+                     "EvidenceLifecycle.gitCaptureCached", ".harness/EvidenceLifecycle.fs"
+                     "EvidenceLifecycle.gitRaw", ".harness/EvidenceLifecycle.fs"
                      "SelfTest.runGit", ".harness/SelfTest.fs"; "SelfTestEvidence.git", ".harness/SelfTestEvidence.fs" ]
 
     type private CommandArgument = Literal of string | Operand | UnresolvedTail
@@ -526,6 +528,8 @@ module ScrapeBody =
                       ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase" ]
             "GitZOutput.fromCapture",
                 set [ ".harness/AnalyzerHost.fs:Ghcp.Harness.AnalyzerHost.readBase"
+                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt"
+                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.warningsFor"
                       ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase" ]
             "RepoPath.wrap",
                 set [ ".harness/GitZ.fs:Ghcp.Harness.GitZ.records"
@@ -536,16 +540,27 @@ module ScrapeBody =
                       ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.captureGeneratedInputs"
                       ".harness/DependencyGuard.fs:Ghcp.Harness.DependencyGuard.binaryFindings"
                       ".harness/EgressGuard.fs:Ghcp.Harness.EgressGuard.scanMatrix"
+                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.frozenFor"
+                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.legacyFor"
+                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.lifecycleFindings"
+                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt"
+                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.warningsFor"
                       ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.isDirectoryApplyingToCodec"
                       ".harness/RestorePolicy.fs:Ghcp.Harness.RestorePolicy.under"
                       ".harness/RestorePolicy.fs:Ghcp.Harness.RestorePolicy.relative"
+                      ".harness/SelfTestEvidence.fs:Ghcp.Harness.SelfTestEvidence.primitiveCases"
                       ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.parseFile"
                       ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.filesAndUses"
                       ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.cases" ]
             "HarnessListFile.wrap", Set.singleton ".harness/HarnessList.fs:Ghcp.Harness.HarnessList.file"
             "HarnessList.file",
                 set [ ".harness/HarnessCompile.fs:Ghcp.Harness.HarnessCompile.pinVersion"
+                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.headFrozenStems"
                       ".harness/analyzers/ScrapeChecks.fs:Ghcp.Harness.ScrapeChecks.checkListFormat" ] ]
+
+    let private privateLeaves =
+        set [ "Ghcp.Harness.ParsedText"; "Ghcp.Harness.RuleTableEntry"; "Ghcp.Harness.RuleText"; "Ghcp.Harness.SecretValue"
+              "Ghcp.Harness.ProcCapture"; "Ghcp.Harness.GitZOutput" ]
 
     let private producerNodeTypes =
         set [ "System.Text.Json.JsonElement"; "System.Text.Json.JsonProperty"
