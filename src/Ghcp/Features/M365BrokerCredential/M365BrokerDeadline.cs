@@ -13,29 +13,34 @@ internal static class M365BrokerDeadline
         TimeProvider time, CancellationToken cancellationToken, M365PassCap? pass = null) where T : class
     {
         using var attempt = new CancellationTokenSource();
-        using var timer = new CancellationTokenSource(duration, time);
         var gate = new M365DeadlineGate(attempt);
-        // The timer's own callback records the win before the backend's token is cancelled; the
-        // registration order against the linked source therefore never decides anything.
+        using var timer = new CancellationTokenSource(duration, time);
+        // Register both the per-call timer AND the pass cap (when present) into the SAME single gate
+        // so one atomic CompareExchange settles backend completion vs per-call timer vs pass cap!
         using CancellationTokenRegistration fired = timer.Token.Register(gate.TriggerTimeout);
+        using CancellationTokenRegistration passFired = pass is not null
+            ? pass.Token.Register(gate.TriggerTimeout)
+            : default;
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, attempt.Token);
         Task<M365BrokerResult<T>>? pending = null;
         try
         {
             linked.Token.ThrowIfCancellationRequested();
+            if (pass?.TimedOut == true)
+            {
+                gate.TriggerTimeout();
+                linked.Token.ThrowIfCancellationRequested();
+            }
+
             pending = Task.Run(
                 async () =>
                 {
                     M365BrokerResult<T> result = await operation(linked.Token);
-                    // Recorded inside the call itself, before the task completes: a genuine backend
-                    // result, including a backend cancellation, is never misclassified, and the pass cap
-                    // cannot claim a cancellation that was already produced when it fires.
+                    // One atomic CompareExchange arbitrates this call against BOTH the per-call timer
+                    // and the pass cap: if the backend returns first, its exact result (including a
+                    // genuine backend Cancelled) stands and is never rewritten by a later pass cap;
+                    // if either timer won first, Settle returns Timeout (never a late success).
                     gate.TryCompleteBackend();
-                    if (gate.BackendWon && result.Failure?.Class == M365FailureClass.Cancelled)
-                    {
-                        pass?.TryCompleteBackend();
-                    }
-
                     return result;
                 },
                 CancellationToken.None);
@@ -73,9 +78,7 @@ internal static class M365BrokerDeadline
     private static M365BrokerResult<T> Settle<T>(
         M365BrokerResult<T> result, M365DeadlineGate gate, CancellationToken cancellationToken)
         where T : class =>
-        result.Failure?.Class == M365FailureClass.Cancelled
-        && gate.TimedOut
-        && !cancellationToken.IsCancellationRequested
+        gate.TimedOut && !cancellationToken.IsCancellationRequested
             ? M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded")
             : result;
 

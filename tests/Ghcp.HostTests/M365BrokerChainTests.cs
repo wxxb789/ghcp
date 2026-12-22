@@ -291,7 +291,7 @@ public sealed class M365BrokerChainTests
             SynchronizationContext.SetSynchronizationContext(deferred);
             pending = chain.TokenAsync(
                 new(["msal"]), static () => FakeM365Broker.First.HomeAccountId, static _ => { }, ct);
-            PumpUntil(() => backend.SilentCalls > 0, deferred);
+            PumpUntil(() => backend.SilentCalls > 0, deferred, ct);
             entered.Wait(ct);
 
             // The acquire call records its own cancellation inside itself, then the cap fires while the
@@ -356,7 +356,7 @@ public sealed class M365BrokerChainTests
                 new(["msal", "winrt"]), static () => FakeM365Broker.First.HomeAccountId, static _ => { }, ct);
             if (firstClass == M365FailureClass.Backend)
             {
-                PumpUntil(() => msal.SilentCalls > 0, deferred);
+                PumpUntil(() => msal.SilentCalls > 0, deferred, ct);
             }
 
             entered.Wait(ct);
@@ -390,10 +390,11 @@ public sealed class M365BrokerChainTests
     }
 
     /// <summary>Pumps captured continuations until the chain has issued the call the test waits for.</summary>
-    private static void PumpUntil(Func<bool> reached, DeferredContinuations deferred)
+    private static void PumpUntil(Func<bool> reached, DeferredContinuations deferred, CancellationToken ct)
     {
         while (!reached())
         {
+            ct.ThrowIfCancellationRequested();
             if (deferred.WaitForPost(TimeSpan.FromMilliseconds(20)))
             {
                 deferred.Pump();

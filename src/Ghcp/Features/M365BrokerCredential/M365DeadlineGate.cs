@@ -37,7 +37,7 @@ internal sealed class M365DeadlineGate(CancellationTokenSource attempt)
     }
 
     /// <summary>Called when the backend's call returned, before its result is judged.</summary>
-    internal void TryCompleteBackend() => Interlocked.CompareExchange(ref order, BackendFirst, Waiting);
+    internal bool TryCompleteBackend() => Interlocked.CompareExchange(ref order, BackendFirst, Waiting) == Waiting;
 
     /// <summary>True only when the timer won before the backend returned.</summary>
     internal bool TimedOut => Volatile.Read(ref order) == TimerFirst;

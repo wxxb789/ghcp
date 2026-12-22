@@ -118,17 +118,20 @@ internal sealed class M365BrokerChain(
         CancellationToken cancellationToken) where T : class
     {
         using M365PassCap? cap = mode == PassKind.Silent ? new M365PassCap(time, timeouts.Pass) : null;
-        using var pass = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, cap?.Token ?? default, stopping);
+        using var callerOrStopping = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stopping);
+        using var pass = CancellationTokenSource.CreateLinkedTokenSource(callerOrStopping.Token, cap?.Token ?? default);
         var entries = new List<M365BackendFailure>();
-        foreach (string name in options.AuthBackends)
+        for (int index = 0; index < options.AuthBackends.Count; index++)
         {
+            string name = options.AuthBackends[index];
+            bool hasNext = index + 1 < options.AuthBackends.Count;
             // Both the caller's own token and the pass token (caller, pass cap and stopping) must be
             // clear before another backend is tried: neither a caller cancellation nor a stopping host
             // may spend a fallback.
             if (cancellationToken.IsCancellationRequested || pass.IsCancellationRequested || cap?.TimedOut == true)
             {
                 return Fail<T>(
-                    entries, StoppedClass(cap, cancellationToken) ?? M365FailureClass.Cancelled,
+                    entries, StoppedClass(cap, cancellationToken, stopping) ?? M365FailureClass.Cancelled,
                     cancellationToken.IsCancellationRequested);
             }
 
@@ -144,12 +147,12 @@ internal sealed class M365BrokerChain(
             }
 
             IM365TokenBroker backend = registered[name];
-            M365BrokerResult<M365BackendAvailability> availability = await AvailabilityAsync(backend, cap, pass.Token);
+            M365BrokerResult<M365BackendAvailability> availability = await AvailabilityAsync(backend, cap, callerOrStopping.Token);
             M365BrokerFailure failure;
             bool called = availability.Value?.Kind == M365AvailabilityKind.Ready;
             if (called)
             {
-                M365BrokerResult<T> result = await operation(backend, cap, pass.Token);
+                M365BrokerResult<T> result = await operation(backend, cap, callerOrStopping.Token);
                 if (result.Value is not null)
                 {
                     return result;
@@ -177,17 +180,6 @@ internal sealed class M365BrokerChain(
                     state.Cause ?? "backend is not available");
             }
 
-            // Only an ambiguous cancellation is relabelled: a real interaction, account or unavailable
-            // failure that happened to overlap the pass cap keeps its own class. The gate decides
-            // atomically whether the cap fired before this call returned, and the call itself recorded
-            // its own cancellation, so a backend that returned first is never rewritten.
-            if (failure.Class == M365FailureClass.Cancelled
-                && cap?.TimedOut == true
-                && !cancellationToken.IsCancellationRequested)
-            {
-                failure = new(M365FailureClass.Timeout, null, "broker pass deadline exceeded");
-            }
-
             entries.Add(new(name, failure.Class, failure.Code, M365FailureText.Bound(failure.Cause)));
             if (failure.Class is M365FailureClass.Backend or M365FailureClass.Timeout && mode != PassKind.Accounts)
             {
@@ -198,32 +190,34 @@ internal sealed class M365BrokerChain(
             bool stopsPass = (called && mode is PassKind.Interactive or PassKind.Accounts) ||
                 (mode == PassKind.Interactive && terminal) ||
                 failure.Class is M365FailureClass.InteractionRequired or M365FailureClass.NoUniqueAccount or M365FailureClass.Cancelled;
-            if (stopsPass || pass.IsCancellationRequested)
+            if (stopsPass || (hasNext && (pass.IsCancellationRequested || cap?.TimedOut == true)))
             {
-                // A non-terminal result ends the pass here only because its token was cancelled before the
-                // next fallback, so the pass reports why the fallback stopped instead of this backend's class.
-                M365FailureClass kind = pass.IsCancellationRequested && !stopsPass
-                    ? StoppedClass(cap, cancellationToken) ?? failure.Class
+                // A retriable result ends the pass early only when another backend was still left and
+                // caller cancellation, host shutdown, or the pass cap blocked that fallback. When the
+                // last backend has already returned its own failure, no fallback was blocked.
+                M365FailureClass kind = !stopsPass && hasNext && (pass.IsCancellationRequested || cap?.TimedOut == true)
+                    ? StoppedClass(cap, cancellationToken, stopping) ?? failure.Class
                     : failure.Class;
                 return Fail<T>(entries, kind, cancellationToken.IsCancellationRequested);
             }
         }
 
-        // The pass exhausted every backend without a terminating result: a caller cancellation or the cap
-        // that stopped the fallback still decide the class, exactly as they do at the top of the loop.
+        // Every backend has now returned its own result: no fallback was blocked, so report the real
+        // exhausted-pass failure instead of overwriting the final backend's result with a late cap.
         return Fail<T>(
             entries,
-            StoppedClass(cap, cancellationToken)
-                ?? (mode == PassKind.Accounts ? M365FailureClass.Unavailable : null),
+            mode == PassKind.Accounts ? M365FailureClass.Unavailable : null,
             cancellationToken.IsCancellationRequested);
     }
 
     /// <summary>
-    /// The class of a pass that stopped before its last backend: a caller cancellation always wins, and
-    /// a pass cap that stopped the fallback is a deadline failure wherever the chain noticed it.
+    /// The class of a pass that stopped before its last backend: caller cancellation or host shutdown
+    /// reports <see cref="M365FailureClass.Cancelled"/>, and a pass cap that stopped the fallback
+    /// reports <see cref="M365FailureClass.Timeout"/> wherever the chain noticed it.
     /// </summary>
-    private static M365FailureClass? StoppedClass(M365PassCap? cap, CancellationToken cancellationToken) =>
-        cancellationToken.IsCancellationRequested ? M365FailureClass.Cancelled
+    private static M365FailureClass? StoppedClass(
+        M365PassCap? cap, CancellationToken cancellationToken, CancellationToken stopping) =>
+        cancellationToken.IsCancellationRequested || stopping.IsCancellationRequested ? M365FailureClass.Cancelled
         : cap?.TimedOut == true ? M365FailureClass.Timeout
         : null;
 
