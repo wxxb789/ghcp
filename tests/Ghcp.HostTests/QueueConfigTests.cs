@@ -339,6 +339,21 @@ public sealed class QueueConfigTests
     }
 
     [Test]
+    public async Task SanitizerTrimsEcmaScriptWhitespaceIncludingTheByteOrderMark(CancellationToken cancellationToken)
+    {
+        // The escapes keep the raw bytes readable. .NET's Trim() does not treat U+FEFF as
+        // whitespace, while the reference's String.prototype.trim() removes it from a copied entry.
+        GhcpOptions options = await ResolveAsync(
+            """{"overloadFallbacks":{"\uFEFFbom\uFEFF":"\uFEFFtarget\uFEFF","\u00A0nbsp\u00A0":"\u2003em\u2003"}}""",
+            cancellationToken);
+
+        await Assert.That(options.OverloadFallbacks.TryGetTarget("bom", out string? bom)).IsTrue();
+        await Assert.That(bom).IsEqualTo("target");
+        await Assert.That(options.OverloadFallbacks.TryGetTarget("nbsp", out string? nbsp)).IsTrue();
+        await Assert.That(nbsp).IsEqualTo("em");
+    }
+
+    [Test]
     public async Task MapOwnsAnImmutableSnapshotOfTheConfiguredEntries(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

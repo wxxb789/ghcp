@@ -134,6 +134,9 @@ public sealed partial class UpstreamDispatcher
         TimeSpan remaining = _clock.GetElapsedTime(_clock.GetTimestamp(), deadline);
         if (remaining <= TimeSpan.Zero)
         {
+            // A total deadline that the credential call crossed outranks the recovery budget: it is
+            // the 504 timeout, not a local capacity error.
+            token.ThrowIfCancellationRequested();
             throw BudgetFailure(recovery, lastConnectionError);
         }
 
@@ -247,7 +250,7 @@ public sealed partial class UpstreamDispatcher
                     lastConnectionError = failure;
                     long delay = Backoff(recovery);
                     token.ThrowIfCancellationRequested();
-                    if (RetryDelayExhaustsBudget(delay, recovery))
+                    if (RetryDelayExhaustsBudget(delay, recovery, serverDelay: false))
                     {
                         ExceptionDispatchInfo.Throw(BudgetFailure(recovery, lastConnectionError));
                     }
@@ -284,6 +287,8 @@ public sealed partial class UpstreamDispatcher
                         TimeSpan remaining = _clock.GetElapsedTime(_clock.GetTimestamp(), refreshDeadline);
                         if (remaining <= TimeSpan.Zero)
                         {
+                            // The total deadline wins when the refresh crossed both budgets.
+                            token.ThrowIfCancellationRequested();
                             throw BudgetFailure(recovery, lastConnectionError);
                         }
 
@@ -354,7 +359,7 @@ public sealed partial class UpstreamDispatcher
                 }
 
                 bool retryAvailable = canReplay && recovery.RetryCount < recovery.RetryLimit;
-                bool retryBudgetExhausted = retryAvailable && RetryDelayExhaustsBudget(delayMs, recovery);
+                bool retryBudgetExhausted = retryAvailable && RetryDelayExhaustsBudget(delayMs, recovery, serverDelay);
                 if (retryBudgetExhausted)
                 {
                     if (!serverDelay)
@@ -459,9 +464,13 @@ public sealed partial class UpstreamDispatcher
     private long Backoff(UpstreamRecoveryRecord recovery) =>
         UpstreamRecoveryPolicy.BackoffMilliseconds(_policy, recovery.RetryCount, RemainingMilliseconds(recovery));
 
-    private bool RetryDelayExhaustsBudget(long delayMs, UpstreamRecoveryRecord recovery) =>
-        // Decide before arming a timer; the caller distinguishes server delay from local backoff.
-        recovery.Deadline is not null && delayMs >= RemainingMilliseconds(recovery);
+    private bool RetryDelayExhaustsBudget(long delayMs, UpstreamRecoveryRecord recovery, bool serverDelay) =>
+        // Decide before arming a timer. A server delay is a lower bound that does not fit at equality,
+        // so the response commits with the source header. A local backoff is clamped to the remaining
+        // budget, and at exactly that value the retry still waits it out: the absolute deadline ends
+        // the dispatch instead of an early local capacity error.
+        recovery.Deadline is not null
+        && (serverDelay ? delayMs >= RemainingMilliseconds(recovery) : delayMs > RemainingMilliseconds(recovery));
 
     private async Task WaitForRetryAsync(long delayMs, CancellationToken token)
     {

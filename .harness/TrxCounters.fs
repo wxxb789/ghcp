@@ -17,10 +17,21 @@ module TrxCounters =
 
     let tier1Rids = [ "win-x64"; "linux-x64"; "osx-arm64" ]
 
+    /// The one test a non-Windows host legitimately reports as skipped: it reads Windows metadata.
+    let private nonWindowsSkipped = set [ "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" ]
+
+    /// True only for that test on a non-Windows host; every other non-passing result is a failure.
+    let allowsSkip (rid: string) (fqn: string) =
+        not (rid.StartsWith("win-", StringComparison.Ordinal)) && nonWindowsSkipped.Contains fqn
+
     type Counters =
         { Total: int
           Passed: int
           Failed: int }
+
+    type Completion =
+        { Counters: Counters
+          Skipped: Set<string> }
 
     type ResultRecord =
         { ClassName: TypeName
@@ -269,21 +280,38 @@ module TrxCounters =
         use reader = XmlReader.Create(path, xmlSettings ())
         readTestRun path reader |> parseReport path
 
-    /// Requires a consistent report with at least one test and a passing result for every test.
-    let readCompleted (path: string) : Result<Counters, string> =
+    /// Requires a consistent report whose every result is a pass, or the one non-Windows platform
+    /// skip. The skipped set is returned so a JIT and an AOT run must agree on both the passing count
+    /// and exactly which tests they skipped.
+    let readCompleted (rid: string) (path: string) : Result<Completion, string> =
         if not (File.Exists path) then
             Error(sprintf "TRX file not found: %s" path)
         else
             try
-                let counters = (readReport path).Counters
-                if counters.Total = 0 then
-                    Error(sprintf "%s: no tests were executed" path)
-                elif counters.Failed > 0 then
+                let report = readReport path
+                let counters = report.Counters
+                let skipped = HashSet<string>(StringComparer.Ordinal)
+                let mutable unexpected = None
+
+                for result in report.Executed do
+                    let fqn = result.ClassName.FullName + "." + result.MethodName
+
+                    match result.Outcome with
+                    | "Passed" -> ()
+                    | "NotExecuted" when allowsSkip rid fqn -> skipped.Add fqn |> ignore
+                    | outcome ->
+                        if unexpected.IsNone then
+                            unexpected <- Some(sprintf "%s: %s is %s" path fqn outcome)
+
+                match unexpected with
+                | Some message -> Error message
+                | None when counters.Total = 0 -> Error(sprintf "%s: no tests were executed" path)
+                | None when counters.Failed > 0 ->
                     Printf.ksprintf Error "%s: %d tests failed" path counters.Failed
-                elif counters.Passed <> counters.Total then
-                    Printf.ksprintf Error "%s: %d tests did not complete" path (counters.Total - counters.Passed)
-                else
-                    Ok counters
+                | None when counters.Passed = 0 -> Error(sprintf "%s: no tests were executed" path)
+                | None when counters.Passed + skipped.Count <> counters.Total ->
+                    Printf.ksprintf Error "%s: %d tests did not complete" path (counters.Total - counters.Passed - skipped.Count)
+                | None -> Ok { Counters = counters; Skipped = Set.ofSeq skipped }
             with
             | :? InvalidDataException as ex -> Error ex.Message
             | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)

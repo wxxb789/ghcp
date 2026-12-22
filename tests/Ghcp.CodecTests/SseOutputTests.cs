@@ -89,18 +89,21 @@ public sealed class SseOutputTests
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
 
-        // The writer finished the flush and published the result, but the awaiting caller's
-        // continuation has not run yet: the writer's own completion flag must still decide.
+        // The writer published the result while the source still defers its continuation: the
+        // deadline fires between Complete and Resume, before the awaiting method could observe it.
         source.Complete(new FlushResult(isCanceled: false, isCompleted: false));
-        source.Resume();
         scenario.UpstreamToken.Cancel();
 
         // A delivered frame belongs to the response: a deadline that fires afterwards never
         // retracts it, whatever the thread pool happens to do with the continuation.
         await Assert.That(scenario.DeadlineAbort.Requested).IsFalse();
         await Assert.That(scenario.Aborted).IsFalse();
-        await Assert.That((await flush).IsCanceled).IsFalse();
         await Assert.That(((ControlledFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(0);
+
+        source.Resume();
+        await Assert.That((await flush).IsCanceled).IsFalse();
+        await Assert.That(scenario.DeadlineAbort.Requested).IsFalse();
+        await Assert.That(scenario.Aborted).IsFalse();
     }
 
     [Test, Timeout(10_000)]
@@ -154,21 +157,21 @@ public sealed class SseOutputTests
     {
         var source = new VersionedFlushSource();
         Scenario scenario = Scenario.CreateWith(new VersionedFlushWriter(source));
-        // Cancel inside the window this test exists for: the await has consumed the pooled source
-        // and its owner already reset it, but SseOutput has not disposed the registration yet. A
-        // deadline callback that inspected the ValueTask would throw out of Cancel right here; it
-        // reads the flush's completion task instead, which stays valid after the source is reset.
+        // Cancel inside the window this test exists for: the source has handed over its result and
+        // its owner already reset it. A deadline callback that inspected the ValueTask would throw
+        // out of Cancel right here; SseOutput records the consumption before it reads the result and
+        // drops the registration first, so the callback never runs against the reset source.
         source.AfterConsumed = scenario.UpstreamToken.Cancel;
         ValueTask<FlushResult> flush = SseOutput.FlushAsync(
             scenario.Writer, scenario.DeadlineAbort, scenario.ClientAbort.Token, scenario.UpstreamToken.Token);
         source.Complete(new FlushResult(isCanceled: false, isCompleted: false));
 
         await Assert.That((await flush).IsCanceled).IsFalse();
-        // The result had not been published when the token fired, so the deadline ended the
-        // response server-side without ever touching the consumed source.
-        await Assert.That(scenario.DeadlineAbort.Requested).IsTrue();
-        await Assert.That(scenario.Aborted).IsTrue();
-        await Assert.That(((VersionedFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(1);
+        // The writer's result was already published, so the deadline neither ends the response nor
+        // touches the source it can no longer inspect.
+        await Assert.That(scenario.DeadlineAbort.Requested).IsFalse();
+        await Assert.That(scenario.Aborted).IsFalse();
+        await Assert.That(((VersionedFlushWriter)scenario.Writer).CancelRequests).IsEqualTo(0);
     }
 
     [Test, Timeout(10_000)]

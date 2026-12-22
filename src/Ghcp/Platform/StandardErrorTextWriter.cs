@@ -52,7 +52,11 @@ public abstract class StandardErrorTextWriter : TextWriter
     public override void Write(char[] buffer, int index, int count)
     {
         ArgumentNullException.ThrowIfNull(buffer);
-        WriteChars(buffer.AsSpan(index, count));
+        ReadOnlySpan<char> chars = buffer.AsSpan(index, count);
+        if (!chars.IsEmpty)
+        {
+            WriteChars(chars);
+        }
     }
 
     public override void Write(ReadOnlySpan<char> buffer)

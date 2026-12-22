@@ -20,9 +20,18 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
     private ConversationStreamPartKind _openTextKind;
     private bool _started;
     private bool _terminal;
+    // Set only by a clean end ([DONE] or EOF), unlike _terminal which a malformed chunk also sets.
+    private bool _cleanTerminal;
 
     /// <summary>True once the upstream declared a finish reason: a later cut loses no content.</summary>
     public bool HasStopReason => _stopReason != ConversationStopReason.None;
+
+    /// <summary>
+    /// True once the upstream ended cleanly ([DONE] or its own end of stream), so the final flush may
+    /// ignore the upstream deadline. A malformed chunk is terminal too, but its error frame stays
+    /// supervised by the deadline.
+    /// </summary>
+    internal bool CleanTerminal => _cleanTerminal;
 
     /// <summary>Consumes a single borrowed frame. False means no further frames are wanted.</summary>
     public bool DecodeFrame(ReadOnlyMemory<byte> data, Action<ConversationStreamEvent> emit)
@@ -125,6 +134,7 @@ public sealed partial class CopilotChatSseDecoder(Action<string>? addEffect = nu
         }
 
         _terminal = true;
+        _cleanTerminal = true;
         if (!_started)
         {
             return;

@@ -68,7 +68,12 @@ public sealed partial class CopilotChatSseDecoder
 
                 {
                     var reader = new SequenceReader<byte>(result.Buffer);
-                    while (!cancellationToken.IsCancellationRequested && frames.TryRead(ref reader, out SseFrame frame, result.IsCompleted))
+                    // A completed read already holds the upstream's genuine end of stream, so the
+                    // frames it delivered are decoded whatever the deadline token now says: a
+                    // deadline arriving at that exact instant never drops the final finish frame.
+                    bool final = result.IsCompleted;
+                    while ((final || !cancellationToken.IsCancellationRequested)
+                        && frames.TryRead(ref reader, out SseFrame frame, final))
                     {
                         if (!decoder.DecodeFrame(frame.Data, emitEvent))
                         {
@@ -95,9 +100,11 @@ public sealed partial class CopilotChatSseDecoder
 
                 if (wrote)
                 {
-                    // A terminal frame completes the translated response: the upstream is done, so
-                    // only the client may interrupt it, never a deadline that just expired.
-                    FlushResult flushed = decoder._terminal && flushFinal is not null
+                    // A clean terminal frame completes the translated response: the upstream is done,
+                    // so only the client may interrupt it, never a deadline that just expired. An
+                    // error frame for a malformed chunk is terminal too while the upstream is still
+                    // open, so it keeps the deadline-supervised flush.
+                    FlushResult flushed = decoder.CleanTerminal && flushFinal is not null
                         ? await flushFinal()
                         : await flush(cancellationToken);
                     if (flushed.IsCanceled || flushed.IsCompleted)

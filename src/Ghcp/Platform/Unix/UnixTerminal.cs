@@ -13,7 +13,7 @@ internal static partial class UnixTerminal
     /// </summary>
     public static bool StdinIsBackgroundProcessGroup()
     {
-        if (IsTerminal(StdinDescriptor) != 1)
+        if (!IsTerminal(StdinDescriptor))
         {
             return false;
         }
@@ -24,8 +24,11 @@ internal static partial class UnixTerminal
         return foreground <= 0 || foreground != ProcessGroup();
     }
 
+    /// <summary>True when the descriptor is a terminal, so a write never waits on a pipe reader.</summary>
+    public static bool IsTerminal(int descriptor) => IsTerminalDescriptor(descriptor) == 1;
+
     [LibraryImport("libc", EntryPoint = "isatty")]
-    private static partial int IsTerminal(int descriptor);
+    private static partial int IsTerminalDescriptor(int descriptor);
 
     [LibraryImport("libc", EntryPoint = "tcgetpgrp")]
     private static partial int TerminalForegroundProcessGroup(int descriptor);

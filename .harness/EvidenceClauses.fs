@@ -333,8 +333,6 @@ module EvidenceClauses =
         use document = JsonDocument.Parse(ReadOnlyMemory<byte>(bytes), JsonDocumentOptions(AllowDuplicateProperties = false))
         parse document.RootElement
 
-    let private nonWindowsSkipped = set [ "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" ]
-
     let private readTrx (path: string) digest rid project (add: string -> unit) =
         let report = TrxCounters.readAttestedReport path digest
         let counters = report.Counters
@@ -347,7 +345,7 @@ module EvidenceClauses =
 
             match result.Outcome with
             | "Passed" -> add fqn
-            | "NotExecuted" when rid <> "win-x64" && nonWindowsSkipped.Contains fqn -> skipped <- skipped + 1
+            | "NotExecuted" when TrxCounters.allowsSkip rid fqn -> skipped <- skipped + 1
             | outcome -> invalid "%s has a non-Passed result %s (%s)" path fqn outcome
 
         if counters.Failed <> 0 || counters.Passed + skipped <> counters.Total || counters.Passed <= 0 then

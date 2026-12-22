@@ -151,8 +151,10 @@ public sealed class BclApprovalConsole : IApprovalConsole
             }
 
             ConsoleKeyInfo key = _readKey();
-            // Unix ReadKey can report terminal EOF with a keyless EOT character.
-            return key.Equals(default(ConsoleKeyInfo)) || (key.Key == 0 && key.KeyChar == '\u0004' && key.Modifiers == 0)
+            // Unix ReadKey reports the terminal's end of input (VEOF/VEOL/VEOL2) as a keyless
+            // ConsoleKeyInfo whose KeyChar is the character the terminal was told ends input, which
+            // can be a letter: any keyless reading is end of input and never an approval answer.
+            return key.Key == 0
                 ? ApprovalInput.EndOfInput
                 : new ApprovalInput(ApprovalInputKind.Key, key);
         }

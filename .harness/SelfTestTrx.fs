@@ -26,6 +26,14 @@ module SelfTestTrx =
             document
                 (sprintf """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="%s" /></Results>""" outcome)
 
+        let skippedReport (className: string) (methodName: string) =
+            document
+                (sprintf
+                    """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest><UnitTest id="2"><Execution id="2" /><TestMethod className="%s" codeBase="Sample.dll" name="%s" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="Passed" /><UnitTestResult testId="2" executionId="2" outcome="NotExecuted" /></Results>"""
+                    className
+                    methodName)
+                """<Counters total="2" passed="1" failed="0" notExecuted="1" />"""
+
         try
             let passing = write "passing.trx" (summary "<Counters total=\"5\" executed=\"5\" passed=\"5\" failed=\"0\" />")
             let failed = write "failed.trx" (summary "<Counters total=\"5\" executed=\"5\" passed=\"4\" failed=\"1\" />")
@@ -38,10 +46,22 @@ module SelfTestTrx =
             let truncated = write "truncated.trx" (report "Passed" """<Counters total="2" passed="1" failed="0" />""")
             let inflated = write "inflated.trx" (report "Passed" """<Counters total="2" passed="2" failed="0" />""")
             let incomplete = write "incomplete.trx" (report "NotExecuted" """<Counters total="1" passed="0" failed="0" notExecuted="1" />""")
+            let platformSkipped =
+                write "platform-skipped.trx"
+                    (skippedReport "Ghcp.CodecTests.Platform.WinRtAbiTests" "ConstantsAgreeWithWinMetadata")
+            let unexpectedSkipped = write "unexpected-skipped.trx" (skippedReport "Sample.Tests" "Other")
 
             let detail (result: Result<TrxCounters.Counters, string>) =
                 match result with
                 | Ok counters -> sprintf "ok total=%d passed=%d failed=%d" counters.Total counters.Passed counters.Failed
+                | Error message -> "error: " + message
+
+            let completionDetail (result: Result<TrxCounters.Completion, string>) =
+                match result with
+                | Ok completion ->
+                    sprintf "ok total=%d passed=%d failed=%d skipped=%s"
+                        completion.Counters.Total completion.Counters.Passed completion.Counters.Failed
+                        (String.concat ", " completion.Skipped)
                 | Error message -> "error: " + message
 
             let passResult = TrxCounters.read passing
@@ -54,11 +74,14 @@ module SelfTestTrx =
             let nonIntegerResult = TrxCounters.read nonInteger
             let missing = Path.Combine(directory, "missing.trx")
             let missingFile = TrxCounters.read missing
-            let missingCompleted = TrxCounters.readCompleted missing
-            let completedResult = TrxCounters.readCompleted completed
-            let truncatedResult = TrxCounters.readCompleted truncated
-            let inflatedResult = TrxCounters.readCompleted inflated
-            let incompleteResult = TrxCounters.readCompleted incomplete
+            let missingCompleted = TrxCounters.readCompleted "win-x64" missing
+            let completedResult = TrxCounters.readCompleted "win-x64" completed
+            let truncatedResult = TrxCounters.readCompleted "win-x64" truncated
+            let inflatedResult = TrxCounters.readCompleted "win-x64" inflated
+            let incompleteResult = TrxCounters.readCompleted "win-x64" incomplete
+            let platformSkipResult = TrxCounters.readCompleted "linux-x64" platformSkipped
+            let platformSkipOnWindows = TrxCounters.readCompleted "win-x64" platformSkipped
+            let unexpectedSkipResult = TrxCounters.readCompleted "linux-x64" unexpectedSkipped
             let failedNamesResult = TrxCounters.failedTestNames failedNamesPath
             let failedNamesOk =
                 match failedNamesResult with
@@ -75,11 +98,20 @@ module SelfTestTrx =
               ("trx-counters.missing-counters", Result.isError missingResult, detail missingResult)
               ("trx-counters.non-integer", Result.isError nonIntegerResult, detail nonIntegerResult)
               ("trx-counters.missing-file", Result.isError missingFile, detail missingFile)
-              ("trx-counters.completed-missing-file", Result.isError missingCompleted, detail missingCompleted)
-              ("trx-counters.completed", completedResult = Ok { Total = 1; Passed = 1; Failed = 0 }, detail completedResult)
+              ("trx-counters.completed-missing-file", Result.isError missingCompleted, completionDetail missingCompleted)
+              ("trx-counters.completed",
+               completedResult = Ok { Counters = { Total = 1; Passed = 1; Failed = 0 }; Skipped = Set.empty },
+               completionDetail completedResult)
               ("trx-counters.truncated", Result.isError truncatedResult && Result.isError inflatedResult,
-               detail truncatedResult + "; " + detail inflatedResult)
-              ("trx-counters.incomplete", Result.isError incompleteResult, detail incompleteResult)
+               completionDetail truncatedResult + "; " + completionDetail inflatedResult)
+              ("trx-counters.incomplete", Result.isError incompleteResult, completionDetail incompleteResult)
+              ("trx-counters.allowed-skip",
+               platformSkipResult = Ok { Counters = { Total = 2; Passed = 1; Failed = 0 }
+                                         Skipped = Set.singleton "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" },
+               completionDetail platformSkipResult)
+              ("trx-counters.unexpected-skip",
+               Result.isError platformSkipOnWindows && Result.isError unexpectedSkipResult,
+               completionDetail platformSkipOnWindows + "; " + completionDetail unexpectedSkipResult)
               ("trx-counters.failed-names", failedNamesOk, namesDetail failedNamesResult) ]
         finally
             if Directory.Exists directory then

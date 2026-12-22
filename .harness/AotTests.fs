@@ -84,10 +84,10 @@ module AotTests =
 
                     let jitReport = EvidenceClauses.reportFile root jitEgress
                     let aotReport = EvidenceClauses.reportFile root aotEgress
-                    let jitCounters = TrxCounters.readCompleted jitReport
-                    let aotCounters = TrxCounters.readCompleted aotReport
+                    let jitCounters = TrxCounters.readCompleted rid jitReport
+                    let aotCounters = TrxCounters.readCompleted rid aotReport
 
-                    let failedNames report (counters: Result<TrxCounters.Counters, string>) exitCode =
+                    let failedNames report (counters: Result<TrxCounters.Completion, string>) exitCode =
                         match counters with
                         | Ok _ when exitCode = 0 -> []
                         | _ ->
@@ -116,6 +116,7 @@ module AotTests =
                     match jitCounters, aotCounters with
                     | Ok jitCounts, Ok aotCounts ->
                         let passed =
+                            // Equal records mean the same passing count and the same skipped tests.
                             aotCounts = jitCounts
                             && jit.ExitCode = 0
                             && aot.ExitCode = 0
@@ -123,13 +124,15 @@ module AotTests =
 
                         let detail =
                             sprintf
-                                "JIT %d tests/%d passed/%d failed; AOT %d tests/%d passed/%d failed (%s); %s"
-                                jitCounts.Total
-                                jitCounts.Passed
-                                jitCounts.Failed
-                                aotCounts.Total
-                                aotCounts.Passed
-                                aotCounts.Failed
+                                "JIT %d tests/%d passed/%d failed/%d skipped; AOT %d tests/%d passed/%d failed/%d skipped (%s); %s"
+                                jitCounts.Counters.Total
+                                jitCounts.Counters.Passed
+                                jitCounts.Counters.Failed
+                                jitCounts.Skipped.Count
+                                aotCounts.Counters.Total
+                                aotCounts.Counters.Passed
+                                aotCounts.Counters.Failed
+                                aotCounts.Skipped.Count
                                 (Publish.megabytes (FileInfo(executable).Length) |> sprintf "%.2f MB")
                                 (String.concat "; " egressLines)
 
@@ -139,7 +142,10 @@ module AotTests =
                             if passed then
                                 []
                             else
-                                [ yield! failureLines ()
+                                [ if aotCounts.Skipped <> jitCounts.Skipped then
+                                      yield "JIT skipped tests: " + String.concat ", " jitCounts.Skipped
+                                      yield "AOT skipped tests: " + String.concat ", " aotCounts.Skipped
+                                  yield! failureLines ()
                                   for _, result in egress do
                                       match result with
                                       | Ok _ -> ()

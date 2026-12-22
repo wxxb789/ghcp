@@ -118,6 +118,41 @@ public sealed class UpstreamDispatcherBoundaryTests
     [Test, Timeout(10_000)]
     [Arguments(false)]
     [Arguments(true)]
+    public async Task CredentialCallPastBothDeadlinesYieldsTheTotalDeadline(bool refresh, CancellationToken ct)
+    {
+        var clock = new FakeTimeProvider();
+        var pendingCredential = new TaskCompletionSource<UpstreamBearer>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var pendingRefresh = new TaskCompletionSource<UpstreamBearer?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var bearer = new TestBearer(
+            refresh: refresh ? _ => SpendTotalDeadline(pendingRefresh.Task) : null,
+            get: refresh ? null : _ => SpendTotalDeadline(pendingCredential.Task));
+        int sends = 0;
+        using var dispatch = new DispatchFixture(clock, _ =>
+        {
+            sends++;
+            return Task.FromResult(Response(HttpStatusCode.Unauthorized));
+        }, upstreamTimeout: Budget);
+        dispatch.StartRecovery();
+        using UpstreamTimeoutPolicy total = dispatch.Dispatcher.CreateTimeout(ct);
+
+        // The credential call crosses the recovery budget and the request's total deadline at once:
+        // the deadline is the 504 timeout, never the local capacity error that the budget implies.
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            async () => (await dispatch.SendAsync(ct, bearer, timeout: total)).Dispose());
+        await Assert.That(sends).IsEqualTo(refresh ? 1 : 0);
+        await Assert.That(pendingCredential.Task.IsCompleted).IsFalse();
+        await Assert.That(pendingRefresh.Task.IsCompleted).IsFalse();
+
+        ValueTask<T> SpendTotalDeadline<T>(Task<T> pending)
+        {
+            clock.Advance(Budget + TimeSpan.FromMilliseconds(1));
+            return new ValueTask<T>(pending);
+        }
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(false)]
+    [Arguments(true)]
     public async Task CanceledTotalDeadlineWinsOverRefreshBudgetTimeout(bool clientAbort, CancellationToken ct)
     {
         var clock = new FakeTimeProvider();
@@ -342,9 +377,7 @@ public sealed class UpstreamDispatcherBoundaryTests
     [Test, Timeout(10_000)]
     [Arguments(1, "30", false)]
     [Arguments(0, "1", true)]
-    [Arguments(0, null, true)]
-    [Arguments(0, "invalid", true)]
-    public async Task DelayDoesNotFitOnlyWhenRetryAllowanceRemains(int retriesUsed, string? retryAfter, bool exhaustedBudget, CancellationToken ct)
+    public async Task ServerDelayDoesNotFitOnlyWhenRetryAllowanceRemains(int retriesUsed, string retryAfter, bool exhaustedBudget, CancellationToken ct)
     {
         var clock = new TimerClock();
         int sends = 0;
@@ -352,29 +385,16 @@ public sealed class UpstreamDispatcherBoundaryTests
         {
             sends++;
             HttpResponseMessage response = Response(HttpStatusCode.TooManyRequests);
-            if (retryAfter is not null)
-            {
-                response.Headers.TryAddWithoutValidation("retry-after", retryAfter);
-            }
+            response.Headers.TryAddWithoutValidation("retry-after", retryAfter);
 
             return Task.FromResult(response);
         }, new UpstreamRecoveryOptions(1, Budget, Budget, jitter: static () => 1));
         dispatch.Recovery.RetryCount = retriesUsed;
 
-        if (retryAfter is null or "invalid")
-        {
-            var failure = await Assert.ThrowsAsync<ProxyErrorException>(async () => (await dispatch.SendAsync(ct)).Dispose());
-            await Assert.That(failure!.Error.HttpStatus).IsEqualTo(429);
-            await Assert.That(failure.Error.Kind).IsEqualTo(ProxyErrorKind.LocalCapacity);
-            await Assert.That(failure.Error.RetryAfter).IsEqualTo("1");
-        }
-        else
-        {
-            var failure = await Assert.ThrowsAsync<UpstreamFailureException>(async () => (await dispatch.SendAsync(ct)).Dispose());
-            await Assert.That(failure!.StatusCode).IsEqualTo(429);
-            await Assert.That(failure.RetryAfter).IsEqualTo(retryAfter);
-            await Assert.That(failure.Body).IsEqualTo(ErrorBody);
-        }
+        var failure = await Assert.ThrowsAsync<UpstreamFailureException>(async () => (await dispatch.SendAsync(ct)).Dispose());
+        await Assert.That(failure!.StatusCode).IsEqualTo(429);
+        await Assert.That(failure.RetryAfter).IsEqualTo(retryAfter);
+        await Assert.That(failure.Body).IsEqualTo(ErrorBody);
 
         await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsEqualTo(exhaustedBudget);
         await Assert.That(dispatch.Recovery.RetryCount).IsEqualTo(retriesUsed);
@@ -383,7 +403,35 @@ public sealed class UpstreamDispatcherBoundaryTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task ConnectionBackoffEqualToRemainingBudgetDoesNotInstallTimer(CancellationToken ct)
+    public async Task LocalBackoffEqualToRemainingBudgetWaitsUntilTheDeadlineAndSkipsTheRetry(CancellationToken ct)
+    {
+        var clock = new TimerClock();
+        int sends = 0;
+        using var dispatch = new DispatchFixture(clock, _ =>
+        {
+            sends++;
+            return Task.FromResult(Response((HttpStatusCode)529));
+        }, new UpstreamRecoveryOptions(1, Budget, Budget, jitter: static () => 1), upstreamTimeout: Budget - TimeSpan.FromMilliseconds(1));
+        dispatch.StartRecovery();
+        using UpstreamTimeoutPolicy total = dispatch.Dispatcher.CreateTimeout(ct);
+
+        Task<UpstreamExchange> pending = dispatch.SendAsync(ct, timeout: total);
+        // The jittered backoff equals the remaining recovery budget: equality waits the delay out
+        // instead of failing at once, so no local 529 is thrown while the budget still stands.
+        await Assert.That(pending.IsCompleted).IsFalse();
+        await clock.FirstTimer.WaitAsync(ct);
+        await Assert.That(pending.IsCompleted).IsFalse();
+
+        // The request's absolute deadline ends the dispatch mid-wait: the caller sees the timeout,
+        // so the overload fallback is never posted before the deadline.
+        clock.Advance(Budget);
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => (await pending.WaitAsync(ct)).Dispose());
+        await Assert.That(sends).IsEqualTo(1);
+        await Assert.That(dispatch.Recovery.FallbackFetchStarted).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ConnectionBackoffEqualToRemainingBudgetWaitsUntilTheDeadline(CancellationToken ct)
     {
         var clock = new TimerClock();
         HttpRequestException original = Refused("refusal at start of recovery");
@@ -391,11 +439,16 @@ public sealed class UpstreamDispatcherBoundaryTests
             new UpstreamRecoveryOptions(1, Budget, Budget, jitter: static () => 1));
 
         Task<UpstreamExchange> pending = dispatch.SendAsync(ct);
-        await Assert.That(clock.TimerCount).IsEqualTo(0);
+        // Equality is not an overshoot: the retry timer is armed for the deadline itself rather
+        // than a premature fallback-eligible local error.
+        await clock.FirstTimer.WaitAsync(ct);
+        await Assert.That(pending.IsCompleted).IsFalse();
+        clock.Advance(Budget);
+
         var failure = await Assert.ThrowsAsync<HttpRequestException>(async () => (await pending.WaitAsync(ct)).Dispose());
         await Assert.That(ReferenceEquals(failure, original)).IsTrue();
         await Assert.That(dispatch.Effects.Contains(BudgetExhausted)).IsTrue();
-        await Assert.That(dispatch.Recovery.RetryCount).IsEqualTo(0);
+        await Assert.That(dispatch.Recovery.RetryCount).IsEqualTo(1);
     }
 
     [Test, Timeout(10_000)]

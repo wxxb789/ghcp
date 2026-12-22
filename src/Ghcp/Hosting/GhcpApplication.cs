@@ -160,7 +160,9 @@ public static class GhcpApplication
     {
         if (options.Manual)
         {
-            PlatformRegistration.AddGhcpApprovalConsole(services, options.ConsoleError);
+            // The prompt has its own writer: a host-injected diagnostic console error must not
+            // replace the fail-closed standard error the approval console defaults to.
+            PlatformRegistration.AddGhcpApprovalConsole(services, options.ApprovalConsoleError);
         }
 
         if (options.RateLimitSeconds > 0 || options.Manual)

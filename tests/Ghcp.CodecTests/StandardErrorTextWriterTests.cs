@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text;
+using Ghcp.CodecTests.Platform;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Platform;
@@ -93,6 +94,55 @@ public sealed class StandardErrorTextWriterTests
         {
             File.Delete(path);
         }
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task NulDeviceAcceptsThePromptThroughTheByteStreamPath(CancellationToken ct)
+    {
+        if (!StandardErrorProbe.IsWindows)
+        {
+            ct.ThrowIfCancellationRequested();
+            return;
+        }
+
+        using SafeFileHandle descriptor = StandardErrorProbe.OpenNul();
+        using TextWriter writer = StandardErrorTextWriter.Open(descriptor.DangerousGetHandle());
+
+        // NUL is a character device without a console mode: taking it for a console would hand a
+        // byte stream to WriteConsoleW and fail the prompt that the operator never needed to see.
+        writer.Write("Accept incoming request?");
+        writer.Flush();
+        await Assert.That(descriptor.IsInvalid).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    [Arguments(0L)]
+    [Arguments(-1L)]
+    public async Task MissingStandardErrorHandleFailsInsteadOfHanging(long handle, CancellationToken ct)
+    {
+        if (!StandardErrorProbe.IsWindows)
+        {
+            ct.ThrowIfCancellationRequested();
+            return;
+        }
+
+        using TextWriter writer = StandardErrorTextWriter.Open((nint)handle);
+
+        await Assert.That(() => writer.Write("Accept incoming request?")).Throws<IOException>();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task ConsolePathNamesTheWriteConsoleWEntryPoint(CancellationToken ct)
+    {
+        if (!StandardErrorProbe.IsWindows)
+        {
+            ct.ThrowIfCancellationRequested();
+            return;
+        }
+
+        // ExactSpelling probes the exact symbol, and kernel32 exports WriteConsoleW but no
+        // WriteConsole: a console write that names the bare symbol could never resolve.
+        await Assert.That(StandardErrorProbe.HasWriteConsoleW()).IsTrue();
     }
 
     private static string TempPath() =>

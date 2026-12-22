@@ -1,4 +1,5 @@
 using System.IO.Pipelines;
+using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Http;
 
 namespace Ghcp.Kernel.Sse;
@@ -66,39 +67,24 @@ internal static class SseOutput
         }
     }
 
-    private static async ValueTask<FlushResult> AwaitFlushAsync(
+    private static ValueTask<FlushResult> AwaitFlushAsync(
         ValueTask<FlushResult> flush,
         PipeWriter writer,
         DeadlineAbort deadlineAbort,
         CancellationToken clientAbort,
         CancellationToken upstreamToken)
     {
-        // A Task can be inspected any number of times, unlike the flush's ValueTask whose pooled
-        // source is reset once it is consumed: the deadline callback must never touch that source.
-        // The task also records the writer's completion before this method's continuation runs, so
-        // a frame the writer drained is never invalidated by a deadline that fired at that moment.
-        // Only a flush that did not complete inline pays for that: a Task-backed ValueTask reuses
-        // its task, and a pooled source costs one task while the flush is pending.
-        Task<FlushResult> completion = flush.AsTask();
-        var state = new PendingFlush(writer, deadlineAbort, completion, clientAbort, upstreamToken);
-        using CancellationTokenRegistration registration =
-            upstreamToken.UnsafeRegister(static value => ((PendingFlush)value!).OnDeadline(), state);
-        try
+        ValueTaskAwaiter<FlushResult> awaiter = flush.GetAwaiter();
+        if (awaiter.IsCompleted)
         {
-            FlushResult result = await completion;
-            if (result.IsCanceled)
-            {
-                // A flush the deadline interrupted is reported by the writer; the response ends.
-                state.Abort();
-            }
+            // A writer that finished the flush before the deadline's callback was armed can no
+            // longer be retracted: no registration is created for a flush that is already there.
+            return Completed(flush, deadlineAbort, clientAbort, upstreamToken);
+        }
 
-            return result;
-        }
-        catch (OperationCanceledException)
-        {
-            state.Abort();
-            throw;
-        }
+        var state = new PendingFlush(writer, deadlineAbort, awaiter, clientAbort, upstreamToken);
+        state.Start();
+        return new ValueTask<FlushResult>(state.Completion);
     }
 
     private static bool DeadlineWon(CancellationToken clientAbort, CancellationToken upstreamToken) =>
@@ -135,21 +121,89 @@ internal static class SseOutput
         }
     }
 
+    /// <summary>
+    /// Arbitrates one pending flush between the writer's own completion and the upstream deadline.
+    /// The writer's completion is recorded before its result is read, so a deadline that fires at
+    /// that instant still sees a delivered frame; the deadline callback may probe the source's
+    /// status only while the source is still unconsumed.
+    /// </summary>
     private sealed class PendingFlush(
         PipeWriter writer,
         DeadlineAbort deadlineAbort,
-        Task<FlushResult> completion,
+        ValueTaskAwaiter<FlushResult> awaiter,
         CancellationToken clientAbort,
         CancellationToken upstreamToken)
     {
+        private readonly TaskCompletionSource<FlushResult> _completion =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        private readonly Lock _sync = new();
+
+        private CancellationTokenRegistration _registration;
+        private bool _consumed;
+
+        public Task<FlushResult> Completion => _completion.Task;
+
+        public void Start()
+        {
+            // The deadline registration is attached first: a flush that completes inline must not
+            // leave a callback that could still fire against an already consumed source.
+            _registration = upstreamToken.UnsafeRegister(static value => ((PendingFlush)value!).OnDeadline(), this);
+            awaiter.UnsafeOnCompleted(OnFlushCompleted);
+        }
+
+        private void OnFlushCompleted()
+        {
+            lock (_sync)
+            {
+                // Recorded before GetResult consumes the pooled source: OnDeadline arbitrates on
+                // this flag and must never probe a source whose result has been taken.
+                _consumed = true;
+            }
+
+            _registration.Dispose();
+            FlushResult result;
+            try
+            {
+                result = awaiter.GetResult();
+            }
+            catch (OperationCanceledException error)
+            {
+                // A flush the deadline canceled is reported by the writer; the response ends.
+                Abort();
+                _completion.TrySetException(error);
+                return;
+            }
+            catch (Exception error)
+            {
+                _completion.TrySetException(error);
+                return;
+            }
+
+            if (result.IsCanceled)
+            {
+                Abort();
+            }
+
+            _completion.TrySetResult(result);
+        }
+
         public void OnDeadline()
         {
-            // The task carries the writer's own completion flag, so a flush that drained before the
-            // deadline delivered its frame and must not be disturbed; one still pending is the
-            // stalled response the deadline exists to end.
-            if (!DeadlineWon(clientAbort, upstreamToken) || completion.IsCompletedSuccessfully)
+            if (!DeadlineWon(clientAbort, upstreamToken))
             {
                 return;
+            }
+
+            lock (_sync)
+            {
+                // The writer's own status decides: a flush it already published delivered its frame
+                // even before this method's continuation runs, and one still pending is the stalled
+                // response the deadline exists to end. The probe is legal only while unconsumed.
+                if (_consumed || awaiter.IsCompleted)
+                {
+                    return;
+                }
             }
 
             // Abort here rather than after the flush: a writer that ignores cancellation (Kestrel's
@@ -160,7 +214,7 @@ internal static class SseOutput
         }
 
         /// <summary>Ends the response when the deadline, not the client, canceled this flush.</summary>
-        public void Abort()
+        private void Abort()
         {
             if (DeadlineWon(clientAbort, upstreamToken))
             {

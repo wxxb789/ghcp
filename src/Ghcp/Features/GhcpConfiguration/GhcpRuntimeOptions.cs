@@ -84,7 +84,14 @@ public sealed class GhcpRuntimeOptions
 
     public TextWriter? ConsoleOut { get; init; }
 
+    /// <summary>Diagnostics: warnings and startup messages the host chose to capture.</summary>
     public TextWriter? ConsoleError { get; init; }
+
+    /// <summary>
+    /// The approval prompt's writer. Null keeps the platform's fail-closed standard error, which is
+    /// not the same stream as <see cref="ConsoleError"/>: a diagnostic writer may swallow a broken pipe.
+    /// </summary>
+    public TextWriter? ApprovalConsoleError { get; init; }
 
     public override string ToString() => $"GhcpRuntimeOptions({Host}:{Port})";
 }

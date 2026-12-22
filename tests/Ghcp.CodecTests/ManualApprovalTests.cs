@@ -219,12 +219,16 @@ public sealed class ManualApprovalTests
     [Test, Timeout(10_000)]
     [Arguments("nul")]
     [Arguments("eot")]
+    [Arguments("veol")]
     public async Task KeylessConsoleEofIsNotAnIgnoredKey(string label, CancellationToken ct)
     {
         char character = label switch
         {
             "nul" => '\0',
             "eot" => '\u0004',
+            // A terminal told that 'y' ends input reports it exactly like the default end-of-input
+            // key: keyless and therefore never an approval.
+            "veol" => 'y',
             _ => throw new ArgumentOutOfRangeException(nameof(label), label, null),
         };
         bool keyAvailable = false;

@@ -363,9 +363,10 @@ public static class StartCommand
             ShutdownTimeout = requested.ShutdownTimeout,
             TimeProvider = timeProvider,
             ConsoleOut = consoleOut,
+            ConsoleError = consoleError,
             // Only a host-injected writer replaces the platform's fail-closed standard error: the
             // CLI's own Console.Error would swallow a broken pipe and leave an unanswerable prompt.
-            ConsoleError = approvalError,
+            ApprovalConsoleError = approvalError,
             ConfigureSocketsHandler = requested.ConfigureSocketsHandler,
         };
 

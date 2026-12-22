@@ -1,4 +1,3 @@
-using System.IO.Enumeration;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -99,9 +98,16 @@ public sealed class OracleProvenanceTests
         foreach (IGrouping<string, OracleManifestEntry> entries in manifest)
         {
             ct.ThrowIfCancellationRequested();
-            if (!covered.Contains(entries.Key)
-                && entries.FirstOrDefault(static row => row.Manifest != LegacyManifest) is { } entry
-                && IsInFixtureScope(entry.Path))
+            if (covered.Contains(entries.Key))
+            {
+                continue;
+            }
+
+            // A current probe manifest names the files it generated, so any path it lists must be
+            // present: a misspelled or out-of-scope entry is a provenance hole, not an exemption.
+            // The frozen 0008 manifest keeps its exemption; it also records paths this repository
+            // never mirrored or has since retired.
+            if (entries.FirstOrDefault(static row => row.Manifest != LegacyManifest) is { } entry)
             {
                 problems.Add($"{entry.Path}: missing file listed in {entry.Manifest}");
             }
@@ -287,11 +293,6 @@ public sealed class OracleProvenanceTests
     private static JsonDocument Load(string path) => JsonDocument.Parse(File.ReadAllBytes(path));
     private static string Sha256(string path) => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
     private static string Relative(string root, string path) => Path.GetRelativePath(root, path).Replace('\\', '/');
-
-    private static bool IsInFixtureScope(string path) => FixtureRoots.Any(fixture =>
-        path.StartsWith(fixture.Directory + "/", StringComparison.Ordinal)
-        && (fixture.Depth == SearchOption.AllDirectories || Path.GetDirectoryName(path.AsSpan()).SequenceEqual(fixture.Directory))
-        && FileSystemName.MatchesSimpleExpression(fixture.Pattern, Path.GetFileName(path.AsSpan()), ignoreCase: false));
 
     internal static string FindRepoRoot()
     {
