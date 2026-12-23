@@ -90,7 +90,7 @@ internal static partial class UnixTerminal
             }
         }
 
-        var descriptor = new PollDescriptor { Descriptor = StdinDescriptor, Events = PollIn };
+        var descriptor = new TerminalPollDescriptor { Descriptor = StdinDescriptor, Events = PollIn };
         int ready;
         do
         {
@@ -185,10 +185,10 @@ internal static partial class UnixTerminal
     private static unsafe partial int GetDarwinTerminalAttributes(int descriptor, DarwinTerminalAttributes* attributes);
 
     [LibraryImport("libc", EntryPoint = "poll", SetLastError = true)]
-    private static unsafe partial int Poll(PollDescriptor* descriptors, nuint count, int timeoutMilliseconds);
+    private static unsafe partial int Poll(TerminalPollDescriptor* descriptors, nuint count, int timeoutMilliseconds);
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct PollDescriptor
+    private struct TerminalPollDescriptor
     {
         public int Descriptor;
 

@@ -477,32 +477,52 @@ module TrxCounters =
         0
 
     let private runWith reportError requireAncestor (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
+        let stripExtendedPrefix (path: string) =
+            if not (OperatingSystem.IsWindows()) then path
+            else
+                // Reject Windows extended/device path prefixes (\\?\ or \\.\) outright so two spellings
+                // of the same file (C:\foo vs \\?\C:\foo) can never alias past the overlap check.
+                // On Windows, FileInfo.LinkTarget and ResolveLinkTarget return paths as stored, while
+                // Uri.TryCreate(path, UriKind.Absolute) rejects \\?\ and \\.\ device prefixes (returning
+                // false) and parses regular drive/UNC paths into a file URI whose LocalPath matches
+                // Path.GetFullPath (after unescaping any %xx sequences if spaces exist).
+                let full = Path.GetFullPath path
+                match Uri.TryCreate(full, UriKind.Absolute) with
+                | true, uri when uri.IsFile && String.Equals(Path.GetFullPath uri.LocalPath, full, StringComparison.OrdinalIgnoreCase) -> full
+                | _ -> invalid "extended or device path %s is not supported" path
         let canonicalPath (value: string) =
-            let full = Path.GetFullPath value
-            let rec resolve (depth: int) (current: string) =
+            let full = stripExtendedPrefix (Path.GetFullPath value)
+            // Count symlink hops separately from ordinary parent-directory depth so a legitimate deep
+            // path never hits a link limit, and fail closed if the link hop cap (40) is exceeded.
+            let rec resolve (linkHops: int) (current: string) =
                 let trimmed = Path.TrimEndingDirectorySeparator current
-                if depth > 40 then trimmed
-                else
-                    let parentResolved =
-                        match Path.GetDirectoryName trimmed with
-                        | null | "" -> trimmed
-                        | parent when String.Equals(parent, trimmed, StringComparison.Ordinal) -> trimmed
-                        | parent ->
-                            let resolvedParent = resolve (depth + 1) parent
-                            Path.Combine(resolvedParent, Path.GetFileName trimmed)
-                    try
-                        if File.Exists parentResolved then
-                            match FileInfo(parentResolved).ResolveLinkTarget(returnFinalTarget = true) with
-                            | null -> parentResolved
-                            | target -> resolve (depth + 1) (Path.GetFullPath target.FullName)
-                        elif Directory.Exists parentResolved then
-                            match DirectoryInfo(parentResolved).ResolveLinkTarget(returnFinalTarget = true) with
-                            | null -> parentResolved
-                            | target -> resolve (depth + 1) (Path.GetFullPath target.FullName)
-                        else
-                            parentResolved
-                    with _ -> parentResolved
-            Path.TrimEndingDirectorySeparator (resolve 0 full)
+                let parentResolved, hopsAfterParent =
+                    match Path.GetDirectoryName trimmed with
+                    | null | "" -> trimmed, linkHops
+                    | parent when String.Equals(parent, trimmed, StringComparison.Ordinal) -> trimmed, linkHops
+                    | parent ->
+                        let resolvedParent, nextHops = resolve linkHops parent
+                        Path.Combine(resolvedParent, Path.GetFileName trimmed), nextHops
+                let target =
+                    let root = Path.GetPathRoot parentResolved
+                    if String.Equals(parentResolved, root, StringComparison.OrdinalIgnoreCase) then
+                        // Drive/filesystem roots (e.g. C:\ or /) are never reparse points; calling
+                        // DirectoryInfo("C:\\").ResolveLinkTarget on Windows throws DirectoryNotFoundException.
+                        null
+                    elif File.Exists parentResolved then
+                        FileInfo(parentResolved).ResolveLinkTarget(returnFinalTarget = true)
+                    elif Directory.Exists parentResolved then
+                        DirectoryInfo(parentResolved).ResolveLinkTarget(returnFinalTarget = true)
+                    else
+                        null
+                match target with
+                | null -> parentResolved, hopsAfterParent
+                | resolvedTarget ->
+                    if hopsAfterParent >= 40 then
+                        invalid "path %s exceeded symbolic link resolution depth" value
+                    resolve (hopsAfterParent + 1) (stripExtendedPrefix (Path.GetFullPath resolvedTarget.FullName))
+            let resolved, _ = resolve 0 full
+            Path.TrimEndingDirectorySeparator resolved
         let pathComparison =
             if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparison.OrdinalIgnoreCase
             else StringComparison.Ordinal
@@ -526,7 +546,11 @@ module TrxCounters =
 
         try
             let fullRawOutput = Path.GetFullPath outputPath
-            if File.Exists fullRawOutput && FileInfo(fullRawOutput).LinkTarget <> null then
+            let outputAttributes =
+                try File.GetAttributes fullRawOutput
+                with
+                | :? FileNotFoundException | :? DirectoryNotFoundException -> enum<FileAttributes> 0
+            if (outputAttributes &&& FileAttributes.ReparsePoint) <> enum<FileAttributes> 0 then
                 invalid "output path %s must not be a symbolic link" outputPath
 
             let fullOutput = canonicalPath outputPath
@@ -534,6 +558,13 @@ module TrxCounters =
             let fullDirectory = canonicalPath directory
             if samePath fullOutput fullThresholds || insideDirectory fullDirectory fullOutput then
                 invalid "output path %s overlaps an input path (%s / %s)" outputPath thresholdPath directory
+
+            let ensureInputWithinTree (inputPath: string) =
+                let canonicalInput = canonicalPath inputPath
+                if samePath fullOutput canonicalInput then
+                    invalid "output path %s overlaps input %s" outputPath inputPath
+                if not (insideDirectory fullDirectory canonicalInput) then
+                    invalid "input path %s resolves outside %s" inputPath directory
 
             rawOutput <- fullRawOutput
             safeToDeleteOutput <- true
@@ -553,6 +584,7 @@ module TrxCounters =
                 let expectedSuites = [ for name, _, _ in projectRules -> name ]
                 for rid in expected do
                     let path = countOriginPath (Path.Combine(directory, project, rid))
+                    ensureInputWithinTree path
                     let origin, reports = readCountOrigin path rid project expectedSuites
                     match commonOrigin with
                     | None -> commonOrigin <- Some origin
@@ -570,6 +602,7 @@ module TrxCounters =
                 [| for name, project, threshold in rules do
                        for rid in expected do
                            let path = Path.Combine(directory, project, rid, name + ".trx")
+                           ensureInputWithinTree path
                            if not (File.Exists path) then invalid "missing TRX %s" path
 
                            let provenance = origins[(project, rid)]

@@ -20,6 +20,9 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
     private const int OpenNoControllingTerminalMacOs = 0x20000;
     private const int OpenCloseOnExecLinux = 0x80000;
     private const int OpenCloseOnExecMacOs = 0x1000000;
+    // Linux TIOCGPTN (_IOR('T', 0x30, unsigned int)) succeeds ONLY on a PTY master fd, regardless
+    // of the device node's name (so even a renamed cloning ptmx node is caught by kernel identity).
+    private const nuint LinuxGetPtyNumber = 0x80045430;
     private const int WriteTimeoutMilliseconds = 250;
     private const short PollOut = 0x0004;
     private const short PollError = 0x0008;
@@ -96,6 +99,15 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
 
     private unsafe int OpenIndependentTerminal()
     {
+        if (!OnMacOs)
+        {
+            uint ptyNumber = 0;
+            if (LinuxIoctl(_descriptor, LinuxGetPtyNumber, &ptyNumber) == 0)
+            {
+                throw new IOException("standard error is a PTY master device that cannot be reopened independently");
+            }
+        }
+
         byte* nameBuffer = stackalloc byte[1024];
         int nameError = TtyName(_descriptor, nameBuffer, 1024);
         if (nameError != 0)
@@ -119,6 +131,17 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
         if (descriptor < 0)
         {
             throw new IOException($"cannot open standard error terminal non-blocking (errno {Marshal.GetLastPInvokeError()})");
+        }
+
+        // Verify the reopened fd is also NOT a newly allocated PTY master (e.g. a renamed cloning node).
+        if (!OnMacOs)
+        {
+            uint reopenedPty = 0;
+            if (LinuxIoctl(descriptor, LinuxGetPtyNumber, &reopenedPty) == 0)
+            {
+                _ = Close(descriptor);
+                throw new IOException("standard error reopened as a new PTY master instead of the original terminal");
+            }
         }
 
         return descriptor;
@@ -294,6 +317,9 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
 
     [LibraryImport("libc", EntryPoint = "close", SetLastError = true)]
     private static partial int Close(int descriptor);
+
+    [LibraryImport("libc", EntryPoint = "ioctl", SetLastError = true)]
+    private static unsafe partial int LinuxIoctl(int descriptor, nuint request, uint* value);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct PollDescriptor
