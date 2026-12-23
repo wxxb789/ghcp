@@ -62,20 +62,26 @@ module EvidenceLifecycle =
             else
                 let code, stdout, _ = gitRaw root [ "merge-base"; "--end-of-options"; "HEAD"; commit ]
                 if code = 0 then Some(stdout.Trim()) else None
-        let envValue = Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
+        // `GHCP_MUTATION_EVIDENCE_BASE` lets CI pass `HEAD` for mutation-evidence freezing on
+        // post-squash main pushes while keeping `GHCP_EVIDENCE_BASE` at the prior main commit for
+        // scrape-guard / banned-api ratchet comparison. On PRs and local runs it is unset.
+        let mutationEnv = Environment.GetEnvironmentVariable "GHCP_MUTATION_EVIDENCE_BASE"
+        let envName, envValue =
+            if not (String.IsNullOrWhiteSpace mutationEnv) then "GHCP_MUTATION_EVIDENCE_BASE", mutationEnv
+            else "GHCP_EVIDENCE_BASE", Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
         if not (String.IsNullOrWhiteSpace envValue) then
             let reference = envValue.Trim()
             match resolveCommit reference with
             | None ->
                 { BaseCommit = None; MergeBase = None; Source = "env"
-                  EnvError = Some(sprintf "GHCP_EVIDENCE_BASE=%s does not resolve to a commit" reference); Unresolved = true }
+                  EnvError = Some(sprintf "%s=%s does not resolve to a commit" envName reference); Unresolved = true }
             | Some commit ->
                 match mergeBase commit with
                 | Some merge ->
                     { BaseCommit = Some commit; MergeBase = Some merge; Source = "env"; EnvError = None; Unresolved = false }
                 | None ->
                     { BaseCommit = Some commit; MergeBase = None; Source = "env"
-                      EnvError = Some(sprintf "GHCP_EVIDENCE_BASE=%s has no merge base with HEAD" reference)
+                      EnvError = Some(sprintf "%s=%s has no merge base with HEAD" envName reference)
                       Unresolved = true }
         else
             let tryReference name =

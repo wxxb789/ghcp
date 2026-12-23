@@ -359,6 +359,8 @@ module SelfTest =
 
     let private withEvidenceBase (value: string option) (action: unit -> 'a) : 'a =
         let previous = Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
+        let previousMutation = Environment.GetEnvironmentVariable "GHCP_MUTATION_EVIDENCE_BASE"
+        Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", null)
 
         match value with
         | Some text -> Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", text)
@@ -369,6 +371,9 @@ module SelfTest =
             match previous with
             | null -> Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", null)
             | text -> Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", text)
+            match previousMutation with
+            | null -> Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", null)
+            | text -> Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", text)
 
     let private evidenceRulesAt (tree: string) : string list =
         EvidenceGuard.scan tree |> List.map (fun finding -> finding.Rule)
