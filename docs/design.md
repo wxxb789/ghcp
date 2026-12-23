@@ -163,7 +163,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0002b](../goals/0002b-test-egress-guard.md) | Test egress guard: in-process detector, canary, offline CI job | Done (merges before the next feature goal) | 0003 |
 | [0002c](../goals/0002c-mutation-evidence-guard.md) | Mutation evidence guard, goal lifecycle (Done + frozen evidence at merge) | Done | 0002b |
 | [0002d](../goals/0002d-parser-rule-security-guards.md) | Parser rule: analyzer host, scrape meta-guard, security guards on Roslyn and XML, banned regex APIs | Done (PR #19) | 0002c, 0006 |
-| [0002e](../goals/0002e-structured-test-output-evidence-v2.md) | Structured test output and evidence v2 (TRX, harness JSON, Markdig) | Blocked on 0002d | 0002d |
+| [0002e](../goals/0002e-structured-test-output-evidence-v2.md) | Structured test output and evidence v2 (TRX, harness JSON, Markdig) | Done | 0002d |
 | [0002f](../goals/0002f-remaining-guards-on-parsers.md) | Remaining guards and harness checks on parsers; waivers reach zero | Blocked on 0002d | 0002d |
 | [0004](../goals/0004-config-catalog-operator-routes.md) | Config pipeline, model catalog, operator routes, env proxy, banner and drain | Done (merged in #9) | 0003 |
 | [0004b](../goals/0004b-editor-version-check-usage.md) | Editor version header and `check-usage` (split from 0004; parallel lane with 0005) | Done (PR #10) | 0004 (and 0004c for the editor trust clause) |

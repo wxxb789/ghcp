@@ -1,6 +1,6 @@
 # 0002e - Structured test output and evidence v2 (TRX, harness JSON, Markdig)
 
-Status: Blocked on 0002d (contract r7 approved 2026-12-19; becomes Ready when 0002d is Done)
+Status: Done
 Prerequisites: 0002d Done (analyzer host with Markdig, self-test --json, scrape-guard). Independent of 0002f.
 
 This file is self-contained. "Shared part" below is identical in goals 0002d, 0002e and 0002f; the goal's own

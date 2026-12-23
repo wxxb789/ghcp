@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-size","passed":true,"notRun":false,"rule":"MUT.size","ms":229338,"rules":["MUT.size"],"detail":"MUT.size"}]}

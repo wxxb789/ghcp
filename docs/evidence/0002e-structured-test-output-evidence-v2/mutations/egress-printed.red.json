@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"test-egress.report-fields","passed":false,"notRun":false,"rule":"","ms":18,"rules":[],"detail":"blind=true seals=[(\u0022Ghcp.CodecTests.ExampleTests.Case\u0022, \u0022192.0.2.1:9\u0022, true)] printed=[] connects=2"}]}

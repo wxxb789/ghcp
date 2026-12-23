@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"trx-counters.failed","passed":false,"notRun":false,"rule":"","ms":0,"rules":[],"detail":"ok total=5 passed=4 failed=1"}]}

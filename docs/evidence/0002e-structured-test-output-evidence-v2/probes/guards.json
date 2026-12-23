@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "commit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "base": "04b0254a1c903659a93a48c8cbd75a27f6122ac6",
+  "ok": true,
+  "checks": {
+    "gate-build": {
+      "exitCode": 0,
+      "ok": true,
+      "checks": [
+        "build",
+        "format",
+        "harness-compile"
+      ]
+    },
+    "evidence-guard": {
+      "exitCode": 0,
+      "findings": 0
+    },
+    "scrape-guard": {
+      "exitCode": 0,
+      "findings": 0
+    },
+    "loc-guard": {
+      "exitCode": 0,
+      "status": "PASS",
+      "sourceFiles": 927
+    },
+    "secrets": {
+      "exitCode": 0,
+      "status": "PASS",
+      "leaks": 0
+    }
+  }
+}

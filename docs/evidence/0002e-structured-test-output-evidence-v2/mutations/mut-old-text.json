@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-old-text --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-old-text.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 492,
+    "old": "                                    | Some text when text = oldLine -> ()",
+    "new": "                                    | Some text when text <> oldLine -> ()"
+  },
+  "restored": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 492
+  }
+}

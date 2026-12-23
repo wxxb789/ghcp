@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"squash-title.rejects-hyphen-suffix","passed":false,"notRun":false,"rule":"","ms":13,"rules":[],"detail":"parsed=Some \u00220002d-1\u0022"}]}

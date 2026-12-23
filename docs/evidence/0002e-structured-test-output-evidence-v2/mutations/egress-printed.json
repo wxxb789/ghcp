@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "command": "dotnet fsi build.fsx self-test --filter test-egress.report-fields --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/egress-printed.red.json",
+  "mutation": {
+    "path": ".harness/EgressReports.fs",
+    "line": 105,
+    "old": "          Printed = stringsOf root \"printed\" }",
+    "new": "          Printed = stringsOf root \"printed_lines\" }"
+  },
+  "restored": {
+    "path": ".harness/EgressReports.fs",
+    "line": 105
+  }
+}

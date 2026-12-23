@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "command": "dotnet fsi build.fsx self-test --filter trx-counters.pass --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/trx-counter-parse.red.json",
+  "mutation": {
+    "path": ".harness/TrxCounters.fs",
+    "line": 209,
+    "old": "              Passed = requireCounter path counters \"passed\"",
+    "new": "              Passed = requireCounter path counters \"failed\""
+  },
+  "restored": {
+    "path": ".harness/TrxCounters.fs",
+    "line": 209
+  }
+}

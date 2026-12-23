@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "command": "dotnet fsi build.fsx self-test --filter test-egress.report-fields --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/egress-blind.red.json",
+  "mutation": {
+    "path": ".harness/EgressReports.fs",
+    "line": 90,
+    "old": "          Blind = boolOf root \"blind\"",
+    "new": "          Blind = boolOf root \"blindly\""
+  },
+  "restored": {
+    "path": ".harness/EgressReports.fs",
+    "line": 90
+  }
+}

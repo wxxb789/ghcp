@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-v1-manifest","passed":false,"notRun":false,"rule":"MUT.v1-manifest","ms":109596,"rules":["MUT.v1-manifest"],"detail":"expected [\u0022MUT.v1-manifest\u0022]; got []; findings "}]}

@@ -1,0 +1,1 @@
+{"schema":1,"findings":[{"rule":"MUT.v1-tampered","path":"docs/evidence/0006-messages-native-passthrough/mutations/c-case-insensitive-prefix.red.txt","line":0,"message":"file bytes differ from docs/evidence/v1-manifest.json or the file is missing"}]}

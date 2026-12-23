@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-green-not-passed-harness","passed":false,"notRun":false,"rule":"MUT.green-not-passed","ms":169612,"rules":["MUT.green-not-passed"],"detail":"expected [\u0022MUT.green-not-passed\u0022]; got []; findings "}]}

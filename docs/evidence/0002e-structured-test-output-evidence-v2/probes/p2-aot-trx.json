@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "commit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "jit": {
+    "path": "artifacts/test-results/test-aot/jit/jit.trx",
+    "total": 3602,
+    "executed": 3601,
+    "passed": 3601,
+    "failed": 0,
+    "parameterizedCount": 2737,
+    "samples": [
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"\\uD800\"}]}, the model catalog has an id that is not valid UTF-16)",
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":\"\\uDC00\"}]}, the model catalog has a name that is not valid UTF-16)",
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":[\"\\uDC00\"]}]}, the model catalog has a name that is not valid UTF-16)"
+    ]
+  },
+  "aot": {
+    "path": "artifacts/test-results/test-aot/aot/aot.trx",
+    "total": 3602,
+    "executed": 3601,
+    "passed": 3601,
+    "failed": 0,
+    "parameterizedCount": 2737,
+    "samples": [
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"\\uD800\"}]}, the model catalog has an id that is not valid UTF-16)",
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":\"\\uDC00\"}]}, the model catalog has a name that is not valid UTF-16)",
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":[\"\\uDC00\"]}]}, the model catalog has a name that is not valid UTF-16)"
+    ]
+  },
+  "totalsMatch": true,
+  "samplesMatch": true
+}

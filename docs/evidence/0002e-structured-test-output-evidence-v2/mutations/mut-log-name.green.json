@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-log-name-wrong-color","passed":true,"notRun":false,"rule":"MUT.log-name","ms":176606,"rules":["MUT.log-name"],"detail":"expected [\u0022MUT.log-name\u0022]; got [\u0022MUT.log-name\u0022]; findings docs/evidence/sample.md:5:MUT.log-name:log link must be \u0027sample/mutations/one.red.json\u0027 relative to docs/evidence"}]}
