@@ -1,0 +1,17 @@
+commit: 32a52a63a6d48e685f880e7cf2f33c8d597d1245
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/AuthenticodeTests/SignerPolicyRejectsWrongRootWrongSubjectMissingEkuAndSingleElement*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Platform/Windows/AuthenticodeVerifier.cs:79
+Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SignerPolicyRejectsWrongRootWrongSubjectMissingEkuAndSingleElement (753ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 964ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 2s 558ms

@@ -13,11 +13,17 @@ module SelfTest =
     type SelfTestResult =
         { Case: string
           Passed: bool
+          NotRun: bool
           Rules: string list
           Ms: int64
           Detail: string }
 
         member this.Rule = this.Rules |> List.tryHead |> Option.defaultValue ""
+
+    let status (result: SelfTestResult) : string =
+        if result.NotRun then "not run"
+        elif result.Passed then "PASS"
+        else "FAIL"
     let private fixtureRoot (root: string) (guard: string) (case: string) : string =
         Path.Combine(root, ".harness", "fixtures", guard, case)
 
@@ -26,48 +32,6 @@ module SelfTest =
             "0 findings"
         else
             String.Join(", ", rules |> List.distinct)
-    /// LocGuard only needs line counts, so its size fixtures are generated instead of committed.
-    let private createLocFixtures () : string =
-        let tree = Path.Combine(Path.GetTempPath(), "ghcp-selftest-" + Guid.NewGuid().ToString("N"))
-        let write (relative: string) (lines: int) (prefix: string) =
-            let path = Path.Combine(tree, relative)
-            Directory.CreateDirectory(Repo.parentDirectory path) |> ignore
-            File.WriteAllText(path, String.init lines (fun index -> sprintf "// %s line %04d\n" prefix (index + 1)))
-        let ratchet (relative: string) (entries: string list) =
-            let path = Path.Combine(tree, relative)
-            Directory.CreateDirectory(Repo.parentDirectory path) |> ignore
-            File.WriteAllText(path, String.concat "" entries)
-        write "pass/src/Big.cs" 1000 "loc-guard fixture big"
-        write "pass/src/Ratcheted.cs" 840 "loc-guard fixture ratcheted"
-        write "pass/src/Small.cs" 5 "loc-guard fixture small"
-        ratchet "pass/.harness/loc-ratchet.txt" [ "src/Big.cs\t1000\n"; "src/Ratcheted.cs\t850\n" ]
-        write "fail-cap/src/Cap.cs" 1001 "loc-guard fixture cap"
-        write "fail-ratchet/src/Grow.cs" 821 "loc-guard fixture grow"
-        ratchet "fail-ratchet/.harness/loc-ratchet.txt" [ "src/Grow.cs\t820\n" ]
-        tree
-    let private kindName (kind: DeclarationKind) : string =
-        match kind with
-        | Class -> "class"
-        | Struct -> "struct"
-        | Interface -> "interface"
-        | Enum -> "enum"
-        | Record -> "record"
-        | RecordClass -> "record-class"
-        | RecordStruct -> "record-struct"
-        | Delegate -> "delegate"
-    /// `namespace <name>` plus one `Name<TAB>kind<TAB>top|nested<TAB>partial|plain` line per declaration.
-    let private describe (declarations: FileDeclarations) : string list =
-        [ yield "namespace " + defaultArg declarations.Namespace "-"
-          for declaration in declarations.Declarations do
-              yield
-                  String.Join(
-                      "\t",
-                      [ declaration.Name
-                        kindName declaration.Kind
-                        (if declaration.IsNested then "nested" else "top")
-                        (if declaration.IsPartial then "partial" else "plain") ]
-                  ) ]
-
     let private scannerCases (root: string) : (string * Lazy<bool * string>) list =
         [ ("scanner.fixtures", lazy (
               let directory = fixtureRoot root "scanner" ""
@@ -157,7 +121,11 @@ module SelfTest =
                 let downloadFailure = HarnessCompile.refPackDownloadFailure [ "Microsoft.NETCore.App.Ref" ]
                 let downloadVerdict =
                     match downloadFailure with
-                    | Some detail -> detail.Contains("downloaded a targeting pack", StringComparison.Ordinal)
+                    | Some detail ->
+                      String.Equals(
+                          detail,
+                          "the restore downloaded a targeting pack (Microsoft.NETCore.App.Ref)",
+                          StringComparison.Ordinal)
                     | None -> false
                 downloadVerdict && HarnessCompile.refPackDownloadFailure [] = None, sprintf "fixture download -> %A" downloadFailure)
             "harness-compile.manifest-drift", lazy (
@@ -232,7 +200,7 @@ module SelfTest =
 
         let p50Line (outcome: BenchCompare.CompareOutcome) =
             outcome.Lines
-            |> List.tryFind (fun line -> line.StartsWith("p50:", StringComparison.Ordinal))
+            |> List.tryFind (fun line -> line.Contains("p50:", StringComparison.Ordinal))
             |> Option.defaultValue ""
 
         let rows = lazy (
@@ -615,7 +583,7 @@ module SelfTest =
                                         if not passed then yield name + ": " + detail ]
                       findings.IsEmpty && errors.IsEmpty, String.concat "; " (formatRules findings :: errors)) ]
 
-    let private binaryCases () =
+    let private binaryCases root =
         [ for filename, prohibited in
               [ "msalruntime.dll", true; "MSALRUNTIME_ARM64.DLL", true
                 "MSALRuntime.dll", true; "MsalRuntime.dll", true
@@ -625,7 +593,7 @@ module SelfTest =
                   let directory = Directory.CreateTempSubdirectory("ghcp-selftest-binaries-")
                   try
                       File.WriteAllBytes(Path.Combine(directory.FullName, filename), [| 0uy |])
-                      let findings = DependencyGuard.binaryFindings directory.FullName
+                      let findings = DependencyGuard.binaryFindings root directory.FullName
                       List.map (fun (finding: DependencyGuard.Finding) -> finding.Rule, finding.Path) findings = (rules |> List.map (fun rule -> rule, filename)),
                       sprintf "%d findings" findings.Length
                   finally
@@ -653,9 +621,9 @@ module SelfTest =
               let lines = Repo.lineCount (Path.Combine(root, "build.fsx"))
               lines <= 30, sprintf "build.fsx: %d lines (cap 30)" lines) ]
 
-    let private runCases root splitList (filter: string option) includeProductProcesses priorScrapeScan =
+    let private runCases root splitList (filter: string option) (filterPrefix: string option) includeProductProcesses priorScrapeScan =
         configureCatalog ()
-        let locTree = lazy (createLocFixtures ())
+        let locTree = lazy (LocGuard.createSelfTestFixtures ())
         let evidenceCases = SelfTestEvidence.cases root
         let withoutRules cases = cases |> List.map (fun (name, check) -> name, [], check)
         let bannedCases, cleanBannedFixture = SelfTestBanned.cases root
@@ -666,8 +634,9 @@ module SelfTest =
                       if guard = "evidence-guard" then yield guard + "." + caseName ]
             let groups =
                 [ yield! primaryCases root locTree evidenceCases |> List.chunkBySize 16 |> List.map (fun cases -> false, cases)
-                  yield false, binaryCases () @ withoutRules (verdictCases root @ scannerCases root @ SelfTestTrust.lexerCases ()
+                  yield false, binaryCases root @ withoutRules (verdictCases root @ scannerCases root @ SelfTestTrust.lexerCases ()
                       @ harnessCompileCases root @ benchCases root @ egressReportCases root)
+                  yield true, SelfTestEvidence.trackedDependencyCases locTree @ NativeInteropGuardCases.cases root locTree
                   yield false, withoutRules SelfTestBench.cases
                   yield false, withoutRules (SelfTestDeprecated.cases initTempGitTree root)
                   yield false, withoutRules (SelfTestTrx.cases () |> List.map (fun (name, passed, detail) -> name, lazy (passed, detail)))
@@ -698,13 +667,26 @@ module SelfTest =
             let execute (index, (name, rules, check: Lazy<bool * string>)) =
                 let watch = Stopwatch.StartNew()
                 let passed, detail = check.Value
-                index, { Case = name; Passed = passed; Rules = rules; Ms = watch.ElapsedMilliseconds; Detail = detail }
+                let notRun = detail = "not run (no cache)"
+                index,
+                { Case = name
+                  Passed = passed && not notRun
+                  NotRun = notRun
+                  Rules = rules
+                  Ms = watch.ElapsedMilliseconds
+                  Detail = detail }
             let mutable index = 0
             let selected =
                 [ for serial, group in groups ->
                       serial,
                       [ for ((name, _, _) as item) in group do
-                            if filter |> Option.forall ((=) name) then
+                            let selected =
+                                match filter, filterPrefix with
+                                | Some value, None -> String.Equals(value, name, StringComparison.Ordinal)
+                                | None, Some value ->
+                                    name.StartsWith(value, StringComparison.OrdinalIgnoreCase)
+                                | _ -> true
+                            if selected then
                                 yield index, item
                                 index <- index + 1 ] ]
             // Evidence fixtures change GHCP_EVIDENCE_BASE. Keep the real-source scrape, the
@@ -725,11 +707,16 @@ module SelfTest =
             List.collect (List.map execute) serialGroup @ concurrent |> List.sortBy fst |> List.map snd
         finally
             cleanBannedFixture ()
-            if locTree.IsValueCreated then Directory.Delete(locTree.Value, recursive = true)
+            if locTree.IsValueCreated then
+                for file in Directory.EnumerateFiles(locTree.Value, "*", SearchOption.AllDirectories) do
+                    File.SetAttributes(file, FileAttributes.Normal)
+                Directory.Delete(locTree.Value, recursive = true)
 
-    let runFiltered (root: string) splitList (filter: string option) = runCases root splitList filter true None
+    let runFiltered (root: string) splitList (filter: string option) (filterPrefix: string option) =
+        runCases root splitList filter filterPrefix true None
 
-    let runGuards (root: string) splitList priorScrapeScan = runCases root splitList None false priorScrapeScan
+    let runGuards (root: string) splitList priorScrapeScan =
+        runCases root splitList None None false priorScrapeScan
 
     let formatJson (results: SelfTestResult list) =
         HostJson.encode (fun writer ->
@@ -740,6 +727,7 @@ module SelfTest =
                 writer.WriteStartObject()
                 writer.WriteString("name", result.Case)
                 writer.WriteBoolean("passed", result.Passed)
+                writer.WriteBoolean("notRun", result.NotRun)
                 writer.WriteString("rule", result.Rule)
                 writer.WriteNumber("ms", result.Ms)
                 writer.WriteStartArray("rules")

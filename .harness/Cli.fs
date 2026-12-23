@@ -23,10 +23,11 @@ module Cli =
         | GuardCommand of name: string * json: string option option
         | DeprecatedFieldGuardCommand of captures: string option * json: string option
         | DependencyBinariesCommand of directory: string option
+        | MsalRuntimeFetchCommand of feed: string option
         | FormatCommand
         | HarnessCompileCommand
         | SecretsCommand
-        | SelfTestCommand of filter: string option * json: string option option
+        | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
         | ListExpectedSelfTestsCommand
         | WriteIrUnionsCommand
         | OracleRegenCommand
@@ -41,34 +42,6 @@ module Cli =
         | BenchCompareCommand of before: string * after: string
         | BenchReportCommand of input: string option
         | BenchMicroCommand of filter: string option * job: string option
-    let usage (writer: TextWriter) : unit =
-        writer.WriteLine "Usage:"
-        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json [<path>]] [--no-publish]"
-        writer.WriteLine "  dotnet fsi build.fsx -- list [--json]"
-        writer.WriteLine "  dotnet fsi build.fsx -- build [--configuration Release]"
-        writer.WriteLine "  dotnet fsi build.fsx -- restore [--configfile <path>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- test [--aot] [--filter <expr>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- test-egress [--expect-denied]"
-        writer.WriteLine "  dotnet fsi build.fsx -- publish [--rid <rid>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- smoke [--rid <rid>] [--no-publish] [--json [<path>]]"
-        writer.WriteLine "  dotnet fsi build.fsx -- mock [mock options]"
-        writer.WriteLine "  dotnet fsi build.fsx -- <guard>: loc-guard | naming-guard | platform-guard | slice-deps-guard |"
-        writer.WriteLine "                          workflow-guard | filetype-guard | lockfile-guard | secret-log-guard | trust-guard"
-        writer.WriteLine "                          these guards accept [--json [<path>]]"
-        writer.WriteLine "  dotnet fsi build.fsx -- deprecated-field-guard [--captures <dir>] [--json <path>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- dependency-guard [--binaries [<dir>]]"
-        writer.WriteLine "  dotnet fsi build.fsx -- scan-host [--json <path>] [--configfile <path>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- scrape-guard [--baseline | --json [<path>]]"
-        writer.WriteLine "  dotnet fsi build.fsx -- scan-parity --old <json> --new <json> [--reconcile <json>] [--old-root <dir>] [--json <path>]"
-        writer.WriteLine "  dotnet fsi build.fsx -- format | harness-compile | secrets | self-test [--filter <case>] [--json [<path>]]"
-        writer.WriteLine "  dotnet fsi build.fsx -- self-test --list-expected | source-literal-guard [--write-unions]"
-        writer.WriteLine "  dotnet fsi build.fsx -- oracle-regen --check | evidence-clauses (--trx <dir> | --verify)"
-        writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --trx <dir> --thresholds <path> --out <path>"
-        writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --capture --trx <dir> --thresholds <path> (tier-1 CI only)"
-        writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1] [--target ghcp,direct] [--concurrency 1] [--requests N] [--warmup N] [--repetitions N] [--no-publish]"
-        writer.WriteLine "  dotnet fsi build.fsx -- bench micro [--filter <glob>] [--job dry|short|default]"
-        writer.WriteLine "  dotnet fsi build.fsx -- bench compare <before.json> <after.json>"
-        writer.WriteLine "  dotnet fsi build.fsx -- bench report [--input <file>]"
     let private validateRid (rid: string option) : Result<string, string> =
         let host = Host.hostRuntimeIdentifier ()
 
@@ -148,19 +121,27 @@ module Cli =
         options None None false arguments
 
     let private parseSelfTest arguments =
-        let rec options filter json = function
-            | "--filter" :: ("--filter" | "--json") :: _ | [ "--filter" ] -> Error "missing value for --filter"
+        let rec options filter filterPrefix json = function
+            | "--filter" :: ("--filter" | "--filter-prefix" | "--json") :: _ | [ "--filter" ] -> Error "missing value for --filter"
             | "--filter" :: value :: _ when String.IsNullOrWhiteSpace value -> Error "--filter must be nonblank"
-            | "--filter" :: value :: tail when Option.isNone filter -> options (Some value) json tail
-            | "--filter" :: _ -> Error "--filter may only appear once"
+            | "--filter" :: value :: tail when Option.isNone filter && Option.isNone filterPrefix ->
+                options (Some value) filterPrefix json tail
+            | "--filter" :: _ -> Error "--filter may only appear once and not with --filter-prefix"
+            | "--filter-prefix" :: ("--filter" | "--filter-prefix" | "--json") :: _ | [ "--filter-prefix" ] ->
+                Error "missing value for --filter-prefix"
+            | "--filter-prefix" :: value :: _ when String.IsNullOrWhiteSpace value -> Error "--filter-prefix must be nonblank"
+            | "--filter-prefix" :: value :: tail when Option.isNone filter && Option.isNone filterPrefix ->
+                options filter (Some value) json tail
+            | "--filter-prefix" :: _ -> Error "--filter-prefix may only appear once and not with --filter"
             | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
-            | "--json" :: ("--filter" | "--json") :: _ as args -> options filter (Some None) args.Tail
+            | "--json" :: ("--filter" | "--filter-prefix" | "--json") :: _ as args ->
+                options filter filterPrefix (Some None) args.Tail
             | "--json" :: value :: _ when String.IsNullOrWhiteSpace value -> Error "--json path must be nonblank"
-            | "--json" :: value :: tail -> options filter (Some(Some value)) tail
-            | [ "--json" ] -> options filter (Some None) []
+            | "--json" :: value :: tail -> options filter filterPrefix (Some(Some value)) tail
+            | [ "--json" ] -> options filter filterPrefix (Some None) []
             | unknown :: _ -> Error("unknown option: " + unknown)
-            | [] -> Ok(SelfTestCommand(filter, json))
-        options None None arguments
+            | [] -> Ok(SelfTestCommand(filter, filterPrefix, json))
+        options None None None arguments
 
     let private parseBuild (arguments: string list) : Result<Command, string> =
         match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
@@ -607,30 +588,57 @@ module Cli =
                 Console.Error.WriteLine("dependency-guard: publish directory does not exist: " + path)
                 1
             else
-                DependencyGuard.binaryFindings path
+                DependencyGuard.binaryFindings root path
                 |> List.map (fun finding -> sprintf "%s %s: %s" finding.Rule finding.Path finding.Message)
                 |> reportFindings "DEPENDENCY-GUARD (binaries)"
+        | MsalRuntimeFetchCommand feed ->
+            try
+                NativeInteropFetch.run root feed
+                0
+            with ex ->
+                Console.Error.WriteLine("msalruntime-fetch: " + ex.Message)
+                1
         | FormatCommand -> runFormat root
         | HarnessCompileCommand -> runHarnessCompile root
         | SecretsCommand -> runSecrets root
-        | SelfTestCommand(filter, jsonPath) ->
-            let results = SelfTest.runFiltered root splitList filter
+        | SelfTestCommand(filter, filterPrefix, jsonPath) ->
+            let results = SelfTest.runFiltered root splitList filter filterPrefix
 
             jsonPath |> Option.iter (fun path -> GuardRegistry.writeJson root path (SelfTest.formatJson results))
 
-            let failed = results |> List.filter (fun result -> not result.Passed) |> List.length
-            match jsonPath, filter with
+            let failed = results |> List.filter (fun result -> not result.Passed && not result.NotRun) |> List.length
+            let notRun = results |> List.filter (fun result -> result.NotRun) |> List.length
+            let selectedFilter = filter |> Option.orElse filterPrefix
+            match jsonPath, selectedFilter with
+            | Some None, Some _ when results.Length - notRun = 0 -> 1
             | Some None, _ -> if failed > 0 || results.IsEmpty then 1 else 0
+            // A filter that matched zero cases is a typo/unmatched filter; a filter that matched only
+            // NotRun cases prints those cases and fails closed instead of misreporting them as unmatched.
             | _, Some value when results.IsEmpty -> FilterOutcome.unmatched value
+            | _, Some _ when results.Length - notRun = 0 ->
+                for result in results do
+                    Console.Out.WriteLine(
+                        sprintf "%s %s (%s)" (SelfTest.status result) result.Case result.Detail
+                    )
+
+                Console.Out.WriteLine(sprintf "  %d case(s) not run" notRun)
+                Console.Out.WriteLine("SELF-TEST: FAIL (selected cases did not run)")
+                1
             | _ ->
                 for result in results do
                     Console.Out.WriteLine(
-                        sprintf "%s %s (%s)" (if result.Passed then "PASS" else "FAIL") result.Case result.Detail
+                        sprintf "%s %s (%s)" (SelfTest.status result) result.Case result.Detail
                     )
+
+                if notRun > 0 then
+                    Console.Out.WriteLine(sprintf "  %d case(s) not run" notRun)
 
                 Console.Out.WriteLine(
                     if failed = 0 then
-                        sprintf "SELF-TEST: PASS (%d cases)" results.Length
+                        if notRun > 0 then
+                            sprintf "SELF-TEST: PASS (%d passed, %d not run)" (results.Length - notRun) notRun
+                        else
+                            sprintf "SELF-TEST: PASS (%d cases)" results.Length
                     else
                         "SELF-TEST: FAIL"
                 )
@@ -687,7 +695,7 @@ module Cli =
 
         let fail message =
             Console.Error.WriteLine("error: " + message)
-            usage Console.Error
+            CliUsage.usage Console.Error
             2
 
         let rec extractConfigFile (current: string option) remaining reversed =
@@ -701,7 +709,7 @@ module Cli =
         match extractConfigFile None (Array.toList arguments) [] with
         | Error message -> fail message
         | Ok(_, []) ->
-            usage Console.Error
+            CliUsage.usage Console.Error
             2
         | Ok(configFile, commandName :: rest) ->
             let name = commandName.ToLowerInvariant()
@@ -765,6 +773,11 @@ module Cli =
                     | [ "--binaries" ] -> Ok(DependencyBinariesCommand None)
                     | [ "--binaries"; directory ] -> Ok(DependencyBinariesCommand(Some directory))
                     | _ -> guardCommand name
+                | "msalruntime-fetch" ->
+                    match rest with
+                    | [] -> Ok(MsalRuntimeFetchCommand None)
+                    | [ "--feed"; url ] -> Ok(MsalRuntimeFetchCommand(Some url))
+                    | _ -> Error("expected msalruntime-fetch [--feed <url>]")
                 | "deprecated-field-guard" -> deprecatedFieldGuardCommand
                 | guard when List.contains guard GuardRegistry.names -> guardCommand guard
                 | "bench" -> parseBench rest

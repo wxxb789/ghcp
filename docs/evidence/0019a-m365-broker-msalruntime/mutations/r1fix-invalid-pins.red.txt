@@ -1,0 +1,7 @@
+commit: 39a78829af39283b008aeba358f3ddc756961b4a
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter dependency-guard.CL-7.invalid-pins
+mutation: .harness/DependencyGuard.fs:100
+-         let _, _, pins = NativeInteropFetch.readPins root
++         let _, _, pins = try NativeInteropFetch.readPins root with _ -> "", "", []
+FAIL dependency-guard.CL-7.invalid-pins (accepted)
+SELF-TEST: FAIL

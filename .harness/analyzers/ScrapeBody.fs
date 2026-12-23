@@ -468,6 +468,7 @@ module ScrapeBody =
             if not inProcFile && m.Owner = "Ghcp.Harness.Proc" && m.InHarness then
                 match m.LogicalName with
                 | "runCaptureIn" | "runStreaming" -> ValueSome 1
+                | "runCaptureInEnv" -> ValueSome 2
                 | "runCapture" | "startBackgroundObserved" | "startBackground" | "startBackgroundLogged" | "startReady" -> ValueSome 3
                 | "tryRunCaptureBounded" | "runCaptureBounded" -> ValueSome 4
                 | _ -> ValueNone

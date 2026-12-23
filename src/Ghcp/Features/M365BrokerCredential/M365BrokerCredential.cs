@@ -1,8 +1,9 @@
 using Ghcp.Platform;
+using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.M365BrokerCredential;
 
-public sealed class M365BrokerCredential
+public sealed partial class M365BrokerCredential : IDisposable
 {
     private static readonly TimeSpan RefreshSkew = TimeSpan.FromMinutes(5);
     private readonly object sync = new();
@@ -13,17 +14,34 @@ public sealed class M365BrokerCredential
     private Flight? flight;
 
     public M365BrokerCredential(IEnumerable<IM365TokenBroker> backends, M365BrokerOptions options,
-        TimeProvider time, M365BrokerTimeouts? timeouts = null, CancellationToken stopping = default)
+        TimeProvider time, M365BrokerTimeouts? timeouts = null, ILogger? logger = null,
+        Action<string>? notice = null, CancellationToken stopping = default)
     {
         this.options = options.Snapshot();
         this.time = time;
-        chain = new M365BrokerChain(backends, time, timeouts ?? M365BrokerTimeouts.Default, stopping);
+        Action<string>? installNotice = logger is null && notice is null
+            ? null
+            : text =>
+            {
+                if (logger is not null)
+                {
+                    LogInstallNotice(logger, text);
+                }
+
+                notice?.Invoke(text);
+            };
+        chain = new M365BrokerChain(
+            backends, time, timeouts ?? M365BrokerTimeouts.Default, stopping, installNotice);
     }
 
     public string? LastServingBackend { get; private set; }
 
-    public static M365BrokerCredential Create(IServiceProvider services, M365BrokerOptions options) =>
-        new(services.GetServices<IM365TokenBroker>(), options, services.GetRequiredService<TimeProvider>());
+    public static M365BrokerCredential Create(IServiceProvider services, M365BrokerOptions options,
+        Action<string>? notice = null, CancellationToken stopping = default) =>
+        new(services.GetServices<IM365TokenBroker>(), options, services.GetRequiredService<TimeProvider>(),
+            logger: services.GetService<ILogger<M365BrokerCredential>>(), stopping: stopping, notice: notice);
+
+    public void Dispose() => chain.Dispose();
 
     public void UpdateOptions(M365BrokerOptions replacement)
     {
@@ -46,10 +64,16 @@ public sealed class M365BrokerCredential
     public Task<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> AccountsAsync(CancellationToken ct = default) =>
         chain.AccountsAsync(Snapshot().Options, ct);
 
+    public Task<M365BrokerResult<M365BackendInstallState>> InstallAsync(
+        Action<string>? notice, CancellationToken ct = default) =>
+        chain.InstallAsync(notice, ct);
+
     public async Task<M365BrokerResult<M365BrokerToken>> TokenAsync(CancellationToken ct = default)
     {
         Flight current;
         bool start;
+        TokenWaiter waiter;
+        CancellationTokenRegistration registration;
         lock (sync)
         {
             if (ct.IsCancellationRequested)
@@ -65,6 +89,14 @@ public sealed class M365BrokerCredential
             start = flight is null;
             current = flight ??= new(options, identity);
             current.Waiters++;
+            waiter = new TokenWaiter(this, current);
+            // Registered under the same gate as the waiter count: the last caller that cancels cancels
+            // the shared flight synchronously, so the chain can never start a fallback or a background
+            // install after every caller is gone.
+            registration = ct.Register(
+                static state => ((TokenWaiter)state!).OnCancelled(),
+                waiter,
+                useSynchronizationContext: false);
         }
 
         if (start)
@@ -72,27 +104,51 @@ public sealed class M365BrokerCredential
             _ = AcquireAsync(current);
         }
 
-        try
+        using (registration)
         {
-            return await current.Completion.Task.WaitAsync(ct);
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-            return Cancelled();
-        }
-        finally
-        {
-            lock (sync)
+            try
             {
-                if (--current.Waiters == 0 && !current.Completion.Task.IsCompleted)
-                {
-                    if (ReferenceEquals(flight, current))
-                    {
-                        flight = null;
-                    }
+                return await current.Completion.Task.WaitAsync(ct);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return Cancelled();
+            }
+            finally
+            {
+                LeaveWaiter(waiter, ct.IsCancellationRequested);
+            }
+        }
+    }
 
-                    current.Cancelling = current.Cancellation.CancelAsync();
-                }
+    /// <summary>
+    /// One waiter leaves a flight, and the last cancelling waiter cancels the shared operation inline on
+    /// the cancelling thread. Nothing can resume on a continuation between that cancellation and the
+    /// chain observing it, so no fallback or background install starts after the caller left.
+    /// </summary>
+    private void LeaveWaiter(TokenWaiter waiter, bool cancelled)
+    {
+        lock (sync)
+        {
+            if (!waiter.Leave())
+            {
+                return;
+            }
+
+            Flight flight = waiter.Flight;
+            if (--flight.Waiters != 0 || !cancelled || flight.Completion.Task.IsCompleted)
+            {
+                return;
+            }
+
+            // Cancel BEFORE detaching, both inside sync: M365BrokerDeadline routes cancellation through a
+            // non-blocking M365DeadlineGate (waking callerWake and queueing native backend cancel on the
+            // thread pool), so Cancellation.Cancel() publishes IsCancellationRequested while this flight is
+            // still the one a new caller would join: nothing can observe a detached but uncancelled flight.
+            flight.Cancel();
+            if (ReferenceEquals(this.flight, flight))
+            {
+                this.flight = null;
             }
         }
     }
@@ -159,17 +215,7 @@ public sealed class M365BrokerCredential
         }
         finally
         {
-            try
-            {
-                if (item.Cancelling is { } cancelling)
-                {
-                    await cancelling;
-                }
-            }
-            finally
-            {
-                item.Cancellation.Dispose();
-            }
+            item.Cancellation.Dispose();
         }
     }
 
@@ -189,7 +235,30 @@ public sealed class M365BrokerCredential
         internal CancellationTokenSource Cancellation { get; } = new();
         internal TaskCompletionSource<M365BrokerResult<M365BrokerToken>> Completion { get; } =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
-        internal Task? Cancelling;
         internal int Waiters;
+
+        /// <summary>Cancels the shared operation synchronously; downstream deadline gates are non-blocking.</summary>
+        internal void Cancel()
+        {
+            try
+            {
+                Cancellation.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                // The flight already published its result and disposed the source.
+            }
+        }
+    }
+
+    private sealed class TokenWaiter(M365BrokerCredential owner, Flight flight)
+    {
+        private int left;
+
+        internal Flight Flight { get; } = flight;
+
+        internal bool Leave() => Interlocked.Exchange(ref left, 1) == 0;
+
+        internal void OnCancelled() => owner.LeaveWaiter(this, cancelled: true);
     }
 }

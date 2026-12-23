@@ -1,0 +1,5 @@
+commit: 39a78829af39283b008aeba358f3ddc756961b4a
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter dependency-guard.fail-identity-package
+restored: .harness/analyzers/DependencyRules.fs:122
+PASS dependency-guard.fail-identity-package (DEPEND.prohibited-source)
+SELF-TEST: PASS (1 cases)

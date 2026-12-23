@@ -83,3 +83,23 @@ module LocGuard =
         findings
         |> Seq.sortBy (fun finding -> finding.Path, finding.Rule)
         |> Seq.toList
+
+    /// LocGuard only needs line counts, so its size fixtures are generated instead of committed.
+    let createSelfTestFixtures () : string =
+        let tree = Path.Combine(Path.GetTempPath(), "ghcp-selftest-" + Guid.NewGuid().ToString("N"))
+        let write (relative: string) (lines: int) (prefix: string) =
+            let path = Path.Combine(tree, relative)
+            Directory.CreateDirectory(Repo.parentDirectory path) |> ignore
+            File.WriteAllText(path, String.init lines (fun index -> sprintf "// %s line %04d\n" prefix (index + 1)))
+        let ratchet (relative: string) (entries: string list) =
+            let path = Path.Combine(tree, relative)
+            Directory.CreateDirectory(Repo.parentDirectory path) |> ignore
+            File.WriteAllText(path, String.concat "" entries)
+        write "pass/src/Big.cs" 1000 "loc-guard fixture big"
+        write "pass/src/Ratcheted.cs" 840 "loc-guard fixture ratcheted"
+        write "pass/src/Small.cs" 5 "loc-guard fixture small"
+        ratchet "pass/.harness/loc-ratchet.txt" [ "src/Big.cs\t1000\n"; "src/Ratcheted.cs\t850\n" ]
+        write "fail-cap/src/Cap.cs" 1001 "loc-guard fixture cap"
+        write "fail-ratchet/src/Grow.cs" 821 "loc-guard fixture grow"
+        ratchet "fail-ratchet/.harness/loc-ratchet.txt" [ "src/Grow.cs\t820\n" ]
+        tree

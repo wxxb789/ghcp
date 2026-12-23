@@ -1,7 +1,7 @@
 namespace Ghcp.Platform.Windows;
 
 internal sealed class WinRtAsyncCompletion<T>(
-    WinRtAbi abi, WinRtAbandonment abandonment, Func<nint, M365BrokerResult<T>> read, Action releaseInputs) where T : class
+    WinRtAbi abi, BrokerAbandonment abandonment, Func<nint, M365BrokerResult<T>> read, Action releaseInputs) where T : class
 {
     private readonly object sync = new();
     private readonly TaskCompletionSource<M365BrokerResult<T>> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);

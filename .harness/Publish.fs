@@ -27,8 +27,8 @@ module Publish =
         else
             Path.Combine(root, "artifacts", "publish-tools", rid, executableName project)
 
-    let private assertDependencyFree directory =
-        let failures = DependencyGuard.binaryFindings directory
+    let private assertDependencyFree root directory =
+        let failures = DependencyGuard.binaryFindings root directory
         if not failures.IsEmpty then
             failwithf "dependency-guard: %s" (failures |> List.map (fun finding -> finding.Path) |> String.concat ", ")
 
@@ -56,7 +56,7 @@ module Publish =
                 if ilWarnings > 0 then
                     failwithf "publish %s reported %d IL warning(s)" project ilWarnings
 
-                assertDependencyFree staging
+                assertDependencyFree root staging
                 let name = executableName project
                 let file = name + Host.executableSuffix()
                 if not (File.Exists(Path.Combine(staging, file))) then
@@ -83,7 +83,7 @@ module Publish =
                     if File.Exists source then
                         File.Move(source, Path.Combine(output, candidate), true)
 
-                assertDependencyFree output
+                assertDependencyFree root output
                 for entry in Directory.EnumerateFileSystemEntries output do
                     if not (allowed.Contains(Path.GetFileName entry)) then
                         failwithf "unexpected entry in publish directory: %s" entry

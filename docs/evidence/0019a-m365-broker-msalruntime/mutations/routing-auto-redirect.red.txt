@@ -1,0 +1,92 @@
+commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallTests/DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs:127
+-                 sockets.AllowAutoRedirect = false;
++                 sockets.AllowAutoRedirect = true;
+Running tests from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(http) (1s 002ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(run.Exit).IsEqualTo(1)
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 0
+  
+  at Assert.That(run.Exit).IsEqualTo(1)
+    at Ghcp.HostTests.MsalRuntimeInstallTests.DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(String scenario, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\MsalRuntimeInstallTests.cs:359
+    at Ghcp.HostTests.MsalRuntimeInstallTests.DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(String scenario, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\MsalRuntimeInstallTests.cs:370
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+failed DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(outside) (1s 097ms)
+  [Test Failure] InvalidOperationException: unexpected failure cause: expected 'could not read package: redirect', got 'could not read package: connection': {"class":"Unavailable","exitClass":3,"cause":"could not read package: connection","entries":[]}
+
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: unexpected failure cause: expected 'could not read package: redirect', got 'could not read package: connection': {"class":"Unavailable","exitClass":3,"cause":"could not read package: connection","entries":[]}
+  
+    at Ghcp.HostTests.MsalRuntimeInstallTests.AssertUnavailable(String output, String expectedCause) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\MsalRuntimeInstallTests.cs:553
+    at Ghcp.HostTests.MsalRuntimeInstallTests.DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(String scenario, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\MsalRuntimeInstallTests.cs:360
+    at Ghcp.HostTests.MsalRuntimeInstallTests.DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(String scenario, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\MsalRuntimeInstallTests.cs:370
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    
+  Error output
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+passed DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(follow) (1s 127ms)
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    
+  Error output
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+Trust store CurrentUser/Root: 54 -> 54; changed: False
+Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+Trust store LocalMachine/Root: 54 -> 54; changed: False
+failed DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(fourth) (1s 140ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(run.Exit).IsEqualTo(1)
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 0
+  
+  at Assert.That(run.Exit).IsEqualTo(1)
+    at Ghcp.HostTests.MsalRuntimeInstallTests.DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(String scenario, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\MsalRuntimeInstallTests.cs:359
+    at Ghcp.HostTests.MsalRuntimeInstallTests.DownloadRedirectPolicyFollowsAllowedHttpsAndRefusesInvalid(String scenario, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\MsalRuntimeInstallTests.cs:370
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+    Trust store CurrentUser/Root: 54 -> 54; changed: False
+    Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+    Trust store LocalMachine/Root: 54 -> 54; changed: False
+    
+  Error output
+Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 3 error(s) [+1/x3/?0] (2s 433ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 4
+  failed: 3
+  succeeded: 1
+  skipped: 0
+  duration: 3s 536ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

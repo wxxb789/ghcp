@@ -1,0 +1,31 @@
+commit: cf3b467fdf3fbe1144d9b1411ba03a21b9fdd9fb
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimePathPolicyTests/UntrustedOwnerIsRefused*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Platform/Windows/MsalRuntimePathSecurity.cs:71
+-             return new Rejection("owner-untrusted", owner, 0);
++             return null;
+Running tests from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed UntrustedOwnerIsRefused (76ms)
+  [Test Failure] AssertionException: Expected to not be null
+but received null
+
+at Assert.That(rejection).IsNotNull()
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be null
+  but received null
+  
+  at Assert.That(rejection).IsNotNull()
+    at Ghcp.CodecTests.Platform.MsalRuntimePathPolicyTests.UntrustedOwnerIsRefused(CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w2\tests\Ghcp.CodecTests\Platform\MsalRuntimePathPolicyTests.cs:74
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 267ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 2s 328ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

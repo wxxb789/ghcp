@@ -101,7 +101,7 @@ let invoke (args: string array) =
 
 let errors =
     use usage = new StringWriter()
-    Cli.usage usage
+    CliUsage.usage usage
     let expected = "error: --filter must be nonblank" + Environment.NewLine + usage.ToString()
 
     [ for args in invocations do

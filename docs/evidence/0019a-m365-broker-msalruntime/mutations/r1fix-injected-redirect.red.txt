@@ -1,0 +1,45 @@
+commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamTrustWiringTests/NuGetDisablesRedirectsOnInjectedHttpTransports*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs:107
+-                 if (name == NuGetClientName)
++                 if (name == NuGetClientName && primaryHandlerFactory is null)
+Running tests from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed NuGetDisablesRedirectsOnInjectedHttpTransports(True) (142ms)
+  [Test Failure] AssertionException: Expected to be equal to (True, False)
+but received (True, True) (differs at member Item2: expected False but found True)
+
+at Assert.That((sockets.AllowAutoRedirect, http.AllowAutoRedirect)).IsEqualTo((wrapped, !wrapped))
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to (True, False)
+  but received (True, True) (differs at member Item2: expected False but found True)
+  
+  at Assert.That((sockets.AllowAutoRedirect, http.AllowAutoRedirect)).IsEqualTo((wrapped, !wrapped))
+    at Ghcp.HostTests.UpstreamTrustWiringTests.NuGetDisablesRedirectsOnInjectedHttpTransports(Boolean wrapped, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\UpstreamTrustWiringTests.cs:32
+    at Ghcp.HostTests.UpstreamTrustWiringTests.NuGetDisablesRedirectsOnInjectedHttpTransports(Boolean wrapped, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\UpstreamTrustWiringTests.cs:32
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed NuGetDisablesRedirectsOnInjectedHttpTransports(False) (142ms)
+  [Test Failure] AssertionException: Expected to be equal to (False, True)
+but received (True, True) (differs at member Item1: expected False but found True)
+
+at Assert.That((sockets.AllowAutoRedirect, http.AllowAutoRedirect)).IsEqualTo((wrapped, !wrapped))
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to (False, True)
+  but received (True, True) (differs at member Item1: expected False but found True)
+  
+  at Assert.That((sockets.AllowAutoRedirect, http.AllowAutoRedirect)).IsEqualTo((wrapped, !wrapped))
+    at Ghcp.HostTests.UpstreamTrustWiringTests.NuGetDisablesRedirectsOnInjectedHttpTransports(Boolean wrapped, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\UpstreamTrustWiringTests.cs:32
+    at Ghcp.HostTests.UpstreamTrustWiringTests.NuGetDisablesRedirectsOnInjectedHttpTransports(Boolean wrapped, CancellationToken ct) in Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\UpstreamTrustWiringTests.cs:32
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 2 error(s) [+0/x2/?0] (1s 027ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 2
+  failed: 2
+  succeeded: 0
+  skipped: 0
+  duration: 1s 893ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

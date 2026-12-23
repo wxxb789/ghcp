@@ -71,7 +71,10 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
   ghcp downloads the `Microsoft.Identity.Client.NativeInterop` package from nuget.org, where Microsoft
   publishes it, under Microsoft's terms between Microsoft and that user. Only the DLL is extracted, and
   ghcp never redistributes it. Before the first download, `ghcp m365 install` and the fallback install
-  print and log one line: the package id and version, that the DLL is Microsoft software under the
+  emit one line through the `IM365TokenBroker.InstallAsync(Action<string>? notice, CancellationToken)`
+  hook: `m365 install` writes it to stderr; a background install logs it once via `[LoggerMessage]`.
+  The callback runs synchronously exactly once, before the first download request is sent, and never
+  when no download happens: the package id and version, that the DLL is Microsoft software under the
   license at `https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/<v>/License`, and
   that it is fetched from nuget.org. Because the package has `requireLicenseAcceptance=false`, ghcp
   records this notice and asks for no acceptance step.
@@ -81,12 +84,19 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
     chain to Microsoft Root Certificate Authority 2011.
   - Cache dir: owner = current user, protected DACL (current user + SYSTEM, inheritance removed). A
     pre-existing `native` dir owned by another principal is refused, never adopted, and a wrong DACL on
-    a user-owned dir is repaired.
+    a user-owned dir is repaired. Descriptors are read in binary form and SIDs compared by value rather
+    than through SDDL text aliases; new cache directories are created with the protected owner
+    descriptor (owner = current user), never an elevated administrator's `BUILTIN\Administrators`
+    default. Known limitation (owner decision 2026-12-18): `Domain Admins` (`S-1-5-21-*-512`) is not
+    trusted; an ancestor granting it dangerous rights is refused, naming its SID.
   - TOCTOU, at every load:
     - Walk every path component from the volume root and refuse any reparse point (junction, symlink,
       mount point), and check owners.
     - Hold the directories and the file (`FileShare.Read`, no delete share), verify the file through its
-      handle, then `NativeLibrary.Load(absolutePath)`.
+      handle (pinned length first, then SHA-256, then Authenticode), then
+      `LoadLibraryExW(absolutePath, 0, LOAD_LIBRARY_SEARCH_SYSTEM32)` (`0x800` only, through the
+      function table): a sibling DLL dropped into the cache directory can never satisfy one of the
+      image's static imports.
     - Compare the loaded module's file id with the held handle.
     - What this blocks: the held handle blocks write, rename and delete of the file and of its ancestors
       (review r1 verified this on NTFS). It does not block re-pointing a reparse point. The walk
@@ -95,8 +105,11 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
     `msalruntime.dll` elsewhere on PATH can never be mapped (spike C).
   - Downloads follow `UpstreamProxyMode` and `extraCaCertsPath` (Goal 0004c) and never disable TLS validation.
     Offline, A reports `Unavailable`. Revocation lookups use the system proxy (CryptoAPI). An
-    unreachable revocation server at install is accepted with a recorded warning, because the file hash
-    is pinned.
+    unreachable revocation server when verifying a new download is accepted with a warning through
+    the install notice (CLI stderr or the background install log), because the file hash is pinned.
+    Reusing an installed file, including a peer installer's winning file, uses cache-only verification
+    without revocation. The temporary-file sweep leaves live installers' files alone, even between
+    opens.
   - Any verification or self-check failure deletes the file (or refuses it) and records the cause. The
     DLL is never loaded unverified.
 - **ABI risk (backend A).** The `msalruntime` C API is undocumented, and a signature mismatch corrupts

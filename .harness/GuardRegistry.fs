@@ -45,7 +45,7 @@ module GuardRegistry =
     let deprecatedFindings (findings: DeprecatedFieldGuard.DeprecatedFinding list) : GuardFinding list =
         findings |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
 
-    let scan (root: string) (guard: string) : GuardFinding list =
+    let private scanCore (root: string) (guard: string) includeTracked : GuardFinding list =
         match guard with
         | "loc-guard" ->
             LocGuard.scan root
@@ -69,7 +69,11 @@ module GuardRegistry =
             LockfileGuard.scan root
             |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
         | "dependency-guard" ->
-            AnalyzerHost.scan root "dependency-guard" |> List.map ofHost
+            (AnalyzerHost.scan root "dependency-guard" |> List.map ofHost)
+            @ (if includeTracked then
+                   DependencyGuard.trackedFindings root
+                   |> List.map (fun finding -> ofNaming finding.Rule finding.Path finding.Line finding.Message)
+               else [])
         | "secret-log-guard" ->
             AnalyzerHost.scan root "secret-log-guard" |> List.map ofHost
         | "trust-guard" ->
@@ -88,6 +92,8 @@ module GuardRegistry =
         | "deprecated-field-guard" ->
             (DeprecatedFieldGuard.scan root).Findings |> deprecatedFindings
         | other -> failwithf "unknown guard: %s (expected one of: %s)" other (String.Join(", ", names))
+
+    let scan root guard = scanCore root guard true
 
     /// One-line scope note for the gate report, so a zero-finding pass still shows what was scanned.
     let private summary (root: string) (guard: string) : string =
@@ -175,4 +181,4 @@ module GuardRegistry =
             finally
                 IO.Directory.Delete(temp, recursive = true)
         else
-            scan root guard
+            scanCore root guard false

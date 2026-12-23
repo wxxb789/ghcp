@@ -1,0 +1,307 @@
+commit: cf3b467fdf3fbe1144d9b1411ba03a21b9fdd9fb
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeDownloadTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Platform/Windows/MsalRuntimeDownload.cs:143
+Running tests from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ClassifierMapsEveryFailureKindToStableCause (54ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed PrimaryConnectionFailureFallsBackToV2AndSucceeds (81ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed CallerCancellationEndingTheStalledResponseIsReportedAsCancellation (93ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed DeadlineAbortEndingTheStalledResponseIsClassifiedAsTimeout (93ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed DefaultFeedCannotLeaveLoopback (155ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:60069
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60069/ - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60069/ - 200 - - 45.2036ms
+
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:60073
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60073/ - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60073/ - 200 5 - 40.4511ms
+
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:60072
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60072/ - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60072/ - 200 - - 45.2190ms
+
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:60070
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60070/ - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60070/ - 200 - - 40.4646ms
+
+passed OversizeBodyIsRefusedWithOrWithoutContentLength(False) (335ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:60070
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 GET http://127.0.0.1:60070/ - - -
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: GET /'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: GET /'
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 GET http://127.0.0.1:60070/ - 200 - - 40.4646ms
+    
+    
+  Error output
+passed StalledBodyObservesDeadlineAndCallerCancellation(True) (335ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:60069
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 GET http://127.0.0.1:60069/ - - -
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: GET /'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: GET /'
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 GET http://127.0.0.1:60069/ - 200 - - 45.2036ms
+    
+    
+  Error output
+passed OversizeBodyIsRefusedWithOrWithoutContentLength(True) (335ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:60073
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 GET http://127.0.0.1:60073/ - - -
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: GET /'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: GET /'
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 GET http://127.0.0.1:60073/ - 200 5 - 40.4511ms
+    
+    
+  Error output
+passed StalledBodyObservesDeadlineAndCallerCancellation(False) (334ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:60072
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 GET http://127.0.0.1:60072/ - - -
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: GET /'
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: GET /'
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 GET http://127.0.0.1:60072/ - 200 - - 45.2190ms
+    
+    
+  Error output
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:60071
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60071/v3 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /v3'
+info: Microsoft.AspNetCore.Http.Result.StatusCodeResult[1]
+      Setting HTTP status code 500.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /v3'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60071/v3 - 500 0 - 67.3103ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60071/v2 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /v2'
+info: Microsoft.AspNetCore.Http.Result.FileContentResult[5]
+      Sending file with download name ''.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /v2'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60071/v2 - 200 3 application/octet-stream 3.5164ms
+
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:60074
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60074/v3 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /v3'
+info: Microsoft.AspNetCore.Http.Result.StatusCodeResult[1]
+      Setting HTTP status code 404.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /v3'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60074/v3 - 404 0 - 67.3084ms
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://127.0.0.1:60074/v2 - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /v2'
+info: Microsoft.AspNetCore.Http.Result.FileContentResult[5]
+      Sending file with download name ''.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /v2'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://127.0.0.1:60074/v2 - 200 3 application/octet-stream 3.5158ms
+
+passed NoticePrecedesPrimaryAndFallbackRequests(500) (358ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:60071
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 GET http://127.0.0.1:60071/v3 - - -
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: GET /v3'
+    info: Microsoft.AspNetCore.Http.Result.StatusCodeResult[1]
+          Setting HTTP status code 500.
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: GET /v3'
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 GET http://127.0.0.1:60071/v3 - 500 0 - 67.3103ms
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 GET http://127.0.0.1:60071/v2 - - -
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: GET /v2'
+    info: Microsoft.AspNetCore.Http.Result.FileContentResult[5]
+          Sending file with download name ''.
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: GET /v2'
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 GET http://127.0.0.1:60071/v2 - 200 3 application/octet-stream 3.5164ms
+    
+    
+  Error output
+passed NoticePrecedesPrimaryAndFallbackRequests(404) (360ms)
+  from Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    info: Microsoft.Hosting.Lifetime[14]
+          Now listening on: http://127.0.0.1:60074
+    info: Microsoft.Hosting.Lifetime[0]
+          Application started. Press Ctrl+C to shut down.
+    info: Microsoft.Hosting.Lifetime[0]
+          Hosting environment: Production
+    info: Microsoft.Hosting.Lifetime[0]
+          Content root path: Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 GET http://127.0.0.1:60074/v3 - - -
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: GET /v3'
+    info: Microsoft.AspNetCore.Http.Result.StatusCodeResult[1]
+          Setting HTTP status code 404.
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: GET /v3'
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 GET http://127.0.0.1:60074/v3 - 404 0 - 67.3084ms
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+          Request starting HTTP/1.1 GET http://127.0.0.1:60074/v2 - - -
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+          Executing endpoint 'HTTP: GET /v2'
+    info: Microsoft.AspNetCore.Http.Result.FileContentResult[5]
+          Sending file with download name ''.
+    info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+          Executed endpoint 'HTTP: GET /v2'
+    info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+          Request finished HTTP/1.1 GET http://127.0.0.1:60074/v2 - 200 3 application/octet-stream 3.5158ms
+    
+    
+  Error output
+Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+11/x0/?0] (932ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0019a-r5-ej9dliql\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 11
+  failed: 0
+  succeeded: 11
+  skipped: 0
+  duration: 1s 930ms

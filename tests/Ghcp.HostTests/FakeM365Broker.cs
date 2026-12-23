@@ -13,11 +13,13 @@ internal sealed class FakeM365Broker(string name, TimeProvider time) : IM365Toke
     private int silentCalls;
     private int signInCalls;
     private int installCalls;
+    private int backgroundInstallCalls;
     internal int AvailabilityCalls => Volatile.Read(ref availabilityCalls);
     internal int ListCalls => Volatile.Read(ref listCalls);
     internal int SilentCalls => Volatile.Read(ref silentCalls);
     internal int SignInCalls => Volatile.Read(ref signInCalls);
     internal int InstallCalls => Volatile.Read(ref installCalls);
+    internal int BackgroundInstallCalls => Volatile.Read(ref backgroundInstallCalls);
     internal M365BackendAvailability Availability { get; set; } = new(M365AvailabilityKind.Ready);
     internal IReadOnlyList<M365BrokerAccount> Accounts { get; set; } = [First];
     internal Func<CancellationToken, ValueTask<M365BackendAvailability>>? Check { get; set; }
@@ -66,11 +68,19 @@ internal sealed class FakeM365Broker(string name, TimeProvider time) : IM365Toke
     public M365BackendInstallState GetInstallState() =>
         new(Availability.Kind == M365AvailabilityKind.Installable ? M365InstallKind.NotInstalled : M365InstallKind.NotApplicable);
 
-    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(CancellationToken cancellationToken)
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
+        Action<string>? notice, CancellationToken cancellationToken)
     {
         Interlocked.Increment(ref installCalls);
         return Install?.Invoke(cancellationToken)
             ?? ValueTask.FromResult(M365BrokerResults.Success(M365BackendInstallState.NotApplicable));
+    }
+
+    public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallInBackgroundAsync(
+        Action<string>? notice, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref backgroundInstallCalls);
+        return InstallAsync(notice, cancellationToken);
     }
 
     internal static M365BrokerResult<M365BrokerToken> Token(DateTimeOffset expires) =>

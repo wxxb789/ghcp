@@ -1,0 +1,7 @@
+commit: 39a78829af39283b008aeba358f3ddc756961b4a
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter dependency-guard.fail-identity-package
+mutation: .harness/analyzers/DependencyRules.fs:122
+-             |> List.exists (textSegments >> containsProhibitedSegments false))
++             |> List.exists (textSegments >> containsProhibitedSegments true))
+FAIL dependency-guard.fail-identity-package (0 findings)
+SELF-TEST: FAIL
