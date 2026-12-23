@@ -477,83 +477,25 @@ module TrxCounters =
         0
 
     let private runWith reportError requireAncestor (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
-        let requireRegularPath (path: string) =
-            if not (OperatingSystem.IsWindows()) then path
-            else
-                let full = Path.GetFullPath path
-                match Uri.TryCreate(full, UriKind.Absolute) with
-                | true, uri when uri.IsFile && String.Equals(Path.GetFullPath uri.LocalPath, full, StringComparison.OrdinalIgnoreCase) -> full
-                | _ -> invalid "extended or device path %s is not supported" path
-        // Reject any symbolic link / reparse point anywhere along a path (including dangling symlinks
-        // via File.GetAttributes, skipping only filesystem roots like C:\ or /). Because no component
-        // is a link, `Path.GetFullPath` + Unicode NFC normalization uniquely identifies the directory
-        // entry without ever writing through a symlink, folding `..` over a link, or escaping `--trx`.
-        let requireLinkFreePath (value: string) =
-            let full = requireRegularPath (Path.GetFullPath value)
-            let rec check (current: string) =
-                let trimmed = Path.TrimEndingDirectorySeparator current
-                let root = Path.GetPathRoot trimmed
-                if not (String.Equals(trimmed, root, StringComparison.OrdinalIgnoreCase)) then
-                    let attrs =
-                        try File.GetAttributes trimmed
-                        with
-                        | :? FileNotFoundException | :? DirectoryNotFoundException -> enum<FileAttributes> 0
-                    if (attrs &&& FileAttributes.ReparsePoint) <> enum<FileAttributes> 0 then
-                        invalid "symbolic link or reparse point is not allowed in path %s (%s)" value trimmed
-                    match Path.GetDirectoryName trimmed with
-                    | null | "" -> ()
-                    | parent when String.Equals(parent, trimmed, StringComparison.Ordinal) -> ()
-                    | parent -> check parent
-            check full
-            Path.TrimEndingDirectorySeparator full
-        let normalizeForCompare (path: string) =
-            // Normalize Unicode canonical equivalence (APFS treats NFC/NFD spellings as one entry).
-            if OperatingSystem.IsMacOS() then path.Normalize(System.Text.NormalizationForm.FormC)
-            else path
-        let pathComparison =
-            if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparison.OrdinalIgnoreCase
-            else StringComparison.Ordinal
-        let samePath (a: string) (b: string) =
-            String.Equals(normalizeForCompare a, normalizeForCompare b, pathComparison)
-        let insideDirectory (dir: string) (file: string) =
-            let rec walk (current: string) =
-                if samePath dir current then true
-                else
-                    match Path.GetDirectoryName current with
-                    | null | "" -> false
-                    | parent when String.Equals(parent, current, StringComparison.Ordinal) -> false
-                    | parent -> walk (Path.TrimEndingDirectorySeparator parent)
-            walk file
-        let mutable safeToDeleteOutput = false
-        let mutable rawOutput = ""
-        let deleteStaleOutput () =
-            if safeToDeleteOutput && rawOutput <> "" && File.Exists rawOutput then
-                try
-                    File.Delete rawOutput
-                with _ -> ()
-            elif not safeToDeleteOutput && rawOutput <> "" && File.Exists rawOutput then
-                reportError (sprintf "WARN trx-counts: existing output %s was left untouched because input/output separation could not be verified" rawOutput)
-
         try
-            let fullRawOutput = Path.GetFullPath outputPath
-            rawOutput <- fullRawOutput
-            let fullOutput = requireLinkFreePath outputPath
-            let fullThresholds = requireLinkFreePath thresholdPath
-            let fullDirectory = requireLinkFreePath directory
-            if samePath fullOutput fullThresholds || insideDirectory fullDirectory fullOutput then
-                invalid "output path %s overlaps an input path (%s / %s)" outputPath thresholdPath directory
+            let fullOutput = Path.GetFullPath outputPath
+            let fullThresholds = Path.GetFullPath thresholdPath
+            let fullDirectory = Path.GetFullPath directory
 
-            // Output is proven link-free and disjoint from both --thresholds and --trx; stale output
-            // cleanup is now safe even if thresholds.json is missing or corrupt.
-            safeToDeleteOutput <- true
-
-            let ensureInputWithinTree (inputPath: string) =
-                let canonicalInput = requireLinkFreePath inputPath
-                if samePath fullOutput canonicalInput then
-                    invalid "output path %s overlaps input %s" outputPath inputPath
-                if not (insideDirectory fullDirectory canonicalInput) then
-                    invalid "input path %s resolves outside %s" inputPath directory
-                canonicalInput
+            // Fail closed on any pre-existing file/link/directory at --out rather than attempting
+            // path-string overlap heuristics or deleting a pre-existing file. Combined with
+            // FileMode.CreateNew (O_CREAT|O_EXCL) at write time, the OS filesystem itself guarantees
+            // that no input file can ever be overwritten or deleted (regardless of macOS /var->/private/var,
+            // APFS case-folding/Unicode equivalence, Windows SUBST/8.3/\\?\, symlinks, or hard links),
+            // and that a failed run can never leave a stale output file behind.
+            let outputEntryExists =
+                try
+                    let _ = File.GetAttributes fullOutput
+                    true
+                with
+                | :? FileNotFoundException | :? DirectoryNotFoundException -> false
+            if outputEntryExists then
+                invalid "output path %s already exists; remove it or pass a fresh path so inputs and stale counts can never be conflated" outputPath
 
             let rules = thresholds fullThresholds
             let expected = expectedRids |> List.distinct |> List.sort
@@ -563,23 +505,13 @@ module TrxCounters =
             for rid in expected do
                 pathSegment directory rid |> ignore
 
-            let originPaths = Dictionary<string * string, string>()
-            let reportPaths = Dictionary<string * string * string, string>()
-            for project, projectRules in thresholdProjects rules do
-                for rid in expected do
-                    let rawOrigin = countOriginPath (Path.Combine(fullDirectory, project, rid))
-                    originPaths[(project, rid)] <- ensureInputWithinTree rawOrigin
-                    for name, _, _ in projectRules do
-                        let rawReport = Path.Combine(fullDirectory, project, rid, name + ".trx")
-                        reportPaths[(project, rid, name)] <- ensureInputWithinTree rawReport
-
             let mutable commonOrigin = None
             let origins = Dictionary<string * string, Dictionary<string, string>>()
             let digests = HashSet<string>(StringComparer.Ordinal)
             for project, projectRules in thresholdProjects rules do
                 let expectedSuites = [ for name, _, _ in projectRules -> name ]
                 for rid in expected do
-                    let path = originPaths[(project, rid)]
+                    let path = countOriginPath (Path.Combine(fullDirectory, project, rid))
                     let origin, reports = readCountOrigin path rid project expectedSuites
                     match commonOrigin with
                     | None -> commonOrigin <- Some origin
@@ -596,7 +528,7 @@ module TrxCounters =
             let rows =
                 [| for name, project, threshold in rules do
                        for rid in expected do
-                           let path = reportPaths[(project, rid, name)]
+                           let path = Path.Combine(fullDirectory, project, rid, name + ".trx")
                            if not (File.Exists path) then invalid "missing TRX %s" path
 
                            let provenance = origins[(project, rid)]
@@ -618,31 +550,21 @@ module TrxCounters =
                 | None -> ()
 
             if Array.exists (snd >> Option.isSome) rows then
-                deleteStaleOutput ()
                 1
             else
-                let outputDir =
-                    match Path.GetDirectoryName fullRawOutput with
-                    | null | "" -> "."
-                    | parent ->
-                        Directory.CreateDirectory parent |> ignore
-                        parent
+                match Path.GetDirectoryName fullOutput with
+                | null | "" -> ()
+                | parent -> Directory.CreateDirectory parent |> ignore
                 let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
-                // Write to a sibling temp file and atomically replace the directory entry so if --out
-                // happens to be a hard link to an input file, the shared inode is NEVER truncated in place.
-                let tempOutput = Path.Combine(outputDir, ".trx-counts-" + Guid.NewGuid().ToString("N") + ".tmp")
-                try
-                    File.WriteAllText(tempOutput, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
-                    File.Move(tempOutput, fullRawOutput, overwrite = true)
-                finally
-                    if File.Exists tempOutput then
-                        try File.Delete tempOutput with _ -> ()
+                let payload = JsonSerializer.Serialize(Array.map fst rows, options) + "\n"
+                use stream = new FileStream(fullOutput, FileMode.CreateNew, FileAccess.Write, FileShare.None)
+                use writer = new StreamWriter(stream, System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier = false))
+                writer.Write(payload)
                 0
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
                       || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException
                       || error :? UnauthorizedAccessException || error :? ArgumentException || error :? NotSupportedException) ->
-            deleteStaleOutput ()
             reportError (sprintf "FAIL trx-counts: %s" error.Message)
             1
 
@@ -684,6 +606,7 @@ module TrxCounters =
         let windowsAssembly = @"C:\test\artifacts\Ghcp.CodecTests.dll"
         let sampleClass = "Ghcp.CodecTests.Platform.SampleTests"
         let executeRun summaryOutcome executed codeBase className total passed failed =
+            if File.Exists output then File.Delete output
             let outcomes = List.replicate passed "Passed" @ List.replicate failed "Failed"
             File.WriteAllText(report, trxRun summaryOutcome executed codeBase className outcomes total passed failed 0)
             writeCountOrigin classDirectory origin "tier1" "win-x64" "Ghcp.CodecTests" [ ("Sample", sha256File report) ]
@@ -704,7 +627,9 @@ module TrxCounters =
         let mismatchedCounters = trx windowsAssembly sampleClass [ "Passed" ] 1 2 0 0
         let mismatchedOutcome = trx windowsAssembly sampleClass [ "Passed" ] 1 0 0 0
         let mismatchedExecution = trx windowsAssembly sampleClass [ "Passed" ] 1 1 0 1
-        let checkCounts rids = runWith ignore ignore runs thresholds rids output
+        let checkCounts rids =
+            if File.Exists output then File.Delete output
+            runWith ignore ignore runs thresholds rids output
         let linuxDirectory = Path.Combine(runs, "Ghcp.CodecTests", "linux-x64")
         Directory.CreateDirectory linuxDirectory |> ignore
         let linuxReport = Path.Combine(linuxDirectory, "Sample.trx")
@@ -737,7 +662,7 @@ module TrxCounters =
           "trx-counts.zero-match", clean && plant sampleClass 0 0 0 = 1, "zero total invalidates a filtered run"
           "trx-counts.missing-rid", clean && plant sampleClass 2 2 0 = 0
             && checkCounts [ "win-x64"; "linux-x64" ] = 1
-            && not (File.Exists output), "a missing tier-1 RID fails and deletes any stale counts.json"
+            && not (File.Exists output), "a missing tier-1 RID fails without writing counts.json"
           "trx-counts.class-scope", clean && plant "Ghcp.CodecTests.SampleNamespace.OtherTests" 2 2 0 = 1,
             "the class (not its namespace) must match the filter"
           "trx-counts.project-scope", clean && plant "Ghcp.HostTests.SampleTests" 2 2 0 = 1
@@ -754,6 +679,10 @@ module TrxCounters =
             clean
             && runWith ignore ignore runs thresholds [ "win-x64" ] thresholds = 1
             && File.Exists thresholds
-            && runWith ignore ignore runs thresholds [ "win-x64" ] (Path.Combine(runs, "counts.json")) = 1,
-            "output overlapping thresholds or input directory is rejected without deleting inputs"
+            && runWith ignore ignore runs thresholds [ "win-x64" ] report = 1
+            && File.Exists report
+            && plant sampleClass 2 2 0 = 0
+            && runWith ignore ignore runs thresholds [ "win-x64" ] output = 1
+            && File.Exists output,
+            "existing output or input path is refused without overwriting or deleting it"
           "trx-counts.provenance", sidecarProofs (), "filtered reports reject mixed attempts, wrong jobs or RIDs, replayed digests and substituted bytes" ]
