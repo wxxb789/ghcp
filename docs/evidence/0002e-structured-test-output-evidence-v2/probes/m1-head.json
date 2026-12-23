@@ -1,1 +1,12 @@
-{"schema":1,"findings":[{"rule":"MUT.v1-tampered","path":"docs/evidence/0006-messages-native-passthrough/mutations/c-case-insensitive-prefix.red.txt","line":0,"message":"file bytes differ from docs/evidence/v1-manifest.json or the file is missing"}]}
+{
+  "schema": 1,
+  "findings": [
+    {
+      "rule": "MUT.v1-tampered",
+      "path": "docs/evidence/0006-messages-native-passthrough/mutations/c-case-insensitive-prefix.red.txt",
+      "line": 0,
+      "message": "file bytes differ from docs/evidence/v1-manifest.json or the file is missing"
+    }
+  ],
+  "commit": "d5053696f47ee9faee41aa67063a702700db09f3"
+}

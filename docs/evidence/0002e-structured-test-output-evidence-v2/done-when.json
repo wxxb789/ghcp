@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "goal": "0002e-structured-test-output-evidence-v2",
-  "codeCommit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "codeCommit": "d5053696f47ee9faee41aa67063a702700db09f3",
   "contractBase": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
   "mergeBase": "04b0254a1c903659a93a48c8cbd75a27f6122ac6",
   "status": "pending-pr-ci",

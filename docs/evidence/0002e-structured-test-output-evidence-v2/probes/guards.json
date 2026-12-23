@@ -1,5 +1,5 @@
 {
-  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "commit": "d5053696f47ee9faee41aa67063a702700db09f3",
   "base": "04b0254a1c903659a93a48c8cbd75a27f6122ac6",
   "checks": [
     {
@@ -15,7 +15,7 @@
     {
       "name": "evidence-guard (GHCP_EVIDENCE_BASE=HEAD)",
       "exitCode": 0,
-      "summary": "  evidence base a44d70e8e83b60b919a2887b7140008fe304186c (source env); 13 canonical table(s); 855 red row(s); INFO 0 rows accepted via HEAD-line fallback"
+      "summary": "  evidence base d5053696f47ee9faee41aa67063a702700db09f3 (source env); 13 canonical table(s); 855 red row(s); INFO 0 rows accepted via HEAD-line fallback"
     },
     {
       "name": "scrape-guard",
