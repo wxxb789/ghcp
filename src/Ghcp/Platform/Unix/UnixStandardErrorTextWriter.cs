@@ -103,6 +103,14 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
             throw new IOException($"cannot resolve standard error terminal path (errno {nameError})");
         }
 
+        // Guard against reopening a cloning PTY master device (such as Linux /dev/ptmx or /dev/pts/ptmx),
+        // where open() allocates a brand-new PTY pair instead of attaching to the existing terminal.
+        ReadOnlySpan<byte> pathBytes = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(nameBuffer);
+        if (pathBytes.EndsWith("/ptmx"u8) || pathBytes.SequenceEqual("/dev/ptc"u8))
+        {
+            throw new IOException("standard error is a PTY master device that cannot be reopened independently");
+        }
+
         int flags = OpenWriteOnly
             | (OnMacOs ? NonBlockingMacOs : NonBlockingLinux)
             | (OnMacOs ? OpenNoControllingTerminalMacOs : OpenNoControllingTerminalLinux)

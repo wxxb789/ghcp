@@ -479,25 +479,30 @@ module TrxCounters =
     let private runWith reportError requireAncestor (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
         let canonicalPath (value: string) =
             let full = Path.GetFullPath value
-            let rec resolve (current: string) =
-                try
-                    if File.Exists current then
-                        match FileInfo(current).ResolveLinkTarget(returnFinalTarget = true) with
-                        | null -> current
-                        | target -> Path.GetFullPath target.FullName
-                    elif Directory.Exists current then
-                        match DirectoryInfo(current).ResolveLinkTarget(returnFinalTarget = true) with
-                        | null -> current
-                        | target -> Path.GetFullPath target.FullName
-                    else
-                        match Path.GetDirectoryName current with
-                        | null | "" -> current
+            let rec resolve (depth: int) (current: string) =
+                let trimmed = Path.TrimEndingDirectorySeparator current
+                if depth > 40 then trimmed
+                else
+                    let parentResolved =
+                        match Path.GetDirectoryName trimmed with
+                        | null | "" -> trimmed
+                        | parent when String.Equals(parent, trimmed, StringComparison.Ordinal) -> trimmed
                         | parent ->
-                            let resolvedParent = resolve parent
-                            Path.Combine(resolvedParent, Path.GetFileName current)
-                with _ -> current
-            let resolved = resolve full
-            Path.TrimEndingDirectorySeparator resolved
+                            let resolvedParent = resolve (depth + 1) parent
+                            Path.Combine(resolvedParent, Path.GetFileName trimmed)
+                    try
+                        if File.Exists parentResolved then
+                            match FileInfo(parentResolved).ResolveLinkTarget(returnFinalTarget = true) with
+                            | null -> parentResolved
+                            | target -> resolve (depth + 1) (Path.GetFullPath target.FullName)
+                        elif Directory.Exists parentResolved then
+                            match DirectoryInfo(parentResolved).ResolveLinkTarget(returnFinalTarget = true) with
+                            | null -> parentResolved
+                            | target -> resolve (depth + 1) (Path.GetFullPath target.FullName)
+                        else
+                            parentResolved
+                    with _ -> parentResolved
+            Path.TrimEndingDirectorySeparator (resolve 0 full)
         let pathComparison =
             if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparison.OrdinalIgnoreCase
             else StringComparison.Ordinal
@@ -512,21 +517,25 @@ module TrxCounters =
                     | parent -> walk (Path.TrimEndingDirectorySeparator parent)
             walk file
         let mutable safeToDeleteOutput = false
-        let mutable resolvedOutput = ""
+        let mutable rawOutput = ""
         let deleteStaleOutput () =
             try
-                if safeToDeleteOutput && resolvedOutput <> "" && File.Exists resolvedOutput then
-                    File.Delete resolvedOutput
+                if safeToDeleteOutput && rawOutput <> "" && File.Exists rawOutput then
+                    File.Delete rawOutput
             with _ -> ()
 
         try
+            let fullRawOutput = Path.GetFullPath outputPath
+            if File.Exists fullRawOutput && FileInfo(fullRawOutput).LinkTarget <> null then
+                invalid "output path %s must not be a symbolic link" outputPath
+
             let fullOutput = canonicalPath outputPath
             let fullThresholds = canonicalPath thresholdPath
             let fullDirectory = canonicalPath directory
             if samePath fullOutput fullThresholds || insideDirectory fullDirectory fullOutput then
                 invalid "output path %s overlaps an input path (%s / %s)" outputPath thresholdPath directory
 
-            resolvedOutput <- fullOutput
+            rawOutput <- fullRawOutput
             safeToDeleteOutput <- true
 
             let rules = thresholds thresholdPath
@@ -585,9 +594,11 @@ module TrxCounters =
                 deleteStaleOutput ()
                 1
             else
-                Directory.CreateDirectory(Path.GetDirectoryName fullOutput) |> ignore
+                match Path.GetDirectoryName fullRawOutput with
+                | null | "" -> ()
+                | parent -> Directory.CreateDirectory parent |> ignore
                 let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
-                File.WriteAllText(fullOutput, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
+                File.WriteAllText(fullRawOutput, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
                 0
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException

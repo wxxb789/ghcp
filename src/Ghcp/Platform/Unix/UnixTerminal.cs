@@ -25,7 +25,8 @@ internal static partial class UnixTerminal
     private const int NotATerminalLinux = 25;
     private const int NotATerminalMacOs = 25;
     private const int NoDeviceMacOs = 19;
-    private const int OperationNotSupportedMacOs = 45;
+    private const int NotSupportedMacOs = 45;
+    private const int OperationNotSupportedMacOs = 102;
 
     private static readonly bool OnMacOs = OperatingSystem.IsMacOS();
 
@@ -74,9 +75,10 @@ internal static partial class UnixTerminal
             if (GetDarwinTerminalAttributes(StdinDescriptor, &attributes) != 0)
             {
                 // On Darwin/XNU, non-TTY fds (sockets, non-TTY char devices) may report EOPNOTSUPP
-                // or ENODEV in addition to ENOTTY; only real TTY hangup errors (EIO/ENXIO/EBADF) are EOF.
+                // (102), ENOTSUP (45), or ENODEV (19) in addition to ENOTTY (25); only real TTY
+                // hangup errors (EIO/ENXIO/EBADF) are EOF.
                 int error = Marshal.GetLastPInvokeError();
-                return error is not (NotATerminalMacOs or NoDeviceMacOs or OperationNotSupportedMacOs);
+                return error is not (NotATerminalMacOs or NoDeviceMacOs or NotSupportedMacOs or OperationNotSupportedMacOs);
             }
         }
         else

@@ -115,13 +115,27 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
     protected override unsafe void WriteBytes(ReadOnlySpan<byte> bytes)
     {
+        if (!_boundedByteWrite)
+        {
+            while (!bytes.IsEmpty)
+            {
+                uint written = WriteFileChunk(bytes);
+                if (written == 0)
+                {
+                    throw new IOException("standard error accepted no bytes");
+                }
+
+                bytes = bytes[(int)written..];
+            }
+
+            return;
+        }
+
         long deadline = Deadline();
         bool anyWritten = false;
         while (!bytes.IsEmpty)
         {
-            uint written = _boundedByteWrite
-                ? WritePipeChunk(bytes, RemainingMilliseconds(deadline), anyWritten)
-                : WriteFileChunk(bytes);
+            uint written = WritePipeChunk(bytes, RemainingMilliseconds(deadline), anyWritten);
             if (written == 0)
             {
                 if (anyWritten)
