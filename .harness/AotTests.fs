@@ -115,6 +115,13 @@ module AotTests =
 
                     match jitCounters, aotCounters with
                     | Ok jitCounts, Ok aotCounts ->
+                        let skippedCount (skipped: Map<string, int>) =
+                            skipped |> Map.values |> Seq.sum
+                        let formatSkipped (skipped: Map<string, int>) =
+                            skipped
+                            |> Map.toSeq
+                            |> Seq.map (fun (name, count) -> if count = 1 then name else sprintf "%s (x%d)" name count)
+                            |> String.concat ", "
                         let passed =
                             // Equal records mean the same passing count and the same skipped tests.
                             aotCounts = jitCounts
@@ -128,11 +135,11 @@ module AotTests =
                                 jitCounts.Counters.Total
                                 jitCounts.Counters.Passed
                                 jitCounts.Counters.Failed
-                                jitCounts.Skipped.Count
+                                (skippedCount jitCounts.Skipped)
                                 aotCounts.Counters.Total
                                 aotCounts.Counters.Passed
                                 aotCounts.Counters.Failed
-                                aotCounts.Skipped.Count
+                                (skippedCount aotCounts.Skipped)
                                 (Publish.megabytes (FileInfo(executable).Length) |> sprintf "%.2f MB")
                                 (String.concat "; " egressLines)
 
@@ -143,8 +150,8 @@ module AotTests =
                                 []
                             else
                                 [ if aotCounts.Skipped <> jitCounts.Skipped then
-                                      yield "JIT skipped tests: " + String.concat ", " jitCounts.Skipped
-                                      yield "AOT skipped tests: " + String.concat ", " aotCounts.Skipped
+                                      yield "JIT skipped tests: " + formatSkipped jitCounts.Skipped
+                                      yield "AOT skipped tests: " + formatSkipped aotCounts.Skipped
                                   yield! failureLines ()
                                   for _, result in egress do
                                       match result with

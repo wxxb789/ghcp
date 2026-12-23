@@ -74,7 +74,7 @@ module SelfTestTrx =
                 | Ok completion ->
                     sprintf "ok total=%d passed=%d failed=%d skipped=%s"
                         completion.Counters.Total completion.Counters.Passed completion.Counters.Failed
-                        (String.concat ", " completion.Skipped)
+                        (completion.Skipped |> Map.toSeq |> Seq.map (fun (k, v) -> sprintf "%s=%d" k v) |> String.concat ", ")
                 | Error message -> "error: " + message
 
             let passResult = TrxCounters.read passing
@@ -115,7 +115,7 @@ module SelfTestTrx =
               ("trx-counters.missing-file", Result.isError missingFile, detail missingFile)
               ("trx-counters.completed-missing-file", Result.isError missingCompleted, completionDetail missingCompleted)
               ("trx-counters.completed",
-               completedResult = Ok { Counters = { Total = 1; Passed = 1; Failed = 0 }; Skipped = Set.empty },
+               completedResult = Ok { Counters = { Total = 1; Passed = 1; Failed = 0 }; Skipped = Map.empty },
                completionDetail completedResult)
               ("trx-counters.truncated", Result.isError truncatedResult && Result.isError inflatedResult,
                completionDetail truncatedResult + "; " + completionDetail inflatedResult)
@@ -124,7 +124,7 @@ module SelfTestTrx =
               ("trx-counters.aborted-counters", Result.isError abortedCountersResult, completionDetail abortedCountersResult)
               ("trx-counters.allowed-skip",
                platformSkipResult = Ok { Counters = { Total = 2; Passed = 1; Failed = 0 }
-                                         Skipped = Set.singleton "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" },
+                                         Skipped = Map.ofList [ ("Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata", 1) ] },
                completionDetail platformSkipResult)
               ("trx-counters.unexpected-skip",
                Result.isError platformSkipOnWindows && Result.isError unexpectedSkipResult,

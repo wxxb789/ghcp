@@ -349,7 +349,7 @@ module EvidenceClauses =
 
             match result.Outcome with
             | "Passed" -> add fqn
-            | "NotExecuted" when TrxCounters.allowsSkip rid fqn -> skipped <- skipped + 1
+            | "NotExecuted" when TrxCounters.allowsSkip rid result.ClassName.FullName result.MethodName -> skipped <- skipped + 1
             | outcome -> invalid "%s has a non-Passed result %s (%s)" path fqn outcome
 
         if counters.Failed <> 0 || counters.Passed + skipped <> counters.Total || counters.Passed <= 0 then

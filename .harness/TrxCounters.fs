@@ -20,12 +20,61 @@ module TrxCounters =
     let private matchesPattern (pattern: string) (name: string) =
         FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), name.AsSpan(), ignoreCase = false)
 
-    /// The one test a non-Windows host legitimately reports as skipped: it reads Windows metadata.
-    let private nonWindowsSkipped = set [ "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" ]
+    /// Classes whose every [Test] carries [RunOn(OS.Windows)].
+    let private windowsOnlyClasses =
+        set [ "Ghcp.CodecTests.Platform.AuthenticodeTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeAbiTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeChildProcessTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeHandleSharingTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeLoaderDaclTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeLoaderWalkTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimePathPolicyTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeProvisionerInstallTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeProvisionerPublishTests"
+              "Ghcp.CodecTests.Platform.MsalRuntimeProvisionerWalkTests"
+              "Ghcp.HostTests.MsalRuntimeInstallPolicyTests"
+              "Ghcp.HostTests.MsalRuntimeInstallTests"
+              "Ghcp.HostTests.MsalRuntimeProvisionerBackoffTests"
+              "Ghcp.HostTests.MsalRuntimeProvisionerDisposeTests"
+              "Ghcp.HostTests.MsalRuntimeProvisionerTests" ]
 
-    /// True only for that test on a non-Windows host; every other non-passing result is a failure.
-    let allowsSkip (rid: string) (fqn: string) =
-        not (matchesPattern "win-*" rid) && nonWindowsSkipped.Contains fqn
+    /// Individual [RunOn(OS.Windows)] tests in mixed-platform classes.
+    let private windowsOnlyMethods =
+        set [ "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CallbackInvokedSynchronouslyInsideStartReleasesOnceAfterStartReturns"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CallbackConcurrentWithBlockedCancelReleasesOnceByTimeoutPath"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.TimeoutSkipsCancelWhenPublishedHandleIsZeroAndReleasesLateOnce"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancelErrorHandleIsReleasedExactlyOnceAndCancelNeverSeesZero"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.TimeoutAfterBothReferencesAreGoneNeverCallsCancel"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.DeadlineInAdmissionWindowReturnsCallbackSuccessAndNeverCountsAbandonment"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.DeadlineInAdmissionWindowReturnsDiscoverBatchInsteadOfLeakingIt"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.DeadlineIsArmedAfterTheStartCallReturns"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.UnverifiedStartErrorKeepsCookieUntilLateCallbackFreesIt"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.OperationDeadlineCoversSignInSilentlyAsync"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancellationDuringBlockedStartCountsAbandonmentAndCancelsTheLateHandle"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.RepeatedCancelledStartErrorsReleaseBothReferencesAndNeverDisableMsal"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancellationBeforeTheStartCallNeverInvokesTheNativeExport"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancellationBeforeAdmissionNeverSpendsAnAbandonmentSlot"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancelledDiscoveryStartErrorsKeepTheRetainedCookieButNeverDisableMsal"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.ThrowingReadErrorStillDropsBothReferencesAndReleasesAdmission"
+              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.ThrowingReleaseInputsStillReleasesAdmissionAndFreesCookie"
+              "Ghcp.CodecTests.Platform.MsalRuntimePackageTests.ExtractsBothPinnedImagesFromFetchedPackage"
+              "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" ]
+
+    /// Individual [RunOn(OS.Linux | OS.MacOS)] tests skipped on Windows.
+    let private nonWindowsOnlyMethods =
+        set [ "Ghcp.HostTests.MsalRuntimeUnsupportedCliTests.InstallOnUnsupportedPlatformExitsOneWithoutDownloading" ]
+
+    /// True only for tests whose [RunOn(...)] excludes the given RID; every other non-passing result fails.
+    let allowsSkip (rid: string) (className: string) (methodName: string) =
+        let fqn = className + "." + methodName
+        if matchesPattern "win-*" rid then
+            nonWindowsOnlyMethods.Contains fqn
+        else
+            windowsOnlyClasses.Contains className || windowsOnlyMethods.Contains fqn
 
     type Counters =
         { Total: int
@@ -34,7 +83,7 @@ module TrxCounters =
 
     type Completion =
         { Counters: Counters
-          Skipped: Set<string> }
+          Skipped: Map<string, int> }
 
     type ResultRecord =
         { ClassName: TypeName
@@ -308,7 +357,8 @@ module TrxCounters =
             try
                 let report = readReport path
                 let counters = report.Counters
-                let skipped = HashSet<string>(StringComparer.Ordinal)
+                let skipped = Dictionary<string, int>(StringComparer.Ordinal)
+                let mutable skippedTotal = 0
                 let mutable unexpected = completionError path report
 
                 for result in report.Results do
@@ -316,7 +366,12 @@ module TrxCounters =
 
                     match result.Outcome with
                     | "Passed" -> ()
-                    | "NotExecuted" when allowsSkip rid fqn -> skipped.Add fqn |> ignore
+                    | "NotExecuted" when allowsSkip rid result.ClassName.FullName result.MethodName ->
+                        skippedTotal <- skippedTotal + 1
+                        skipped[fqn] <-
+                            match skipped.TryGetValue fqn with
+                            | true, count -> count + 1
+                            | _ -> 1
                     | outcome ->
                         if unexpected.IsNone then
                             unexpected <- Some(sprintf "%s: %s is %s" path fqn outcome)
@@ -327,9 +382,14 @@ module TrxCounters =
                 | None when counters.Failed > 0 ->
                     Printf.ksprintf Error "%s: %d tests failed" path counters.Failed
                 | None when counters.Passed = 0 -> Error(sprintf "%s: no tests were executed" path)
-                | None when counters.Passed + skipped.Count <> counters.Total ->
-                    Printf.ksprintf Error "%s: %d tests did not complete" path (counters.Total - counters.Passed - skipped.Count)
-                | None -> Ok { Counters = counters; Skipped = Set.ofSeq skipped }
+                | None when counters.Passed + skippedTotal <> counters.Total ->
+                    Printf.ksprintf Error "%s: %d tests did not complete" path (counters.Total - counters.Passed - skippedTotal)
+                | None ->
+                    let skippedMap =
+                        skipped
+                        |> Seq.map (fun kv -> kv.Key, kv.Value)
+                        |> Map.ofSeq
+                    Ok { Counters = counters; Skipped = skippedMap }
             with
             | :? InvalidDataException as ex -> Error ex.Message
             | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
@@ -495,7 +555,7 @@ module TrxCounters =
                 with
                 | :? FileNotFoundException | :? DirectoryNotFoundException -> false
             if outputEntryExists then
-                invalid "output path %s already exists; remove it or pass a fresh path so inputs and stale counts can never be conflated" outputPath
+                invalid "output path %s already exists; pass a fresh non-existent --out path" outputPath
 
             let rules = thresholds fullThresholds
             let expected = expectedRids |> List.distinct |> List.sort
@@ -552,14 +612,29 @@ module TrxCounters =
             if Array.exists (snd >> Option.isSome) rows then
                 1
             else
-                match Path.GetDirectoryName fullOutput with
-                | null | "" -> ()
-                | parent -> Directory.CreateDirectory parent |> ignore
+                let outputDir =
+                    match Path.GetDirectoryName fullOutput with
+                    | null | "" -> "."
+                    | parent ->
+                        Directory.CreateDirectory parent |> ignore
+                        parent
                 let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
                 let payload = JsonSerializer.Serialize(Array.map fst rows, options) + "\n"
-                use stream = new FileStream(fullOutput, FileMode.CreateNew, FileAccess.Write, FileShare.None)
-                use writer = new StreamWriter(stream, System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier = false))
-                writer.Write(payload)
+                let tempOutput = Path.Combine(outputDir, ".trx-counts-" + Guid.NewGuid().ToString("N") + ".tmp")
+                let mutable published = false
+                try
+                    use tempStream = new FileStream(tempOutput, FileMode.CreateNew, FileAccess.Write, FileShare.None)
+                    use writer = new StreamWriter(tempStream, System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier = false))
+                    writer.Write(payload)
+                    writer.Flush()
+                    tempStream.Flush(flushToDisk = true)
+                    writer.Dispose()
+                    // Publish atomically without overwriting any existing entry at fullOutput.
+                    File.Move(tempOutput, fullOutput, overwrite = false)
+                    published <- true
+                finally
+                    if not published && File.Exists tempOutput then
+                        try File.Delete tempOutput with _ -> ()
                 0
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
@@ -676,13 +751,23 @@ module TrxCounters =
             && not (File.Exists output),
             "an executed count below the pass count is rejected even when its counters meet the threshold"
           "trx-counts.output-overlap",
-            clean
-            && runWith ignore ignore runs thresholds [ "win-x64" ] thresholds = 1
-            && File.Exists thresholds
-            && runWith ignore ignore runs thresholds [ "win-x64" ] report = 1
-            && File.Exists report
-            && plant sampleClass 2 2 0 = 0
-            && runWith ignore ignore runs thresholds [ "win-x64" ] output = 1
-            && File.Exists output,
-            "existing output or input path is refused without overwriting or deleting it"
+            (let thresholdsHash = sha256File thresholds
+             let reportHash = sha256File report
+             let overlapThresholds =
+                 runWith ignore ignore runs thresholds [ "win-x64" ] thresholds = 1
+                 && File.Exists thresholds
+                 && sha256File thresholds = thresholdsHash
+             let overlapReport =
+                 runWith ignore ignore runs thresholds [ "win-x64" ] report = 1
+                 && File.Exists report
+                 && sha256File report = reportHash
+             let created = plant sampleClass 2 2 0 = 0
+             let outputHash = if created && File.Exists output then sha256File output else ""
+             let overlapOutput =
+                 created
+                 && runWith ignore ignore runs thresholds [ "win-x64" ] output = 1
+                 && File.Exists output
+                 && sha256File output = outputHash
+             clean && overlapThresholds && overlapReport && overlapOutput),
+            "existing output or input path is refused without modifying or deleting it"
           "trx-counts.provenance", sidecarProofs (), "filtered reports reject mixed attempts, wrong jobs or RIDs, replayed digests and substituted bytes" ]
