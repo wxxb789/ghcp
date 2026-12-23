@@ -73,9 +73,8 @@ module SourceLiteralGuard =
         let stopwatch = Diagnostics.Stopwatch.StartNew()
         let temp = Directory.CreateTempSubdirectory("ghcp-timeout-baseline-")
         let worktree = Path.Combine(temp.FullName, "tree")
-        let worktreeTimeout = Some(TimeSpan.FromMinutes 3.0)
         try
-            Proc.runCapture root [] worktreeTimeout "git" [ "worktree"; "add"; "--detach"; worktree; baselineCommit ] |> requireSuccess "add timeout baseline worktree"
+            Proc.runCaptureIn root "git" [ "worktree"; "add"; "--detach"; worktree; baselineCommit ] |> requireSuccess "add timeout baseline worktree"
             try
                 match AnalyzerHost.inspectSourceLiteral root worktree false with
                 | Error findings ->
@@ -83,7 +82,7 @@ module SourceLiteralGuard =
                     |> String.concat "\n" |> invalidOp
                 | Ok(result, _) -> action result stopwatch.Elapsed
             finally
-                Proc.runCapture root [] worktreeTimeout "git" [ "worktree"; "remove"; "--force"; worktree ] |> requireSuccess "remove timeout baseline worktree"
+                Proc.runCaptureIn root "git" [ "worktree"; "remove"; "--force"; worktree ] |> requireSuccess "remove timeout baseline worktree"
         finally
             if Directory.Exists temp.FullName then temp.Delete(recursive = true)
 

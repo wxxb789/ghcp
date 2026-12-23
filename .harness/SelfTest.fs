@@ -348,7 +348,7 @@ module SelfTest =
         runGit root [ "init"; "-q"; "-b"; "main" ] |> ignore
 
     let private initTempGitTree (root: string) (environment: (string * string option) list) =
-        let timeout = Some(TimeSpan.FromSeconds 30.0)
+        let timeout = Some(TimeSpan.FromMinutes 3.0)
         Proc.runCapture root environment timeout "git" [ "init"; "-q"; "-b"; "main" ] |> Proc.requireSuccess "git init (temporary fixture)"
         Proc.runCapture root environment timeout "git" [ "add"; "-A" ] |> Proc.requireSuccess "git add (temporary fixture)"
 
