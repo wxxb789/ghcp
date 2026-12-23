@@ -668,19 +668,18 @@ module AnalyzerHost =
                     match sdkDirectory roslynPath sdkVersion with
                     | Error message -> Error message
                     | Ok sdk ->
-                        let server = getServer repoRoot sdk assets framework
+                        withServer repoRoot sdk assets framework (fun server ->
+                            let outPath, status =
+                                request server (fun writer ->
+                                    writer.Write 5
+                                    writer.Write files.Length
 
-                        let outPath, status =
-                            request server (fun writer ->
-                                writer.Write 5
-                                writer.Write files.Length
+                                    for file in files do
+                                        writer.Write file)
 
-                                for file in files do
-                                    writer.Write file)
-
-                        if status <> 0 then Error(serverOutput server.Child)
-                        elif not (File.Exists outPath) then Error "analyzer Markdown parse wrote no output"
-                        else Ok(File.ReadAllText outPath)
+                            if status <> 0 then Error(serverOutput server.Child)
+                            elif not (File.Exists outPath) then Error "analyzer Markdown parse wrote no output"
+                            else Ok(File.ReadAllText outPath))
             with ex -> Error ex.Message
 
     let scrapeBaseline (root: string) : int =
