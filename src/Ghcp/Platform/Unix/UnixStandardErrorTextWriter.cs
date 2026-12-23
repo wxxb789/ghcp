@@ -45,17 +45,9 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
 
     protected override void WriteBytes(ReadOnlySpan<byte> bytes)
     {
-        // A terminal hands the bytes to its own line discipline, so only a redirected descriptor can
-        // be a pipe whose reader stopped draining: that one is made non-blocking and polled before
-        // every attempt, because a write of a full pipe would block the approval queue forever.
-        if (UnixTerminal.IsTerminal(_descriptor))
-        {
-            WriteAll(bytes, deadline: null);
-            return;
-        }
-
-        // One absolute deadline covers every poll and every retry, so a peer that keeps refilling the
-        // pipe between a poll and a write bounds the total wait instead of extending it.
+        // Even a PTY whose master stopped reading blocks a plain write once the line-discipline
+        // buffer fills, which would wedge the FIFO approval queue. Bound every stderr descriptor
+        // (pipes AND terminals) with O_NONBLOCK + one absolute poll deadline, restoring flags after.
         long deadline = Deadline();
         int previousFlags = MakeNonBlocking();
         try

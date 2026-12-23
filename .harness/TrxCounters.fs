@@ -541,6 +541,7 @@ module TrxCounters =
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
                       || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException) ->
+            if File.Exists outputPath then File.Delete outputPath
             reportError (sprintf "FAIL trx-counts: %s" error.Message)
             1
 
@@ -634,7 +635,8 @@ module TrxCounters =
           "trx-counts.incomplete", (failure 2 { Total = 3; Passed = 2; Failed = 0 }).IsSome, "a non-completing result invalidates a run that meets its threshold"
           "trx-counts.zero-match", clean && plant sampleClass 0 0 0 = 1, "zero total invalidates a filtered run"
           "trx-counts.missing-rid", clean && plant sampleClass 2 2 0 = 0
-            && checkCounts [ "win-x64"; "linux-x64" ] = 1, "a missing tier-1 RID fails"
+            && checkCounts [ "win-x64"; "linux-x64" ] = 1
+            && not (File.Exists output), "a missing tier-1 RID fails and deletes any stale counts.json"
           "trx-counts.class-scope", clean && plant "Ghcp.CodecTests.SampleNamespace.OtherTests" 2 2 0 = 1,
             "the class (not its namespace) must match the filter"
           "trx-counts.project-scope", clean && plant "Ghcp.HostTests.SampleTests" 2 2 0 = 1

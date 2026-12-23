@@ -113,9 +113,12 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         worker.Start();
         if (!worker.Join(PipeWriteTimeoutMilliseconds))
         {
-            // The blocked write is cancelled on the worker's own thread instead of being abandoned,
-            // so nothing can reach the pipe after this refusal and no thread outlives the prompt.
-            if (!EndBlockedWrite(write, worker))
+            // Cancel the blocked write on the worker's own thread. If the worker did not confirm exit,
+            // or if its WriteFile raced with CancelSynchronousIo and already delivered bytes to the
+            // pipe, mark the pipe compromised so no subsequent prompt can interleave with a late or
+            // partially-delivered prompt on the same handle.
+            bool exited = EndBlockedWrite(write, worker);
+            if (!exited || write.Written > 0)
             {
                 _pipeCompromised = true;
             }

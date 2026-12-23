@@ -22,6 +22,8 @@ internal static partial class UnixTerminal
     private const short PollHangUp = 0x0010;
     private const short PollInvalid = 0x0020;
     private const int Interrupted = 4;
+    private const int NotATerminalLinux = 25;
+    private const int NotATerminalMacOs = 25;
 
     private static readonly bool OnMacOs = OperatingSystem.IsMacOS();
 
@@ -54,13 +56,18 @@ internal static partial class UnixTerminal
     public static bool IsTerminal(int descriptor) => IsTerminalDescriptor(descriptor) == 1;
 
     /// <summary>
-    /// True when stdin has hung up or errored (POLLHUP/POLLERR/POLLNVAL) or is immediately readable
-    /// with zero bytes available (EOF on a detached TTY). Distinguishes real end of input from an
-    /// ordinary printable key whose character happens to match a configured VEOL/VEOF slot, and still
-    /// detects hangup even after tcgetattr starts failing with EIO.
+    /// True when a real terminal stdin has hung up or errored (POLLHUP/POLLERR/POLLNVAL) or its
+    /// termios query fails with an I/O error (such as Linux EIO on a detached TTY). Returns false
+    /// when stdin is not a terminal at all (ENOTTY), such as redirected test processes.
     /// </summary>
     public static unsafe bool StdinIsAtEndOfInput()
     {
+        if (!IsTerminal(StdinDescriptor))
+        {
+            // Stdin is not a TTY (e.g., redirected CI/test stdin): never report synthetic hangup.
+            return false;
+        }
+
         var descriptor = new PollDescriptor { Descriptor = StdinDescriptor, Events = PollIn };
         int ready;
         do
@@ -79,11 +86,14 @@ internal static partial class UnixTerminal
             return true;
         }
 
-        // If tcgetattr fails on stdin (e.g., Linux returning EIO on a hung-up TTY), stdin is gone.
+        // If tcgetattr fails on a TTY with something other than ENOTTY (e.g., Linux EIO on a
+        // hung-up TTY), stdin is gone.
+        int notATty = OnMacOs ? NotATerminalMacOs : NotATerminalLinux;
         if (OnMacOs)
         {
             DarwinTerminalAttributes attributes = default;
-            if (GetDarwinTerminalAttributes(StdinDescriptor, &attributes) != 0)
+            if (GetDarwinTerminalAttributes(StdinDescriptor, &attributes) != 0
+                && Marshal.GetLastPInvokeError() != notATty)
             {
                 return true;
             }
@@ -91,7 +101,8 @@ internal static partial class UnixTerminal
         else
         {
             LinuxTerminalAttributes attributes = default;
-            if (GetLinuxTerminalAttributes(StdinDescriptor, &attributes) != 0)
+            if (GetLinuxTerminalAttributes(StdinDescriptor, &attributes) != 0
+                && Marshal.GetLastPInvokeError() != notATty)
             {
                 return true;
             }
@@ -102,9 +113,9 @@ internal static partial class UnixTerminal
 
     /// <summary>
     /// True when a keyless reading is the terminal's end of input. .NET's stdin reader reports a
-    /// zero-byte native read as the terminal's configured VEOF, VEOL or VEOL2 character, which a
-    /// custom terminal setup can move anywhere, so the terminal's own control characters are the only
-    /// reliable marker; any other keyless reading is an ordinary printable key.
+    /// zero-byte native read as the terminal's configured VEOF, VEOL or VEOL2 control character.
+    /// Printable keys (ASCII or non-ASCII) on a live terminal are never treated as EOF; a hung-up
+    /// TTY is caught directly via <see cref="StdinIsAtEndOfInput"/>.
     /// </summary>
     public static bool IsEndOfInputCharacter(char character)
     {
@@ -113,21 +124,15 @@ internal static partial class UnixTerminal
             return true;
         }
 
-        // Control characters are single bytes, and a wider character cannot be one of them.
-        if (character > byte.MaxValue)
+        // Only ASCII C0 control characters (0x00..0x1F) and DEL (0x7F) can represent a live-TTY
+        // control-character EOF marker; printable ASCII and non-ASCII Unicode characters (such as
+        // UTF-8 'é' U+00E9) on a live terminal must never be compared against raw termios bytes.
+        if (character >= 0x20 && character != 0x7F)
         {
             return false;
         }
 
         byte value = (byte)character;
-        // Printable ASCII characters (>= 0x20, excluding 0x7F) typed on a live terminal must never
-        // be misread as EOF just because VEOL/VEOL2 happened to be bound to a printable glyph: if
-        // stdin were genuinely hung up, StdinIsAtEndOfInput() above already returned true.
-        if (value is >= 0x20 and < 0x7F)
-        {
-            return false;
-        }
-
         return OnMacOs ? IsDarwinEndOfInput(value) : IsLinuxEndOfInput(value);
     }
 

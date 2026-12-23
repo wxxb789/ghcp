@@ -264,7 +264,8 @@ public sealed class ManualApprovalTests
             () => !keys.IsEmpty,
             () => keys.TryDequeue(out ConsoleKeyInfo key) ? key : throw new InvalidOperationException("No key available."),
             TextWriter.Null,
-            stdinIsBackground: () => false);
+            stdinIsBackground: () => false,
+            isEndOfInputCharacter: static candidate => candidate is '\0' or '\u0004');
         var gate = new ManualApprovalGate(console);
 
         // Unix ReadKey reports an ordinary printable key without a ConsoleKey value. Treating that as
@@ -291,7 +292,8 @@ public sealed class ManualApprovalTests
             () => !keys.IsEmpty,
             () => keys.TryDequeue(out ConsoleKeyInfo key) ? key : throw new InvalidOperationException("No key available."),
             TextWriter.Null,
-            stdinIsBackground: () => false);
+            stdinIsBackground: () => false,
+            isEndOfInputCharacter: static candidate => candidate is '\0' or '\u0004');
         var gate = new ManualApprovalGate(console);
 
         // A keyless 'y' is the character a terminal can be told ends input, so it is never a decision:
