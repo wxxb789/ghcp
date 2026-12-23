@@ -47,6 +47,7 @@ jobs:
           EVIDENCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           GHCP_EVIDENCE_BASE: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
+          REF: ${{ github.ref }}
         run: |
           set -euo pipefail
           head="$(git rev-parse --verify 'HEAD^{commit}')"
@@ -69,6 +70,11 @@ jobs:
             exit 1
           fi
           printf 'GHCP_EVIDENCE_BASE=%s\n' "$resolved" >> "$GITHUB_ENV"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "$REF" = "refs/heads/main" ]; then
+              printf 'GHCP_MUTATION_EVIDENCE_BASE=%s\n' "$head" >> "$GITHUB_ENV"
+            fi
+          fi
       - name: Install gitleaks
         env:
           GITLEAKS_VERSION: 8.30.1

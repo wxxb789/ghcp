@@ -13,11 +13,14 @@ module SelfTestEvidence =
     let private temporary action =
         let directory = Directory.CreateTempSubdirectory("ghcp-evidence-")
         let previous = Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
+        let previousMutation = Environment.GetEnvironmentVariable "GHCP_MUTATION_EVIDENCE_BASE"
         try
             Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", null)
+            Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", null)
             action directory.FullName
         finally
             Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", previous)
+            Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", previousMutation)
             for file in directory.EnumerateFiles("*", SearchOption.AllDirectories) do
                 if file.IsReadOnly then file.IsReadOnly <- false
             directory.Delete(true)
@@ -567,6 +570,18 @@ module SelfTestEvidence =
                 Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", first)
                 let baseInfo = EvidenceLifecycle.resolveBase root
                 baseInfo.BaseCommit = Some first && baseInfo.MergeBase = Some first && baseInfo.Source = "env" && not baseInfo.Unresolved,
+                sprintf "base=%A" baseInfo))
+          "evidence-base.mutation-override", [], lazy (
+            temporary (fun root ->
+                write root "README.md" "fixture\n"
+                init root
+                let first = commit root "chore: one"
+                write root "README.md" "fixture two\n"
+                let second = commit root "chore: two"
+                Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", first)
+                Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", second)
+                let baseInfo = EvidenceLifecycle.resolveBase root
+                baseInfo.BaseCommit = Some second && baseInfo.MergeBase = Some second && baseInfo.Source = "env" && not baseInfo.Unresolved,
                 sprintf "base=%A" baseInfo))
           "evidence-base.unset-warn", [], lazy (
             temporary (fun root ->
