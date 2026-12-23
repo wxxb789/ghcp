@@ -263,7 +263,21 @@ internal sealed class MsalRuntimeLoader : IDisposable
         if (IsInvalidHandle(handle))
         {
             // If the file disappeared between releasing the read handle and reopening, it is already gone.
-            return new RemovalOutcome(Removed: !File.Exists(fullPath), Replaced: false);
+            if (!File.Exists(fullPath))
+            {
+                return new RemovalOutcome(Removed: true, Replaced: false);
+            }
+
+            // Another process verifying a freshly installed replacement opens with (GenericRead, ShareRead),
+            // which refuses our DELETE reopen with ERROR_SHARING_VIOLATION. Probe the current file's identity
+            // with attribute-only access (ReadAttributes) so a valid replacement is recognized instead of
+            // being misclassified as a locked corrupt file.
+            if (IsPathReplacedByDifferentIdentity(verified, fullPath))
+            {
+                return new RemovalOutcome(Removed: false, Replaced: true);
+            }
+
+            return new RemovalOutcome(Removed: false, Replaced: false);
         }
 
         try
@@ -307,6 +321,26 @@ internal sealed class MsalRuntimeLoader : IDisposable
     }
 
     private readonly record struct RemovalOutcome(bool Removed, bool Replaced);
+
+    private bool IsPathReplacedByDifferentIdentity(MsalRuntimeFileIdentity verified, string fullPath)
+    {
+        nint probe = abi.CreateFileW(
+            fullPath, FileReadAttributes, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting, FlagOpenReparsePoint, 0);
+        if (IsInvalidHandle(probe))
+        {
+            return false;
+        }
+
+        try
+        {
+            return abi.GetFileInformationByHandle(probe, out MsalRuntimeAbi.ByHandleFileInfo current)
+                && !MsalRuntimeFileIdentity.Capture(abi, probe, current).Matches(verified);
+        }
+        finally
+        {
+            abi.CloseHandle(probe);
+        }
+    }
 
     private NativeFile OpenHeld(string fullPath, bool readOnly)
     {

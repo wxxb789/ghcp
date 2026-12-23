@@ -54,6 +54,9 @@ internal sealed partial class MsalRuntimeProvisioner
                 return;
             }
 
+            // Publish abandonment synchronously BEFORE detaching installFlight so no new TryCommit can
+            // be admitted in the window between detaching and draining CommitSync below.
+            waiter.Flight.RequestAbandon();
             if (ReferenceEquals(installFlight, waiter.Flight))
             {
                 installFlight = null;
@@ -62,11 +65,11 @@ internal sealed partial class MsalRuntimeProvisioner
             toCancel = waiter.Flight;
         }
 
-        // Arbitrate CommitSync OUTSIDE provisioner.sync so a slow file move/disposition inside TryCommit
-        // can never block status queries or new flights on provisioner.sync, then cancel off-thread.
+        // Drain any already-admitted CommitSync OUTSIDE provisioner.sync so a slow file move/disposition
+        // never blocks status queries or new flights, then cancel transport off-thread.
         if (toCancel is not null)
         {
-            toCancel.MarkAbandoned();
+            toCancel.DrainCommit();
             ThreadPool.UnsafeQueueUserWorkItem(
                 static state => state.Cancel(),
                 toCancel,
@@ -106,11 +109,17 @@ internal sealed partial class MsalRuntimeProvisioner
             Completion = Task.Run(operation);
 
         /// <summary>Marks the flight abandoned under its commit gate without firing callbacks under caller locks.</summary>
-        internal void MarkAbandoned()
+        internal void RequestAbandon() => Volatile.Write(ref abandoned, 1);
+
+        /// <summary>
+        /// Waits for any already-admitted <see cref="TryCommit"/> to finish after <see cref="RequestAbandon"/>
+        /// has been published, without holding the provisioner lock.
+        /// </summary>
+        internal void DrainCommit()
         {
+            RequestAbandon();
             lock (CommitSync)
             {
-                Volatile.Write(ref abandoned, 1);
             }
         }
 

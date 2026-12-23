@@ -33,6 +33,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     private int lifetimeDisposed;
     private int activeLoads;
     private InstallFlight? installFlight;
+    private readonly List<InstallFlight> activeFlights = [];
 
     internal int ActiveInstalls
     {
@@ -185,6 +186,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                 {
                     drainingInstalls++;
                     installFlight = flight;
+                    activeFlights.Add(flight);
                     stateGeneration++;
                     flight.Start(() => InstallCoreAsync(notice, flight, flight.Cancellation.Token));
                     AttachFlightCleanup(flight);
@@ -221,6 +223,8 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     {
                         provisioner.installFlight = null;
                     }
+
+                    provisioner.activeFlights.Remove(completed);
                 }
 
                 completed.Cancellation.Dispose();
@@ -698,7 +702,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
     {
         bool draining;
         MsalRuntimeLoader? loader = null;
-        InstallFlight? flightToCancel = null;
+        InstallFlight[] flightsToDrain;
         lock (sync)
         {
             if (disposed)
@@ -711,9 +715,10 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             // Disposal takes part in the same commit arbitration as the last cancelled waiter: the
             // current flight is marked abandoned under its commit gate before the lifetime token can
             // cancel it, so a draining install can no longer place the final file once this returns.
-            if (installFlight is { } current)
+            flightsToDrain = [.. activeFlights];
+            foreach (InstallFlight current in flightsToDrain)
             {
-                flightToCancel = current;
+                current.RequestAbandon();
             }
 
             draining = drainingInstalls > 0;
@@ -727,27 +732,34 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         loader?.Dispose();
 
         // Arbitrate CommitSync OUTSIDE provisioner.sync so Dispose never holds provisioner.sync while
-        // waiting on a file disposition/move inside TryCommit.
-        flightToCancel?.MarkAbandoned();
+        // waiting on a file disposition/move inside TryCommit, including flights detached by LeaveFlight.
+        foreach (InstallFlight current in flightsToDrain)
+        {
+            current.DrainCommit();
+        }
 
         // Marking the flight abandoned above already refused its commit under the flight's own gate, so the
         // transport cancels only have to wake a worker: they are dispatched to the thread pool in one step
         // with the lifetime release, because a blocking native or HTTP cancellation callback must never
         // stall Dispose (nor skip the loader teardown above).
-        QueueTeardown(flightToCancel, release: !draining);
+        QueueTeardown(flightsToDrain, release: !draining);
     }
 
     /// <summary>
     /// Runs the transport cancels and the lifetime release off the disposing thread, disposing the lifetime
     /// source only after its cancel ran so no draining install is ever left without its lifetime token.
     /// </summary>
-    private void QueueTeardown(InstallFlight? flight, bool release) =>
+    private void QueueTeardown(InstallFlight[] flights, bool release) =>
         ThreadPool.UnsafeQueueUserWorkItem(
             static state =>
             {
-                var (owner, cancelledFlight, releaseLifetime) =
-                    ((MsalRuntimeProvisioner, InstallFlight?, bool))state!;
-                cancelledFlight?.Cancel();
+                var (owner, cancelledFlights, releaseLifetime) =
+                    ((MsalRuntimeProvisioner, InstallFlight[], bool))state!;
+                foreach (InstallFlight cancelledFlight in cancelledFlights)
+                {
+                    cancelledFlight.Cancel();
+                }
+
                 try
                 {
                     owner.lifetime.Cancel();
@@ -761,6 +773,6 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                     owner.DisposeLifetime();
                 }
             },
-            (this, flight, release),
+            (this, flights, release),
             preferLocal: false);
 }
