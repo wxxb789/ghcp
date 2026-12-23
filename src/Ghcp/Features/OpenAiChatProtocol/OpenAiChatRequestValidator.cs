@@ -25,9 +25,7 @@ public sealed partial class OpenAiChatRequestValidator
     {
         if (!IsJsonContentType(contentType))
         {
-            string received = contentType is null ? "undefined" : "string";
-            return FailureIssue(
-                new OpenAiIssue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
+            return InvalidContentType(contentType);
         }
 
         OpenAiChatRequestScanner.ScanStatus status = OpenAiChatRequestScanner.Scan(body, out OpenAiChatRequestFacts? facts);
@@ -44,9 +42,27 @@ public sealed partial class OpenAiChatRequestValidator
         return ValidateDetailed(body);
     }
 
-    internal static OpenAiChatValidationResult ValidateDetailed(ReadOnlyMemory<byte> body)
+    internal static OpenAiChatValidationResult ValidateDetailed(ReadOnlyMemory<byte> body) =>
+        ValidateParsed(body, JsonRewriteParser.Parse(body, rejectDuplicateKeys: false));
+
+    internal static JsonRewriteParseResult? ParseSyntax(ReadOnlyMemory<byte> body, string? contentType) =>
+        IsJsonContentType(contentType) ? JsonRewriteParser.Parse(body, rejectDuplicateKeys: true) : null;
+
+    internal static OpenAiChatValidationResult ValidateSchema(
+        ReadOnlyMemory<byte> body,
+        string? contentType,
+        JsonRewriteParseResult? parsed) =>
+        parsed is null ? InvalidContentType(contentType) : ValidateParsed(body, parsed);
+
+    private static OpenAiChatValidationResult InvalidContentType(string? contentType)
     {
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: false);
+        string received = contentType is null ? "undefined" : "string";
+        return FailureIssue(
+            new OpenAiIssue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
+    }
+
+    private static OpenAiChatValidationResult ValidateParsed(ReadOnlyMemory<byte> body, JsonRewriteParseResult parsed)
+    {
         if (!parsed.Success)
         {
             return OpenAiChatValidationResult.Failure(ProxyError.InvalidRequest(400, "Bad Request"));

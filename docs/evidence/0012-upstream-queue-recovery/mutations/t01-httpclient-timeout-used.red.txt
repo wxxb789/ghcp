@@ -1,0 +1,36 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/UpstreamRecoveryClientTimeoutTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs:27
+-                 client.Timeout = Timeout.InfiniteTimeSpan;
++                 client.Timeout = TimeSpan.FromSeconds(100);
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NamedClientsDoNotImposeTheirOwnDeadline(editor-version) (123ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed NamedClientsDoNotImposeTheirOwnDeadline(github) (123ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed NamedClientsDoNotImposeTheirOwnDeadline(copilot) (161ms)
+  [Test Failure] AssertionException: Expected to be -00:00:00.0010000
+but found 00:01:40
+
+at Assert.That(client.Timeout).IsEqualTo(Timeout.InfiniteTimeSpan)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be -00:00:00.0010000
+  but found 00:01:40
+  
+  at Assert.That(client.Timeout).IsEqualTo(Timeout.InfiniteTimeSpan)
+    at Ghcp.CodecTests.UpstreamRecoveryClientTimeoutTests.NamedClientsDoNotImposeTheirOwnDeadline(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\UpstreamRecoveryClientTimeoutTests.cs:20
+    at Ghcp.CodecTests.UpstreamRecoveryClientTimeoutTests.NamedClientsDoNotImposeTheirOwnDeadline(String name, CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\UpstreamRecoveryClientTimeoutTests.cs:20
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+2/x1/?0] (1s 998ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 3
+  failed: 1
+  succeeded: 2
+  skipped: 0
+  duration: 3s 025ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

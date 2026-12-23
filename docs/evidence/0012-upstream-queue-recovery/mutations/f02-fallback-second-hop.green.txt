@@ -1,0 +1,22 @@
+commit: 8f3b0e12f44a442d36f79ec0b6a7c4331d55228a
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/OverloadFallbackRouteTests/FallbackFailureIsTerminalAndDoesNotHopAgain*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:82
+Running tests from Q:\.tools\.temp\ghcp-0012-f2-s240ut1o\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+passed FallbackFailureIsTerminalAndDoesNotHopAgain (3s 977ms)
+  from Q:\.tools\.temp\ghcp-0012-f2-s240ut1o\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\ghcp-0012-f2-s240ut1o\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (5s 079ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-f2-s240ut1o\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 6s 041ms

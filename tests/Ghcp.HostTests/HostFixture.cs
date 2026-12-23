@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
+using System.Runtime.CompilerServices;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
+using Ghcp.Kernel.Wire;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -78,6 +80,26 @@ public static class HostFixture
         Func<HttpMessageHandler> primaryHandler,
         string editorVersion = CopilotHeaders.FallbackEditorVersion,
         bool useFunctionApplyPatch = true) =>
+        BuildOptions(gitHubApiBaseUrl, primaryHandler, editorVersion, useFunctionApplyPatch);
+
+    private static GhcpRuntimeOptions BuildOptions(
+        Uri gitHubApiBaseUrl,
+        Func<HttpMessageHandler> primaryHandler,
+        string editorVersion,
+        bool useFunctionApplyPatch,
+        TimeProvider? timeProvider = null,
+        Func<double>? jitter = null,
+        long upstreamQueueConcurrency = 10,
+        int upstreamQueueMaxRetries = 1,
+        int upstreamRecoveryBudgetSeconds = 60,
+        long upstreamQueueBaseDelaySeconds = 2,
+        long upstreamQueueMaxDelaySeconds = 60,
+        long upstreamTimeoutSeconds = 1800,
+        OverloadFallbackMap? overloadFallbacks = null,
+        long rateLimitSeconds = 0,
+        bool wait = false,
+        bool manual = false,
+        int? idleTimeoutSeconds = 120) =>
         new()
         {
             Host = "127.0.0.1",
@@ -88,6 +110,19 @@ public static class HostFixture
             ModelFallback = ModelFallbackSelection.CreateDefault(),
             UseFunctionApplyPatch = useFunctionApplyPatch,
             PrimaryHandlerFactory = () => new MockBaseGuard(primaryHandler()),
+            TimeProvider = timeProvider,
+            UpstreamJitter = jitter,
+            UpstreamQueueConcurrency = upstreamQueueConcurrency,
+            UpstreamQueueMaxRetries = upstreamQueueMaxRetries,
+            UpstreamRecoveryBudgetSeconds = upstreamRecoveryBudgetSeconds,
+            UpstreamQueueBaseDelaySeconds = upstreamQueueBaseDelaySeconds,
+            UpstreamQueueMaxDelaySeconds = upstreamQueueMaxDelaySeconds,
+            UpstreamTimeoutSeconds = upstreamTimeoutSeconds,
+            OverloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty,
+            RateLimitSeconds = rateLimitSeconds,
+            Wait = wait,
+            Manual = manual,
+            IdleTimeoutSeconds = idleTimeoutSeconds,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -105,7 +140,8 @@ public static class HostFixture
         string? tokenBody = null,
         bool holdStream = false,
         string? apiBaseOverride = null,
-        string? modelsBody = null)
+        string? modelsBody = null,
+        TimeProvider? timeProvider = null)
     {
         string? runCaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR");
 
@@ -117,6 +153,7 @@ public static class HostFixture
             TokenBody = tokenBody,
             ErrorStatus = errorStatus,
             HoldStreamUntilReleased = holdStream,
+            TimeProvider = timeProvider,
             ApiBaseOverride = apiBaseOverride ?? $"https://{CopilotApiHost}",
             CaptureDirectory = captureDirectory ?? runCaptureDirectory,
             MirrorCaptureDirectory = captureDirectory is null ? null : runCaptureDirectory,
@@ -141,32 +178,61 @@ public static class HostFixture
         string? modelsBody = null,
         Func<HttpMessageHandler, HttpMessageHandler>? wrapPrimary = null,
         string editorVersion = CopilotHeaders.FallbackEditorVersion,
-        bool useFunctionApplyPatch = true)
+        bool useFunctionApplyPatch = true,
+        TimeProvider? timeProvider = null,
+        Func<double>? jitter = null,
+        long upstreamQueueConcurrency = 10,
+        int upstreamQueueMaxRetries = 1,
+        int upstreamRecoveryBudgetSeconds = 60,
+        long upstreamQueueBaseDelaySeconds = 2,
+        long upstreamQueueMaxDelaySeconds = 60,
+        long upstreamTimeoutSeconds = 1800,
+        OverloadFallbackMap? overloadFallbacks = null,
+        Action<WebApplicationBuilder>? configureBuilder = null,
+        long rateLimitSeconds = 0,
+        bool wait = false,
+        bool manual = false,
+        int? idleTimeoutSeconds = 120,
+        [CallerFilePath] string sourcePath = "")
     {
+        if (timeProvider is null && HostTestTimeoutPolicyTests.MustInjectTimeProvider(sourcePath))
+        {
+            throw new InvalidOperationException("Recovery route proofs must inject a TimeProvider.");
+        }
+
         (WebApplication mockApp, TestServer mockServer, MockStreamGate gate) = await StartMockAsync(
             tokenStatus: null,
             errorStatus: errorStatus,
             captureDirectory: captureDirectory,
             holdStream: holdStream,
-            modelsBody: modelsBody);
+            modelsBody: modelsBody,
+            timeProvider: timeProvider);
 
         try
         {
-            Func<HttpMessageHandler> primaryHandler = refuseChat
-                ? () => new RefusedChatHandler(mockServer.CreateHandler())
-                : mockServer.CreateHandler;
+            MockControlState control = mockApp.Services.GetRequiredService<MockControlState>();
+            Func<HttpMessageHandler> primaryHandler = () => new RefusedUpstreamHandler(
+                mockServer.CreateHandler(),
+                path => (refuseChat && path == MockEndpointMap.ChatPath) || control.TryRefuseScriptStep(path));
             if (wrapPrimary is not null)
             {
                 Func<HttpMessageHandler> inner = primaryHandler;
                 primaryHandler = () => wrapPrimary(inner());
             }
 
+            var peer = new RemoteIpAccessor { Address = IPAddress.Loopback };
             WebApplication ghcp = await GhcpApplication.CreateAsync(
-                GhcpOptions(primaryHandler, editorVersion, useFunctionApplyPatch),
+                BuildOptions(
+                    new Uri($"https://{GitHubApiHost}/"), primaryHandler, editorVersion, useFunctionApplyPatch,
+                    timeProvider, jitter, upstreamQueueConcurrency, upstreamQueueMaxRetries,
+                    upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
+                    upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds),
                 builder =>
                 {
                     builder.WebHost.UseTestServer();
                     builder.Services.AddSingleton<IStartupFilter, TestServerRawTargetStartupFilter>();
+                    builder.Services.AddSingleton<IStartupFilter>(new RemoteIpStartupFilter(peer));
+                    configureBuilder?.Invoke(builder);
                 },
                 CancellationToken.None);
 
@@ -177,8 +243,8 @@ public static class HostFixture
                 ghcp.GetTestClient(),
                 ScenariosDirectory(),
                 gate,
-                new RemoteIpAccessor(),
-                mockApp.Services.GetRequiredService<MockControlState>(),
+                peer,
+                control,
                 mockServer.CreateClient());
         }
         catch

@@ -8,19 +8,79 @@ module TrxCounters =
     open System.IO
     open System.IO.Enumeration
     open System.Reflection.Metadata
+    open System.Runtime.InteropServices
     open System.Security.Cryptography
     open System.Text.Json
     open System.Xml
     open System.Xml.Linq
 
+    [<DllImport("libc", EntryPoint = "link", SetLastError = true)>]
+    extern int private posixLink([<MarshalAs(UnmanagedType.LPUTF8Str)>] string oldPath, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string newPath)
+
+    [<DllImport("libc", EntryPoint = "renameat2", SetLastError = true)>]
+    extern int private linuxRenameAt2(int oldDirFd, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string oldPath, int newDirFd, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string newPath, uint32 flags)
+
+    [<DllImport("libc", EntryPoint = "renamex_np", SetLastError = true)>]
+    extern int private macRenameEx([<MarshalAs(UnmanagedType.LPUTF8Str)>] string oldPath, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string newPath, uint32 flags)
+
     let private ns = XNamespace.Get "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 
     let tier1Rids = [ "win-x64"; "linux-x64"; "osx-arm64" ]
+
+    let private matchesPattern (pattern: string) (name: string) =
+        FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), name.AsSpan(), ignoreCase = false)
+
+    /// Classes whose every [Test] carries [RunOn(OS.Windows)].
+    let private windowsOnlyClasses =
+        [ "Ghcp.CodecTests.Platform.",
+          [ "AuthenticodeTests"; "MsalRuntimeAbiTests"; "MsalRuntimeChildProcessTests"; "MsalRuntimeHandleSharingTests"
+            "MsalRuntimeLoaderDaclTests"; "MsalRuntimeLoaderFailureTests"; "MsalRuntimeLoaderTests"; "MsalRuntimeLoaderWalkTests"
+            "MsalRuntimePathPolicyTests"; "MsalRuntimeProvisionerInstallTests"; "MsalRuntimeProvisionerPublishTests"
+            "MsalRuntimeProvisionerWalkTests" ]
+          "Ghcp.HostTests.",
+          [ "MsalRuntimeInstallPolicyTests"; "MsalRuntimeInstallTests"; "MsalRuntimeProvisionerBackoffTests"
+            "MsalRuntimeProvisionerDisposeTests"; "MsalRuntimeProvisionerTests" ] ]
+        |> Seq.collect (fun (prefix, classes) -> classes |> Seq.map (fun cls -> prefix + cls))
+        |> Set.ofSeq
+
+    /// Individual [RunOn(OS.Windows)] tests in mixed-platform classes.
+    let private windowsOnlyMethods =
+        [ "MsalRuntimeOperationTests",
+          [ "StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes"; "InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero"
+            "CallbackInvokedSynchronouslyInsideStartReleasesOnceAfterStartReturns"; "CallbackConcurrentWithBlockedCancelReleasesOnceByTimeoutPath"
+            "TimeoutSkipsCancelWhenPublishedHandleIsZeroAndReleasesLateOnce"; "CancelErrorHandleIsReleasedExactlyOnceAndCancelNeverSeesZero"
+            "TimeoutAfterBothReferencesAreGoneNeverCallsCancel"; "DeadlineInAdmissionWindowReturnsCallbackSuccessAndNeverCountsAbandonment"
+            "DeadlineInAdmissionWindowReturnsDiscoverBatchInsteadOfLeakingIt"; "DeadlineIsArmedAfterTheStartCallReturns"
+            "UnverifiedStartErrorKeepsCookieUntilLateCallbackFreesIt"; "OperationDeadlineCoversSignInSilentlyAsync"
+            "CancellationDuringBlockedStartCountsAbandonmentAndCancelsTheLateHandle"; "RepeatedCancelledStartErrorsReleaseBothReferencesAndNeverDisableMsal"
+            "CancellationBeforeTheStartCallNeverInvokesTheNativeExport"; "CancellationBeforeAdmissionNeverSpendsAnAbandonmentSlot"
+            "CancelledDiscoveryStartErrorsKeepTheRetainedCookieButNeverDisableMsal"; "ThrowingReadErrorStillDropsBothReferencesAndReleasesAdmission"
+            "ThrowingReleaseInputsStillReleasesAdmissionAndFreesCookie" ]
+          "MsalRuntimePackageTests", [ "ExtractsBothPinnedImagesFromFetchedPackage" ]
+          "WinRtAbiTests", [ "ConstantsAgreeWithWinMetadata" ] ]
+        |> Seq.collect (fun (cls, methods) -> methods |> Seq.map (fun m -> "Ghcp.CodecTests.Platform." + cls + "." + m))
+        |> Set.ofSeq
+
+    /// Individual [RunOn(OS.Linux | OS.MacOS)] tests skipped on Windows.
+    let private nonWindowsOnlyMethods =
+        set [ "Ghcp.HostTests.MsalRuntimeUnsupportedCliTests.InstallOnUnsupportedPlatformExitsOneWithoutDownloading" ]
+
+    /// True only for tests whose [RunOn(...)] excludes the given RID; every other non-passing result fails.
+    let allowsSkip (rid: string) (className: string) (methodName: string) =
+        let fqn = className + "." + methodName
+        if matchesPattern "win-*" rid then
+            nonWindowsOnlyMethods.Contains fqn
+        else
+            windowsOnlyClasses.Contains className || windowsOnlyMethods.Contains fqn
 
     type Counters =
         { Total: int
           Passed: int
           Failed: int }
+
+    type Completion =
+        { Counters: Counters
+          Skipped: Map<string, int> }
 
     type ResultRecord =
         { ClassName: TypeName
@@ -28,7 +88,7 @@ module TrxCounters =
           MethodName: string
           Outcome: string }
 
-    type Report = { Counters: Counters; Executed: ResultRecord array }
+    type Report = { Counters: Counters; SummaryOutcome: string; Executed: int; Results: ResultRecord array }
 
     let private outcomeCounters =
         [ "Passed", "passed"
@@ -152,27 +212,52 @@ module TrxCounters =
         if int64 totals.Passed + int64 totals.Failed > int64 totals.Total then
             invalid "%s: passed and failed counts exceed total" path
 
-        counters, totals
+        summary, counters, totals
 
-    /// Reads TestRun/ResultSummary/Counters. Invalid input or a failed test is an Error.
-    let read (path: string) : Result<Counters, string> =
+    /// Reads TestRun/ResultSummary/Counters. Invalid input is an Error; failed tests stay in the counters.
+    let readSummary (path: string) : Result<Counters, string> =
         if not (File.Exists path) then
             Error(sprintf "TRX file not found: %s" path)
         else
             try
                 use reader = XmlReader.Create(path, xmlSettings ())
-                let _, counters = readTestRun path reader |> readCounterSummary path
-                if counters.Failed > 0 then
-                    Error(sprintf "TRX reports %d failed test(s): %s" counters.Failed path)
-                else
-                    Ok counters
+                let _, _, counters = readTestRun path reader |> readCounterSummary path
+                Ok counters
             with
             | :? InvalidDataException as ex -> Error ex.Message
             | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
             | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
 
+    /// Reads TestRun/ResultSummary/Counters. Invalid input or a failed test is an Error.
+    let read (path: string) : Result<Counters, string> =
+        readSummary path
+        |> Result.bind (fun counters ->
+            if counters.Failed > 0 then
+                Error(sprintf "TRX reports %d failed test(s): %s" counters.Failed path)
+            else
+                Ok counters)
+
     let passed (path: string) : Result<int, string> =
         read path |> Result.map (fun counters -> counters.Passed)
+
+    /// Reads the testName values of UnitTestResult elements whose outcome is Failed.
+    let failedTestNames (path: string) : Result<string list, string> =
+        if not (File.Exists path) then
+            Error(sprintf "TRX file not found: %s" path)
+        else
+            try
+                use reader = XmlReader.Create(path, xmlSettings ())
+                let root = readTestRun path reader
+                let results = requireChild path root "Results"
+                Ok
+                    [ for result in results.Elements(ns + "UnitTestResult") do
+                          let outcome = attribute path result "outcome"
+                          if outcome = "Failed" then
+                              yield attribute path result "testName" ]
+            with
+            | :? InvalidDataException as ex -> Error ex.Message
+            | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
+            | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
 
     let private parseClassName path (value: string) =
         let mutable name = Unchecked.defaultof<TypeName>
@@ -181,7 +266,7 @@ module TrxCounters =
         name
 
     let private parseReport path root : Report =
-        let countersElement, counters = readCounterSummary path root
+        let summaryElement, countersElement, counters = readCounterSummary path root
         let definitionsElement = requireChild path root "TestDefinitions"
         let resultsElement = requireChild path root "Results"
         let definitions = Dictionary<string, TypeName * string * string * string>(StringComparer.Ordinal)
@@ -238,11 +323,74 @@ module TrxCounters =
                 invalid "%s: missing Counters/@%s for %d %s UnitTestResult elements" path counterName actual outcome
             | _ -> ()
 
-        { Counters = counters; Executed = executed.ToArray() }
+        { Counters = counters
+          SummaryOutcome = attribute path summaryElement "outcome"
+          Executed = requireCounter path countersElement "executed"
+          Results = executed.ToArray() }
 
     let private readReport (path: string) =
         use reader = XmlReader.Create(path, xmlSettings ())
         readTestRun path reader |> parseReport path
+
+    /// The run-completeness rule every acceptance path shares: a report the runner aborted, or whose
+    /// execution count disagrees with its pass count, cannot prove anything however the counters add up.
+    let completionError (path: string) (report: Report) : string option =
+        if report.SummaryOutcome <> "Completed" then
+            Some(sprintf "%s: ResultSummary outcome is %s, not Completed" path report.SummaryOutcome)
+        elif report.Executed <> report.Counters.Passed then
+            Some(
+                sprintf "%s: Counters executed=%d does not match passed=%d, so the run was aborted"
+                    path report.Executed report.Counters.Passed)
+        else
+            None
+
+    /// Requires a consistent report whose every result is a pass, or an allowlisted platform skip for
+    /// the given RID. The skipped method-count map is returned so a JIT and an AOT run must agree on
+    /// both the passing count and the skipped count per method.
+    let readCompleted (rid: string) (path: string) : Result<Completion, string> =
+        if not (File.Exists path) then
+            Error(sprintf "TRX file not found: %s" path)
+        else
+            try
+                let report = readReport path
+                let counters = report.Counters
+                let skipped = Dictionary<string, int>(StringComparer.Ordinal)
+                let mutable skippedTotal = 0
+                let mutable unexpected = completionError path report
+
+                for result in report.Results do
+                    let fqn = result.ClassName.FullName + "." + result.MethodName
+
+                    match result.Outcome with
+                    | "Passed" -> ()
+                    | "NotExecuted" when allowsSkip rid result.ClassName.FullName result.MethodName ->
+                        skippedTotal <- skippedTotal + 1
+                        skipped[fqn] <-
+                            match skipped.TryGetValue fqn with
+                            | true, count -> count + 1
+                            | _ -> 1
+                    | outcome ->
+                        if unexpected.IsNone then
+                            unexpected <- Some(sprintf "%s: %s is %s" path fqn outcome)
+
+                match unexpected with
+                | Some message -> Error message
+                | None when counters.Total = 0 -> Error(sprintf "%s: no tests were executed" path)
+                | None when counters.Failed > 0 ->
+                    Printf.ksprintf Error "%s: %d tests failed" path counters.Failed
+                | None when counters.Passed = 0 -> Error(sprintf "%s: no tests were executed" path)
+                | None when counters.Passed + skippedTotal <> counters.Total ->
+                    Printf.ksprintf Error "%s: %d tests did not complete" path (counters.Total - counters.Passed - skippedTotal)
+                | None ->
+                    let skippedMap =
+                        skipped
+                        |> Seq.map (fun kv -> kv.Key, kv.Value)
+                        |> Map.ofSeq
+                    Ok { Counters = counters; Skipped = skippedMap }
+            with
+            | :? InvalidDataException as ex -> Error ex.Message
+            | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
+            | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
 
     let readAttestedReport path digest =
         let bytes = File.ReadAllBytes path
@@ -282,9 +430,6 @@ module TrxCounters =
 
     let private fileRoot = Uri("file:///")
 
-    let private matchesPattern (pattern: string) (name: string) =
-        FileSystemName.MatchesSimpleExpression(pattern.AsSpan(), name.AsSpan(), ignoreCase = false)
-
     let rec private declaringClass (name: TypeName) =
         if name.IsNested then declaringClass name.DeclaringType else name
 
@@ -309,7 +454,7 @@ module TrxCounters =
 
     let private validateReport path project name (report: Report) =
         let pattern = classPattern name
-        for result in report.Executed do
+        for result in report.Results do
             requireProject path project result
             if not (matchesPattern pattern (declaringClass result.ClassName).Name) then
                 invalid "%s: executed test class %s is outside the requested filter %s" path result.ClassName.FullName pattern
@@ -376,6 +521,9 @@ module TrxCounters =
                       | Error reason -> invalid "filtered count for %s/%s: %s" project name reason
                       let parsed = readReport report
                       validateReport report project name parsed
+                      match completionError report parsed with
+                      | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
+                      | None -> ()
                       match failure threshold parsed.Counters with
                       | None -> ()
                       | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
@@ -385,9 +533,59 @@ module TrxCounters =
 
         0
 
-    let private runWith reportError requireAncestor (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
+    /// Publishes `payloadBytes` to `fullOutput` via flushed sibling temp + kernel no-replace move/link.
+    let private publishNewFileWithHook (beforePublish: string -> unit) (fullOutput: string) (payloadBytes: byte[]) =
+        let outputDir =
+            match Path.GetDirectoryName fullOutput with
+            | null | "" -> "."
+            | parent -> Directory.CreateDirectory parent |> ignore; parent
+        let tempOutput = Path.Combine(outputDir, ".trx-counts-" + Guid.NewGuid().ToString("N") + ".tmp")
+        let mutable moved = false
+        let linkOrThrow () =
+            if posixLink(tempOutput, fullOutput) <> 0 then
+                raise (IOException(sprintf "cannot publish %s without overwriting; target volume must support exclusive rename or hard links (errno %d)" fullOutput (Marshal.GetLastPInvokeError())))
+        let tryUnixNoReplace (renameFn: unit -> int) (fallbackErrnos: int list) =
+            let rc = try renameFn () with :? EntryPointNotFoundException -> -2
+            if rc = 0 then moved <- true
+            elif rc = -2 then linkOrThrow ()
+            else
+                let errno = Marshal.GetLastPInvokeError()
+                if List.contains errno fallbackErrnos then linkOrThrow ()
+                else raise (IOException(sprintf "cannot publish %s without overwriting (errno %d)" fullOutput errno))
         try
-            let rules = thresholds thresholdPath
+            use tempStream = new FileStream(tempOutput, FileMode.CreateNew, FileAccess.Write, FileShare.None)
+            tempStream.Write(payloadBytes, 0, payloadBytes.Length)
+            tempStream.Flush(flushToDisk = true)
+            tempStream.Dispose()
+            beforePublish tempOutput
+            if OperatingSystem.IsWindows() then
+                File.Move(tempOutput, fullOutput, overwrite = false)
+                moved <- true
+            elif OperatingSystem.IsLinux() then
+                // AT_FDCWD=-100, RENAME_NOREPLACE=1u; fallback on ENOSYS(38)/EINVAL(22)/EOPNOTSUPP(95).
+                tryUnixNoReplace (fun () -> linuxRenameAt2(-100, tempOutput, -100, fullOutput, 1u)) [ 38; 22; 95 ]
+            elif OperatingSystem.IsMacOS() then
+                // RENAME_EXCL=4u; fallback on ENOTSUP(45)/ENOSYS(78)/EINVAL(22).
+                tryUnixNoReplace (fun () -> macRenameEx(tempOutput, fullOutput, 4u)) [ 45; 78; 22 ]
+            else linkOrThrow ()
+        finally
+            if not moved && File.Exists tempOutput then
+                try File.Delete tempOutput with _ -> ()
+
+    let private publishNewFile fullOutput payloadBytes = publishNewFileWithHook ignore fullOutput payloadBytes
+
+    let private runWithBeforePublish reportError requireAncestor beforePublish (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
+        try
+            let fullOutput = Path.GetFullPath outputPath
+            let fullThresholds = Path.GetFullPath thresholdPath
+            let fullDirectory = Path.GetFullPath directory
+            let outputEntryExists =
+                try File.GetAttributes fullOutput |> ignore; true
+                with :? FileNotFoundException | :? DirectoryNotFoundException -> false
+            if outputEntryExists then
+                invalid "output path %s already exists; pass a fresh non-existent --out path" outputPath
+
+            let rules = thresholds fullThresholds
             let expected = expectedRids |> List.distinct |> List.sort
 
             if expected.IsEmpty then invalid "expected RID set is empty"
@@ -401,7 +599,7 @@ module TrxCounters =
             for project, projectRules in thresholdProjects rules do
                 let expectedSuites = [ for name, _, _ in projectRules -> name ]
                 for rid in expected do
-                    let path = countOriginPath (Path.Combine(directory, project, rid))
+                    let path = countOriginPath (Path.Combine(fullDirectory, project, rid))
                     let origin, reports = readCountOrigin path rid project expectedSuites
                     match commonOrigin with
                     | None -> commonOrigin <- Some origin
@@ -418,33 +616,44 @@ module TrxCounters =
             let rows =
                 [| for name, project, threshold in rules do
                        for rid in expected do
-                           let path = Path.Combine(directory, project, rid, name + ".trx")
+                           let path = Path.Combine(fullDirectory, project, rid, name + ".trx")
                            if not (File.Exists path) then invalid "missing TRX %s" path
 
                            let provenance = origins[(project, rid)]
                            let report = readAttestedReport path provenance[name]
                            validateReport path project name report
+                           let error =
+                               match completionError path report with
+                               | Some reason -> Some reason
+                               | None -> failure threshold report.Counters
 
                            yield {| ``class`` = name; project = project; rid = rid; commit = origin.Commit; runId = origin.RunId
                                     runAttempt = origin.Attempt; total = report.Counters.Total
                                     passed = report.Counters.Passed; failed = report.Counters.Failed; threshold = threshold |},
-                                 failure threshold report.Counters |]
-
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath outputPath)) |> ignore
-            let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
-            File.WriteAllText(outputPath, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
+                                 error |]
 
             for row, error in rows do
                 match error with
                 | Some reason -> reportError (sprintf "FAIL %s/%s/%s: %s" row.project row.rid row.``class`` reason)
                 | None -> ()
 
-            if Array.exists (snd >> Option.isSome) rows then 1 else 0
+            if Array.exists (snd >> Option.isSome) rows then
+                1
+            else
+                let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
+                let payload = JsonSerializer.Serialize(Array.map fst rows, options) + "\n"
+                let payloadBytes = System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier = false).GetBytes(payload)
+                publishNewFileWithHook beforePublish fullOutput payloadBytes
+                0
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
-                      || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException) ->
+                      || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException
+                      || error :? UnauthorizedAccessException || error :? ArgumentException || error :? NotSupportedException) ->
             reportError (sprintf "FAIL trx-counts: %s" error.Message)
             1
+
+    let private runWith reportError requireAncestor directory thresholdPath expectedRids outputPath =
+        runWithBeforePublish reportError requireAncestor ignore directory thresholdPath expectedRids outputPath
 
     let run root directory thresholdPath outputPath =
         let requireAncestor commit =
@@ -463,7 +672,7 @@ module TrxCounters =
         let origin = { Commit = "1111111111111111111111111111111111111111"; RunId = 7L; Attempt = 2L }
         File.WriteAllText(thresholds, """[{"class":"Sample","project":"Ghcp.CodecTests","threshold":2}]""")
 
-        let trx codeBase className outcomes total passed failed executionOffset =
+        let trxRun summaryOutcome executed codeBase className outcomes total passed failed executionOffset =
             let definitions =
                 outcomes
                 |> List.mapi (fun index _ ->
@@ -476,15 +685,22 @@ module TrxCounters =
                     sprintf """<UnitTestResult testId="t%d" executionId="e%d" outcome="%s"/>""" (index + 1) (index + 1) outcome)
                 |> String.concat ""
 
-            sprintf """<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions>%s</TestDefinitions><Results>%s</Results><ResultSummary><Counters total="%d" passed="%d" failed="%d"/></ResultSummary></TestRun>""" definitions results total passed failed
+            sprintf """<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><TestDefinitions>%s</TestDefinitions><Results>%s</Results><ResultSummary outcome="%s"><Counters total="%d" executed="%d" passed="%d" failed="%d"/></ResultSummary></TestRun>""" definitions results summaryOutcome total executed passed failed
+
+        let trx codeBase className outcomes total passed failed executionOffset =
+            trxRun "Completed" (passed + failed) codeBase className outcomes total passed failed executionOffset
 
         let windowsAssembly = @"C:\test\artifacts\Ghcp.CodecTests.dll"
         let sampleClass = "Ghcp.CodecTests.Platform.SampleTests"
-        let execute codeBase className total passed failed =
+        let executeRun summaryOutcome executed codeBase className total passed failed =
+            if File.Exists output then File.Delete output
             let outcomes = List.replicate passed "Passed" @ List.replicate failed "Failed"
-            File.WriteAllText(report, trx codeBase className outcomes total passed failed 0)
+            File.WriteAllText(report, trxRun summaryOutcome executed codeBase className outcomes total passed failed 0)
             writeCountOrigin classDirectory origin "tier1" "win-x64" "Ghcp.CodecTests" [ ("Sample", sha256File report) ]
             runWith ignore ignore runs thresholds [ "win-x64" ] output
+
+        let execute codeBase className total passed failed =
+            executeRun "Completed" (passed + failed) codeBase className total passed failed
 
         let plant = execute windowsAssembly
         let rejects (text: string) =
@@ -498,7 +714,9 @@ module TrxCounters =
         let mismatchedCounters = trx windowsAssembly sampleClass [ "Passed" ] 1 2 0 0
         let mismatchedOutcome = trx windowsAssembly sampleClass [ "Passed" ] 1 0 0 0
         let mismatchedExecution = trx windowsAssembly sampleClass [ "Passed" ] 1 1 0 1
-        let checkCounts rids = runWith ignore ignore runs thresholds rids output
+        let checkCounts rids =
+            if File.Exists output then File.Delete output
+            runWith ignore ignore runs thresholds rids output
         let linuxDirectory = Path.Combine(runs, "Ghcp.CodecTests", "linux-x64")
         Directory.CreateDirectory linuxDirectory |> ignore
         let linuxReport = Path.Combine(linuxDirectory, "Sample.trx")
@@ -530,11 +748,53 @@ module TrxCounters =
           "trx-counts.incomplete", (failure 2 { Total = 3; Passed = 2; Failed = 0 }).IsSome, "a non-completing result invalidates a run that meets its threshold"
           "trx-counts.zero-match", clean && plant sampleClass 0 0 0 = 1, "zero total invalidates a filtered run"
           "trx-counts.missing-rid", clean && plant sampleClass 2 2 0 = 0
-            && checkCounts [ "win-x64"; "linux-x64" ] = 1, "a missing tier-1 RID fails"
+            && checkCounts [ "win-x64"; "linux-x64" ] = 1
+            && not (File.Exists output), "a missing tier-1 RID fails without writing counts.json"
           "trx-counts.class-scope", clean && plant "Ghcp.CodecTests.SampleNamespace.OtherTests" 2 2 0 = 1,
             "the class (not its namespace) must match the filter"
           "trx-counts.project-scope", clean && plant "Ghcp.HostTests.SampleTests" 2 2 0 = 1
             && execute "/test/artifacts/Ghcp.HostTests.dll" sampleClass 2 2 0 = 1, "both the class and assembly must belong to the project"
           "trx-counts.counter-mismatch", clean && rejects mismatchedCounters && rejects mismatchedOutcome, "a forged Counters summary fails validation"
           "trx-counts.execution-mismatch", clean && rejects mismatchedExecution, "a result executionId must match its UnitTest Execution id"
+          "trx-counts.aborted-run", clean && executeRun "Aborted" 2 windowsAssembly sampleClass 2 2 0 = 1
+            && not (File.Exists output),
+            "a report the runner aborted is rejected even when its counters meet the threshold"
+          "trx-counts.executed-mismatch", clean && executeRun "Completed" 1 windowsAssembly sampleClass 2 2 0 = 1
+            && not (File.Exists output),
+            "an executed count below the pass count is rejected even when its counters meet the threshold"
+          "trx-counts.output-overlap",
+            (let thresholdsHash = sha256File thresholds
+             let reportHash = sha256File report
+             let overlapThresholds =
+                 runWith ignore ignore runs thresholds [ "win-x64" ] thresholds = 1
+                 && File.Exists thresholds
+                 && sha256File thresholds = thresholdsHash
+             let overlapReport =
+                 runWith ignore ignore runs thresholds [ "win-x64" ] report = 1
+                 && File.Exists report
+                 && sha256File report = reportHash
+             let created = plant sampleClass 2 2 0 = 0
+             let outputHash = if created && File.Exists output then sha256File output else ""
+             let overlapOutput =
+                 created
+                 && runWith ignore ignore runs thresholds [ "win-x64" ] output = 1
+                 && File.Exists output
+                 && sha256File output = outputHash
+             let raceOutput = Path.Combine(directory, "race-counts.json")
+             if File.Exists raceOutput then File.Delete raceOutput
+             let mutable stagedReady = false
+             let stagedExit =
+                 runWithBeforePublish ignore ignore (fun temp -> stagedReady <- not (File.Exists raceOutput) && File.Exists temp && sha256File temp = outputHash) runs thresholds [ "win-x64" ] raceOutput
+             let stagedClean = stagedExit = 0 && stagedReady && File.Exists raceOutput && sha256File raceOutput = outputHash
+             if File.Exists raceOutput then File.Delete raceOutput
+             let winnerPayload = System.Text.UTF8Encoding(false).GetBytes("""[{"winner":true}]""" + "\n")
+             let winnerHash = SHA256.HashData winnerPayload |> Convert.ToHexStringLower
+             let loserExit =
+                 runWithBeforePublish ignore ignore (fun _ -> publishNewFile raceOutput winnerPayload) runs thresholds [ "win-x64" ] raceOutput
+             let concurrentExclusive =
+                 loserExit = 1
+                 && File.Exists raceOutput
+                 && sha256File raceOutput = winnerHash
+             clean && overlapThresholds && overlapReport && overlapOutput && stagedClean && concurrentExclusive),
+            "existing output, input path, or concurrent publisher is refused without modifying or deleting existing files"
           "trx-counts.provenance", sidecarProofs (), "filtered reports reject mixed attempts, wrong jobs or RIDs, replayed digests and substituted bytes" ]

@@ -1,0 +1,203 @@
+[
+  {
+    "op": "dispatch",
+    "id": "hold0",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "hold1",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "hold2",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "hold3",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "hold4",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "hold5",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "hold6",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "hold7",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "hold8",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "hold9",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "c",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "a",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "b",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "snapshot"
+  },
+  {
+    "op": "release",
+    "id": "hold0"
+  },
+  {
+    "op": "release",
+    "id": "hold1"
+  },
+  {
+    "op": "release",
+    "id": "hold2"
+  },
+  {
+    "op": "release",
+    "id": "hold3"
+  },
+  {
+    "op": "release",
+    "id": "hold4"
+  },
+  {
+    "op": "release",
+    "id": "hold5"
+  },
+  {
+    "op": "release",
+    "id": "hold6"
+  },
+  {
+    "op": "release",
+    "id": "hold7"
+  },
+  {
+    "op": "release",
+    "id": "hold8"
+  },
+  {
+    "op": "release",
+    "id": "hold9"
+  },
+  {
+    "op": "release",
+    "id": "a"
+  },
+  {
+    "op": "release",
+    "id": "b"
+  },
+  {
+    "op": "release",
+    "id": "c"
+  },
+  {
+    "op": "snapshot"
+  }
+]

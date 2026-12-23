@@ -1,0 +1,348 @@
+{
+ "A1": {
+  "calledBeforeRelease": 10,
+  "order": [
+   "b0",
+   "b1",
+   "b2"
+  ],
+  "snapshot": {
+   "active": 10,
+   "concurrency": 10,
+   "pending": 0,
+   "maxPending": 1000,
+   "accountCooldown": false,
+   "modelCooldowns": 0
+  }
+ },
+ "A2": {
+  "status": 503,
+  "body": {
+   "error": {
+    "message": "Upstream queue full",
+    "type": "overloaded_error"
+   }
+  },
+  "retryAfterHeader": null,
+  "snapshot": {
+   "active": 1,
+   "concurrency": 1,
+   "pending": 2,
+   "maxPending": 2,
+   "accountCooldown": false,
+   "modelCooldowns": 0
+  }
+ },
+ "A3": {
+  "status": 529,
+  "retryAfter": "5",
+  "afterRelease": [
+   "Y-held",
+   "Y1"
+  ],
+  "afterY": [
+   "Y-held",
+   "Y1"
+  ],
+  "final": [
+   "Y-held",
+   "Y1",
+   "X1"
+  ],
+  "events": [
+   {
+    "event": "cooldown",
+    "decision": "installed",
+    "scope": "model",
+    "delayMs": 5000
+   },
+   {
+    "event": "budget",
+    "decision": "retry-limit",
+    "status": 529,
+    "scope": "model",
+    "delayMs": 5000,
+    "retryCount": 0
+   },
+   {
+    "event": "admission",
+    "decision": "queued"
+   },
+   {
+    "event": "admission",
+    "decision": "queued"
+   },
+   {
+    "event": "retry",
+    "decision": "recovered",
+    "status": 200,
+    "retryCount": 0
+   }
+  ]
+ },
+ "A4": {
+  "before": [],
+  "at2999": [],
+  "after": [
+   "Y"
+  ],
+  "snapshotAccountCooldownGone": false
+ },
+ "A5": {
+  "retryAfter": "1",
+  "snapshot": {
+   "active": 0,
+   "concurrency": 5,
+   "pending": 0,
+   "maxPending": 1000,
+   "accountCooldown": false,
+   "modelCooldowns": 0
+  }
+ },
+ "A6": {
+  "429-then-200": {
+   "calls": 2,
+   "status": 200,
+   "retryAfter": null,
+   "virtualMs": 10000,
+   "warns": [
+    "Upstream rate limited (429); retrying POST /chat/completions in 1s (attempt 1/1)"
+   ]
+  },
+  "529x3-max2": {
+   "calls": 3,
+   "status": 529,
+   "retryAfter": "4",
+   "virtualMs": 10000,
+   "warns": [
+    "Upstream overloaded (529); retrying POST /chat/completions in 1s (attempt 1/2)",
+    "Upstream overloaded (529); retrying POST /chat/completions in 2s (attempt 2/2)"
+   ]
+  },
+  "529x2-max0": {
+   "calls": 1,
+   "status": 529,
+   "retryAfter": "1",
+   "virtualMs": 5000,
+   "warns": []
+  },
+  "500-capacity": {
+   "calls": 1,
+   "status": 500,
+   "retryAfter": null,
+   "virtualMs": 5000,
+   "warns": []
+  },
+  "503-true": {
+   "calls": 2,
+   "status": 200,
+   "retryAfter": null,
+   "virtualMs": 10000,
+   "warns": [
+    "Upstream 503; retrying POST /chat/completions in 1s (attempt 1/2)"
+   ]
+  },
+  "408-true": {
+   "calls": 2,
+   "status": 200,
+   "retryAfter": null,
+   "virtualMs": 10000,
+   "warns": [
+    "Upstream 408; retrying POST /chat/completions in 1s (attempt 1/2)"
+   ]
+  },
+  "502-true": {
+   "calls": 2,
+   "status": 200,
+   "retryAfter": null,
+   "virtualMs": 10000,
+   "warns": [
+    "Upstream 502; retrying POST /chat/completions in 1s (attempt 1/2)"
+   ]
+  },
+  "429-none": {
+   "calls": 1,
+   "status": 429,
+   "retryAfter": "1",
+   "virtualMs": 5000,
+   "warns": []
+  }
+ },
+ "A7": {
+  "0": {
+   "calls": 3,
+   "retryDelays": [
+    0,
+    0
+   ]
+  },
+  "1": {
+   "calls": 3,
+   "retryDelays": [
+    2000,
+    4000
+   ]
+  },
+  "0.25": {
+   "calls": 3,
+   "retryDelays": [
+    500,
+    1000
+   ]
+  },
+  "0.5": {
+   "calls": 3,
+   "retryDelays": [
+    1000,
+    2000
+   ]
+  },
+  "0.75": {
+   "calls": 3,
+   "retryDelays": [
+    1500,
+    3000
+   ]
+  },
+  "0.9995": {
+   "calls": 3,
+   "retryDelays": [
+    1999,
+    3998
+   ]
+  }
+ },
+ "A8": {
+  "429@0": "0",
+  "529@0": "0",
+  "429@0.0004": "0",
+  "529@0.0004": "0",
+  "429@0.0005": "1",
+  "529@0.0005": "1",
+  "429@0.25": "1",
+  "529@0.25": "1",
+  "429@0.5": "1",
+  "529@0.5": "1",
+  "429@0.5005": "1",
+  "529@0.5005": "1",
+  "429@0.75": "2",
+  "529@0.75": "2",
+  "429@0.9995": "2",
+  "529@0.9995": "2",
+  "429 hdr 7": "7",
+  "429 hdr 2.5": "2.5",
+  "429 hdr Fri, 18 Dec 2026 00:00:10 GMT": "Fri, 18 Dec 2026 00:00:10 GMT",
+  "429 hdr soon": "1",
+  "429 hdr -1": "1"
+ },
+ "A9": {
+  "\"0\"": 0,
+  "\"3\"": 3000,
+  "\"2.5\"": 2500,
+  "\"0.0001\"": 1,
+  "\" 3\"": 3000,
+  "\"3 \"": 3000,
+  "\"1e3\"": null,
+  "\"-1\"": null,
+  "\"+3\"": null,
+  "\"Infinity\"": null,
+  "\"\"": null,
+  "\"Fri, 18 Dec 2026 00:00:10 GMT\"": 10000,
+  "\"Fri, 18 Dec 2026 00:00:10 UTC\"": null,
+  "\"Thu, 17 Dec 2026 00:00:10 GMT\"": 0,
+  "\"friday\"": null,
+  "date-header-ref": 6000
+ },
+ "A10": {
+  "calls": 1,
+  "status": 429,
+  "retryAfter": "10",
+  "events": [
+   {
+    "event": "grant",
+    "decision": "granted"
+   },
+   {
+    "event": "cooldown",
+    "decision": "installed",
+    "scope": "account",
+    "delayMs": 10000
+   },
+   {
+    "event": "budget",
+    "decision": "server-delay-exceeds-budget",
+    "status": 429,
+    "scope": "account",
+    "delayMs": 10000,
+    "retryCount": 0
+   }
+  ]
+ },
+ "A11": {
+  "ECONNREFUSED/max0": {
+   "calls": 1,
+   "outcome": "TypeError:ECONNREFUSED"
+  },
+  "ECONNREFUSED/max1": {
+   "calls": 2,
+   "outcome": 200
+  },
+  "BunConnectionRefused/max0": {
+   "calls": 1,
+   "outcome": "Error:ConnectionRefused"
+  },
+  "BunConnectionRefused/max1": {
+   "calls": 2,
+   "outcome": 200
+  },
+  "ENOTFOUND/max0": {
+   "calls": 1,
+   "outcome": "Error:ENOTFOUND"
+  },
+  "ENOTFOUND/max1": {
+   "calls": 2,
+   "outcome": 200
+  },
+  "ECONNRESET/max0": {
+   "calls": 1,
+   "outcome": "Error:ECONNRESET"
+  },
+  "ECONNRESET/max1": {
+   "calls": 1,
+   "outcome": "Error:ECONNRESET"
+  },
+  "TimeoutError/max0": {
+   "calls": 1,
+   "outcome": "TimeoutError:23"
+  },
+  "TimeoutError/max1": {
+   "calls": 1,
+   "outcome": "TimeoutError:23"
+  },
+  "generic/max0": {
+   "calls": 1,
+   "outcome": "TypeError:"
+  },
+  "generic/max1": {
+   "calls": 1,
+   "outcome": "TypeError:"
+  }
+ },
+ "A12": {
+  "name": "TerminalUpstreamRecoveryError",
+  "status": 529,
+  "body": {
+   "error": {
+    "message": "The selected upstream model is temporarily overloaded.",
+    "type": "overloaded_error"
+   }
+  },
+  "retryAfter": "30"
+ },
+ "A13": {
+  "pendingBefore": 2,
+  "pendingAfter": 1,
+  "abortName": "AbortError",
+  "secondGranted": 1
+ }
+}

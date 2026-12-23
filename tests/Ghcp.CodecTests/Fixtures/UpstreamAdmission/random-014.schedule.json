@@ -1,0 +1,105 @@
+[
+  {
+    "op": "dispatch",
+    "id": "r00",
+    "model": "gpt-4.1",
+    "retryClass": "None",
+    "outcomes": [
+      {
+        "error": "timeout"
+      },
+      {
+        "status": 529
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "advance",
+    "ms": 3367
+  },
+  {
+    "op": "dispatch",
+    "id": "r01",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 502
+      },
+      {
+        "error": "timeout"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "release",
+    "id": "r01"
+  },
+  {
+    "op": "dispatch",
+    "id": "r02",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      },
+      {
+        "error": "dns"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "r03",
+    "model": "gpt-4.1",
+    "retryClass": "EffectFree",
+    "outcomes": [
+      {
+        "status": 200
+      },
+      {
+        "status": 529
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "advance",
+    "ms": 3175
+  },
+  {
+    "op": "release",
+    "id": "r00"
+  },
+  {
+    "op": "release",
+    "id": "r01"
+  },
+  {
+    "op": "release",
+    "id": "r02"
+  },
+  {
+    "op": "release",
+    "id": "r03"
+  },
+  {
+    "op": "advance",
+    "ms": 125000
+  },
+  {
+    "op": "snapshot"
+  }
+]

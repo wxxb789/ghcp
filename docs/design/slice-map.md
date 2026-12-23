@@ -50,6 +50,7 @@ src/Ghcp/
                                        of kill grace if the root was still running, ArgumentList only (0004b)
     IEditorInstallProbe.cs             ordered version commands (empty on Windows) and the VS Code package.json
                                        candidates, one parity list on every OS (0004b)
+    IApprovalConsole.cs                interactive key input for `--manual`; cross-platform BCL implementation
     IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync (Ready | Installable |
                                        Unavailable(cause)), ListAccountsAsync, AcquireSilentAsync(homeAccountId),
                                        SignInAsync(account | loginHint), GetInstallState() -> M365BackendInstallState
@@ -80,7 +81,8 @@ src/Ghcp/
                                        JsonRewriteEngine JsonRewritePredicates JsonRewriteProducers JsonRewriteMessagesProducers
                                        RequestFacts RequestFactsScanner SubagentMarkerText
                                        SubagentMarkerPayload SubagentMarkerValue
-    Wire/                              ClientProtocol UpstreamWire
+    Wire/                              ClientProtocol UpstreamWire OverloadFallbackMap
+    InboundGuard/                      IRequestGuard (after syntax checking and before schema validation)
     UpstreamCredentials/               IUpstreamBearerSource UpstreamBearer CopilotBearerUnavailableException (consumed by UpstreamDispatcher, implemented by CopilotBearerSource & M365)
     LoopbackPeer/                      LoopbackPeer.IsLoopback(IPAddress?) pure predicate (no I/O; the 403 filter is the
                                        `LoopbackPeerGuard` Feature slice)
@@ -109,6 +111,7 @@ src/Ghcp/
     ChatCompletions/  Messages/  MessagesCountTokens/  Responses/  ResponsesResources/  ResponsesEmulator/
     # --- generative pipeline (one implementation for all three generative routes) ---
     GenerativePipeline/                GenerativePipelineRunner PatchOutcome, owns the request lease for all tiers
+                                       OverloadFallbackEligibility OverloadFallbackModelDisclosure
     WireSelection/                     WireSelector WireSelection PassthroughDecision CopilotFidelityTable
                                        SemanticFieldList IgnoredFieldList
     ModelResolution/  ModelRoutingPolicy/
@@ -121,9 +124,12 @@ src/Ghcp/
     LoopbackPeerGuard/                 LoopbackPeerGuardFilter (403 endpoint filter, Goal 0004)
     # --- upstream access ---
     UpstreamDispatch/                  UpstreamDispatcher CopilotHttpClientSetup UpstreamTrustAnchors
-    UpstreamAdmission/  UpstreamRecovery/  CopilotRequestHeaders/
+                                       UpstreamRetryClass UpstreamAttempt UpstreamExchange TerminalCapacityException UpstreamTimeoutPolicy
+    UpstreamAdmission/                 UpstreamAdmissionQueue AdmissionLease AdmissionRequest IUpstreamAdmissionObserver
+    UpstreamRecovery/                  UpstreamRecoveryOptions RetryAfterValue ConnectionEstablishmentClassifier UpstreamRecoveryRecord
+    CopilotRequestHeaders/             EditorVersionResolver (0004b)
     ModelCatalog/  UpstreamProxyFromEnv/ (Goal 0004)
-    RequestRateLimit/  ManualApproval/
+    RequestGuard/                      RequestGuardChain RequestRateLimiter ManualApprovalGate
     # --- credentials and targets ---
     GitHubTokenStore/  GitHubDeviceFlow/  CopilotTokenExchange/  GitHubEnterpriseDomain/  GhcProxyImport/
     M365Target/  M365TargetGate/  M365BrokerCredential/  AccountRouting/  AccountRegistry/
@@ -154,7 +160,9 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `ChatCompletions`, `Messages` | `GenerativePipeline` (runner entry point only) |
 | `Responses` | `GenerativePipeline` (runner entry point only), `OpenAiChatProtocol` (`OpenAiErrorEncoder`) |
 | `ResponsesResources` | `OpenAiResponsesProtocol`, `CopilotResponsesWire`, `OpenAiChatProtocol` |
-| `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `RequestActivity` |
+| `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `UpstreamRecovery`, `RequestActivity` |
+| `UpstreamDispatch` | `UpstreamAdmission`, `UpstreamRecovery` |
+| `UpstreamAdmission` | `UpstreamRecovery` (cooldown scope and local errors) |
 | `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile: `CopilotRequestContext`, `SubagentMarker`, `InitiatorResolution`), `Kernel/JsonRewrite` |
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |

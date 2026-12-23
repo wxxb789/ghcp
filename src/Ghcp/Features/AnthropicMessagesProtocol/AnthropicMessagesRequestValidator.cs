@@ -38,14 +38,18 @@ public sealed partial class AnthropicMessagesRequestValidator
         ReadOnlyMemory<byte> body,
         string? contentType,
         bool acceptToolReference = false) =>
-        ValidateCore(body, contentType, acceptToolReference);
+        ValidateSchema(body, contentType, ParseSyntax(body, contentType), acceptToolReference);
 
-    private static AnthropicMessagesValidationResult ValidateCore(
+    internal static JsonRewriteParseResult? ParseSyntax(ReadOnlyMemory<byte> body, string? contentType) =>
+        IsJsonContentType(contentType) ? JsonRewriteParser.Parse(body, rejectDuplicateKeys: true) : null;
+
+    internal static AnthropicMessagesValidationResult ValidateSchema(
         ReadOnlyMemory<byte> body,
         string? contentType,
-        bool acceptToolReference)
+        JsonRewriteParseResult? parsed,
+        bool acceptToolReference = false)
     {
-        if (!IsJsonContentType(contentType))
+        if (parsed is null)
         {
             string received = contentType is null ? "undefined" : "string";
             return FailureIssue(
@@ -55,7 +59,6 @@ public sealed partial class AnthropicMessagesRequestValidator
                 "object");
         }
 
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true);
         if (!parsed.Success)
         {
             return AnthropicMessagesValidationResult.Failure(ProxyError.InvalidRequest(400, "Bad Request"));

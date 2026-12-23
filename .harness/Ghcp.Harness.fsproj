@@ -64,6 +64,7 @@
     <Compile Include="Publish.fs" />
     <Compile Include="SmokeSupport.fs" />
     <Compile Include="SmokeChat.fs" />
+    <Compile Include="SmokeRecovery.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />

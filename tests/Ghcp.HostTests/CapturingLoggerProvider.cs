@@ -7,13 +7,22 @@ public sealed class CapturingLoggerProvider : ILoggerProvider
 {
     public ConcurrentQueue<string> Messages { get; } = new();
 
-    public ILogger CreateLogger(string categoryName) => new CapturingLogger(categoryName, Messages);
+    public ConcurrentQueue<LogRecord> Records { get; } = new();
+
+    public ILogger CreateLogger(string categoryName) => new CapturingLogger(categoryName, this);
 
     public void Dispose()
     {
     }
 
-    private sealed class CapturingLogger(string category, ConcurrentQueue<string> messages) : ILogger
+    public sealed record LogRecord(
+        LogLevel Level,
+        string Category,
+        EventId EventId,
+        string Message,
+        IReadOnlyDictionary<string, object?> State);
+
+    private sealed class CapturingLogger(string category, CapturingLoggerProvider provider) : ILogger
     {
         public IDisposable? BeginScope<TState>(TState state)
             where TState : notnull => null;
@@ -27,13 +36,25 @@ public sealed class CapturingLoggerProvider : ILoggerProvider
             Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
-            string rendered = $"[{logLevel}] {category}: {formatter(state, exception)}";
+            string message = formatter(state, exception);
+            string rendered = $"[{logLevel}] {category}: {message}";
             if (exception is not null)
             {
                 rendered += " | " + exception.Message;
             }
 
-            messages.Enqueue(rendered);
+            provider.Messages.Enqueue(rendered);
+
+            var properties = new Dictionary<string, object?>(StringComparer.Ordinal);
+            if (state is IEnumerable<KeyValuePair<string, object?>> structured)
+            {
+                foreach ((string key, object? value) in structured)
+                {
+                    properties[key] = value;
+                }
+            }
+
+            provider.Records.Enqueue(new LogRecord(logLevel, category, eventId, message, properties));
         }
     }
 }

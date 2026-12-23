@@ -1,4 +1,5 @@
 using Ghcp.Platform;
+using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -18,15 +19,17 @@ public static class GhcpOptionsResolver
         IOwnerOnlyFileStore fileStore,
         string configFilePath,
         Action<string> warn,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        ILogger? configurationLogger = null)
     {
         ArgumentNullException.ThrowIfNull(inputs);
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentNullException.ThrowIfNull(fileStore);
         ArgumentNullException.ThrowIfNull(warn);
 
+        configurationLogger ??= new ConfigurationWarningLogger(warn);
         GhcpConfigFile file = await new ConfigFileReader(fileStore)
-            .ReadAsync(configFilePath, warn, cancellationToken);
+            .ReadAsync(configFilePath, warn, cancellationToken, configurationLogger);
 
         WritePendingKeysWarning(file, warn);
 
@@ -71,6 +74,23 @@ public static class GhcpOptionsResolver
                 ClaudeHaiku = ResolveFallback(
                     environment, GhcpEnvironment.ModelFallbackClaudeHaiku, file.ModelFallback?.ClaudeHaiku),
             },
+            RateLimitSeconds = ResolveInteger(inputs.RateLimitSeconds, "rate-limit", 0,
+                "Rate limiting disabled.", null, 0, configurationLogger),
+            IdleTimeoutSeconds = ResolveIdleTimeout(inputs.IdleTimeoutSeconds, configurationLogger),
+            UpstreamTimeoutSeconds = ResolveInteger(inputs.UpstreamTimeoutSeconds, "upstream-timeout", 0,
+                "Falling back to default (1800s).", null, GhcpRuntimeOptions.DefaultUpstreamTimeoutSeconds, configurationLogger),
+            UpstreamQueueConcurrency = ResolveInteger(inputs.UpstreamQueueConcurrency, "upstream-queue-concurrency", 1,
+                "Using default upstream queue concurrency.", file.UpstreamQueueConcurrency, GhcpRuntimeOptions.DefaultUpstreamQueueConcurrency, configurationLogger),
+            UpstreamQueueMaxRetries = ResolveBoundedInteger(inputs.UpstreamQueueMaxRetries, "upstream-queue-retries", 0, 2,
+                "Using default upstream queue retry count.", file.UpstreamQueueMaxRetries, GhcpRuntimeOptions.DefaultUpstreamQueueMaxRetries, configurationLogger),
+            UpstreamRecoveryBudgetSeconds = ResolveBoundedInteger(inputs.UpstreamRecoveryBudgetSeconds, "upstream-recovery-budget", 1, 120,
+                "Using default upstream recovery budget.", file.UpstreamRecoveryBudgetSeconds, GhcpRuntimeOptions.DefaultUpstreamRecoveryBudgetSeconds, configurationLogger),
+            UpstreamQueueBaseDelaySeconds = ResolveInteger(inputs.UpstreamQueueBaseDelaySeconds, "upstream-queue-base-delay", 0,
+                "Using default upstream queue base delay.", file.UpstreamQueueBaseDelaySeconds, GhcpRuntimeOptions.DefaultUpstreamQueueBaseDelaySeconds, configurationLogger),
+            UpstreamQueueMaxDelaySeconds = ResolveInteger(inputs.UpstreamQueueMaxDelaySeconds, "upstream-queue-max-delay", 0,
+                "Using default upstream queue max delay.", file.UpstreamQueueMaxDelaySeconds, GhcpRuntimeOptions.DefaultUpstreamQueueMaxDelaySeconds, configurationLogger),
+            Wait = ResolveSwitch(inputs.Wait),
+            Manual = ResolveSwitch(inputs.Manual),
             File = file,
         };
     }
@@ -119,6 +139,69 @@ public static class GhcpOptionsResolver
 
         return new Sourced<int>(port, GhcpOptionSource.CommandLine);
     }
+
+    private static Sourced<int> ResolveBoundedInteger(
+        string? raw,
+        string option,
+        int minimum,
+        int maximum,
+        string fallbackMessage,
+        int? fileValue,
+        int defaultValue,
+        ILogger logger)
+    {
+        Sourced<long> resolved = ResolveInteger(raw, option, minimum, fallbackMessage, fileValue, defaultValue, logger, maximum);
+        return new Sourced<int>((int)resolved.Value, resolved.Source);
+    }
+
+    private static Sourced<long> ResolveInteger(
+        string? raw,
+        string option,
+        long minimum,
+        string fallbackMessage,
+        long? fileValue,
+        long defaultValue,
+        ILogger logger,
+        long maximum = IntegerArguments.MaximumSafeInteger)
+    {
+        if (raw is not null)
+        {
+            if (IntegerArguments.TryParseSafe(raw, out long value) && value >= minimum && value <= maximum)
+            {
+                return new Sourced<long>(value, GhcpOptionSource.CommandLine);
+            }
+
+            ConfigurationWarningLogger.InvalidNumericOption(logger, option, raw, fallbackMessage);
+        }
+
+        return fileValue is { } configured
+            ? new Sourced<long>(configured, GhcpOptionSource.ConfigFile)
+            : new Sourced<long>(defaultValue, GhcpOptionSource.Default);
+    }
+
+    private static Sourced<int?> ResolveIdleTimeout(string? raw, ILogger logger)
+    {
+        if (raw is null)
+        {
+            return new Sourced<int?>(GhcpRuntimeOptions.DefaultIdleTimeoutSeconds, GhcpOptionSource.Default);
+        }
+
+        if (!IntegerArguments.TryParseSafe(raw, out long seconds))
+        {
+            ConfigurationWarningLogger.InvalidNumericOption(logger, "idle-timeout", raw, "Falling back to Kestrel default.");
+            return new Sourced<int?>(null, GhcpOptionSource.Default);
+        }
+
+        if (seconds > 255)
+        {
+            throw new GhcpUsageException("--idle-timeout must be 255 seconds or less.");
+        }
+
+        return new Sourced<int?>((int)seconds, GhcpOptionSource.CommandLine);
+    }
+
+    private static Sourced<bool> ResolveSwitch(bool value) =>
+        new(value, value ? GhcpOptionSource.CommandLine : GhcpOptionSource.Default);
 
     private static Sourced<UpstreamProxyMode> ResolveUpstreamProxyMode(
         bool proxyEnvFlag,

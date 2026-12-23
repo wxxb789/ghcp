@@ -1,0 +1,237 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamTimeoutTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamTimeoutPolicy.cs:18
+-         if (duration == TimeSpan.Zero || caller.IsCancellationRequested)
++         if (caller.IsCancellationRequested)
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed StandaloneChatWriterStillCancelsBlockedFlushOnClientAbort(True) (179ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed StandaloneChatWriterStillCancelsBlockedFlushOnClientAbort(False) (179ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed ZeroDisablesDeadlineForPendingFetch (711ms)
+  [Test Failure] OperationCanceledException: OperationCanceled
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] OperationCanceledException: OperationCanceled
+    at System.Threading.CancellationToken.ThrowOperationCanceledException()
+    at System.Threading.CancellationToken.ThrowIfCancellationRequested()
+    at Ghcp.Features.UpstreamDispatch.UpstreamDispatcher.SendAsync(UpstreamAttempt attempt, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\src\Ghcp\Features\UpstreamDispatch\UpstreamDispatcher.cs:95
+    at Ghcp.Features.ModelCatalog.ModelCatalog.LoadAsync(CancellationToken cancellationToken, UpstreamTimeoutPolicy timeout) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:126
+    at Ghcp.Features.ModelCatalog.ModelCatalog.InitializeAsync(CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\src\Ghcp\Features\ModelCatalog\ModelCatalog.cs:41
+    at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, Action`1 configureBuilder, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\src\Ghcp\Hosting\GhcpApplication.cs:122
+    at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, Action`1 configureBuilder, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\src\Ghcp\Hosting\GhcpApplication.cs:127
+    at Ghcp.HostTests.HostFixture.StartAsync(Nullable`1 errorStatus, Boolean refuseChat, String captureDirectory, Boolean holdStream, String modelsBody, Func`2 wrapPrimary, String editorVersion, Boolean useFunctionApplyPatch, TimeProvider timeProvider, Func`1 jitter, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int32 upstreamRecoveryBudgetSeconds, Int64 upstreamQueueBaseDelaySeconds, Int64 upstreamQueueMaxDelaySeconds, Int64 upstreamTimeoutSeconds, OverloadFallbackMap overloadFallbacks, Action`1 configureBuilder, Int64 rateLimitSeconds, Boolean wait, Boolean manual, Nullable`1 idleTimeoutSeconds, String sourcePath) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\HostFixture.cs:224
+    at Ghcp.HostTests.HostFixture.StartAsync(Nullable`1 errorStatus, Boolean refuseChat, String captureDirectory, Boolean holdStream, String modelsBody, Func`2 wrapPrimary, String editorVersion, Boolean useFunctionApplyPatch, TimeProvider timeProvider, Func`1 jitter, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int32 upstreamRecoveryBudgetSeconds, Int64 upstreamQueueBaseDelaySeconds, Int64 upstreamQueueMaxDelaySeconds, Int64 upstreamTimeoutSeconds, OverloadFallbackMap overloadFallbacks, Action`1 configureBuilder, Int64 rateLimitSeconds, Boolean wait, Boolean manual, Nullable`1 idleTimeoutSeconds, String sourcePath) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\HostFixture.cs:253
+    at Ghcp.HostTests.UpstreamTimeoutTests.ZeroDisablesDeadlineForPendingFetch(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\UpstreamTimeoutTests.cs:536
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed ConcurrentColdModelsRequestsKeepTheirDeadlineWithOrWithoutTakingOver(True) (947ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ConcurrentColdModelsRequestsKeepTheirDeadlineWithOrWithoutTakingOver(False) (947ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineBeforeHeadersMapsToRouteDialect(/usage) (966ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed TotalDeadlineBeforeHeadersMapsToRouteDialect(/v1/chat/completions) (975ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed TotalDeadlineCancelsAFlushStalledAfterTheFirstFrame(/v1/messages, AnthropicMessages) (765ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream rate limited (429); retrying POST /chat/completions in 30s (attempt 1/1)
+
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+      Copilot token lease field clamped: expires_at 1797916404 is out of range (above ceiling); clamped to +86400s.
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+      Copilot token lease field clamped: expires_at 1797916404 is out of range (above ceiling); clamped to +86400s.
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+passed TotalDeadlineBeforeHeadersMapsToRouteDialect(/v1/messages) (983ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+      Copilot token lease field clamped: expires_at 1797916404 is out of range (above ceiling); clamped to +86400s.
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+passed TotalDeadlineCancelsAFlushStalledAfterTheFirstFrame(/v1/chat/completions, OpenAiChat) (983ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+      Rate limit reached. Waiting 10 seconds before proceeding...
+Shutting down gracefully...
+passed TotalDeadlineBeforeHeadersMapsToRouteDialect(/v1/responses) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/messages) (739ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/responses) (818ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TranslatedMessagesFallbackSharesOriginalDeadline(True) (998ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+      Copilot token lease field clamped: expires_at 1797916404 is out of range (above ceiling); clamped to +86400s.
+
+passed TranslatedMessagesDeadlineCancelsAFlushStalledAfterTheFirstFrame (867ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TranslatedMessagesFallbackSharesOriginalDeadline(False) (859ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DeadlineCountsTimeSpentBackingOff (1s 007ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream rate limited (429); retrying POST /chat/completions in 30s (attempt 1/1)
+    
+    
+  Error output
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/chat/completions) (1s 013ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SharedDeadlineWhileFallbackIsQueuedPreservesSourceError (1s 016ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineUnderKestrelFlowControlEndsWithCleanEof(/v1/responses) (889ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+          Copilot token lease field clamped: expires_at 1797916404 is out of range (above ceiling); clamped to +86400s.
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    
+  Error output
+passed TotalDeadlineUnderKestrelFlowControlEndsWithCleanEof(/v1/chat/completions) (875ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+          Copilot token lease field clamped: expires_at 1797916404 is out of range (above ceiling); clamped to +86400s.
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    
+  Error output
+passed TotalDeadlineCancelsAFlushStalledAfterTheFirstFrame(/v1/responses, OpenAiResponses) (876ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed DeadlineWhileQueuedDoesNotSendTheTimedOutRequest (1s 034ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineUnderKestrelFlowControlEndsWithCleanEof(/v1/messages) (888ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+          Copilot token lease field clamped: expires_at 1797916404 is out of range (above ceiling); clamped to +86400s.
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    
+  Error output
+passed RateLimitWaitIsNotPartOfUpstreamDeadline (1s 085ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+          Rate limit reached. Waiting 10 seconds before proceeding...
+    Shutting down gracefully...
+    
+  Error output
+passed TranslatedMessagesDeadlineUnderDefaultKestrelReleasesPipelineOnPersistentBackpressure (1s 120ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+          Copilot token lease field clamped: expires_at 1797916404 is out of range (above ceiling); clamped to +86400s.
+    
+    
+  Error output
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+25/x1/?0] (2s 254ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 26
+  failed: 1
+  succeeded: 25
+  skipped: 0
+  duration: 3s 895ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

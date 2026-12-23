@@ -1,0 +1,58 @@
+commit: b3960a62ab580ee7c5379ef30e353becef569f8d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/CapacityKeepsValidHeaderAndReplacesInvalidHeader*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:376
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, 2·5, 2·5) (584ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, 7, 7) (584ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, Fri, 18 Dec 2026 00:00:10 GMT, Fri, 18 Dec 2026 00:00:10 GMT) (584ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(429, soon, 1) (584ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, null, 1) (584ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed CapacityKeepsValidHeaderAndReplacesInvalidHeader(529, -1, 1) (584ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+6/x0/?0] (1s 261ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 6
+  failed: 0
+  succeeded: 6
+  skipped: 0
+  duration: 1s 651ms

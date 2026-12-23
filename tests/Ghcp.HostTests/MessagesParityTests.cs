@@ -568,7 +568,8 @@ public sealed class MessagesParityTests
         var buffer = new byte[4096];
         while (true)
         {
-            int read = await stream.ReadAsync(buffer, 0, buffer.Length, ct).WaitAsync(TimeSpan.FromSeconds(5), ct);
+            int read = await stream.ReadAsync(buffer, 0, buffer.Length, ct)
+                .WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
             if (read == 0)
             {
                 throw new InvalidOperationException("upstream closed before first frame");

@@ -1,0 +1,49 @@
+commit: 8ad474f6bd19a820d32279a607e3d96782e649f7
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/RequestRateLimiterTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/RequestGuard/RequestRateLimiter.cs:51
+Running tests from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FractionalFinalMillisecondStillWaitsForTheBoundary (37ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(one-millisecond-before) (96ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(round-warning-up) (96ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(wait-after-idle-gap) (74ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(wait-claims-consecutive-slots) (74ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(zero-no-wait) (95ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed WallClockChangesCannotReopenOrExtendTheSlot (52ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(wait-accounts-for-elapsed-time) (74ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ClientAbortDoesNotReturnItsReservedSlot (66ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(exact-boundary) (89ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(after-boundary) (88ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(immediate-denial) (96ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(refusal-does-not-renew) (86ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullWaitQueueRejectsWithoutAdvancingTheSchedule (61ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MaximumSafeIntegerIntervalQueuesWithoutOverflowingTheTimer (91ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(zero-wait) (67ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(first) (66ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+17/x0/?0] (1s 337ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 17
+  failed: 0
+  succeeded: 17
+  skipped: 0
+  duration: 1s 888ms

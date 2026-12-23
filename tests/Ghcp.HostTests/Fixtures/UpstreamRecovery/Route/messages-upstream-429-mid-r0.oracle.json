@@ -1,0 +1,9 @@
+{
+  "status": 429,
+  "contentType": "application/json",
+  "headers": {
+    "retry-after": "1"
+  },
+  "body": "{\"type\":\"error\",\"error\":{\"message\":\"[1,2]\",\"type\":\"rate_limit_error\"}}",
+  "upstreamCalls": 1
+}

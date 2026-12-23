@@ -156,6 +156,7 @@ public static class OpenAiResponsesRequestScanner
                 ? maxValue
                 : null;
         string? reasoningEffort = null;
+        bool reasoningEffortRequested = false;
         bool generateSummaryPresent = false;
         bool summaryNonNull = false;
         if (root.FindProperty("reasoning") is { Kind: JsonRewriteNodeKind.ObjectValue } reasoning)
@@ -163,21 +164,26 @@ public static class OpenAiResponsesRequestScanner
             generateSummaryPresent = reasoning.FindProperty("generate_summary") is not null;
             JsonRewriteNode? summary = reasoning.FindProperty("summary");
             summaryNonNull = summary is not null && summary.Kind != JsonRewriteNodeKind.Null;
-            if (reasoning.FindProperty("effort") is { Kind: JsonRewriteNodeKind.StringValue } effortNode
-                && effortNode.TryGetString(out string? effort))
+            if (reasoning.FindProperty("effort") is { } effortNode)
             {
-                reasoningEffort = effort;
+                if (effortNode.Kind == JsonRewriteNodeKind.StringValue)
+                {
+                    _ = effortNode.TryGetString(out reasoningEffort);
+                }
+
+                reasoningEffortRequested = reasoningEffort != "none";
             }
         }
 
         bool promptCacheRetentionPresent = root.FindProperty("prompt_cache_retention") is not null;
         bool promptPropertyPresent = root.FindProperty("prompt") is not null;
         bool promptNonNull = root.FindProperty("prompt") is { Kind: not JsonRewriteNodeKind.Null };
-        int mcpConnectorIndex = FindMcpConnectorIndex(root.FindProperty("tools"));
+        JsonRewriteNode? tools = root.FindProperty("tools");
+        int mcpConnectorIndex = FindMcpConnectorIndex(tools);
 
         int applyPatchCount = 0;
         int functionSchemaCount = 0;
-        if (root.FindProperty("tools") is { Kind: JsonRewriteNodeKind.Array } tools)
+        if (tools is { Kind: JsonRewriteNodeKind.Array })
         {
             List<JsonRewriteNode> elements = tools.Elements!;
             for (int index = 0; index < elements.Count; index++)
@@ -224,6 +230,7 @@ public static class OpenAiResponsesRequestScanner
         bool streamTrue = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.True };
         bool streamNull = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.Null };
         bool storeChanged = root.FindProperty("store") is not { Kind: JsonRewriteNodeKind.False };
+        JsonRewriteNode? format = root.FindProperty("text")?.FindProperty("format");
 
         return new OpenAiResponsesRequestFacts
         {
@@ -236,6 +243,11 @@ public static class OpenAiResponsesRequestScanner
             GenericFacts = genericFacts,
             Marker = marker,
             StreamTrue = streamTrue,
+            HasTools = tools is { Kind: JsonRewriteNodeKind.Array, Elements.Count: > 0 },
+            ParallelToolCalls = root.FindProperty("parallel_tool_calls") is { Kind: JsonRewriteNodeKind.True },
+            FallbackVision = JsonVisionContent.Contains(input),
+            ReasoningEffortRequested = reasoningEffortRequested,
+            StructuredOutputRequested = format?.FindProperty("type") is not null && GetString(format, "type") != "text",
             StreamNull = streamNull,
             StoreChanged = storeChanged,
             InstructionsEmptied = instructionsEmptied,

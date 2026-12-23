@@ -1,0 +1,12 @@
+{
+  "concurrency": 3,
+  "maxQueueDepth": 7,
+  "maxRetries": 0,
+  "recoveryBudgetMs": 5000,
+  "baseDelayMs": 2000,
+  "maxDelayMs": 60000,
+  "random": 0.75,
+  "seed": 163,
+  "startTime": "2026-12-19T00:00:00.000Z",
+  "virtualClock": true
+}

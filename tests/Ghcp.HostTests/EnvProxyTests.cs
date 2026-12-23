@@ -14,8 +14,8 @@ namespace Ghcp.HostTests;
 
 public sealed class EnvProxyTests
 {
-    [Test]
-    public async Task ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub()
+    [Test, Timeout(10_000)]
+    public async Task ProxyFromEnvironmentRoutesTheExchangeCatalogAndChatThroughTheStub(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
         using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
@@ -25,8 +25,8 @@ public sealed class EnvProxyTests
         {
             TestHostEnvironment environment = ProxyEnvironment(("HTTP_PROXY", $"http://127.0.0.1:{proxy.Port}"));
 
-            await using RealProduct product = await RealProduct.StartAsync(mock.Url, EnvProxy.Create(environment));
-            await product.SendChatAsync();
+            await using RealProduct product = await RealProduct.StartAsync(mock.Url, EnvProxy.Create(environment), ct);
+            await product.SendChatAsync(ct);
         }
         catch (Exception ex)
         {
@@ -42,8 +42,8 @@ public sealed class EnvProxyTests
         await Assert.That(mock.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(1);
     }
 
-    [Test]
-    public async Task NoProxyMatchLeavesTheStubLogEmpty()
+    [Test, Timeout(10_000)]
+    public async Task NoProxyMatchLeavesTheStubLogEmpty(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
         using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
@@ -53,14 +53,13 @@ public sealed class EnvProxyTests
             ("HTTP_PROXY", $"http://127.0.0.1:{proxy.Port}"),
             ("NO_PROXY", mock.Authority));
 
-        await using RealProduct product = await RealProduct.StartAsync(mock.Url, EnvProxy.Create(environment));
-        await product.SendChatAsync();
+        await using RealProduct product = await RealProduct.StartAsync(mock.Url, EnvProxy.Create(environment), ct);
+        await product.SendChatAsync(ct);
 
         await Assert.That(proxy.Entries.Count).IsEqualTo(0);
     }
 
-    [Test]
-    [Timeout(20_000)]
+    [Test, Timeout(10_000)]
     public async Task ProxyEnvFlagRoutesTheExchangeCatalogAndChatThroughTheStub(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
@@ -89,8 +88,7 @@ public sealed class EnvProxyTests
         }
     }
 
-    [Test]
-    [Timeout(20_000)]
+    [Test, Timeout(10_000)]
     public async Task OffModeNeverReadsTheProxyVariables(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
@@ -118,8 +116,8 @@ public sealed class EnvProxyTests
         }
     }
 
-    [Test]
-    public async Task UserInfoReachesTheStubAsBasicProxyAuthorization()
+    [Test, Timeout(10_000)]
+    public async Task UserInfoReachesTheStubAsBasicProxyAuthorization(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
         using ProxyLogDirectory log = ProxyLogDirectory.Create("ghcp-proxy");
@@ -131,18 +129,18 @@ public sealed class EnvProxyTests
         TestHostEnvironment environment = ProxyEnvironment(
             ("HTTP_PROXY", $"http://u:p@127.0.0.1:{proxy.Port}"));
 
-        await using RealProduct product = await RealProduct.StartAsync(mock.Url, EnvProxy.Create(environment));
-        await product.SendChatAsync();
+        await using RealProduct product = await RealProduct.StartAsync(mock.Url, EnvProxy.Create(environment), ct);
+        await product.SendChatAsync(ct);
 
         await Assert.That(proxy.Entries.Any(e => e.ProxyAuthorization == "Basic dTpw")).IsTrue();
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     [Arguments("socks5h://u:p@127.0.0.1:1")]
     [Arguments("socks4://u:p@h:1")]
     [Arguments("http://u:p@[::bad")]
     [Arguments("::bad")]
-    public async Task BadProxyVariablesExitOneNamingTheVariableWithoutUserInfo(string value)
+    public async Task BadProxyVariablesExitOneNamingTheVariableWithoutUserInfo(string value, CancellationToken ct)
     {
         string home = HostFixture.NewTempDirectory("ghcp-envproxy");
         try
@@ -168,7 +166,7 @@ public sealed class EnvProxyTests
                 TimeProvider.System,
                 output,
                 error,
-                CancellationToken.None);
+                ct);
 
             await Assert.That(exitCode).IsEqualTo(1);
             await Assert.That(error.ToString()).Contains("HTTP_PROXY");
@@ -255,7 +253,7 @@ public sealed class EnvProxyTests
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
 
         cancellation.Cancel();
-        int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(15), ct);
+        int exitCode = await run.WaitAsync(ct);
         return (exitCode, error.ToString());
     }
 
@@ -325,7 +323,7 @@ public sealed class EnvProxyTests
 
         public string Url { get; }
 
-        public static async Task<RealProduct> StartAsync(string mockUrl, IWebProxy? upstreamProxy)
+        public static async Task<RealProduct> StartAsync(string mockUrl, IWebProxy? upstreamProxy, CancellationToken ct)
         {
             var options = new GhcpRuntimeOptions
             {
@@ -343,7 +341,7 @@ public sealed class EnvProxyTests
                 app = await Ghcp.Hosting.GhcpApplication.CreateAsync(
                     options,
                     builder => builder.WebHost.UseUrls("http://127.0.0.1:0"),
-                    CancellationToken.None);
+                    ct);
             }
             catch (HttpRequestException ex)
             {
@@ -352,7 +350,7 @@ public sealed class EnvProxyTests
                     ex);
             }
 
-            await app.StartAsync();
+            await app.StartAsync(ct);
 
             string url = app.Services
                 .GetRequiredService<IServer>()
@@ -365,16 +363,16 @@ public sealed class EnvProxyTests
             return new RealProduct(app, client, url);
         }
 
-        public async Task SendChatAsync()
+        public async Task SendChatAsync(CancellationToken ct)
         {
             byte[] request = await File.ReadAllBytesAsync(
-                Path.Combine(HostFixture.ScenariosDirectory(), "s1", "request.json"));
+                Path.Combine(HostFixture.ScenariosDirectory(), "s1", "request.json"), ct);
             using var content = new ByteArrayContent(request);
             content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
             HttpResponseMessage response;
             try
             {
-                response = await _client.PostAsync(Url + "/chat/completions", content);
+                response = await _client.PostAsync(Url + "/chat/completions", content, ct);
             }
             catch (HttpRequestException ex)
             {

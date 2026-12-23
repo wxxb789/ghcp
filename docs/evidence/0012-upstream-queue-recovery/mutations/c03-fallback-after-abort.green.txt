@@ -1,0 +1,23 @@
+commit: 80867bc84fc4600dbca2af9ce05db7d92a3da0c4
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/ClientAbortPropagationTests/AbortOnTheCapacityResponsePreventsTheFallbackDispatch" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:82
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+passed AbortOnTheCapacityResponsePreventsTheFallbackDispatch (422ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 070ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 1s 482ms

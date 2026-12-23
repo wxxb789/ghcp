@@ -1,7 +1,9 @@
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.ModelsList;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.ProxyErrors;
 
 namespace Ghcp.Features.UsageStatus;
 
@@ -22,21 +24,42 @@ public sealed class UsageStatusHandler
 
     public async Task HandleAsync(HttpContext context)
     {
-        CancellationToken cancellationToken = context.RequestAborted;
-        HttpResponseMessage response;
+        using UpstreamTimeoutPolicy timeout = _usage.CreateTimeout(context.RequestAborted);
         try
         {
-            response = await _usage.GetAsync(cancellationToken);
+            using HttpResponseMessage response = await GetResponseAsync(timeout.Token, context.RequestAborted);
+            await HandleResponseAsync(context, response, timeout.Token);
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException)
+        catch (Exception ex)
         {
-            await ModelsListProjection.WriteErrorAsync(context, 500, ex.Message, "error", retryAfter: null);
-            return;
-        }
+            if (context.RequestAborted.IsCancellationRequested)
+            {
+                return;
+            }
 
-        using (response)
+            if (context.Response.HasStarted)
+            {
+                context.Abort();
+                return;
+            }
+
+            ProxyError error = ProxyErrorMapping.Map(ex)!;
+            await ModelsListProjection.WriteErrorAsync(
+                context, error.HttpStatus, error.Message, ProxyErrorBody.TypeFor(error), error.RetryAfter);
+        }
+    }
+
+    // The headers wait is the other window where the deadline aborts the transport: a handler that
+    // reports the aborted connection as a disposal or a bare socket error is still a timeout.
+    private async Task<HttpResponseMessage> GetResponseAsync(CancellationToken cancellationToken, CancellationToken clientAbort)
+    {
+        try
         {
-            await HandleResponseAsync(context, response, cancellationToken);
+            return await _usage.GetAsync(cancellationToken);
+        }
+        catch (Exception error) when (IsAbortedTransport(error, cancellationToken, clientAbort))
+        {
+            throw new OperationCanceledException(error.Message, error, cancellationToken);
         }
     }
 
@@ -47,10 +70,22 @@ public sealed class UsageStatusHandler
     {
         if (!response.IsSuccessStatusCode)
         {
-            UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
-                "Failed to get usage",
-                response,
-                cancellationToken);
+            UpstreamFailureException failure;
+            try
+            {
+                failure = await UpstreamFailureException.FromResponseAsync(
+                    "Failed to get usage",
+                    response,
+                    cancellationToken);
+            }
+            catch (Exception error) when (IsAbortedTransport(error, cancellationToken, context.RequestAborted))
+            {
+                throw new OperationCanceledException(error.Message, error, cancellationToken);
+            }
+
+            // A deadline that expired while the error body was read ends as the timeout envelope,
+            // never as the upstream status the read happened to complete with.
+            cancellationToken.ThrowIfCancellationRequested();
             await ModelsListProjection.WriteBodyAsync(
                 context,
                 failure.StatusCode,
@@ -64,14 +99,16 @@ public sealed class UsageStatusHandler
         {
             body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException)
+        catch (Exception error) when (IsAbortedTransport(error, cancellationToken, context.RequestAborted))
         {
-            await ModelsListProjection.WriteErrorAsync(context, 500, ex.Message, "error", retryAfter: null);
-            return;
+            throw new OperationCanceledException(error.Message, error, cancellationToken);
         }
 
         if (!IsValidJson(body))
         {
+            // The deadline may have expired while the body was validated: report the timeout,
+            // never a local 500 for a response that arrived in time.
+            cancellationToken.ThrowIfCancellationRequested();
             await ModelsListProjection.WriteErrorAsync(
                 context,
                 500,
@@ -81,10 +118,11 @@ public sealed class UsageStatusHandler
             return;
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
         string contentType = response.Content.Headers.ContentType?.ToString() ?? "application/json";
         context.Response.StatusCode = StatusCodes.Status200OK;
         context.Response.ContentType = contentType;
-        await context.Response.Body.WriteAsync(body, cancellationToken);
+        await context.Response.Body.WriteAsync(body, context.RequestAborted);
     }
 
     private static bool IsValidJson(byte[] body)
@@ -99,4 +137,12 @@ public sealed class UsageStatusHandler
             return false;
         }
     }
+
+    // An aborted upstream wait (headers or body) under the total deadline is a timeout, not an
+    // internal error; a client abort keeps its own cancellation priority and is never reclassified.
+    private static bool IsAbortedTransport(Exception error, CancellationToken deadline, CancellationToken clientAbort) =>
+        (error is IOException or HttpRequestException or ObjectDisposedException
+            or SocketException)
+        && deadline.IsCancellationRequested
+        && !clientAbort.IsCancellationRequested;
 }

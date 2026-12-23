@@ -2,10 +2,11 @@ using Ghcp.Features.GhcpConfiguration;
 
 namespace Ghcp.CodecTests;
 
+[Timeout(10_000)]
 public sealed class GhcpConfigResilienceTests
 {
     [Test]
-    public async Task InvalidBooleanLeavesTheValidSibling()
+    public async Task InvalidBooleanLeavesTheValidSibling(CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
             """{"compactUseSmallModel":"false","useFunctionApplyPatch":true}""");
@@ -18,7 +19,7 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
-    public async Task NullIsNotAValidOptionalValue()
+    public async Task NullIsNotAValidOptionalValue(CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
             """{"smallModel":null,"compactUseSmallModel":true}""");
@@ -31,7 +32,7 @@ public sealed class GhcpConfigResilienceTests
     [Test]
     [Arguments("""{"responsesOfficialEmulatorTtlSeconds":5.0}""", 5)]
     [Arguments("""{"responsesOfficialEmulatorTtlSeconds":5e0}""", 5)]
-    public async Task IntegralJsonNumbersAreAccepted(string text, int expected)
+    public async Task IntegralJsonNumbersAreAccepted(string text, int expected, CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(text);
 
@@ -44,7 +45,7 @@ public sealed class GhcpConfigResilienceTests
     [Arguments("""{"upstreamQueueConcurrency":1e400}""", null)]
     [Arguments("""{"upstreamQueueConcurrency":9007199254740992}""", null)]
     [Arguments("""{"upstreamQueueConcurrency":1.5}""", null)]
-    public async Task PositiveIntegerRulesRejectAndKeepSiblings(string text, int? expectedRetries)
+    public async Task PositiveIntegerRulesRejectAndKeepSiblings(string text, int? expectedRetries, CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(text);
 
@@ -55,7 +56,7 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
-    public async Task EnumValuesAreCaseSensitive()
+    public async Task EnumValuesAreCaseSensitive(CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
             """{"modelReasoningEfforts":{"m":"HIGH"},"smallModel":"kept"}""");
@@ -66,7 +67,7 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
-    public async Task ParameterFiltersNeedAtLeastOneModelAndOneParam()
+    public async Task ParameterFiltersNeedAtLeastOneModelAndOneParam(CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
             """{"responsesApiParameterFilters":[{"models":[],"params":["temperature"]}]}""");
@@ -76,7 +77,7 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
-    public async Task AllInvalidKeysGoIntoOneWarningAndValidFieldsAreKept()
+    public async Task AllInvalidKeysGoIntoOneWarningAndValidFieldsAreKept(CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
             """{"compactUseSmallModel":"no","responsesOfficialEmulatorTtlSeconds":0,"smallModel":"ok"}""");
@@ -89,21 +90,20 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
-    public async Task PendingKeysAreListedOnceWithTheirGoals()
+    public async Task PendingKeysAreListedOnceWithTheirGoals(CancellationToken ct)
     {
         GhcpConfigFile file = (await ReadAsync(
             """{"modelRewrites":[],"upstreamQueueConcurrency":1,"responsesApiAutoCompactInput":true}""")).File;
 
         IReadOnlyList<string> pending = GhcpConfigKeyRegistry.DescribePendingKeys(file);
 
-        await Assert.That(pending.Count).IsEqualTo(3);
+        await Assert.That(pending.Count).IsEqualTo(2);
         await Assert.That(pending[0]).IsEqualTo("responsesApiAutoCompactInput (0011)");
         await Assert.That(pending[1]).IsEqualTo("modelRewrites (0011)");
-        await Assert.That(pending[2]).IsEqualTo("upstreamQueueConcurrency (0012)");
     }
 
     [Test]
-    public async Task EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique()
+    public async Task EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique(CancellationToken ct)
     {
         await Assert.That(GhcpConfigKeyRegistry.Keys.Count).IsEqualTo(GhcpConfigKeyRegistry.Names.Count);
 
@@ -115,7 +115,7 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
-    public async Task ALoneSurrogateInAPendingStringWarnsDefaultsItAndKeepsSiblings()
+    public async Task ALoneSurrogateInAPendingStringWarnsDefaultsItAndKeepsSiblings(CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
             """{"smallModel":"\uD800","compactUseSmallModel":true}""");
@@ -128,7 +128,7 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
-    public async Task ALoneSurrogateInAUsedStringWarnsDefaultsTheFieldAndKeepsSiblings()
+    public async Task ALoneSurrogateInAUsedStringWarnsDefaultsTheFieldAndKeepsSiblings(CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
             """{"modelFallback":{"claudeOpus":"\uD800","claudeSonnet":"fallback"},"smallModel":"kept"}""");
@@ -145,7 +145,7 @@ public sealed class GhcpConfigResilienceTests
     [Arguments("""{"modelReasoningEfforts":{"\uD800":"low"}}""", "modelReasoningEfforts")]
     [Arguments("""{"modelFallback":{"claudeOpus":"x","\uD800":1}}""", "modelFallback")]
     [Arguments("""{"responsesApiParameterFilters":[{"models":["m"],"params":["temperature"],"\uD800":1}]}""", "responsesApiParameterFilters")]
-    public async Task ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings(string text, string key)
+    public async Task ALoneSurrogateInAnObjectKeyWarnsAndKeepsSiblings(string text, string key, CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(text);
 
@@ -165,7 +165,7 @@ public sealed class GhcpConfigResilienceTests
     [Arguments("""{"m365":{"\uD800":1}}""", "config.json m365 is invalid: a key of m365 is not valid UTF-16")]
     [Arguments("""{"githubApiBaseUrl":"\uD800"}""", "config.json githubApiBaseUrl is invalid: the string for githubApiBaseUrl is not valid UTF-16")]
     [Arguments("""{"githubBaseUrl":"\uD800"}""", "config.json githubBaseUrl is invalid: the string for githubBaseUrl is not valid UTF-16")]
-    public async Task ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError(string text, string expected)
+    public async Task ALoneSurrogateInARefusedKeyIsTheControlledConfigurationError(string text, string expected, CancellationToken ct)
     {
         using var sandbox = ConfigSandbox.Text(text);
         var warnings = new List<string>();
@@ -186,7 +186,7 @@ public sealed class GhcpConfigResilienceTests
     }
 
     [Test]
-    public async Task EveryTypedKeyRoundTripsIntoItsProperty()
+    public async Task EveryTypedKeyRoundTripsIntoItsProperty(CancellationToken ct)
     {
         (GhcpConfigFile file, List<string> warnings) = await ReadAsync(
             """

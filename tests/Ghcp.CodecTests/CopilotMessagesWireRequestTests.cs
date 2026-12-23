@@ -14,22 +14,6 @@ namespace Ghcp.CodecTests;
 
 public sealed class CopilotMessagesWireRequestTests
 {
-    private static readonly HashSet<string> AllowedDeltaIds =
-    [
-        "legacy-upgrade",
-        "messages-duplicate-keys",
-        "messages-invalid-utf8",
-        "messages-content-type",
-        "messages-responses-pending",
-        "messages-response-bytes",
-        "messages-sse-multiline",
-        "messages-family-native",
-        "diagnostic-headers",
-        "queue-pending",
-        "runtime-error-message",
-        "chat-response-no-choices",
-    ];
-
     public static IEnumerable<string> CaseNames()
     {
         string directory = FixtureJson.FixtureDirectory("CopilotMessagesWire");
@@ -112,7 +96,7 @@ public sealed class CopilotMessagesWireRequestTests
             foreach (JsonElement delta in meta.RootElement.GetProperty("deltas").EnumerateArray())
             {
                 string id = delta.GetProperty("id").GetString()!;
-                await Assert.That(AllowedDeltaIds.Contains(id)).IsTrue().Because($"{caseName}: {id}");
+                await Assert.That(DeltaIds.MessagesWire.Contains(id)).IsTrue().Because($"{caseName}: {id}");
             }
 
             await Assert.That(File.Exists(Path.Combine(directory, caseName + ".oracle.json"))).IsTrue();

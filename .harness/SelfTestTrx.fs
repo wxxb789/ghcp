@@ -14,20 +14,75 @@ module SelfTestTrx =
             File.WriteAllText(path, content)
             path
 
-        let document (counters: string) =
+        let document (testElements: string) (counters: string) =
             sprintf
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?><TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\"><ResultSummary outcome=\"Completed\">%s</ResultSummary></TestRun>"
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?><TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\">%s<ResultSummary outcome=\"Completed\">%s</ResultSummary></TestRun>"
+                testElements
+                counters
+
+        let summary = document ""
+
+        let report (outcome: string) =
+            document
+                (sprintf """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="%s" /></Results>""" outcome)
+
+        let skippedReport (className: string) (methodName: string) =
+            document
+                (sprintf
+                    """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest><UnitTest id="2"><Execution id="2" /><TestMethod className="%s" codeBase="Sample.dll" name="%s" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="Passed" /><UnitTestResult testId="2" executionId="2" outcome="NotExecuted" /></Results>"""
+                    className
+                    methodName)
+                """<Counters total="2" executed="1" passed="1" failed="0" notExecuted="1" />"""
+
+        /// A one-pass report whose ResultSummary declares the given run outcome.
+        let summarised (summaryOutcome: string) (counters: string) =
+            sprintf
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?><TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\">%s<ResultSummary outcome=\"%s\">%s</ResultSummary></TestRun>"
+                (sprintf
+                    """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="Passed" /></Results>""")
+                summaryOutcome
                 counters
 
         try
-            let passing = write "passing.trx" (document "<Counters total=\"5\" executed=\"5\" passed=\"5\" failed=\"0\" />")
-            let failed = write "failed.trx" (document "<Counters total=\"5\" executed=\"5\" passed=\"4\" failed=\"1\" />")
-            let missingCounters = write "missing-counters.trx" (document "")
-            let nonInteger = write "non-integer.trx" (document "<Counters total=\"5\" passed=\"many\" failed=\"0\" />")
+            let passing = write "passing.trx" (summary "<Counters total=\"5\" executed=\"5\" passed=\"5\" failed=\"0\" />")
+            let failed = write "failed.trx" (summary "<Counters total=\"5\" executed=\"5\" passed=\"4\" failed=\"1\" />")
+            let missingCounters = write "missing-counters.trx" (summary "")
+            let nonInteger = write "non-integer.trx" (summary "<Counters total=\"5\" passed=\"many\" failed=\"0\" />")
+            let failedNamesPath =
+                write "failed-result.trx"
+                    """<?xml version="1.0" encoding="utf-8"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><Results><UnitTestResult testId="1" executionId="1" outcome="Failed" testName="Sample.FailedTest" /></Results></TestRun>"""
+            let completed = write "completed.trx" (report "Passed" """<Counters total="1" executed="1" passed="1" failed="0" />""")
+            let truncated = write "truncated.trx" (report "Passed" """<Counters total="2" executed="1" passed="1" failed="0" />""")
+            let inflated = write "inflated.trx" (report "Passed" """<Counters total="2" executed="2" passed="2" failed="0" />""")
+            let incomplete =
+                write "incomplete.trx" (report "NotExecuted" """<Counters total="1" executed="0" passed="0" failed="0" notExecuted="1" />""")
+            let aborted = write "aborted.trx" (summarised "Aborted" """<Counters total="1" executed="1" passed="1" failed="0" />""")
+            let abortedCounters =
+                write "aborted-counters.trx" (summarised "Completed" """<Counters total="1" executed="0" passed="1" failed="0" />""")
+            let platformSkipped =
+                write "platform-skipped.trx"
+                    (skippedReport "Ghcp.CodecTests.Platform.WinRtAbiTests" "ConstantsAgreeWithWinMetadata")
+            let parameterizedSkipped =
+                write "parameterized-skipped.trx"
+                    (document
+                        """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest><UnitTest id="2"><Execution id="2" /><TestMethod className="Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests" codeBase="Sample.dll" name="LoaderRejectsTamperedOrInvalidImages" /></UnitTest><UnitTest id="3"><Execution id="3" /><TestMethod className="Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests" codeBase="Sample.dll" name="LoaderRejectsTamperedOrInvalidImages" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="Passed" /><UnitTestResult testId="2" executionId="2" outcome="NotExecuted" /><UnitTestResult testId="3" executionId="3" outcome="NotExecuted" /></Results>"""
+                        """<Counters total="3" executed="1" passed="1" failed="0" notExecuted="2" />""")
+            let unixOnlySkipped =
+                write "unix-only-skipped.trx"
+                    (skippedReport "Ghcp.HostTests.MsalRuntimeUnsupportedCliTests" "InstallOnUnsupportedPlatformExitsOneWithoutDownloading")
+            let unexpectedSkipped = write "unexpected-skipped.trx" (skippedReport "Sample.Tests" "Other")
 
             let detail (result: Result<TrxCounters.Counters, string>) =
                 match result with
                 | Ok counters -> sprintf "ok total=%d passed=%d failed=%d" counters.Total counters.Passed counters.Failed
+                | Error message -> "error: " + message
+
+            let completionDetail (result: Result<TrxCounters.Completion, string>) =
+                match result with
+                | Ok completion ->
+                    sprintf "ok total=%d passed=%d failed=%d skipped=%s"
+                        completion.Counters.Total completion.Counters.Passed completion.Counters.Failed
+                        (completion.Skipped |> Map.toSeq |> Seq.map (fun (k, v) -> sprintf "%s=%d" k v) |> String.concat ", ")
                 | Error message -> "error: " + message
 
             let passResult = TrxCounters.read passing
@@ -38,13 +93,60 @@ module SelfTestTrx =
             let failedResult = TrxCounters.read failed
             let missingResult = TrxCounters.read missingCounters
             let nonIntegerResult = TrxCounters.read nonInteger
-            let missingFile = TrxCounters.read (Path.Combine(directory, "missing.trx"))
+            let missing = Path.Combine(directory, "missing.trx")
+            let missingFile = TrxCounters.read missing
+            let missingCompleted = TrxCounters.readCompleted "win-x64" missing
+            let completedResult = TrxCounters.readCompleted "win-x64" completed
+            let truncatedResult = TrxCounters.readCompleted "win-x64" truncated
+            let inflatedResult = TrxCounters.readCompleted "win-x64" inflated
+            let incompleteResult = TrxCounters.readCompleted "win-x64" incomplete
+            let abortedResult = TrxCounters.readCompleted "win-x64" aborted
+            let abortedCountersResult = TrxCounters.readCompleted "win-x64" abortedCounters
+            let platformSkipResult = TrxCounters.readCompleted "linux-x64" platformSkipped
+            let parameterizedSkipResult = TrxCounters.readCompleted "linux-x64" parameterizedSkipped
+            let unixOnlySkipOnWindows = TrxCounters.readCompleted "win-x64" unixOnlySkipped
+            let platformSkipOnWindows = TrxCounters.readCompleted "win-x64" platformSkipped
+            let unexpectedSkipResult = TrxCounters.readCompleted "linux-x64" unexpectedSkipped
+            let failedNamesResult = TrxCounters.failedTestNames failedNamesPath
+            let failedNamesOk =
+                match failedNamesResult with
+                | Ok [ "Sample.FailedTest" ] -> true
+                | _ -> false
+
+            let namesDetail (result: Result<string list, string>) =
+                match result with
+                | Ok names -> "ok: " + String.concat ", " names
+                | Error message -> "error: " + message
 
             [ ("trx-counters.pass", passOk, detail passResult)
               ("trx-counters.failed", Result.isError failedResult, detail failedResult)
               ("trx-counters.missing-counters", Result.isError missingResult, detail missingResult)
               ("trx-counters.non-integer", Result.isError nonIntegerResult, detail nonIntegerResult)
-              ("trx-counters.missing-file", Result.isError missingFile, detail missingFile) ]
+              ("trx-counters.missing-file", Result.isError missingFile, detail missingFile)
+              ("trx-counters.completed-missing-file", Result.isError missingCompleted, completionDetail missingCompleted)
+              ("trx-counters.completed",
+               completedResult = Ok { Counters = { Total = 1; Passed = 1; Failed = 0 }; Skipped = Map.empty },
+               completionDetail completedResult)
+              ("trx-counters.truncated", Result.isError truncatedResult && Result.isError inflatedResult,
+               completionDetail truncatedResult + "; " + completionDetail inflatedResult)
+              ("trx-counters.incomplete", Result.isError incompleteResult, completionDetail incompleteResult)
+              ("trx-counters.aborted-run", Result.isError abortedResult, completionDetail abortedResult)
+              ("trx-counters.aborted-counters", Result.isError abortedCountersResult, completionDetail abortedCountersResult)
+              ("trx-counters.allowed-skip",
+               platformSkipResult = Ok { Counters = { Total = 2; Passed = 1; Failed = 0 }
+                                         Skipped = Map.ofList [ ("Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata", 1) ] }
+               && parameterizedSkipResult = Ok { Counters = { Total = 3; Passed = 1; Failed = 0 }
+                                                 Skipped = Map.ofList [ ("Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.LoaderRejectsTamperedOrInvalidImages", 2) ] }
+               && unixOnlySkipOnWindows = Ok { Counters = { Total = 2; Passed = 1; Failed = 0 }
+                                               Skipped = Map.ofList [ ("Ghcp.HostTests.MsalRuntimeUnsupportedCliTests.InstallOnUnsupportedPlatformExitsOneWithoutDownloading", 1) ] },
+               sprintf "linux=%s; param=%s; win=%s"
+                   (completionDetail platformSkipResult)
+                   (completionDetail parameterizedSkipResult)
+                   (completionDetail unixOnlySkipOnWindows))
+              ("trx-counters.unexpected-skip",
+               Result.isError platformSkipOnWindows && Result.isError unexpectedSkipResult,
+               completionDetail platformSkipOnWindows + "; " + completionDetail unexpectedSkipResult)
+              ("trx-counters.failed-names", failedNamesOk, namesDetail failedNamesResult) ]
         finally
             if Directory.Exists directory then
                 Directory.Delete(directory, recursive = true)

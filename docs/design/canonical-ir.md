@@ -167,7 +167,10 @@ strings with a versioned prefix and decode back to Responses `reasoning`/`compac
 | LocalRefusal | 403 (loopback guard, M365 peer gate), 400 (M365 path gate), 503 (M365 unavailable) | `invalid_request_error` | `rejectNonLoopbackPeer`, `pathRefusalResponse` |
 | MisdirectedHost | 421 | `invalid_request_error` | `pathRefusalResponse` in the account-routing wrapper |
 | NotFound | 404 | `not_found_error` ("Unknown endpoint. Check the request path.") | `localErrorType`, `NOT_FOUND_MESSAGE` |
-| QueueFull | 503 | `overloaded_error` (+ `Retry-After`) | upstream queue |
+| QueueFull | 503 | `overloaded_error`, no `Retry-After`; message names the bounded queue (`Upstream queue full`, `Approval queue full`, `Rate limit queue full`) | upstream queue, manual approval pending prompts, `--wait` rate-limit waiters (each capped at 1000) |
+| LocalCapacity | 429 / 529 / 504 | `rate_limit_error` / `overloaded_error` / `timeout_error` | upstream queue and recovery budget |
+| RateLimited | 429 | `rate_limit_error`, no `Retry-After`; `Rate limit exceeded` | local request guard |
+| ApprovalRejected | 403 | `forbidden`; `Request rejected` | manual approval |
 | Timeout | 504 | `timeout_error` | `toErrorResponse` |
 | TranslationFailure | 400 on requests, 502 on responses | request: `translation_error`, `code` names the failure, no `param`; response: `error`, no `code` | `fromTranslationFailure` |
 | UpstreamError | upstream status | upstream body passed through; when absent or unparseable: 429 -> `rate_limit_error`, 529 -> `overloaded_error`, else `upstream_error` (this covers upstream 401/403) | `upstreamErrorType` |
@@ -181,6 +184,11 @@ The dialect is chosen by path only through `ErrorDialect.ForPath(PathString | st
 Anthropic encoder prepends top-level `"type":"error"` only when the body does not already carry a
 top-level `type` key (so a typed upstream error is not double-wrapped). `upstreamErrorType` covers
 401/403 explicitly (`upstream_error`). The status-code table in parity-matrix.md is binding.
+
+Local capacity reports `The upstream account is temporarily rate limited.` or `The selected
+upstream model is temporarily overloaded.`, with the remaining cooldown rounded up into
+`Retry-After`. When the fallback fetch exhausts recovery, it reports `The upstream recovery budget
+was exhausted.` (`504`).
 
 ## 4. Wire selection and fidelity
 
@@ -438,17 +446,25 @@ before that, they surface through the decision/outcome object returned to the ca
 
 **Retries vs overload fallback.** These are two different layers.
 
-- **Same-model transport retries** live in `UpstreamDispatcher`. Retries for 429/529 cooldowns,
-  approved connection failures and 401 refresh-and-retry replay the *already encoded* upstream bytes
-  for the same model and wire. The dispatcher never re-encodes.
+- **Same-model transport retries** live in `UpstreamDispatcher`. `Capacity` retries HTTP 429/529;
+  `EffectFree` also retries 408/500/502/503/504; `None` does not replay those failures. `Capacity`
+  and `EffectFree` share their status retry allowance with socket refusal (`ConnectionRefused`) and
+  DNS establishment failures (`HostNotFound`, `TryAgain`), never resets, timeouts, TLS or proxy
+  tunnel failures. Retries reuse the encoded bytes, bearer and `x-request-id`. A 401 refresh releases
+  the slot and re-enters admission with a new bearer and request ID without spending a retry.
+  The dispatcher never re-encodes or retries after a 2xx response is returned.
 - **Overload model fallback** lives in `GenerativePipelineRunner`, above wire selection, as in
   ghc-proxy's `runPipeline`. On a terminal model-scoped 529 (or a pre-existing cooldown for the
   source model) it takes the pristine `ConversationRequest` or pristine request bytes, which stay
   valid because the runner disposes the lease only at the end of the exchange (section 3). It then
-  re-runs model resolution,
-  wire selection, the passthrough decision and encoding/patching for the configured fallback model.
-  The fallback may therefore land on a different wire and tier. It gets one dispatch and no new
-  retry allowance.
+  re-runs model resolution, wire selection and the passthrough decision for the configured
+  fallback model, using eligibility facts from the protocol scanners. Goal 0012 keeps the same
+  selected wire: Messages candidates whose `WireSelector` wire differs from the source selection
+  are rejected (`cross-wire-pending`), so a native Messages source falls back only to native
+  Messages and a 0007a translated Messages source (`CopilotChat`) only to another `CopilotChat`
+  target; Goal 0011 adds cross-wire fallback. The fallback gets one dispatch, no new retry
+  allowance and the same upstream deadline. A successful fallback discloses the served model in
+  JSON and SSE.
 
 **Per-wire patch lists.** Parity, audited from ghc-proxy source. Ops apply in the order listed.
 
@@ -746,7 +762,8 @@ Client cancellation cancels the upstream request through one linked `Cancellatio
 translated Messages path, a canceled or completed downstream flush also ends upstream reads.
 A decode failure after headers are committed becomes `StreamFailed`, and the client encoder emits
 its protocol's error event (Anthropic `event: error`, OpenAI `error` chunk / `response.failed`).
-Client aborts never synthesize errors. Usage-only trailing chunks (Chat `include_usage`) are held
+Client aborts never synthesize errors. An upstream deadline while forwarding a committed stream ends it
+without adding an error event or terminator. Usage-only trailing chunks (Chat `include_usage`) are held
 until the terminal event, as in ghc-proxy.
 
 For translated Chat streams, tool lanes emit a start only after both id and name arrive. Earlier

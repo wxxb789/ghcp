@@ -14,17 +14,6 @@ namespace Ghcp.CodecTests;
 
 public sealed class CopilotChatWireRequestTests
 {
-    private static readonly HashSet<string> AllowedDeltaIds =
-    [
-        "chat-token-field",
-        "legacy-upgrade",
-        "chat-validation-current-fields",
-        "chat-duplicate-keys",
-        "chat-invalid-utf8",
-        "chat-content-type",
-        "chat-response-no-choices",
-    ];
-
     public static IEnumerable<string> CaseNames()
     {
         string directory = FixtureJson.FixtureDirectory("CopilotChatWire");
@@ -318,7 +307,7 @@ public sealed class CopilotChatWireRequestTests
         foreach (JsonElement delta in meta.GetProperty("deltas").EnumerateArray())
         {
             string id = delta.GetProperty("id").GetString()!;
-            await Assert.That(AllowedDeltaIds.Contains(id)).IsTrue().Because($"{caseName}: unknown delta id {id}");
+            await Assert.That(DeltaIds.ChatWire.Contains(id)).IsTrue().Because($"{caseName}: unknown delta id {id}");
             await Assert.That(delta.GetProperty("patch").ValueKind).IsEqualTo(JsonValueKind.Array);
         }
     }

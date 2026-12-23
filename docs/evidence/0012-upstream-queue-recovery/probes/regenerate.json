@@ -1,0 +1,250 @@
+{
+  "command": [
+    "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
+    "Q:\\.tools\\.temp\\tmp.QVMXM6LjHA\\tmp.7nsSAbP6rS\\candidate\\docs\\evidence\\0012-upstream-queue-recovery\\probes\\compare-manifests.ts",
+    "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/committed",
+    "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+    "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/regenerate.receipt.json"
+  ],
+  "generators": 5,
+  "files": 952,
+  "equal": true,
+  "head": "b834717a2f8f81b260365a207aea3d00ba9412ca",
+  "reference": {
+    "path": "Q:/repos/ghc-proxy",
+    "pin": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
+    "checkoutHead": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+    "sourceChangesRelativeToPin": [
+      "A\tsrc/clients/msc-auth-payload.ts",
+      "M\tsrc/clients/msc-auth.ts"
+    ],
+    "isolation": "Clean local clone at checkoutHead with bun install --frozen-lockfile --ignore-scripts --offline against the Bun packagefeedproxy cache; temporary script copies pointed at the clone, committed scripts and provenance bytes untouched."
+  },
+  "bun": "1.4.5",
+  "legacyCommits": [
+    "a82f62aaf8d3ffe178d2b4882d9bc6e955ca624d",
+    "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102"
+  ],
+  "generatorCommands": [
+    {
+      "script": "capture-legacy-0008.ts",
+      "exitCode": 0,
+      "result": {
+        "generators": 5,
+        "files": 1178,
+        "bun": "1.4.5"
+      }
+    },
+    {
+      "script": "generate-admission-schedules.ts",
+      "exitCode": 0,
+      "result": {
+        "bun": "1.4.5",
+        "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
+        "files": 735
+      }
+    },
+    {
+      "script": "generate-guard-spec.ts",
+      "exitCode": 0,
+      "result": {
+        "bun": "1.4.5",
+        "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
+        "files": 2
+      }
+    },
+    {
+      "script": "generate-overload-fallback.ts",
+      "exitCode": 0,
+      "result": {
+        "bun": "1.4.5",
+        "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
+        "files": 3
+      }
+    },
+    {
+      "script": "generate-recovery-policy.ts",
+      "exitCode": 0,
+      "result": {
+        "bun": "1.4.5",
+        "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
+        "files": 2
+      }
+    },
+    {
+      "script": "generate-route-fixtures.ts",
+      "exitCode": 0,
+      "result": {
+        "bun": "1.4.5",
+        "ghcProxy": "a2ace268cae2ffef08ea228d3b350da9bf089b71",
+        "files": 210
+      }
+    },
+    {
+      "script": "provenance-ast.ts",
+      "exitCode": 0,
+      "result": {
+        "typescript": "5.9.3",
+        "generators": 10
+      }
+    }
+  ],
+  "filesByGenerator": {
+    "generate-admission-schedules": 735,
+    "generate-guard-spec": 2,
+    "generate-overload-fallback": 3,
+    "generate-recovery-policy": 2,
+    "generate-route-fixtures": 210
+  },
+  "auxiliary": {
+    "legacy-0008.manifest.json": {
+      "entries": 1178,
+      "byteEqual": true
+    },
+    "provenance.json": {
+      "entries": 10,
+      "byteEqual": true
+    },
+    "superseded.json": {
+      "entries": 16,
+      "byteEqual": true
+    }
+  },
+  "baseline": "Copied exact manifest bytes out of the clean detached checkout before deleting its old generator and auxiliary manifests.",
+  "scratchRemoved": true,
+  "commands": {
+    "bunVersion": {
+      "argv": [
+        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
+        "--version"
+      ],
+      "exitCode": 0
+    },
+    "referenceClone": {
+      "argv": [
+        "git",
+        "clone",
+        "--quiet",
+        "--local",
+        "--no-hardlinks",
+        "--config",
+        "core.autocrlf=false",
+        "Q:/repos/ghc-proxy",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot/ghc-proxy"
+      ],
+      "exitCode": 0
+    },
+    "referenceCheckout": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot/ghc-proxy",
+        "checkout",
+        "--quiet",
+        "--detach",
+        "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f"
+      ],
+      "exitCode": 0
+    },
+    "referenceInstall": {
+      "argv": [
+        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
+        "install",
+        "--frozen-lockfile",
+        "--ignore-scripts",
+        "--offline"
+      ],
+      "env": {
+        "npm_config_registry": "https://packagefeedproxy.microsoft.io/npm/"
+      },
+      "cwd": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot/ghc-proxy",
+      "exitCode": 0
+    },
+    "referenceChanges": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot/ghc-proxy",
+        "diff",
+        "--name-status",
+        "a2ace268cae2ffef08ea228d3b350da9bf089b71",
+        "--",
+        "src",
+        "package.json",
+        "bun.lock"
+      ],
+      "exitCode": 0
+    },
+    "candidateClone": {
+      "argv": [
+        "git",
+        "clone",
+        "--quiet",
+        "--local",
+        "--no-hardlinks",
+        "--config",
+        "core.autocrlf=false",
+        "Q:/repos/ghcp-wt/g0012",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate"
+      ],
+      "exitCode": 0
+    },
+    "checkout": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+        "checkout",
+        "--quiet",
+        "--detach",
+        "b834717a2f8f81b260365a207aea3d00ba9412ca"
+      ],
+      "exitCode": 0
+    },
+    "candidatePristine": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      "exitCode": 0
+    },
+    "legacyCommits": {
+      "argv": [
+        "git",
+        "-C",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+        "rev-parse",
+        "a82f62aaf8d3ffe178d2b4882d9bc6e955ca624d^{commit}",
+        "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102^{commit}"
+      ],
+      "exitCode": 0
+    },
+    "regenerate": {
+      "argv": [
+        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate/docs/evidence/0012-upstream-queue-recovery/probes/run-oracles.ts"
+      ],
+      "env": {
+        "NODE_PATH": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/refroot",
+        "GHCP_REPO_ROOT": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate"
+      },
+      "cwd": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS",
+      "exitCode": 0
+    },
+    "compare": {
+      "argv": [
+        "C:\\Users\\lhan\\AppData\\Local\\mise\\installs\\bun\\1.4.5\\bin\\bun.exe",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate/docs/evidence/0012-upstream-queue-recovery/probes/compare-manifests.ts",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/committed",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/candidate",
+        "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS/regenerate.receipt.json"
+      ],
+      "cwd": "Q:/.tools/.temp/tmp.QVMXM6LjHA/tmp.7nsSAbP6rS",
+      "exitCode": 0
+    }
+  }
+}

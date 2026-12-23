@@ -314,7 +314,7 @@ public sealed class MsalRuntimeProvisionerPublishTests
             await Task.Run(() => entered.Wait(ct), ct);
             // Synchronous cancel: the waiter's abandonment is recorded before the verifier is released.
             cancellation.Cancel();
-            await Assert.That(async () => await install.WaitAsync(TimeSpan.FromSeconds(1), ct))
+            await Assert.That(async () => await install.WaitAsync(TimeSpan.FromSeconds(1), TimeProvider.System, ct))
                 .Throws<OperationCanceledException>();
             try
             {

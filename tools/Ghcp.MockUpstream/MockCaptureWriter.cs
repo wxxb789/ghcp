@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -9,6 +10,10 @@ public sealed class MockCaptureWriter
     public const string PathKey = "path";
 
     public const string BodyKey = "body";
+
+    public const string BodySha256Key = "bodySha256";
+
+    public const string RequestIdKey = "requestId";
 
     public const string HeadersKey = "headers";
 
@@ -71,6 +76,10 @@ public sealed class MockCaptureWriter
             writer.WriteString(PathKey, path);
             writer.WriteString("method", request.Method);
             writer.WriteString(BodyKey, Encoding.UTF8.GetString(body));
+            Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
+            SHA256.HashData(body, hash);
+            writer.WriteString(BodySha256Key, Convert.ToHexStringLower(hash));
+            writer.WriteString(RequestIdKey, request.Headers["x-request-id"].FirstOrDefault());
             writer.WriteStartArray(HeadersKey);
 
             foreach (string name in request.Headers.Keys.Order(StringComparer.OrdinalIgnoreCase))

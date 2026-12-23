@@ -1,0 +1,83 @@
+[
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "sequence": 1
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "rid": "rid#1",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"seed\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "status": 429,
+      "retryAfter": "3",
+      "body": "{\"error\":{\"message\":\"upstream 429\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [],
+  [],
+  [
+    {
+      "kind": "snapshot",
+      "t": 2999,
+      "active": 0,
+      "concurrency": 1,
+      "pending": 1,
+      "maxPending": 1000,
+      "accountCooldown": true,
+      "modelCooldowns": 0
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 3000,
+      "id": "other",
+      "attempt": 1,
+      "sequence": 2
+    },
+    {
+      "kind": "fetch",
+      "t": 3000,
+      "id": "other",
+      "attempt": 1,
+      "rid": "rid#2",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"other\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3000,
+      "id": "other",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "snapshot",
+      "t": 3000,
+      "active": 0,
+      "concurrency": 1,
+      "pending": 0,
+      "maxPending": 1000,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ]
+]

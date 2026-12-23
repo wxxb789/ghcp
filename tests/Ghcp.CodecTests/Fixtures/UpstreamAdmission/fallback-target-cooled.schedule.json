@@ -1,0 +1,29 @@
+[
+  {
+    "op": "dispatch",
+    "id": "seed",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 529,
+        "retryAfter": "7"
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "fallback",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ],
+    "fallbackAttempt": true
+  },
+  {
+    "op": "snapshot"
+  }
+]

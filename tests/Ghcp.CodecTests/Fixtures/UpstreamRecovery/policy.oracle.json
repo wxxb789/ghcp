@@ -1,0 +1,763 @@
+{
+  "parsing": [
+    {
+      "value": null,
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "0",
+      "date": null,
+      "ms": 0
+    },
+    {
+      "value": " 7 ",
+      "date": null,
+      "ms": 7000
+    },
+    {
+      "value": "07",
+      "date": null,
+      "ms": 7000
+    },
+    {
+      "value": "000.50",
+      "date": null,
+      "ms": 500
+    },
+    {
+      "value": "2.5",
+      "date": null,
+      "ms": 2500
+    },
+    {
+      "value": "0.0001",
+      "date": null,
+      "ms": 1
+    },
+    {
+      "value": "0.0000",
+      "date": null,
+      "ms": 0
+    },
+    {
+      "value": "1.0010000000000001",
+      "date": null,
+      "ms": 1002
+    },
+    {
+      "value": "1.",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": ".5",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "1e3",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "-1",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "+3",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "Infinity",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "later",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "1, 2",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "1 2",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "Sat, 19 Dec 2026 00:00:10 GMT",
+      "date": null,
+      "ms": 10000
+    },
+    {
+      "value": "Mon, 19 Dec 2026 00:00:10 GMT",
+      "date": null,
+      "ms": 10000
+    },
+    {
+      "value": "Sat, 31 Feb 2027 00:00:10 GMT",
+      "date": null,
+      "ms": 6393610000
+    },
+    {
+      "value": "Sat, 19 Dec 2026 24:00:10 GMT",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "Sat, 19 Dec 2026 23:59:60 GMT",
+      "date": null,
+      "ms": 86340000
+    },
+    {
+      "value": "Sat, 19 Dec 2026 23:59:61 GMT",
+      "date": null,
+      "ms": 86340000
+    },
+    {
+      "value": "Fri, 18 Dec 2026 00:00:10 GMT",
+      "date": null,
+      "ms": 0
+    },
+    {
+      "value": "Sat, 00 Dec 2026 00:00:10 GMT",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "Sat, 32 Dec 2026 00:00:10 GMT",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "Sat, 19 Dec 2026 00:00:10 UTC",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "sat, 19 Dec 2026 00:00:10 GMT",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "Sat, 19 dec 2026 00:00:10 GMT",
+      "date": null,
+      "ms": null
+    },
+    {
+      "value": "Sat, 19 Dec 2026 00:00:10 GMT",
+      "date": "Thu, 01 Jan 2026 00:00:00 GMT",
+      "ms": 30412810000
+    },
+    {
+      "value": "Sat, 19 Dec 2026 00:00:10 GMT",
+      "date": "Sat, 19 Dec 2026 00:00:09 GMT",
+      "ms": 1000
+    },
+    {
+      "value": "Sat, 19 Dec 2026 00:00:10 GMT",
+      "date": "Sat, 19 Dec 2026 00:00:20 GMT",
+      "ms": 0
+    },
+    {
+      "value": "Sat, 19 Dec 2026 00:00:10 GMT",
+      "date": "not a date",
+      "ms": 10000
+    },
+    {
+      "value": "Sat, 01 Jan 0050 00:00:10 GMT",
+      "date": "Mon, 01 Jan 1900 00:00:00 GMT",
+      "ms": 1577836810000
+    },
+    {
+      "value": "Sat, 01 Jan 0000 00:00:10 GMT",
+      "date": "Mon, 01 Jan 1900 00:00:00 GMT",
+      "ms": 3155673610000
+    },
+    {
+      "value": "Sat, 19 Dec 2026 23:59:99 GMT",
+      "date": null,
+      "ms": 86340000
+    },
+    {
+      "value": "Sat, 19 Dec 2026 24:00:00 GMT",
+      "date": null,
+      "ms": 86400000
+    },
+    {
+      "value": "Sat, 19 Dec 2026 24:00:60 GMT",
+      "date": null,
+      "ms": 86400000
+    },
+    {
+      "value": "Fri, 31 Dec 9999 24:00:00 GMT",
+      "date": null,
+      "ms": 251604662400000
+    }
+  ],
+  "formatting": [
+    {
+      "ms": -1,
+      "text": "0"
+    },
+    {
+      "ms": 0,
+      "text": "0"
+    },
+    {
+      "ms": 1,
+      "text": "1"
+    },
+    {
+      "ms": 999,
+      "text": "1"
+    },
+    {
+      "ms": 1000,
+      "text": "1"
+    },
+    {
+      "ms": 1001,
+      "text": "2"
+    },
+    {
+      "ms": 2500,
+      "text": "3"
+    },
+    {
+      "ms": 59999,
+      "text": "60"
+    },
+    {
+      "ms": 60000,
+      "text": "60"
+    }
+  ],
+  "statuses": [
+    {
+      "retryClass": "none",
+      "status": 200,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 400,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 401,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 408,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 429,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 500,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 501,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 502,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 503,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 504,
+      "replay": false
+    },
+    {
+      "retryClass": "none",
+      "status": 529,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 200,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 400,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 401,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 408,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 429,
+      "replay": true
+    },
+    {
+      "retryClass": "capacity",
+      "status": 500,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 501,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 502,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 503,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 504,
+      "replay": false
+    },
+    {
+      "retryClass": "capacity",
+      "status": 529,
+      "replay": true
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 200,
+      "replay": false
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 400,
+      "replay": false
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 401,
+      "replay": false
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 408,
+      "replay": true
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 429,
+      "replay": true
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 500,
+      "replay": true
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 501,
+      "replay": false
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 502,
+      "replay": true
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 503,
+      "replay": true
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 504,
+      "replay": true
+    },
+    {
+      "retryClass": "effect-free",
+      "status": 529,
+      "replay": true
+    }
+  ],
+  "backoff": [
+    {
+      "random": 0,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 0
+    },
+    {
+      "random": 0,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 60000,
+      "delayMs": 0
+    },
+    {
+      "random": 0,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 60000,
+      "delayMs": 0
+    },
+    {
+      "random": 0.0004,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 0
+    },
+    {
+      "random": 0.0004,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 60000,
+      "delayMs": 1
+    },
+    {
+      "random": 0.0004,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 59999,
+      "delayMs": 3
+    },
+    {
+      "random": 0.0005,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 1
+    },
+    {
+      "random": 0.0005,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 59999,
+      "delayMs": 2
+    },
+    {
+      "random": 0.0005,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 59997,
+      "delayMs": 4
+    },
+    {
+      "random": 0.25,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 500
+    },
+    {
+      "random": 0.25,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 59500,
+      "delayMs": 1000
+    },
+    {
+      "random": 0.25,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 58500,
+      "delayMs": 2000
+    },
+    {
+      "random": 0.5,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 1000
+    },
+    {
+      "random": 0.5,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 59000,
+      "delayMs": 2000
+    },
+    {
+      "random": 0.5,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 57000,
+      "delayMs": 4000
+    },
+    {
+      "random": 0.5001,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 1000
+    },
+    {
+      "random": 0.5001,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 59000,
+      "delayMs": 2000
+    },
+    {
+      "random": 0.5001,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 57000,
+      "delayMs": 4000
+    },
+    {
+      "random": 0.75,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 1500
+    },
+    {
+      "random": 0.75,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 58500,
+      "delayMs": 3000
+    },
+    {
+      "random": 0.75,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 55500,
+      "delayMs": 6000
+    },
+    {
+      "random": 0.9995,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 1999
+    },
+    {
+      "random": 0.9995,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 58001,
+      "delayMs": 3998
+    },
+    {
+      "random": 0.9995,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 54003,
+      "delayMs": 7996
+    },
+    {
+      "random": -1,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 0
+    },
+    {
+      "random": -1,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 60000,
+      "delayMs": 0
+    },
+    {
+      "random": -1,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 60000,
+      "delayMs": 0
+    },
+    {
+      "random": 1.5,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 2000
+    },
+    {
+      "random": 1.5,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 1,
+      "remainingMs": 58000,
+      "delayMs": 4000
+    },
+    {
+      "random": 1.5,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 60000,
+      "retryCount": 2,
+      "remainingMs": 54000,
+      "delayMs": 8000
+    },
+    {
+      "random": 0.9995,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 1000,
+      "retryCount": 0,
+      "remainingMs": 1600,
+      "delayMs": 999
+    },
+    {
+      "random": 0.9995,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 1000,
+      "retryCount": 1,
+      "remainingMs": 601,
+      "delayMs": 600
+    },
+    {
+      "random": 0.9995,
+      "baseDelayMs": 2000,
+      "maxDelayMs": 1000,
+      "retryCount": 2,
+      "remainingMs": 1,
+      "delayMs": 0
+    },
+    {
+      "random": 0.75,
+      "baseDelayMs": -1,
+      "maxDelayMs": 0,
+      "retryCount": 0,
+      "remainingMs": 60000,
+      "delayMs": 0
+    },
+    {
+      "random": 0.75,
+      "baseDelayMs": -1,
+      "maxDelayMs": 0,
+      "retryCount": 1,
+      "remainingMs": 60000,
+      "delayMs": 0
+    },
+    {
+      "random": 0.75,
+      "baseDelayMs": -1,
+      "maxDelayMs": 0,
+      "retryCount": 2,
+      "remainingMs": 60000,
+      "delayMs": 0
+    }
+  ],
+  "connections": [
+    {
+      "shape": "refused",
+      "classification": "connection-refused"
+    },
+    {
+      "shape": "host-not-found",
+      "classification": "dns"
+    },
+    {
+      "shape": "try-again",
+      "classification": "dns"
+    },
+    {
+      "shape": "reset",
+      "classification": null
+    },
+    {
+      "shape": "timeout",
+      "classification": null
+    },
+    {
+      "shape": "tls",
+      "classification": null
+    },
+    {
+      "shape": "proxy",
+      "classification": null
+    },
+    {
+      "shape": "unknown",
+      "classification": null
+    },
+    {
+      "shape": "nested",
+      "classification": "dns"
+    },
+    {
+      "shape": "aggregate",
+      "classification": "connection-refused"
+    },
+    {
+      "shape": "aggregate-timeout",
+      "classification": null
+    },
+    {
+      "shape": "depth-5",
+      "classification": "connection-refused"
+    },
+    {
+      "shape": "depth-6",
+      "classification": null
+    }
+  ]
+}

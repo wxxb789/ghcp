@@ -1,0 +1,31 @@
+commit: b3960a62ab580ee7c5379ef30e353becef569f8d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/TwoRetriesReuseEncodedBytesRequestIdAndBearer*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:677
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/2)
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 2/2)
+Shutting down gracefully...
+passed TwoRetriesReuseEncodedBytesRequestIdAndBearer (481ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/2)
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 2/2)
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (1s 129ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 1s 562ms

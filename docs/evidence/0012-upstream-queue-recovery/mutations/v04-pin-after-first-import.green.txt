@@ -1,0 +1,26 @@
+commit: a441f7a58ddda6c75ff1ce903873aeb64a2f76ef
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/OracleProvenanceTests/*" --output detailed --show-test-results all --progress off
+restored: tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/provenance.json:7
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SupersededFilesAreAbsentAndMatchTheirPriorManifest (42ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes (61ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed GeneratedQueueAndRouteMetadataRecordsVirtualDeterminism (191ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FrozenManifestMatchesFilesOrSupersededEntries (660ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EveryScopedFileHasExactlyOneMatchingManifestEntry (1s 126ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+5/x0/?0] (2s 015ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 5
+  failed: 0
+  succeeded: 5
+  skipped: 0
+  duration: 2s 493ms

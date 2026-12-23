@@ -25,6 +25,7 @@ CopilotResponsesWire -> OpenAiResponsesProtocol
 CopilotResponsesWire -> ModelResolution
 GenerativePipeline -> ModelRoutingPolicy
 GenerativePipeline -> UpstreamDispatch
+GenerativePipeline -> UpstreamRecovery
 GenerativePipeline -> RequestActivity
 StartCommand -> CopilotTokenExchange
 StartCommand -> GhcpConfiguration
@@ -57,6 +58,9 @@ CheckUsageCommand -> StartCommand
 CheckUsageCommand -> UpstreamProxyFromEnv
 CheckUsageCommand -> UsageStatus
 Any -> UpstreamDispatch
+UpstreamDispatch -> UpstreamAdmission
+UpstreamDispatch -> UpstreamRecovery
+UpstreamAdmission -> UpstreamRecovery
 Any -> CopilotRequestHeaders
 Any -> AccountRouting
 Any -> Platform

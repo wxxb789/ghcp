@@ -117,6 +117,12 @@ public sealed class AnthropicMessagesRequestFacts
 
     public bool ThinkingEnabled { get; }
 
+    internal bool ThinkingAdaptive { get; private init; }
+
+    internal bool HasTools { get; private init; }
+
+    internal bool FallbackVision { get; private init; }
+
     public double ThinkingBudgetTokens { get; }
 
     public bool TemperaturePresent { get; }
@@ -183,17 +189,15 @@ public sealed class AnthropicMessagesRequestFacts
         bool effectiveConfigPresent = legacyNonNull || configPresent;
         JsonRewriteNode? effortNode = configPresent ? config!.FindProperty("effort") : null;
 
-        bool thinkingEnabled = false;
+        JsonRewriteNode? thinking = root.FindProperty("thinking");
+        string? thinkingType = thinking is not null ? GetString(thinking, "type") : null;
+        bool thinkingEnabled = thinkingType == "enabled";
         double thinkingBudget = 0;
-        if (root.FindProperty("thinking") is { Kind: JsonRewriteNodeKind.ObjectValue } thinking
-            && GetString(thinking, "type") == "enabled")
+        if (thinkingEnabled
+            && thinking!.FindProperty("budget_tokens") is { Kind: JsonRewriteNodeKind.Number } budget
+            && budget.TryGetNumber(out double budgetValue))
         {
-            thinkingEnabled = true;
-            if (thinking.FindProperty("budget_tokens") is { Kind: JsonRewriteNodeKind.Number } budget
-                && budget.TryGetNumber(out double budgetValue))
-            {
-                thinkingBudget = budgetValue;
-            }
+            thinkingBudget = budgetValue;
         }
 
         bool temperaturePresent = root.FindProperty("temperature") is not null;
@@ -208,14 +212,16 @@ public sealed class AnthropicMessagesRequestFacts
         int searchFlattened = 0;
         SubagentMarkerPayload? marker = null;
 
+        JsonRewriteNode? messages = root.FindProperty("messages");
+        JsonRewriteNode? tools = root.FindProperty("tools");
         ScanSystem(root.FindProperty("system"), ref marker, ref cacheSanitized);
         ScanMessages(
-            root.FindProperty("messages"),
+            messages,
             ref marker,
             ref cacheSanitized,
             ref thinkingRemoved,
             ref searchFlattened);
-        ScanTools(root.FindProperty("tools"), ref cacheSanitized);
+        ScanTools(tools, ref cacheSanitized);
 
         if (legacyNonNull)
         {
@@ -265,7 +271,12 @@ public sealed class AnthropicMessagesRequestFacts
             citationsPresent,
             thinkingRemoved,
             cacheSanitized,
-            searchFlattened);
+            searchFlattened)
+        {
+            ThinkingAdaptive = thinkingType == "adaptive",
+            HasTools = tools is { Kind: JsonRewriteNodeKind.Array, Elements.Count: > 0 },
+            FallbackVision = JsonVisionContent.Contains(messages),
+        };
     }
 
     private static void ScanSystem(

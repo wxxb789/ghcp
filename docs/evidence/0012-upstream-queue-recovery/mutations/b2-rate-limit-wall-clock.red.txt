@@ -1,0 +1,172 @@
+commit: 8ad474f6bd19a820d32279a607e3d96782e649f7
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/RequestRateLimiterTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/RequestGuard/RequestRateLimiter.cs:51
+-             long now = _timeProvider.GetTimestamp();
++             long now = TimeProvider.System.GetTimestamp();
+Running tests from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(zero-wait) (99ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ClientAbortDoesNotReturnItsReservedSlot (93ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FractionalFinalMillisecondStillWaitsForTheBoundary (68ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullWaitQueueRejectsWithoutAdvancingTheSchedule (94ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(zero-no-wait) (99ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed ScheduleMatchesReference(immediate-denial) (96ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 429
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 429
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:49
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(wait-claims-consecutive-slots) (101ms)
+  [Test Failure] AssertionException: Expected to be 2
+but found 3
+
+at Assert.That(warnings.Length).IsEqualTo(expectedMessages.GetArrayLength())
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 2
+  but found 3
+  
+  at Assert.That(warnings.Length).IsEqualTo(expectedMessages.GetArrayLength())
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:58
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(first) (96ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 429
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 429
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:49
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(exact-boundary) (96ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 429
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 429
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:49
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(wait-accounts-for-elapsed-time) (101ms)
+  [Test Failure] AssertionException: Expected to be 2
+but found 3
+
+at Assert.That(warnings.Length).IsEqualTo(expectedMessages.GetArrayLength())
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 2
+  but found 3
+  
+  at Assert.That(warnings.Length).IsEqualTo(expectedMessages.GetArrayLength())
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:58
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(one-millisecond-before) (97ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 429
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 429
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:49
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(round-warning-up) (97ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 429
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 429
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:49
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(refusal-does-not-renew) (97ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 429
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 429
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:49
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(after-boundary) (96ms)
+  [Test Failure] AssertionException: Expected to be 200
+but found 429
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 200
+  but found 429
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:49
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed WallClockChangesCannotReopenOrExtendTheSlot (82ms)
+  [Test Failure] ProxyErrorException: Rate limit exceeded
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] ProxyErrorException: Rate limit exceeded
+    at Ghcp.Features.RequestGuard.RequestRateLimiter.AcquireAsync(CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\src\Ghcp\Features\RequestGuard\RequestRateLimiter.cs:83
+    at Ghcp.CodecTests.RequestRateLimiterTests.WallClockChangesCannotReopenOrExtendTheSlot(CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:119
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ScheduleMatchesReference(wait-after-idle-gap) (98ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(clock.Waits.SequenceEqual(waits)).IsTrue()
+    at Ghcp.CodecTests.RequestRateLimiterTests.ScheduleMatchesReference(String id, CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:53
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed MaximumSafeIntegerIntervalQueuesWithoutOverflowingTheTimer (82ms)
+  [Test Failure] InvalidOperationException: MoreThanOneElement
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: MoreThanOneElement
+    at System.Linq.ThrowHelper.ThrowMoreThanOneElementException()
+    at System.Linq.Enumerable.TryGetSingle[TSource](IEnumerable`1 source, Boolean& found)
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.CodecTests.RequestRateLimiterTests.MaximumSafeIntegerIntervalQueuesWithoutOverflowingTheTimer(CancellationToken ct) in Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\RequestRateLimiterTests.cs:157
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 12 error(s) [+5/x12/?0] (1s 187ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 17
+  failed: 12
+  succeeded: 5
+  skipped: 0
+  duration: 1s 856ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

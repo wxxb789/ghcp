@@ -1,29 +1,22 @@
+using System.Collections.Frozen;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Ghcp.CodecTests;
 using Ghcp.MockUpstream;
 
 namespace Ghcp.HostTests;
 
 public sealed class ErrorRouteTests
 {
-    private static readonly HashSet<string> AllowedDeltaIds =
-    [
-        "legacy-upgrade",
-        "messages-duplicate-keys",
-        "messages-invalid-utf8",
-        "messages-content-type",
-        "messages-responses-pending",
-        "messages-chat-no-choices",
-        "messages-response-bytes",
-        "messages-sse-multiline",
-        "messages-family-native",
-        "diagnostic-headers",
-        "queue-pending",
-        "runtime-error-message",
-        "chat-response-no-choices",
-    ];
+    private static readonly FrozenSet<string> RetriesZero = new[]
+    {
+        "chat-upstream-429-structured",
+        "messages-upstream-429-nonstructured",
+        "messages-upstream-429-structured",
+        "messages-upstream-529-typed",
+    }.ToFrozenSet(StringComparer.Ordinal);
 
     public static IEnumerable<string> CaseNames()
     {
@@ -46,6 +39,8 @@ public sealed class ErrorRouteTests
         JsonElement upstream = upstreamDoc.RootElement;
         JsonElement oracle = oracleDoc.RootElement;
         JsonElement expected = expectedDoc.RootElement;
+        bool regenerated = expected.TryGetProperty("upstreamCalls", out JsonElement expectedCalls);
+        QueueFixtureClock timing = QueueFixtureClock.Open(directory, caseName, regenerated, RetriesZero.Contains(caseName));
 
         var upstreamState = new UpstreamState(
             upstream.GetProperty("mode").GetString()!,
@@ -56,6 +51,9 @@ public sealed class ErrorRouteTests
         int upstreamCalls = 0;
 
         await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: timing.Clock,
+            jitter: () => timing.Random,
+            upstreamQueueMaxRetries: timing.MaxRetries,
             wrapPrimary: inner =>
             {
                 var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
@@ -123,14 +121,14 @@ public sealed class ErrorRouteTests
             }
         }
 
-        using HttpResponseMessage response = await app.Client.SendAsync(message, HttpCompletionOption.ResponseContentRead, ct);
+        using HttpResponseMessage response = await timing.SendAsync(app.Client, message, ct);
         byte[] actualBytes = await response.Content.ReadAsByteArrayAsync(ct);
         string actualText = Encoding.UTF8.GetString(actualBytes);
         int expectedStatus = expected.GetProperty("status").GetInt32();
         await Assert.That((int)response.StatusCode).IsEqualTo(expectedStatus).Because(caseName + ": " + actualText);
-        if (expectedStatus is 429 or 529)
+        if (regenerated || expectedStatus is 429 or 529)
         {
-            await Assert.That(upstreamCalls).IsEqualTo(1).Because($"{caseName}: upstream calls");
+            await Assert.That(upstreamCalls).IsEqualTo(regenerated ? expectedCalls.GetInt32() : 1).Because($"{caseName}: upstream calls");
         }
 
         string? expectedContentType = expected.TryGetProperty("contentType", out JsonElement expectedContentTypeProperty)
@@ -148,14 +146,17 @@ public sealed class ErrorRouteTests
         }
 
         string expectedText = expected.GetProperty("body").GetString()!;
-        List<string> deltaIds = ReadDeltaIds(expected);
-        if (deltaIds.Contains("queue-pending"))
+        if (regenerated)
         {
-            Dictionary<string, string> oracleHeaders = ReadStringMap(oracle, "headers");
-            await Assert.That(oracleHeaders.ContainsKey("retry-after")).IsTrue().Because($"{caseName}: oracle retry-after");
-            await Assert.That(ReadStringMap(expected, "headers").ContainsKey("retry-after")).IsFalse()
-                .Because($"{caseName}: expected drops retry-after");
+            await Assert.That(actualText).IsEqualTo(expectedText).Because(caseName);
+            await Assert.That(actualText).IsEqualTo(oracle.GetProperty("body").GetString()).Because(caseName);
+            await Assert.That(expectedStatus).IsEqualTo(oracle.GetProperty("status").GetInt32()).Because(caseName);
+            await Assert.That(upstreamCalls).IsEqualTo(oracle.GetProperty("upstreamCalls").GetInt32()).Because(caseName);
+            await Assert.That(ReadHeader(response, "retry-after")).IsEqualTo(ReadStringMap(oracle, "headers")["retry-after"]).Because(caseName);
+            return;
         }
+
+        List<string> deltaIds = ReadDeltaIds(expected);
         bool runtimeMessage = deltaIds.Contains("runtime-error-message");
         bool noChoices = deltaIds.Contains("chat-response-no-choices") || deltaIds.Contains("messages-chat-no-choices");
         if (expectedText.Length == 0)
@@ -227,7 +228,7 @@ public sealed class ErrorRouteTests
 
             foreach (string delta in ReadDeltaIds(expected.RootElement))
             {
-                await Assert.That(AllowedDeltaIds.Contains(delta)).IsTrue().Because($"{name}: {delta}");
+                await Assert.That(DeltaIds.ErrorRoute.Contains(delta)).IsTrue().Because($"{name}: {delta}");
             }
 
             foreach (string suffix in new[] { ".upstream.json", ".oracle.json", ".expected.json" })

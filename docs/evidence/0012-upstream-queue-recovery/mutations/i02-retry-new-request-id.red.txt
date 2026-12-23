@@ -1,0 +1,46 @@
+commit: b3960a62ab580ee7c5379ef30e353becef569f8d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamRecoveryRouteTests/TwoRetriesReuseEncodedBytesRequestIdAndBearer*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:689
+-         CopilotHeaders.Apply(request, bearer.Token, _editorVersion, requestId, attempt.ApiVersion, attempt.Headers);
++         CopilotHeaders.Apply(request, bearer.Token, _editorVersion, Guid.NewGuid().ToString(), attempt.ApiVersion, attempt.Headers);
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/2)
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 2/2)
+Shutting down gracefully...
+failed TwoRetriesReuseEncodedBytesRequestIdAndBearer (488ms)
+  [Test Failure] AssertionException: Expected to be equivalent to [Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 5244294f-ba5b-4807-81bc-d53deca6929b }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 5244294f-ba5b-4807-81bc-d53deca6929b }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 5244294f-ba5b-4807-81bc-d53deca6929b }]
+but collection does not contain expected item: Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 5244294f-ba5b-4807-81bc-d53deca6929b } (closest match Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 59dec62d-5b4c-48f5-a9ee-cca117519af3 } differs at member RequestId: expected "5244294f-ba5b-4807-81bc-d53deca6929b" but found "59dec62d-5b4c-48f5-a9ee-cca117519af3")
+
+at Assert.That(calls).IsEquivalentTo(Enumerable.Repeat(calls[0], 3))
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equivalent to [Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 5244294f-ba5b-4807-81bc-d53deca6929b }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 5244294f-ba5b-4807-81bc-d53deca6929b }, Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 5244294f-ba5b-4807-81bc-d53deca6929b }]
+  but collection does not contain expected item: Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 5244294f-ba5b-4807-81bc-d53deca6929b } (closest match Call { Body = {"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":123}, Hash = 7b0d1b40b7f40359b336df283f05ec83aaa2e9b47439a14d0aa9ee21107b7f51, RequestId = 59dec62d-5b4c-48f5-a9ee-cca117519af3 } differs at member RequestId: expected "5244294f-ba5b-4807-81bc-d53deca6929b" but found "59dec62d-5b4c-48f5-a9ee-cca117519af3")
+  
+  at Assert.That(calls).IsEquivalentTo(Enumerable.Repeat(calls[0], 3))
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.TwoRetriesReuseEncodedBytesRequestIdAndBearer(CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:185
+    at Ghcp.HostTests.UpstreamRecoveryRouteTests.TwoRetriesReuseEncodedBytesRequestIdAndBearer(CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\UpstreamRecoveryRouteTests.cs:187
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream rate limited (429); retrying POST /chat/completions in 0ms (attempt 1/2)
+    warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+          Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 2/2)
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 1 error(s) [+0/x1/?0] (1s 145ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 1s 563ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

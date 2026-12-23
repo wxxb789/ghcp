@@ -568,14 +568,13 @@ module Smoke =
                 let controlUrl = sprintf "http://127.0.0.1:%d/__mock/control" mockPort
                 let s1Request = File.ReadAllBytes(scenePath root "s1" "request.json")
 
-                for status in [ 500; 429 ] do
-                    postControl stageClient controlUrl (sprintf """{"errorStatus":%d}""" status)
-                    let response = post stageClient (sprintf "http://127.0.0.1:%d/chat/completions" ghcpPort) s1Request
+                postControl stageClient controlUrl """{"errorStatus":500}"""
+                let response = post stageClient (sprintf "http://127.0.0.1:%d/chat/completions" ghcpPort) s1Request
 
-                    results.Add
-                        { Name = sprintf "upstream-%d passthrough" status
-                          Passed = response.Status = status && bytesEqual response.Body mockErrorBody
-                          Detail = sprintf "status %d, body %s" response.Status (truncate response.Body) }
+                results.Add
+                    { Name = "upstream-500 passthrough"
+                      Passed = response.Status = 500 && bytesEqual response.Body mockErrorBody
+                      Detail = sprintf "status %d, body %s" response.Status (truncate response.Body) }
 
                 postControl stageClient controlUrl """{"errorStatus":null}"""
             finally
@@ -666,6 +665,7 @@ module Smoke =
             runGoal0004Cases root ghcp.Executable mock.Executable results
             runGoal0004bCases root ghcp.Executable mock.Executable results
             runGoal0004cCases root ghcp.Executable mock.Executable results
+            SmokeRecovery.run root ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

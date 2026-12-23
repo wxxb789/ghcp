@@ -1,0 +1,51 @@
+{
+ "T1": {
+  "waiter": {
+   "status": 504,
+   "at": 1062,
+   "retryAfter": null,
+   "body": "{\"type\":\"error\",\"error\":{\"message\":\"Upstream request timed out before a response was received.\",\"type\":\"timeout_error\"}}"
+  },
+  "upstreamCallsDuringWait": [
+   "/chat/completions@59"
+  ],
+  "snapAfterWaiter": {
+   "active": 1,
+   "concurrency": 1,
+   "pending": 0,
+   "maxPending": 1000,
+   "accountCooldown": false,
+   "modelCooldowns": 0
+  },
+  "holder": {
+   "status": 200,
+   "at": 1062,
+   "retryAfter": null,
+   "body": "{\"id\":\"x\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1\",\"choices\":[]}"
+  }
+ },
+ "T2": {
+  "status": 200,
+  "at": 1003,
+  "retryAfter": null,
+  "body": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"m\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"claude-opus-5.5\",\"content\":[],\"usage\":{\"input_tokens\":1,\"output_tokens\":0}}}\n\n"
+ },
+ "T3": {
+  "first": {
+   "status": 529,
+   "at": 3,
+   "retryAfter": "2",
+   "body": "{\"error\":{\"message\":\"Failed to create chat completions\",\"type\":\"overloaded_error\"}}"
+  },
+  "second": {
+   "status": 200,
+   "at": 2002,
+   "retryAfter": null,
+   "body": "{\"id\":\"x\",\"object\":\"chat.completion\",\"model\":\"gpt-4.1\",\"choices\":[]}"
+  },
+  "calls": [
+   "/chat/completions@1",
+   "/chat/completions@2002"
+  ]
+ }
+}

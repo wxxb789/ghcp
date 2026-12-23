@@ -29,6 +29,7 @@ packages to nuget.org only (`packageSourceMapping`).
 | `Microsoft.ML.Tokenizers` + `Microsoft.ML.Tokenizers.Data.O200kBase` + `Microsoft.ML.Tokenizers.Data.Cl100kBase` | `MessagesCountTokens`, `ResponsesEmulator` | Tiktoken BPE parity with `gpt-tokenizer` for the two encodings Copilot catalogs report; loaded lazily on first count. Other encodings fall back to o200k_base (ghc-proxy's own fallback for unknown encodings) with an effect counter; recorded delta. **AOT cleanliness and binary-size delta are verified in Goal 0007d (D3)**; fallback is an in-repo `TiktokenRanks` reader over embedded rank files (exempt from LOC as data). |
 | `System.Security.Cryptography.ProtectedData` | `Platform/Windows` credential protector | DPAPI CurrentUser envelope for stored token values; thin P/Invoke wrapper, AOT-safe; referenced only by the Windows implementation. |
 | `Microsoft.Extensions.TimeProvider.Testing` | `tests/Ghcp.CodecTests`, `tests/Ghcp.HostTests` (test-only) | `FakeTimeProvider` for deterministic device-flow polling, refresh schedules, retry backoff and expiry tests; never referenced by product code. |
+| `Microsoft.CodeAnalysis.BannedApiAnalyzers` (5.6.0) | `Ghcp`, `tests/Ghcp.CodecTests`, `tests/Ghcp.HostTests` (analyzer only) | Enforces explicit clock and timer APIs at compile time (`RS0030`); `PrivateAssets="all"`, no runtime dependency. |
 | `TUnit` | `tests/*` | See test strategy. |
 | `TUnit.Core` | `tests/Ghcp.TestEgress`, `tests/Ghcp.TestEgress.Canary` | Hook attributes and `TestContext` only (the detector never runs tests). Central pin equal to `TUnit` 1.94.1. |
 | `Microsoft.AspNetCore.TestHost` | `tests/Ghcp.HostTests` only | `TestServer` for the in-memory host (JIT only). |
@@ -641,13 +642,15 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   file-type bits (`FileAttributes` exposes only directory/symlink/read-only/hidden and
   `File.GetUnixFileMode` returns permission bits only); `RegularFileReaderTests` pins the regular,
   directory, FIFO, device and symlink outcomes on every RID. Overall timeouts come from
-  `UpstreamTimeoutPolicy` via linked `CancellationTokenSource`, not `HttpClient.Timeout`.
+  `UpstreamTimeoutPolicy` via linked cancellation, not `HttpClient.Timeout`. `UpstreamAdmissionQueue`
+  owns concurrency and cooldown state, and its lease is held through upstream body consumption.
 - **Zero-copy I/O.** Request bodies via `Request.BodyReader` into `ArrayPool<byte>` buffers (size
   cap from options); responses written to `HttpResponse.BodyWriter`; upstream bodies read with
   `PipeReader.Create(stream)`. `Span<T>`/`ReadOnlySequence<T>` over copies; `string` creation only
   at seams that need it.
 - **Time.** All clocks, delays, TTLs, cooldowns and refresh timers use an injected `TimeProvider`
-  (`FakeTimeProvider` in tests).
+  (`FakeTimeProvider` in tests). Recovery takes an injectable jitter function, defaulting to
+  `Random.Shared.NextDouble`.
 - **State.** No static mutable state; per-target state lives in `RouteTarget` objects owned by
   `RouteTargetTable`, swapped atomically. Request-scoped context flows through
   `HttpContext.Features`, not `AsyncLocal`.
@@ -656,8 +659,9 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   linked into the upstream token.
 - **Errors.** Expected failures are `ProxyError` values; exceptions only for bugs and I/O failures,
   mapped once in a terminal middleware to the route's dialect and the parity status table.
-- **Defaults.** Upstream queue concurrency 10, retries 1, recovery budget 60 s, upstream timeout
-  1800 s, idle timeout 120 s (ghc-proxy defaults).
+- **Defaults.** Upstream queue concurrency 10, pending depth 1000, retries 1, recovery budget 60 s,
+  jittered backoff base 2 s and maximum 60 s, upstream timeout 1800 s, idle timeout 120 s
+  (ghc-proxy defaults).
 - **Build hygiene.** `Directory.Build.props`: `net11.0`, `LangVersion latest`, `Nullable enable`,
   `ImplicitUsings enable`, `TreatWarningsAsErrors`, `Deterministic`, `ContinuousIntegrationBuild`
   under CI, `RestorePackagesWithLockFile`, `SatelliteResourceLanguages=en`.

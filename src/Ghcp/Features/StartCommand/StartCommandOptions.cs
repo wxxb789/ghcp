@@ -12,6 +12,26 @@ public sealed record StartCommandOptions(
     bool Verbose = false,
     bool ProxyEnv = false)
 {
+    public string? UpstreamQueueConcurrency { get; init; }
+
+    public string? UpstreamQueueMaxRetries { get; init; }
+
+    public string? UpstreamRecoveryBudgetSeconds { get; init; }
+
+    public string? UpstreamQueueBaseDelaySeconds { get; init; }
+
+    public string? UpstreamQueueMaxDelaySeconds { get; init; }
+
+    public string? UpstreamTimeoutSeconds { get; init; }
+
+    public string? IdleTimeoutSeconds { get; init; }
+
+    public string? RateLimitSeconds { get; init; }
+
+    public bool Wait { get; init; }
+
+    public bool Manual { get; init; }
+
     public TimeSpan? ShutdownTimeout { get; init; }
 
     public Action<SocketsHttpHandler>? ConfigureSocketsHandler { get; init; }

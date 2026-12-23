@@ -120,7 +120,7 @@ internal sealed class OrphanTree : IAsyncDisposable
 
     public Task WaitForRootExitAsync(CancellationToken ct) =>
         (_root ?? throw new InvalidOperationException("the root has not been tracked"))
-        .WaitForExitAsync(ct).WaitAsync(WaitTimeout, ct);
+        .WaitForExitAsync(ct).WaitAsync(WaitTimeout, TimeProvider.System, ct);
 
     public async Task ReleaseAsync(CancellationToken ct)
     {
@@ -311,7 +311,7 @@ internal sealed class OrphanTree : IAsyncDisposable
 
         try
         {
-            await signal.Task.WaitAsync(WaitTimeout, ct);
+            await signal.Task.WaitAsync(WaitTimeout, TimeProvider.System, ct);
         }
         catch (TimeoutException exception)
         {
@@ -328,7 +328,7 @@ internal sealed class OrphanTree : IAsyncDisposable
         {
             try
             {
-                await run.WaitAsync(CooperativeStopTimeout);
+                await run.WaitAsync(CooperativeStopTimeout, TimeProvider.System);
                 return;
             }
             catch (TimeoutException)
@@ -340,13 +340,13 @@ internal sealed class OrphanTree : IAsyncDisposable
                 long sequence = _clock.TimerSequence;
                 launcherCts.Cancel();
                 Task grace = _clock.WaitForTimerAsync(ChildProcessRunner.KillGrace, sequence);
-                if (await Task.WhenAny(run, grace).WaitAsync(WaitTimeout) == grace)
+                if (await Task.WhenAny(run, grace).WaitAsync(WaitTimeout, TimeProvider.System) == grace)
                 {
                     _clock.Advance(ChildProcessRunner.KillGrace);
                 }
             }
 
-            await run.WaitAsync(WaitTimeout);
+            await run.WaitAsync(WaitTimeout, TimeProvider.System);
         }
         catch (OperationCanceledException) when (launcherCts.IsCancellationRequested)
         {
@@ -368,11 +368,11 @@ internal sealed class OrphanTree : IAsyncDisposable
             return;
         }
 
-        using var timeout = new CancellationTokenSource(WaitTimeout);
+        using var timeout = new CancellationTokenSource(WaitTimeout, TimeProvider.System);
         Task exit = holder.WaitForExitAsync(timeout.Token);
         try
         {
-            await exit.WaitAsync(CooperativeStopTimeout);
+            await exit.WaitAsync(CooperativeStopTimeout, TimeProvider.System);
         }
         catch (TimeoutException)
         {

@@ -1,0 +1,98 @@
+[
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-upstream-429-queue-pending.request.json",
+    "sha256": "1d0943f382158cdc032d41d2d31133f07cd6e351c47812a545b254a36cd7e0d0",
+    "supersededBy": "0012",
+    "manifest": null
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-upstream-429-queue-pending.upstream.json",
+    "sha256": "2cdd520b01700df2d04ebe78e6065f0d01f3bb04b369965b58c2d31282707aaf",
+    "supersededBy": "0012",
+    "manifest": null
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-upstream-429-queue-pending.oracle.json",
+    "sha256": "00a2ea73f7b33c999e960683c6ad7eff00b4621ece68bcf8a9252b2b8cd66dfb",
+    "supersededBy": "0012",
+    "manifest": null
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-upstream-429-queue-pending.expected.json",
+    "sha256": "858a5736eb49711a49dc5227d2429b2444c5642871d654efcad09b5cdf463f86",
+    "supersededBy": "0012",
+    "manifest": null
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-upstream-529-queue-pending.request.json",
+    "sha256": "1d0943f382158cdc032d41d2d31133f07cd6e351c47812a545b254a36cd7e0d0",
+    "supersededBy": "0012",
+    "manifest": null
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-upstream-529-queue-pending.upstream.json",
+    "sha256": "34afbaf40e57d16d71ab20a63dfa55c57970e21b4f5cae5f604094ce73652f67",
+    "supersededBy": "0012",
+    "manifest": null
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-upstream-529-queue-pending.oracle.json",
+    "sha256": "9098b4dff552ae0b378d7c7d6395b02afcaf4d420b2296c7fd368532dfb0b14c",
+    "supersededBy": "0012",
+    "manifest": null
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-upstream-529-queue-pending.expected.json",
+    "sha256": "b4b7ecd85324c807ac2d07ccb6e76608f61fd11f57a12e939d1626491ba40614",
+    "supersededBy": "0012",
+    "manifest": null
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ResponsesResources/input-items-upstream-529-queue-pending.request.json",
+    "sha256": "7ecb935f39b1a518cce5936009160a10356111a01bbda10148d7a781108ef6d4",
+    "supersededBy": "0012",
+    "manifest": "legacy-0008.manifest.json"
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ResponsesResources/input-items-upstream-529-queue-pending.upstream.json",
+    "sha256": "fa907adb12c97a0383481bdd9536485ae4e8d4af039bdba5759b42751a52fb4f",
+    "supersededBy": "0012",
+    "manifest": "legacy-0008.manifest.json"
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ResponsesResources/input-items-upstream-529-queue-pending.oracle.json",
+    "sha256": "93293e26af1627e9594f6604b27c717e146a0e59b0488fd653a19667e62258d6",
+    "supersededBy": "0012",
+    "manifest": "legacy-0008.manifest.json"
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ResponsesResources/input-items-upstream-529-queue-pending.expected.json",
+    "sha256": "39cd48706b3f05a0ddb5d42f550ff23e01238ee5ed436b63dc5a6b7fd345c816",
+    "supersededBy": "0012",
+    "manifest": "legacy-0008.manifest.json"
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ResponsesResources/input-tokens-upstream-429-queue-pending.request.json",
+    "sha256": "bcf170f45f0d651375a0f44cf2743f0b9007297bb38d7f4be52acdd5bc0f2ef7",
+    "supersededBy": "0012",
+    "manifest": "legacy-0008.manifest.json"
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ResponsesResources/input-tokens-upstream-429-queue-pending.upstream.json",
+    "sha256": "2cdd520b01700df2d04ebe78e6065f0d01f3bb04b369965b58c2d31282707aaf",
+    "supersededBy": "0012",
+    "manifest": "legacy-0008.manifest.json"
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ResponsesResources/input-tokens-upstream-429-queue-pending.oracle.json",
+    "sha256": "0d92c2d991a44c30fa36dd3304187e1b59c31bac89c53df64a54a70f81ecccdd",
+    "supersededBy": "0012",
+    "manifest": "legacy-0008.manifest.json"
+  },
+  {
+    "path": "tests/Ghcp.HostTests/Fixtures/ResponsesResources/input-tokens-upstream-429-queue-pending.expected.json",
+    "sha256": "652cfc7ecf236fe64f2c225fdd0168bdcd0de4d5c97181bb068d89f3474aea42",
+    "supersededBy": "0012",
+    "manifest": "legacy-0008.manifest.json"
+  }
+]

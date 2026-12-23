@@ -1,0 +1,26 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/OverloadFallbackRouteTests/HandlerCanPoisonPristineBytesOnlyAfterFallbackHasConsumedThem*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:194
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+      Clamped max_tokens from 20000 to 8000 for /v1/messages.
+Shutting down gracefully...
+passed HandlerCanPoisonPristineBytesOnlyAfterFallbackHasConsumedThem (1s 824ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.GenerativePipeline.GenerativePipelineRunner[6002]
+          Clamped max_tokens from 20000 to 8000 for /v1/messages.
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+1/x0/?0] (3s 811ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w3\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 4s 634ms

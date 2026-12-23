@@ -1,7 +1,0 @@
-{
-  "mode": "response",
-  "status": 529,
-  "contentType": "application/json",
-  "headers": {},
-  "body": "{\"error\":{\"message\":\"busy\",\"type\":\"overloaded_error\"}}"
-}

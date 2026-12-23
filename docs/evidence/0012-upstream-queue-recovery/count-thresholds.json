@@ -1,0 +1,21 @@
+[
+  {"class":"UpstreamAdmissionScheduleTests","project":"Ghcp.CodecTests","threshold":245},
+  {"class":"UpstreamAdmissionQueueTests","project":"Ghcp.CodecTests","threshold":28},
+  {"class":"AdmissionStressTests","project":"Ghcp.CodecTests","threshold":3},
+  {"class":"RetryAfterValueTests","project":"Ghcp.CodecTests","threshold":55},
+  {"class":"UpstreamRecoveryPolicyTests","project":"Ghcp.CodecTests","threshold":88},
+  {"class":"OverloadFallbackEligibilityTests","project":"Ghcp.CodecTests","threshold":613},
+  {"class":"OverloadFallbackDisclosureTests","project":"Ghcp.CodecTests","threshold":13},
+  {"class":"OracleProvenanceTests","project":"Ghcp.CodecTests","threshold":5},
+  {"class":"DeltaRegistryTests","project":"Ghcp.CodecTests","threshold":2},
+  {"class":"CodecTestTimeoutPolicyTests","project":"Ghcp.CodecTests","threshold":1},
+  {"class":"RequestRateLimiterTests","project":"Ghcp.CodecTests","threshold":18},
+  {"class":"ManualApprovalTests","project":"Ghcp.CodecTests","threshold":52},
+  {"class":"UpstreamRecoveryRouteTests","project":"Ghcp.HostTests","threshold":77},
+  {"class":"OverloadFallbackRouteTests","project":"Ghcp.HostTests","threshold":46},
+  {"class":"UpstreamTimeoutTests","project":"Ghcp.HostTests","threshold":42},
+  {"class":"ClientAbortPropagationTests","project":"Ghcp.HostTests","threshold":19},
+  {"class":"QueueConfigTests","project":"Ghcp.HostTests","threshold":58},
+  {"class":"HostTestTimeoutPolicyTests","project":"Ghcp.HostTests","threshold":1},
+  {"class":"RequestGuardRouteTests","project":"Ghcp.HostTests","threshold":27}
+]

@@ -1,0 +1,18 @@
+commit: b3960a62ab580ee7c5379ef30e353becef569f8d
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/UpstreamDispatcherBoundaryTests/MissingReplacementPreservesUnauthorizedBodyWithoutHoldingLeaseDuringRefresh*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:280
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MissingReplacementPreservesUnauthorizedBodyWithoutHoldingLeaseDuringRefresh (73ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+1/x0/?0] (858ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 1s 171ms

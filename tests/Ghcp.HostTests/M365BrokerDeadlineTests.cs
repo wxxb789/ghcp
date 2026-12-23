@@ -132,8 +132,8 @@ public sealed class M365BrokerDeadlineTests
         {
             await Task.Run(() => entered.Wait(TimeSpan.FromSeconds(5)), ct);
             // Advance under Task.Run so a synchronous blocking cancel would stall Advance itself.
-            await Task.Run(() => time.Advance(TimeSpan.FromSeconds(30)), ct).WaitAsync(TimeSpan.FromSeconds(2), ct);
-            M365BrokerResult<object> result = await call.AsTask().WaitAsync(TimeSpan.FromSeconds(2), ct);
+            await Task.Run(() => time.Advance(TimeSpan.FromSeconds(30)), ct).WaitAsync(TimeSpan.FromSeconds(2), TimeProvider.System, ct);
+            M365BrokerResult<object> result = await call.AsTask().WaitAsync(TimeSpan.FromSeconds(2), TimeProvider.System, ct);
             await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
             // Verify the backend cancel callback was dispatched and is STILL blocked when Timeout returned!
             bool enteredCancel = await Task.Run(() => cancelEntered.Wait(TimeSpan.FromSeconds(2), ct), ct);

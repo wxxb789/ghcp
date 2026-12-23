@@ -1,14 +1,17 @@
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.MockUpstream;
+using Microsoft.Extensions.Time.Testing;
+using static Ghcp.HostTests.RecoveryRouteProbe;
 
 namespace Ghcp.HostTests;
 
+[Timeout(10_000)]
 public sealed class UpstreamFailureTests
 {
-    [Test]
+    [Test, Timeout(10_000)]
     [Arguments(500)]
     [Arguments(429)]
-    public async Task UpstreamErrorStatusBodyAndDiagnosticsAreForwarded(int status)
+    public async Task UpstreamErrorStatusBodyAndDiagnosticsAreForwarded(int status, CancellationToken ct)
     {
         await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner =>
         {
@@ -31,9 +34,9 @@ public sealed class UpstreamFailureTests
 
                 return await invoker.SendAsync(message, cancellationToken);
             });
-        });
-        using HttpResponseMessage response = await PostS1Async(app);
-        byte[] body = await response.Content.ReadAsByteArrayAsync();
+        }, timeProvider: new FakeTimeProvider(), upstreamQueueMaxRetries: status == 429 ? 0 : 1);
+        using HttpResponseMessage response = await PostS1Async(app, ct);
+        byte[] body = await response.Content.ReadAsByteArrayAsync(ct);
         string expectedType = status == 429 ? "rate_limit_error" : "upstream_error";
         string expectedBody = $"{{\"error\":{{\"message\":\"plain boom\",\"type\":\"{expectedType}\"}}}}";
 
@@ -49,11 +52,56 @@ public sealed class UpstreamFailureTests
     }
 
     [Test]
-    public async Task RefusedUpstreamConnectionBecomesInternalError()
+    [Arguments(ChatPath, "{bad")]
+    [Arguments(ChatPath, "{}")]
+    [Arguments(MessagesPath, "{bad")]
+    [Arguments(ResponsesPath, "{bad")]
+    [Arguments("/v1/responses/resp_bad", "{bad")]
+    public async Task InvalidSuccessfulBodyDoesNotLeakUpstreamDiagnostics(string route, string body, CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync(refuseChat: true);
-        using HttpResponseMessage response = await PostS1Async(app);
-        string body = await response.Content.ReadAsStringAsync();
+        bool resource = route == "/v1/responses/resp_bad";
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: Clock(), modelsBody: Catalog);
+        Dictionary<string, string> headers = Headers("x-request-id", "invalid-body-request");
+        headers["x-github-request-id"] = "invalid-body-github-request";
+        headers["x-ratelimit-remaining"] = "5";
+        headers["retry-after"] = "9";
+        headers["x-private-upstream"] = "do not forward";
+        app.Control.SetScript(resource ? route[3..] : WirePath(route), new MockScriptStep(Headers: headers, Body: body));
+        using HttpResponseMessage response = resource ? await SendAsync(app, HttpMethod.Get, route, null, ct)
+            : await PostAsync(app, route, ct);
+        await Assert.That((int)response.StatusCode).IsEqualTo(500);
+        await Assert.That(HeaderValue(response, "x-request-id")).IsEqualTo(string.Empty);
+        await Assert.That(HeaderValue(response, "x-github-request-id")).IsEqualTo(string.Empty);
+        await Assert.That(HeaderValue(response, "x-ratelimit-remaining")).IsEqualTo(string.Empty);
+        await Assert.That(HeaderValue(response, "retry-after")).IsEqualTo(string.Empty);
+        await Assert.That(response.Headers.Contains("x-private-upstream")).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task InvalidTranslatedMessagesBodyDoesNotLeakUpstreamDiagnostics(CancellationToken ct)
+    {
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: Clock(), modelsBody: Catalog);
+        Dictionary<string, string> headers = Headers("x-request-id", "translated-invalid-request");
+        headers["retry-after"] = "9";
+        app.Control.SetScript(MockEndpointMap.ChatPath, new MockScriptStep(Headers: headers, Body: "{bad"));
+        using HttpResponseMessage response = await PostAsync(app, MessagesPath, ct, Messages(TranslatedMessagesSource));
+        await Assert.That((int)response.StatusCode).IsEqualTo(500);
+        await Assert.That(HeaderValue(response, "x-request-id")).IsEqualTo(string.Empty);
+        await Assert.That(HeaderValue(response, "retry-after")).IsEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task RefusedUpstreamConnectionBecomesInternalError(CancellationToken ct)
+    {
+        var clock = new ObservingFakeTimeProvider(DateTimeOffset.UnixEpoch);
+        await using TestApp app = await HostFixture.StartAsync(refuseChat: true, timeProvider: clock, jitter: static () => 0.5);
+        long checkpoint = clock.TimerSequence;
+        Task<HttpResponseMessage> pending = PostS1Async(app, ct);
+        TimeSpan delay = TimeSpan.FromSeconds(1);
+        await clock.WaitForTimerAsync(delay, checkpoint).WaitAsync(ct);
+        clock.Advance(delay);
+        using HttpResponseMessage response = await pending;
+        string body = await response.Content.ReadAsStringAsync(ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(500);
 
@@ -65,7 +113,7 @@ public sealed class UpstreamFailureTests
     }
 
     [Test]
-    public async Task ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope()
+    public async Task ALoneSurrogateObjectNameInTheUpstreamErrorBodyTakesTheFallbackEnvelope(CancellationToken ct)
     {
         const string rawBody = """{"\uD800":1}""";
         using var response = new HttpResponseMessage(System.Net.HttpStatusCode.BadGateway)
@@ -76,7 +124,7 @@ public sealed class UpstreamFailureTests
         UpstreamFailureException failure = await UpstreamFailureException.FromResponseAsync(
             "Failed to get usage",
             response,
-            CancellationToken.None);
+            ct);
 
         await Assert.That(failure.StatusCode).IsEqualTo(502);
         using var document = System.Text.Json.JsonDocument.Parse(failure.Body);
@@ -92,9 +140,9 @@ public sealed class UpstreamFailureTests
             : string.Empty;
     }
 
-    private static async Task<HttpResponseMessage> PostS1Async(TestApp app)
+    private static async Task<HttpResponseMessage> PostS1Async(TestApp app, CancellationToken ct)
     {
-        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"));
-        return await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes);
+        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"), ct);
+        return await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes).WaitAsync(ct);
     }
 }

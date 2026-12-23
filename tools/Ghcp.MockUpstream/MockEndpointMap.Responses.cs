@@ -31,6 +31,11 @@ public static partial class MockEndpointMap
         capture.Append(ResponsesPath, requestBody, context.Request, credentialsValid);
         control.IncrementPath(ResponsesPath);
 
+        if (await TryWriteScriptAsync(context, control, ResponsesPath))
+        {
+            return;
+        }
+
         if (control.ErrorStatus is int status)
         {
             await WriteErrorAsync(context, status);
@@ -45,7 +50,7 @@ public static partial class MockEndpointMap
 
         if (options.TtfbMs > 0)
         {
-            await Task.Delay(options.TtfbMs, context.RequestAborted);
+            await Task.Delay(TimeSpan.FromMilliseconds(options.TtfbMs), TimeProvider.System, context.RequestAborted);
         }
 
         if (IsStreaming(requestBody))
@@ -67,6 +72,11 @@ public static partial class MockEndpointMap
         bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
         capture.Append(ResponsesInputTokensPath, requestBody, context.Request, credentialsValid);
         control.IncrementPath(ResponsesInputTokensPath);
+
+        if (await TryWriteScriptAsync(context, control, ResponsesInputTokensPath))
+        {
+            return;
+        }
 
         if (control.ErrorStatus is int status)
         {
@@ -94,6 +104,11 @@ public static partial class MockEndpointMap
         capture.Append(path, [], context.Request, credentialsValid);
         control.IncrementPath(path);
 
+        if (await TryWriteScriptAsync(context, control, path))
+        {
+            return;
+        }
+
         if (control.ErrorStatus is int status)
         {
             await WriteErrorAsync(context, status);
@@ -120,6 +135,11 @@ public static partial class MockEndpointMap
         capture.Append(path, [], context.Request, credentialsValid);
         control.IncrementPath(path);
 
+        if (await TryWriteScriptAsync(context, control, path))
+        {
+            return;
+        }
+
         if (control.ErrorStatus is int status)
         {
             await WriteErrorAsync(context, status);
@@ -145,6 +165,11 @@ public static partial class MockEndpointMap
         bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
         capture.Append(path, [], context.Request, credentialsValid);
         control.IncrementPath(path);
+
+        if (await TryWriteScriptAsync(context, control, path))
+        {
+            return;
+        }
 
         if (control.ErrorStatus is int status)
         {

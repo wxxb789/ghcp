@@ -1,0 +1,154 @@
+commit: a441f7a58ddda6c75ff1ce903873aeb64a2f76ef
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/ManualApprovalTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/RequestGuard/ManualApprovalGate.cs:120
+-                     || key.KeyChar is 'h' or 'j' or 'k' or 'l' or 'H' or 'J' or 'K' or 'L')
++                     || key.KeyChar is 'h' or 'j' or 'k' or 'l')
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed KeylessConsoleEofIsNotAnIgnoredKey(eot) (51ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ActiveAbortHandsOffWithoutAnAnswerAndDiscardsBufferedKeys(False) (70ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(control-c, ⌃, ) (19ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed HungUpStdinWhileDrainingRejectsWithoutPollingItForever (72ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DetachedConsoleRejectsApprovalEvenIfControlCModeCannotBeRestored (55ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConsoleRestoresControlCModeAfterReadingCancel(False) (70ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(escape, ⎋, ) (18ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TeardownFailureAfterADecisionKeepsTheApproval (51ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(yes, y, ) (62ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RateLimitedRequestDoesNotPrompt (29ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(no, n, ) (15ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ActiveAbortHandsOffWithoutAnAnswerAndDiscardsBufferedKeys(True) (70ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(left, ←↵, N) (17ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnboundedKeyFloodWhileDrainingRejectsWithoutOpeningAPrompt (68ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnrenderedPromptRejectsEvenWithAQueuedYes (70ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed PendingPromptsFollowRequestOrderAndRemoveAnAbortedWaiter (71ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(enter, ↵, ) (15ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(down, ↓↵, N) (15ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(up, ↑↵, N) (14ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed WinPtyControlCRejectsWithoutModifierFlags (27ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BackgroundProcessGroupStdinRejectsWithoutEnteringRawMode (26ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EarlyEofRejectsEveryRequestAndWarnsOnce (72ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BufferedKeysNeverApproveTheNextPrompt (17ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed KeylessConsoleEofIsNotAnIgnoredKey(nul) (51ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RedirectedStdinRejectsWithoutEnteringRawMode (28ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SpaceDoesNotSubmitOrMoveSelection (59ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(capital-yes, Y, ) (18ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ConsoleRestoresControlCModeAfterReadingCancel(True) (70ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed KeyProbeFailureWhileDrainingRejectsWithoutRenderingAPrompt (68ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(capital-no, N, ) (16ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SustainedTypingWhileClosingDrainsABoundedNumberAndReturns (53ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(right, →↵, N) (17ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(h, h↵, N) (2ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(k, k↵, N) (2ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(l, l↵, N) (2ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(ignored-tab, ⇥↵, ) (2ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(j, j↵, N) (2ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(twice, →←↵, NY) (2ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(ignored-x, x↵, ) (2ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed DecisionMatchesReference(escape, ⊗, ) (2ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullPendingQueueRejectsInsteadOfGrowing (3ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed DecisionMatchesReference(capital-j, J↵, N) (26ms)
+  [Test Failure] AssertionException: Expected to be 403
+but found 200
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 403
+  but found 200
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.ManualApprovalTests.DecisionMatchesReference(String id, String keys, String cursors, CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\ManualApprovalTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DecisionMatchesReference(capital-h, H↵, N) (26ms)
+  [Test Failure] AssertionException: Expected to be 403
+but found 200
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 403
+  but found 200
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.ManualApprovalTests.DecisionMatchesReference(String id, String keys, String cursors, CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\ManualApprovalTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DecisionMatchesReference(capital-k, K↵, N) (26ms)
+  [Test Failure] AssertionException: Expected to be 403
+but found 200
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 403
+  but found 200
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.ManualApprovalTests.DecisionMatchesReference(String id, String keys, String cursors, CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\ManualApprovalTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DecisionMatchesReference(capital-l, L↵, N) (26ms)
+  [Test Failure] AssertionException: Expected to be 403
+but found 200
+
+at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 403
+  but found 200
+  
+  at Assert.That(actual?.HttpStatus ?? 200).IsEqualTo(expected.GetProperty("status").GetInt32())
+    at Ghcp.CodecTests.RequestGuardOracle.AssertOutcomeAsync(ProxyError actual, JsonElement expected) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\RequestGuardOracle.cs:30
+    at Ghcp.CodecTests.ManualApprovalTests.DecisionMatchesReference(String id, String keys, String cursors, CancellationToken ct) in Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\ManualApprovalTests.cs:56
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 4 error(s) [+41/x4/?0] (1s 083ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 45
+  failed: 4
+  succeeded: 41
+  skipped: 0
+  duration: 1s 463ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

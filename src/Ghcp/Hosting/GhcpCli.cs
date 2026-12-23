@@ -14,16 +14,27 @@ public static class GhcpCli
     public static readonly TimeSpan ProcessTerminationTimeout = TimeSpan.FromSeconds(35);
 
     public static Task<int> InvokeAsync(string[] args) =>
-        InvokeAsync(args, Console.Out, Console.Error, Ghcp.Platform.ProcessPlatformEnvironment.Instance);
+        InvokeCoreAsync(args, Console.Out, Console.Error, approvalError: null);
 
     /// <summary>
     /// The one place that maps every parse or usage error to exit 2 (delta cli-usage-exit);
-    /// System.CommandLine's messages stay on stderr.
+    /// System.CommandLine's messages stay on stderr. A caller that supplies an error writer also
+    /// owns the approval prompt: it captures the prompt, so nothing reaches the real stderr.
     /// </summary>
-    public static async Task<int> InvokeAsync(
+    public static Task<int> InvokeAsync(
         string[] args,
         TextWriter output,
         TextWriter error,
+        Ghcp.Platform.IPlatformEnvironment? environment = null,
+        Action<SocketsHttpHandler>? configureSocketsHandler = null,
+        Action<IServiceCollection>? configureServices = null) =>
+        InvokeCoreAsync(args, output, error, error, environment, configureSocketsHandler, configureServices);
+
+    private static async Task<int> InvokeCoreAsync(
+        string[] args,
+        TextWriter output,
+        TextWriter error,
+        TextWriter? approvalError,
         Ghcp.Platform.IPlatformEnvironment? environment = null,
         Action<SocketsHttpHandler>? configureSocketsHandler = null,
         Action<IServiceCollection>? configureServices = null)
@@ -35,7 +46,8 @@ public static class GhcpCli
             environment ?? Ghcp.Platform.ProcessPlatformEnvironment.Instance;
 
         var root = new RootCommand("ghcp - GitHub Copilot to OpenAI-compatible local proxy.");
-        root.Subcommands.Add(StartCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
+        root.Subcommands.Add(StartCommand.Create(
+            output, error, resolvedEnvironment, configureSocketsHandler, approvalError: approvalError));
         root.Subcommands.Add(AuthCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(CheckUsageCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(GhcProxyImportCommand.Create(output, error, resolvedEnvironment));

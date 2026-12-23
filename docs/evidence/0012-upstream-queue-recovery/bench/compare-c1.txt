@@ -1,0 +1,5 @@
+p50: before 550.85 us, after 478.80 us, delta -72.05 us, threshold 55.08 us, before 95% CI [543.95, 557.95], after 95% CI [477.10, 480.50]: no regression
+p99: before 981.84 us, after 2283.10 us, delta +1301.26 us, threshold 98.18 us, before 95% CI [252.50, 1665.47], after 95% CI [2165.52, 2409.52]: regression
+p50 ratio: n/a (no baseline overhead in the input)
+gc: - (not recorded in both inputs)
+compare: no regression

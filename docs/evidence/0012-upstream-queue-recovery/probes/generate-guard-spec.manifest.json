@@ -1,0 +1,4 @@
+[
+  {"path":"tests/Ghcp.CodecTests/Fixtures/RequestGuard/manual-approval.oracle.json","sha256":"95b177dfd7f2d2ada4cc27a0cc2e540800f27c49cc528bbff6d07d21ca62bbb3"},
+  {"path":"tests/Ghcp.CodecTests/Fixtures/RequestGuard/rate-limiter.oracle.json","sha256":"cd280c5a8c0f1d9c9377a9469b0b4775b886276216979357f3e5a7ee7ce677e5"}
+]

@@ -26,7 +26,10 @@ public static class StartCommand
         TextWriter consoleOut,
         TextWriter consoleError,
         IPlatformEnvironment environment,
-        Action<SocketsHttpHandler>? configureSocketsHandler)
+        Action<SocketsHttpHandler>? configureSocketsHandler,
+        ILogger? configurationLogger = null,
+        TimeProvider? timeProvider = null,
+        TextWriter? approvalError = null)
     {
         var host = new Option<string?>("--host")
         {
@@ -78,6 +81,56 @@ public static class StartCommand
             Description = "Open the verification URL in the default browser if device flow runs.",
         };
 
+        var upstreamTimeout = new Option<string?>("--upstream-timeout")
+        {
+            Description = "Total upstream request timeout in seconds (default 1800; 0 disables it).",
+        };
+
+        var idleTimeout = new Option<string?>("--idle-timeout")
+        {
+            Description = "Connection keep-alive timeout in seconds (default 120; 0 disables it; maximum 255).",
+        };
+
+        var queueConcurrency = new Option<string?>("--upstream-queue-concurrency")
+        {
+            Description = "Maximum concurrent Copilot upstream requests (default 10).",
+        };
+
+        var queueRetries = new Option<string?>("--upstream-queue-retries")
+        {
+            Description = "Maximum retries for transient upstream failures (0–2, default 1).",
+        };
+
+        var recoveryBudget = new Option<string?>("--upstream-recovery-budget")
+        {
+            Description = "Recovery budget in seconds after the first retryable outcome (1–120, default 60).",
+        };
+
+        var queueBaseDelay = new Option<string?>("--upstream-queue-base-delay")
+        {
+            Description = "Base retry backoff in seconds when Retry-After is absent (default 2).",
+        };
+
+        var queueMaxDelay = new Option<string?>("--upstream-queue-max-delay")
+        {
+            Description = "Maximum retry backoff in seconds when Retry-After is absent (default 60).",
+        };
+
+        var rateLimit = new Option<string?>("--rate-limit", "-r")
+        {
+            Description = "Minimum interval between guarded requests in seconds (0 disables it).",
+        };
+
+        var wait = new Option<bool>("--wait", "-w")
+        {
+            Description = "Wait instead of rejecting requests that exceed --rate-limit.",
+        };
+
+        var manual = new Option<bool>("--manual")
+        {
+            Description = "Ask for approval of guarded requests.",
+        };
+
         var command = new Command("start", "Start the local proxy.");
         command.Options.Add(host);
         command.Options.Add(port);
@@ -89,6 +142,16 @@ public static class StartCommand
         command.Options.Add(proxyEnv);
         command.Options.Add(showToken);
         command.Options.Add(openBrowser);
+        command.Options.Add(upstreamTimeout);
+        command.Options.Add(idleTimeout);
+        command.Options.Add(queueConcurrency);
+        command.Options.Add(queueRetries);
+        command.Options.Add(recoveryBudget);
+        command.Options.Add(queueBaseDelay);
+        command.Options.Add(queueMaxDelay);
+        command.Options.Add(rateLimit);
+        command.Options.Add(wait);
+        command.Options.Add(manual);
 
         command.SetAction((parseResult, cancellationToken) => RunAsync(
             new StartCommandOptions(
@@ -104,12 +167,24 @@ public static class StartCommand
                 parseResult.GetValue(proxyEnv))
             {
                 ConfigureSocketsHandler = configureSocketsHandler,
+                UpstreamTimeoutSeconds = parseResult.GetValue(upstreamTimeout),
+                IdleTimeoutSeconds = parseResult.GetValue(idleTimeout),
+                UpstreamQueueConcurrency = parseResult.GetValue(queueConcurrency),
+                UpstreamQueueMaxRetries = parseResult.GetValue(queueRetries),
+                UpstreamRecoveryBudgetSeconds = parseResult.GetValue(recoveryBudget),
+                UpstreamQueueBaseDelaySeconds = parseResult.GetValue(queueBaseDelay),
+                UpstreamQueueMaxDelaySeconds = parseResult.GetValue(queueMaxDelay),
+                RateLimitSeconds = parseResult.GetValue(rateLimit),
+                Wait = parseResult.GetValue(wait),
+                Manual = parseResult.GetValue(manual),
             },
             environment,
-            TimeProvider.System,
+            timeProvider ?? TimeProvider.System,
             consoleOut,
             consoleError,
-            cancellationToken));
+            cancellationToken,
+            configurationLogger: configurationLogger,
+            approvalError: approvalError));
 
         return command;
     }
@@ -121,7 +196,9 @@ public static class StartCommand
         TextWriter consoleOut,
         TextWriter consoleError,
         CancellationToken cancellationToken,
-        Func<HttpMessageHandler>? bootstrapPrimaryHandlerFactory = null)
+        Func<HttpMessageHandler>? bootstrapPrimaryHandlerFactory = null,
+        ILogger? configurationLogger = null,
+        TextWriter? approvalError = null)
     {
         ArgumentNullException.ThrowIfNull(requested);
         ArgumentNullException.ThrowIfNull(environment);
@@ -144,12 +221,23 @@ public static class StartCommand
                     ProxyEnv = requested.ProxyEnv,
                     GitHubApiBaseUrl = requested.GitHubApiBaseUrl,
                     GitHubBaseUrl = requested.GitHubBaseUrl,
+                    UpstreamTimeoutSeconds = requested.UpstreamTimeoutSeconds,
+                    IdleTimeoutSeconds = requested.IdleTimeoutSeconds,
+                    UpstreamQueueConcurrency = requested.UpstreamQueueConcurrency,
+                    UpstreamQueueMaxRetries = requested.UpstreamQueueMaxRetries,
+                    UpstreamRecoveryBudgetSeconds = requested.UpstreamRecoveryBudgetSeconds,
+                    UpstreamQueueBaseDelaySeconds = requested.UpstreamQueueBaseDelaySeconds,
+                    UpstreamQueueMaxDelaySeconds = requested.UpstreamQueueMaxDelaySeconds,
+                    RateLimitSeconds = requested.RateLimitSeconds,
+                    Wait = requested.Wait,
+                    Manual = requested.Manual,
                 },
                 environment,
                 platform.GetRequiredService<IOwnerOnlyFileStore>(),
                 Path.Combine(appDirectory, "config.json"),
                 Warning(consoleError),
-                cancellationToken);
+                cancellationToken,
+                configurationLogger);
 
             RefuseUnsupportedSettings(options);
         }
@@ -256,6 +344,17 @@ public static class StartCommand
             AccountType = options.AccountType.Value,
             EditorVersion = editorVersion,
             ModelFallback = options.ModelFallback,
+            OverloadFallbacks = options.OverloadFallbacks,
+            UpstreamTimeoutSeconds = options.UpstreamTimeoutSeconds.Value,
+            IdleTimeoutSeconds = options.IdleTimeoutSeconds.Value,
+            UpstreamQueueConcurrency = options.UpstreamQueueConcurrency.Value,
+            UpstreamQueueMaxRetries = options.UpstreamQueueMaxRetries.Value,
+            UpstreamRecoveryBudgetSeconds = options.UpstreamRecoveryBudgetSeconds.Value,
+            UpstreamQueueBaseDelaySeconds = options.UpstreamQueueBaseDelaySeconds.Value,
+            UpstreamQueueMaxDelaySeconds = options.UpstreamQueueMaxDelaySeconds.Value,
+            RateLimitSeconds = options.RateLimitSeconds.Value,
+            Wait = options.Wait.Value,
+            Manual = options.Manual.Value,
             UseFunctionApplyPatch = options.File.EffectiveUseFunctionApplyPatch,
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
@@ -265,6 +364,9 @@ public static class StartCommand
             TimeProvider = timeProvider,
             ConsoleOut = consoleOut,
             ConsoleError = consoleError,
+            // Only a host-injected writer replaces the platform's fail-closed standard error: the
+            // CLI's own Console.Error would swallow a broken pipe and leave an unanswerable prompt.
+            ApprovalConsoleError = approvalError,
             ConfigureSocketsHandler = requested.ConfigureSocketsHandler,
         };
 

@@ -1,0 +1,178 @@
+[
+  {
+    "op": "dispatch",
+    "id": "r00",
+    "model": "gpt-4.1",
+    "retryClass": "EffectFree",
+    "outcomes": [
+      {
+        "status": 429
+      },
+      {
+        "status": 502
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "advance",
+    "ms": 2583
+  },
+  {
+    "op": "dispatch",
+    "id": "r01",
+    "model": "gpt-4.1-mini",
+    "retryClass": "None",
+    "outcomes": [
+      {
+        "error": "reset"
+      },
+      {
+        "error": "dns"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "abort",
+    "id": "r01"
+  },
+  {
+    "op": "dispatch",
+    "id": "r02",
+    "model": "claude-opus-5.5",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "error": "dns"
+      },
+      {
+        "status": 529
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "r03",
+    "model": "gpt-4.1-mini",
+    "retryClass": "EffectFree",
+    "outcomes": [
+      {
+        "status": 502
+      },
+      {
+        "error": "timeout"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "snapshot"
+  },
+  {
+    "op": "dispatch",
+    "id": "r04",
+    "model": "gpt-4.1",
+    "retryClass": "None",
+    "outcomes": [
+      {
+        "status": 200
+      },
+      {
+        "error": "dns"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "snapshot"
+  },
+  {
+    "op": "dispatch",
+    "id": "r05",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "error": "reset"
+      },
+      {
+        "error": "dns"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "abort",
+    "id": "r02"
+  },
+  {
+    "op": "dispatch",
+    "id": "r06",
+    "model": "gpt-4.1-mini",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      },
+      {
+        "error": "dns"
+      },
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "advance",
+    "ms": 2801
+  },
+  {
+    "op": "release",
+    "id": "r00"
+  },
+  {
+    "op": "release",
+    "id": "r01"
+  },
+  {
+    "op": "release",
+    "id": "r02"
+  },
+  {
+    "op": "release",
+    "id": "r03"
+  },
+  {
+    "op": "release",
+    "id": "r04"
+  },
+  {
+    "op": "release",
+    "id": "r05"
+  },
+  {
+    "op": "release",
+    "id": "r06"
+  },
+  {
+    "op": "advance",
+    "ms": 125000
+  },
+  {
+    "op": "snapshot"
+  }
+]

@@ -1,0 +1,2 @@
+cwd: Q:/.tools/.temp/g12probe
+command: HOME=Q:/.tools/.temp/g12probe/home USERPROFILE=Q:/.tools/.temp/g12probe/home GHCP_REPO_ROOT=Q:/repos/ghcp-wt/g0012 bun Q:/repos/ghcp-wt/g0012/docs/evidence/0012-upstream-queue-recovery/probes/generate-overload-fallback.ts > Q:/repos/ghcp-wt/g0012/docs/evidence/0012-upstream-queue-recovery/probes/generate-overload-fallback.out.txt

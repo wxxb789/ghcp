@@ -1,0 +1,57 @@
+[
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "call",
+      "attempt": 1,
+      "sequence": 1
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "call",
+      "attempt": 1,
+      "rid": "rid#1",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"call\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "call",
+      "attempt": 1,
+      "status": 429,
+      "retryAfter": "1",
+      "body": "{\"error\":{\"message\":\"upstream 429\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 0,
+      "active": 0,
+      "concurrency": 1,
+      "pending": 0,
+      "maxPending": 1000,
+      "accountCooldown": true,
+      "modelCooldowns": 0
+    }
+  ],
+  [],
+  [],
+  [],
+  [],
+  [
+    {
+      "kind": "snapshot",
+      "t": 3000,
+      "active": 0,
+      "concurrency": 1,
+      "pending": 0,
+      "maxPending": 1000,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ]
+]

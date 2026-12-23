@@ -1,0 +1,71 @@
+commit: 8f3b0e12f44a442d36f79ec0b6a7c4331d55228a
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/UpstreamAdmissionQueueTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/UpstreamAdmission/UpstreamAdmissionQueue.cs:90
+Running tests from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RepeatedReleaseDoesNotGrantAnotherLease (44ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InstallingAShorterCooldownCannotShortenTheExistingWindow(Account) (41ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InstallingAShorterCooldownCannotShortenTheExistingWindow(Model) (41ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AQueuedRecoveryDeadlineWakesWithoutReleasingTheActiveSlot (50ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ASecondCooledRequestAtFullDepthGetsQueueFullEvenWithAFreeSlot (11ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ExistingModelCooldownOffersFallbackRatherThanWaiting (66ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InstallingCooldownBeforeReleaseBlocksAWaiterAlreadyQueuedForTheModel (41ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancellationBetweenEnqueueAndRegistrationRemovesTheWaiter (45ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Account, 429, The upstream account is temporarily rate limited·) (50ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RecoveryDeadlineEqualToCooldownWinsAtWake (57ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestLocalCooldownDoesNotBecomeShared(Model, null) (40ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AbortingAQueuedWaiterFreesDepthAndPreservesItsSuccessor (55ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EleventhRequestQueuesAndWaitersAreGrantedFifo (61ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CooldownBeyondBudgetRejectsImmediatelyWithRemainingDelay(Model, 529, The selected upstream model is temporarily overloaded·) (50ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(False) (56ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestLocalCooldownDoesNotBecomeShared(Request, X) (0ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(9007199254740991) (1ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed LargeConcurrencyStillGrantsAndReportsTheExactLimit(2147483648) (2ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullDepthOfCooledWaitersStillAllowsAnEligibleFreeSlot (2ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed QueueFullHasNoRetryAfterAndDoesNotReplaceOlderWaiters (2ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MaximumCooldownCannotOverflowIntoImmediateAdmission (2ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CanceledCallerCannotTakeAnAvailableSlot (3ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FallbackIsRejectedForCooldownBothOnArrivalAndWhileQueued(True) (56ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountCooldownTakesPrecedenceOverTheModelOffer (40ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AccountCooldownBlocksTheEntireTargetUntilTheExactDeadline (40ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OfferedSourceDoesNotRetroactivelyOfferWhenCooldownStartsAfterEnqueue (2ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ModelCooldownSkipsAnOlderWaiterUntilTheDeadline (16ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OneTimerMovesToTheNextCooldownWhenItsEarliestWaiterCancels (13ms)
+  from Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+28/x0/?0] (1s 314ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-r5-yfxqz58_\w2\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 28
+  failed: 0
+  succeeded: 28
+  skipped: 0
+  duration: 2s 066ms

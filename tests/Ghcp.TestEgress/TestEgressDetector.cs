@@ -410,17 +410,17 @@ internal static class TestEgressDetector
             {
                 using (var client = new TcpClient())
                 {
-                    await client.ConnectAsync(IPAddress.Loopback, port).WaitAsync(SelfCheckBound).ConfigureAwait(false);
+                    await client.ConnectAsync(IPAddress.Loopback, port).WaitAsync(SelfCheckBound, TimeProvider.System).ConfigureAwait(false);
                 }
 
                 if (requireDns)
                 {
                     _ = Dns.GetHostAddresses("localhost");
-                    await Task.WhenAll(connect.Task, dns.Task).WaitAsync(SelfCheckBound).ConfigureAwait(false);
+                    await Task.WhenAll(connect.Task, dns.Task).WaitAsync(SelfCheckBound, TimeProvider.System).ConfigureAwait(false);
                 }
                 else
                 {
-                    await connect.Task.WaitAsync(SelfCheckBound).ConfigureAwait(false);
+                    await connect.Task.WaitAsync(SelfCheckBound, TimeProvider.System).ConfigureAwait(false);
                 }
             }
             finally
@@ -475,7 +475,7 @@ internal static class TestEgressDetector
 
         try
         {
-            await gate().WaitAsync(SelfCheckBound).ConfigureAwait(false);
+            await gate().WaitAsync(SelfCheckBound, TimeProvider.System).ConfigureAwait(false);
 
             return null;
         }

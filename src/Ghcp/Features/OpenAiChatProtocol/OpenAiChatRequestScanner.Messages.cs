@@ -199,6 +199,11 @@ internal static partial class OpenAiChatRequestScanner
                 AddLossyEffect(ref state, "lossy_field_ignored:messages[*]." + extraName);
             }
 
+            if (extraName == "type" && IsVisionType(ref reader))
+            {
+                state.FallbackVision = true;
+            }
+
             scanner.SkipValue(ref reader);
         }
 

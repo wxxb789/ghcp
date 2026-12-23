@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Ghcp.Kernel.JsonText;
 using Ghcp.Platform;
+using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -26,7 +27,8 @@ public sealed class ConfigFileReader
     public async Task<GhcpConfigFile> ReadAsync(
         string filePath,
         Action<string> warn,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        ILogger? configurationLogger = null)
     {
         ArgumentNullException.ThrowIfNull(warn);
 
@@ -119,8 +121,8 @@ public sealed class ConfigFileReader
 
             if (invalid.Count > 0)
             {
-                warn(
-                    $"config.json has invalid fields: {string.Join("; ", invalid)} Using defaults for invalid fields.");
+                configurationLogger ??= new ConfigurationWarningLogger(warn);
+                ConfigurationWarningLogger.InvalidFields(configurationLogger, string.Join("; ", invalid));
             }
             else
             {
@@ -133,7 +135,12 @@ public sealed class ConfigFileReader
                 }
             }
 
-            return GhcpConfigKeyRegistry.Build(values);
+            if (values.ContainsKey("overloadFallbacks"))
+            {
+                configurationLogger ??= new ConfigurationWarningLogger(warn);
+            }
+
+            return GhcpConfigKeyRegistry.Build(values, configurationLogger);
         }
     }
 

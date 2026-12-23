@@ -144,6 +144,11 @@ public static class CopilotHttpClientSetup
             EnableMultipleHttp2Connections = true,
             ConnectTimeout = TimeSpan.FromSeconds(10),
             AutomaticDecompression = System.Net.DecompressionMethods.All,
+            // A response the deadline or a client abort ends is disposed unread: never let the
+            // handler drain it in the background after the admission slot is already released,
+            // because the next request would be admitted while the old connection still drains.
+            MaxResponseDrainSize = 0,
+            ResponseDrainTimeout = TimeSpan.Zero,
             UseProxy = proxy is not null,
             Proxy = proxy,
         };

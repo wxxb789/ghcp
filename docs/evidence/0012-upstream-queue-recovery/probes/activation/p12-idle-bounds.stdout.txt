@@ -1,0 +1,9 @@
+{
+ "0": "listening",
+ "1": "listening",
+ "120": "listening",
+ "255": "listening",
+ "256": "throws TypeError: Bun.serve expects idleTimeout to be 255 or less",
+ "300": "throws TypeError: Bun.serve expects idleTimeout to be 255 or less",
+ "undefined": "listening"
+}

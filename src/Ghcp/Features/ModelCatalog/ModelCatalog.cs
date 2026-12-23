@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.JsonText;
@@ -44,17 +45,24 @@ public sealed class ModelCatalog
 
     public async Task<IReadOnlyList<CopilotModel>> GetModelsAsync(CancellationToken cancellationToken)
     {
+        if (Models is { Count: > 0 } cachedModels)
+        {
+            return cachedModels;
+        }
+
+        using UpstreamTimeoutPolicy timeout = _dispatcher.CreateTimeout(cancellationToken);
         while (true)
         {
-            if (HasData())
+            timeout.Token.ThrowIfCancellationRequested();
+            if (Models is { Count: > 0 } models)
             {
-                return Models!;
+                return models;
             }
 
             Task? pending = Volatile.Read(ref _pending);
             if (pending is not null)
             {
-                await pending.WaitAsync(cancellationToken);
+                await pending.WaitAsync(timeout.Token);
                 continue;
             }
 
@@ -68,16 +76,16 @@ public sealed class ModelCatalog
 
             // Another loader may have published between the check above and this claim (ghc-proxy's
             // cacheModels has no such window: it checks and registers the load without an await).
-            if (HasData())
+            if (Models is { Count: > 0 } publishedModels)
             {
                 Volatile.Write(ref _pending, null);
                 completion.TrySetResult();
-                return Models!;
+                return publishedModels;
             }
 
             try
             {
-                Index index = await LoadAsync(cancellationToken);
+                Index index = await LoadAsync(cancellationToken, timeout);
                 Volatile.Write(ref _index, index);
                 return index.Models;
             }
@@ -114,40 +122,48 @@ public sealed class ModelCatalog
         return model.SupportedEndpoints?.Contains(endpoint, StringComparer.Ordinal) == true;
     }
 
-    private bool HasData()
+    private async Task<Index> LoadAsync(CancellationToken cancellationToken, UpstreamTimeoutPolicy? timeout = null)
     {
-        Index? index = Volatile.Read(ref _index);
-        return index is not null && index.Models.Count > 0;
-    }
-
-    private async Task<Index> LoadAsync(CancellationToken cancellationToken)
-    {
-        using HttpResponseMessage response = await _dispatcher.GetAsync(
-            _bearerSource,
-            "models",
-            ModelsApiVersion,
-            cancellationToken);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            throw await UpstreamFailureException.FromResponseAsync("Failed to get models", response, cancellationToken);
-        }
+        await using UpstreamExchange exchange = await _dispatcher.GetAsync(
+            _bearerSource, "models", ModelsApiVersion, cancellationToken, timeout);
 
         CopilotModelsResponse? payload;
         try
         {
-            await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            await using Stream stream = await exchange.Response.Content.ReadAsStreamAsync(exchange.Token);
             payload = await JsonSerializer.DeserializeAsync(
                 stream,
                 CopilotModelsJsonContext.Default.CopilotModelsResponse,
-                cancellationToken);
+                exchange.Token);
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException or ObjectDisposedException or SocketException
+            && exchange.Token.IsCancellationRequested
+            && !cancellationToken.IsCancellationRequested)
+        {
+            throw new OperationCanceledException(ex.Message, ex, exchange.Token);
         }
         catch (JsonException ex)
         {
+            // The deadline may have expired while the catalog was deserialized: report the timeout,
+            // never a local catalog error for a body that arrived in time.
+            exchange.Token.ThrowIfCancellationRequested();
             throw new ModelCatalogException($"the model catalog is not valid JSON: {ex.Message}");
         }
 
-        return BuildIndex(payload);
+        Index index;
+        try
+        {
+            index = BuildIndex(payload);
+        }
+        catch (ModelCatalogException) when (exchange.Token.IsCancellationRequested)
+        {
+            // An index rejected after the deadline expired is a timeout, not a malformed catalog.
+            throw new OperationCanceledException(exchange.Token);
+        }
+
+        // Never publish an index built after the deadline expired.
+        exchange.Token.ThrowIfCancellationRequested();
+        return index;
     }
 
     private static Index BuildIndex(CopilotModelsResponse? payload)

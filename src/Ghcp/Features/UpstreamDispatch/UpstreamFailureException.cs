@@ -1,7 +1,11 @@
+using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
+using Microsoft.Extensions.Primitives;
 
 namespace Ghcp.Features.UpstreamDispatch;
 
@@ -11,13 +15,23 @@ namespace Ghcp.Features.UpstreamDispatch;
 /// </summary>
 public sealed class UpstreamFailureException : Exception
 {
-    private UpstreamFailureException(string message, int statusCode, string body, string? retryAfter)
+    private UpstreamFailureException(
+        string message,
+        int statusCode,
+        string body,
+        string? retryAfter,
+        UpstreamRecoveryRecord? recovery,
+        Dictionary<string, StringValues>? diagnostics)
         : base(message)
     {
         StatusCode = statusCode;
         Body = body;
         RetryAfter = retryAfter;
+        Recovery = recovery;
+        _diagnostics = diagnostics;
     }
+
+    private readonly Dictionary<string, StringValues>? _diagnostics;
 
     public int StatusCode { get; }
 
@@ -25,10 +39,13 @@ public sealed class UpstreamFailureException : Exception
 
     public string? RetryAfter { get; }
 
+    public UpstreamRecoveryRecord? Recovery { get; }
+
     public static async Task<UpstreamFailureException> FromResponseAsync(
         string message,
         HttpResponseMessage response,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        UpstreamRecoveryRecord? recovery = null)
     {
         ArgumentNullException.ThrowIfNull(response);
 
@@ -39,8 +56,11 @@ public sealed class UpstreamFailureException : Exception
             rawBytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
         }
+        // InvalidDataException covers a corrupt gzip/deflate/brotli error body: an unreadable
+        // payload must not turn the upstream status (for example a capacity 529) into a local 500.
         catch (Exception ex) when (ex is HttpRequestException or IOException or ObjectDisposedException
-            or TimeoutException or OperationCanceledException or InvalidOperationException)
+            or TimeoutException or OperationCanceledException or InvalidOperationException or InvalidDataException
+            or SocketException)
         {
             cancellationToken.ThrowIfCancellationRequested();
             rawBytes = [];
@@ -51,7 +71,26 @@ public sealed class UpstreamFailureException : Exception
             ? rawText
             : Fallback(TrimFallback(rawText, message), status);
 
-        return new UpstreamFailureException(message, status, body, ReadRetryAfter(response));
+        Dictionary<string, StringValues>? diagnostics = null;
+        CaptureDiagnostics(response.Headers, ref diagnostics);
+        CaptureDiagnostics(response.Content.Headers, ref diagnostics);
+        return new UpstreamFailureException(message, status, body, ReadRetryAfter(response), recovery, diagnostics);
+    }
+
+    public static void CopyDiagnosticHeaders(Exception error, HttpResponse response)
+    {
+        if (error is TerminalCapacityException { InnerException: { } source })
+        {
+            error = source;
+        }
+
+        if (error is UpstreamFailureException { _diagnostics: { } diagnostics })
+        {
+            foreach (var header in diagnostics)
+            {
+                response.Headers[header.Key] = header.Value;
+            }
+        }
     }
 
     public static string ErrorType(int status) =>
@@ -85,9 +124,27 @@ public sealed class UpstreamFailureException : Exception
     }
 
     private static string? ReadRetryAfter(HttpResponseMessage response) =>
-        response.Headers.TryGetValues("retry-after", out IEnumerable<string>? values)
+        response.Headers.NonValidated.TryGetValues("retry-after", out var values)
             ? values.FirstOrDefault()
             : null;
+
+    private static void CaptureDiagnostics(HttpHeaders headers, ref Dictionary<string, StringValues>? diagnostics)
+    {
+        foreach (var header in headers.NonValidated)
+        {
+            string name = header.Key;
+            if (name.Equals("retry-after", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("x-request-id", StringComparison.OrdinalIgnoreCase)
+                || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase))
+            {
+                diagnostics ??= new(StringComparer.OrdinalIgnoreCase);
+                diagnostics[name] = header.Value.Count == 1
+                    ? new StringValues(header.Value.ToString())
+                    : new StringValues(header.Value.ToArray());
+            }
+        }
+    }
 
     private static string DecodeUtf8(byte[] bytes)
     {

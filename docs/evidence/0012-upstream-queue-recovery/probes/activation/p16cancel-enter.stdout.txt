@@ -1,0 +1,7 @@
+[?25l
+❯ Accept incoming request?
+● Yes / ○ No
+
+[999D[4A[1B[J✔ Accept incoming request?
+Yes
+[?25h{"result":"approved"}

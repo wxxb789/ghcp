@@ -1,0 +1,53 @@
+[
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "sequence": 1
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "rid": "rid#1",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"seed\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "seed",
+      "attempt": 1,
+      "status": 429,
+      "retryAfter": "30",
+      "body": "{\"error\":{\"message\":\"upstream 429\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "settle",
+      "t": 1234,
+      "id": "blocked",
+      "attempt": 0,
+      "status": 429,
+      "retryAfter": "29",
+      "body": "{\"error\":{\"message\":\"The upstream account is temporarily rate limited.\",\"type\":\"rate_limit_error\"}}"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 1234,
+      "active": 0,
+      "concurrency": 1,
+      "pending": 0,
+      "maxPending": 1000,
+      "accountCooldown": true,
+      "modelCooldowns": 0
+    }
+  ]
+]

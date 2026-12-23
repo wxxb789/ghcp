@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ghcp.Kernel.JsonText;
+using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -43,7 +44,7 @@ public static class GhcpConfigKeyRegistry
         return pending;
     }
 
-    public static GhcpConfigFile Build(IReadOnlyDictionary<string, object> values)
+    public static GhcpConfigFile Build(IReadOnlyDictionary<string, object> values, ILogger? logger = null)
     {
         object? Get(string name) => values.TryGetValue(name, out object? value) ? value : null;
 
@@ -66,12 +67,14 @@ public static class GhcpConfigKeyRegistry
             ResponsesOfficialEmulatorTtlSeconds = (int?)Get("responsesOfficialEmulatorTtlSeconds"),
             ModelReasoningEfforts = (IReadOnlyDictionary<string, string>?)Get("modelReasoningEfforts"),
             ModelRewrites = (IReadOnlyList<ModelRewrite>?)Get("modelRewrites"),
-            UpstreamQueueConcurrency = (int?)Get("upstreamQueueConcurrency"),
+            UpstreamQueueConcurrency = (long?)Get("upstreamQueueConcurrency"),
             UpstreamQueueMaxRetries = (int?)Get("upstreamQueueMaxRetries"),
             UpstreamRecoveryBudgetSeconds = (int?)Get("upstreamRecoveryBudgetSeconds"),
-            OverloadFallbacks = (IReadOnlyDictionary<string, string>?)Get("overloadFallbacks"),
-            UpstreamQueueBaseDelaySeconds = (int?)Get("upstreamQueueBaseDelaySeconds"),
-            UpstreamQueueMaxDelaySeconds = (int?)Get("upstreamQueueMaxDelaySeconds"),
+            OverloadFallbacks = Get("overloadFallbacks") is IReadOnlyDictionary<string, string> entries
+                ? OverloadFallbackConfig.Sanitize(entries, logger)
+                : null,
+            UpstreamQueueBaseDelaySeconds = (long?)Get("upstreamQueueBaseDelaySeconds"),
+            UpstreamQueueMaxDelaySeconds = (long?)Get("upstreamQueueMaxDelaySeconds"),
             GheDomain = (string?)Get("gheDomain"),
             M365 = (M365Config?)Get("m365"),
             AccountRouting = (AccountRoutingConfig?)Get("accountRouting"),
@@ -102,12 +105,12 @@ public static class GhcpConfigKeyRegistry
         new("responsesOfficialEmulatorTtlSeconds", "0015", false, value => ConfigJson.Number(value, 1, int.MaxValue, "responsesOfficialEmulatorTtlSeconds")),
         new("modelReasoningEfforts", "0011", false, ParseReasoningEfforts),
         new("modelRewrites", "0011", false, ParseModelRewrites),
-        new("upstreamQueueConcurrency", "0012", false, value => ConfigJson.Number(value, 1, int.MaxValue, "upstreamQueueConcurrency")),
-        new("upstreamQueueMaxRetries", "0012", false, value => ConfigJson.Number(value, 0, 2, "upstreamQueueMaxRetries")),
-        new("upstreamRecoveryBudgetSeconds", "0012", false, value => ConfigJson.Number(value, 1, 120, "upstreamRecoveryBudgetSeconds")),
-        new("overloadFallbacks", "0012", false, value => ConfigJson.TextRecord(value, "overloadFallbacks")),
-        new("upstreamQueueBaseDelaySeconds", "0012", false, value => ConfigJson.Number(value, 0, int.MaxValue, "upstreamQueueBaseDelaySeconds")),
-        new("upstreamQueueMaxDelaySeconds", "0012", false, value => ConfigJson.Number(value, 1, int.MaxValue, "upstreamQueueMaxDelaySeconds")),
+        new("upstreamQueueConcurrency", "0012", true, value => ConfigJson.SafeInteger(value, 1, "upstreamQueueConcurrency")),
+        new("upstreamQueueMaxRetries", "0012", true, value => ConfigJson.Number(value, 0, 2, "upstreamQueueMaxRetries")),
+        new("upstreamRecoveryBudgetSeconds", "0012", true, value => ConfigJson.Number(value, 1, 120, "upstreamRecoveryBudgetSeconds")),
+        new("overloadFallbacks", "0012", true, value => ConfigJson.TextRecord(value, "overloadFallbacks")),
+        new("upstreamQueueBaseDelaySeconds", "0012", true, value => ConfigJson.SafeInteger(value, 0, "upstreamQueueBaseDelaySeconds")),
+        new("upstreamQueueMaxDelaySeconds", "0012", true, value => ConfigJson.SafeInteger(value, 1, "upstreamQueueMaxDelaySeconds")),
         new("gheDomain", "0013", true, value => ConfigJson.Text(value, "gheDomain")),
         new("m365", "0019b", false, ParseM365),
         new("accountRouting", "0013", true, ParseAccountRouting),

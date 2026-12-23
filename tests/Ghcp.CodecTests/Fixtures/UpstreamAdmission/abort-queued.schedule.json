@@ -1,0 +1,53 @@
+[
+  {
+    "op": "dispatch",
+    "id": "hold",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "abort",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "next",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "abort",
+    "id": "abort"
+  },
+  {
+    "op": "snapshot"
+  },
+  {
+    "op": "release",
+    "id": "hold"
+  },
+  {
+    "op": "release",
+    "id": "next"
+  },
+  {
+    "op": "snapshot"
+  }
+]

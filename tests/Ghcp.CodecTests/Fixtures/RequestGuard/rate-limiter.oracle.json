@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "random": 0.5,
+    "maxRetries": 0,
+    "virtualClock": true,
+    "startTime": "2026-12-19T00:00:00.000Z"
+  },
+  "schedules": [
+    {
+      "id": "first",
+      "interval": 10,
+      "wait": false,
+      "timestamps": [
+        0
+      ],
+      "warningSeconds": [],
+      "statuses": [
+        {
+          "status": 200
+        }
+      ],
+      "waits": [],
+      "warnings": []
+    },
+    {
+      "id": "immediate-denial",
+      "interval": 10,
+      "wait": false,
+      "timestamps": [
+        0,
+        0
+      ],
+      "warningSeconds": [
+        10
+      ],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded",
+              "type": "rate_limit_error"
+            }
+          }
+        }
+      ],
+      "waits": [],
+      "warnings": [
+        "Rate limit exceeded. Need to wait 10 more seconds."
+      ]
+    },
+    {
+      "id": "one-millisecond-before",
+      "interval": 10,
+      "wait": false,
+      "timestamps": [
+        0,
+        9999
+      ],
+      "warningSeconds": [
+        1
+      ],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded",
+              "type": "rate_limit_error"
+            }
+          }
+        }
+      ],
+      "waits": [],
+      "warnings": [
+        "Rate limit exceeded. Need to wait 1 more seconds."
+      ]
+    },
+    {
+      "id": "exact-boundary",
+      "interval": 10,
+      "wait": false,
+      "timestamps": [
+        0,
+        10000
+      ],
+      "warningSeconds": [],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        }
+      ],
+      "waits": [],
+      "warnings": []
+    },
+    {
+      "id": "after-boundary",
+      "interval": 10,
+      "wait": false,
+      "timestamps": [
+        0,
+        10001
+      ],
+      "warningSeconds": [],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        }
+      ],
+      "waits": [],
+      "warnings": []
+    },
+    {
+      "id": "round-warning-up",
+      "interval": 10,
+      "wait": false,
+      "timestamps": [
+        0,
+        1,
+        1999,
+        2000
+      ],
+      "warningSeconds": [
+        10,
+        9,
+        8
+      ],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded",
+              "type": "rate_limit_error"
+            }
+          }
+        },
+        {
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded",
+              "type": "rate_limit_error"
+            }
+          }
+        },
+        {
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded",
+              "type": "rate_limit_error"
+            }
+          }
+        }
+      ],
+      "waits": [],
+      "warnings": [
+        "Rate limit exceeded. Need to wait 10 more seconds.",
+        "Rate limit exceeded. Need to wait 9 more seconds.",
+        "Rate limit exceeded. Need to wait 8 more seconds."
+      ]
+    },
+    {
+      "id": "refusal-does-not-renew",
+      "interval": 10,
+      "wait": false,
+      "timestamps": [
+        0,
+        1,
+        9999,
+        10000,
+        10001
+      ],
+      "warningSeconds": [
+        10,
+        1,
+        10
+      ],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded",
+              "type": "rate_limit_error"
+            }
+          }
+        },
+        {
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded",
+              "type": "rate_limit_error"
+            }
+          }
+        },
+        {
+          "status": 200
+        },
+        {
+          "status": 429,
+          "body": {
+            "error": {
+              "message": "Rate limit exceeded",
+              "type": "rate_limit_error"
+            }
+          }
+        }
+      ],
+      "waits": [],
+      "warnings": [
+        "Rate limit exceeded. Need to wait 10 more seconds.",
+        "Rate limit exceeded. Need to wait 1 more seconds.",
+        "Rate limit exceeded. Need to wait 10 more seconds."
+      ]
+    },
+    {
+      "id": "zero-no-wait",
+      "interval": 0,
+      "wait": false,
+      "timestamps": [
+        0,
+        0,
+        0
+      ],
+      "warningSeconds": [],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        }
+      ],
+      "waits": [],
+      "warnings": []
+    },
+    {
+      "id": "zero-wait",
+      "interval": 0,
+      "wait": true,
+      "timestamps": [
+        0,
+        0,
+        0
+      ],
+      "warningSeconds": [],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        }
+      ],
+      "waits": [],
+      "warnings": []
+    },
+    {
+      "id": "wait-claims-consecutive-slots",
+      "interval": 10,
+      "wait": true,
+      "timestamps": [
+        0,
+        0,
+        0
+      ],
+      "warningSeconds": [
+        10,
+        20
+      ],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        }
+      ],
+      "waits": [
+        10000,
+        20000
+      ],
+      "warnings": [
+        "Rate limit reached. Waiting 10 seconds before proceeding...",
+        "Rate limit reached. Waiting 20 seconds before proceeding..."
+      ]
+    },
+    {
+      "id": "wait-accounts-for-elapsed-time",
+      "interval": 10,
+      "wait": true,
+      "timestamps": [
+        0,
+        0,
+        4500
+      ],
+      "warningSeconds": [
+        10,
+        16
+      ],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        }
+      ],
+      "waits": [
+        10000,
+        15500
+      ],
+      "warnings": [
+        "Rate limit reached. Waiting 10 seconds before proceeding...",
+        "Rate limit reached. Waiting 16 seconds before proceeding..."
+      ]
+    },
+    {
+      "id": "wait-after-idle-gap",
+      "interval": 10,
+      "wait": true,
+      "timestamps": [
+        0,
+        15000,
+        17500
+      ],
+      "warningSeconds": [
+        8
+      ],
+      "statuses": [
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        },
+        {
+          "status": 200
+        }
+      ],
+      "waits": [
+        7500
+      ],
+      "warnings": [
+        "Rate limit reached. Waiting 8 seconds before proceeding..."
+      ]
+    }
+  ]
+}

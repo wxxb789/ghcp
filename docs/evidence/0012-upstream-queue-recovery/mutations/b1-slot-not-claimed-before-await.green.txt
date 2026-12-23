@@ -1,0 +1,49 @@
+commit: 8ad474f6bd19a820d32279a607e3d96782e649f7
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/RequestRateLimiterTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/RequestGuard/RequestRateLimiter.cs:69
+Running tests from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(round-warning-up) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FractionalFinalMillisecondStillWaitsForTheBoundary (76ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(exact-boundary) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(wait-claims-consecutive-slots) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(wait-accounts-for-elapsed-time) (112ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(wait-after-idle-gap) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(first) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(after-boundary) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ClientAbortDoesNotReturnItsReservedSlot (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed WallClockChangesCannotReopenOrExtendTheSlot (78ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(one-millisecond-before) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(zero-wait) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(refusal-does-not-renew) (109ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(zero-no-wait) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MaximumSafeIntegerIntervalQueuesWithoutOverflowingTheTimer (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed FullWaitQueueRejectsWithoutAdvancingTheSchedule (105ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ScheduleMatchesReference(immediate-denial) (113ms)
+  from Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+17/x0/?0] (1s 505ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-rr-g0012-39khqdf7\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 17
+  failed: 0
+  succeeded: 17
+  skipped: 0
+  duration: 2s 388ms

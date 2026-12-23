@@ -1,0 +1,337 @@
+[
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "sequence": 1
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "rid": "rid#1",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r00\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "status": 529,
+      "retryAfter": "0",
+      "body": "{\"error\":{\"message\":\"upstream 529\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "grant",
+      "t": 3286,
+      "id": "r01",
+      "attempt": 1,
+      "sequence": 2
+    },
+    {
+      "kind": "fetch",
+      "t": 3286,
+      "id": "r01",
+      "attempt": 1,
+      "rid": "rid#2",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r01\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3286,
+      "id": "r01",
+      "attempt": 1,
+      "status": 529,
+      "retryAfter": "0",
+      "body": "{\"error\":{\"message\":\"upstream 529\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 3286,
+      "active": 0,
+      "concurrency": 2,
+      "pending": 0,
+      "maxPending": 10,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 3286,
+      "id": "r02",
+      "attempt": 1,
+      "sequence": 3
+    },
+    {
+      "kind": "fetch",
+      "t": 3286,
+      "id": "r02",
+      "attempt": 1,
+      "rid": "rid#3",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r02\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3286,
+      "id": "r02",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 3286,
+      "active": 1,
+      "concurrency": 2,
+      "pending": 0,
+      "maxPending": 10,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 3286,
+      "id": "r03",
+      "attempt": 1,
+      "sequence": 4
+    },
+    {
+      "kind": "fetch",
+      "t": 3286,
+      "id": "r03",
+      "attempt": 1,
+      "rid": "rid#4",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r03\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3286,
+      "id": "r03",
+      "attempt": 1,
+      "error": "reset"
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 3286,
+      "id": "r04",
+      "attempt": 1,
+      "sequence": 5
+    },
+    {
+      "kind": "fetch",
+      "t": 3286,
+      "id": "r04",
+      "attempt": 1,
+      "rid": "rid#5",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r04\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3286,
+      "id": "r04",
+      "attempt": 1,
+      "status": 502,
+      "retryAfter": null,
+      "body": "{\"error\":{\"message\":\"upstream 502\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 3286,
+      "active": 1,
+      "concurrency": 2,
+      "pending": 0,
+      "maxPending": 10,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 3286,
+      "id": "r05",
+      "attempt": 1,
+      "sequence": 6
+    },
+    {
+      "kind": "fetch",
+      "t": 3286,
+      "id": "r05",
+      "attempt": 1,
+      "rid": "rid#6",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r05\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3286,
+      "id": "r05",
+      "attempt": 1,
+      "status": 502,
+      "retryAfter": null,
+      "body": "{\"error\":{\"message\":\"upstream 502\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 3286,
+      "active": 1,
+      "concurrency": 2,
+      "pending": 0,
+      "maxPending": 10,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 3286,
+      "id": "r06",
+      "attempt": 1,
+      "sequence": 7
+    },
+    {
+      "kind": "fetch",
+      "t": 3286,
+      "id": "r06",
+      "attempt": 1,
+      "rid": "rid#7",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r06\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3286,
+      "id": "r06",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    }
+  ],
+  [],
+  [],
+  [
+    {
+      "kind": "snapshot",
+      "t": 3286,
+      "active": 2,
+      "concurrency": 2,
+      "pending": 1,
+      "maxPending": 10,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ],
+  [],
+  [],
+  [],
+  [
+    {
+      "kind": "settle",
+      "t": 6493,
+      "id": "r07",
+      "attempt": 0,
+      "error": "abort"
+    }
+  ],
+  [],
+  [],
+  [
+    {
+      "kind": "grant",
+      "t": 6493,
+      "id": "r08",
+      "attempt": 1,
+      "sequence": 8
+    },
+    {
+      "kind": "fetch",
+      "t": 6493,
+      "id": "r08",
+      "attempt": 1,
+      "rid": "rid#8",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r08\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 6493,
+      "id": "r08",
+      "attempt": 1,
+      "status": 429,
+      "retryAfter": "1",
+      "body": "{\"error\":{\"message\":\"upstream 429\",\"type\":\"fixture_error\"}}"
+    }
+  ],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+    {
+      "kind": "grant",
+      "t": 6993,
+      "id": "r09",
+      "attempt": 1,
+      "sequence": 9
+    },
+    {
+      "kind": "fetch",
+      "t": 6993,
+      "id": "r09",
+      "attempt": 1,
+      "rid": "rid#9",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r09\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 6993,
+      "id": "r09",
+      "attempt": 1,
+      "error": "reset"
+    }
+  ],
+  [
+    {
+      "kind": "snapshot",
+      "t": 131493,
+      "active": 0,
+      "concurrency": 2,
+      "pending": 0,
+      "maxPending": 10,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ]
+]

@@ -1,0 +1,48 @@
+commit: a441f7a58ddda6c75ff1ce903873aeb64a2f76ef
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamTimeoutTests/*Stream*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Streams.cs:167
+
+Running tests from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+      Rate limit reached. Waiting 10 seconds before proceeding...
+Shutting down gracefully...
+Shutting down gracefully...
+passed RateLimitWaitIsNotPartOfUpstreamDeadline (760ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+          Rate limit reached. Waiting 10 seconds before proceeding...
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/responses) (769ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/messages) (760ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed TotalDeadlineAfterCommitClosesStreamWithoutNewFrame(/v1/chat/completions) (831ms)
+  from Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\repos\ghcp-wt\g0012\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (2s 009ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0012\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 3s 786ms

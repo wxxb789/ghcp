@@ -19,34 +19,34 @@ public sealed class ChatForwardingTests
 
     private static readonly string[] CopilotChatOnlyHeaders = ["copilot-integration-id", "openai-intent", "x-request-id"];
 
-    [Test]
+    [Test, Timeout(10_000)]
     [Arguments("/chat/completions")]
     [Arguments("/v1/chat/completions")]
-    public async Task NonStreamForwardingIsByteEqual(string path)
+    public async Task NonStreamForwardingIsByteEqual(string path, CancellationToken ct)
     {
         await using TestApp app = await HostFixture.StartAsync();
-        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"));
-        byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "response.json"));
+        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"), ct);
+        byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "response.json"), ct);
 
-        using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, path, requestBytes);
-        byte[] actual = await response.Content.ReadAsByteArrayAsync();
+        using HttpResponseMessage response = await PostChatAsync(app.Client, path, requestBytes, ct);
+        byte[] actual = await response.Content.ReadAsByteArrayAsync(ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(response.Content.Headers.ContentType!.MediaType).IsEqualTo("application/json");
         await Assert.That(actual.AsSpan().SequenceEqual(expected)).IsTrue();
     }
 
-    [Test]
+    [Test, Timeout(10_000)]
     [Arguments("/chat/completions")]
     [Arguments("/v1/chat/completions")]
-    public async Task StreamForwardingIsByteEqual(string path)
+    public async Task StreamForwardingIsByteEqual(string path, CancellationToken ct)
     {
         await using TestApp app = await HostFixture.StartAsync();
-        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "request.json"));
-        byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "response.sse"));
+        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "request.json"), ct);
+        byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "response.sse"), ct);
 
-        using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, path, requestBytes);
-        byte[] actual = await response.Content.ReadAsByteArrayAsync();
+        using HttpResponseMessage response = await PostChatAsync(app.Client, path, requestBytes, ct);
+        byte[] actual = await response.Content.ReadAsByteArrayAsync(ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(response.Content.Headers.ContentType!.MediaType).IsEqualTo("text/event-stream");
@@ -54,20 +54,20 @@ public sealed class ChatForwardingTests
         await Assert.That(Encoding.UTF8.GetString(actual).EndsWith("data: [DONE]\n\n", StringComparison.Ordinal)).IsTrue();
     }
 
-    [Test]
-    public async Task FirstStreamFrameIsForwardedBeforeTheUpstreamFinishes()
+    [Test, Timeout(10_000)]
+    public async Task FirstStreamFrameIsForwardedBeforeTheUpstreamFinishes(CancellationToken ct)
     {
         await using TestApp app = await HostFixture.StartAsync(holdStream: true);
-        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "request.json"));
-        byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "response.sse"));
+        byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "request.json"), ct);
+        byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s2", "response.sse"), ct);
 
-        using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes);
+        using HttpResponseMessage response = await PostChatAsync(app.Client, "/chat/completions", requestBytes, ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
 
         try
         {
-            await using Stream stream = await response.Content.ReadAsStreamAsync();
-            byte[] firstFrame = await ReadFirstFrameAsync(stream);
+            await using Stream stream = await response.Content.ReadAsStreamAsync(ct);
+            byte[] firstFrame = await ReadFirstFrameAsync(stream, ct);
 
             await Assert.That(firstFrame.Length).IsGreaterThan(0);
             await Assert.That(Encoding.UTF8.GetString(firstFrame).StartsWith("data: ", StringComparison.Ordinal)).IsTrue();
@@ -76,7 +76,7 @@ public sealed class ChatForwardingTests
 
             using var body = new MemoryStream();
             body.Write(firstFrame);
-            await stream.CopyToAsync(body);
+            await stream.CopyToAsync(body, ct);
 
             await Assert.That(body.ToArray().AsSpan().SequenceEqual(expected)).IsTrue();
         }
@@ -86,17 +86,17 @@ public sealed class ChatForwardingTests
         }
     }
 
-    [Test]
-    public async Task RequestBytesReachTheUpstreamShaped()
+    [Test, Timeout(10_000)]
+    public async Task RequestBytesReachTheUpstreamShaped(CancellationToken ct)
     {
         string captureDirectory = HostFixture.NewTempDirectory("ghcp-chat");
 
         try
         {
             await using TestApp app = await HostFixture.StartAsync(captureDirectory: captureDirectory);
-            byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"));
+            byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"), ct);
 
-            using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes);
+            using HttpResponseMessage response = await PostChatAsync(app.Client, "/chat/completions", requestBytes, ct);
 
             await Assert.That((int)response.StatusCode).IsEqualTo(200);
 
@@ -110,7 +110,7 @@ public sealed class ChatForwardingTests
                 }
             }
 
-            byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "upstream.chat.json"));
+            byte[] expected = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "upstream.chat.json"), ct);
 
             await Assert.That(bodies.Count).IsEqualTo(1);
             using JsonDocument actualDocument = JsonDocument.Parse(bodies[0]);
@@ -130,19 +130,19 @@ public sealed class ChatForwardingTests
         }
     }
 
-    [Test]
-    public async Task ExchangeRunsOnceAndEveryUpstreamCallCarriesTheCopilotHeaders()
+    [Test, Timeout(10_000)]
+    public async Task ExchangeRunsOnceAndEveryUpstreamCallCarriesTheCopilotHeaders(CancellationToken ct)
     {
         string captureDirectory = HostFixture.NewTempDirectory("ghcp-chat");
 
         try
         {
             await using TestApp app = await HostFixture.StartAsync(captureDirectory: captureDirectory);
-            byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"));
+            byte[] requestBytes = await File.ReadAllBytesAsync(Path.Combine(app.ScenariosDirectory, "s1", "request.json"), ct);
 
             for (int i = 0; i < 3; i++)
             {
-                using HttpResponseMessage response = await HostFixture.PostChatAsync(app.Client, "/chat/completions", requestBytes);
+                using HttpResponseMessage response = await PostChatAsync(app.Client, "/chat/completions", requestBytes, ct);
                 await Assert.That((int)response.StatusCode).IsEqualTo(200);
             }
 
@@ -189,14 +189,22 @@ public sealed class ChatForwardingTests
         }
     }
 
-    private static async Task<byte[]> ReadFirstFrameAsync(Stream stream)
+    private static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = new ByteArrayContent(body) };
+        request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+    }
+
+    private static async Task<byte[]> ReadFirstFrameAsync(Stream stream, CancellationToken ct)
     {
         using var collected = new MemoryStream();
         var buffer = new byte[4096];
 
         while (true)
         {
-            int read = await stream.ReadAsync(buffer).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+            int read = await stream.ReadAsync(buffer, ct).AsTask()
+                .WaitAsync(TimeSpan.FromSeconds(5), TimeProvider.System, ct);
 
             if (read == 0)
             {

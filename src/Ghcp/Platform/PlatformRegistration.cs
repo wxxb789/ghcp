@@ -3,11 +3,19 @@ using Ghcp.Platform.Linux;
 using Ghcp.Platform.MacOs;
 using Ghcp.Platform.Unix;
 using Ghcp.Platform.Windows;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Ghcp.Platform;
 
 public static class PlatformRegistration
 {
+    public static IServiceCollection AddGhcpApprovalConsole(IServiceCollection services, TextWriter? consoleError = null)
+    {
+        services.TryAddSingleton<IApprovalConsole>(provider =>
+            new BclApprovalConsole(provider.GetRequiredService<TimeProvider>(), consoleError ?? BclApprovalConsole.StandardError));
+        return services;
+    }
+
     public static IServiceCollection AddGhcpPlatform(
         IServiceCollection services,
         IPlatformEnvironment? environment = null,

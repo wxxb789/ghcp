@@ -155,12 +155,12 @@ public sealed class SecretHygieneTests
             IUpstreamBearerSource bearerSource = app.Services.GetRequiredService<IUpstreamBearerSource>();
             var dispatcher = app.Services.GetRequiredService<UpstreamDispatcher>();
 
-            using HttpResponseMessage replayed = await dispatcher.PostAsync(
+            await using UpstreamExchange replayed = await dispatcher.PostAsync(
                 bearerSource,
                 "chat/completions",
                 "{}"u8.ToArray(),
                 CancellationToken.None);
-            await Assert.That((int)replayed.StatusCode).IsEqualTo(200);
+            await Assert.That((int)replayed.Response.StatusCode).IsEqualTo(200);
 
             failNextExchange = true;
             clock.Advance(TimeSpan.FromSeconds(1440));

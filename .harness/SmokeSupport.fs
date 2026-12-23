@@ -168,23 +168,26 @@ module SmokeSupport =
     let startGhcp (root: string) (executable: string) (mockPort: int) : int * Proc.ChildProcess =
         startGhcpWithEnv root executable [] (mockStartArgs mockPort)
 
-    let countCapturedPaths (captureDirectory: string) (expectedPath: string) : int =
+    let capturedRequests (captureDirectory: string) : JsonElement array =
         if not (Directory.Exists captureDirectory) then
-            0
+            [||]
         else
             Directory.GetFiles(captureDirectory, "requests-*.jsonl")
-            |> Array.sumBy (fun file ->
-                File.ReadAllLines file
-                |> Array.filter (fun line ->
-                    if String.IsNullOrWhiteSpace line then
-                        false
-                    else
-                        try
-                            use doc = JsonDocument.Parse line
-                            doc.RootElement.GetProperty("path").GetString() = expectedPath
-                        with _ ->
-                            false)
-                |> Array.length)
+            |> Array.collect File.ReadAllLines
+            |> Array.choose (fun line ->
+                if String.IsNullOrWhiteSpace line then
+                    None
+                else
+                    try
+                        use doc = JsonDocument.Parse line
+                        Some (doc.RootElement.Clone())
+                    with _ ->
+                        None)
+
+    let countCapturedPaths (captureDirectory: string) (expectedPath: string) : int =
+        capturedRequests captureDirectory
+        |> Array.filter (fun request -> request.GetProperty("path").GetString() = expectedPath)
+        |> Array.length
 
     let require condition detail = if not condition then failwith detail
 

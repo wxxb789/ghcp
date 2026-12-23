@@ -19,7 +19,7 @@ public sealed class TestNetCanaryTests
     public async Task RawSocketConnectFails()
     {
         using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-        using var cancellation = new CancellationTokenSource(Bound);
+        using var cancellation = new CancellationTokenSource(Bound, TimeProvider.System);
 
         var error = await ExpectedFailure.Capture(
             () => socket.ConnectAsync(new IPEndPoint(IPAddress.Parse(Address), Port), cancellation.Token).AsTask()
@@ -33,7 +33,7 @@ public sealed class TestNetCanaryTests
     public async Task TcpClientConnectFails()
     {
         using var client = new TcpClient();
-        using var cancellation = new CancellationTokenSource(Bound);
+        using var cancellation = new CancellationTokenSource(Bound, TimeProvider.System);
 
         var error = await ExpectedFailure.Capture(
             () => client.ConnectAsync(Address, Port, cancellation.Token).AsTask()

@@ -1,0 +1,251 @@
+[
+  [
+    {
+      "kind": "grant",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "sequence": 1
+    },
+    {
+      "kind": "fetch",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "rid": "rid#1",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r00\"}"
+    },
+    {
+      "kind": "warning",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "message": "Upstream rate limited (429); retrying POST /schedule/r00 in 500ms (attempt 1/2)",
+      "statusLabel": "rate limited (429)",
+      "method": "POST",
+      "path": "/schedule/r00",
+      "duration": "500ms",
+      "retryCount": 1,
+      "retryLimit": 2
+    }
+  ],
+  [],
+  [],
+  [],
+  [
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "r00",
+      "attempt": 1,
+      "error": "abort"
+    }
+  ],
+  [],
+  [],
+  [
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "r04",
+      "attempt": 0,
+      "status": 503,
+      "retryAfter": null,
+      "body": "{\"error\":{\"message\":\"Upstream queue full\",\"type\":\"overloaded_error\"}}"
+    }
+  ],
+  [],
+  [
+    {
+      "kind": "settle",
+      "t": 0,
+      "id": "r05",
+      "attempt": 0,
+      "status": 503,
+      "retryAfter": null,
+      "body": "{\"error\":{\"message\":\"Upstream queue full\",\"type\":\"overloaded_error\"}}"
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 500,
+      "id": "r01",
+      "attempt": 1,
+      "sequence": 2
+    },
+    {
+      "kind": "grant",
+      "t": 500,
+      "id": "r02",
+      "attempt": 1,
+      "sequence": 3
+    },
+    {
+      "kind": "grant",
+      "t": 500,
+      "id": "r03",
+      "attempt": 1,
+      "sequence": 4
+    },
+    {
+      "kind": "grant",
+      "t": 875,
+      "id": "r02",
+      "attempt": 2,
+      "sequence": 5
+    },
+    {
+      "kind": "grant",
+      "t": 875,
+      "id": "r02",
+      "attempt": 3,
+      "sequence": 6
+    },
+    {
+      "kind": "fetch",
+      "t": 500,
+      "id": "r01",
+      "attempt": 1,
+      "rid": "rid#2",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r01\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 500,
+      "id": "r01",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    },
+    {
+      "kind": "fetch",
+      "t": 500,
+      "id": "r02",
+      "attempt": 1,
+      "rid": "rid#3",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r02\"}"
+    },
+    {
+      "kind": "warning",
+      "t": 500,
+      "id": "r02",
+      "attempt": 1,
+      "message": "Upstream rate limited (429); retrying POST /schedule/r02 in 375ms (attempt 1/2)",
+      "statusLabel": "rate limited (429)",
+      "method": "POST",
+      "path": "/schedule/r02",
+      "duration": "375ms",
+      "retryCount": 1,
+      "retryLimit": 2
+    },
+    {
+      "kind": "fetch",
+      "t": 500,
+      "id": "r03",
+      "attempt": 1,
+      "rid": "rid#4",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r03\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 500,
+      "id": "r03",
+      "attempt": 1,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    },
+    {
+      "kind": "fetch",
+      "t": 875,
+      "id": "r02",
+      "attempt": 2,
+      "rid": "rid#3",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r02\"}"
+    },
+    {
+      "kind": "warning",
+      "t": 875,
+      "id": "r02",
+      "attempt": 2,
+      "message": "Upstream overloaded (529); retrying POST /schedule/r02 in 0ms (attempt 2/2)",
+      "statusLabel": "overloaded (529)",
+      "method": "POST",
+      "path": "/schedule/r02",
+      "duration": "0ms",
+      "retryCount": 2,
+      "retryLimit": 2
+    },
+    {
+      "kind": "fetch",
+      "t": 875,
+      "id": "r02",
+      "attempt": 3,
+      "rid": "rid#3",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r02\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 875,
+      "id": "r02",
+      "attempt": 3,
+      "status": 200,
+      "retryAfter": null,
+      "body": "{\"ok\":true}"
+    }
+  ],
+  [
+    {
+      "kind": "grant",
+      "t": 3845,
+      "id": "r06",
+      "attempt": 1,
+      "sequence": 7
+    },
+    {
+      "kind": "fetch",
+      "t": 3845,
+      "id": "r06",
+      "attempt": 1,
+      "rid": "rid#5",
+      "bearer": "Bearer schedule-token",
+      "body": "{\"input\":\"r06\"}"
+    },
+    {
+      "kind": "settle",
+      "t": 3845,
+      "id": "r06",
+      "attempt": 1,
+      "error": "reset"
+    }
+  ],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+    {
+      "kind": "snapshot",
+      "t": 128845,
+      "active": 0,
+      "concurrency": 3,
+      "pending": 0,
+      "maxPending": 3,
+      "accountCooldown": false,
+      "modelCooldowns": 0
+    }
+  ]
+]

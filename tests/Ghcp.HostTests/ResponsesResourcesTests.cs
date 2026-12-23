@@ -1,8 +1,10 @@
+using System.Collections.Frozen;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Ghcp.CodecTests;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.ResponsesResources;
 using Ghcp.Features.UpstreamDispatch;
@@ -10,20 +12,19 @@ using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.HostTests;
 
 public sealed class ResponsesResourcesTests
 {
-    private static readonly HashSet<string> AllowedDeltaIds =
-    [
-        "legacy-upgrade",
-        "deprecated-dropped",
-        "runtime-error-message",
-        "queue-pending",
-        "diagnostic-headers",
-        "responses-response-bytes",
-    ];
+    private static readonly FrozenSet<string> RetriesZero = new[]
+    {
+        "input-items-upstream-empty-error",
+        "input-tokens-upstream-empty-error",
+        "retrieve-upstream-empty-error",
+        "retrieve-upstream-text",
+    }.ToFrozenSet(StringComparer.Ordinal);
 
     private static readonly string[] FixtureSuffixes =
     [
@@ -62,6 +63,8 @@ public sealed class ResponsesResourcesTests
         JsonElement upstream = upstreamDoc.RootElement;
         JsonElement oracle = oracleDoc.RootElement;
         JsonElement expected = expectedDoc.RootElement;
+        bool regenerated = expected.TryGetProperty("upstreamCalls", out JsonElement expectedCalls);
+        QueueFixtureClock timing = QueueFixtureClock.Open(directory, caseName, regenerated, RetriesZero.Contains(caseName));
 
         string mode = upstream.GetProperty("mode").GetString()!;
         int upstreamCalls = 0;
@@ -81,6 +84,9 @@ public sealed class ResponsesResourcesTests
         }
 
         await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: timing.Clock,
+            jitter: () => timing.Random,
+            upstreamQueueMaxRetries: timing.MaxRetries,
             wrapPrimary: inner =>
             {
                 var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
@@ -178,7 +184,7 @@ public sealed class ResponsesResourcesTests
             }
         }
 
-        using HttpResponseMessage response = await app.Client.SendAsync(message, HttpCompletionOption.ResponseContentRead, ct);
+        using HttpResponseMessage response = await timing.SendAsync(app.Client, message, ct);
         byte[] actualBytes = await response.Content.ReadAsByteArrayAsync(ct);
         string actualText = Encoding.UTF8.GetString(actualBytes);
         int expectedStatus = expected.GetProperty("status").GetInt32();
@@ -198,7 +204,7 @@ public sealed class ResponsesResourcesTests
         List<string> deltaIds = ReadDeltaIds(expected);
         foreach (string delta in deltaIds)
         {
-            await Assert.That(AllowedDeltaIds.Contains(delta)).IsTrue().Because($"{caseName}: {delta}");
+            await Assert.That(DeltaIds.ResponsesResources.Contains(delta)).IsTrue().Because($"{caseName}: {delta}");
         }
 
         Dictionary<string, string> expectedHeaders = ReadStringMap(expected, "headers");
@@ -207,16 +213,17 @@ public sealed class ResponsesResourcesTests
             await Assert.That(ReadHeader(response, name)).IsEqualTo(value).Because($"{caseName}: header {name}");
         }
 
-        if (deltaIds.Contains("queue-pending"))
-        {
-            await Assert.That(ReadStringMap(oracle, "headers").ContainsKey("retry-after")).IsTrue()
-                .Because($"{caseName}: oracle retry-after");
-            await Assert.That(ReadHeader(response, "retry-after")).IsNull().Because($"{caseName}: expected no retry-after");
-        }
-
         string expectedText = expected.GetProperty("body").GetString()!;
         string oracleText = oracle.GetProperty("body").GetString()!;
-        if (deltaIds.Contains("responses-response-bytes"))
+        if (regenerated)
+        {
+            await Assert.That(actualText).IsEqualTo(expectedText).Because(caseName);
+            await Assert.That(actualText).IsEqualTo(oracleText).Because(caseName);
+            await Assert.That(expectedStatus).IsEqualTo(oracle.GetProperty("status").GetInt32()).Because(caseName);
+            await Assert.That(upstreamCalls).IsEqualTo(oracle.GetProperty("upstreamCalls").GetInt32()).Because(caseName);
+            await Assert.That(ReadHeader(response, "retry-after")).IsEqualTo(ReadStringMap(oracle, "headers")["retry-after"]).Because(caseName);
+        }
+        else if (deltaIds.Contains("responses-response-bytes"))
         {
             await Assert.That(actualBytes.AsSpan().SequenceEqual(Encoding.UTF8.GetBytes(expectedText))).IsTrue()
                 .Because($"{caseName}: verbatim bytes expected {expectedText} got {actualText}");
@@ -243,15 +250,15 @@ public sealed class ResponsesResourcesTests
         foreach (JsonElement delta in expected.GetProperty("deltas").EnumerateArray())
         {
             string deltaId = delta.GetProperty("id").GetString()!;
-            await Assert.That(AllowedDeltaIds.Contains(deltaId)).IsTrue().Because($"{caseName}: {deltaId}");
-            JsonNode patched = ApplyPatch(JsonNode.Parse(oracle.GetRawText())!, delta.GetProperty("patch"));
+            await Assert.That(DeltaIds.ResponsesResources.Contains(deltaId)).IsTrue().Because($"{caseName}: {deltaId}");
+            JsonNode patched = ApplyPatch(JsonNode.Parse(SnapshotJson(oracle))!, delta.GetProperty("patch"));
             JsonNode expectedNode = JsonNode.Parse(SnapshotJson(expected))!;
             await Assert.That(CanonicalNode(patched)).IsEqualTo(CanonicalNode(expectedNode))
                 .Because($"{caseName}: response delta {deltaId}");
         }
 
-        bool expectUpstreamCall = expected.GetProperty("expectUpstreamCall").GetBoolean();
-        await Assert.That(upstreamCalls).IsEqualTo(expectUpstreamCall ? 1 : 0).Because($"{caseName}: upstream calls");
+        int callCount = regenerated ? expectedCalls.GetInt32() : expected.GetProperty("expectUpstreamCall").GetBoolean() ? 1 : 0;
+        await Assert.That(upstreamCalls).IsEqualTo(callCount).Because($"{caseName}: upstream calls");
         JsonElement expectedUpstream = expected.GetProperty("upstream");
         if (expectedUpstream.ValueKind == JsonValueKind.Null)
         {
@@ -296,7 +303,7 @@ public sealed class ResponsesResourcesTests
             foreach (JsonElement delta in expected.GetProperty("upstreamDeltas").EnumerateArray())
             {
                 string deltaId = delta.GetProperty("id").GetString()!;
-                await Assert.That(AllowedDeltaIds.Contains(deltaId)).IsTrue().Because($"{caseName}: upstream delta {deltaId}");
+                await Assert.That(DeltaIds.ResponsesResources.Contains(deltaId)).IsTrue().Because($"{caseName}: upstream delta {deltaId}");
                 upstreamNode = ApplyPatch(upstreamNode, delta.GetProperty("patch"));
             }
 
@@ -316,7 +323,7 @@ public sealed class ResponsesResourcesTests
     [Test, Timeout(10_000)]
     public async Task ResourceRoutesMapRootV1AndTrailingSlash(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: new FakeTimeProvider(QueueFixtureClock.Start));
         var cases = new (HttpMethod Method, string Path, string? Body)[]
         {
             (HttpMethod.Post, "/responses/input_tokens", """{"input":"hi"}"""),
@@ -346,7 +353,7 @@ public sealed class ResponsesResourcesTests
     [Test, Timeout(10_000)]
     public async Task WrongMethodsAndUnknownResponsesPathsReturn404OpenAiEnvelope(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: new FakeTimeProvider(QueueFixtureClock.Start));
         var cases = new (HttpMethod Method, string Path, string? Body)[]
         {
             (HttpMethod.Get, "/responses", null),
@@ -387,7 +394,7 @@ public sealed class ResponsesResourcesTests
     public async Task ResourceUnauthorizedIsReplayedOnce(CancellationToken ct)
     {
         int calls = 0;
-        await using TestApp app = await HostFixture.StartAsync(wrapPrimary: inner =>
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: new FakeTimeProvider(QueueFixtureClock.Start), wrapPrimary: inner =>
         {
             var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
             return new DelegateHttpHandler(async (message, cancellationToken) =>
@@ -440,7 +447,8 @@ public sealed class ResponsesResourcesTests
         });
         var dispatcher = new UpstreamDispatcher(
             new HostCatalogFactory(upstream),
-            CopilotHeaders.FallbackEditorVersion);
+            CopilotHeaders.FallbackEditorVersion,
+            timeProvider: new FakeTimeProvider(QueueFixtureClock.Start));
         var handler = new ResponsesResourcesHandler(dispatcher, new ResponsesResourceBearerSource());
         var context = new DefaultHttpContext();
         context.Features.Set<IHttpRequestFeature>(new HttpRequestFeature
@@ -489,14 +497,14 @@ public sealed class ResponsesResourcesTests
             foreach (JsonElement delta in expected.RootElement.GetProperty("deltas").EnumerateArray())
             {
                 string id = delta.GetProperty("id").GetString()!;
-                await Assert.That(AllowedDeltaIds.Contains(id)).IsTrue().Because($"{name}: {id}");
+                await Assert.That(DeltaIds.ResponsesResources.Contains(id)).IsTrue().Because($"{name}: {id}");
                 seenDeltaIds.Add(id);
             }
 
             foreach (JsonElement delta in expected.RootElement.GetProperty("upstreamDeltas").EnumerateArray())
             {
                 string id = delta.GetProperty("id").GetString()!;
-                await Assert.That(AllowedDeltaIds.Contains(id)).IsTrue().Because($"{name}: {id}");
+                await Assert.That(DeltaIds.ResponsesResources.Contains(id)).IsTrue().Because($"{name}: {id}");
                 seenDeltaIds.Add(id);
             }
         }
@@ -505,7 +513,6 @@ public sealed class ResponsesResourcesTests
         await Assert.That(seenDeltaIds.Contains("legacy-upgrade")).IsTrue();
         await Assert.That(seenDeltaIds.Contains("deprecated-dropped")).IsTrue();
         await Assert.That(seenDeltaIds.Contains("runtime-error-message")).IsTrue();
-        await Assert.That(seenDeltaIds.Contains("queue-pending")).IsTrue();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
@@ -674,7 +681,7 @@ public sealed class ResponsesResourcesTests
             ValueTask.FromResult(new UpstreamBearer(
                 new Uri("https://copilot.api.test/"),
                 "test-token",
-                DateTimeOffset.UtcNow.AddHours(1)));
+                QueueFixtureClock.Start.AddHours(1)));
 
         public ValueTask<UpstreamBearer?> RefreshAfterUnauthorizedAsync(CancellationToken cancellationToken) =>
             ValueTask.FromResult<UpstreamBearer?>(null);

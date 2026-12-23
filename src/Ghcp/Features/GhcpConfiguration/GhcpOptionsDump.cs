@@ -37,6 +37,20 @@ public static class GhcpOptionsDump
         WriteLine(writer, "modelFallback.claudeOpus", Fallback(options.ModelFallback.ClaudeOpus, ModelFallbackSelection.DefaultClaudeOpus), options.ModelFallback.ClaudeOpus.Source);
         WriteLine(writer, "modelFallback.claudeSonnet", Fallback(options.ModelFallback.ClaudeSonnet, ModelFallbackSelection.DefaultClaudeSonnet), options.ModelFallback.ClaudeSonnet.Source);
         WriteLine(writer, "modelFallback.claudeHaiku", Fallback(options.ModelFallback.ClaudeHaiku, ModelFallbackSelection.DefaultClaudeHaiku), options.ModelFallback.ClaudeHaiku.Source);
+        WriteInteger(writer, "upstreamQueueConcurrency", options.UpstreamQueueConcurrency);
+        WriteInteger(writer, "upstreamQueueMaxRetries", options.UpstreamQueueMaxRetries);
+        WriteInteger(writer, "upstreamRecoveryBudgetSeconds", options.UpstreamRecoveryBudgetSeconds);
+        WriteInteger(writer, "upstreamQueueBaseDelaySeconds", options.UpstreamQueueBaseDelaySeconds);
+        WriteInteger(writer, "upstreamQueueMaxDelaySeconds", options.UpstreamQueueMaxDelaySeconds);
+        WriteInteger(writer, "upstreamTimeoutSeconds", options.UpstreamTimeoutSeconds);
+        WriteLine(
+            writer,
+            "idleTimeoutSeconds",
+            options.IdleTimeoutSeconds.Value?.ToString(CultureInfo.InvariantCulture) ?? "<Kestrel default>",
+            options.IdleTimeoutSeconds.Source);
+        WriteInteger(writer, "rateLimitSeconds", options.RateLimitSeconds);
+        WriteLine(writer, "wait", options.Wait.Value ? "true" : "false", options.Wait.Source);
+        WriteLine(writer, "manual", options.Manual.Value ? "true" : "false", options.Manual.Source);
         WriteLine(writer, "githubToken", gitHubTokenPresent ? "<set>" : "<unset>", gitHubTokenSource);
     }
 
@@ -115,6 +129,9 @@ public static class GhcpOptionsDump
         (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) && !uri.IsFile && !uri.IsUnc;
 
     private static string Fallback(Sourced<string?> value, string defaultName) => value.Value ?? defaultName;
+
+    private static void WriteInteger<T>(TextWriter writer, string name, Sourced<T> option) where T : struct, IFormattable =>
+        WriteLine(writer, name, option.Value.ToString(null, CultureInfo.InvariantCulture), option.Source);
 
     private static void WriteLine(TextWriter writer, string name, string value, GhcpOptionSource source) =>
         writer.WriteLine($"ghcp: debug: {name}={value} ({SourceName(source)})");

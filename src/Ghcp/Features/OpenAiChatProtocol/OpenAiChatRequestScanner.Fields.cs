@@ -256,6 +256,7 @@ internal static partial class OpenAiChatRequestScanner
             if (isType)
             {
                 hasType = true;
+                state.StructuredOutputRequested = reader.TokenType != JsonTokenType.String || !reader.ValueTextEquals("text"u8);
                 validType = reader.TokenType == JsonTokenType.String && reader.ValueTextEquals("json_object"u8);
                 if (!validType)
                 {

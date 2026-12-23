@@ -1,0 +1,262 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/RequestGuardRouteTests/*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/RequestGuard/RequestGuardChain.cs:10
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 30 more seconds.
+Shutting down gracefully...
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 30 more seconds.
+Shutting down gracefully...
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 30 more seconds.
+Shutting down gracefully...
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 30 more seconds.
+Shutting down gracefully...
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 30 more seconds.
+
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 30 more seconds.
+
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 30 more seconds.
+
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(DELETE, /v1/responses/resp_guard/) (986ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(POST, /v1/responses/input_tokens) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(DELETE, /responses/resp_guard) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SyntaxErrorsSkipGuardButSchemaErrorsSpendTheSlot(/v1/messages, malformed) (928ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 30 more seconds.
+    
+    
+  Error output
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(POST, /responses/input_tokens) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SyntaxErrorsSkipGuardButSchemaErrorsSpendTheSlot(/v1/chat/completions, empty) (931ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 30 more seconds.
+    Shutting down gracefully...
+    
+  Error output
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(GET, /responses/resp_guard) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SyntaxErrorsSkipGuardButSchemaErrorsSpendTheSlot(/v1/responses, malformed) (929ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 30 more seconds.
+    Shutting down gracefully...
+    
+  Error output
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(GET, /v1/responses/resp_guard/input_items/) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SyntaxErrorsSkipGuardButSchemaErrorsSpendTheSlot(/v1/chat/completions, malformed) (923ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 30 more seconds.
+    Shutting down gracefully...
+    
+  Error output
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(GET, /v1/models) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SyntaxErrorsSkipGuardButSchemaErrorsSpendTheSlot(/v1/messages, invalid-utf8) (931ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 30 more seconds.
+    
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(POST, /responses) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(GET, /v1/responses/resp_guard/) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+Shutting down gracefully...
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 10 more seconds.
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 1 more seconds.
+Shutting down gracefully...
+passed SyntaxErrorsSkipGuardButSchemaErrorsSpendTheSlot(/v1/responses/input_tokens, malformed) (929ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 30 more seconds.
+    
+    
+  Error output
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 10 more seconds.
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 1 more seconds.
+Shutting down gracefully...
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(GET, /models) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(GET, /responses/resp_guard/input_items) (985ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed SyntaxErrorsSkipGuardButSchemaErrorsSpendTheSlot(/v1/messages, duplicate) (924ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 30 more seconds.
+    Shutting down gracefully...
+    
+  Error output
+passed ModelsAndResponsesAliasesCannotBypassManualGuard(POST, /v1/responses) (926ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed WaitWithoutAnIntervalDoesNotThrottle (987ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UnguardedRoutesIgnoreOccupiedSlotAndNeverPrompt(/unknown-guard-test, 404) (1s 051ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed UnguardedRoutesIgnoreOccupiedSlotAndNeverPrompt(/health, 200) (1s 054ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RateLimitRunsBeforeApprovalAndReopensAtExactBoundary(/v1/messages) (993ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 10 more seconds.
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 1 more seconds.
+    Shutting down gracefully...
+    
+  Error output
+passed UnguardedRoutesIgnoreOccupiedSlotAndNeverPrompt(/token, 200) (1s 058ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed RateLimitRunsBeforeApprovalAndReopensAtExactBoundary(/v1/chat/completions) (1s 059ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 10 more seconds.
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+          Rate limit exceeded. Need to wait 1 more seconds.
+    Shutting down gracefully...
+    
+  Error output
+Shutting down gracefully...
+passed UnguardedRoutesIgnoreOccupiedSlotAndNeverPrompt(/usage, 200) (1s 071ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+      Rate limit reached. Waiting 10 seconds before proceeding...
+warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+      Rate limit reached. Waiting 20 seconds before proceeding...
+Shutting down gracefully...
+passed WaitModeReservesSuccessiveSlotsAndLogsTheirSeconds (1s 084ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+          Rate limit reached. Waiting 10 seconds before proceeding...
+    warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3612]
+          Rate limit reached. Waiting 20 seconds before proceeding...
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+27/x0/?0] (1s 976ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 27
+  failed: 0
+  succeeded: 27
+  skipped: 0
+  duration: 2s 649ms

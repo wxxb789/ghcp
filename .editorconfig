@@ -21,3 +21,6 @@ dotnet_sort_system_directives_first = true
 csharp_style_var_for_built_in_types = true:suggestion
 csharp_style_var_when_type_is_apparent = true:suggestion
 dotnet_style_readonly_field = true:warning
+
+[src/Ghcp/Features/UpstreamAdmission/UpstreamAdmissionQueue.cs]
+dotnet_code_quality.CA1711.allowed_suffixes = Queue

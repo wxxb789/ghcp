@@ -208,13 +208,18 @@ public static partial class MockEndpointMap
         await context.Response.Body.WriteAsync(body, context.RequestAborted);
     }
 
-    private static Task HandleEditorVersionAsync(HttpContext context, MockControlState control)
+    private static async Task HandleEditorVersionAsync(HttpContext context, MockControlState control)
     {
         control.IncrementPath(EditorVersionPath);
+        if (await TryWriteScriptAsync(context, control, EditorVersionPath))
+        {
+            return;
+        }
+
         int status = control.EditorVersionStatus ?? StatusCodes.Status200OK;
         context.Response.StatusCode = status;
         context.Response.ContentType = "text/plain";
-        return context.Response.Body.WriteAsync(EditorVersionBody, context.RequestAborted).AsTask();
+        await context.Response.Body.WriteAsync(EditorVersionBody, context.RequestAborted);
     }
 
     private static string BaseUrl(HttpContext context, MockUpstreamOptions options) =>
@@ -231,6 +236,11 @@ public static partial class MockEndpointMap
         byte[] body = await ReadBodyAsync(context.Request, context.RequestAborted);
         capture.Append(DeviceCodePath, body, context.Request, credentialsValid: true);
         control.IncrementPath(DeviceCodePath);
+
+        if (await TryWriteScriptAsync(context, control, DeviceCodePath))
+        {
+            return;
+        }
 
         if (options.DeviceCodeStatus is int status)
         {
@@ -263,6 +273,11 @@ public static partial class MockEndpointMap
         bool validRequest = ValidateDevicePollBody(body);
         capture.Append(AccessTokenPath, body, context.Request, validRequest);
         control.IncrementPath(AccessTokenPath);
+
+        if (await TryWriteScriptAsync(context, control, AccessTokenPath))
+        {
+            return;
+        }
 
         if (!validRequest)
         {
@@ -320,6 +335,11 @@ public static partial class MockEndpointMap
         capture.Append(UserPath, [], context.Request, credentialsValid);
         control.IncrementPath(UserPath);
 
+        if (await TryWriteScriptAsync(context, control, UserPath))
+        {
+            return;
+        }
+
         if (control.UserStatus is int status)
         {
             await WriteJsonAsync(context, status, status == 401 ? UnauthorizedBody : UpstreamErrorBody);
@@ -348,6 +368,11 @@ public static partial class MockEndpointMap
         capture.Append(TokenPath, [], context.Request, credentialsValid);
         control.IncrementPath(TokenPath);
 
+        if (await TryWriteScriptAsync(context, control, TokenPath))
+        {
+            return;
+        }
+
         if (control.TokenStatus is int status)
         {
             await WriteJsonAsync(context, status, UpstreamErrorBody);
@@ -372,7 +397,8 @@ public static partial class MockEndpointMap
             ? $"https://127.0.0.1:{context.Connection.LocalPort}"
             : BaseUrl(context, options)) + options.ApiBaseSuffix);
         int refreshIn = options.TokenRefreshIn ?? 1500;
-        long expiresAt = options.TokenExpiresAt ?? DateTimeOffset.UtcNow.AddSeconds(refreshIn + 300).ToUnixTimeSeconds();
+        long expiresAt = options.TokenExpiresAt
+            ?? (options.TimeProvider ?? TimeProvider.System).GetUtcNow().AddSeconds(refreshIn + 300).ToUnixTimeSeconds();
 
         using (var writer = new Utf8JsonWriter(buffer))
         {
@@ -406,6 +432,11 @@ public static partial class MockEndpointMap
         capture.Append(ChatPath, requestBody, context.Request, credentialsValid);
         control.IncrementPath(ChatPath);
 
+        if (await TryWriteScriptAsync(context, control, ChatPath))
+        {
+            return;
+        }
+
         if (control.ErrorStatus is int status)
         {
             await WriteErrorAsync(context, status);
@@ -420,7 +451,7 @@ public static partial class MockEndpointMap
 
         if (options.TtfbMs > 0)
         {
-            await Task.Delay(options.TtfbMs, context.RequestAborted);
+            await Task.Delay(TimeSpan.FromMilliseconds(options.TtfbMs), TimeProvider.System, context.RequestAborted);
         }
 
         if (IsStreaming(requestBody, readChatModel: true, out bool s5Model))
@@ -441,6 +472,11 @@ public static partial class MockEndpointMap
     {
         capture.Append(ModelsPath, [], context.Request, credentialsValid: true);
         control.IncrementPath(ModelsPath);
+
+        if (await TryWriteScriptAsync(context, control, ModelsPath))
+        {
+            return;
+        }
 
         if (gate.Held)
         {
@@ -475,6 +511,11 @@ public static partial class MockEndpointMap
         capture.Append(MessagesPath, requestBody, context.Request, credentialsValid);
         control.IncrementPath(MessagesPath);
 
+        if (await TryWriteScriptAsync(context, control, MessagesPath))
+        {
+            return;
+        }
+
         if (control.ErrorStatus is int status)
         {
             await WriteErrorAsync(context, status);
@@ -489,7 +530,7 @@ public static partial class MockEndpointMap
 
         if (options.TtfbMs > 0)
         {
-            await Task.Delay(options.TtfbMs, context.RequestAborted);
+            await Task.Delay(TimeSpan.FromMilliseconds(options.TtfbMs), TimeProvider.System, context.RequestAborted);
         }
 
         if (IsStreaming(requestBody))
@@ -509,6 +550,11 @@ public static partial class MockEndpointMap
     {
         capture.Append(UsagePath, [], context.Request, credentialsValid: true);
         control.IncrementPath(UsagePath);
+
+        if (await TryWriteScriptAsync(context, control, UsagePath))
+        {
+            return;
+        }
 
         if (control.UsageStatus is int status)
         {
@@ -536,6 +582,8 @@ public static partial class MockEndpointMap
         using (JsonDocument document = JsonDocument.Parse(body))
         {
             JsonElement root = document.RootElement;
+
+            ApplyScriptControl(root, control);
 
             if (root.TryGetProperty("errorStatus", out JsonElement errorProp))
             {
@@ -692,7 +740,7 @@ public static partial class MockEndpointMap
             }
             else if (options.InterEventMs > 0 && start < response.Length)
             {
-                await Task.Delay(options.InterEventMs, context.RequestAborted);
+                await Task.Delay(TimeSpan.FromMilliseconds(options.InterEventMs), TimeProvider.System, context.RequestAborted);
             }
         }
     }
@@ -708,51 +756,5 @@ public static partial class MockEndpointMap
         }
 
         return response.Length;
-    }
-
-    private static bool IsStreaming(byte[] body) => IsStreaming(body, readChatModel: false, out _);
-
-    private static bool IsStreaming(byte[] body, bool readChatModel, out bool s5Model)
-    {
-        var reader = new Utf8JsonReader(body);
-        s5Model = false;
-
-        if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
-        {
-            return false;
-        }
-
-        bool streaming = false;
-        bool streamRead = false;
-        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
-        {
-            if (reader.ValueTextEquals("stream"u8))
-            {
-                streaming = reader.Read() && reader.TokenType == JsonTokenType.True;
-                streamRead = true;
-                if (!streaming || !readChatModel)
-                {
-                    return streaming;
-                }
-            }
-            else if (readChatModel && reader.ValueTextEquals("model"u8))
-            {
-                s5Model = reader.Read() && reader.TokenType == JsonTokenType.String
-                    && reader.ValueTextEquals("claude-sonnet-5"u8);
-                readChatModel = false;
-                if (streamRead)
-                {
-                    return streaming;
-                }
-            }
-            else
-            {
-                reader.Read();
-            }
-
-            reader.Skip();
-        }
-
-        return streaming;
     }
 }

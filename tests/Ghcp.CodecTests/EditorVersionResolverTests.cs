@@ -5,12 +5,13 @@ using Ghcp.Platform;
 
 namespace Ghcp.CodecTests;
 
+[Timeout(10_000)]
 public sealed class EditorVersionResolverTests
 {
     private const string RemoteUrl = "https://editor.test/cgit/PKGBUILD";
 
     [Test]
-    public async Task RemoteWinsOverLocal()
+    public async Task RemoteWinsOverLocal(CancellationToken ct)
     {
         var resolver = CreateResolver(
             Respond(pkgver: "9.8.7"),
@@ -21,7 +22,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task TheLocalCommandWinsOverPackageJson()
+    public async Task TheLocalCommandWinsOverPackageJson(CancellationToken ct)
     {
         string packageJson = NewPackageJson("""{"version":"4.0.0"}""");
         try
@@ -44,7 +45,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task TheFirstCommandFailsAndTheSecondWinsInProbeOrder()
+    public async Task TheFirstCommandFailsAndTheSecondWinsInProbeOrder(CancellationToken ct)
     {
         var launcher = new EditorVersionLauncherDouble(fileName => Task.FromResult(
             fileName == "code"
@@ -61,7 +62,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task EveryProbeFailsGivesTheConstant()
+    public async Task EveryProbeFailsGivesTheConstant(CancellationToken ct)
     {
         string packageJson = NewPackageJson("<html>not json</html>");
         try
@@ -84,7 +85,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task RemoteOffKeepsTheLocalValue()
+    public async Task RemoteOffKeepsTheLocalValue(CancellationToken ct)
     {
         var handler = new EditorVersionDelegateHandler((_, _) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)));
@@ -101,7 +102,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task LocalProbeOffKeepsTheRemoteValue()
+    public async Task LocalProbeOffKeepsTheRemoteValue(CancellationToken ct)
     {
         var launcher = CommandResponds("1.2.3");
         var handler = Respond(pkgver: "9.8.7");
@@ -116,7 +117,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task BothOffGivesTheConstant()
+    public async Task BothOffGivesTheConstant(CancellationToken ct)
     {
         var handler = Respond(pkgver: "9.8.7");
         var resolver = CreateResolver(handler, new EditorVersionProbeDouble(), localProbe: false, url: "off");
@@ -126,7 +127,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task TheRemoteBodyIsUsedWhateverTheHttpStatus()
+    public async Task TheRemoteBodyIsUsedWhateverTheHttpStatus(CancellationToken ct)
     {
         var resolver = CreateResolver(
             new EditorVersionDelegateHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)
@@ -140,7 +141,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task A404WithoutAPkgverFallsBackToTheLocalProbe()
+    public async Task A404WithoutAPkgverFallsBackToTheLocalProbe(CancellationToken ct)
     {
         var resolver = CreateResolver(
             new EditorVersionDelegateHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)
@@ -154,7 +155,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task ATransportErrorFallsBackToTheLocalProbe()
+    public async Task ATransportErrorFallsBackToTheLocalProbe(CancellationToken ct)
     {
         var resolver = CreateResolver(
             new EditorVersionDelegateHandler((_, _) =>
@@ -171,7 +172,7 @@ public sealed class EditorVersionResolverTests
         var clock = new TimerObservingFakeTimeProvider();
         var handler = new EditorVersionDelegateHandler(async (_, cancellationToken) =>
         {
-            await Task.Delay(Timeout.Infinite, cancellationToken);
+            await Task.Delay(Timeout.InfiniteTimeSpan, clock, cancellationToken);
             throw new InvalidOperationException("unreachable");
         });
         var resolver = CreateResolver(
@@ -189,7 +190,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task ATwoMebibyteBodyIsReadOnlyUpToTheCap()
+    public async Task ATwoMebibyteBodyIsReadOnlyUpToTheCap(CancellationToken ct)
     {
         byte[] body = new byte[2 * 1024 * 1024];
         "pkgver=4.5.6\n"u8.CopyTo(body);
@@ -233,7 +234,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task TenConcurrentFirstRequestsResolveOnce()
+    public async Task TenConcurrentFirstRequestsResolveOnce(CancellationToken ct)
     {
         var handler = Respond(pkgver: "9.8.7");
         var launcher = CommandResponds("1.2.3");
@@ -250,7 +251,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed()
+    public async Task ABannerLineBeforeTheVersionIsSkippedAndTheLineIsTrimmed(CancellationToken ct)
     {
         var resolver = CreateResolver(
             url: "off",
@@ -261,7 +262,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task ANonSemverLineIsSkipped()
+    public async Task ANonSemverLineIsSkipped(CancellationToken ct)
     {
         var resolver = CreateResolver(
             url: "off",
@@ -296,7 +297,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task ANonZeroExitCodeContributesNoVersion()
+    public async Task ANonZeroExitCodeContributesNoVersion(CancellationToken ct)
     {
         var launcher = new EditorVersionLauncherDouble(fileName => Task.FromResult(
             fileName == "code"
@@ -312,7 +313,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task ATimedOutCommandMovesToTheNextCommand()
+    public async Task ATimedOutCommandMovesToTheNextCommand(CancellationToken ct)
     {
         var launcher = new EditorVersionLauncherDouble(fileName => Task.FromResult(
             fileName == "code"
@@ -328,7 +329,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task AMalformedPackageJsonIsSkipped()
+    public async Task AMalformedPackageJsonIsSkipped(CancellationToken ct)
     {
         string malformed = NewPackageJson("{\"version\":");
         string valid = NewPackageJson("""{"version":"3.2.1"}""");
@@ -352,7 +353,7 @@ public sealed class EditorVersionResolverTests
     [Arguments("123")]
     [Arguments("\"1.2.3\\n\"")]
     [Arguments("null")]
-    public async Task APackageJsonVersionThatIsNotAPlainStringIsSkipped(string versionJson)
+    public async Task APackageJsonVersionThatIsNotAPlainStringIsSkipped(string versionJson, CancellationToken ct)
     {
         string skipped = NewPackageJson("{\"version\":" + versionJson + "}");
         string valid = NewPackageJson("""{"version":"3.2.1"}""");
@@ -372,7 +373,7 @@ public sealed class EditorVersionResolverTests
     }
 
     [Test]
-    public async Task PackageJsonCandidatesAreReadInOrder()
+    public async Task PackageJsonCandidatesAreReadInOrder(CancellationToken ct)
     {
         string first = NewPackageJson("""{"version":"1.0.0"}""");
         string second = NewPackageJson("""{"version":"2.0.0"}""");
@@ -394,7 +395,7 @@ public sealed class EditorVersionResolverTests
     [Test]
     [Arguments("\"1.2.3\u00e9\"")]
     [Arguments("\"1.2.3\u2028\"")]
-    public async Task APackageJsonVersionWithANonAsciiCharacterIsSkipped(string versionJson)
+    public async Task APackageJsonVersionWithANonAsciiCharacterIsSkipped(string versionJson, CancellationToken ct)
     {
         // A non-ASCII value would make HttpClient reject the editor-version header on every request;
         // the file is skipped at read time instead, so the next candidate or the constant wins.

@@ -1,0 +1,49 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.CodecTests/OracleProvenanceTests/*" --output detailed --show-test-results all --progress off
+mutation: tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/meta.json:2
+-   "random": 0.5,
++   "random": null,
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed SupersededFilesAreAbsentAndMatchTheirPriorManifest (79ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AstInventoryBindsOracleCallsAndClockPinsToGeneratorBytes (97ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed GeneratedQueueAndRouteMetadataRecordsVirtualDeterminism (1s 232ms)
+  [Test Failure] AssertionException: Expected to be equal to Number, because Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery\meta.json
+but received Null
+
+at Assert.That(meta.GetProperty("random").ValueKind).IsEqualTo(JsonValueKind.Number).Because("Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery\meta.json")
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Number, because Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery\meta.json
+  but received Null
+  
+  at Assert.That(meta.GetProperty("random").ValueKind).IsEqualTo(JsonValueKind.Number).Because("Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery\meta.json")
+    at Ghcp.CodecTests.OracleProvenanceTests.GeneratedQueueAndRouteMetadataRecordsVirtualDeterminism(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\OracleProvenanceTests.cs:227
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed FrozenManifestMatchesFilesOrSupersededEntries (1s 626ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed EveryScopedFileHasExactlyOneMatchingManifestEntry (2s 425ms)
+  [Test Failure] AssertionException: Expected to be empty, because tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/meta.json: byte hash differs from generate-recovery-policy.manifest.json
+but collection contains items: [tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/meta.json: byte hash differs from generate-recovery-policy.manifest.json]
+
+at Assert.That(problems).IsEmpty().Because("tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/meta.json: byte hash differs from generate-recovery-policy.manifest.json")
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be empty, because tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/meta.json: byte hash differs from generate-recovery-policy.manifest.json
+  but collection contains items: [tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/meta.json: byte hash differs from generate-recovery-policy.manifest.json]
+  
+  at Assert.That(problems).IsEmpty().Because("tests/Ghcp.CodecTests/Fixtures/UpstreamRecovery/meta.json: byte hash differs from generate-recovery-policy.manifest.json")
+    at Ghcp.CodecTests.OracleProvenanceTests.EveryScopedFileHasExactlyOneMatchingManifestEntry(CancellationToken ct) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\OracleProvenanceTests.cs:108
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+3/x2/?0] (3s 780ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w1\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 5
+  failed: 2
+  succeeded: 3
+  skipped: 0
+  duration: 4s 501ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

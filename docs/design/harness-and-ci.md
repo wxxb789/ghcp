@@ -49,7 +49,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `evidence-clauses --trx <dir>` | Requires passing TRX for all four suites (`test/codec`, `test/host`, `test-aot/jit`, `test-aot/aot`) from each tier-1 RID and `egress-deny`. Validates artifact digests and a common CI commit, run and attempt, then writes `clauses.check.json` with all 16 report keys and digests plus the verified self-test artifacts. | 0007a |
 | `evidence-clauses --verify` | Checks the committed receipt, including all 16 TRX report keys, the guard artifact, the 63 filtered counts bound to the same CI run and attempt, and passing smoke reports for all tier-1 RIDs. Requires exact coverage against the CI code commit’s plans, evidence-only changes since that commit, and clean regeneration against the pinned reference. | 0007a |
 | `trx-counts --capture --trx <dir> --thresholds <path>` | Tier-1 CI only. Runs the threshold filters and records each TRX digest with its project, class, and CI origin. | 0007a |
-| `trx-counts --trx <dir> --thresholds <path> --out <path>` | Reads `<dir>/<project>/<rid>/<class>.trx` and `ci-run.json` for every tier-1 RID and threshold. Requires matching TRX digests, a common original commit, run and attempt, the requested job/RID/project/class, and passing XML counters at or above each threshold. | 0007a |
+| `trx-counts --trx <dir> --thresholds <path> --out <path>` | Reads `<dir>/<project>/<rid>/<class>.trx` and `ci-run.json` for every tier-1 RID and threshold. Requires matching TRX digests, a common original commit, run and attempt, the requested job/RID/project/class, passing XML counters at or above each threshold, and a non-existent `--out` path (refuses to overwrite or delete any pre-existing file). | 0007a |
 | `format` | `dotnet format --verify-no-changes` | 0002 |
 | `deprecated-field-guard [--captures <dir>] [--json <path>]` | decision 15: fails if any captured upstream request contains a field on its wire's (and target version's) list in `.harness/deprecated-fields.json` (canonical-ir.md section 4). Default mode scans git-tracked expected-upstream fixtures, which declare their upstream wire in strict per-directory file-name shapes: `tests/**/Fixtures/**/<case>.out.<wire>.json` and `bench/scenarios/**/upstream.<wire>.json`, `<wire>` = `chat`, `responses` or `messages` (a translated Messages -> Chat case is `.out.chat.json`). `--captures` scans only `requests-*.jsonl` mock capture files, taking the wire from the captured request path (`/chat/completions`, `/responses`, `/v1/messages`). `--json <path>` writes `{scanned:int, findings:[{rule,path,line,message}]}` with `Utf8JsonWriter` in either mode, and the exit code is unchanged. Zero scanned files is a failure, and `self-test` asserts a non-zero count | 0005b (Chat list, both modes), 0006 (Messages list), 0008 (Responses list) |
 | `self-test [--filter <case>] [--json [<path>]]` | runs guard fixtures and proof cases; `--filter` selects one exact case and fails if none matches; `--json` emits `{schema:1, cases:[{name, passed, rule, ms, rules, detail}]}` to stdout or the given path, with `passed` a boolean | 0001 (loc, naming), 0002 (rest), 0002c (`--filter`, evidence fixtures), 0002d (JSON), 0007a (no-match failure) |
@@ -211,6 +211,15 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
   `MicrosoftTestingPlatformApplication.RunAsync(args)`. No `ghcp` CLI flag is added. JIT and AOT runs
   have the same CodecTests total; the child modes call `RestrictDllSearch`, `RegisterResolver` and
   `MsalRuntimeLoader` and report through stdout/exit code.
+- `test --aot` and Goal 0012 filtered-count evidence require a completed, nonempty TRX run in
+  which every test passed and `ResultSummary/Counters` agrees with the individual test results.
+  A missing, malformed, or incomplete report fails rather than falling back to console output.
+  `DotNet.summaryTotals` and `DotNet.failedTestNames` remain for `Gate.fs` and `TestEgress.fs`.
+- Goal 0012 builds with `Microsoft.CodeAnalysis.BannedApiAnalyzers` (`RS0030` is an error), enforcing
+  `TimeProvider`-based deadlines, clocks and waits in the product and explicit clock selection in
+  CodecTests and HostTests. Retry waits use fake time. The published smoke exercises a replayed
+  429 with identical request bytes, one-hop model fallback and the local rate limit using the
+  mock's per-path FIFO response scripts.
 - `bench micro [--filter <glob>] [--job dry|short|default]` runs
   `dotnet run --project bench/Ghcp.Benchmarks -c Release -p:RestoreLockedMode=true -- ...`
   (`dry` -> BenchmarkDotNet `Dry`) with `DotNet.environment` (telemetry opt-outs and nologo), and

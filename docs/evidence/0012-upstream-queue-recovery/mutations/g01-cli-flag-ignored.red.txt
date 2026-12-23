@@ -1,0 +1,561 @@
+commit: b144904b73edb984d428c7240b0b479a4c36492d
+command: dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -p:RestoreLockedMode=true --no-restore -- --treenode-filter "/*/Ghcp.HostTests/QueueConfigTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Features/GhcpConfiguration/GhcpOptionsResolver.cs:167
+-         if (raw is not null)
++         if (false && raw is not null)
+Running tests from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed IdleTimeoutAbove255IsAUsageErrorBeforeStartup(256) (151ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed IdleTimeoutAbove255IsAUsageErrorBeforeStartup(300) (150ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed IdleTimeoutAbove255IsAUsageErrorBeforeStartup(2147483648) (151ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MissingQueueSettingsUseThePinnedDefaults (168ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed SanitizerDropsBlanksSelfMappingsAndBothReciprocalEntriesInOneWarning (105ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed SanitizerKeepsLongerCyclesAndDoesNotNormalizeDashesOrCase (73ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed SanitizerUsesDocumentOrderForIntegerLikeKeys (61ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed ValidFileSettingsAreAppliedNotPending (44ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamQueueConcurrency, 1·5, expected an integer for upstreamQueueConcurrency) (12ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamQueueMaxRetries, -1, expected an integer between 0 and 2 for upstreamQueueMaxRetries) (12ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamRecoveryBudgetSeconds, 0, expected an integer between 1 and 120 for upstreamRecoveryBudgetSeconds) (10ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamQueueMaxRetries, 3, expected an integer between 0 and 2 for upstreamQueueMaxRetries) (11ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamQueueConcurrency, 0, expected an integer between 1 and 9007199254740991 for upstreamQueueConcurrency) (23ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamQueueBaseDelaySeconds, -1, expected an integer between 0 and 9007199254740991 for upstreamQueueBaseDelaySeconds) (8ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamQueueConcurrency, 9007199254740992, expected an integer for upstreamQueueConcurrency) (12ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamQueueMaxDelaySeconds, 0, expected an integer between 1 and 9007199254740991 for upstreamQueueMaxDelaySeconds) (11ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:1/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:1/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[104]
+      HTTP request failed after 32.2962ms
+      System.Net.Http.HttpRequestException: Queue config test stopped before a socket connection. (127.0.0.1:1)
+       ---> System.IO.IOException: Queue config test stopped before a socket connection.
+         at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+         Exception_EndOfInnerExceptionStack
+         at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, Boolean isForHttp2, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.InjectNewHttp11ConnectionAsync(QueueItem queueItem)
+         at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+         at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.HttpMessageHandlerStage.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+         at System.Net.Http.SocketsHttpHandler.<SendAsync>g__CreateHandlerAndSendAsync|122_0(HttpRequestMessage request, CancellationToken cancellationToken)
+         at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+info: System.Net.Http.HttpClient.github.LogicalHandler[104]
+      HTTP request failed after 53.8679ms
+      System.Net.Http.HttpRequestException: Queue config test stopped before a socket connection. (127.0.0.1:1)
+       ---> System.IO.IOException: Queue config test stopped before a socket connection.
+         at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+         Exception_EndOfInnerExceptionStack
+         at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, Boolean isForHttp2, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.InjectNewHttp11ConnectionAsync(QueueItem queueItem)
+         at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+         at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.HttpMessageHandlerStage.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+         at System.Net.Http.SocketsHttpHandler.<SendAsync>g__CreateHandlerAndSendAsync|122_0(HttpRequestMessage request, CancellationToken cancellationToken)
+         at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+         at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamQueueMaxDelaySeconds, 9007199254740992, expected an integer for upstreamQueueMaxDelaySeconds) (12ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+      Start processing HTTP request GET http://127.0.0.1:1/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[100]
+      Sending HTTP request GET http://127.0.0.1:1/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[104]
+      HTTP request failed after 29.0806ms
+      System.Net.Http.HttpRequestException: Queue config test stopped before a socket connection. (127.0.0.1:1)
+       ---> System.IO.IOException: Queue config test stopped before a socket connection.
+         at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+         Exception_EndOfInnerExceptionStack
+         at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, Boolean isForHttp2, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.InjectNewHttp11ConnectionAsync(QueueItem queueItem)
+         at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+         at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.HttpMessageHandlerStage.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+         at System.Net.Http.SocketsHttpHandler.<SendAsync>g__CreateHandlerAndSendAsync|122_0(HttpRequestMessage request, CancellationToken cancellationToken)
+         at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+info: System.Net.Http.HttpClient.github.LogicalHandler[104]
+      HTTP request failed after 42.404ms
+      System.Net.Http.HttpRequestException: Queue config test stopped before a socket connection. (127.0.0.1:1)
+       ---> System.IO.IOException: Queue config test stopped before a socket connection.
+         at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+         Exception_EndOfInnerExceptionStack
+         at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, Boolean isForHttp2, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.InjectNewHttp11ConnectionAsync(QueueItem queueItem)
+         at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+         at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+         at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+         at System.Net.Http.HttpMessageHandlerStage.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+         at System.Net.Http.SocketsHttpHandler.<SendAsync>g__CreateHandlerAndSendAsync|122_0(HttpRequestMessage request, CancellationToken cancellationToken)
+         at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+         at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(overloadFallbacks, {"good":"target","a":1}, expected a string for overloadFallbacks·a) (12ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(overloadFallbacks, ["a"], expected an object for overloadFallbacks) (12ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamQueueBaseDelaySeconds, 9007199254740992, expected an integer for upstreamQueueBaseDelaySeconds) (14ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed AnInvalidFileFieldIsOmittedWithoutLosingItsSibling(upstreamRecoveryBudgetSeconds, 121, expected an integer between 1 and 120 for upstreamRecoveryBudgetSeconds) (20ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed InvalidQueueFlagsRetainValidFileSettings (19ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed UncappedFileIntegersPreserveTheSafeIntegerDomain(9007199254740991, 9007199254740991) (10ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed UncappedFileIntegersPreserveTheSafeIntegerDomain(2147483648, 2147483648) (13ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(idle-timeout, abc, Falling back to Kestrel default·) (53ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed MapOwnsAnImmutableSnapshotOfTheConfiguredEntries (1ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-queue-base-delay, -1, Using default upstream queue base delay·) (265ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(rate-limit, 1e3, Rate limiting disabled·) (44ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-timeout, -1, Falling back to default (1800s)·) (259ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-queue-max-delay, 9007199254740992, Using default upstream queue max delay·) (265ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-recovery-budget, 121, Using default upstream recovery budget·) (259ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(rate-limit, 1·5, Rate limiting disabled·) (47ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(rate-limit, +5, Rate limiting disabled·) (41ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(rate-limit, 0x10, Rate limiting disabled·) (182ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(rate-limit, 9007199254740992, Rate limiting disabled·) (41ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+Shutting down gracefully...
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-queue-concurrency, 9007199254740992, Using default upstream queue concurrency·) (272ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+      Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+
+warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+      Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+
+warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+      Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+
+warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+      Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(rate-limit, 9007199254740993, Rate limiting disabled·) (145ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+      Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-queue-max-delay, -1, Using default upstream queue max delay·) (101ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-queue-base-delay, 9007199254740992, Using default upstream queue base delay·) (259ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-queue-concurrency, 0, Using default upstream queue concurrency·) (259ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed UncappedCliIntegersPreserveTheSafeIntegerDomain(9007199254740991, 9007199254740991) (49ms)
+  [Test Failure] AssertionException: Expected to be equal to Sourced { Value = 9007199254740991, Source = CommandLine }
+but received Sourced { Value = 3, Source = ConfigFile } (differs at member Value: expected 9007199254740991 but found 3)
+
+at Assert.That(options.UpstreamQueueConcurrency).IsEqualTo(fromCli)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Sourced { Value = 9007199254740991, Source = CommandLine }
+  but received Sourced { Value = 3, Source = ConfigFile } (differs at member Value: expected 9007199254740991 but found 3)
+  
+  at Assert.That(options.UpstreamQueueConcurrency).IsEqualTo(fromCli)
+    at Ghcp.HostTests.QueueConfigTests.UncappedCliIntegersPreserveTheSafeIntegerDomain(String raw, Int64 expected, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:144
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-timeout, 9007199254740992, Falling back to default (1800s)·) (258ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(upstream-queue-retries, 3, Using default upstream queue retry count·) (260ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(rate-limit, -1, Rate limiting disabled·) (48ms)
+  [Test Failure] InvalidOperationException: NoElements
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: NoElements
+    at System.Linq.ThrowHelper.ThrowNoElementsException()
+    at System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+    at Ghcp.HostTests.QueueConfigTests.InvalidStartNumericFlagsWarnWithoutBecomingUsageErrors(String flag, String raw, String fallback, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:208
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed UncappedCliIntegersPreserveTheSafeIntegerDomain(2147483648, 2147483648) (71ms)
+  [Test Failure] AssertionException: Expected to be equal to Sourced { Value = 2147483648, Source = CommandLine }
+but received Sourced { Value = 3, Source = ConfigFile } (differs at member Value: expected 2147483648 but found 3)
+
+at Assert.That(options.UpstreamQueueConcurrency).IsEqualTo(fromCli)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to Sourced { Value = 2147483648, Source = CommandLine }
+  but received Sourced { Value = 3, Source = ConfigFile } (differs at member Value: expected 2147483648 but found 3)
+  
+  at Assert.That(options.UpstreamQueueConcurrency).IsEqualTo(fromCli)
+    at Ghcp.HostTests.QueueConfigTests.UncappedCliIntegersPreserveTheSafeIntegerDomain(String raw, Int64 expected, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:144
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StartFlagsOverrideFileValuesAndAcceptGuardAliases(-r, -w) (293ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(lines.Count(line => line == $"ghcp: debug: {entry} (command line)")).IsEqualTo(1)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 0
+  
+  at Assert.That(lines.Count(line => line == $"ghcp: debug: {entry} (command line)")).IsEqualTo(1)
+    at Ghcp.HostTests.QueueConfigTests.StartFlagsOverrideFileValuesAndAcceptGuardAliases(String rateFlag, String waitFlag, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:176
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:1/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:1/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[104]
+          HTTP request failed after 32.2962ms
+          System.Net.Http.HttpRequestException: Queue config test stopped before a socket connection. (127.0.0.1:1)
+           ---> System.IO.IOException: Queue config test stopped before a socket connection.
+             at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+             Exception_EndOfInnerExceptionStack
+             at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, Boolean isForHttp2, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.InjectNewHttp11ConnectionAsync(QueueItem queueItem)
+             at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+             at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.HttpMessageHandlerStage.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+             at System.Net.Http.SocketsHttpHandler.<SendAsync>g__CreateHandlerAndSendAsync|122_0(HttpRequestMessage request, CancellationToken cancellationToken)
+             at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+    info: System.Net.Http.HttpClient.github.LogicalHandler[104]
+          HTTP request failed after 53.8679ms
+          System.Net.Http.HttpRequestException: Queue config test stopped before a socket connection. (127.0.0.1:1)
+           ---> System.IO.IOException: Queue config test stopped before a socket connection.
+             at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+             Exception_EndOfInnerExceptionStack
+             at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, Boolean isForHttp2, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.InjectNewHttp11ConnectionAsync(QueueItem queueItem)
+             at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+             at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.HttpMessageHandlerStage.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+             at System.Net.Http.SocketsHttpHandler.<SendAsync>g__CreateHandlerAndSendAsync|122_0(HttpRequestMessage request, CancellationToken cancellationToken)
+             at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+             at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+    
+    
+  Error output
+failed StartFlagsOverrideFileValuesAndAcceptGuardAliases(--rate-limit, --wait) (294ms)
+  [Test Failure] AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(lines.Count(line => line == $"ghcp: debug: {entry} (command line)")).IsEqualTo(1)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 0
+  
+  at Assert.That(lines.Count(line => line == $"ghcp: debug: {entry} (command line)")).IsEqualTo(1)
+    at Ghcp.HostTests.QueueConfigTests.StartFlagsOverrideFileValuesAndAcceptGuardAliases(String rateFlag, String waitFlag, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:176
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+          Start processing HTTP request GET http://127.0.0.1:1/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[100]
+          Sending HTTP request GET http://127.0.0.1:1/copilot_internal/v2/token
+    info: System.Net.Http.HttpClient.github.ClientHandler[104]
+          HTTP request failed after 29.0806ms
+          System.Net.Http.HttpRequestException: Queue config test stopped before a socket connection. (127.0.0.1:1)
+           ---> System.IO.IOException: Queue config test stopped before a socket connection.
+             at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+             Exception_EndOfInnerExceptionStack
+             at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, Boolean isForHttp2, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.InjectNewHttp11ConnectionAsync(QueueItem queueItem)
+             at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+             at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.HttpMessageHandlerStage.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+             at System.Net.Http.SocketsHttpHandler.<SendAsync>g__CreateHandlerAndSendAsync|122_0(HttpRequestMessage request, CancellationToken cancellationToken)
+             at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+    info: System.Net.Http.HttpClient.github.LogicalHandler[104]
+          HTTP request failed after 42.404ms
+          System.Net.Http.HttpRequestException: Queue config test stopped before a socket connection. (127.0.0.1:1)
+           ---> System.IO.IOException: Queue config test stopped before a socket connection.
+             at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+             Exception_EndOfInnerExceptionStack
+             at System.Net.Http.HttpConnectionPool.ConnectToTcpHostAsync(String host, Int32 port, HttpRequestMessage initialRequest, Boolean async, Int64 connectionId, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.ConnectAsync(HttpRequestMessage request, Boolean async, Boolean isForHttp2, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.CreateHttp11ConnectionAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.InjectNewHttp11ConnectionAsync(QueueItem queueItem)
+             at System.Threading.Tasks.TaskCompletionSourceWithCancellation`1.WaitWithCancellationAsync(CancellationToken cancellationToken)
+             at System.Net.Http.HttpConnectionPool.SendWithVersionDetectionAndRetryAsync(HttpRequestMessage request, Boolean async, Boolean doRequestAuth, CancellationToken cancellationToken)
+             at System.Net.Http.RedirectHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.DecompressionHandler.SendAsync(HttpRequestMessage request, Boolean async, CancellationToken cancellationToken)
+             at System.Net.Http.HttpMessageHandlerStage.SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+             at System.Net.Http.SocketsHttpHandler.<SendAsync>g__CreateHandlerAndSendAsync|122_0(HttpRequestMessage request, CancellationToken cancellationToken)
+             at Microsoft.Extensions.Http.Logging.LoggingHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+             at Microsoft.Extensions.Http.Logging.LoggingScopeHttpMessageHandler.<SendCoreAsync>g__Core|4_0(HttpRequestMessage request, Boolean useAsync, CancellationToken cancellationToken)
+    
+    
+  Error output
+passed ResolvedIdleTimeoutMapsToEffectiveKestrelLimit(0, 0) (775ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+          Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+    
+    
+  Error output
+passed ResolvedIdleTimeoutMapsToEffectiveKestrelLimit(2, 2) (785ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+          Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+    
+    
+  Error output
+passed ResolvedIdleTimeoutMapsToEffectiveKestrelLimit(null, 120) (778ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+          Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+    
+    
+  Error output
+passed ResolvedQueueConcurrencyDeterminesAdmissionSlots(null, null, 10) (841ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResolvedQueueConcurrencyDeterminesAdmissionSlots({
+  "upstreamQueueConcurrency":3,
+  "upstreamQueueMaxRetries":2,
+  "upstreamRecoveryBudgetSeconds":1,
+  "upstreamQueueBaseDelaySeconds":0,
+  "upstreamQueueMaxDelaySeconds":1,
+  "overloadFallbacks":{"src":"tgt"}
+}, null, 3) (841ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResolvedIdleTimeoutMapsToEffectiveKestrelLimit(255, 255) (771ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+          Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+    
+    
+  Error output
+failed ResolvedQueueConcurrencyDeterminesAdmissionSlots({
+  "upstreamQueueConcurrency":3,
+  "upstreamQueueMaxRetries":2,
+  "upstreamRecoveryBudgetSeconds":1,
+  "upstreamQueueBaseDelaySeconds":0,
+  "upstreamQueueMaxDelaySeconds":1,
+  "overloadFallbacks":{"src":"tgt"}
+}, 4, 4) (841ms)
+  [Test Failure] AssertionException: Expected to be 4
+but found 3
+
+at Assert.That(queue.Snapshot().Concurrency).IsEqualTo(expected)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 4
+  but found 3
+  
+  at Assert.That(queue.Snapshot().Concurrency).IsEqualTo(expected)
+    at Ghcp.HostTests.QueueConfigTests.ResolvedQueueConcurrencyDeterminesAdmissionSlots(String config, String raw, Int64 expected, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:244
+    at Ghcp.HostTests.QueueConfigTests.ResolvedQueueConcurrencyDeterminesAdmissionSlots(String config, String raw, Int64 expected, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:244
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+failed ResolvedQueueConcurrencyDeterminesAdmissionSlots({
+  "upstreamQueueConcurrency":3,
+  "upstreamQueueMaxRetries":2,
+  "upstreamRecoveryBudgetSeconds":1,
+  "upstreamQueueBaseDelaySeconds":0,
+  "upstreamQueueMaxDelaySeconds":1,
+  "overloadFallbacks":{"src":"tgt"}
+}, 9007199254740991, 9007199254740991) (842ms)
+  [Test Failure] AssertionException: Expected to be 9007199254740991
+but found 3
+
+at Assert.That(queue.Snapshot().Concurrency).IsEqualTo(expected)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 9007199254740991
+  but found 3
+  
+  at Assert.That(queue.Snapshot().Concurrency).IsEqualTo(expected)
+    at Ghcp.HostTests.QueueConfigTests.ResolvedQueueConcurrencyDeterminesAdmissionSlots(String config, String raw, Int64 expected, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:244
+    at Ghcp.HostTests.QueueConfigTests.ResolvedQueueConcurrencyDeterminesAdmissionSlots(String config, String raw, Int64 expected, CancellationToken cancellationToken) in Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\QueueConfigTests.cs:244
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+passed ResolvedIdleTimeoutMapsToEffectiveKestrelLimit(abc, 130) (764ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Ghcp.Features.CopilotTokenExchange.CopilotBearerSource[3205]
+          Copilot token lease field clamped: expires_at 1797916455 is out of range (above ceiling); clamped to +86400s.
+    
+    
+  Error output
+passed ResolvedQueueConcurrencyDeterminesAdmissionSlots({
+  "upstreamQueueConcurrency":3,
+  "upstreamQueueMaxRetries":2,
+  "upstreamRecoveryBudgetSeconds":1,
+  "upstreamQueueBaseDelaySeconds":0,
+  "upstreamQueueMaxDelaySeconds":1,
+  "overloadFallbacks":{"src":"tgt"}
+}, 0, 3) (666ms)
+  from Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    Shutting down gracefully...
+    
+  Error output
+Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) failed with 23 error(s) [+34/x23/?0] (1s 955ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0012-mut60-p3256jyd\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 57
+  failed: 23
+  succeeded: 34
+  skipped: 0
+  duration: 2s 726ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

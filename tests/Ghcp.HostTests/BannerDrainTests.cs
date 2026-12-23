@@ -20,7 +20,7 @@ namespace Ghcp.HostTests;
 
 public sealed class BannerDrainTests
 {
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task BannerAppearsOnlyAfterThePortAcceptsAndNamesTheEndpointAndFallbacks(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
@@ -36,7 +36,7 @@ public sealed class BannerDrainTests
             var environment = new TestHostEnvironment(
                 home,
                 new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
-            using var cancellation = new CancellationTokenSource();
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
             // The configured port is taken: only the seam binding 127.0.0.1:0 can start, which is what
             // closes the probe-release-bind race.
             Task<int> run = StartCommand.RunAsync(
@@ -56,7 +56,7 @@ public sealed class BannerDrainTests
             await Assert.That(probe.Port.HasValue).IsTrue();
             cancellation.Cancel();
 
-            int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(20), ct);
+            int exitCode = await run.WaitAsync(ct);
             string expectedBanner = StartupBanner.Render(
                 new StartupBannerInput(
                     GhcpVersion.Informational,
@@ -78,7 +78,7 @@ public sealed class BannerDrainTests
         }
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task BannerNamesTheStoreLoginAndStripsTheEndpointTrailingSlash(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync(apiBaseOverrideSuffix: "/");
@@ -92,7 +92,7 @@ public sealed class BannerDrainTests
             var environment = new TestHostEnvironment(
                 home,
                 new() { ["GHCP_HOME"] = home, ["GHCP_EDITOR_VERSION_URL"] = "off" });
-            using var cancellation = new CancellationTokenSource();
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
             Task<int> run = StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", null, null, mock.Url, mock.Url)
                 {
@@ -109,7 +109,7 @@ public sealed class BannerDrainTests
             await Assert.That(probe.Port.HasValue).IsTrue();
             cancellation.Cancel();
 
-            int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(20), ct);
+            int exitCode = await run.WaitAsync(ct);
             string expectedBanner = StartupBanner.Render(
                 new StartupBannerInput(
                     GhcpVersion.Informational,
@@ -130,7 +130,7 @@ public sealed class BannerDrainTests
         }
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task BannerUsesFallbackValuesFromEnvironmentAndFile(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
@@ -151,7 +151,7 @@ public sealed class BannerDrainTests
                     ["GHCP_EDITOR_VERSION_URL"] = "off",
                     ["MODEL_FALLBACK_CLAUDE_OPUS"] = "env-opus",
                 });
-            using var cancellation = new CancellationTokenSource();
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
             Task<int> run = StartCommand.RunAsync(
                 new StartCommandOptions("127.0.0.1", null, MockCredentials.GitHubToken, mock.Url)
                 {
@@ -169,7 +169,7 @@ public sealed class BannerDrainTests
             await Assert.That(probe.Port.HasValue).IsTrue();
             cancellation.Cancel();
 
-            int exitCode = await run.WaitAsync(TimeSpan.FromSeconds(20), ct);
+            int exitCode = await run.WaitAsync(ct);
             string expectedBanner = StartupBanner.Render(
                 new StartupBannerInput(
                     GhcpVersion.Informational,
@@ -189,7 +189,7 @@ public sealed class BannerDrainTests
         }
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task OccupiedPortExitsOneWithNoBanner(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
@@ -227,7 +227,7 @@ public sealed class BannerDrainTests
         }
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task CatalogStartupFailureExitsOne(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync();
@@ -264,7 +264,7 @@ public sealed class BannerDrainTests
         }
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task DrainLetsAHeldStreamFinishWithDone(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync(holdStream: true);
@@ -274,7 +274,7 @@ public sealed class BannerDrainTests
             mock.Url,
             output,
             error,
-            shutdownTimeout: TimeSpan.FromSeconds(10));
+            shutdownTimeout: TimeSpan.FromSeconds(10), ct);
         HttpClient client = DrainProbeProduct.NewClient();
 
         using HttpResponseMessage response = await SendStreamingAsync(product.Url, client, ct);
@@ -283,14 +283,14 @@ public sealed class BannerDrainTests
 
         product.App.Lifetime.StopApplication();
         Task stopTask = product.App.WaitForShutdownAsync(ct);
-        await output.Ready.WaitAsync(TimeSpan.FromSeconds(10), ct);
+        await output.Ready.WaitAsync(ct);
         await Assert.That(bodyTask.IsCompleted).IsFalse();
         await Assert.That(await RefusesNewConnectionsAsync(product.Port, ct)).IsTrue();
 
         mock.Gate.Release();
 
-        string body = await bodyTask.WaitAsync(TimeSpan.FromSeconds(15), ct);
-        await stopTask.WaitAsync(TimeSpan.FromSeconds(15), ct);
+        string body = await bodyTask.WaitAsync(ct);
+        await stopTask.WaitAsync(ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(body.EndsWith("data: [DONE]\n\n", StringComparison.Ordinal)).IsTrue();
@@ -298,7 +298,7 @@ public sealed class BannerDrainTests
         await Assert.That(error.ToString()).IsEmpty();
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task DrainCapWarnsAndStillStops(CancellationToken ct)
     {
         await using HostMockServer mock = await HostMockServer.StartAsync(holdStream: true);
@@ -306,7 +306,7 @@ public sealed class BannerDrainTests
         using var error = new StringWriter();
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         await using DrainProbeProduct product = await DrainProbeProduct.StartAsync(
-            mock.Url, output, error, shutdownTimeout: TimeSpan.FromMilliseconds(500), clock: clock);
+            mock.Url, output, error, shutdownTimeout: TimeSpan.FromMilliseconds(500), ct, clock);
         HttpClient client = DrainProbeProduct.NewClient();
 
         using HttpResponseMessage response = await SendStreamingAsync(product.Url, client, ct);
@@ -315,16 +315,17 @@ public sealed class BannerDrainTests
         product.App.Lifetime.StopApplication();
         Task stopTask = product.App.WaitForShutdownAsync(ct);
         clock.Advance(TimeSpan.FromMilliseconds(600));
-        await output.Ready.WaitAsync(TimeSpan.FromSeconds(10), ct);
-        await stopTask.WaitAsync(TimeSpan.FromSeconds(15), ct);
+        await output.Ready.WaitAsync(ct);
+        await stopTask.WaitAsync(ct);
 
         await Assert.That(output.Text).Contains("Shutting down gracefully...");
         await Assert.That(error.ToString()).Contains("shutdown timed out");
     }
 
-    [Test]
-    public async Task AClientDisconnectDuringDrainDoesNotWarn()
+    [Test, Timeout(10_000)]
+    public async Task AClientDisconnectDuringDrainDoesNotWarn(CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
         using var error = new StringWriter();
         using var tracker = new ShutdownDrainTracker(TimeSpan.FromSeconds(10), clock, error);
@@ -372,15 +373,15 @@ public sealed class BannerDrainTests
 
     private static async Task<bool> RefusesNewConnectionsAsync(int port, CancellationToken ct)
     {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5), TimeProvider.System);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, timeout.Token);
 
-        while (!timeout.IsCancellationRequested)
+        while (!cancellation.IsCancellationRequested)
         {
             using var client = new TcpClient();
             try
             {
-                await client.ConnectAsync(IPAddress.Loopback, port, timeout.Token);
+                await client.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
             }
             catch (SocketException)
             {
@@ -616,6 +617,7 @@ public sealed class BannerDrainTests
             TextWriter output,
             TextWriter error,
             TimeSpan shutdownTimeout,
+            CancellationToken ct,
             TimeProvider? clock = null)
         {
             var options = new GhcpRuntimeOptions
@@ -634,8 +636,8 @@ public sealed class BannerDrainTests
             WebApplication app = await Ghcp.Hosting.GhcpApplication.CreateAsync(
                 options,
                 builder => builder.WebHost.UseUrls("http://127.0.0.1:0"),
-                CancellationToken.None);
-            await app.StartAsync();
+                ct);
+            await app.StartAsync(ct);
             string url = app.Services
                 .GetRequiredService<IServer>()
                 .Features

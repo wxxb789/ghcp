@@ -1,0 +1,7 @@
+{
+  "random": 0.0004,
+  "maxRetries": 1,
+  "virtualClock": true,
+  "startTime": "2026-12-19T00:00:50.000Z",
+  "advanceMs": 0
+}

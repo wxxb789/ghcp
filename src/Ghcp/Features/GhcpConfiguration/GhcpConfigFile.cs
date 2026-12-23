@@ -1,3 +1,5 @@
+using Ghcp.Kernel.Wire;
+
 namespace Ghcp.Features.GhcpConfiguration;
 
 /// <summary>The validated `config.json` values. An absent key is null; invalid keys are absent.</summary>
@@ -42,17 +44,17 @@ public sealed class GhcpConfigFile
 
     public IReadOnlyList<ModelRewrite>? ModelRewrites { get; init; }
 
-    public int? UpstreamQueueConcurrency { get; init; }
+    public long? UpstreamQueueConcurrency { get; init; }
 
     public int? UpstreamQueueMaxRetries { get; init; }
 
     public int? UpstreamRecoveryBudgetSeconds { get; init; }
 
-    public IReadOnlyDictionary<string, string>? OverloadFallbacks { get; init; }
+    public OverloadFallbackMap? OverloadFallbacks { get; init; }
 
-    public int? UpstreamQueueBaseDelaySeconds { get; init; }
+    public long? UpstreamQueueBaseDelaySeconds { get; init; }
 
-    public int? UpstreamQueueMaxDelaySeconds { get; init; }
+    public long? UpstreamQueueMaxDelaySeconds { get; init; }
 
     public string? GheDomain { get; init; }
 

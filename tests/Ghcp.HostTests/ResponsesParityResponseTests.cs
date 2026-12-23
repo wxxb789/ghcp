@@ -9,17 +9,25 @@ using Ghcp.Kernel.Wire;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using static Ghcp.HostTests.ResponsesParitySupport;
 
 namespace Ghcp.HostTests;
 
 public sealed class ResponsesParityResponseTests
 {
+    private static Task<TestApp> StartAsync(Func<HttpMessageHandler, HttpMessageHandler>? wrapPrimary = null, int maxRetries = 1) =>
+        HostFixture.StartAsync(
+            wrapPrimary: wrapPrimary,
+            timeProvider: new FakeTimeProvider(QueueFixtureClock.Start),
+            upstreamQueueMaxRetries: maxRetries,
+            jitter: static () => 0.5);
+
     [Test, Timeout(10_000)]
     public async Task UpstreamStructured400PassesUnchangedWithRetryAfter(CancellationToken ct)
     {
         const string upstreamBody = """{"error":{"message":"bad request","type":"invalid_request_error","extra":true}}""";
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) => Task.FromResult(
                 JsonResponse(400, upstreamBody, headers: [("retry-after", "5")]))));
         using HttpResponseMessage response = await PostResponsesAsync(app.Client, "/responses", BasicRequest);
@@ -33,7 +41,7 @@ public sealed class ResponsesParityResponseTests
     public async Task Upstream404MessageAndCodePasses(CancellationToken ct)
     {
         const string upstreamBody = """{"error":{"message":"","code":"not_found"}}""";
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) => Task.FromResult(JsonResponse(404, upstreamBody))));
         using HttpResponseMessage response = await PostResponsesAsync(app.Client, "/responses", BasicRequest);
         string actual = await response.Content.ReadAsStringAsync(ct);
@@ -44,7 +52,7 @@ public sealed class ResponsesParityResponseTests
     [Test, Timeout(10_000)]
     public async Task UpstreamEmptyBodyUsesCreateDefault(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) => Task.FromResult(JsonResponse(500, string.Empty))));
         using HttpResponseMessage response = await PostResponsesAsync(app.Client, "/responses", BasicRequest);
         using JsonDocument parsed = await ReadJsonAsync(response, ct);
@@ -58,7 +66,7 @@ public sealed class ResponsesParityResponseTests
     [Test, Timeout(10_000)]
     public async Task UpstreamTextBodyIsTrimmedIntoMessage(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) => Task.FromResult(
                 JsonResponse(502, "  bad gateway  \n", "text/plain"))));
         using HttpResponseMessage response = await PostResponsesAsync(app.Client, "/responses", BasicRequest);
@@ -74,7 +82,8 @@ public sealed class ResponsesParityResponseTests
         foreach ((int status, string expectedType) in new[] { (429, "rate_limit_error"), (529, "overloaded_error") })
         {
             int calls = 0;
-            await using TestApp app = await HostFixture.StartAsync(
+            await using TestApp app = await StartAsync(
+                maxRetries: 0,
                 wrapPrimary: RespondResponses(
                     (_, _) => Task.FromResult(JsonResponse(status, "[1,2]")),
                     () => Interlocked.Increment(ref calls)));
@@ -84,7 +93,7 @@ public sealed class ResponsesParityResponseTests
             await Assert.That(parsed.RootElement.GetProperty("error").GetProperty("type").GetString())
                 .IsEqualTo(expectedType).Because($"status {status}");
             await Assert.That(calls).IsEqualTo(1).Because($"status {status}");
-            await Assert.That(response.Headers.TryGetValues("retry-after", out _)).IsFalse().Because($"status {status}");
+            await Assert.That(response.Headers.RetryAfter?.Delta?.TotalSeconds).IsEqualTo(1).Because($"status {status}");
         }
 
         await Assert.That(ct.IsCancellationRequested).IsFalse();
@@ -93,7 +102,7 @@ public sealed class ResponsesParityResponseTests
     [Test, Timeout(10_000)]
     public async Task TimeoutMapsTo504(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) => Task.FromException<HttpResponseMessage>(new TaskCanceledException("fixture timeout"))));
         using HttpResponseMessage response = await PostResponsesAsync(app.Client, "/responses", BasicRequest);
         using JsonDocument parsed = await ReadJsonAsync(response, ct);
@@ -106,7 +115,7 @@ public sealed class ResponsesParityResponseTests
     [Test, Timeout(10_000)]
     public async Task ConnectionFailureMapsTo500(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) => Task.FromException<HttpResponseMessage>(new HttpRequestException("Connection refused (fixture)"))));
         using HttpResponseMessage response = await PostResponsesAsync(app.Client, "/responses", BasicRequest);
         string actual = await response.Content.ReadAsStringAsync(ct);
@@ -121,7 +130,7 @@ public sealed class ResponsesParityResponseTests
     {
         int calls = 0;
         const string okBody = """{"id":"resp_replay","object":"response","status":"completed","output":[]}""";
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses(
                 (_, _) =>
                 {
@@ -141,7 +150,7 @@ public sealed class ResponsesParityResponseTests
     public async Task NonStream201Becomes200WithVerbatimBytes(CancellationToken ct)
     {
         const string upstreamBody = """{ "id" : "resp_1", "status" : "completed", "output" : [] }""";
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) => Task.FromResult(JsonResponse(201, upstreamBody))));
         using HttpResponseMessage response = await PostResponsesAsync(app.Client, "/responses", BasicRequest);
         string actual = await response.Content.ReadAsStringAsync(ct);
@@ -159,7 +168,7 @@ public sealed class ResponsesParityResponseTests
             """{"id":"resp_1","error":{"message":"boom"},"output":[]}""",
         })
         {
-            await using TestApp app = await HostFixture.StartAsync(
+            await using TestApp app = await StartAsync(
                 wrapPrimary: RespondResponses((_, _) => Task.FromResult(JsonResponse(200, body))));
             using HttpResponseMessage response = await PostResponsesAsync(app.Client, "/responses", BasicRequest);
             string actual = await response.Content.ReadAsStringAsync(ct);
@@ -180,7 +189,7 @@ public sealed class ResponsesParityResponseTests
             ("", "application/json"),
         })
         {
-            await using TestApp app = await HostFixture.StartAsync(
+            await using TestApp app = await StartAsync(
                 wrapPrimary: RespondResponses((_, _) => Task.FromResult(JsonResponse(200, body, contentType))));
             using HttpResponseMessage response = await PostResponsesAsync(app.Client, "/responses", BasicRequest);
             string actual = await response.Content.ReadAsStringAsync(ct);
@@ -195,7 +204,7 @@ public sealed class ResponsesParityResponseTests
     [Test, Timeout(10_000)]
     public async Task StreamTrueWithJsonBodyReturns200EmptyWithoutContentType(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) => Task.FromResult(
                 JsonResponse(200, """{"id":"resp_1","status":"completed","output":[]}"""))));
         using HttpResponseMessage response = await PostResponsesAsync(
@@ -220,7 +229,7 @@ public sealed class ResponsesParityResponseTests
             + "event: response.completed\ndata: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_B\",\"status\":\"completed\"}}\n\n"
             + "data: [DONE]\n\n"
             + "data: tail";
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) => Task.FromResult(
                 JsonResponse(200, upstream, "text/event-stream"))));
         using HttpResponseMessage response = await PostResponsesAsync(
@@ -247,7 +256,7 @@ public sealed class ResponsesParityResponseTests
     public async Task MidStreamUpstreamFailureEndsWithoutErrorEvent(CancellationToken ct)
     {
         const string firstFrame = "event: response.created\ndata: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_A\"}}\n\n";
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) =>
             {
                 var content = new ResponsesStreamingContent(new ResponsesFaultingReadStream(Encoding.UTF8.GetBytes(firstFrame)));
@@ -269,7 +278,7 @@ public sealed class ResponsesParityResponseTests
     {
         const string firstFrame = "event: response.created\ndata: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_A\"}}\n\n";
         int calls = 0;
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses(
                 (_, _) =>
                 {
@@ -304,7 +313,7 @@ public sealed class ResponsesParityResponseTests
     public async Task NormalStreamEndOutcomeIsResponseStreamEof(CancellationToken ct)
     {
         const string upstream = "event: response.created\ndata: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_A\"}}\n\n";
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) =>
                 Task.FromResult(JsonResponse(200, upstream, "text/event-stream"))));
         var runner = app.Services.GetRequiredService<GenerativePipelineRunner>();
@@ -332,7 +341,7 @@ public sealed class ResponsesParityResponseTests
     {
         using var abort = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var stream = new CancelThenEofStream(abort);
-        await using TestApp app = await HostFixture.StartAsync(
+        await using TestApp app = await StartAsync(
             wrapPrimary: RespondResponses((_, _) =>
             {
                 var content = new ResponsesStreamingContent(stream);
@@ -364,7 +373,7 @@ public sealed class ResponsesParityResponseTests
         foreach (bool canceled in new[] { false, true })
         {
             var stream = new FirstFrameThenTrackEofStream(Encoding.UTF8.GetBytes(firstFrame));
-            await using TestApp app = await HostFixture.StartAsync(
+            await using TestApp app = await StartAsync(
                 wrapPrimary: RespondResponses((_, _) =>
                 {
                     var content = new ResponsesStreamingContent(stream);
@@ -394,7 +403,7 @@ public sealed class ResponsesParityResponseTests
     [Test, Timeout(10_000)]
     public async Task MalformedDuplicateKeysAndContentTypeRules(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync();
+        await using TestApp app = await StartAsync();
         using HttpResponseMessage malformed = await PostResponsesAsync(app.Client, "/responses", "{bad");
         using JsonDocument malformedBody = await ReadJsonAsync(malformed, ct);
         await Assert.That((int)malformed.StatusCode).IsEqualTo(400);
@@ -426,7 +435,7 @@ public sealed class ResponsesParityResponseTests
     [Test, Timeout(10_000)]
     public async Task CreateRouteMatrixAndTrailingSlash(CancellationToken ct)
     {
-        await using TestApp app = await HostFixture.StartAsync();
+        await using TestApp app = await StartAsync();
         foreach (string path in new[] { "/responses", "/responses/", "/v1/responses", "/v1/responses/" })
         {
             using HttpResponseMessage response = await PostResponsesAsync(app.Client, path, BasicRequest);

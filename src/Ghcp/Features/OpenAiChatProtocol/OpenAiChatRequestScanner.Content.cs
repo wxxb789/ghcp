@@ -105,6 +105,7 @@ internal static partial class OpenAiChatRequestScanner
                 {
                     typeText = reader.ValueTextEquals("text"u8);
                     typeImage = reader.ValueTextEquals("image_url"u8);
+                    state.FallbackVision |= typeImage || IsVisionType(ref reader);
                 }
                 else
                 {
@@ -150,7 +151,14 @@ internal static partial class OpenAiChatRequestScanner
                 AddLossyEffect(ref state, "lossy_field_ignored:messages[*].content[*]." + extraName);
             }
 
-            scanner.SkipValue(ref reader);
+            if (extraName == "content" && !state.FallbackVision)
+            {
+                ScanVisionContent(ref scanner, ref reader, ref state.FallbackVision);
+            }
+            else
+            {
+                scanner.SkipValue(ref reader);
+            }
         }
 
         bool textBranch = hasType && typeText && hasText && textString;
@@ -171,6 +179,43 @@ internal static partial class OpenAiChatRequestScanner
         }
 
         return new PartInfo { HasContent = true };
+    }
+
+    private static bool IsVisionType(ref Utf8JsonReader reader) =>
+        reader.TokenType == JsonTokenType.String
+        && (reader.ValueTextEquals("image"u8) || reader.ValueTextEquals("image_url"u8) || reader.ValueTextEquals("input_image"u8));
+
+    private static void ScanVisionContent(ref RequestFactsScanner scanner, ref Utf8JsonReader reader, ref bool hasVision)
+    {
+        if (reader.TokenType == JsonTokenType.StartArray)
+        {
+            while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
+            {
+                ScanVisionContent(ref scanner, ref reader, ref hasVision);
+            }
+        }
+        else if (reader.TokenType == JsonTokenType.StartObject)
+        {
+            int mark = scanner.Mark();
+            while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
+            {
+                bool isType = reader.ValueTextEquals("type"u8);
+                bool isContent = reader.ValueTextEquals("content"u8);
+                scanner.ClaimPropertyName(mark, ref reader);
+                ReadNext(ref reader);
+                hasVision |= isType && IsVisionType(ref reader);
+                if (isContent && !hasVision)
+                {
+                    ScanVisionContent(ref scanner, ref reader, ref hasVision);
+                }
+                else
+                {
+                    scanner.SkipValue(ref reader);
+                }
+            }
+
+            scanner.Restore(mark);
+        }
     }
 
     private static void ValidateImageUrl(

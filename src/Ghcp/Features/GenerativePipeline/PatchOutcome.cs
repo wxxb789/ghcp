@@ -10,4 +10,6 @@ public sealed record PatchOutcome(
     SelectedWire Selection)
 {
     public PatchTerminal Terminal { get; init; }
+
+    public OverloadFallback? OverloadFallback { get; init; }
 }

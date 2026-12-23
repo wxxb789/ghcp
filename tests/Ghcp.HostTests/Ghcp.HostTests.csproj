@@ -18,6 +18,7 @@
     <Compile Include="../../tools/Ghcp.MockUpstream/Certificates/TestCertificateAuthority.cs"
              Link="Certificates/TestCertificateAuthority.cs" />
     <Compile Include="../Ghcp.CodecTests/TranslationOracleFiles.cs" Link="TranslationOracleFiles.cs" />
+    <Compile Include="../Ghcp.CodecTests/DeltaIds.cs" Link="DeltaIds.cs" />
     <ProjectReference Include="..\Ghcp.TestEgress\Ghcp.TestEgress.csproj" />
   </ItemGroup>
 

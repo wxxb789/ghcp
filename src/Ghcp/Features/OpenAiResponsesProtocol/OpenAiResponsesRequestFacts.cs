@@ -26,6 +26,16 @@ public sealed class OpenAiResponsesRequestFacts
 
     public bool StreamTrue { get; init; }
 
+    internal bool HasTools { get; init; }
+
+    internal bool ParallelToolCalls { get; init; }
+
+    internal bool FallbackVision { get; init; }
+
+    internal bool ReasoningEffortRequested { get; init; }
+
+    internal bool StructuredOutputRequested { get; init; }
+
     public bool StreamNull { get; init; }
 
     public bool StoreChanged { get; init; }

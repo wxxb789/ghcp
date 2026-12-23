@@ -7,7 +7,7 @@ namespace Ghcp.CodecTests;
 
 public sealed class ChatRequestFactsDifferentialTests
 {
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task RequestFixturesAgreeBetweenFastAndFallbackPaths(CancellationToken ct)
     {
         string directory = FixtureJson.FixtureDirectory("CopilotChatWire");
@@ -23,7 +23,7 @@ public sealed class ChatRequestFactsDifferentialTests
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task GeneratedCorpusAgreesBetweenFastFallbackAndDetailed(CancellationToken ct)
     {
         int cases = 0;
@@ -126,6 +126,11 @@ public sealed class ChatRequestFactsDifferentialTests
         builder.Append("streamOptionsNonNull=").Append(facts.StreamOptionsNonNull).Append('\n');
         builder.Append("toolsCount=").Append(facts.ToolsCount).Append('\n');
         builder.Append("functionsCount=").Append(facts.FunctionsCount).Append('\n');
+        builder.Append("fallbackVision=").Append(facts.FallbackVision).Append('\n');
+        builder.Append("effectiveToolCount=").Append(facts.EffectiveToolCount).Append('\n');
+        builder.Append("parallelToolCalls=").Append(facts.ParallelToolCalls).Append('\n');
+        builder.Append("reasoningEffortRequested=").Append(facts.ReasoningEffortRequested).Append('\n');
+        builder.Append("structuredOutputRequested=").Append(facts.StructuredOutputRequested).Append('\n');
         builder.Append("messages=");
         if (facts.Messages is { } messages)
         {

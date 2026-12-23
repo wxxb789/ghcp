@@ -1,0 +1,47 @@
+[
+  {
+    "op": "dispatch",
+    "id": "seed",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 529,
+        "retryAfter": "30"
+      }
+    ]
+  },
+  {
+    "op": "advance",
+    "ms": 1234
+  },
+  {
+    "op": "dispatch",
+    "id": "blocked",
+    "model": "gpt-4.1",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "dispatch",
+    "id": "eligible",
+    "model": "gpt-4.1-mini",
+    "retryClass": "Capacity",
+    "outcomes": [
+      {
+        "status": 200
+      }
+    ]
+  },
+  {
+    "op": "release",
+    "id": "eligible"
+  },
+  {
+    "op": "snapshot"
+  }
+]
