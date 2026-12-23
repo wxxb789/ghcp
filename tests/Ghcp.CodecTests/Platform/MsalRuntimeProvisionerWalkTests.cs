@@ -231,6 +231,10 @@ public sealed class MsalRuntimeProvisionerWalkTests
     private static DirectorySecurity PermissiveNativeDescriptor()
     {
         var security = new DirectorySecurity();
+        // Keep the current user as owner explicitly: on an elevated Windows CI runner (BUILTIN\Administrators),
+        // Directory.CreateDirectory defaults owner to Administrators unless explicitly set to the user SID,
+        // which CheckNativeDirectoryOwner rejects before DACL repair runs.
+        security.SetOwner(new SecurityIdentifier(MsalRuntimePathSecurity.CurrentUserSid()));
         security.SetAccessRuleProtection(isProtected: false, preserveInheritance: false);
         security.AddAccessRule(new FileSystemAccessRule(
             new SecurityIdentifier("S-1-5-11"), FileSystemRights.FullControl,
