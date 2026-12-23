@@ -108,7 +108,7 @@ internal sealed partial class MsalRuntimeProvisioner
         internal void Start(Func<Task<M365BrokerResult<M365BackendInstallState>>> operation) =>
             Completion = Task.Run(operation);
 
-        /// <summary>Marks the flight abandoned under its commit gate without firing callbacks under caller locks.</summary>
+        /// <summary>Publishes flight abandonment synchronously so no new <see cref="TryCommit"/> can be admitted.</summary>
         internal void RequestAbandon() => Volatile.Write(ref abandoned, 1);
 
         /// <summary>

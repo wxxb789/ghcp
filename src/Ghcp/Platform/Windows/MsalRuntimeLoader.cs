@@ -300,13 +300,20 @@ internal sealed class MsalRuntimeLoader : IDisposable
                 return new RemovalOutcome(Removed: removed, Replaced: false);
             }
 
-            // Keep CreateFileW, GetFileInformationByHandle, and CloseHandle OUTSIDE CommitSync so
-            // only the final metadata disposition/rename arbitrates against flight abandonment.
+            // Keep CreateFileW and GetFileInformationByHandle OUTSIDE CommitSync; include closing the
+            // delete handle inside CommitSync when SetFileDisposition succeeds because FileDispositionInfo
+            // only unlinks the file on handle close, so DrainCommit() never returns while the path is
+            // still delete-pending.
             bool committedRemoved = false;
             if (!commitRemoval(() =>
                 {
                     committedRemoved = abi.SetFileDisposition(handle, delete: true)
                         || abi.RenameByHandle(handle, $"{fullPath}.bad-{Guid.NewGuid():N}");
+                    if (committedRemoved)
+                    {
+                        abi.CloseHandle(handle);
+                        handle = 0;
+                    }
                 }))
             {
                 throw new OperationCanceledException(cancellationToken);
@@ -316,7 +323,10 @@ internal sealed class MsalRuntimeLoader : IDisposable
         }
         finally
         {
-            abi.CloseHandle(handle);
+            if (handle != 0)
+            {
+                abi.CloseHandle(handle);
+            }
         }
     }
 
