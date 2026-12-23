@@ -18,7 +18,9 @@ internal sealed class M365DeadlineGate(
     private const int Admitted = 4;
 
     private int order;
+    private readonly object cancelSync = new();
     private Task? cancelTask;
+    private bool cancelPublished;
 
     /// <summary>
     /// Atomically admits the backend call into execution before invoking the operation. Returns false
@@ -39,8 +41,11 @@ internal sealed class M365DeadlineGate(
             return;
         }
 
-        wakeTimeout?.Invoke();
+        // Publish IsCancellationRequested == true BEFORE waking the caller so any backend/cold-probe
+        // step observing the token after the caller wakes is guaranteed to see cancellation, while
+        // CancelAsync still runs callbacks off-thread so the timer/caller never stalls.
         SignalBackendCancel();
+        wakeTimeout?.Invoke();
     }
 
     /// <summary>
@@ -54,8 +59,8 @@ internal sealed class M365DeadlineGate(
             return;
         }
 
-        wakeCancelled?.Invoke();
         SignalBackendCancel();
+        wakeCancelled?.Invoke();
     }
 
     private bool TryTransitionToTerminal(int target)
@@ -82,21 +87,50 @@ internal sealed class M365DeadlineGate(
     /// </summary>
     private void SignalBackendCancel()
     {
-        try
+        lock (cancelSync)
         {
-            Task pendingCancel = backendCancellation.CancelAsync();
-            Volatile.Write(ref cancelTask, pendingCancel);
-        }
-        catch (ObjectDisposedException)
-        {
-            // The call already finished and disposed its token; no backend work remains.
+            if (cancelPublished)
+            {
+                return;
+            }
+
+            cancelPublished = true;
+            try
+            {
+                cancelTask = backendCancellation.CancelAsync();
+            }
+            catch (ObjectDisposedException)
+            {
+                // The call already finished and disposed its token; no backend work remains.
+            }
         }
     }
 
     /// <summary>Awaits any in-flight <see cref="CancellationTokenSource.CancelAsync"/> callbacks before disposing the CTS.</summary>
     internal async Task WaitForCancelAsync()
     {
-        if (Volatile.Read(ref cancelTask) is { } pendingCancel)
+        Task? pendingCancel;
+        lock (cancelSync)
+        {
+            // If a deadline or caller cancel won the gate and has not reached SignalBackendCancel yet,
+            // complete the cancel publication under cancelSync before disposing the CTS so callbacks
+            // never race with Dispose().
+            if (!cancelPublished && Volatile.Read(ref order) is TimerFirst or CallerCancelled)
+            {
+                cancelPublished = true;
+                try
+                {
+                    cancelTask = backendCancellation.CancelAsync();
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+            }
+
+            pendingCancel = cancelTask;
+        }
+
+        if (pendingCancel is not null)
         {
             try
             {

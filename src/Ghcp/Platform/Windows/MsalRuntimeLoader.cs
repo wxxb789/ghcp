@@ -86,20 +86,21 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
     internal MsalRuntimeModule Load(
         string absolutePath, string version, MsalRuntimePins.Entry pin, CancellationToken cancellationToken,
-        bool removeRejected = false, bool readOnly = false, Func<bool>? isAbandoned = null)
+        bool removeRejected = false, bool readOnly = false, Func<bool>? isAbandoned = null,
+        Func<Func<bool>, bool>? commitRemoval = null)
     {
         lock (sync)
         {
             // Observed under the loader lock: a probe that waited here behind another load and was
             // cancelled meanwhile never hashes, verifies or maps the image.
             ThrowIfCancelled(isAbandoned, cancellationToken);
-            return LoadCore(absolutePath, version, pin, removeRejected, readOnly, isAbandoned, cancellationToken);
+            return LoadCore(absolutePath, version, pin, removeRejected, readOnly, isAbandoned, commitRemoval, cancellationToken);
         }
     }
 
     private MsalRuntimeModule LoadCore(
         string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected, bool readOnly,
-        Func<bool>? isAbandoned, CancellationToken cancellationToken)
+        Func<bool>? isAbandoned, Func<Func<bool>, bool>? commitRemoval, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
@@ -122,7 +123,8 @@ internal sealed class MsalRuntimeLoader : IDisposable
             ThrowIfCancelled(isAbandoned, cancellationToken);
             MsalRuntimeFileIdentity identity = opened.Identity;
             opened.ReleaseFileHandle();
-            throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
+            bool removed = RemoveUnderGate(identity, fullPath, commitRemoval, cancellationToken);
+            throw new MsalRuntimeImageRejectedException(ex.Message, removed);
         }
 
         ThrowIfCancelled(isAbandoned, cancellationToken);
@@ -179,18 +181,19 @@ internal sealed class MsalRuntimeLoader : IDisposable
     /// </summary>
     internal AuthenticodeVerifier.Outcome VerifyFile(
         string absolutePath, MsalRuntimePins.Entry pin, bool load, CancellationToken cancellationToken,
-        bool removeRejected = false, bool readOnly = false, Func<bool>? isAbandoned = null)
+        bool removeRejected = false, bool readOnly = false, Func<bool>? isAbandoned = null,
+        Func<Func<bool>, bool>? commitRemoval = null)
     {
         lock (sync)
         {
             ThrowIfCancelled(isAbandoned, cancellationToken);
-            return VerifyFileCore(absolutePath, pin, load, removeRejected, readOnly, isAbandoned, cancellationToken);
+            return VerifyFileCore(absolutePath, pin, load, removeRejected, readOnly, isAbandoned, commitRemoval, cancellationToken);
         }
     }
 
     private AuthenticodeVerifier.Outcome VerifyFileCore(
         string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected, bool readOnly,
-        Func<bool>? isAbandoned, CancellationToken cancellationToken)
+        Func<bool>? isAbandoned, Func<Func<bool>, bool>? commitRemoval, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
@@ -214,8 +217,33 @@ internal sealed class MsalRuntimeLoader : IDisposable
             ThrowIfCancelled(isAbandoned, cancellationToken);
             MsalRuntimeFileIdentity identity = opened.Identity;
             opened.ReleaseFileHandle();
-            throw new MsalRuntimeImageRejectedException(ex.Message, RemoveVerifiedHandle(identity, fullPath));
+            bool removed = RemoveUnderGate(identity, fullPath, commitRemoval, cancellationToken);
+            throw new MsalRuntimeImageRejectedException(ex.Message, removed);
         }
+    }
+
+    private bool RemoveUnderGate(
+        MsalRuntimeFileIdentity identity,
+        string fullPath,
+        Func<Func<bool>, bool>? commitRemoval,
+        CancellationToken cancellationToken)
+    {
+        if (commitRemoval is null)
+        {
+            return RemoveVerifiedHandle(identity, fullPath);
+        }
+
+        bool removed = false;
+        if (!commitRemoval(() =>
+            {
+                removed = RemoveVerifiedHandle(identity, fullPath);
+                return true;
+            }))
+        {
+            throw new OperationCanceledException(cancellationToken);
+        }
+
+        return removed;
     }
 
     private static void ThrowIfCancelled(Func<bool>? isAbandoned, CancellationToken cancellationToken)
