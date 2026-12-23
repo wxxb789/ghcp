@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "commit": "373efce0bbdfa2aaaadd5a9c75966aca9293cbca",
   "findings": [
     {
       "rule": "MUT.v1-tampered",
@@ -7,6 +8,5 @@
       "line": 0,
       "message": "file bytes differ from docs/evidence/v1-manifest.json or the file is missing"
     }
-  ],
-  "commit": "d5053696f47ee9faee41aa67063a702700db09f3"
+  ]
 }

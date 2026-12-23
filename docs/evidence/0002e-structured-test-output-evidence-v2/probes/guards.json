@@ -1,6 +1,7 @@
 {
-  "commit": "d5053696f47ee9faee41aa67063a702700db09f3",
+  "commit": "373efce0bbdfa2aaaadd5a9c75966aca9293cbca",
   "base": "04b0254a1c903659a93a48c8cbd75a27f6122ac6",
+  "ok": true,
   "checks": [
     {
       "name": "gate --group build",
@@ -15,7 +16,7 @@
     {
       "name": "evidence-guard (GHCP_EVIDENCE_BASE=HEAD)",
       "exitCode": 0,
-      "summary": "  evidence base d5053696f47ee9faee41aa67063a702700db09f3 (source env); 13 canonical table(s); 855 red row(s); INFO 0 rows accepted via HEAD-line fallback"
+      "summary": "evidence base 373efce0bbdfa2aaaadd5a9c75966aca9293cbca (source env); 13 canonical table(s); 855 red row(s); INFO 0 rows accepted via HEAD-line fallback"
     },
     {
       "name": "scrape-guard",
@@ -23,9 +24,14 @@
       "summary": "0 findings (json written)"
     },
     {
+      "name": "source-literal-guard",
+      "exitCode": 0,
+      "summary": "PASS (432 scoped files, 0 findings)"
+    },
+    {
       "name": "loc-guard",
       "exitCode": 0,
-      "summary": "  927 source files"
+      "summary": "927 source files"
     },
     {
       "name": "secrets",

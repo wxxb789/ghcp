@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "goal": "0002e-structured-test-output-evidence-v2",
-  "codeCommit": "d5053696f47ee9faee41aa67063a702700db09f3",
+  "codeCommit": "373efce0bbdfa2aaaadd5a9c75966aca9293cbca",
   "contractBase": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
   "mergeBase": "04b0254a1c903659a93a48c8cbd75a27f6122ac6",
   "status": "pending-pr-ci",
   "items": [
     {
       "id": "E1",
-      "command": "dotnet fsi build.fsx gate --group build --json; evidence-guard; scrape-guard; loc-guard; secrets",
+      "command": "dotnet fsi build.fsx gate --group build --json; evidence-guard; scrape-guard; source-literal-guard; loc-guard; secrets",
       "expectExit": 0,
       "evidence": "probes/guards.json",
-      "observed": "gate --group build, evidence-guard (0 findings), scrape-guard (0 findings), loc-guard (927 source files) and secrets (0 leaks) all passed on 0666db01.",
+      "observed": "gate --group build, evidence-guard (0 findings), scrape-guard (0 findings), source-literal-guard (0 findings), loc-guard (927 source files) and secrets (0 leaks) all passed on 373efce0.",
       "status": "verified",
       "expectJson": {
         "file": "probes/guards.json",
@@ -33,11 +33,11 @@
       "command": "dotnet fsi build.fsx scrape-guard --json",
       "expectExit": 0,
       "evidence": "probes/waivers.json",
-      "observed": "0 waivers with until:\"0002e\" in .harness/scrape-waivers.json (24 remaining waivers all until:\"0002f\"); goal file and design table both start with Done; scrape-guard 0 findings.",
+      "observed": "0 waivers with until:\"0002e\" in .harness/scrape-waivers.json (23 remaining waivers all until:\"0002f\"); goal file and design table both start with Done; scrape-guard 0 findings.",
       "status": "verified",
       "expectJson": {
         "file": "probes/waivers.json",
-        "path": "$.until0002eCount",
+        "path": "$.until_0002e",
         "op": "eq",
         "value": 0
       },
@@ -54,7 +54,7 @@
       "status": "verified",
       "expectJson": {
         "file": "probes/p2-aot-trx.json",
-        "path": "$.totalsMatch",
+        "path": "$.totalsEqual",
         "op": "eq",
         "value": true
       }
@@ -78,8 +78,14 @@
       "command": "dotnet fsi build.fsx self-test --json docs/evidence/0002e-structured-test-output-evidence-v2/probes/self-test.json",
       "expectExit": 0,
       "evidence": "probes/self-test.json",
-      "observed": "All 93 evidence-guard.fail-* cases (out of 742 total self-test cases) passed.",
-      "status": "verified"
+      "observed": "All 98 evidence-guard.fail-* cases (out of 749 total self-test cases, 749 passed, 0 notRun) passed.",
+      "status": "verified",
+      "expectJson": {
+        "file": "probes/self-test.json",
+        "path": "$.cases",
+        "op": "len_eq",
+        "value": 749
+      }
     },
     {
       "id": "E7",
@@ -108,7 +114,7 @@
       "command": "dotnet fsi build.fsx evidence-guard --json docs/evidence/0002e-structured-test-output-evidence-v2/probes/evidence-guard.json",
       "expectExit": 0,
       "evidence": "probes/evidence-guard.json",
-      "observed": "All 30 Goal 0002e rows use v2 .json descriptors plus .red.json/.green.json logs; evidence-guard reported 0 findings.",
+      "observed": "All 31 Goal 0002e rows use v2 .json descriptors plus .red.json/.green.json logs; evidence-guard reported 0 findings.",
       "status": "verified",
       "expectJson": {
         "file": "probes/evidence-guard.json",

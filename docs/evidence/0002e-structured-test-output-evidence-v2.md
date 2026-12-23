@@ -3,7 +3,7 @@
 Contract: [Goal 0002e](../../goals/0002e-structured-test-output-evidence-v2.md)\
 Design: [Harness and CI](../design/harness-and-ci.md), [Design decisions](../design.md)\
 Base: `04b0254a1c903659a93a48c8cbd75a27f6122ac6`\
-Code under test: `d5053696f47ee9faee41aa67063a702700db09f3` (mutation descriptors recorded at ancestor `a44d70e8e83b60b919a2887b7140008fe304186c`)
+Code under test: `373efce0bbdfa2aaaadd5a9c75966aca9293cbca` (mutation descriptors recorded at ancestor `a44d70e8e83b60b919a2887b7140008fe304186c`)
 
 ## What changed
 
@@ -36,8 +36,8 @@ both files.
 
 | Suite | total | executed | passed | failed | parameterized `testName` values |
 |---|---|---|---|---|---|
-| JIT (`artifacts/test-results/test-aot/jit/jit.trx`) | 3602 | 3601 | 3601 | 0 | 2717 |
-| AOT (`artifacts/test-results/test-aot/aot/aot.trx`) | 3602 | 3601 | 3601 | 0 | 2717 |
+| JIT (`artifacts/test-results/test-aot/jit/jit.trx`) | 3602 | 3601 | 3601 | 0 | 2737 |
+| AOT (`artifacts/test-results/test-aot/aot/aot.trx`) | 3602 | 3601 | 3601 | 0 | 2737 |
 
 Receipt: [p2-aot-trx.json](0002e-structured-test-output-evidence-v2/probes/p2-aot-trx.json) (three sampled
 parameterized display names match character for character between the two files; 1 Windows DACL ownership test
@@ -47,7 +47,7 @@ requires elevation and skips identically in both local non-elevated runs).
 
 | Id | Command | Observed | Evidence |
 |---|---|---|---|
-| E1 | `dotnet fsi build.fsx gate --group build --json`; `evidence-guard`, `scrape-guard`, `loc-guard`, `secrets` | `gate --group build` passed on `d5053696` (build, format, harness-compile). The four guard commands were re-run on the evidence head; observed exits and findings are in the receipts. | [guards.json](0002e-structured-test-output-evidence-v2/probes/guards.json) |
+| E1 | `dotnet fsi build.fsx gate --group build --json`; `evidence-guard`, `scrape-guard`, `source-literal-guard`, `loc-guard`, `secrets` | `gate --group build` passed on `373efce0` (build, format, harness-compile). All guard commands were re-run on the evidence head; observed exits and findings are in the receipts. | [guards.json](0002e-structured-test-output-evidence-v2/probes/guards.json) |
 | E2 | PR run on the final head | Not run in this local step: the branch has not been pushed yet. Tier-1 `win-x64`, `linux-x64`, `osx-arm64`, `guards` and `egress-deny` must pass on the PR head. | PR run after push |
 | E3 | `.harness/scrape-waivers.json`; `dotnet fsi build.fsx scrape-guard --json` | 0 waivers with `until:"0002e"`; the goal file and the design table start with `Done`, so `SCRAPE.waiver-expired` has nothing to expire; `scrape-guard` passed. | [waivers.json](0002e-structured-test-output-evidence-v2/probes/waivers.json), [scrape-guard.json](0002e-structured-test-output-evidence-v2/probes/scrape-guard.json) |
 | E4 | `gate --group tests` (`test-aot` on `win-x64`) | One TRX per suite run under `artifacts/test-results/**`; every parsed TRX has `failed=0`; AOT `total` equals JIT `total` (3602). Other tier-1 RIDs and `egress-deny` run on the PR. | [p2-aot-trx.json](0002e-structured-test-output-evidence-v2/probes/p2-aot-trx.json) |

@@ -1,5 +1,5 @@
 {
-  "commit": "d5053696f47ee9faee41aa67063a702700db09f3",
+  "commit": "373efce0bbdfa2aaaadd5a9c75966aca9293cbca",
   "rid": "win-x64",
   "jit": {
     "total": 3602,
@@ -7,7 +7,7 @@
     "passed": 3601,
     "failed": 0,
     "notExecuted": 1,
-    "parameterizedCount": 2717,
+    "parameterizedCount": 2737,
     "sampleParameterized": [
       "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"\\uD800\"}]}, the model catalog has an id that is not valid UTF-16)",
       "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":\"\\uDC00\"}]}, the model catalog has a name that is not valid UTF-16)",
@@ -20,7 +20,7 @@
     "passed": 3601,
     "failed": 0,
     "notExecuted": 1,
-    "parameterizedCount": 2717,
+    "parameterizedCount": 2737,
     "sampleParameterized": [
       "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"\\uD800\"}]}, the model catalog has an id that is not valid UTF-16)",
       "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":\"\\uDC00\"}]}, the model catalog has a name that is not valid UTF-16)",
