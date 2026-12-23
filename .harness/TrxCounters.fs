@@ -493,7 +493,8 @@ module TrxCounters =
         let canonicalPath (value: string) =
             let full = stripExtendedPrefix (Path.GetFullPath value)
             // Count symlink hops separately from ordinary parent-directory depth so a legitimate deep
-            // path never hits a link limit, and fail closed if the link hop cap (40) is exceeded.
+            // path never hits a link limit, and reject any path containing a reparse point / symlink
+            // component inside the input tree (or exceeding 40 total link hops on --out/--thresholds).
             let rec resolve (linkHops: int) (current: string) =
                 let trimmed = Path.TrimEndingDirectorySeparator current
                 let parentResolved, hopsAfterParent =
@@ -510,17 +511,65 @@ module TrxCounters =
                         // DirectoryInfo("C:\\").ResolveLinkTarget on Windows throws DirectoryNotFoundException.
                         null
                     elif File.Exists parentResolved then
-                        FileInfo(parentResolved).ResolveLinkTarget(returnFinalTarget = true)
+                        // Resolve ONE hop at a time (returnFinalTarget = false) so linkHops counts
+                        // every symlink hop accurately and parent symlinks are expanded before `..`.
+                        FileInfo(parentResolved).LinkTarget
                     elif Directory.Exists parentResolved then
-                        DirectoryInfo(parentResolved).ResolveLinkTarget(returnFinalTarget = true)
+                        DirectoryInfo(parentResolved).LinkTarget
                     else
                         null
                 match target with
                 | null -> parentResolved, hopsAfterParent
-                | resolvedTarget ->
+                | linkTarget ->
                     if hopsAfterParent >= 40 then
                         invalid "path %s exceeded symbolic link resolution depth" value
-                    resolve (hopsAfterParent + 1) (stripExtendedPrefix (Path.GetFullPath resolvedTarget.FullName))
+                    // Resolve linkTarget segment by segment without prematurely folding `..` over a
+                    // symlink component: join relative targets against parentResolved's directory,
+                    // and recurse component-by-component on the raw segments.
+                    let baseDir =
+                        if Path.IsPathRooted linkTarget then ""
+                        else
+                            match Path.GetDirectoryName parentResolved with
+                            | null -> ""
+                            | parent -> parent
+                    let combined =
+                        if String.IsNullOrEmpty baseDir then linkTarget
+                        else Path.Combine(baseDir, linkTarget)
+                    resolveRaw (hopsAfterParent + 1) combined
+            and resolveRaw (linkHops: int) (rawPath: string) =
+                // Walk rawPath left-to-right one segment at a time so `pivot/../reports` resolves
+                // `pivot` BEFORE applying `..`, matching POSIX kernel path resolution exactly.
+                let root = Path.GetPathRoot rawPath
+                let normalizedRoot =
+                    if String.IsNullOrEmpty root then ""
+                    else stripExtendedPrefix (Path.GetFullPath root)
+                if String.IsNullOrEmpty normalizedRoot then
+                    resolve linkHops (stripExtendedPrefix (Path.GetFullPath rawPath))
+                else
+                    // Split rawPath after root without String.Split (keep scrape-guard clean) by
+                    // walking Path.GetDirectoryName / Path.GetFileName on the raw path itself.
+                    let rec collectSegments (p: string) (acc: string list) =
+                        let t = Path.TrimEndingDirectorySeparator p
+                        if String.Equals(t, Path.TrimEndingDirectorySeparator normalizedRoot, StringComparison.OrdinalIgnoreCase) then acc
+                        else
+                            match Path.GetDirectoryName t with
+                            | null | "" -> Path.GetFileName t :: acc
+                            | parent when String.Equals(parent, t, StringComparison.Ordinal) -> acc
+                            | parent -> collectSegments parent (Path.GetFileName t :: acc)
+                    let segments = collectSegments rawPath []
+                    let mutable current = normalizedRoot
+                    let mutable hops = linkHops
+                    for segment in segments do
+                        if segment = "" || segment = "." then ()
+                        elif segment = ".." then
+                            match Path.GetDirectoryName (Path.TrimEndingDirectorySeparator current) with
+                            | null | "" -> ()
+                            | up -> current <- up
+                        else
+                            let next, nextHops = resolve hops (Path.Combine(current, segment))
+                            current <- next
+                            hops <- nextHops
+                    current, hops
             let resolved, _ = resolve 0 full
             Path.TrimEndingDirectorySeparator resolved
         let pathComparison =
@@ -546,6 +595,7 @@ module TrxCounters =
 
         try
             let fullRawOutput = Path.GetFullPath outputPath
+            let _ = stripExtendedPrefix fullRawOutput
             let outputAttributes =
                 try File.GetAttributes fullRawOutput
                 with
@@ -565,11 +615,9 @@ module TrxCounters =
                     invalid "output path %s overlaps input %s" outputPath inputPath
                 if not (insideDirectory fullDirectory canonicalInput) then
                     invalid "input path %s resolves outside %s" inputPath directory
+                canonicalInput
 
-            rawOutput <- fullRawOutput
-            safeToDeleteOutput <- true
-
-            let rules = thresholds thresholdPath
+            let rules = thresholds fullThresholds
             let expected = expectedRids |> List.distinct |> List.sort
 
             if expected.IsEmpty then invalid "expected RID set is empty"
@@ -577,14 +625,29 @@ module TrxCounters =
             for rid in expected do
                 pathSegment directory rid |> ignore
 
+            // Verify every input path stays inside fullDirectory and never aliases fullOutput BEFORE
+            // enabling stale-output deletion, so a symlinked input pointing at --out can never cause
+            // the error handler to delete that input!
+            let originPaths = Dictionary<string * string, string>()
+            let reportPaths = Dictionary<string * string * string, string>()
+            for project, projectRules in thresholdProjects rules do
+                for rid in expected do
+                    let rawOrigin = countOriginPath (Path.Combine(fullDirectory, project, rid))
+                    originPaths[(project, rid)] <- ensureInputWithinTree rawOrigin
+                    for name, _, _ in projectRules do
+                        let rawReport = Path.Combine(fullDirectory, project, rid, name + ".trx")
+                        reportPaths[(project, rid, name)] <- ensureInputWithinTree rawReport
+
+            rawOutput <- fullRawOutput
+            safeToDeleteOutput <- true
+
             let mutable commonOrigin = None
             let origins = Dictionary<string * string, Dictionary<string, string>>()
             let digests = HashSet<string>(StringComparer.Ordinal)
             for project, projectRules in thresholdProjects rules do
                 let expectedSuites = [ for name, _, _ in projectRules -> name ]
                 for rid in expected do
-                    let path = countOriginPath (Path.Combine(directory, project, rid))
-                    ensureInputWithinTree path
+                    let path = originPaths[(project, rid)]
                     let origin, reports = readCountOrigin path rid project expectedSuites
                     match commonOrigin with
                     | None -> commonOrigin <- Some origin
@@ -601,8 +664,7 @@ module TrxCounters =
             let rows =
                 [| for name, project, threshold in rules do
                        for rid in expected do
-                           let path = Path.Combine(directory, project, rid, name + ".trx")
-                           ensureInputWithinTree path
+                           let path = reportPaths[(project, rid, name)]
                            if not (File.Exists path) then invalid "missing TRX %s" path
 
                            let provenance = origins[(project, rid)]
@@ -627,11 +689,22 @@ module TrxCounters =
                 deleteStaleOutput ()
                 1
             else
-                match Path.GetDirectoryName fullRawOutput with
-                | null | "" -> ()
-                | parent -> Directory.CreateDirectory parent |> ignore
+                let outputDir =
+                    match Path.GetDirectoryName fullRawOutput with
+                    | null | "" -> "."
+                    | parent ->
+                        Directory.CreateDirectory parent |> ignore
+                        parent
                 let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
-                File.WriteAllText(fullRawOutput, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
+                // Write to a sibling temp file and atomically replace the directory entry so if --out
+                // happens to be a hard link to an input file, the shared inode is NEVER truncated in place.
+                let tempOutput = Path.Combine(outputDir, ".trx-counts-" + Guid.NewGuid().ToString("N") + ".tmp")
+                try
+                    File.WriteAllText(tempOutput, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
+                    File.Move(tempOutput, fullRawOutput, overwrite = true)
+                finally
+                    if File.Exists tempOutput then
+                        try File.Delete tempOutput with _ -> ()
                 0
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
