@@ -195,7 +195,7 @@ module SelfTestMore =
                     | Error _ -> []
                 EvidenceLifecycle.lifecycleFindings directory.FullName [ (stem, tableStatus, 1) ] entries frozen []
                 |> List.map (fun f -> f.Rule, f.Path, f.Message)
-            let doneWithNotes = check "Done (file note)" "Done (table note)" [ stem ]
+            let doneWithNotes = check "Done (file note)" "Done" [ stem ]
             let badFile = check "Done, file note" "Done" [ stem ]
             let badTable = check "Done" "Done, table note" [ stem ]
             let onlyBadStatus = check "Ready" "Done, table note" []

@@ -429,6 +429,8 @@ module ScrapeBody =
             | [Literal "merge-base"; Literal "--is-ancestor"; Literal "--end-of-options"; rev; Literal "HEAD"]
             | [Literal "show"; Literal "--end-of-options"; rev]
             | [Literal "cat-file"; Literal "-e"; Literal "--end-of-options"; rev]
+            | [Literal "log"; Literal "--first-parent"; Literal "--format=%s"; Operand; Literal "--end-of-options"; rev] -> operand rev
+            | [Literal "blame"; Literal "--porcelain"; Literal "-L"; Operand; rev; Literal "--"; path] -> operand rev && operand path
             | [Literal "log"; Literal "--first-parent"; Literal "--format=%s"; Literal "--end-of-options"; rev]
             | [Literal "log"; Literal "--first-parent"; Literal "-z"; Literal "--format=%s"; Literal "--end-of-options"; rev] -> operand rev
             | [Literal "log"; Literal "-1"; Literal "--format=%s"; Literal "HEAD"] -> true
@@ -540,15 +542,9 @@ module ScrapeBody =
                       ".harness/AnalyzerHostSupport.fs:Ghcp.Harness.AnalyzerHostSupport.captureGeneratedInputs"
                       ".harness/DependencyGuard.fs:Ghcp.Harness.DependencyGuard.binaryFindings"
                       ".harness/EgressGuard.fs:Ghcp.Harness.EgressGuard.scanMatrix"
-                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.frozenFor"
-                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.legacyFor"
-                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.lifecycleFindings"
-                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt"
-                      ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.warningsFor"
                       ".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.isDirectoryApplyingToCodec"
                       ".harness/RestorePolicy.fs:Ghcp.Harness.RestorePolicy.under"
                       ".harness/RestorePolicy.fs:Ghcp.Harness.RestorePolicy.relative"
-                      ".harness/SelfTestEvidence.fs:Ghcp.Harness.SelfTestEvidence.primitiveCases"
                       ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.parseFile"
                       ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.filesAndUses"
                       ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.cases" ]
@@ -557,6 +553,7 @@ module ScrapeBody =
                 set [ ".harness/HarnessCompile.fs:Ghcp.Harness.HarnessCompile.pinVersion"
                       ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.headFrozenStems"
                       ".harness/analyzers/ScrapeChecks.fs:Ghcp.Harness.ScrapeChecks.checkListFormat" ] ]
+            |> Map.add "SquashTitle.ofGitZRecord" (Set.singleton ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt")
 
     let private privateLeaves =
         set [ "Ghcp.Harness.ParsedText"; "Ghcp.Harness.RuleTableEntry"; "Ghcp.Harness.RuleText"; "Ghcp.Harness.SecretValue"
@@ -624,7 +621,7 @@ module ScrapeBody =
         | Some producer -> caller = producer
         | None when context.FilePath = ".harness/ParsedText.fs" ->
             match typeIdentity, context.CurrentBinding with
-            | "Ghcp.Harness.ParsedText", "ParsedText.tokens" -> true
+            | "Ghcp.Harness.ParsedText", ("ParsedText.tokens" | "SquashTitle.ofGitZRecord") -> true
             | "Ghcp.Harness.RuleTableEntry", "RuleTable.entry" -> true
             | "Ghcp.Harness.ParsedText", binding ->
                 context.Primitives.TryFind binding |> Option.exists (fun entry -> entry.Kind = "producer")
@@ -656,7 +653,9 @@ module ScrapeBody =
         if inPrimitive || (parserInput && wholeStringSpan m args) then None
         else
             let banned = classifyBanned m receiver types args
+
             match banned with
+            | Some "Microsoft.VisualBasic" when visualBasicExceptionBindings.Contains caller -> ()
             | Some api when not (isLoadException context api) -> reportUse context api at
             | None when m.IsNamed "TypeOf" && isFSharpCore m.Symbol ->
                 for t in types do inspectRegexType context t at

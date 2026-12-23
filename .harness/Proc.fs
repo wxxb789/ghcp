@@ -3,11 +3,13 @@ namespace Ghcp.Harness
 module Proc =
 
     open System
+    open System.Buffers
     open System.Diagnostics
     open System.IO
     open System.Net
     open System.Net.Sockets
     open System.Runtime.InteropServices
+    open System.Security.Cryptography
     open System.Text
     open System.Threading
     open System.Threading.Tasks
@@ -375,6 +377,93 @@ module Proc =
         (arguments: string list)
         : ProcessResult =
         runCapture workingDirectory environment (Some defaultCaptureTimeout) executable arguments
+
+    /// SHA-256 of each `git cat-file --batch` blob, read as raw bytes: the reply header `<oid> <type> <size>` is
+    /// parsed as bytes and exactly the blob's `<size>` bytes are hashed, so an invalid or truncated UTF-8 encoding
+    /// can never change a digest. A missing object maps to "". The git arguments are constant; only the revspecs
+    /// travel on stdin.
+    let gitBlobSha256 (workingDirectory: string) (revspecs: string list) : (string * string) list =
+        if revspecs.IsEmpty then []
+        else
+            let info = startInfo "git" [ "cat-file"; "--batch" ] workingDirectory true []
+            info.RedirectStandardInput <- true
+            use proc = new Process()
+            proc.StartInfo <- info
+            if not (proc.Start()) then failwith "failed to start git cat-file --batch"
+
+            let writer = new StreamWriter(proc.StandardInput.BaseStream, utf8, 1024, true)
+
+            try
+                let stream = proc.StandardOutput.BaseStream
+
+                let readHeader () =
+                    // Fields are separated by one space and the header ends at LF: `<oid> <type> <size>` or
+                    // `<oid> missing`. The type's first byte and the digits are read straight from the stream.
+                    let mutable field = 0
+                    let mutable size = 0
+                    let mutable missing = false
+                    let mutable ended = false
+                    let mutable b = stream.ReadByte()
+
+                    while not ended && b >= 0 do
+                        if b = 10 then ended <- true
+                        elif b = 32 then field <- field + 1
+                        elif field = 1 then missing <- b = 109
+                        elif field = 2 then size <- size * 10 + (b - 48)
+
+                        if not ended then b <- stream.ReadByte()
+
+                    if not ended then None
+                    elif missing then Some(true, 0)
+                    elif size < 0 || size > 16 * 1024 * 1024 then failwithf "git cat-file size %d is out of range" size
+                    else Some(false, size)
+
+                let readBlobDigest size =
+                    // Hash while reading: no full-blob buffer, so the exact bytes are consumed once.
+                    use hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256)
+                    let buffer = ArrayPool<byte>.Shared.Rent 65536
+
+                    try
+                        let mutable remaining = size
+
+                        while remaining > 0 do
+                            let count = stream.Read(buffer, 0, Math.Min(buffer.Length, remaining))
+                            if count <= 0 then failwith "git cat-file truncated a blob"
+                            hash.AppendData(buffer, 0, count)
+                            remaining <- remaining - count
+
+                        stream.ReadByte() |> ignore
+                        hash.GetHashAndReset() |> Convert.ToHexString
+                    finally
+                        ArrayPool<byte>.Shared.Return buffer
+
+                let answers = ResizeArray<string * string>()
+
+                for request in revspecs do
+                    writer.WriteLine request
+                    writer.Flush()
+
+                    match readHeader () with
+                    | Some(true, _) -> answers.Add(request, "")
+                    | Some(false, size) -> answers.Add(request, readBlobDigest size)
+                    | None -> failwithf "git cat-file ended before answering %s" request
+
+                List.ofSeq answers
+            finally
+                try
+                    writer.Dispose()
+                with _ ->
+                    ()
+
+                try
+                    proc.Kill true
+                with _ ->
+                    ()
+
+                try
+                    proc.WaitForExit 5000 |> ignore
+                with _ ->
+                    ()
 
     let requireSuccess (label: string) (result: ProcessResult) : unit =
         if result.ExitCode <> 0 then

@@ -96,7 +96,6 @@
       "callers": [
         ".harness/AnalyzerHost.fs:Ghcp.Harness.AnalyzerHost.readBase",
         ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt",
-        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.warningsFor",
         ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase"
       ],
       "kind": "exact",
@@ -112,10 +111,6 @@
       "signature": "RepoPath -> string",
       "callers": [
         ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt",
-        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.frozenFor",
-        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.warningsFor",
-        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.legacyFor",
-        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.lifecycleFindings",
         ".harness/SelfTestEvidence.fs:Ghcp.Harness.SelfTestEvidence.primitiveCases"
       ],
       "kind": "exact",
@@ -161,7 +156,8 @@
       ],
       "kind": "exact",
       "delimiters": [
-        " ", "\t"
+        " ",
+        "\t"
       ],
       "reason": "Exact Status: label and its first value word in a parsed Markdown literal, without punctuation stripping.",
       "decision": "primitive-GoalStatus.firstWord",
@@ -171,6 +167,7 @@
       "binding": "SquashTitle.parse",
       "signature": "string list -> ParsedText -> string option",
       "callers": [
+        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt",
         ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.primitiveCases"
       ],
       "kind": "exact",
@@ -200,7 +197,9 @@
     {
       "binding": "Identifier.hasSuffix",
       "signature": "string -> string -> bool",
-      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.suffixCase"],
+      "callers": [
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.suffixCase"
+      ],
       "kind": "exact",
       "reason": "Last snake_case word compared exactly.",
       "decision": "primitive-Identifier.hasSuffix",
@@ -209,7 +208,9 @@
     {
       "binding": "Display.truncate",
       "signature": "int -> ParsedText list -> ParsedText list",
-      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.truncateCase"],
+      "callers": [
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.truncateCase"
+      ],
       "kind": "exact",
       "reason": "List.truncate whole lines, never characters.",
       "decision": "primitive-Display.truncate",
@@ -218,7 +219,9 @@
     {
       "binding": "Cli.splitList",
       "signature": "string -> string list",
-      "callers": [".harness/Cli.fs:Ghcp.Harness.Cli.runCommand"],
+      "callers": [
+        ".harness/Cli.fs:Ghcp.Harness.Cli.runCommand"
+      ],
       "kind": "exact",
       "delimiters": [
         ","
@@ -292,7 +295,9 @@
     {
       "binding": "ParsedText.containsIgnoreCase",
       "signature": "ParsedText * RuleText -> bool",
-      "callers": [".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.matches"],
+      "callers": [
+        ".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.matches"
+      ],
       "kind": "exact",
       "reason": "Ordinal-ignore-case substring check on a typed parser leaf and typed source-literal rule value for witness counts.",
       "decision": "primitive-ParsedText.containsIgnoreCase",
@@ -307,7 +312,9 @@
         ".harness/analyzers/DependencyRules.fs:Ghcp.Harness.DependencyRules.textSegments"
       ],
       "kind": "exact",
-      "delimiters": [";"],
+      "delimiters": [
+        ";"
+      ],
       "reason": "Split a typed parser leaf on a rule-table delimiter or MSBuild's single item separator.",
       "decision": "primitive-ParsedText.tokens",
       "mustFail": "scrape.parsedtext-tokens"
@@ -351,7 +358,9 @@
     {
       "binding": "ParsedText.ofUriComponent",
       "signature": "Uri -> UriComponents -> ParsedText",
-      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.uriComponentCase"],
+      "callers": [
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.uriComponentCase"
+      ],
       "kind": "producer",
       "reason": "Single Uri component producer.",
       "decision": "primitive-ParsedText.ofUriComponent",
@@ -360,7 +369,9 @@
     {
       "binding": "ParsedText.ofSseData",
       "signature": "SseItem<string> -> ParsedText",
-      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.sseDataCase"],
+      "callers": [
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.sseDataCase"
+      ],
       "kind": "producer",
       "reason": "Single SSE data leaf producer.",
       "decision": "primitive-ParsedText.ofSseData",
@@ -369,7 +380,9 @@
     {
       "binding": "ParsedText.ofHeaderValue",
       "signature": "HttpResponseHeaders -> string -> ParsedText",
-      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.headerValueCase"],
+      "callers": [
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.headerValueCase"
+      ],
       "kind": "producer",
       "reason": "Single HTTP response header producer.",
       "decision": "primitive-ParsedText.ofHeaderValue",
@@ -411,7 +424,9 @@
     {
       "binding": "ParsedText.ofMarkdigLiteral",
       "signature": "LiteralInline -> ParsedText",
-      "callers": [".harness/analyzers/ScrapeChecks.fs:Ghcp.Harness.ScrapeChecks.readGoalStatus"],
+      "callers": [
+        ".harness/analyzers/ScrapeChecks.fs:Ghcp.Harness.ScrapeChecks.readGoalStatus"
+      ],
       "kind": "producer",
       "reason": "Markdig literal inline content producer.",
       "decision": "primitive-ParsedText.ofMarkdigLiteral",
@@ -443,7 +458,9 @@
     {
       "binding": "RuleText.ofSourceLiteral",
       "signature": "JsonElement -> RuleText",
-      "callers": [".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.read"],
+      "callers": [
+        ".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.read"
+      ],
       "kind": "producer",
       "reason": "Read a typed rule value from a string element of the source-literal rule table parsed by STJ.",
       "decision": "primitive-RuleText.ofSourceLiteral",
@@ -452,7 +469,9 @@
     {
       "binding": "SecretValue.ofPlantedFixture",
       "signature": "string -> SecretValue",
-      "callers": [".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.secretValueCase"],
+      "callers": [
+        ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.secretValueCase"
+      ],
       "kind": "producer",
       "reason": "Planted secret fixture constructor.",
       "decision": "primitive-SecretValue.ofPlantedFixture",

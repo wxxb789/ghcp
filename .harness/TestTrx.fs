@@ -3,8 +3,6 @@ namespace Ghcp.Harness
 module TestTrx =
 
     open System
-    open System.IO
-    open System.Xml.Linq
 
     type TrxResult =
         { ClassName: string
@@ -21,88 +19,21 @@ module TestTrx =
           Failed: int
           Results: TrxResult list }
 
-    let private localName (element: XElement) (name: string) = String.Equals(element.Name.LocalName, name, StringComparison.Ordinal)
-
-    let private attribute (element: XElement) (name: string) =
-        match Option.ofObj (element.Attribute(XName.Get name)) with
-        | None -> ""
-        | Some value -> value.Value
-
-    let private firstDescendant (root: XElement) (name: string) =
-        root.Descendants() |> Seq.tryFind (fun element -> localName element name)
-
-    let private child (element: XElement) (name: string) =
-        element.Elements() |> Seq.tryFind (fun item -> localName item name)
-
-    let private descendant (element: XElement) (name: string) =
-        element.Descendants() |> Seq.tryFind (fun item -> localName item name)
-
-    let private readInt (element: XElement) (name: string) : int option =
-        match Int32.TryParse(attribute element name) with
-        | true, value -> Some value
-        | _ -> None
-
-    let private errorMessage (result: XElement) =
-        match child result "Output" with
-        | Some output ->
-            match descendant output "ErrorInfo" with
-            | Some info ->
-                match child info "Message" with
-                | Some message -> message.Value
-                | None -> ""
-            | None -> ""
-        | None -> ""
-
-    let private parseDocument (path: string) (document: XDocument) : Result<TrxSummary, string> =
-        try
-            let counters =
-                document.Descendants()
-                |> Seq.tryFind (fun element -> localName element "Counters")
-
-            match counters with
-            | None -> Error "TRX has no ResultSummary/Counters"
-            | Some element ->
-                match readInt element "total", readInt element "executed", readInt element "passed", readInt element "failed" with
-                | Some total, Some executed, Some passed, Some failed ->
-                    let tests = System.Collections.Generic.Dictionary<string, string * string>(StringComparer.Ordinal)
-
-                    for item in document.Descendants() do
-                        if localName item "UnitTest" then
-                            let id = attribute item "id"
-
-                            match descendant item "TestMethod" with
-                            | Some methodElement ->
-                                tests.[id] <- (attribute methodElement "className", attribute methodElement "name")
-                            | None -> tests.[id] <- ("", "")
-
-                    let results =
-                        [ for item in document.Descendants() do
-                              if localName item "UnitTestResult" then
-                                  let testId = attribute item "testId"
-                                  let className, methodName =
-                                      match tests.TryGetValue testId with
-                                      | true, value -> value
-                                      | _ -> "", ""
-                                  yield
-                                      { ClassName = className
-                                        TestName = attribute item "testName"
-                                        MethodName = methodName
-                                        Outcome = attribute item "outcome"
-                                        Message = errorMessage item
-                                        TestId = testId } ]
-
-                    Ok { Total = total; Executed = executed; Passed = passed; Failed = failed; Results = results }
-                | _ -> Error "TRX Counters must carry integer total/executed/passed/failed attributes"
-        with ex -> Error ex.Message
-
-    /// Reads a TRX report with XDocument. A missing or unparsable report is an error, never zero counts.
     let read (path: string) : Result<TrxSummary, string> =
-        if not (File.Exists path) then
-            Error(sprintf "TRX report is missing: %s" path)
-        else
-            try
-                parseDocument path (XDocument.Load path)
-            with ex -> Error(sprintf "TRX report could not be parsed (%s): %s" path ex.Message)
+        TrxCounters.readReport path
+        |> Result.map (fun report ->
+            { Total = report.Counters.Total
+              Executed = report.Executed
+              Passed = report.Counters.Passed
+              Failed = report.Counters.Failed
+              Results =
+                [ for result in report.Results ->
+                      { ClassName = result.ClassName.FullName
+                        TestName = result.TestName
+                        MethodName = result.MethodName
+                        Outcome = result.Outcome
+                        Message = result.Message
+                        TestId = result.TestId } ] })
 
     let fullName (result: TrxResult) : string =
         if String.IsNullOrEmpty result.ClassName then result.TestName

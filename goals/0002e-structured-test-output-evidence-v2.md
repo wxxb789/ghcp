@@ -251,7 +251,9 @@ section follows it. Line numbers refer to `a2763737`.
      `{schema:1, files:{"<path>": <lines>}}`; `slice-dependencies.txt` (`A -> B`, `*` patterns) ->
      `.harness/slice-dependencies.json` `{schema:1, edges:[{consumer, dependency, match:"exact"|"prefix"|"suffix"}]}`;
      `evidence-legacy.txt` (`<file> # note`) -> `.harness/evidence-legacy.json`; `ast-grep.txt` is born as
-     `.harness/ast-grep.json`. Comment lines and historical bases:
+     `.harness/ast-grep.json`. 0002e performs the `evidence-legacy.json` migration itself: its reader was
+     `Microsoft.VisualBasic.FileIO.TextFieldParser`, 0002e removes and bans that API, and the JSON schema
+     carries each entry's `rejected` rule ids so no reason text is parsed. Comment lines and historical bases:
      - `.harness/*.txt` lists hold no comment lines. 0002d deletes the header line of `evidence-frozen.txt` (and of
        the fixture `fixtures/evidence-guard/fail-lifecycle-0001-missing/.harness/evidence-frozen.txt`); its text
        moves to the `HarnessList.read` design row.

@@ -20,6 +20,7 @@ module TestEgress =
         { Class: string
           Directory: string
           ExitCode: int
+          Stderr: string
           Reports: ReportSummary list
           ReportCount: int
           ReportError: string option
@@ -99,14 +100,15 @@ module TestEgress =
         { Class = className
           Directory = directory
           ExitCode = result.ExitCode
+          Stderr = result.Stderr
           Reports = (match reports with Ok value -> value | Error _ -> [])
           ReportCount = count
           ReportError = (match reports with Error message -> Some message | Ok _ -> None)
           Trx = TestTrx.read (Path.Combine(resultsDirectory, className + ".trx")) }
 
     let private invokeJit
-        (root: string)
         (runDirectory: string)
+        (jitDirectory: string)
         (resultsDirectory: string)
         (denied: bool)
         (className: string)
@@ -114,20 +116,16 @@ module TestEgress =
         let directory = Path.Combine(runDirectory, "jit", className)
         Directory.CreateDirectory directory |> ignore
         Directory.CreateDirectory resultsDirectory |> ignore
+        let artifact = Path.Combine(jitDirectory, "Ghcp.TestEgress.Canary.dll")
 
         try
             let result =
-                DotNet.runWithRestore
-                    root
+                Proc.runCapture
+                    jitDirectory
                     (canaryEnvironment directory denied)
-                    (TimeSpan.FromMinutes 20.0)
-                    CanaryProject
-                    "Release"
-                    [ "test"
-                      CanaryProject
-                      "-c"
-                      "Release"
-                      "--"
+                    (Some(TimeSpan.FromMinutes 20.0))
+                    "dotnet"
+                    [ artifact
                       "--treenode-filter"
                       filter className
                       "--report-trx"
@@ -141,6 +139,7 @@ module TestEgress =
             { Class = className
               Directory = directory
               ExitCode = -1
+              Stderr = ""
               Reports = []
               ReportCount = 0
               ReportError = Some ex.Message
@@ -179,6 +178,7 @@ module TestEgress =
             { Class = className
               Directory = directory
               ExitCode = -1
+              Stderr = ""
               Reports = []
               ReportCount = 0
               ReportError = Some ex.Message
@@ -198,24 +198,26 @@ module TestEgress =
     let private selfCheckPassed (invocation: Invocation) : bool =
         invocation.ReportError.IsNone
         && not invocation.Reports.IsEmpty
-        && invocation.Reports |> List.forall (fun report -> report.SelfCheck = "passed")
+        && invocation.Reports |> List.forall (fun report -> report.SelfCheck = "passed" && not report.Blind)
 
     let private identity (className: string) (methodName: string) : string =
         sprintf "%s.%s.%s" CanaryNamespace className methodName
 
-    let private targetOf (violation: ReportViolation) : string =
-        match violation.Kind with
-        | "pending" -> "pending unknown, never completed"
-        | "dns" -> "dns " + violation.Name
-        | _ -> violation.Transport + " " + violation.Address + ":" + string violation.Port
+    let private printedExactly (expected: string list) (invocation: Invocation) : bool =
+        match invocation.Reports with
+        | [ report ] -> report.Printed = expected
+        | _ -> false
 
-    let private printed (invocation: Invocation) (className: string) (methodName: string) (target: string) : bool =
-        let testName = identity className methodName
+    let private printedToStderr (expectedLine: string) (reason: string) (invocation: Invocation) : bool =
+        // The one detector stderr line is data, not a pattern: require whole-line equality before
+        // the runtime's FailFast diagnostic, which is not written by the detector.
+        printedExactly [ expectedLine ] invocation
+        && (let runtimeHeader = "Process terminated. " + expectedLine + reason
+            let detectorLines =
+                Output.nonEmptyLines invocation.Stderr
+                |> Array.takeWhile (fun line -> line <> "Process terminated." && line <> runtimeHeader)
 
-        invocation.Reports
-        |> List.exists (fun report ->
-            report.Violations
-            |> List.exists (fun violation -> violation.Test = testName && targetOf violation = target))
+            detectorLines = [| expectedLine |])
 
     let private judge (prefix: string) (name: string) (passed: bool) (detail: string) : CanaryCase =
         { Name = prefix + "." + name
@@ -232,6 +234,7 @@ module TestEgress =
               (invocation.ExitCode = 0
                && invocation.ReportError.IsNone
                && violations.IsEmpty
+               && printedExactly [] invocation
                && loopbacks >= 2
                && selfCheckPassed invocation)
               (sprintf "exit %d, %d loopback connects, %d violations" invocation.ExitCode loopbacks violations.Length) ]
@@ -240,7 +243,10 @@ module TestEgress =
         let atTarget =
             violationsOf invocation
             |> List.filter (fun violation ->
-                violation.Kind = "connect" && violation.Address = "192.0.2.1" && violation.Port = 9)
+                violation.Kind = "connect"
+                && violation.Transport = "tcp"
+                && violation.Address = "192.0.2.1"
+                && violation.Port = 9)
 
         let identities = testNetMethods |> List.map (identity testNetClass)
 
@@ -248,11 +254,8 @@ module TestEgress =
             identities
             |> List.filter (fun name -> atTarget |> List.exists (fun violation -> violation.Test = name))
 
-        let printedLines =
-            testNetMethods
-            |> List.filter (fun methodName -> printed invocation testNetClass methodName "tcp 192.0.2.1:9")
-
         let totals = trxTotals invocation
+        let silent = printedExactly [] invocation
 
         // The session-end hook fails the run on every recorded violation too, so TUnit's summary adds
         // one session entry to the three failing tests.
@@ -277,14 +280,14 @@ module TestEgress =
               judge
                   prefix
                   "testnet-attributed"
-                  (attributed.Length = 3 && printedLines.Length = 3)
-                  (sprintf "%d/3 attributed, %d/3 EGRESS lines" attributed.Length printedLines.Length)
+                  (attributed.Length = 3)
+                  (sprintf "%d/3 attributed" attributed.Length)
           yield
               judge
                   prefix
                   "testnet-test-failed"
-                  (failedExactly && printedLines.Length = 3)
-                  (sprintf "summary %A, %d/3 EGRESS lines" totals printedLines.Length)
+                  (failedExactly && silent)
+                  (sprintf "summary %A, no direct stderr lines in report %b" totals silent)
           if denied then
               yield
                   judge
@@ -309,7 +312,7 @@ module TestEgress =
               (invocation.ExitCode = 10
                && pending.Length = 1
                && correct.Length = 1
-               && printed invocation pendingClass pendingMethod "pending unknown, never completed")
+               && printedExactly [] invocation)
               (sprintf "exit %d, %d pending, %d attributed" invocation.ExitCode pending.Length correct.Length) ]
 
     let private reportCases (prefix: string) (failing: Invocation list) : CanaryCase list =
@@ -342,12 +345,10 @@ module TestEgress =
                 violation.Name = "192.0.2.1" && violation.Test = identity reverseDnsClass reverseDnsMethod)
 
         let names = dns |> List.map (fun violation -> violation.Name) |> String.concat ","
-        let reported = printed invocation reverseDnsClass reverseDnsMethod "dns 192.0.2.1"
-
         [ judge
               prefix
               "reverse-dns-flagged"
-              (invocation.ExitCode <> 0 && named.Length >= 1 && reported)
+              (invocation.ExitCode <> 0 && named.Length >= 1 && printedExactly [] invocation)
               (sprintf "exit %d, %d dns violations [%s]" invocation.ExitCode dns.Length names) ]
 
     let private blindnessCases (prefix: string) (invocation: Invocation) : CanaryCase list =
@@ -361,7 +362,7 @@ module TestEgress =
         [ judge
               prefix
               "tamper-blind-fails"
-              (invocation.ExitCode <> 0 && blind && failedSelfCheck)
+              (invocation.ExitCode <> 0 && blind && failedSelfCheck && printedExactly [] invocation)
               (sprintf
                   "exit %d, blind message %b, self_check failed %b, %d reports"
                   invocation.ExitCode
@@ -370,7 +371,7 @@ module TestEgress =
                   invocation.ReportCount) ]
 
     let private earlyFinishCases (prefix: string) (invocation: Invocation) : CanaryCase list =
-        let reported = printed invocation earlyFinishClass earlyFinishMethod "pending unknown, never completed"
+        let silent = printedExactly [] invocation
 
         let pendingDuringSelfCheck =
             violationsOf invocation
@@ -389,15 +390,15 @@ module TestEgress =
               prefix
               "early-finish-flagged"
               (invocation.ExitCode = 10
-               && reported
+               && silent
                && pendingDuringSelfCheck.Length = 1
                && failedExactly
                && invocation.ReportError.IsNone
                && invocation.ReportCount = 1)
               (sprintf
-                  "exit %d, EGRESS line %b, %d pending in report, summary %A, %d reports"
+                  "exit %d, no direct stderr lines in report %b, %d pending in report, summary %A, %d reports"
                   invocation.ExitCode
-                  reported
+                  silent
                   pendingDuringSelfCheck.Length
                   totals
                   invocation.ReportCount) ]
@@ -406,7 +407,7 @@ module TestEgress =
         [ judge
               prefix
               "lifecycle-api-internal"
-              (invocation.ExitCode = 0 && selfCheckPassed invocation)
+              (invocation.ExitCode = 0 && selfCheckPassed invocation && printedExactly [] invocation)
               (sprintf "exit %d, %d reports" invocation.ExitCode invocation.ReportCount) ]
 
     let private postSealCases
@@ -424,11 +425,23 @@ module TestEgress =
                 && violation.Address = "192.0.2.1"
                 && violation.Completed)
 
-        let afterSeal = not seals.IsEmpty && start.Reports |> List.exists (fun report -> not report.Printed.IsEmpty)
+        let line = "EGRESS Ghcp.TestEgress.Canary.PostSealStartCanaryTests.ConnectAfterSealFailsTheProcess -> tcp 192.0.2.1:9"
+        // A real socket's stop can carry an OS-dependent error tag, independent of the seal failure.
+        let errors =
+            [ "_OTHER"; "network_down"; "address_already_in_use"; "interrupted"; "in_progress"
+              "already_in_progress"; "address_not_available"; "address_family_not_supported"; "connection_refused"
+              "fault"; "invalid_argument"; "is_connected"; "network_unreachable"; "host_unreachable"
+              "no_buffer_space_available"; "timed_out"; "access_denied"; "protocol_type" ]
+
+        let afterSeal =
+            line :: List.map (sprintf "%s (%s)" line) errors
+            |> List.exists (fun expected -> printedToStderr expected " (after session seal)" start)
+
         let loopbackClean =
             loopback.ExitCode = 0
             && selfCheckPassed loopback
             && loopback.ReportCount = 1
+            && printedExactly [] loopback
             && (violationsOf loopback).IsEmpty
 
         [ judge
@@ -458,12 +471,15 @@ module TestEgress =
 
     let private postSealInFlightCases (prefix: string) (invocation: Invocation) : CanaryCase list =
         let seals = sealViolationsOf invocation
+        let expectedLine =
+            "EGRESS Ghcp.TestEgress.Canary.PostSealInFlightCanaryTests.ConnectAfterSealThatNeverStopsFailsTheProcess -> tcp 192.0.2.1:9"
 
         let reported =
             seals
             |> List.exists (fun violation ->
                 violation.Test = identity postSealInFlightClass postSealInFlightMethod
                 && violation.Address = "192.0.2.1")
+            && printedToStderr expectedLine " (after session seal, never completed)" invocation
 
         let neverCompleted =
             seals
@@ -487,8 +503,7 @@ module TestEgress =
                   invocation.ReportCount) ]
 
     let private sessionSealCases (prefix: string) (invocation: Invocation) : CanaryCase list =
-        let reported =
-            printed invocation sessionSealClass sessionSealMethod "pending unknown, never completed"
+        let silent = printedExactly [] invocation
 
         let pending =
             violationsOf invocation
@@ -504,15 +519,15 @@ module TestEgress =
               prefix
               "session-seal-refused"
               (invocation.ExitCode = 10
-               && reported
+               && silent
                && pending.Length = 1
                && totals = Some(2, 1)
                && selfCheckPassed invocation
                && invocation.ReportCount = 1)
               (sprintf
-                  "exit %d, EGRESS line %b, %d pending in report, summary %A, %d reports"
+                  "exit %d, no direct stderr lines in report %b, %d pending in report, summary %A, %d reports"
                   invocation.ExitCode
-                  reported
+                  silent
                   pending.Length
                   totals
                   invocation.ReportCount) ]
@@ -523,10 +538,10 @@ module TestEgress =
             |> List.filter (fun violation ->
                 violation.Kind = "connect"
                 && violation.Test = identity resultOverrideClass resultOverrideMethod
+                && violation.Transport = "tcp"
                 && violation.Address = "192.0.2.1"
                 && violation.Port = 9)
 
-        let reported = printed invocation resultOverrideClass resultOverrideMethod "tcp 192.0.2.1:9"
         let totals = trxTotals invocation
 
         // The override keeps the test result green; only the session-end entry fails the run.
@@ -534,7 +549,7 @@ module TestEgress =
               prefix
               "result-override-flagged"
               (invocation.ExitCode = 10
-               && reported
+               && printedExactly [] invocation
                && atTarget.Length = 1
                && totals = Some(2, 1)
                && selfCheckPassed invocation
@@ -635,17 +650,29 @@ module TestEgress =
         let resultsDirectory (mode: string) (className: string) =
             Path.Combine(resultsRoot, mode, className)
 
-        let restore = DotNet.restore root
+        let jitDirectory = Path.Combine(runDirectory, "jit-build")
+        let prepareJit () =
+            let restore = DotNet.restore root
 
-        if restore.ExitCode <> 0 then
-            failure "restore" restore
-        else
+            if restore.ExitCode <> 0 then
+                Error(failure "restore" restore)
+            else
+                // Run the build output directly: dotnet test can merge a crashed test process's stderr into stdout.
+                let build =
+                    Proc.runCapture root DotNet.environment (Some(TimeSpan.FromMinutes 20.0)) "dotnet"
+                        [ "build"; CanaryProject; "-c"; "Release"; "--no-restore"; "-warnaserror"; "-o"; jitDirectory ]
+
+                if build.ExitCode <> 0 then Error(failure "build" build) else Ok()
+
+        match prepareJit () with
+        | Error outcome -> outcome
+        | Ok () ->
             let classes = if denied then canaryClasses @ [ reverseDnsClass ] else canaryClasses
 
             let jit =
                 classes
                 |> List.map (fun className ->
-                    invokeJit root runDirectory (resultsDirectory "jit" className) denied className)
+                    invokeJit runDirectory jitDirectory (resultsDirectory "jit" className) denied className)
 
             let aotDirectory = Path.Combine(root, "artifacts", "test-egress-canary", rid)
 

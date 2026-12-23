@@ -26,12 +26,24 @@ module SelfTestEvidence =
                 if file.IsReadOnly then file.IsReadOnly <- false
             directory.Delete(true)
 
+    let private legacy = ".harness/evidence-legacy.json"
+
+    let private legacyEntry (name: string, reason: string, rejected: string list) =
+        let rejectedJson = rejected |> List.map (sprintf "\"%s\"") |> String.concat ","
+        sprintf "{\"name\":\"%s\",\"reason\":\"%s\",\"rejected\":[%s]}" name reason rejectedJson
+
+    let private legacyJson (entries: (string * string) list) (rejectedFor: string -> string list) =
+        sprintf "{\"schema\":1,\"entries\":[%s]}\n"
+            (entries
+             |> List.map (fun (name, reason) -> legacyEntry (name, reason, rejectedFor name))
+             |> String.concat ",")
+
     let private git root args =
         let result = Proc.runCapture root Repo.cleanGitEnvironment (Some(TimeSpan.FromSeconds 30.0)) "git" args
         if result.ExitCode <> 0 then failwith result.Stderr
-        match EvidenceResults.textLines result.Stdout with
-        | head :: _ -> head
-        | [] -> ""
+        match Output.nonEmptyLines result.Stdout |> Array.tryHead with
+        | Some line -> line
+        | None -> ""
 
     let trackedDependencyCases (locTree: Lazy<string>) =
         let deleted = "msalruntime-deleted.dll"
@@ -104,7 +116,7 @@ module SelfTestEvidence =
     let private harnessFail name = harnessJson [ harnessCaseJson name false "" [] "expected" ]
     let private harnessCase name passed = harnessJson [ harnessCaseJson name passed "" [] (if passed then "" else "expected") ]
 
-    let private trxResult id className testName outcome message =
+    let private trxResult id testName outcome message =
         let output =
             if message = "" then ""
             else sprintf "<Output><ErrorInfo><Message>%s</Message></ErrorInfo></Output>" message
@@ -112,17 +124,17 @@ module SelfTestEvidence =
             id id testName outcome output
 
     let private trxDefinition id className =
-        sprintf "<UnitTest id=\"%s\"><TestMethod className=\"%s\" name=\"Method\" /></UnitTest>" id className
+        sprintf "<UnitTest id=\"%s\"><Execution id=\"%s\" /><TestMethod className=\"%s\" name=\"Method\" codeBase=\"Fixture.dll\" /></UnitTest>" id id className
 
     let private trx results =
         let total = List.length results
         let passed = results |> List.filter (fun (_, _, _, outcome, _) -> outcome = "Passed") |> List.length
         let failed = results |> List.filter (fun (_, _, _, outcome, _) -> outcome = "Failed") |> List.length
-        let outcome = if failed = 0 then "Passed" else "Failed"
-        let resultXml = results |> List.map (fun (id, _, testName, itemOutcome, message) -> trxResult id "" testName itemOutcome message) |> String.concat "\n"
+        let outcome = if failed = 0 then "Completed" else "Failed"
+        let resultXml = results |> List.map (fun (id, _, testName, itemOutcome, message) -> trxResult id testName itemOutcome message) |> String.concat "\n"
         let definitionXml = results |> List.map (fun (id, className, _, _, _) -> trxDefinition id className) |> String.concat "\n"
         sprintf
-            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<TestRun>\n<Results>\n%s\n</Results>\n<TestDefinitions>\n%s\n</TestDefinitions>\n<ResultSummary outcome=\"%s\"><Counters total=\"%d\" executed=\"%d\" passed=\"%d\" failed=\"%d\" /></ResultSummary>\n</TestRun>\n"
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\">\n<Results>\n%s\n</Results>\n<TestDefinitions>\n%s\n</TestDefinitions>\n<ResultSummary outcome=\"%s\"><Counters total=\"%d\" executed=\"%d\" passed=\"%d\" failed=\"%d\" /></ResultSummary>\n</TestRun>\n"
             resultXml definitionXml outcome total total passed failed
 
     let private trxOne className testName outcome message =
@@ -139,7 +151,8 @@ module SelfTestEvidence =
     let private descriptorFile id = sprintf "docs/evidence/sample/mutations/%s.json" id
 
     let private row id spec cite redLink greenLink result =
-        sprintf "| %s | %s | %s | %s | %s | %s |\n" id spec cite redLink greenLink result
+        // The Mutation cell carries the descriptor coordinate as one code span, as every recorded row does.
+        sprintf "| %s | `%s` | %s | %s | %s | %s |\n" id spec cite redLink greenLink result
 
     let private linkTo target label = sprintf "[%s](%s)" label target
     let private harnessLink id color ext = linkTo (sprintf "sample/mutations/%s.%s.%s" id color ext) color
@@ -253,7 +266,7 @@ module SelfTestEvidence =
               setupHarness root defaultMarkdown
               write root (logFile "one" "red" "json") (harnessFail "fixture.case")
               write root (logFile "one" "green" "json") (harnessPass "fixture.case")
-              write root ".harness/evidence-legacy.txt" "sample.md # fixture\n"
+              write root legacy (legacyJson [ ("sample.md", "fixture") ] (fun _ -> []))
               scanRules root) ]
 
     let private logCases () =
@@ -379,7 +392,8 @@ module SelfTestEvidence =
                   (head + table
                    + row "one" spec "Ns.Class.Method" (harnessLink "one" "red" "trx") (harnessLink "one" "green" "trx") "red")
               writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
-              write root (logFile "one" "red" "trx") "<TestRun><ResultSummary /></TestRun>"
+              write root (logFile "one" "red" "trx")
+                  "<TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\"><ResultSummary /></TestRun>"
               write root (logFile "one" "green" "trx") (trxOne "Ns.Class" "Method" "Passed" "")
               scanRules root)
           evidenceName "evidence-guard.fail-trx-parse" [ "MUT.format" ] (fun root ->
@@ -410,7 +424,7 @@ module SelfTestEvidence =
               write root (logFile "one" "green" "json") (harnessPass "fixture.case")
               scanRules root)
           evidenceName "evidence-guard.fail-old-text-v2" [ "MUT.old-text" ] (fun root ->
-              write root ".harness/evidence-legacy.txt" "# no legacy evidence in this history\n"
+              write root legacy (legacyJson [] (fun _ -> []))
               write root path "let value = 2\n"
               init root
               write root sampleDoc defaultMarkdown
@@ -482,9 +496,9 @@ module SelfTestEvidence =
                                 + row "two" (path + ":2") "harness:fixture.case" (harnessLink "two" "red" "json") (harnessLink "two" "green" "json") "red; shared-signature: one"
                   write root sampleDoc document
                   let rules = scanRules root
-                  let summary = EvidenceGuard.summary root
-                  let hasNote = textFields [| ";" |] summary |> List.exists (fun piece -> piece = "INFO shared-signature one, two")
-                  rules = [] && hasNote, sprintf "rules=%A summary=%s" rules summary))
+                  let notes = EvidenceGuard.notes root
+                  let hasNote = List.contains "INFO shared-signature one, two" notes
+                  rules = [] && hasNote, sprintf "rules=%A notes=%A" rules notes))
           evidenceName "evidence-guard.fail-shared-signature-cross-file" duplicate (fun root ->
               setup root
                   (head + table
@@ -513,24 +527,22 @@ module SelfTestEvidence =
               write root (logFile "two" "green" "json") (harnessCase "fixture.case" false)
               scanRules root) ]
 
-    let private legacy = ".harness/evidence-legacy.txt"
-
     let private legacyCases () =
-        let tryEntry name expected entry atBase title atHead =
+        let tryEntry name expected entry baseEntries headEntries atHead title =
             evidenceName name expected (fun root ->
                 init root
-                write root legacy atBase
+                write root legacy (legacyJson baseEntries (fun _ -> []))
                 write root "goals/0042-x.md" "# Fixture goal\n\nStatus: Done\n"
                 write root "docs/design.md" "| Goal | Status |\n|---|---|\n| [0042](../goals/0042-x.md) | Done |\n"
                 write root ".harness/evidence-frozen.txt" "0042-x\n"
                 if atHead = "" then write root ("docs/evidence/" + entry) "# legacy\n"
                 let baseCommit = commit root title
                 if atHead <> "" then write root ("docs/evidence/" + entry) atHead
-                write root legacy (entry + (if name = "evidence-guard.fail-legacy-entry" then "" else " # fixture") + "\n")
+                write root legacy (legacyJson headEntries (fun _ -> []))
                 Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", baseCommit)
                 scanRules root)
 
-        let bootstrapLegacyWith name expected include0004 reasonFor change =
+        let bootstrapLegacyWith name expected include0004 rejectedFor change =
             evidenceName name expected (fun root ->
                 let historical =
                     [ "0001-walking-skeleton.md", "0001"
@@ -553,43 +565,46 @@ module SelfTestEvidence =
                 write root "docs/design.md" ("| Goal | Status |\n|---|---|\n" + String.concat "\n" rows + "\n")
                 let basis = commit root "chore: bootstrap base"
                 let entries = (List.map fst all @ [ "m365-auth-aot-spike.md" ]) |> change
-                write root legacy (entries |> List.map (fun filename -> filename + " # " + reasonFor filename + "\n") |> String.concat "")
+                write root legacy (legacyJson (entries |> List.map (fun filename -> filename, "fixture")) rejectedFor)
                 Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", basis)
                 scanRules root)
 
-        let bootstrapLegacy name expected change = bootstrapLegacyWith name expected false (fun _ -> "fixture") change
+        let bootstrapLegacy name expected change = bootstrapLegacyWith name expected false (fun _ -> []) change
 
         [ tryEntry "evidence-guard.fail-legacy-entry"
-              [ "MUT.legacy-entry"; "MUT.legacy-entry" ] "sample.md" "sample.md # fixture\n" "chore: base" ""
+              [ "MUT.legacy-entry"; "MUT.legacy-entry" ] "sample.md" [ ("sample.md", "fixture") ] [ ("sample.md", "") ] "" "chore: base"
           tryEntry "evidence-guard.fail-legacy-entry-new-file"
-              [ "MUT.legacy-entry"; "MUT.legacy-entry" ] "sample.md" "sample.md # fixture\n" "chore: base" "# on the branch\n"
-          tryEntry "evidence-guard.fail-legacy-entry-unmerged-goal" [ "MUT.legacy-entry" ] "0042-x.md" "0042-x.md # fixture\n" "chore: base" ""
-          tryEntry "evidence-guard.fail-legacy-entry-appended" [ "MUT.legacy-entry" ] "0042-x.md" "# closed\n" "feat: Goal 0042 fixture (#9)" ""
-          tryEntry "evidence-guard.legacy-admitted" [] "0042-x.md" "0042-x.md # fixture\n" "feat: Goal 0042 fixture (#9)" ""
+              [ "MUT.legacy-entry"; "MUT.legacy-entry" ] "sample.md" [ ("sample.md", "fixture") ] [ ("sample.md", "fixture") ] "# on the branch\n" "chore: base"
+          tryEntry "evidence-guard.fail-legacy-entry-unmerged-goal"
+              [ "MUT.legacy-entry" ] "0042-x.md" [ ("0042-x.md", "fixture") ] [ ("0042-x.md", "fixture") ] "" "chore: base"
+          tryEntry "evidence-guard.fail-legacy-entry-appended"
+              [ "MUT.legacy-entry" ] "0042-x.md" [] [ ("0042-x.md", "fixture") ] "" "feat: Goal 0042 fixture (#9)"
+          tryEntry "evidence-guard.legacy-admitted"
+              [] "0042-x.md" [ ("0042-x.md", "fixture") ] [ ("0042-x.md", "fixture") ] "" "feat: Goal 0042 fixture (#9)"
           evidenceName "evidence-guard.legacy-removal" [] (fun root ->
               init root
-              write root legacy "sample.md # fixture\n"
+              write root legacy (legacyJson [ ("sample.md", "fixture") ] (fun _ -> []))
               write root "docs/evidence/sample.md" "# Legacy\n"
               let baseCommit = commit root "chore: base"
-              write root legacy "# removed\n"
+              write root legacy (legacyJson [] (fun _ -> []))
               Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", baseCommit)
               scanRules root)
           evidenceName "evidence-guard.legacy-unresolved-existing" [] (fun root ->
-              write root legacy "0042-x.md # fixture\n"
+              write root legacy (legacyJson [ ("0042-x.md", "fixture") ] (fun _ -> []))
               write root "docs/evidence/0042-x.md" "# Legacy\n"
               scanRules root)
           evidenceName "evidence-guard.fail-legacy-unresolved-missing" [ "MUT.legacy-entry" ] (fun root ->
-              write root legacy "0042-x.md # fixture\n"
+              write root legacy (legacyJson [ ("0042-x.md", "fixture") ] (fun _ -> []))
               scanRules root)
           bootstrapLegacy "evidence-guard.legacy-bootstrap" [] id
           bootstrapLegacy "evidence-guard.fail-legacy-bootstrap-extra"
               [ "MUT.legacy-entry"; "MUT.legacy-entry" ] (fun entries -> "extra.md" :: entries)
           bootstrapLegacy "evidence-guard.fail-legacy-bootstrap-missing" [ "MUT.legacy-entry" ] List.tail
           bootstrapLegacyWith "evidence-guard.legacy-bootstrap-0004-fallback" [] true
-              (fun name -> if name = "0004-config-catalog-operator-routes.md" then "merged; rejected: MUT.format" else "fixture") id
-          bootstrapLegacyWith "evidence-guard.fail-legacy-bootstrap-0004-reason" [ "MUT.legacy-entry" ] true (fun _ -> "fixture") id
+              (fun name -> if name = "0004-config-catalog-operator-routes.md" then [ "MUT.format" ] else []) id
+          bootstrapLegacyWith "evidence-guard.fail-legacy-bootstrap-0004-reason" [ "MUT.legacy-entry" ] true (fun _ -> []) id
           evidenceName "evidence-guard.lowercase-goal-not-merged" [] (fun root ->
-              write root legacy "# closed\n"
+              write root legacy (legacyJson [] (fun _ -> []))
               write root "goals/0042-x.md" "# Fixture goal\n\nStatus: Ready\n"
               write root "docs/design.md" "# design\n\n| Goal | Status |\n|---|---|\n| [0042](../goals/0042-x.md) | Ready |\n"
               init root
@@ -613,6 +628,28 @@ module SelfTestEvidence =
               Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", baseCommit)
               scanRules root) ]
 
+    let private frozenV2Cases () =
+        let setupFrozen (root: string) =
+            write root ".harness/evidence-frozen.txt" "sample\n"
+            write root "goals/sample.md" "# Sample\n\nStatus: Done\n"
+            write root "docs/design.md" "| Goal | Status |\n|---|---|\n| [sample](../goals/sample.md) | Done |\n"
+            write root legacy (legacyJson [] (fun _ -> []))
+            setup root defaultMarkdown
+            writeSampleDescriptor root "one" sha path 1 "let one = 1" "let one = 9" path 1
+            write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+            write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+            init root
+            let baseCommit = commit root "chore: base"
+            Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", baseCommit)
+
+        [ evidenceName "evidence-guard.pass-frozen-v2" [] (fun root ->
+              setupFrozen root
+              scanRules root)
+          evidenceName "evidence-guard.fail-frozen-v2-missing-descriptor" [ "MUT.log-missing" ] (fun root ->
+              setupFrozen root
+              File.Delete(Path.Combine(root, descriptorFile "one"))
+              scanRules root) ]
+
     let private v1Cases () =
         let manifestFor (root: string) (paths: string list) =
             let entries =
@@ -625,7 +662,7 @@ module SelfTestEvidence =
             sprintf "{\n  \"schema\": 1,\n  \"files\": {\n%s\n  }\n}\n" entries
 
         let writeV1 root name content =
-            write root ".harness/evidence-legacy.txt" "m365-auth-aot-spike.md # fixture\n"
+            write root legacy (legacyJson [ ("m365-auth-aot-spike.md", "fixture") ] (fun _ -> []))
             write root "docs/evidence/m365-auth-aot-spike.md" "# Legacy\n"
             let relative = sprintf "docs/evidence/m365-auth-aot-spike/mutations/%s.txt" name
             write root relative content
@@ -696,16 +733,34 @@ module SelfTestEvidence =
 
     let private primitiveCases () =
         [ ("scrape.stem-id", [], lazy (
-              let id = EvidenceLifecycle.stemId (RepoPath.wrap "0002d-1-suffix")
-              id = "0002d", id)) ]
+              let directory = Directory.CreateTempSubdirectory("ghcp-stem-")
+              try
+                  File.WriteAllText(Path.Combine(directory.FullName, "0002d-1-suffix.md"), "# Fixture goal\n\nStatus: Done\n")
+
+                  let id =
+                      match Repo.enumeratePaths directory.FullName [] [ ".md" ] with
+                      | path :: _ -> EvidenceLifecycle.stemId path
+                      | [] -> ""
+
+                  id = "0002d", id
+              finally
+                  directory.Delete(true))) ]
 
     let primitiveCaseNames = [ "scrape.stem-id" ]
 
     let cases root =
-        rowCases () @ logCases () @ signatureCases () @ legacyCases () @ v1Cases () @ evidenceBaseCases () @ primitiveCases ()
+        rowCases ()
+        @ logCases ()
+        @ signatureCases ()
+        @ legacyCases ()
+        @ frozenV2Cases ()
+        @ v1Cases ()
+        @ evidenceBaseCases ()
+        @ primitiveCases ()
 
     let provesPass name =
         List.contains name
             [ "evidence-guard.canonical-link"; "evidence-guard.distinct-assertions"
               "evidence-guard.shared-signature"; "evidence-guard.legacy-admitted"
-              "evidence-guard.pass-trx-display-name"; "evidence-guard.pass-v1-manifest" ]
+              "evidence-guard.pass-trx-display-name"; "evidence-guard.pass-v1-manifest"
+              "evidence-guard.pass-frozen-v2" ]

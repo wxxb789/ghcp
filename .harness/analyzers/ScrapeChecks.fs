@@ -67,20 +67,66 @@ module ScrapeChecks =
         builder.InlineParsers.Add(LineBreakInlineParser())
         builder.Build()
 
-    let private readGoalStatus path =
-        let document = Markdown.Parse(File.ReadAllText path, goalPipeline)
-        if document.Count < 2 then Error "goal metadata must follow a top-level H1 title"
-        else
-            match document.[0], document.[1] with
-            | (:? HeadingBlock as heading), (:? ParagraphBlock as paragraph) when heading.Level = 1 && not (isNull paragraph.Inline) ->
-                match paragraph.Inline.FirstChild with
-                | :? LiteralInline as literal ->
-                    let status = GoalStatus.firstWord (ParsedText.ofMarkdigLiteral literal)
-                    if GoalStatus.isKnown status then Ok status
-                    elif status = "" then Error "goal metadata is missing a Status: field"
-                    else Error(sprintf "unrecognized goal status '%s'" status)
-                | _ -> Error "goal metadata is missing a Status: field"
-            | _ -> Error "goal metadata must be a top-level paragraph after the H1 title"
+    let private tablePipeline =
+        let builder = MarkdownPipelineBuilder()
+        builder.UsePipeTables().UsePreciseSourceLocation() |> ignore
+        builder.Build()
+
+    /// Read through the goal pipeline's literals: the first `Status:` word of the document (`None` when no
+    /// paragraph starts with that label) and the first word of every goal-table `Status` cell, keyed by the
+    /// row's 1-based line. This is the one binding that reads `GoalStatus.firstWord`; the harness consumes the
+    /// parsed words from the Markdown report it asks this host for and never splits the cell text itself.
+    let readGoalStatus (path: string) : Result<string, string> * string * (int * string) list =
+        let cellWord (cell: MarkdownObject) =
+            // Markdig pipe-table `TableCell` is a `ContainerBlock` whose child is a `ParagraphBlock`
+            // (`LeafBlock`), so inspect `cell`'s first `LeafBlock` descendant to reach its `LiteralInline`.
+            descendants<LeafBlock> cell
+            |> Seq.tryPick (fun leaf ->
+                if isNull leaf.Inline then None
+                else
+                    match leaf.Inline.FirstChild with
+                    | :? LiteralInline as literal -> Some(GoalStatus.firstWord (ParsedText.ofMarkdigLiteral literal))
+                    | _ -> None)
+            |> Option.defaultValue ""
+        let text = File.ReadAllText path
+        let document = Markdown.Parse(text, goalPipeline)
+        let statusResult, rawWord =
+            if document.Count < 2 then Error "goal metadata must follow a top-level H1 title", ""
+            else
+                match document.[0], document.[1] with
+                | (:? HeadingBlock as heading), (:? ParagraphBlock as paragraph) when heading.Level = 1 && not (isNull paragraph.Inline) ->
+                    match paragraph.Inline.FirstChild with
+                    | :? LiteralInline as literal ->
+                        let status = GoalStatus.firstWord (ParsedText.ofMarkdigLiteral literal)
+                        if GoalStatus.isKnown status then Ok status, status
+                        elif status = "" then Error "goal metadata is missing a Status: field", ""
+                        else Error(sprintf "unrecognized goal status '%s'" status), status
+                    | _ -> Error "goal metadata is missing a Status: field", ""
+                | _ -> Error "goal metadata must be a top-level paragraph after the H1 title", ""
+
+        let tableWords =
+            [ for table in descendants<Table> (Markdown.Parse(text, tablePipeline)) do
+                  let rows = [ for row in descendants<TableRow> table -> row ]
+                  let header = rows |> List.tryFind (fun row -> row.IsHeader)
+
+                  let statusColumn =
+                      header
+                      |> Option.map (fun row ->
+                          row
+                          |> Seq.indexed
+                          |> Seq.tryPick (fun (index, cell) -> if cellWord cell = "Status" then Some index else None))
+
+                  match statusColumn |> Option.flatten with
+                  | None -> ()
+                  | Some column ->
+                      for row in rows |> List.filter (fun row -> not row.IsHeader) do
+                          match row |> Seq.tryItem column with
+                          | Some cell ->
+                              let cellStatus = cellWord cell
+                              if cellStatus <> "" then yield row.Line + 1, cellStatus
+                          | None -> () ]
+
+        statusResult, rawWord, tableWords
 
     let private goalStatus root goalId =
         if goalId = "" || not (Microsoft.CodeAnalysis.CSharp.SyntaxFacts.IsValidIdentifier("Goal" + goalId)) then Error "invalid goal ID"
@@ -92,7 +138,9 @@ module ScrapeChecks =
                 else
                     let file = files.Current
                     if files.MoveNext() then Error "goal ID is ambiguous"
-                    else readGoalStatus file
+                    else
+                        let result, _, _ = readGoalStatus file
+                        result
             with
             | :? IOException as ex -> Error("cannot read goal metadata: " + ex.Message)
             | :? UnauthorizedAccessException as ex -> Error("cannot read goal metadata: " + ex.Message)

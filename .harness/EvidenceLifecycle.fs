@@ -5,6 +5,7 @@ module EvidenceLifecycle =
     open System
     open System.Collections.Generic
     open System.IO
+    open System.Text.Json
 
     type BaseInfo =
         { BaseCommit: string option
@@ -20,42 +21,44 @@ module EvidenceLifecycle =
     let FrozenRelative = ".harness/evidence-frozen.txt"
 
     [<Literal>]
-    let LegacyRelative = ".harness/evidence-legacy.txt"
+    let LegacyRelative = ".harness/evidence-legacy.json"
 
     let normalizePath (path: string) : string =
         Path.TrimEndingDirectorySeparator(Path.GetFullPath path)
 
-    // Mutable caches: the evidence guard resolves the same commit and path many times per scan.
-    let mutable private gitCache : Map<string * string, int * string * string> = Map.empty
-    let mutable private gitCaptureCache : Map<string * string, Proc.ProcessResult> = Map.empty
+    // Caches: the evidence guard resolves the same commit and argument vector many times per scan.
+    let mutable private gitCache : Map<string * string, Proc.ProcessResult> = Map.empty
 
     let private gitArgumentsKey (arguments: string list) = String.Join("\u0000", arguments |> List.toArray)
 
     let private gitCaptureCached (root: string) (arguments: string list) : Proc.ProcessResult =
         let key = normalizePath root, gitArgumentsKey arguments
 
-        match gitCaptureCache.TryFind key with
+        match gitCache.TryFind key with
         | Some value -> value
         | None ->
             let result = Proc.runCaptureIn root "git" arguments
-            gitCaptureCache <- gitCaptureCache.Add(key, result)
+            gitCache <- gitCache.Add(key, result)
             result
 
     let gitRaw (root: string) (arguments: string list) : int * string * string =
         let key = normalizePath root, gitArgumentsKey arguments
 
-        match gitCache.TryFind key with
-        | Some value -> value
-        | None ->
-            let result = Proc.runCaptureIn root "git" arguments
-            let value = result.ExitCode, result.Stdout, result.Stderr
-            gitCache <- gitCache.Add(key, value)
-            value
+        let result =
+            match gitCache.TryFind key with
+            | Some value -> value
+            | None ->
+                let value = Proc.runCaptureIn root "git" arguments
+                gitCache <- gitCache.Add(key, value)
+                value
 
+        result.ExitCode, result.Stdout, result.Stderr
+
+    /// The first non-empty captured line of a git reply (`rev-parse`, `merge-base`).
     let private firstLine (text: string) : string =
-        match EvidenceResults.textLines text with
-        | head :: _ -> head
-        | [] -> ""
+        match Output.nonEmptyLines text |> Array.tryHead with
+        | Some line -> line
+        | None -> ""
 
     let isRepoRoot (root: string) : bool =
         let marker = Path.Combine(root, ".git")
@@ -66,20 +69,13 @@ module EvidenceLifecycle =
             code = 0 && not (String.IsNullOrWhiteSpace top) && EvidenceResults.samePath top root
 
     let parseStemList (text: string) : string list =
-        EvidenceResults.textLines text
-        |> List.filter (fun line ->
+        Output.nonEmptyLines text
+        |> Array.filter (fun line ->
             not (String.IsNullOrWhiteSpace line)
             && not (List.contains line HarnessList.historicalHeaders))
+        |> Array.toList
 
     // ---- Goal status and Markdown tables ----
-
-    let firstStatusWord (raw: string) : string =
-        if String.IsNullOrWhiteSpace raw then ""
-        else
-            let fields = EvidenceResults.textFields [| " "; "\t" |] raw
-            match fields |> List.filter (String.IsNullOrWhiteSpace >> not) with
-            | head :: _ -> head
-            | [] -> ""
 
     let goalStatusFromMarkdown (file: EvidenceResults.MdFile) : Result<int * string, string> =
         let hasTitle =
@@ -92,19 +88,14 @@ module EvidenceLifecycle =
             let statusLine =
                 file.Paragraphs
                 |> List.tryPick (fun paragraph ->
-                    let fields = EvidenceResults.textFields [| ":" |] paragraph.Text
+                    if paragraph.Text = "" then None else Some(paragraph.Line, paragraph.Text))
 
-                    match fields with
-                    | name :: rest when name = "Status" ->
-                        let value = String.Join(":", rest)
-                        Some(paragraph.Line, value)
-                    | _ -> None)
+            let status = file.StatusWord
 
             match statusLine with
             | None -> Error "goal metadata is missing a Status: field"
-            | Some(line, value) ->
-                let status = firstStatusWord value
-
+            | Some _ when status = "" -> Error "goal metadata is missing a Status: field"
+            | Some(line, _) ->
                 match status with
                 | "Done" | "Ready" | "Blocked" | "Provisional" -> Ok(line, status)
                 | _ -> Error(sprintf "unrecognized goal status '%s'" status)
@@ -132,40 +123,29 @@ module EvidenceLifecycle =
 
                       if cells.Length > goalIndex && cells.Length > statusIndex then
                           let goalCell = cells.[goalIndex]
-                          let statusCell = cells.[statusIndex]
 
                           match goalCell.Links with
                           | link :: _ ->
                               let stem = Path.GetFileNameWithoutExtension link
 
                               if not (String.IsNullOrWhiteSpace stem) then
-                                  yield stem, statusCell.Text, row.Line
+                                  yield stem, row.StatusWord, row.Line
                           | [] -> ()
               | _ -> () ]
 
     // ---- Git history ----
 
-    let stemId (stem: RepoPath) : string =
-        let pieces = (RepoPath.value stem).Split([| '-' |], StringSplitOptions.None)
+    /// Piece 0 of a goal stem split on the single '-' delimiter is the goal id.
+    let stemId (path: RepoPath) : string =
+        let pieces = (Path.GetFileNameWithoutExtension(RepoPath.value path)).Split([| '-' |], StringSplitOptions.None)
         pieces.[0]
-
-    let private splitTitleFields (subject: string) : string list =
-        EvidenceResults.textFields [| " " |] subject
-
-    let private titleGoalId (goalIds: string list) (subject: string) : string option =
-        let pieces = splitTitleFields subject
-        let kinds = set [ "feat:"; "fix:"; "docs:"; "chore:"; "refactor:"; "test:"; "perf:" ]
-
-        match pieces with
-        | kind :: "Goal" :: id :: _ :: _ when kinds.Contains kind && List.contains id goalIds -> Some id
-        | _ -> None
 
     let mergedGoalIdsAt (root: string) (mergeBase: string) : string list =
         if not (isRepoRoot root) then []
         else
             let tree = gitCaptureCached root [ "ls-tree"; "-r"; "-z"; "--name-only"; "--end-of-options"; mergeBase ]
 
-            let goalIds =
+            let goals =
                 if tree.ExitCode <> 0 then []
                 else
                     GitZ.records (GitZOutput.fromCapture tree)
@@ -178,18 +158,25 @@ module EvidenceLifecycle =
                         if String.Equals(directory, "goals", StringComparison.Ordinal)
                            && String.Equals(extension, ".md", StringComparison.Ordinal)
                            && not (String.IsNullOrWhiteSpace stem) then
-                            Some(stemId (RepoPath.wrap stem))
+                            Some(stem, stemId path)
                         else
                             None)
 
-            let result = gitCaptureCached root [ "log"; "--first-parent"; "-z"; "--format=%s"; "--end-of-options"; mergeBase ]
-
-            if result.ExitCode <> 0 then []
+            if goals.IsEmpty then []
             else
-                GitZ.records (GitZOutput.fromCapture result)
-                |> List.choose (fun record ->
-                    titleGoalId goalIds (RepoPath.value record))
-                |> List.distinct
+                let goalIds = goals |> List.map snd |> List.distinct
+                let log = gitCaptureCached root [ "log"; "--first-parent"; "-z"; "--format=%s"; "--end-of-options"; mergeBase ]
+
+                if log.ExitCode <> 0 then []
+                else
+                    let mergedIds =
+                        GitZ.records (GitZOutput.fromCapture log)
+                        |> List.choose (fun record -> SquashTitle.parse goalIds (SquashTitle.ofGitZRecord record))
+                        |> Set.ofList
+
+                    goals
+                    |> List.filter (fun (_, goalId) -> mergedIds.Contains goalId)
+                    |> List.map fst
 
     let resolveBase (root: string) : BaseInfo =
         let repo = isRepoRoot root
@@ -284,120 +271,91 @@ module EvidenceLifecycle =
             match frozenAtCommit root merge with
             | Some stems -> stems, false
             | None ->
-                let merged =
-                    mergedGoalIdsAt root merge
-                    |> List.map (fun id -> id)
-                    |> Set.ofList
-
-                let head =
-                    headFrozenStems root
-                    |> List.filter (fun stem -> merged.Contains(stemId (RepoPath.wrap stem)))
-
+                let merged = mergedGoalIdsAt root merge |> Set.ofList
+                let head = headFrozenStems root |> List.filter merged.Contains
                 head, true
-
-    let private subjectGoalId (goalIds: string list) (root: string) : string option =
-        if not (isRepoRoot root) then None
-        else
-            let code, stdout, _ = gitRaw root [ "log"; "-1"; "--format=%s"; "HEAD" ]
-            if code <> 0 then None
-            else titleGoalId goalIds (firstLine stdout)
 
     let warningsFor (root: string) (baseInfo: BaseInfo) (headStems: string list) : string list =
         match baseInfo.MergeBase with
         | None -> []
         | Some merge ->
-            let tree = gitCaptureCached root [ "ls-tree"; "-r"; "-z"; "--name-only"; "--end-of-options"; merge ]
-
-            let goalIds =
-                if tree.ExitCode <> 0 then []
-                else
-                    GitZ.records (GitZOutput.fromCapture tree)
-                    |> List.choose (fun path ->
-                        let value = RepoPath.value path
-                        let directory = Path.GetDirectoryName value
-                        let extension = Path.GetExtension value
-                        let stem = Path.GetFileNameWithoutExtension value
-
-                        if String.Equals(directory, "goals", StringComparison.Ordinal)
-                           && String.Equals(extension, ".md", StringComparison.Ordinal)
-                           && not (String.IsNullOrWhiteSpace stem) then
-                            Some(stemId (RepoPath.wrap stem))
-                        else
-                            None)
-
             let mergedAtBase = mergedGoalIdsAt root merge |> Set.ofList
-            let parentStems = frozenAtCommit root (merge + "^") |> Option.defaultValue []
-            let parentSet = Set.ofList parentStems
-            let added = headStems |> List.filter (fun stem -> not (parentSet.Contains stem))
-            let subject = subjectGoalId goalIds root
+            let parentSet = frozenAtCommit root (merge + "^") |> Option.defaultValue [] |> Set.ofList
 
-            added
-            |> List.filter (fun stem ->
-                let id = stemId (RepoPath.wrap stem)
-                let alreadyMerged = mergedAtBase.Contains id
-
-                let titleMatches =
-                    match subject with
-                    | Some titleId -> titleId = id
-                    | None -> false
-
-                not alreadyMerged && not titleMatches)
+            headStems
+            |> List.filter (fun stem -> not (parentSet.Contains stem) && not (mergedAtBase.Contains stem))
             |> List.map (fun stem -> sprintf "WARN squash title does not mark goal %s merged" stem)
 
-    // ---- Legacy list (text until 0002f) ----
+    // ---- Legacy list (JSON since 0002e; the base's text list is the closed bootstrap set) ----
 
-    let private parseLegacyText (text: string) : (string * string * int) list =
-        let entries = ResizeArray<string * string * int>()
+    let private legacyEntry (root: JsonElement) : string * string * string list * int =
+        let name =
+            match root.TryGetProperty "name" with
+            | true, value when value.ValueKind = JsonValueKind.String -> Option.ofObj (value.GetString()) |> Option.defaultValue ""
+            | _ -> ""
 
-        use reader = new StringReader(text)
-        use parser = new Microsoft.VisualBasic.FileIO.TextFieldParser(reader)
-        parser.SetDelimiters [| "#" |]
-        parser.TrimWhiteSpace <- true
-        parser.HasFieldsEnclosedInQuotes <- false
+        let reason =
+            match root.TryGetProperty "reason" with
+            | true, value when value.ValueKind = JsonValueKind.String -> Option.ofObj (value.GetString()) |> Option.defaultValue ""
+            | _ -> ""
 
-        let mutable lineNumber = 0
+        let rejected =
+            match root.TryGetProperty "rejected" with
+            | true, value when value.ValueKind = JsonValueKind.Array ->
+                [ for item in value.EnumerateArray() do
+                      if item.ValueKind = JsonValueKind.String then
+                          match item.GetString() with
+                          | null -> ()
+                          | text -> yield text ]
+            | _ -> []
 
-        while not parser.EndOfData do
-            let fields = parser.ReadFields()
-            lineNumber <- lineNumber + 1
+        name, reason, rejected, 0
 
-            if not (isNull fields) && fields.Length > 0 then
-                let name = fields.[0]
-                let reason = if fields.Length > 1 then fields.[1] else ""
+    let private readLegacyText (text: string) : (string * string * string list * int) list option =
+        try
+            use document = JsonDocument.Parse text
+            let root = document.RootElement
 
-                if not (String.IsNullOrWhiteSpace name) then
-                    entries.Add(name, reason, lineNumber)
+            if root.ValueKind <> JsonValueKind.Object then None
+            elif not (root.TryGetProperty "schema" |> fst) || root.GetProperty("schema").GetInt32() <> 1 then None
+            else
+                match root.TryGetProperty "entries" with
+                | true, entries when entries.ValueKind = JsonValueKind.Array ->
+                    Some
+                        [ for index, item in entries.EnumerateArray() |> Seq.indexed do
+                              let name, reason, rejected, _ = legacyEntry item
+                              yield name, reason, rejected, index + 1 ]
+                | _ -> None
+        with _ -> None
 
-        List.ofSeq entries
-
-    let private legacyEntriesFromFile (root: string) : (string * string * int) list =
+    let private legacyEntriesFromFile (root: string) : (string * string * string list * int) list =
         let path = Path.Combine(root, LegacyRelative)
-        if File.Exists path then parseLegacyText (File.ReadAllText path) else []
-
-    let private reasonContainsMuFormat (reason: string) : bool =
-        EvidenceResults.textFields [| ":" |] reason
-        |> List.exists (fun field -> field = "MUT.format")
+        if not (File.Exists path) then []
+        else
+            match readLegacyText (File.ReadAllText path) with
+            | Some entries -> entries
+            | None -> []
 
     let private bootstrapLegacy =
         set [ "0001-walking-skeleton.md"; "0002-harness-completion.md"
               "0003-github-auth-token-lifecycle.md"; "0019-m365-broker-chain-winrt.md"
               "m365-auth-aot-spike.md"; "0002b-test-egress-guard.md" ]
 
-    let legacyFor (root: string) (baseInfo: BaseInfo) (mergedIds: string list) =
+    let legacyFor (root: string) (baseInfo: BaseInfo) (mergedStems: string list) =
         let entries = legacyEntriesFromFile root
 
         let baseEntries =
             baseInfo.MergeBase
             |> Option.bind (fun commit ->
                 let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; commit + ":" + LegacyRelative ]
-                if code = 0 then Some(parseLegacyText stdout) else None)
+                if code = 0 then readLegacyText stdout else None)
 
-        let merged = Set.ofList mergedIds
+        let merged = Set.ofList mergedStems
         let findings = ResizeArray<EvidenceResults.EvidenceFinding>()
         let add line message = findings.Add(EvidenceResults.finding "MUT.legacy-entry" LegacyRelative line message)
         let mutable admitted = Set.empty
 
-        for name, reason, line in entries do
+        for name, reason, rejected, line in entries do
             let evidence = EvidenceDirectory + "/" + name
 
             let validName =
@@ -420,21 +378,21 @@ module EvidenceLifecycle =
             let goalMerged =
                 baseInfo.MergeBase.IsNone
                 || String.Equals(name, "m365-auth-aot-spike.md", StringComparison.Ordinal)
-                || merged.Contains(stemId (RepoPath.wrap stem))
+                || merged.Contains stem
 
             let listed =
                 match baseInfo.MergeBase, baseEntries with
                 | None, _ -> true
                 | Some _, Some prior ->
                     prior
-                    |> List.exists (fun (priorName, _, _) -> String.Equals(priorName, name, StringComparison.Ordinal))
+                    |> List.exists (fun (priorName, _, _, _) -> String.Equals(priorName, name, StringComparison.Ordinal))
                 | Some _, None ->
                     bootstrapLegacy.Contains name
                     || (String.Equals(name, "0004-config-catalog-operator-routes.md", StringComparison.Ordinal)
-                        && reasonContainsMuFormat reason)
+                        && List.contains "MUT.format" rejected)
 
             if String.IsNullOrWhiteSpace reason then
-                add line (sprintf "%s requires a # reason" name)
+                add line (sprintf "%s requires a reason" name)
 
             if not exists then
                 add line (sprintf "%s is absent at the evidence base" evidence)
@@ -450,11 +408,11 @@ module EvidenceLifecycle =
 
         let baseNameSet =
             baseEntries
-            |> Option.map (List.map (fun (name, _, _) -> name) >> Set.ofList)
+            |> Option.map (List.map (fun (name, _, _, _) -> name) >> Set.ofList)
 
         match baseInfo.MergeBase, baseNameSet with
         | Some _, None ->
-            for name in Set.difference bootstrapLegacy (entries |> List.map (fun (name, _, _) -> name) |> Set.ofList) do
+            for name in Set.difference bootstrapLegacy (entries |> List.map (fun (name, _, _, _) -> name) |> Set.ofList) do
                 add 0 (sprintf "bootstrap legacy list is missing %s" name)
         | _ -> ()
 
@@ -467,7 +425,7 @@ module EvidenceLifecycle =
         (tableRows: (string * string * int) list)
         (goalEntries: (string * Result<int * string, string>) list)
         (headStems: string list)
-        (mergedIds: string list)
+        (mergedStems: string list)
         : EvidenceResults.EvidenceFinding list =
         let findings = ResizeArray<EvidenceResults.EvidenceFinding>()
         let tableMap = Dictionary<string, string * int>()
@@ -493,17 +451,12 @@ module EvidenceLifecycle =
         let tableKeys = tableMap.Keys |> Seq.toList
         let goalKeys = goalFiles @ (goalEntries |> List.map fst)
         let headSet = Set.ofList headStems
-        let mergedSet = Set.ofList mergedIds
+        let mergedSet = Set.ofList mergedStems
         let stems = Seq.concat [ tableKeys; goalKeys; headStems ] |> Seq.distinct |> Seq.toList
 
-        let goalIds =
-            goalFiles
-            |> List.map (fun stem -> stemId (RepoPath.wrap stem))
-            |> Set.ofList
-
         for stem in stems do
-            if not (goalIds.Contains(stemId (RepoPath.wrap stem))) then
-                findings.Add(EvidenceResults.finding "MUT.lifecycle" "docs/design.md" 0 (sprintf "goal stem %s has no goal id" stem))
+            if not (List.contains stem goalFiles) then
+                findings.Add(EvidenceResults.finding "MUT.lifecycle" "docs/design.md" 0 (sprintf "goal stem %s has no goal file" stem))
 
         for stem in stems do
             let tableEntry =
@@ -520,9 +473,11 @@ module EvidenceLifecycle =
                     let full = Path.Combine(root, goalPath)
                     if File.Exists full then Error "goal was not parsed from Markdown" else Error "goal file is missing"
 
+            // The goal-table cell's first word comes from the analyzer's Markdig parse (`GoalStatus.firstWord`),
+            // so a note after the word is allowed and punctuation attached to it is not.
             let tableWord =
                 match tableEntry with
-                | Some(status, _) -> firstStatusWord status
+                | Some(status, _) -> status
                 | None -> ""
 
             let fileWord =
@@ -538,7 +493,7 @@ module EvidenceLifecycle =
             if tableWord = "done" then
                 findings.Add(
                     EvidenceResults.finding "MUT.lifecycle" "docs/design.md" 0
-                        (sprintf "goal %s goal-table status word '%s' is not exactly 'Done'" stem tableWord)
+                        (sprintf "goal %s goal-table status '%s' is not exactly 'Done'" stem tableWord)
                 )
 
             if fileWord = "done" then
@@ -574,9 +529,7 @@ module EvidenceLifecycle =
                             frozen)
                 )
 
-            let id = stemId (RepoPath.wrap stem)
-
-            if mergedSet.Contains id && not (tableDone && fileDone && frozen) then
+            if mergedSet.Contains stem && not (tableDone && fileDone && frozen) then
                 let path, line =
                     match tableEntry with
                     | Some(_, rowLine) -> "docs/design.md", rowLine

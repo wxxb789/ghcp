@@ -7,7 +7,6 @@ module EvidenceResults =
     open System.Security.Cryptography
     open System.Text
     open System.Text.Json
-    open Microsoft.VisualBasic.FileIO
 
     type EvidenceFinding =
         { Rule: string
@@ -67,31 +66,6 @@ module EvidenceResults =
             [ "src"; "tools"; "tests"; ".harness"; "bench" ]
             |> List.exists (fun segment -> within (Path.Combine(root, segment)) full)
 
-    let textLines (text: string) : string list =
-        use reader = new StringReader(text)
-        use parser = new TextFieldParser(reader)
-        let lines = ResizeArray<string>()
-
-        while not parser.EndOfData do
-            lines.Add(parser.ReadLine())
-
-        List.ofSeq lines
-
-    let textFields (delimiters: string array) (text: string) : string list =
-        use reader = new StringReader(text)
-        use parser = new TextFieldParser(reader)
-        parser.SetDelimiters(delimiters)
-        parser.TrimWhiteSpace <- true
-        parser.HasFieldsEnclosedInQuotes <- false
-
-        if parser.EndOfData then []
-        else parser.ReadFields() |> Array.toList
-
-    let firstField (delimiters: string array) (text: string) : string =
-        match textFields delimiters text with
-        | head :: _ -> head
-        | [] -> ""
-
     let sha256Hex (bytes: byte[]) : string =
         SHA256.HashData bytes |> Convert.ToHexString
 
@@ -106,10 +80,12 @@ module EvidenceResults =
 
     type MdCell =
         { Text: string
-          Links: string list }
+          Links: string list
+          Codes: string list }
 
     type MdRow =
         { Line: int
+          StatusWord: string
           Cells: MdCell list }
 
     type MdTable =
@@ -135,7 +111,8 @@ module EvidenceResults =
           Headings: MdHeading list
           Paragraphs: MdParagraph list
           Tables: MdTable list
-          Links: MdLink list }
+          Links: MdLink list
+          StatusWord: string }
 
     let private jsonString (element: JsonElement) (name: string) : string =
         match element.TryGetProperty name with
@@ -199,10 +176,12 @@ module EvidenceResults =
                                         | true, cellArray when cellArray.ValueKind = JsonValueKind.Array ->
                                             [ for cell in cellArray.EnumerateArray() ->
                                                   { Text = jsonString cell "text"
-                                                    Links = jsonStrings cell "links" } ]
+                                                    Links = jsonStrings cell "links"
+                                                    Codes = jsonStrings cell "codes" } ]
                                         | _ -> []
 
                                     { Line = jsonInt row "line"
+                                      StatusWord = jsonString row "statusWord"
                                       Cells = cells } ]
                           | _ -> []
 
@@ -231,7 +210,8 @@ module EvidenceResults =
           Headings = headings
           Paragraphs = paragraphs
           Tables = tables
-          Links = links }
+          Links = links
+          StatusWord = jsonString element "statusWord" }
 
     /// Parses Markdown files relative to `root` through the analyzer child that owns Markdig.
     let readMarkdown
@@ -462,4 +442,3 @@ module EvidenceResults =
             | value -> Some value
         with _ -> None
 
-    let utf8Bytes (text: string) : byte[] = UTF8Encoding(false).GetBytes text

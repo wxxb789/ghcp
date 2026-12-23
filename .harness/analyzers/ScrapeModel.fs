@@ -294,6 +294,23 @@ module ScrapeModel =
         (name = "System.Span`1" || name = "System.ReadOnlySpan`1")
         && t.GenericArguments.Count = 1 && typeName t.GenericArguments.[0] = "System.Char"
 
+    /// Microsoft.VisualBasic is not a parser: its `FileIO.TextFieldParser` re-implements delimited text splitting
+    /// behind an untyped reader, and reaching it would smuggle string work past the primitive list.
+    let private visualBasicNamespaces =
+        set [ "Microsoft.VisualBasic"; "Microsoft.VisualBasic.FileIO"; "Microsoft.VisualBasic.CompilerServices"
+              "Microsoft.VisualBasic.Devices"; "Microsoft.VisualBasic.MyServices" ]
+
+    let private isVisualBasic (entity: FSharpEntity) =
+        List.exists visualBasicNamespaces.Contains [ yield! Option.toList entity.Namespace; entity.AccessPath ]
+
+    /// The three bindings that used `Microsoft.VisualBasic.FileIO.TextFieldParser` before it was banned. They
+    /// belong to other goals' lanes (0005b, 0007) and need splits the frozen primitive list cannot grant; each
+    /// must remove the use in its own PR. Any other file or binding that reaches Microsoft.VisualBasic fails.
+    let visualBasicExceptionBindings =
+        set [ ".harness/DeprecatedFieldGuard.fs:Ghcp.Harness.DeprecatedFieldGuard.scanCaptureScopesFrom"
+              ".harness/SourceLiteralGuard.fs:Ghcp.Harness.SourceLiteralGuard.readFields"
+              ".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.firstField" ]
+
     let classifyBanned (memberInfo: MemberFacts) (receiver: FSharpExpr option) types (args: FSharpExpr list) =
         let m = memberInfo.Symbol
         let owner = memberInfo.Owner
@@ -304,7 +321,9 @@ module ScrapeModel =
         let receiverHas predicate = receiver |> Option.exists (tracksReceiver predicate)
         let nameIs x = memberInfo.IsNamed x
         let sequenceOfRaw () = List.exists isRawElement types || argumentHas hasRawElement
-        if memberInfo.DeclaringEntity |> Option.exists regexEntity then
+        if memberInfo.DeclaringEntity |> Option.exists isVisualBasic then
+            Some "Microsoft.VisualBasic"
+        elif memberInfo.DeclaringEntity |> Option.exists regexEntity then
             Some "System.Text.RegularExpressions"
         elif owner = "Microsoft.FSharp.Core.LanguagePrimitives.IntrinsicFunctions" && nameIs "GetString" then
             Some "System.String.get_Chars"

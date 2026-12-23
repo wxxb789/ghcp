@@ -45,6 +45,7 @@ internal static class TestEgressDetector
     private static bool _selfCheckRan;
     private static bool _selfCheckPassed;
     private static string? _selfCheckFailure;
+    private static bool _blind;
     private static TaskCompletionSource? _selfCheckConnect;
     private static TaskCompletionSource? _selfCheckDns;
     private static TaskCompletionSource? _listenerProbe;
@@ -135,7 +136,7 @@ internal static class TestEgressDetector
                     return;
                 }
 
-                throw new InvalidOperationException(BlindMessage(_selfCheckFailure ?? "the self-check already reported blind"));
+                throw BlindFailure(_selfCheckFailure ?? "the self-check already reported blind");
             }
 
             _selfCheckRan = true;
@@ -156,9 +157,8 @@ internal static class TestEgressDetector
         lock (Gate)
         {
             _selfCheckFailure = failure;
+            throw BlindFailure(failure);
         }
-
-        throw new InvalidOperationException(BlindMessage(failure));
     }
 
     /// <summary>
@@ -232,7 +232,7 @@ internal static class TestEgressDetector
         var failure = await ObserveAsync(requireDns: true, finalizing: true).ConfigureAwait(false);
         TestEgressReport? report = null;
         EgressViolation[] recorded;
-        string? blindDetail;
+        InvalidOperationException? blindFailure = null;
 
         lock (Gate)
         {
@@ -257,28 +257,28 @@ internal static class TestEgressDetector
                     Record(violation);
                 }
 
+                if (!_selfCheckPassed && _selfCheckFailure is { } blindDetail)
+                {
+                    blindFailure = BlindFailure(blindDetail);
+                }
+
                 report = new TestEgressReport(
                     typeof(TestEgressDetector).Assembly.GetName().Name ?? "tests",
                     DetectorName,
                     _selfCheckPassed ? "passed" : "failed",
-                    !_selfCheckPassed,
+                    _blind,
                     _connectsTotal,
                     _loopbackConnects,
                     _dnsLookups,
                     _pendingConnects,
                     [.. Violations],
                     [],
-                    [.. Violations.Select(violation => violation.Describe())]
+                    []
                 );
 
-                blindDetail = _selfCheckPassed ? null : _selfCheckFailure;
                 _reportWritten = true;
                 _sealedReport = report;
                 TestEgressReportWriter.Write(report);
-            }
-            else
-            {
-                blindDetail = null;
             }
 
             recorded = Recorded();
@@ -292,9 +292,9 @@ internal static class TestEgressDetector
 
         SignalSealed();
 
-        if (blindDetail is not null)
+        if (blindFailure is not null)
         {
-            throw new InvalidOperationException(BlindMessage(blindDetail));
+            throw blindFailure;
         }
 
         if (recorded.Length > 0)
@@ -490,8 +490,14 @@ internal static class TestEgressDetector
         }
     }
 
-    private static string BlindMessage(string detail) =>
-        "egress detector blind: " + detail + " (the runtime activity source or its peer tags changed)";
+    // Called under Gate, only when reporting blindness.
+    private static InvalidOperationException BlindFailure(string detail)
+    {
+        _blind = true;
+        return new InvalidOperationException(
+            "egress detector blind: " + detail + " (the runtime activity source or its peer tags changed)"
+        );
+    }
 
     /// <summary>
     /// Starts a test-owned activity on the probe source and requires this listener's stop callback to see it.
@@ -632,13 +638,18 @@ internal static class TestEgressDetector
     {
         var line = violation.Describe();
         var reason = neverCompleted ? " (after session seal, never completed)" : " (after session seal)";
-        TestEgressReport? updated = null;
 
         lock (Gate)
         {
+            // TUnit can redirect Console.Error into a test result that will never be published.
+            using (var stderr = new StreamWriter(Console.OpenStandardError()))
+            {
+                stderr.WriteLine(line);
+            }
+
             if (_sealedReport is { } report)
             {
-                updated = report with
+                var updated = report with
                 {
                     SealViolations =
                     [
@@ -652,17 +663,11 @@ internal static class TestEgressDetector
                     Printed = [.. report.Printed, line],
                 };
                 _sealedReport = updated;
+                TestEgressReportWriter.Write(updated);
             }
-        }
 
-        if (updated is not null)
-        {
-            TestEgressReportWriter.Write(updated);
+            Environment.FailFast(line + reason);
         }
-
-        Console.Error.WriteLine(line);
-        Console.Error.Flush();
-        Environment.FailFast(line + reason);
     }
 
     private static void Record(EgressViolation violation)

@@ -23,6 +23,7 @@ module EvidenceGuard =
           Line: int
           Id: string
           Mutation: string
+          MutationCodes: string list
           Test: string
           RedCell: MdCell
           GreenCell: MdCell
@@ -34,14 +35,18 @@ module EvidenceGuard =
 
     let private canonicalHeader = [ "Id"; "Mutation"; "Test"; "Red log"; "Green log"; "Result" ]
 
-    let private sharedIdOfResult (result: string) : string option =
-        match textFields [| ";"; ":" |] result with
-        | [ kind; marker; id ] when kind = "red" && marker = "shared-signature" && not (String.IsNullOrWhiteSpace id) ->
-            Some id
-        | _ -> None
+    let private sharedPrefix = "red; shared-signature: "
 
-    let private isRedResult (result: string) : bool =
-        result = "red" || (sharedIdOfResult result).IsSome
+    /// A `shared-signature` result cell names one of the table's own mutation ids exactly; the cell is compared
+    /// whole for each known id, so nothing is split out of it.
+    let private sharedTarget (ids: Set<string>) (result: string) : string option =
+        if String.Equals(result, "red", StringComparison.Ordinal) then None
+        else ids |> Set.toList |> List.tryFind (fun id -> String.Equals(result, sharedPrefix + id, StringComparison.Ordinal))
+
+    let private isRedResult (ids: Set<string>) (result: string) : bool =
+        String.Equals(result, "red", StringComparison.Ordinal)
+        || (sharedTarget ids result).IsSome
+        || System.IO.Enumeration.FileSystemName.MatchesSimpleExpression((sharedPrefix + "?*").AsSpan(), result.AsSpan(), ignoreCase = false)
 
     let private hasPathSegment (segment: string) (url: string) : bool =
         let rec climb (current: string) =
@@ -68,12 +73,11 @@ module EvidenceGuard =
     let private collectTables
         (evidenceDocs: (string * MdFile) list)
         (legacy: Set<string>)
-        : EvidenceFinding list * Row list * int * int * HashSet<int> =
+        : EvidenceFinding list * Row list * int * HashSet<int> =
         let findings = ResizeArray<EvidenceFinding>()
         let rows = ResizeArray<Row>()
         let allowedRows = HashSet<int>()
         let mutable canonicalTables = 0
-        let mutable redRows = 0
 
         for relativePath, file in evidenceDocs do
             let isLegacy = legacy.Contains(Path.GetFileName relativePath)
@@ -115,13 +119,11 @@ module EvidenceGuard =
                                       Line = row.Line
                                       Id = cells.[0]
                                       Mutation = cells.[1]
+                                      MutationCodes = cellArray.[1].Codes
                                       Test = cells.[2]
                                       RedCell = cellArray.[3]
                                       GreenCell = cellArray.[4]
                                       Result = cells.[5] }
-
-                                if isRedResult rowRecord.Result then
-                                    redRows <- redRows + 1
 
                                 rows.Add rowRecord
 
@@ -144,14 +146,19 @@ module EvidenceGuard =
                         if not allowed then
                             add link.Line (sprintf "log link '%s' is outside canonical log cells" link.Url)
 
-        List.ofSeq findings, List.ofSeq rows, canonicalTables, redRows, allowedRows
+        List.ofSeq findings, List.ofSeq rows, canonicalTables, allowedRows
 
-    let private harnessCaseOfCite (cite: string) : string option =
-        let fields = textFields [| ":" |] cite
+    /// The log kind follows the Test cite: `harness:<case>` uses `.json` logs, TUnit cites use `.trx` logs.
+    let private citeKind (row: Row) : string =
+        if System.IO.Enumeration.FileSystemName.MatchesSimpleExpression("harness:?*".AsSpan(), row.Test.AsSpan(), ignoreCase = false) then
+            "harness"
+        else
+            "trx"
 
-        match fields with
-        | "harness" :: rest -> Some(String.Join(":", rest))
-        | _ -> None
+    /// One cite matches one log entry exactly: `harness:<case>` for harness JSON, the TRX full name otherwise.
+    let private citeMatches (kind: string) (cite: string) (name: string) : bool =
+        if kind = "harness" then String.Equals(cite, "harness:" + name, StringComparison.Ordinal)
+        else String.Equals(cite, name, StringComparison.Ordinal)
 
     let private logSuffix (kind: string) (color: string) =
         if kind = "harness" then "." + color + ".json" else "." + color + ".trx"
@@ -213,43 +220,59 @@ module EvidenceGuard =
             let code, _, _ = gitRaw root [ "merge-base"; "--is-ancestor"; "--end-of-options"; commit; "HEAD" ]
             code = 0
 
-    let private gitShowLines (cache: Dictionary<string * string, string list option>) (root: string) (commit: string) (path: string) : string list option =
-        match cache.TryGetValue((commit, path)) with
-        | true, value -> value
-        | _ ->
-            let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; commit + ":" + path ]
-            let value = if code = 0 then Some(textLines stdout) else None
-            cache.[(commit, path)] <- value
-            value
+    /// True when line `line` of `path` at `commit` is exactly `expected`. `git blame --porcelain -L n,n` prints
+    /// the one line as data (a TAB-prefixed content line), so the whole line is compared instead of split out.
+    let private blameLineIs (root: string) (commit: string) (path: string) (line: int) (expected: string) : bool =
+        if line < 1 then false
+        else
+            let result =
+                Proc.runCaptureIn root "git" [ "blame"; "--porcelain"; "-L"; sprintf "%d,%d" line line; commit; "--"; path ]
 
-    let private workingLine (root: string) (path: string) (line: int) : string option =
+            result.ExitCode = 0
+            && (Output.nonEmptyLines result.Stdout |> Array.contains ("\t" + expected))
+
+    /// Scratch fixtures are not git repositories; the working-tree line is compared whole there.
+    let private workingLineIs (root: string) (path: string) (line: int) (expected: string) : bool =
         let fullPath = Path.Combine(root, path)
 
-        if not (File.Exists fullPath) then None
+        if line < 1 || not (File.Exists fullPath) then false
         else
-            let lines = textLines (File.ReadAllText fullPath)
-            if line >= 1 then List.tryItem (line - 1) lines else None
+            let lines = Output.nonEmptyLines (File.ReadAllText fullPath)
+            lines.Length >= line && String.Equals(lines.[line - 1], expected, StringComparison.Ordinal)
 
     let private shaMatches (actual: string option) (expected: string) : bool =
         match actual with
         | Some value -> String.Equals(value, expected, StringComparison.OrdinalIgnoreCase)
         | None -> false
 
+    /// The v1 manifest is read once per scan: the row checks also need it to tell a frozen v1 row (`.txt` logs)
+    /// from a frozen v2 row (descriptor plus `.json`/`.trx` logs).
+    let private readManifestState (root: string) : Map<string, string> * string option * string option =
+        let manifestFull = Path.Combine(root, manifestPath)
+
+        if not (File.Exists manifestFull) then Map.empty, None, None
+        else
+            let text = File.ReadAllText manifestFull
+
+            match readManifest manifestFull with
+            | Ok value -> value, None, Some text
+            | Error message -> Map.empty, Some message, Some text
+
+    /// HEAD bytes of every manifested path, read as raw bytes through one `git cat-file --batch` process, so an
+    /// invalid or truncated UTF-8 encoding can never change the digest the manifest pins.
+    let private headBlobDigests (root: string) (paths: string list) : (string * string) list =
+        if paths.IsEmpty || not (isRepoRoot root) then []
+        else Proc.gitBlobSha256 root (paths |> List.map (fun path -> "HEAD:" + path))
+
     let rec private manifestFindings
         (root: string)
         (baseInfo: BaseInfo)
         (evidenceFiles: string list)
+        (manifest: Map<string, string>)
+        (manifestError: string option)
+        (manifestText: string option)
         : EvidenceFinding list =
         let findings = ResizeArray<EvidenceFinding>()
-        let manifestFull = Path.Combine(root, manifestPath)
-        let headExists = File.Exists manifestFull
-
-        let manifest, manifestError =
-            if not headExists then Map.empty, None
-            else
-                match readManifest manifestFull with
-                | Ok value -> value, None
-                | Error message -> Map.empty, Some message
 
         let baseManifest =
             match baseInfo.MergeBase with
@@ -257,8 +280,6 @@ module EvidenceGuard =
                 let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; merge + ":" + manifestPath ]
                 if code = 0 then Some stdout else None
             | None -> None
-
-        let manifestText = if headExists then Some(File.ReadAllText manifestFull) else None
 
         let add line message = findings.Add(finding "MUT.v1-manifest" manifestPath line message)
 
@@ -279,19 +300,18 @@ module EvidenceGuard =
         | Some _ -> ()
         | None ->
             if not manifest.IsEmpty then
-                let isRepo = isRepoRoot root
+                let headDigests = headBlobDigests root (manifest |> Map.toList |> List.map fst)
 
                 for KeyValue(path, expected) in manifest do
                     let full = Path.Combine(root, path)
                     let workingOk = shaMatches (fileSha256 full) expected
 
                     let headOk =
-                        if not isRepo then true
+                        if not (isRepoRoot root) then true
                         else
-                            let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; "HEAD:" + path ]
-
-                            if code <> 0 then false
-                            else shaMatches (Some(sha256Hex (utf8Bytes stdout))) expected
+                            match headDigests |> List.tryFind (fun (revision, _) -> String.Equals(revision, "HEAD:" + path, StringComparison.Ordinal)) with
+                            | Some(_, digest) -> shaMatches (Some digest) expected
+                            | None -> false
 
                     if not workingOk || not headOk then
                         findings.Add(
@@ -330,8 +350,8 @@ module EvidenceGuard =
         let frozenList, _ = frozenFor root baseInfo
         let frozenSet = Set.ofList frozenList
         let headStems = headFrozenStems root
-        let mergedIds = mergeBaseIds root baseInfo
-        let legacy, legacyFindings = legacyFor root baseInfo mergedIds
+        let mergedStems = mergeBaseIds root baseInfo
+        let legacy, legacyFindings = legacyFor root baseInfo mergedStems
 
         let evidenceMarkdown = Repo.enumerateSourceFiles root [ EvidenceDirectory ] [ ".md" ]
         let evidenceFiles = Repo.enumerateSourceFiles root [ EvidenceDirectory ] [ ".trx"; ".json"; ".txt" ]
@@ -358,7 +378,9 @@ module EvidenceGuard =
                 | Some file -> Some(relative, file)
                 | None -> None)
 
-        let tableFindings, rows, canonicalTables, redRows, _ = collectTables evidenceDocs legacy
+        let tableFindings, rows, canonicalTables, _ = collectTables evidenceDocs legacy
+        let ids = rows |> List.map (fun row -> row.Id) |> Set.ofList
+        let redRows = rows |> List.filter (fun row -> isRedResult ids row.Result) |> List.length
         findings.AddRange legacyFindings
         findings.AddRange tableFindings
 
@@ -373,10 +395,10 @@ module EvidenceGuard =
         | Some message -> findings.Add(finding "MUT.base-unresolved" FrozenRelative 0 message)
         | None -> ()
 
-        findings.AddRange(manifestFindings root baseInfo evidenceFiles)
+        let manifest, manifestError, manifestText = readManifestState root
+        findings.AddRange(manifestFindings root baseInfo evidenceFiles manifest manifestError manifestText)
 
         let cited = HashSet<string>(StringComparer.Ordinal)
-        let showCache = Dictionary<string * string, string list option>()
         let notes = ResizeArray<string>()
         let mutable fallbackRows = 0
         let cleanRows = Dictionary<string, ResizeArray<Row>>()
@@ -386,7 +408,7 @@ module EvidenceGuard =
             let result = row.Result
             let redNotRun = row.RedCell.Text = "not run"
             let greenNotRun = row.GreenCell.Text = "not run"
-            let resultRed = isRedResult result
+            let resultRed = isRedResult ids result
             let resultNotRun = result = "not run"
             let before = findings.Count
 
@@ -403,27 +425,50 @@ module EvidenceGuard =
 
             if resultRed && not redNotRun && not greenNotRun then
                 let frozen = frozenSet.Contains row.GoalStem
-                let citeKind =
-                    match harnessCaseOfCite row.Test with
-                    | Some _ -> "harness"
-                    | None -> "trx"
+                let kind = citeKind row
 
                 if frozen then
                     if not (isLogIdValid row.Id) then
                         add "MUT.log-name" row.EvidencePath row.Line "mutation id must be a safe file name"
 
-                    for color, cell in [ "red", row.RedCell; "green", row.GreenCell ] do
-                        let expected = row.GoalStem + "/mutations/" + row.Id + "." + color + ".txt"
+                    // Fail closed: a frozen row whose two `.txt` logs are manifested is a v1 row; every other
+                    // frozen row is v2 and must carry its descriptor plus the v2 log names for its log kind.
+                    let v1Relative color = row.GoalStem + "/mutations/" + row.Id + "." + color + ".txt"
 
-                        match cell.Links with
-                        | [ target ] when target = expected ->
-                            let resolved = EvidenceDirectory + "/" + target
-                            cited.Add resolved |> ignore
-                            if not (File.Exists(Path.Combine(root, resolved))) then
-                                add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
-                        | _ ->
-                            add "MUT.log-name" row.EvidencePath row.Line
-                                (sprintf "log link must be '%s' relative to docs/evidence" expected)
+                    let isV1Row =
+                        manifest.ContainsKey(EvidenceDirectory + "/" + v1Relative "red")
+                        && manifest.ContainsKey(EvidenceDirectory + "/" + v1Relative "green")
+
+                    if isV1Row then
+                        for color, cell in [ "red", row.RedCell; "green", row.GreenCell ] do
+                            let expected = v1Relative color
+
+                            match cell.Links with
+                            | [ target ] when target = expected ->
+                                let resolved = EvidenceDirectory + "/" + target
+                                cited.Add resolved |> ignore
+                                if not (File.Exists(Path.Combine(root, resolved))) then
+                                    add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
+                            | _ ->
+                                add "MUT.log-name" row.EvidencePath row.Line
+                                    (sprintf "log link must be '%s' relative to docs/evidence" expected)
+                    else
+                        let descriptorRelative = EvidenceDirectory + "/" + row.GoalStem + "/mutations/" + row.Id + ".json"
+                        let required = ResizeArray<string>([ descriptorRelative ])
+
+                        for color, cell in [ "red", row.RedCell; "green", row.GreenCell ] do
+                            let expected = row.GoalStem + "/mutations/" + row.Id + logSuffix kind color
+
+                            match cell.Links with
+                            | [ target ] when target = expected -> required.Add(EvidenceDirectory + "/" + target)
+                            | _ ->
+                                add "MUT.log-name" row.EvidencePath row.Line
+                                    (sprintf "log link must be '%s' relative to docs/evidence" expected)
+
+                        for relative in required do
+                            cited.Add relative |> ignore
+                            if not (File.Exists(Path.Combine(root, relative))) then
+                                add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" relative)
                 else
                     let descriptorRelative = EvidenceDirectory + "/" + row.GoalStem + "/mutations/" + row.Id + ".json"
                     let descriptorFull = Path.Combine(root, descriptorRelative)
@@ -434,8 +479,8 @@ module EvidenceGuard =
                         else
                             Error "mutation id must be a safe file name"
 
-                    let redResolved = resolveLogCell root row citeKind "red" row.RedCell add cited
-                    let greenResolved = resolveLogCell root row citeKind "green" row.GreenCell add cited
+                    let redResolved = resolveLogCell root row kind "red" row.RedCell add cited
+                    let greenResolved = resolveLogCell root row kind "green" row.GreenCell add cited
 
                     let redPath = redResolved |> Option.map (fun value -> Path.Combine(root, value))
                     let greenPath = greenResolved |> Option.map (fun value -> Path.Combine(root, value))
@@ -458,11 +503,10 @@ module EvidenceGuard =
                     match descriptor with
                     | Ok value ->
                         let expected = sprintf "%s:%d" value.Mutation.Path value.Mutation.Line
-                        let tokens = textFields [| " "; "\t" |] row.Mutation
 
-                        if not (List.contains expected tokens) then
+                        if not (List.contains expected row.MutationCodes) then
                             add "MUT.mutation-cell" row.EvidencePath row.Line
-                                (sprintf "Mutation cell must contain '%s'" expected)
+                                (sprintf "Mutation cell must carry the code span '%s'" expected)
                     | Error _ -> ()
 
                     match descriptor with
@@ -484,39 +528,23 @@ module EvidenceGuard =
                             let oldLine = value.Mutation.Old
 
                             if isAncestor root value.Commit then
-                                match gitShowLines showCache root value.Commit path with
-                                | None ->
-                                    add "MUT.old-text" descriptorRelative 0 (sprintf "git show %s:%s failed" value.Commit path)
-                                | Some lines ->
-                                    match List.tryItem (line - 1) lines with
-                                    | Some text when text = oldLine -> ()
-                                    | Some text ->
-                                        add "MUT.old-text" descriptorRelative 0
-                                            (sprintf "line %d of %s at %s is '%s', not the logged old line" line path value.Commit text)
-                                    | None ->
-                                        add "MUT.old-text" descriptorRelative 0
-                                            (sprintf "line %d does not exist in %s at %s" line path value.Commit)
+                                if not (blameLineIs root value.Commit path line oldLine) then
+                                    add "MUT.old-text" descriptorRelative 0
+                                        (sprintf "line %d of %s at %s is not the logged old line" line path value.Commit)
                             else
-                                let headLine =
-                                    if isRepoRoot root then
-                                        gitShowLines showCache root "HEAD" path
-                                        |> Option.bind (fun lines -> List.tryItem (line - 1) lines)
-                                    else
-                                        workingLine root path line
+                                let headMatches =
+                                    if isRepoRoot root then blameLineIs root "HEAD" path line oldLine
+                                    else workingLineIs root path line oldLine
 
-                                match headLine with
-                                | Some text when text = oldLine -> fallbackRows <- fallbackRows + 1
-                                | Some text ->
+                                if headMatches then fallbackRows <- fallbackRows + 1
+                                else
                                     add "MUT.commit-unknown" descriptorRelative 0
-                                        (sprintf "commit %s is not an ancestor of HEAD and HEAD line %d is '%s', not the logged old line" value.Commit line text)
-                                | None ->
-                                    add "MUT.commit-unknown" descriptorRelative 0
-                                        (sprintf "commit %s is not an ancestor of HEAD and %s:%d does not exist at HEAD" value.Commit path line)
+                                        (sprintf "commit %s is not an ancestor of HEAD and %s:%d does not hold the logged old line at HEAD" value.Commit path line)
 
                     let redData =
                         match redPath with
                         | Some path when File.Exists path ->
-                            match loadLog path citeKind with
+                            match loadLog path kind with
                             | Ok data ->
                                 let relative = redResolved |> Option.defaultValue ""
                                 redInfos.Add(row, relative, data)
@@ -529,7 +557,7 @@ module EvidenceGuard =
                     let greenData =
                         match greenPath with
                         | Some path when File.Exists path ->
-                            match loadLog path citeKind with
+                            match loadLog path kind with
                             | Ok data -> Some(Ok data)
                             | Error message ->
                                 add "MUT.format" (greenResolved |> Option.defaultValue "") 0 message
@@ -539,11 +567,9 @@ module EvidenceGuard =
                     let citePresent (cite: string) (data: LogData) : bool =
                         match data with
                         | TrxData summary ->
-                            summary.Results |> List.exists (fun item -> TestTrx.fullName item = cite)
+                            summary.Results |> List.exists (fun item -> citeMatches "trx" cite (TestTrx.fullName item))
                         | HarnessData cases ->
-                            match harnessCaseOfCite cite with
-                            | Some name -> cases |> List.exists (fun item -> item.Name = name)
-                            | None -> false
+                            cases |> List.exists (fun item -> citeMatches "harness" cite item.Name)
 
                     let testData = redData |> Option.bind (function Ok data -> Some data | Error _ -> None)
                     let testData =
@@ -568,10 +594,7 @@ module EvidenceGuard =
                             let failsAllCases =
                                 cases |> List.exists (fun item -> not item.Passed)
 
-                            let citedFails =
-                                match harnessCaseOfCite row.Test with
-                                | Some name -> cases |> List.exists (fun item -> item.Name = name && not item.Passed)
-                                | None -> false
+                            let citedFails = cases |> List.exists (fun item -> citeMatches "harness" row.Test item.Name && not item.Passed)
 
                             if not failsAllCases || not citedFails then
                                 add "MUT.red-not-failed" (redResolved |> Option.defaultValue "") 0
@@ -588,10 +611,7 @@ module EvidenceGuard =
                         | HarnessData cases ->
                             let allPass = cases |> List.forall (fun item -> item.Passed)
 
-                            let citedPass =
-                                match harnessCaseOfCite row.Test with
-                                | Some name -> cases |> List.exists (fun item -> item.Name = name && item.Passed)
-                                | None -> false
+                            let citedPass = cases |> List.exists (fun item -> citeMatches "harness" row.Test item.Name && item.Passed)
 
                             if not allPass || not citedPass then
                                 add "MUT.green-not-passed" (greenResolved |> Option.defaultValue "") 0
@@ -653,7 +673,7 @@ module EvidenceGuard =
 
         let admissible (entries: (Row * string * LogData) list) : bool =
             let rows = entries |> List.map (fun (row, _, _) -> row)
-            let ids = rows |> List.map (fun row -> row.Id)
+            let groupIds = rows |> List.map (fun row -> row.Id) |> Set.ofList
 
             rows.Length = entries.Length
             && entries
@@ -664,9 +684,9 @@ module EvidenceGuard =
             && (rows |> List.map (fun row -> row.EvidencePath) |> List.distinct |> List.length) = 1
             && distinctDescriptors rows
             && entries
-               |> List.forall (fun (row, _, data) ->
-                   match sharedIdOfResult row.Result with
-                   | Some target -> target <> row.Id && List.contains target ids
+               |> List.forall (fun (row, _, _) ->
+                   match sharedTarget groupIds row.Result with
+                   | Some target -> not (String.Equals(target, row.Id, StringComparison.Ordinal))
                    | None -> false)
             && entries |> List.forall (fun (row, _, data) -> singleFailedCite row data)
 
@@ -674,20 +694,20 @@ module EvidenceGuard =
             let _, entries = group
             let entryList = List.ofSeq entries
             let rows = entryList |> List.map (fun (row, _, _) -> row)
-            let ids = rows |> List.map (fun row -> row.Id) |> List.distinct
+            let groupIds = rows |> List.map (fun row -> row.Id) |> List.distinct
 
-            if ids.Length > 1 then
+            if groupIds.Length > 1 then
                 if admissible entryList then
-                    notes.Add(sprintf "INFO shared-signature %s" (String.concat ", " ids))
+                    notes.Add(sprintf "INFO shared-signature %s" (String.concat ", " groupIds))
                 else
                     for row, relative, _ in entryList do
                         findings.Add(
                             finding "MUT.duplicate-output" relative 0
-                                (sprintf "same red signature as another id in [%s]" (String.concat ", " ids))
+                                (sprintf "same red signature as another id in [%s]" (String.concat ", " groupIds))
                         )
             else
                 for row, relative, _ in entryList do
-                    if (sharedIdOfResult row.Result).IsSome then
+                    if (sharedTarget (Set.ofList groupIds) row.Result).IsSome then
                         findings.Add(
                             finding "MUT.duplicate-output" relative 0
                                 "shared-signature does not name a colliding log"
@@ -702,7 +722,7 @@ module EvidenceGuard =
                 if not (legacy.Contains legacyKey) && not (cited.Contains relative) then
                     findings.Add(finding "MUT.orphan-log" relative 0 "file is not cited by any mutation-proof row")
 
-        findings.AddRange(lifecycleFindings root designRows goalEntries headStems mergedIds)
+        findings.AddRange(lifecycleFindings root designRows goalEntries headStems mergedStems)
 
         let sorted =
             findings
@@ -718,6 +738,9 @@ module EvidenceGuard =
           Findings = sorted }
 
     let scan (root: string) : EvidenceFinding list = (scanCore root).Findings
+
+    /// The `INFO`/`WARN` notes the scan derived (a self-test reads one by exact equality).
+    let notes (root: string) : string list = (scanCore root).Notes
 
     let summary (root: string) : string =
         let state = scanCore root

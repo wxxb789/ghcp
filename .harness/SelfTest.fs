@@ -354,7 +354,7 @@ module SelfTest =
                 ()
 
     let private initGitTree (root: string) : unit =
-        writeFixtureFile root ".harness/evidence-legacy.txt" "# no legacy evidence in this history\n"
+        writeFixtureFile root ".harness/evidence-legacy.json" "{\"schema\":1,\"entries\":[]}\n"
         runGit root [ "init"; "-q"; "-b"; "main" ] |> ignore
 
     let private initTempGitTree (root: string) (environment: (string * string option) list) =

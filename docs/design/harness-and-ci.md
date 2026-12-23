@@ -430,9 +430,13 @@ Design:
 - Canary tests catch their expected connect exception and pass without a detector, so only the
   `[AfterEvery(Test)]` hook can fail them, and the failure reason contains the `EGRESS` line.
 - Report: `$GHCP_TEST_EGRESS_DIR/<assembly>-<pid>.json` (`schema_version: 1`, including
-  `pending_connects`), written before the session hook throws. `test` and `test --aot` require
-  exactly one report per suite, with `self_check: passed` and no violations, so enforcement does not
-  depend on how TUnit treats a throwing hook. The written report is the pre-guard snapshot, so the
+  `pending_connects`, `blind`, `sealViolations` and `printed`), written before the session hook
+  throws. `blind` is true only when the blindness path itself is taken (never derived from
+  `self_check`), and `printed` records only the lines the detector actually wrote to
+  `Console.Error`, at the write site. The canary compares `printed` to the case's expected lines by
+  exact equality and checks a captured stderr line by whole-line equality. `test` and `test --aot`
+  require exactly one report per suite, with `self_check: passed` and no violations, so enforcement
+  does not depend on how TUnit treats a throwing hook. The written report is the pre-guard snapshot, so the
   exit code is the authority for anything after the seal: a non-loopback stop, and a post-seal start
   that is still running at exit, kill the process (fail-fast), while a loopback or unix peer is
   allowed.
@@ -515,19 +519,26 @@ Design:
     `XDocument`. JIT/AOT equality compares TRX `total`. A missing or unparsable TRX is a failure.
   - `v1` logs (`<id>.red.txt`/`<id>.green.txt`) are frozen by `docs/evidence/v1-manifest.json`
     (`{schema:1, files:{"<repo path>": "<sha256>"}}`). `MUT.v1-tampered` checks working-tree bytes
-    and the HEAD blob; `MUT.v1-new` rejects unlisted v1 logs; `MUT.v1-manifest` rejects a manifest
-    that differs from its copy at the evidence base.
+    and the HEAD blob, the latter as the exact blob bytes read from one `git cat-file --batch`
+    session (never a UTF-8 decode and re-encode); `MUT.v1-new` rejects unlisted v1 logs;
+    `MUT.v1-manifest` rejects a manifest that differs from its copy at the evidence base.
 - Size: at most 256 KiB per file (`MUT.size`).
 - Table: `## Mutation proofs` with `| Id | Mutation | Test | Red log | Green log | Result |`.
   - The log cells link to `<goal>/mutations/<id>.{red,green}.{trx,json}` relative to the evidence
     file. Only these two columns may link mutation logs in non-legacy evidence.
   - `Test` holds `className + "." + testName` from TRX (the TUnit display name, including
     parameterized arguments), or `harness:<case>` for `self-test --json` logs, where `<case>` is the
-    exact `name` of a case in that report; a case name may contain `/` segments.
+    exact `name` of a case in that report; a case name may contain `/` segments. The log kind is the
+    cell's own link extension (`.json` harness, `.trx` TUnit), so no cite text is split.
+  - The `Mutation` cell carries the descriptor coordinate as one code span, `` `<path>:<line>` ``;
+    `MUT.mutation-cell` requires that exact span, and no cell text is split into tokens.
+  - `Result` is exactly `red`, `not run`, or `red; shared-signature: <id>` for one of the table's own
+    mutation ids, compared whole; anything else is `MUT.not-run`.
   - A row without logs says `not run`.
 - Rules: `MUT.log-missing`, `MUT.log-name`, `MUT.not-run`, `MUT.orphan-log`, `MUT.format` (schema),
-  `MUT.single-change`, `MUT.mutation-cell`, `MUT.commit-unknown`, `MUT.old-text` (line `<line>` of
-  `git show <commit>:<path>` equals `<old>`), `MUT.header-mismatch`, `MUT.test-name`,
+  `MUT.single-change`, `MUT.mutation-cell`, `MUT.commit-unknown`, `MUT.old-text` (`git blame
+  --porcelain -L <line>,<line> <commit> -- <path>` prints line `<line>` as data and it must equal
+  `<old>` whole), `MUT.header-mismatch`, `MUT.test-name`,
   `MUT.red-not-failed`, `MUT.green-not-passed`, `MUT.duplicate-output` (sorted `(className,
   testName, outcome, ErrorInfo/Message)` signatures), `MUT.size`,
   `MUT.noncanonical-table`, `MUT.legacy-entry`, `MUT.lifecycle`, `MUT.base-unresolved`,
@@ -537,6 +548,10 @@ Design:
   never admissible for a group run.
 - Frozen goals, listed in `.harness/evidence-frozen.txt` and read at `git merge-base HEAD <base>`,
   keep v1 logs and skip only their per-row descriptor checks; links and hashes are still checked.
+  A frozen row is v1 exactly when both `.txt` logs are in `docs/evidence/v1-manifest.json`; every
+  other frozen row is v2 and must cite `<id>.json` plus `<id>.{red,green}.{json,trx}` exactly, with
+  the descriptor and both logs present (`MUT.log-name`/`MUT.log-missing`). This keeps a frozen v2
+  goal (including 0002e itself, read at `HEAD` on push) free of v1-name errors.
   - The base is `GHCP_EVIDENCE_BASE`, else `origin/main`, else `main`. CI sets it to the PR base SHA
     on `pull_request`, to `HEAD` (the squash commit) on push or dispatch on `main`, and to
     `origin/main` for other refs.
@@ -546,15 +561,19 @@ Design:
     that are merged at the base count as frozen.
   - A set but unresolvable `GHCP_EVIDENCE_BASE` is `MUT.base-unresolved`. An unset one with no `main`
     freezes nothing and prints `WARN`.
-- Legacy: pre-format evidence files are listed per file in `.harness/evidence-legacy.txt` and must
-  not contain a canonical table. They are 0001, 0002, 0003, 0019 (non-canonical
+- Legacy: pre-format evidence files are listed per file in `.harness/evidence-legacy.json`
+  (`{schema:1, entries:[{name, reason, rejected:[<rule id>]}]}`, read with STJ; 0002e migrated it from
+  the two-field text list, whose reader needed `Microsoft.VisualBasic.FileIO.TextFieldParser`) and
+  must not contain a canonical table. They are 0001, 0002, 0003, 0019 (non-canonical
   `| Mutation (log) | Run | ...` table), the m365 spike, and 0002b. 0002b's canonical table was
   rejected under `MUT.format` (short/dirty commit headers) and `MUT.commit-unknown` (pre-rebase SHAs
   with changed lines at HEAD), so its header was renamed to the legacy form
   `| Id | Mutation | Test | Red log | Green log | Result (pre-0002c) |` and its mutations were not
   re-run. Legacy mutation directories are excluded from the orphan and duplicate-output scans.
   Every legacy entry needs a reason and an already-merged file at the merge base. After bootstrap
-  the list may shrink but cannot gain entries.
+  the list may shrink but cannot gain entries. At a base without the JSON list the closed baseline
+  is the six-name bootstrap set; the `0004` admission exception reads the entry's `rejected` rule
+  ids, never its reason text.
 - Implementation: `EvidenceGuard.fs` reads tables and checks rows, `EvidenceResults.fs` holds the
   Markdown model, mutation descriptors, harness JSON results and v1 manifest readers,
   `TestTrx.fs` reads TRX with `XDocument`, and `EvidenceLifecycle.fs` resolves history, goal ids,
@@ -657,19 +676,23 @@ The PR that merges a goal must, in the same squash commit:
 3. append its stem to `.harness/evidence-frozen.txt`.
 
 Every goal PR's squash title is `<type>: Goal NNNN <title> (#N)`; `evidence-guard` derives merged goals from it.
-Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`). The push run prints `WARN` when the head adds a stem to the frozen list and `HEAD`'s subject does
-not match the regex for that stem.
+Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`). The push run prints `WARN` when the head adds a stem to the frozen list and no first-parent subject names it.
 
 The canonical goal file starts with an H1 title, a blank line and a top-level paragraph beginning
-with `Status:`. `scrape-guard` recognizes ATX and Setext H1 headings. The status word in the file
-and the table must be exactly `Done`, `Ready`, `Blocked` or `Provisional`. A note may follow the
-word, separated by whitespace; punctuation attached to a status word is invalid. `MUT.lifecycle`
-also fails when the goal file, goal table and frozen list disagree about `Done`, or when a merged
-goal is not `Done` in all three.
-A goal is merged when
-`git log --first-parent $(git merge-base HEAD <base>)` (the same merge base as the frozen list) has a squash subject `<type>: Goal NNNN... (#N)`. 0002c backfills
-every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once it lands; the
-0002c merging PR also flips 0002c itself to `Done` and appends its stem.
+with `Status:`. `scrape-guard` recognizes ATX and Setext H1 headings. The status word is read from
+the Markdig parse the analyzer child returns: `ScrapeChecks.readGoalStatus` is the one binding that
+applies `GoalStatus.firstWord` to the paragraph's literal, and `EvidenceLifecycle` consumes the
+resulting `statusWord` field. A note may follow the word, separated by whitespace; punctuation
+attached to a status word is invalid. The goal-table cell is compared whole against the closed
+status set, so a cell with a note is not `Done` (fail-closed). `MUT.lifecycle` also fails when the
+goal file, goal table and frozen list disagree about `Done`, or when a merged goal is not `Done` in
+all three.
+A goal is merged when the first-parent history of the merge base (the same merge base as the frozen
+list) has a squash subject that begins with one exact `<type>: Goal NNNN ` prefix. The prefix is
+selected by git itself (`git log --first-parent --format=%s --grep=^<type>: Goal <id> `), so no
+subject text is split or scanned by the harness; the closed `<type>:` set is `SquashTitle.titleKinds`.
+0002c backfills every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once it
+lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its stem.
 
 ## `.harness/` modules
 
@@ -693,8 +716,8 @@ every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
 | `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
 | `EvidenceGuard.fs` | mutation evidence table and row checks over Markdig, TRX/JSON and descriptor data, plus the v1 hash freeze (0002c, 0002e) |
-| `EvidenceLifecycle.fs` | evidence merge base, frozen goals, legacy admission, goal-id stems and lifecycle (0002c, 0002e) |
-| `EvidenceResults.fs` | TRX endpoints through `TestTrx.fs`, harness JSON results, mutation descriptors, Markdown model and v1 manifest readers (0002e) |
+| `EvidenceLifecycle.fs` | evidence merge base, merged-goal selection, frozen goals, legacy JSON admission, goal-id stems and lifecycle (0002c, 0002e) |
+| `EvidenceResults.fs` | TRX endpoints through `TestTrx.fs`, harness JSON results, mutation descriptors, Markdown model (cells carry their code spans and status word) and v1 manifest readers (0002e) |
 | `TestTrx.fs` | XDocument TRX reader: counters, per-test outcomes and duplicate-output signatures (0002e) |
 | `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
 | `HostTypes.fs` | shared `HostFinding` / `HostIdentity` / JSON reader types |
@@ -936,7 +959,7 @@ retired `EvidenceLog` module). The remaining schedule until `0002f`: `NamingGuar
 `SliceDepsGuard`, `CSharpDeclarations`, `WorkflowGuard`, `HarnessCompile`, `Publish`, `Smoke`,
 `SmokeSupport`, `SmokeChat`, `LocGuard`, `Repo`, `Output`, `SelfTest`, `FileTypeGuard`, `Cli`,
 `BenchReport`, `BenchMacro`, `BenchMicro`, `MsBuild`, `Proc`, `LockfileGuard.uiNpmrcFindings`, the
-three `list-format` entries (`loc-ratchet.txt`, `slice-dependencies.txt`, `evidence-legacy.txt`) and
+two `list-format` entries (`loc-ratchet.txt`, `slice-dependencies.txt`) and
 the one RS0030 entry (`Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop`) until `0002f`. Zero
 waivers remain after 0002f. Rule ids: `SCAN.host`, `SCAN.restore`, `SCAN.sdk-mismatch`,
 `SCAN.compilation-error`, `SCAN.inactive-code`, `SCAN.roslyn-behind`, `SCAN.fixture-owner`; `SCRAPE.use`,

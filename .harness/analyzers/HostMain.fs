@@ -204,6 +204,14 @@ module HostMain =
 
             writer.WriteStartObject()
             writer.WriteString("path", path)
+
+            let statusWord, tableStatusWords =
+                try
+                    let _, rawWord, rows = ScrapeChecks.readGoalStatus path
+                    rawWord, Map.ofList rows
+                with _ -> "", Map.empty
+
+            writer.WriteString("statusWord", statusWord)
             writer.WriteStartArray("headings")
 
             for heading in headings do
@@ -266,6 +274,7 @@ module HostMain =
                 for row in bodyRows do
                     writer.WriteStartObject()
                     writer.WriteNumber("line", row.Line + 1)
+                    writer.WriteString("statusWord", (match tableStatusWords.TryFind(row.Line + 1) with Some word -> word | None -> ""))
                     writer.WriteStartArray("cells")
 
                     for cell in markdownChildren row do
@@ -277,6 +286,15 @@ module HostMain =
                             match child with
                             | :? LinkInline as link -> writer.WriteStringValue(if isNull link.Url then "" else link.Url)
                             | :? AutolinkInline as link -> writer.WriteStringValue(link.Url)
+                            | _ -> ()
+
+                        writer.WriteEndArray()
+
+                        writer.WriteStartArray("codes")
+
+                        for child in markdownDescendants cell do
+                            match child with
+                            | :? CodeInline as code -> writer.WriteStringValue(code.Content)
                             | _ -> ()
 
                         writer.WriteEndArray()

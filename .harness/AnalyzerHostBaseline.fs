@@ -111,7 +111,7 @@ module AnalyzerHostBaseline =
                         writer.WriteString("member", "Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop")
                         writeTemporary writer "0002f" "temporary parity waiver until WinRT interop header parsing moves to ast-grep"
                         writer.WriteEndObject()
-                        for file in [ ".harness/loc-ratchet.txt"; ".harness/slice-dependencies.txt"; ".harness/evidence-legacy.txt" ] do
+                        for file in [ ".harness/loc-ratchet.txt"; ".harness/slice-dependencies.txt" ] do
                             writer.WriteStartObject()
                             writer.WriteString("channel", "list-format")
                             writer.WriteString("file", file)
