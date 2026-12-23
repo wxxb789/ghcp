@@ -142,7 +142,7 @@ public sealed class MsalRuntimeBrokerLifetimeTests
             await Assert.That(result.Failure?.Class).IsEqualTo(M365FailureClass.Timeout);
 
             Task dispose = Task.Run(broker.Dispose, ct);
-            await dispose.WaitAsync(TimeSpan.FromSeconds(1), ct);
+            await dispose.WaitAsync(TimeSpan.FromSeconds(1), TimeProvider.System, ct);
             await Assert.That(abi.ShutdownCalls).IsEqualTo(0);
 
             release.Set();

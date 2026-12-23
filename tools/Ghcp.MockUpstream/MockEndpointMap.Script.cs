@@ -101,4 +101,50 @@ public static partial class MockEndpointMap
             AfterBodyGate: step.TryGetProperty("afterBodyGate", out JsonElement afterBodyGate) ? afterBodyGate.GetString() : null,
             Refuse: step.TryGetProperty("refuse", out JsonElement refuse) && refuse.GetBoolean());
     }
+
+    private static bool IsStreaming(byte[] body) => IsStreaming(body, readChatModel: false, out _);
+
+    private static bool IsStreaming(byte[] body, bool readChatModel, out bool s5Model)
+    {
+        var reader = new Utf8JsonReader(body);
+        s5Model = false;
+
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+        {
+            return false;
+        }
+
+        bool streaming = false;
+        bool streamRead = false;
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            if (reader.ValueTextEquals("stream"u8))
+            {
+                streaming = reader.Read() && reader.TokenType == JsonTokenType.True;
+                streamRead = true;
+                if (!streaming || !readChatModel)
+                {
+                    return streaming;
+                }
+            }
+            else if (readChatModel && reader.ValueTextEquals("model"u8))
+            {
+                s5Model = reader.Read() && reader.TokenType == JsonTokenType.String
+                    && reader.ValueTextEquals("claude-sonnet-5"u8);
+                readChatModel = false;
+                if (streamRead)
+                {
+                    return streaming;
+                }
+            }
+            else
+            {
+                reader.Read();
+            }
+
+            reader.Skip();
+        }
+
+        return streaming;
+    }
 }

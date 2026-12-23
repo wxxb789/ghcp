@@ -146,7 +146,7 @@ public sealed class M365BrokerChainTests
                 started.TrySetResult();
                 try
                 {
-                    await Task.Delay(Timeout.Infinite, token);
+                    await Task.Delay(Timeout.InfiniteTimeSpan, time, token);
                 }
                 catch (OperationCanceledException)
                 {
@@ -498,7 +498,7 @@ public sealed class M365BrokerChainTests
                 entered.TrySetResult();
                 try
                 {
-                    await Task.Delay(System.Threading.Timeout.Infinite, token);
+                    await Task.Delay(Timeout.InfiniteTimeSpan, time, token);
                 }
                 catch (OperationCanceledException)
                 {
