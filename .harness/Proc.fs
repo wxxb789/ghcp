@@ -397,26 +397,31 @@ module Proc =
                 let stream = proc.StandardOutput.BaseStream
 
                 let readHeader () =
-                    // Fields are separated by one space and the header ends at LF: `<oid> <type> <size>` or
-                    // `<oid> missing`. The type's first byte and the digits are read straight from the stream.
-                    let mutable field = 0
-                    let mutable size = 0
-                    let mutable missing = false
+                    // Header ends at LF: `<oid> <type> <size>` or `<revspec> missing`. Parse from the end
+                    // after the last space so a revspec containing spaces cannot shift fields, and match
+                    // `missing` on the exact token bytes rather than a single byte.
+                    let tail = ResizeArray<byte>(16)
                     let mutable ended = false
                     let mutable b = stream.ReadByte()
 
                     while not ended && b >= 0 do
                         if b = 10 then ended <- true
-                        elif b = 32 then field <- field + 1
-                        elif field = 1 then missing <- b = 109
-                        elif field = 2 then size <- size * 10 + (b - 48)
+                        elif b = 32 then tail.Clear()
+                        else
+                            tail.Add(byte b)
 
-                        if not ended then b <- stream.ReadByte()
+                        if not ended then
+                            b <- stream.ReadByte()
 
                     if not ended then None
-                    elif missing then Some(true, 0)
-                    elif size < 0 || size > 16 * 1024 * 1024 then failwithf "git cat-file size %d is out of range" size
-                    else Some(false, size)
+                    else
+                        let token = Encoding.ASCII.GetString(tail.ToArray())
+                        if String.Equals(token, "missing", StringComparison.Ordinal) then
+                            Some(true, 0)
+                        else
+                            match Int32.TryParse(token, Globalization.NumberStyles.None, Globalization.CultureInfo.InvariantCulture) with
+                            | true, size when size >= 0 && size <= 16 * 1024 * 1024 -> Some(false, size)
+                            | _ -> failwithf "git cat-file header tail '%s' is invalid" token
 
                 let readBlobDigest size =
                     // Hash while reading: no full-blob buffer, so the exact bytes are consumed once.

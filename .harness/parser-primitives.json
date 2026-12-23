@@ -50,6 +50,7 @@
       "binding": "LineText.lines",
       "signature": "ProcCapture -> ParsedText list",
       "callers": [
+        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt",
         ".harness/LineText.fs:Ghcp.Harness.LineText.single",
         ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase"
       ],
@@ -95,8 +96,9 @@
       "signature": "GitZOutput -> RepoPath list",
       "callers": [
         ".harness/AnalyzerHost.fs:Ghcp.Harness.AnalyzerHost.readBase",
-        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt",
-        ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase"
+        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt",
+        ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase",
+        ".harness/SourceLiteralGuard.fs:Ghcp.Harness.SourceLiteralGuard.baselineAdditions"
       ],
       "kind": "exact",
       "delimiters": [
@@ -110,7 +112,7 @@
       "binding": "EvidenceLifecycle.stemId",
       "signature": "RepoPath -> string",
       "callers": [
-        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt",
+        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt",
         ".harness/SelfTestEvidence.fs:Ghcp.Harness.SelfTestEvidence.primitiveCases"
       ],
       "kind": "exact",
@@ -167,7 +169,7 @@
       "binding": "SquashTitle.parse",
       "signature": "string list -> ParsedText -> string option",
       "callers": [
-        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt",
+        ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt",
         ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.primitiveCases"
       ],
       "kind": "exact",

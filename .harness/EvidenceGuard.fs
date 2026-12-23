@@ -46,7 +46,6 @@ module EvidenceGuard =
     let private isRedResult (ids: Set<string>) (result: string) : bool =
         String.Equals(result, "red", StringComparison.Ordinal)
         || (sharedTarget ids result).IsSome
-        || System.IO.Enumeration.FileSystemName.MatchesSimpleExpression((sharedPrefix + "?*").AsSpan(), result.AsSpan(), ignoreCase = false)
 
     let private hasPathSegment (segment: string) (url: string) : bool =
         let rec climb (current: string) =
@@ -148,9 +147,13 @@ module EvidenceGuard =
 
         List.ofSeq findings, List.ofSeq rows, canonicalTables, allowedRows
 
-    /// The log kind follows the Test cite: `harness:<case>` uses `.json` logs, TUnit cites use `.trx` logs.
+    /// The log kind follows the cell's own link extension: `.json` is a harness case log, `.trx` a TUnit log.
+    /// When the red link carries a trailing `#anchor` or non-log extension, fall back to the green link so a bad
+    /// red link still reports `MUT.log-name` against the row's log kind without splitting `Test`.
     let private citeKind (row: Row) : string =
-        if System.IO.Enumeration.FileSystemName.MatchesSimpleExpression("harness:?*".AsSpan(), row.Test.AsSpan(), ignoreCase = false) then
+        let isJson (link: string) = String.Equals(Path.GetExtension link, ".json", StringComparison.Ordinal)
+
+        if List.exists isJson row.RedCell.Links || List.exists isJson row.GreenCell.Links then
             "harness"
         else
             "trx"
@@ -237,8 +240,30 @@ module EvidenceGuard =
 
         if line < 1 || not (File.Exists fullPath) then false
         else
-            let lines = Output.nonEmptyLines (File.ReadAllText fullPath)
-            lines.Length >= line && String.Equals(lines.[line - 1], expected, StringComparison.Ordinal)
+            use stream = File.OpenRead fullPath
+            let mutable current = 1
+            let buffer = ResizeArray<byte>(128)
+            let mutable matched = false
+            let mutable b = stream.ReadByte()
+
+            while b >= 0 && current <= line do
+                if b = 10 then
+                    if current = line then
+                        if buffer.Count > 0 && buffer.[buffer.Count - 1] = 13uy then
+                            buffer.RemoveAt(buffer.Count - 1)
+                        matched <- String.Equals(System.Text.Encoding.UTF8.GetString(buffer.ToArray()), expected, StringComparison.Ordinal)
+                    current <- current + 1
+                    buffer.Clear()
+                else
+                    if current = line then buffer.Add(byte b)
+                b <- stream.ReadByte()
+
+            if current = line && buffer.Count > 0 then
+                if buffer.[buffer.Count - 1] = 13uy then
+                    buffer.RemoveAt(buffer.Count - 1)
+                matched <- String.Equals(System.Text.Encoding.UTF8.GetString(buffer.ToArray()), expected, StringComparison.Ordinal)
+
+            matched
 
     let private shaMatches (actual: string option) (expected: string) : bool =
         match actual with
@@ -707,7 +732,7 @@ module EvidenceGuard =
                         )
             else
                 for row, relative, _ in entryList do
-                    if (sharedTarget (Set.ofList groupIds) row.Result).IsSome then
+                    if (sharedTarget ids row.Result).IsSome then
                         findings.Add(
                             finding "MUT.duplicate-output" relative 0
                                 "shared-signature does not name a colliding log"

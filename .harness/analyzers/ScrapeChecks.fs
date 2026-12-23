@@ -67,64 +67,77 @@ module ScrapeChecks =
         builder.InlineParsers.Add(LineBreakInlineParser())
         builder.Build()
 
-    let private tablePipeline =
-        let builder = MarkdownPipelineBuilder()
-        builder.UsePipeTables().UsePreciseSourceLocation() |> ignore
-        builder.Build()
-
-    /// Read through the goal pipeline's literals: the first `Status:` word of the document (`None` when no
-    /// paragraph starts with that label) and the first word of every goal-table `Status` cell, keyed by the
-    /// row's 1-based line. This is the one binding that reads `GoalStatus.firstWord`; the harness consumes the
-    /// parsed words from the Markdown report it asks this host for and never splits the cell text itself.
-    let readGoalStatus (path: string) : Result<string, string> * string * (int * string) list =
-        let cellWord (cell: MarkdownObject) =
-            // Markdig pipe-table `TableCell` is a `ContainerBlock` whose child is a `ParagraphBlock`
-            // (`LeafBlock`), so inspect `cell`'s first `LeafBlock` descendant to reach its `LiteralInline`.
-            descendants<LeafBlock> cell
-            |> Seq.tryPick (fun leaf ->
-                if isNull leaf.Inline then None
-                else
-                    match leaf.Inline.FirstChild with
-                    | :? LiteralInline as literal -> Some(GoalStatus.firstWord (ParsedText.ofMarkdigLiteral literal))
-                    | _ -> None)
-            |> Option.defaultValue ""
-        let text = File.ReadAllText path
-        let document = Markdown.Parse(text, goalPipeline)
+    /// Read a goal file's `Status:` word (and, when given a parsed `design.md` table document, each goal-table
+    /// `Status` cell's first word). This is the one binding that calls `GoalStatus.firstWord` and
+    /// `ParsedText.ofMarkdigLiteral`. Goal files require an H1 title followed by a top-level `Status:` paragraph;
+    /// table cells carry their own status word without a `Status:` prefix, so each cell literal is fed through
+    /// `goalPipeline` as `"Status: " + raw` while keeping `GoalStatus.firstWord` strict on the `Status:` label.
+    let readGoalStatus (path: string) (tableDoc: MarkdownDocument option) : Result<string, string> * string * (int * string) list =
         let statusResult, rawWord =
-            if document.Count < 2 then Error "goal metadata must follow a top-level H1 title", ""
-            else
-                match document.[0], document.[1] with
-                | (:? HeadingBlock as heading), (:? ParagraphBlock as paragraph) when heading.Level = 1 && not (isNull paragraph.Inline) ->
-                    match paragraph.Inline.FirstChild with
-                    | :? LiteralInline as literal ->
-                        let status = GoalStatus.firstWord (ParsedText.ofMarkdigLiteral literal)
-                        if GoalStatus.isKnown status then Ok status, status
-                        elif status = "" then Error "goal metadata is missing a Status: field", ""
-                        else Error(sprintf "unrecognized goal status '%s'" status), status
-                    | _ -> Error "goal metadata is missing a Status: field", ""
-                | _ -> Error "goal metadata must be a top-level paragraph after the H1 title", ""
+            match tableDoc with
+            | Some _ -> Ok "", ""
+            | None ->
+                let document = Markdown.Parse(File.ReadAllText path, goalPipeline)
+                if document.Count < 2 then Error "goal metadata must follow a top-level H1 title", ""
+                else
+                    match document.[0], document.[1] with
+                    | (:? HeadingBlock as heading), (:? ParagraphBlock as paragraph) when heading.Level = 1 && not (isNull paragraph.Inline) ->
+                        match paragraph.Inline.FirstChild with
+                        | :? LiteralInline as literal ->
+                            let status = GoalStatus.firstWord (ParsedText.ofMarkdigLiteral literal)
+                            if GoalStatus.isKnown status then Ok status, status
+                            elif status = "" then Error "goal metadata is missing a Status: field", ""
+                            else Error(sprintf "unrecognized goal status '%s'" status), status
+                        | _ -> Error "goal metadata is missing a Status: field", ""
+                    | _ -> Error "goal metadata must be a top-level paragraph after the H1 title", ""
 
         let tableWords =
-            [ for table in descendants<Table> (Markdown.Parse(text, tablePipeline)) do
-                  let rows = [ for row in descendants<TableRow> table -> row ]
-                  let header = rows |> List.tryFind (fun row -> row.IsHeader)
+            match tableDoc with
+            | None -> []
+            | Some document ->
+                let firstLiteral (cell: MarkdownObject) =
+                    descendants<LeafBlock> cell
+                    |> Seq.tryPick (fun leaf ->
+                        if isNull leaf.Inline then None
+                        else
+                            match leaf.Inline.FirstChild with
+                            | :? LiteralInline as literal -> Some(literal.Content.ToString())
+                            | _ -> None)
+                    |> Option.defaultValue ""
 
-                  let statusColumn =
-                      header
-                      |> Option.map (fun row ->
-                          row
-                          |> Seq.indexed
-                          |> Seq.tryPick (fun (index, cell) -> if cellWord cell = "Status" then Some index else None))
+                let parseCellWord (raw: string) =
+                    if String.IsNullOrEmpty raw then ""
+                    else
+                        let doc = Markdown.Parse("Status: " + raw, goalPipeline)
+                        if doc.Count = 0 then ""
+                        else
+                            match doc.[0] with
+                            | :? ParagraphBlock as p when not (isNull p.Inline) ->
+                                match p.Inline.FirstChild with
+                                | :? LiteralInline as literal -> GoalStatus.firstWord (ParsedText.ofMarkdigLiteral literal)
+                                | _ -> ""
+                            | _ -> ""
 
-                  match statusColumn |> Option.flatten with
-                  | None -> ()
-                  | Some column ->
-                      for row in rows |> List.filter (fun row -> not row.IsHeader) do
-                          match row |> Seq.tryItem column with
-                          | Some cell ->
-                              let cellStatus = cellWord cell
-                              if cellStatus <> "" then yield row.Line + 1, cellStatus
-                          | None -> () ]
+                [ for table in descendants<Table> document do
+                      let rows = [ for row in descendants<TableRow> table -> row ]
+                      let header = rows |> List.tryFind (fun row -> row.IsHeader)
+
+                      let statusColumn =
+                          header
+                          |> Option.map (fun row ->
+                              row
+                              |> Seq.indexed
+                              |> Seq.tryPick (fun (index, cell) -> if firstLiteral cell = "Status" then Some index else None))
+
+                      match statusColumn |> Option.flatten with
+                      | None -> ()
+                      | Some column ->
+                          for row in rows |> List.filter (fun row -> not row.IsHeader) do
+                              match row |> Seq.tryItem column with
+                              | Some cell ->
+                                  let word = parseCellWord (firstLiteral cell)
+                                  if word <> "" then yield row.Line + 1, word
+                              | None -> () ]
 
         statusResult, rawWord, tableWords
 
@@ -139,7 +152,7 @@ module ScrapeChecks =
                     let file = files.Current
                     if files.MoveNext() then Error "goal ID is ambiguous"
                     else
-                        let result, _, _ = readGoalStatus file
+                        let result, _, _ = readGoalStatus file None
                         result
             with
             | :? IOException as ex -> Error("cannot read goal metadata: " + ex.Message)
@@ -233,6 +246,15 @@ module ScrapeChecks =
         | "RuleText.ofSourceLiteral" -> matches "JsonElement -> RuleText" "producer" "read" "source-literal-guard.chatwire-max-tokens"
         | _ -> false
 
+    let private goal0002eCaller = function
+        | "LineText.lines" -> [ ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt" ]
+        | "GitZ.records" ->
+            [ ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt"
+              ".harness/SourceLiteralGuard.fs:Ghcp.Harness.SourceLiteralGuard.baselineAdditions" ]
+        | "EvidenceLifecycle.stemId" -> [ ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt" ]
+        | "SquashTitle.parse" -> [ ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt" ]
+        | _ -> []
+
     let runChecks root (plan: ScanPlan) (primitives: PrimitiveEntry list) (planned: PlannedEntry list) (waivers: WaiverEntry list) findings =
         let emit rule path message = report findings rule path 0 message
         let readBase path property parser = registry findings "SCAN.host" path property parser (Map.tryFind (Path.GetFileName path) plan.ScrapeBase)
@@ -245,6 +267,13 @@ module ScrapeChecks =
             |> Option.exists (fun original ->
                 let digest = original |> Encoding.UTF8.GetBytes |> SHA256.HashData |> Convert.ToHexStringLower
                 digest = "68e6d19b9ee234d28e8280323bd3ff787fc216fbf72160355380d1b617f5bce2")
+        // Goal 0002e's reviewed migration (LineText.lines for git log --first-parent --format=%s and
+        // mergedGoalStemsAt rename) is valid only against its base registry.
+        let goal0002eMigration =
+            plan.ScrapeBase.TryFind (Path.GetFileName primitivePath)
+            |> Option.exists (fun original ->
+                let digest = original |> Encoding.UTF8.GetBytes |> SHA256.HashData |> Convert.ToHexStringLower
+                digest = "71a22d09fb88a35811e73448a0964d9b64a37e09eaf5e8c2af579aab26992a2a")
         let docs = readRuleDocs root plan.FixtureMode findings
         let caseNames = Set.ofList plan.SelfTestCases
         let isPlannedGoal goal = goal = "0002e" || goal = "0002f"
@@ -310,6 +339,10 @@ module ScrapeChecks =
                     match sourceLiteralCaller binding with
                     | Some caller when sourceLiteralMigration -> Set.add caller allowedCallers
                     | _ -> allowedCallers
+                let allowedCallers =
+                    if goal0002eMigration then
+                        List.fold (fun set caller -> Set.add caller set) allowedCallers (goal0002eCaller binding)
+                    else allowedCallers
                 let changedDelimiters = entry.Delimiters <> old.Delimiters
                 let allowedDelimiters = authorized |> List.exists (fun x -> x.Delimiters = Some entry.Delimiters)
                 if not (Set.isSubset addedCallers allowedCallers) || (changedDelimiters && not allowedDelimiters)

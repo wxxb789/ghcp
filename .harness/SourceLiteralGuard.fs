@@ -6,7 +6,6 @@ module SourceLiteralGuard =
     open System.IO
     open System.Text.Json
     open System.Text.Json.Nodes
-    open Microsoft.VisualBasic.FileIO
 
     type Finding = { Rule: string; Path: string; Line: int; Message: string }
     type Report = { Findings: Finding array; Summary: string }
@@ -149,21 +148,11 @@ module SourceLiteralGuard =
                for entry in Set.difference candidate previous do yield "entry removed before the merge base: " + format entry
            | None -> () |]
 
-    let private readFields (delimiter: string) (text: string) =
-        use reader = new StringReader(text)
-        use fields = new TextFieldParser(reader)
-        fields.HasFieldsEnclosedInQuotes <- false
-        fields.TrimWhiteSpace <- false
-        fields.SetDelimiters delimiter
-        let result = if fields.EndOfData then [||] else fields.ReadFields()
-        if not fields.EndOfData then invalidOp "expected a single git history record"
-        result
-
     let private firstAddition (additions: (string * string * bool) seq) =
         additions |> Seq.tryHead |> Option.bind (fun (sha, subject, ancestor) ->
-            match readFields " " subject |> Array.toList with
-            | "feat:" :: "Goal" :: "0007a" :: _ :: _ when ancestor -> Some sha
-            | _ -> None)
+            if ancestor && System.IO.Enumeration.FileSystemName.MatchesSimpleExpression("feat: Goal 0007a ?*".AsSpan(), subject.AsSpan(), ignoreCase = false) then
+                Some sha
+            else None)
 
     let private baselineBlob root revision =
         AnalyzerHost.readRevisionFile root revision baselinePath |> Option.map readTimeoutBaseline
@@ -172,9 +161,9 @@ module SourceLiteralGuard =
         let result = Proc.runCaptureIn root "git" [ "log"; "--full-history"; "--topo-order"; "--reverse"; "--diff-filter=A"
                                                     "--format=%H%x00%s"; "-z"; "HEAD"; "--"; baselinePath ]
         requireSuccess "read timeout baseline history" result
-        let records = readFields "\000" result.Stdout
+        let records = GitZ.records (GitZOutput.fromCapture result) |> List.map RepoPath.value |> List.toArray
         if records.Length = 0 then [||]
-        elif records.Length % 2 = 0 || records[records.Length - 1] <> "" then
+        elif records.Length % 2 <> 0 then
             invalidOp "expected NUL-terminated Git commit and subject pairs"
         else
             // `git log HEAD` walks only ancestors of HEAD, including HEAD itself.
@@ -265,7 +254,7 @@ module SourceLiteralGuard =
                 findings.AddRange(checkUnionFixture root result)
                 try Some(validateTimeoutBaseline root)
                 with
-                | :? IOException | :? JsonException | :? InvalidOperationException | :? KeyNotFoundException | :? MalformedLineException as ex ->
+                | :? IOException | :? JsonException | :? InvalidOperationException | :? KeyNotFoundException as ex ->
                     findings.Add(failure "test-timeout-baseline" baselinePath ex.Message)
                     None
         let allowances =

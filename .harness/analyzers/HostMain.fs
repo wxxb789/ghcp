@@ -205,11 +205,22 @@ module HostMain =
             writer.WriteStartObject()
             writer.WriteString("path", path)
 
-            let statusWord, tableStatusWords =
-                try
-                    let _, rawWord, rows = ScrapeChecks.readGoalStatus path
-                    rawWord, Map.ofList rows
-                with _ -> "", Map.empty
+            let fileName = Path.GetFileName path
+            let parentName = Path.GetFileName(Path.GetDirectoryName path)
+            let isGoalFile = String.Equals(parentName, "goals", StringComparison.OrdinalIgnoreCase)
+            let isDesignFile = String.Equals(fileName, "design.md", StringComparison.OrdinalIgnoreCase)
+
+            let statusWord =
+                if isGoalFile then
+                    let _, rawWord, _ = ScrapeChecks.readGoalStatus path None
+                    rawWord
+                else ""
+
+            let tableStatusWords =
+                if isDesignFile then
+                    let _, _, rows = ScrapeChecks.readGoalStatus path (Some document)
+                    Map.ofList rows
+                else Map.empty
 
             writer.WriteString("statusWord", statusWord)
             writer.WriteStartArray("headings")

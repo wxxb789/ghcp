@@ -140,7 +140,7 @@ module EvidenceLifecycle =
         let pieces = (Path.GetFileNameWithoutExtension(RepoPath.value path)).Split([| '-' |], StringSplitOptions.None)
         pieces.[0]
 
-    let mergedGoalIdsAt (root: string) (mergeBase: string) : string list =
+    let mergedGoalStemsAt (root: string) (mergeBase: string) : string list =
         if not (isRepoRoot root) then []
         else
             let tree = gitCaptureCached root [ "ls-tree"; "-r"; "-z"; "--name-only"; "--end-of-options"; mergeBase ]
@@ -165,13 +165,13 @@ module EvidenceLifecycle =
             if goals.IsEmpty then []
             else
                 let goalIds = goals |> List.map snd |> List.distinct
-                let log = gitCaptureCached root [ "log"; "--first-parent"; "-z"; "--format=%s"; "--end-of-options"; mergeBase ]
+                let log = gitCaptureCached root [ "log"; "--first-parent"; "--format=%s"; "--end-of-options"; mergeBase ]
 
                 if log.ExitCode <> 0 then []
                 else
                     let mergedIds =
-                        GitZ.records (GitZOutput.fromCapture log)
-                        |> List.choose (fun record -> SquashTitle.parse goalIds (SquashTitle.ofGitZRecord record))
+                        LineText.lines log
+                        |> List.choose (fun line -> SquashTitle.parse goalIds line)
                         |> Set.ofList
 
                     goals
@@ -271,7 +271,7 @@ module EvidenceLifecycle =
             match frozenAtCommit root merge with
             | Some stems -> stems, false
             | None ->
-                let merged = mergedGoalIdsAt root merge |> Set.ofList
+                let merged = mergedGoalStemsAt root merge |> Set.ofList
                 let head = headFrozenStems root |> List.filter merged.Contains
                 head, true
 
@@ -279,7 +279,7 @@ module EvidenceLifecycle =
         match baseInfo.MergeBase with
         | None -> []
         | Some merge ->
-            let mergedAtBase = mergedGoalIdsAt root merge |> Set.ofList
+            let mergedAtBase = mergedGoalStemsAt root merge |> Set.ofList
             let parentSet = frozenAtCommit root (merge + "^") |> Option.defaultValue [] |> Set.ofList
 
             headStems
@@ -311,30 +311,28 @@ module EvidenceLifecycle =
 
         name, reason, rejected, 0
 
-    let private readLegacyText (text: string) : (string * string * string list * int) list option =
+    let private readLegacyText (text: string) : Result<(string * string * string list * int) list, string> =
         try
             use document = JsonDocument.Parse text
             let root = document.RootElement
 
-            if root.ValueKind <> JsonValueKind.Object then None
-            elif not (root.TryGetProperty "schema" |> fst) || root.GetProperty("schema").GetInt32() <> 1 then None
+            if root.ValueKind <> JsonValueKind.Object then Error "evidence-legacy.json root must be a JSON object"
+            elif not (root.TryGetProperty "schema" |> fst) || root.GetProperty("schema").GetInt32() <> 1 then Error "evidence-legacy.json requires schema: 1"
             else
                 match root.TryGetProperty "entries" with
                 | true, entries when entries.ValueKind = JsonValueKind.Array ->
-                    Some
+                    Ok
                         [ for index, item in entries.EnumerateArray() |> Seq.indexed do
                               let name, reason, rejected, _ = legacyEntry item
                               yield name, reason, rejected, index + 1 ]
-                | _ -> None
-        with _ -> None
+                | _ -> Error "evidence-legacy.json requires an entries array"
+        with ex -> Error(sprintf "evidence-legacy.json is not valid JSON: %s" ex.Message)
 
-    let private legacyEntriesFromFile (root: string) : (string * string * string list * int) list =
+    let private legacyEntriesFromFile (root: string) : Result<(string * string * string list * int) list, string> =
         let path = Path.Combine(root, LegacyRelative)
-        if not (File.Exists path) then []
+        if not (File.Exists path) then Ok []
         else
-            match readLegacyText (File.ReadAllText path) with
-            | Some entries -> entries
-            | None -> []
+            readLegacyText (File.ReadAllText path)
 
     let private bootstrapLegacy =
         set [ "0001-walking-skeleton.md"; "0002-harness-completion.md"
@@ -342,17 +340,27 @@ module EvidenceLifecycle =
               "m365-auth-aot-spike.md"; "0002b-test-egress-guard.md" ]
 
     let legacyFor (root: string) (baseInfo: BaseInfo) (mergedStems: string list) =
-        let entries = legacyEntriesFromFile root
+        let findings = ResizeArray<EvidenceResults.EvidenceFinding>()
+        let add line message = findings.Add(EvidenceResults.finding "MUT.legacy-entry" LegacyRelative line message)
+
+        let entries =
+            match legacyEntriesFromFile root with
+            | Ok list -> list
+            | Error message ->
+                add 0 message
+                []
 
         let baseEntries =
             baseInfo.MergeBase
             |> Option.bind (fun commit ->
                 let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; commit + ":" + LegacyRelative ]
-                if code = 0 then readLegacyText stdout else None)
+                if code = 0 then
+                    match readLegacyText stdout with
+                    | Ok list -> Some list
+                    | Error _ -> None
+                else None)
 
         let merged = Set.ofList mergedStems
-        let findings = ResizeArray<EvidenceResults.EvidenceFinding>()
-        let add line message = findings.Add(EvidenceResults.finding "MUT.legacy-entry" LegacyRelative line message)
         let mutable admitted = Set.empty
 
         for name, reason, rejected, line in entries do
@@ -544,5 +552,5 @@ module EvidenceLifecycle =
 
     let mergeBaseIds (root: string) (baseInfo: BaseInfo) : string list =
         match baseInfo.MergeBase with
-        | Some merge -> mergedGoalIdsAt root merge
+        | Some merge -> mergedGoalStemsAt root merge
         | None -> []

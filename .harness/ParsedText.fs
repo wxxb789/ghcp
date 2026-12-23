@@ -248,12 +248,10 @@ module MsBuildList =
         |> Array.toList
 
 module GoalStatus =
-    /// The first word after the exact `Status:` field label, or word 0 of a table status cell
-    /// (any line whose word 0 is not a `Label:` field key), without punctuation stripping.
+    /// The first word after the exact `Status:` field label, without punctuation stripping.
     let firstWord (ParsedText field) : string =
         let words = field.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
         if words.Length >= 2 && words.[0] = "Status:" then words.[1]
-        elif words.Length >= 1 && (words.[0] = "Done" || words.[0] = "Ready" || words.[0] = "Blocked" || words.[0] = "Provisional" || words.[0] = "Status" || words.[0] = "done") then words.[0]
         else ""
 
     let isKnown = function
@@ -271,7 +269,3 @@ module SquashTitle =
             Some pieces.[2]
         else
             None
-
-    /// Promote a NUL-delimited `git log --first-parent -z --format=%s` record (`RepoPath` from
-    /// `GitZ.records`) into a `ParsedText` leaf so `SquashTitle.parse` parses git titles directly.
-    let internal ofGitZRecord (record: RepoPath) : ParsedText = ParsedText(RepoPath.value record)

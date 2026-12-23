@@ -295,21 +295,13 @@ module ScrapeModel =
         && t.GenericArguments.Count = 1 && typeName t.GenericArguments.[0] = "System.Char"
 
     /// Microsoft.VisualBasic is not a parser: its `FileIO.TextFieldParser` re-implements delimited text splitting
-    /// behind an untyped reader, and reaching it would smuggle string work past the primitive list.
-    let private visualBasicNamespaces =
-        set [ "Microsoft.VisualBasic"; "Microsoft.VisualBasic.FileIO"; "Microsoft.VisualBasic.CompilerServices"
-              "Microsoft.VisualBasic.Devices"; "Microsoft.VisualBasic.MyServices" ]
+    /// behind an untyped reader, and reaching it would smuggle string work past the primitive list. Match by
+    /// assembly identity so every namespace (`FileIO`, `Logging`, `CompilerServices`, ...) is covered.
+    let private visualBasicAssemblies =
+        set [ "Microsoft.VisualBasic"; "Microsoft.VisualBasic.Core"; "Microsoft.VisualBasic.Forms" ]
 
     let private isVisualBasic (entity: FSharpEntity) =
-        List.exists visualBasicNamespaces.Contains [ yield! Option.toList entity.Namespace; entity.AccessPath ]
-
-    /// The three bindings that used `Microsoft.VisualBasic.FileIO.TextFieldParser` before it was banned. They
-    /// belong to other goals' lanes (0005b, 0007) and need splits the frozen primitive list cannot grant; each
-    /// must remove the use in its own PR. Any other file or binding that reaches Microsoft.VisualBasic fails.
-    let visualBasicExceptionBindings =
-        set [ ".harness/DeprecatedFieldGuard.fs:Ghcp.Harness.DeprecatedFieldGuard.scanCaptureScopesFrom"
-              ".harness/SourceLiteralGuard.fs:Ghcp.Harness.SourceLiteralGuard.readFields"
-              ".harness/analyzers/SourceRules.fs:Ghcp.Harness.SourceRules.firstField" ]
+        visualBasicAssemblies.Contains entity.Assembly.SimpleName
 
     let classifyBanned (memberInfo: MemberFacts) (receiver: FSharpExpr option) types (args: FSharpExpr list) =
         let m = memberInfo.Symbol

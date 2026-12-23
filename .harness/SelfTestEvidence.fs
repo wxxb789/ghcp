@@ -478,13 +478,32 @@ module SelfTestEvidence =
                   + row "two" (path + ":2") "harness:fixture.case" (harnessLink "two" "red" "json") (harnessLink "two" "green" "json") "red; shared-signature: two"
               write root sampleDoc document
               scanRules root)
-          evidenceName "evidence-guard.fail-shared-signature-unknown" duplicate (fun root ->
+          evidenceName "evidence-guard.fail-shared-signature-unknown"
+              [ "MUT.duplicate-output"; "MUT.not-run"; "MUT.orphan-log"; "MUT.orphan-log"; "MUT.orphan-log" ] (fun root ->
               pair root (harnessFail "fixture.case") (harnessFail "fixture.case") false false
               let document =
                   head + table
                   + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red; shared-signature: three"
                   + row "two" (path + ":2") "harness:fixture.case" (harnessLink "two" "red" "json") (harnessLink "two" "green" "json") "red; shared-signature: one"
               write root sampleDoc document
+              scanRules root)
+          evidenceName "evidence-guard.fail-shared-signature-lone" [ "MUT.duplicate-output" ] (fun root ->
+              let first = harnessJson [ harnessCaseJson "fixture.case" false "assert" [] "one" ]
+              let second = harnessJson [ harnessCaseJson "fixture.case" false "assert" [] "two" ]
+              pair root first second false false
+              let document =
+                  head + table
+                  + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red; shared-signature: two"
+                  + row "two" (path + ":2") "harness:fixture.case" (harnessLink "two" "red" "json") (harnessLink "two" "green" "json") "red"
+              write root sampleDoc document
+              scanRules root)
+          evidenceName "evidence-guard.fail-shared-signature-unknown-lone"
+              [ "MUT.not-run"; "MUT.orphan-log"; "MUT.orphan-log"; "MUT.orphan-log" ] (fun root ->
+              setupHarness root
+                  (head + table
+                   + row "one" spec "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red; shared-signature: zzz")
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
               scanRules root)
           "evidence-guard.shared-signature", [], lazy (
               temporary (fun root ->
@@ -668,12 +687,27 @@ module SelfTestEvidence =
             write root relative content
             relative
 
+        let tamperHead name mutate =
+            evidenceName name [ "MUT.v1-tampered" ] (fun root ->
+                init root
+                let red = writeV1 root "v1.red" "one\n"
+                let green = writeV1 root "v1.green" "two\n"
+                write root EvidenceResults.manifestPath (manifestFor root [ red; green ])
+                let baseCommit = commit root "chore: base"
+                mutate root red
+                commit root ("chore: " + name) |> ignore
+                write root red "one\n"
+                Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", baseCommit)
+                scanRules root)
+
         [ evidenceName "evidence-guard.fail-v1-tampered" [ "MUT.v1-tampered" ] (fun root ->
               let red = writeV1 root "v1.red" "one\n"
               let green = writeV1 root "v1.green" "two\n"
               write root EvidenceResults.manifestPath (manifestFor root [ red; green ])
               write root red "one\ntampered\n"
               scanRules root)
+          tamperHead "evidence-guard.fail-v1-tampered-head-edit" (fun root red -> write root red "one\ncommitted-tamper\n")
+          tamperHead "evidence-guard.fail-v1-tampered-head-deleted" (fun root red -> File.Delete(Path.Combine(root, red)))
           evidenceName "evidence-guard.fail-v1-new" [ "MUT.v1-new" ] (fun root ->
               let red = writeV1 root "v1.red" "one\n"
               write root EvidenceResults.manifestPath (manifestFor root [ red ])

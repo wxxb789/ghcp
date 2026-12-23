@@ -683,14 +683,15 @@ with `Status:`. `scrape-guard` recognizes ATX and Setext H1 headings. The status
 the Markdig parse the analyzer child returns: `ScrapeChecks.readGoalStatus` is the one binding that
 applies `GoalStatus.firstWord` to the paragraph's literal, and `EvidenceLifecycle` consumes the
 resulting `statusWord` field. A note may follow the word, separated by whitespace; punctuation
-attached to a status word is invalid. The goal-table cell is compared whole against the closed
-status set, so a cell with a note is not `Done` (fail-closed). `MUT.lifecycle` also fails when the
-goal file, goal table and frozen list disagree about `Done`, or when a merged goal is not `Done` in
-all three.
+attached to a status word is invalid. Each goal-table `Status` cell's first word is extracted the
+same way through `ScrapeChecks.readGoalStatus` (`GoalStatus.firstWord` on the cell literal), so a
+trailing note after whitespace (such as `Done (PR #17)`) is allowed while attached punctuation or
+wrong case (`done`) fails `MUT.lifecycle`. `MUT.lifecycle` also fails when the goal file, goal table
+and frozen list disagree about `Done`, or when a merged goal is not `Done` in all three.
 A goal is merged when the first-parent history of the merge base (the same merge base as the frozen
-list) has a squash subject that begins with one exact `<type>: Goal NNNN ` prefix. The prefix is
-selected by git itself (`git log --first-parent --format=%s --grep=^<type>: Goal <id> `), so no
-subject text is split or scanned by the harness; the closed `<type>:` set is `SquashTitle.titleKinds`.
+list) has a squash subject parsed by `SquashTitle.parse` (`git log --first-parent --format=%s` read
+through `LineText.lines`) whose `<type>:` is in the closed conventional set and whose `<id>` matches
+a goal id present at the merge base (`EvidenceLifecycle.stemId` on `git ls-tree -r -z --name-only`).
 0002c backfills every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once it
 lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its stem.
 

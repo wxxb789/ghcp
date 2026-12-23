@@ -14,7 +14,6 @@ module DeprecatedFieldGuard =
     open System.IO
     open System.Text
     open System.Text.Json
-    open Microsoft.VisualBasic.FileIO
 
     type DeprecatedFinding =
         { Rule: string
@@ -500,6 +499,31 @@ module DeprecatedFieldGuard =
           Detail = detail
           Scope = sprintf "%d capture files, %d upstream requests (%s)" scan.Files scan.Requests detail }
 
+    /// Read physical lines from a UTF-8 JSONL capture file directly from the byte stream so a malformed JSON
+    /// record cannot swallow the next record and no `TextFieldParser`/`TextReader.ReadLine` scraping API is used.
+    let private readUtf8PhysicalLines (filePath: string) : string list =
+        let lines = ResizeArray<string>()
+        use stream = File.OpenRead filePath
+        let buffer = ResizeArray<byte>(256)
+        let mutable b = stream.ReadByte()
+
+        while b >= 0 do
+            if b = 10 then
+                if buffer.Count > 0 && buffer.[buffer.Count - 1] = 13uy then
+                    buffer.RemoveAt(buffer.Count - 1)
+                lines.Add(Encoding.UTF8.GetString(buffer.ToArray()))
+                buffer.Clear()
+            else
+                buffer.Add(byte b)
+            b <- stream.ReadByte()
+
+        if buffer.Count > 0 then
+            if buffer.[buffer.Count - 1] = 13uy then
+                buffer.RemoveAt(buffer.Count - 1)
+            lines.Add(Encoding.UTF8.GetString(buffer.ToArray()))
+
+        List.ofSeq lines
+
     let private scanCaptureScopesFrom
         (rulesResult: Result<(DeprecatedRule * string list) list, DeprecatedFinding>)
         (baseDirectory: string)
@@ -537,11 +561,9 @@ module DeprecatedFieldGuard =
                         Path.GetRelativePath(baseFullPath, Path.GetFullPath file) |> MockCaptures.displayPath
 
                     // Use physical lines so a malformed JSON record cannot swallow the next record.
-                    use records = new TextFieldParser(file)
-                    let mutable line = records.ReadLine()
                     let mutable lineNumber = 0
 
-                    while not (isNull line) do
+                    for line in readUtf8PhysicalLines file do
                         lineNumber <- lineNumber + 1
 
                         if not (String.IsNullOrWhiteSpace line) then
@@ -634,8 +656,6 @@ module DeprecatedFieldGuard =
                                           Path = relativeName
                                           Line = lineNumber
                                           Message = "a captured request record has a string that is not valid UTF-16" }
-
-                        line <- records.ReadLine()
 
                 totalRequests <- totalRequests + requests
                 sourceResults.Add { Name = name; Files = files.Length; Requests = requests }
