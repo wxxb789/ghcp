@@ -185,27 +185,48 @@ module SelfTestMore =
         let directory = Directory.CreateTempSubdirectory("ghcp-self-test-goal-status-")
         let stem = "0041-status"
         let goal = "goals/" + stem + ".md"
+        let design = "docs/design.md"
         try
             Directory.CreateDirectory(Path.Combine(directory.FullName, "goals")) |> ignore
+            Directory.CreateDirectory(Path.Combine(directory.FullName, "docs")) |> ignore
             let check fileStatus tableStatus frozen =
                 File.WriteAllText(Path.Combine(directory.FullName, goal), "# Status\n\nStatus: " + fileStatus + "\n")
-                let entries =
-                    match EvidenceResults.readMarkdown directory.FullName [ goal ] with
-                    | Ok files -> EvidenceLifecycle.goalEntriesFrom files [ goal ]
-                    | Error _ -> []
-                EvidenceLifecycle.lifecycleFindings directory.FullName [ (stem, tableStatus, 1) ] entries frozen []
+                File.WriteAllText(
+                    Path.Combine(directory.FullName, design),
+                    sprintf "| Goal | Status |\n|---|---|\n| [%s](../%s) | %s |\n" stem goal tableStatus
+                )
+                let tableRows, entries =
+                    match EvidenceResults.readMarkdown directory.FullName [ goal; design ] with
+                    | Ok files ->
+                        let rows =
+                            match files.TryFind design with
+                            | Some file -> EvidenceLifecycle.goalTableRowsFromMarkdown file
+                            | None -> []
+                        rows, EvidenceLifecycle.goalEntriesFrom files [ goal ]
+                    | Error _ -> [], []
+                EvidenceLifecycle.lifecycleFindings directory.FullName tableRows entries frozen []
                 |> List.map (fun f -> f.Rule, f.Path, f.Message)
-            let doneWithNotes = check "Done (file note)" "Done" [ stem ]
+            let doneWithNotes = check "Done (file note)" "Done (table note)" [ stem ]
             let badFile = check "Done, file note" "Done" [ stem ]
             let badTable = check "Done" "Done, table note" [ stem ]
             let onlyBadStatus = check "Ready" "Done, table note" []
+            let markdownInline = check "Ready" "Done*" []
+            let markdownEntity = check "Ready" "Done&amp;" []
+            let markdownCode = check "Ready" "Done`x`" []
+            let markdownEscape = check "Ready" "Done\\!" []
+            let invalidTable word = "MUT.lifecycle", "docs/design.md", sprintf "goal 0041-status has unrecognized goal-table status '%s'" word
             let mismatch tableDone fileDone =
                 "MUT.lifecycle", "docs/design.md", sprintf "goal 0041-status disagrees: goal-table Done=%b, goal-file Done=%b, frozen=true" tableDone fileDone
             (doneWithNotes.IsEmpty
              && badFile = [ ("MUT.lifecycle", goal, "unrecognized goal status 'Done,'"); mismatch true false ]
-             && badTable = [ mismatch false true ]
-             && onlyBadStatus.IsEmpty),
-            sprintf "valid=%A, file=%A, table=%A, non-frozen=%A" doneWithNotes badFile badTable onlyBadStatus
+             && badTable = [ invalidTable "Done,"; mismatch false true ]
+             && onlyBadStatus = [ invalidTable "Done," ]
+             && markdownInline = [ invalidTable "Done*" ]
+             && markdownEntity = [ invalidTable "Done&amp;" ]
+             && markdownCode = [ invalidTable "Done`x`" ]
+             && markdownEscape = [ invalidTable "Done\\!" ]),
+            sprintf "valid=%A, file=%A, table=%A, non-frozen=%A, inline=%A, entity=%A, code=%A, escape=%A"
+                doneWithNotes badFile badTable onlyBadStatus markdownInline markdownEntity markdownCode markdownEscape
         finally
             directory.Delete(true)
 

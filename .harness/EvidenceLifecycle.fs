@@ -481,8 +481,6 @@ module EvidenceLifecycle =
                     let full = Path.Combine(root, goalPath)
                     if File.Exists full then Error "goal was not parsed from Markdown" else Error "goal file is missing"
 
-            // The goal-table cell's first word comes from the analyzer's Markdig parse (`GoalStatus.firstWord`),
-            // so a note after the word is allowed and punctuation attached to it is not.
             let tableWord =
                 match tableEntry with
                 | Some(status, _) -> status
@@ -498,11 +496,13 @@ module EvidenceLifecycle =
                 | Ok(line, _) -> line
                 | Error _ -> 0
 
-            if tableWord = "done" then
+            match tableEntry with
+            | Some(word, rowLine) when not (GoalStatus.isKnown word) ->
                 findings.Add(
-                    EvidenceResults.finding "MUT.lifecycle" "docs/design.md" 0
-                        (sprintf "goal %s goal-table status '%s' is not exactly 'Done'" stem tableWord)
+                    EvidenceResults.finding "MUT.lifecycle" "docs/design.md" rowLine
+                        (sprintf "goal %s has unrecognized goal-table status '%s'" stem word)
                 )
+            | _ -> ()
 
             if fileWord = "done" then
                 findings.Add(

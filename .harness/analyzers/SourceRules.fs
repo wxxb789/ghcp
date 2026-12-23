@@ -40,22 +40,13 @@ module SourceRules =
           Allowed: Set<string>
           Witness: Witness option }
 
-    let private firstField (delimiter: char) (text: string) =
-        use reader = new StringReader(text)
-        let sb = StringBuilder()
-        let mutable ch = reader.Read()
-        while ch >= 0 && ch <> int delimiter do
-            sb.Append(char ch) |> ignore
-            ch <- reader.Read()
-        if ch = int delimiter && sb.Length > 0 then Some(sb.ToString()) else None
-
     let read root =
         use stream = File.OpenRead(Path.Combine(root, ".harness", "source-literal-rules.json"))
         use document = JsonDocument.Parse stream
-        let goalIds = lazy (
-            Directory.EnumerateFiles(Path.Combine(root, "goals"), "*.md")
-            |> Seq.choose (Path.GetFileNameWithoutExtension >> firstField '-')
-            |> Set.ofSeq)
+        let goalExists (goalId: string) =
+            not (String.IsNullOrWhiteSpace goalId)
+            && SyntaxFacts.IsValidIdentifier("Goal" + goalId)
+            && (Directory.EnumerateFiles(Path.Combine(root, "goals"), goalId + "-*.md") |> Seq.isEmpty |> not)
         let parse rule =
             let id = text "id" rule
             let values = rule.GetProperty("value")
@@ -92,8 +83,13 @@ module SourceRules =
                 |> Seq.map (fun entry ->
                     let reason = text "reason" entry
                     if String.IsNullOrWhiteSpace reason then invalidOp (id + ": missing allowlist reason")
-                    if kind = TestTimeout && not (firstField ':' reason |> Option.exists (fun goal -> goalIds.Value.Contains goal)) then
-                        invalidOp (id + ": the allowlist reason must start with an existing goal ID, not pre-0007a")
+                    if kind = TestTimeout then
+                        let goal =
+                            match entry.TryGetProperty "goal" with
+                            | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
+                            | _ -> ""
+                        if not (goalExists goal) then
+                            invalidOp (id + ": the allowlist entry must name an existing goal ID in 'goal', not pre-0007a")
                     text "member" entry)
                 |> Set.ofSeq
             let symbolNames =

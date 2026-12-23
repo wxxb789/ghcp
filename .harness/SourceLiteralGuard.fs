@@ -148,9 +148,12 @@ module SourceLiteralGuard =
                for entry in Set.difference candidate previous do yield "entry removed before the merge base: " + format entry
            | None -> () |]
 
+    [<Literal>]
+    let private goal0007aMergeCommit = "2846d5561b0d0947c30fb27cb76f8397d0c09e64"
+
     let private firstAddition (additions: (string * string * bool) seq) =
         additions |> Seq.tryHead |> Option.bind (fun (sha, subject, ancestor) ->
-            if ancestor && System.IO.Enumeration.FileSystemName.MatchesSimpleExpression("feat: Goal 0007a ?*".AsSpan(), subject.AsSpan(), ignoreCase = false) then
+            if ancestor && String.Equals(sha, goal0007aMergeCommit, StringComparison.OrdinalIgnoreCase) then
                 Some sha
             else None)
 
@@ -159,15 +162,11 @@ module SourceLiteralGuard =
 
     let private baselineAdditions root =
         let result = Proc.runCaptureIn root "git" [ "log"; "--full-history"; "--topo-order"; "--reverse"; "--diff-filter=A"
-                                                    "--format=%H%x00%s"; "-z"; "HEAD"; "--"; baselinePath ]
+                                                    "--format=%H"; "-z"; "HEAD"; "--"; baselinePath ]
         requireSuccess "read timeout baseline history" result
         let records = GitZ.records (GitZOutput.fromCapture result) |> List.map RepoPath.value |> List.toArray
-        if records.Length = 0 then [||]
-        elif records.Length % 2 <> 0 then
-            invalidOp "expected NUL-terminated Git commit and subject pairs"
-        else
-            // `git log HEAD` walks only ancestors of HEAD, including HEAD itself.
-            [| for i = 0 to records.Length / 2 - 1 do yield records[i * 2], records[i * 2 + 1], true |]
+        // `git log HEAD` walks only ancestors of HEAD, including HEAD itself.
+        records |> Array.map (fun sha -> sha, "", true)
 
     let private validateTimeoutBaseline root =
         let working = File.ReadAllText(Path.Combine(root, baselinePath)) |> readTimeoutBaseline
@@ -207,7 +206,7 @@ module SourceLiteralGuard =
         let valid = timeoutBounds None frozen (Some previous) (baselineCommit, previous) |> Array.isEmpty
         let rejects exact original baseSet commit entries =
             not (timeoutBounds exact original baseSet (commit, entries) |> Array.isEmpty)
-        let canonical = "original", "feat: Goal 0007a canonical IR (#42)", true
+        let canonical = goal0007aMergeCommit, "feat: Goal 0007a canonical IR (#42)", true
         let readdition = "latest", "test: restore previous file", true
         let history = [ canonical; readdition ] // additions ordered oldest first, as in the actual Git query
         let grown = Set.add added frozen
@@ -220,7 +219,7 @@ module SourceLiteralGuard =
              && rejects (Some frozen) frozen None baselineCommit previous,
              "bootstrap requires the pinned commit and exact independent set"
           "test-timeout.baseline-readded",
-             firstAddition history = Some "original" && firstAddition [ readdition ] = None
+             firstAddition history = Some goal0007aMergeCommit && firstAddition [ readdition ] = None
              && rejects None frozen (Some grown) baselineCommit grown
              && rejects None frozen (Some previous) baselineCommit frozen,
              "oldest eligible addition remains authoritative; the merge base also prevents reintroducing removed entries" ]

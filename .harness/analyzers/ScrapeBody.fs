@@ -434,7 +434,7 @@ module ScrapeBody =
             | [Literal "log"; Literal "--first-parent"; Literal "-z"; Literal "--format=%s"; Literal "--end-of-options"; rev] -> operand rev
             | [Literal "ls-tree"; Literal "-r"; Literal "-z"; Literal "--name-only"; Literal "--end-of-options"; rev] -> operand rev
             | [Literal "log"; Literal "--full-history"; Literal "--topo-order"; Literal "--reverse"; Literal "--diff-filter=A"
-               Literal "--format=%H%x00%s"; Literal "-z"; Literal "HEAD"; Literal "--"; Literal "docs/evidence/0007a-canonical-ir-chat-translation/test-timeout-baseline.json"] ->
+               Literal "--format=%H"; Literal "-z"; Literal "HEAD"; Literal "--"; Literal "docs/evidence/0007a-canonical-ir-chat-translation/test-timeout-baseline.json"] ->
                 timeoutBaseline "SourceLiteralGuard.baselineAdditions"
             | [Literal "worktree"; Literal "add"; Literal "--detach"; tree; Literal "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102"]
             | [Literal "worktree"; Literal "remove"; Literal "--force"; tree] -> timeoutBaseline "SourceLiteralGuard.withBootstrap" && operand tree

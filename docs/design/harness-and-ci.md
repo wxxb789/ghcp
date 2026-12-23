@@ -885,6 +885,13 @@ Roslyn token values: it adds the `SourceRules` call sites to the existing ordina
 admits only the two dedicated typed operations below. Later registry changes still require a
 reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
 
+Goal 0002e makes a one-time, base-pinned registry migration (pinned to its pre-0002e
+`.harness/parser-primitives.json` SHA-256) to read `git log --first-parent --format=%s` through
+`LineText.lines` (replacing the `-z` subject path after `mergedGoalIdsAt` was renamed to
+`mergedGoalStemsAt`) and to register `SourceLiteralGuard.baselineAdditions` on `GitZ.records`
+(reusing NUL-delimited `git log --format=%H -z` output instead of a `TextFieldParser` reader).
+Later registry changes still require a reviewed plan.
+
 | Primitive | Kind | Why it is trivially complete |
 |---|---|---|
 | `PathText.isUnder` <a id="primitive-PathText.isUnder"></a> | path | `Path.GetRelativePath` + first-segment `..` test; no string interpretation. |

@@ -499,28 +499,33 @@ module DeprecatedFieldGuard =
           Detail = detail
           Scope = sprintf "%d capture files, %d upstream requests (%s)" scan.Files scan.Requests detail }
 
-    /// Read physical lines from a UTF-8 JSONL capture file directly from the byte stream so a malformed JSON
-    /// record cannot swallow the next record and no `TextFieldParser`/`TextReader.ReadLine` scraping API is used.
+    /// Split a UTF-8 JSONL capture file into physical lines via `SequenceReader<byte>` (the same BCL
+    /// tokenizer used for `parseRulePath` and `decodeEscapedProperty`), stripping an optional UTF-8 BOM
+    /// on line 1 so a malformed JSON record cannot swallow the next record.
     let private readUtf8PhysicalLines (filePath: string) : string list =
+        let raw = File.ReadAllBytes filePath
         let lines = ResizeArray<string>()
-        use stream = File.OpenRead filePath
-        let buffer = ResizeArray<byte>(256)
-        let mutable b = stream.ReadByte()
+        let mutable reader = SequenceReader<byte>(ReadOnlySequence<byte>(raw))
+        let bom = ReadOnlySpan<byte>([| 0xEFuy; 0xBBuy; 0xBFuy |])
+        reader.IsNext(bom, true) |> ignore
+        let mutable span = ReadOnlySpan<byte>()
 
-        while b >= 0 do
-            if b = 10 then
-                if buffer.Count > 0 && buffer.[buffer.Count - 1] = 13uy then
-                    buffer.RemoveAt(buffer.Count - 1)
-                lines.Add(Encoding.UTF8.GetString(buffer.ToArray()))
-                buffer.Clear()
-            else
-                buffer.Add(byte b)
-            b <- stream.ReadByte()
+        while reader.TryReadTo(&span, 10uy, true) do
+            let trimmed =
+                let mutable lineReader = SequenceReader<byte>(ReadOnlySequence<byte>(span.ToArray()))
+                let mutable body = ReadOnlySpan<byte>()
+                if lineReader.TryReadTo(&body, 13uy, false) && lineReader.Remaining = 1L then body
+                else span
+            lines.Add(Encoding.UTF8.GetString trimmed)
 
-        if buffer.Count > 0 then
-            if buffer.[buffer.Count - 1] = 13uy then
-                buffer.RemoveAt(buffer.Count - 1)
-            lines.Add(Encoding.UTF8.GetString(buffer.ToArray()))
+        if not reader.End then
+            let tail = reader.UnreadSpan
+            let trimmed =
+                let mutable lineReader = SequenceReader<byte>(ReadOnlySequence<byte>(tail.ToArray()))
+                let mutable body = ReadOnlySpan<byte>()
+                if lineReader.TryReadTo(&body, 13uy, false) && lineReader.Remaining = 1L then body
+                else tail
+            lines.Add(Encoding.UTF8.GetString trimmed)
 
         List.ofSeq lines
 

@@ -342,7 +342,8 @@ All temporary waivers with `until:"0002e"` reach zero.
 - **Markdown** via Markdig (`UsePipeTables`, `UsePreciseSourceLocation`): evidence tables, log links,
   `## Mutation proofs`, the design.md goal table and goal `Status:` (`Table`/`TableCell`, `LinkInline`,
   `AutolinkInline`, `LinkReferenceDefinition`, `HeadingBlock`); the first status word through `GoalStatus.firstWord`.
-- **Git and ids.** `git log --first-parent -z --format=%s` with `GitZ.records`; titles through `SquashTitle.parse`
+- **Git and ids.** `git log --first-parent --format=%s` with `LineText.lines` (subjects contain no LF; avoids
+  `GitZ.records` removing empty subjects and keeps `SquashTitle.parse` on `ParsedText` leaves); titles through `SquashTitle.parse`
   (decision 4: piece 2 must be an exact goal id of a `goals/*.md` at the base, so `0002d-1` is rejected); `stemId`
   = piece 0 of the stem split on `'-'`, and a stem whose piece 0 is not a goal id is a lifecycle finding.
 - **v1 freeze (operator Q5).**

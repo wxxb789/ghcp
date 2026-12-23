@@ -234,34 +234,31 @@ module EvidenceGuard =
             result.ExitCode = 0
             && (Output.nonEmptyLines result.Stdout |> Array.contains ("\t" + expected))
 
-    /// Scratch fixtures are not git repositories; the working-tree line is compared whole there.
+    /// Scratch fixtures are not git repositories; compare the physical line via `SequenceReader<byte>`.
+    let private stripTrailingCr (bytes: ReadOnlySpan<byte>) : ReadOnlySpan<byte> =
+        let mutable lineReader = System.Buffers.SequenceReader<byte>(System.Buffers.ReadOnlySequence<byte>(bytes.ToArray()))
+        let mutable body = ReadOnlySpan<byte>()
+        if lineReader.TryReadTo(&body, 13uy, false) && lineReader.Remaining = 1L then body
+        else bytes
+
     let private workingLineIs (root: string) (path: string) (line: int) (expected: string) : bool =
         let fullPath = Path.Combine(root, path)
 
         if line < 1 || not (File.Exists fullPath) then false
         else
-            use stream = File.OpenRead fullPath
+            let raw = File.ReadAllBytes fullPath
+            let mutable reader = System.Buffers.SequenceReader<byte>(System.Buffers.ReadOnlySequence<byte>(raw))
             let mutable current = 1
-            let buffer = ResizeArray<byte>(128)
+            let mutable span = ReadOnlySpan<byte>()
             let mutable matched = false
-            let mutable b = stream.ReadByte()
 
-            while b >= 0 && current <= line do
-                if b = 10 then
-                    if current = line then
-                        if buffer.Count > 0 && buffer.[buffer.Count - 1] = 13uy then
-                            buffer.RemoveAt(buffer.Count - 1)
-                        matched <- String.Equals(System.Text.Encoding.UTF8.GetString(buffer.ToArray()), expected, StringComparison.Ordinal)
-                    current <- current + 1
-                    buffer.Clear()
-                else
-                    if current = line then buffer.Add(byte b)
-                b <- stream.ReadByte()
+            while current <= line && reader.TryReadTo(&span, 10uy, true) do
+                if current = line then
+                    matched <- String.Equals(System.Text.Encoding.UTF8.GetString(stripTrailingCr span), expected, StringComparison.Ordinal)
+                current <- current + 1
 
-            if current = line && buffer.Count > 0 then
-                if buffer.[buffer.Count - 1] = 13uy then
-                    buffer.RemoveAt(buffer.Count - 1)
-                matched <- String.Equals(System.Text.Encoding.UTF8.GetString(buffer.ToArray()), expected, StringComparison.Ordinal)
+            if not matched && current = line && not reader.End then
+                matched <- String.Equals(System.Text.Encoding.UTF8.GetString(stripTrailingCr reader.UnreadSpan), expected, StringComparison.Ordinal)
 
             matched
 

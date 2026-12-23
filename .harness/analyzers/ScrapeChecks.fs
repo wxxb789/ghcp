@@ -70,8 +70,9 @@ module ScrapeChecks =
     /// Read a goal file's `Status:` word (and, when given a parsed `design.md` table document, each goal-table
     /// `Status` cell's first word). This is the one binding that calls `GoalStatus.firstWord` and
     /// `ParsedText.ofMarkdigLiteral`. Goal files require an H1 title followed by a top-level `Status:` paragraph;
-    /// table cells carry their own status word without a `Status:` prefix, so each cell literal is fed through
-    /// `goalPipeline` as `"Status: " + raw` while keeping `GoalStatus.firstWord` strict on the `Status:` label.
+    /// design.md tables read each `Status` cell's exact Markdig `SourceSpan` (`StringSlice`) from the source text
+    /// and feed `"Status: " + raw` through the inline-free `goalPipeline` so Markdown punctuation/entities cannot
+    /// split or strip characters while keeping `GoalStatus.firstWord` strict on the `Status:` label.
     let readGoalStatus (path: string) (tableDoc: MarkdownDocument option) : Result<string, string> * string * (int * string) list =
         let statusResult, rawWord =
             match tableDoc with
@@ -95,7 +96,8 @@ module ScrapeChecks =
             match tableDoc with
             | None -> []
             | Some document ->
-                let firstLiteral (cell: MarkdownObject) =
+                let sourceText = File.ReadAllText path
+                let cellLiteral (cell: MarkdownObject) =
                     descendants<LeafBlock> cell
                     |> Seq.tryPick (fun leaf ->
                         if isNull leaf.Inline then None
@@ -104,6 +106,12 @@ module ScrapeChecks =
                             | :? LiteralInline as literal -> Some(literal.Content.ToString())
                             | _ -> None)
                     |> Option.defaultValue ""
+
+                let cellRaw (cell: MarkdownObject) =
+                    let span = cell.Span
+                    if span.Start >= 0 && span.Length > 0 && span.End < sourceText.Length then
+                        Markdig.Helpers.StringSlice(sourceText, span.Start, span.End).ToString()
+                    else ""
 
                 let parseCellWord (raw: string) =
                     if String.IsNullOrEmpty raw then ""
@@ -127,7 +135,7 @@ module ScrapeChecks =
                           |> Option.map (fun row ->
                               row
                               |> Seq.indexed
-                              |> Seq.tryPick (fun (index, cell) -> if firstLiteral cell = "Status" then Some index else None))
+                              |> Seq.tryPick (fun (index, cell) -> if cellLiteral cell = "Status" then Some index else None))
 
                       match statusColumn |> Option.flatten with
                       | None -> ()
@@ -135,8 +143,7 @@ module ScrapeChecks =
                           for row in rows |> List.filter (fun row -> not row.IsHeader) do
                               match row |> Seq.tryItem column with
                               | Some cell ->
-                                  let word = parseCellWord (firstLiteral cell)
-                                  if word <> "" then yield row.Line + 1, word
+                                  yield row.Line + 1, parseCellWord (cellRaw cell)
                               | None -> () ]
 
         statusResult, rawWord, tableWords

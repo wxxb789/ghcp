@@ -75,10 +75,10 @@
     "value": [],
     "scope": "tests",
     "allowed": [
-      { "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ABackgroundDescendantHoldingThePipesIsBoundedByTheDeadline(System.Threading.CancellationToken)", "reason": "0004b: PR #18 waits for the real root to exit before advancing the fake deadline while the orphan holds the pipes." },
-      { "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ATimedOutCallWaitsForTheKilledTreesPipes(System.Threading.CancellationToken)", "reason": "0004b: PR #18 independently waits for process-tree startup, killed-root exit, and the orphan's final stdout." },
-      { "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.AnOrphanHoldingThePipesIsAbandonedAfterTheKillGrace(System.Threading.CancellationToken)", "reason": "0004b: PR #18 separately bounds startup, observation of the grace timer, and launcher completion after advancing fake time." },
-      { "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.CancellingBeforeReadyStillStopsTheOrphanedHolder(System.Threading.CancellationToken)", "reason": "0004b: PR #18 cancels after real process ownership and root exit, then verifies independent orphan and directory cleanup." }
+      { "goal": "0004b", "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ABackgroundDescendantHoldingThePipesIsBoundedByTheDeadline(System.Threading.CancellationToken)", "reason": "0004b: PR #18 waits for the real root to exit before advancing the fake deadline while the orphan holds the pipes." },
+      { "goal": "0004b", "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.ATimedOutCallWaitsForTheKilledTreesPipes(System.Threading.CancellationToken)", "reason": "0004b: PR #18 independently waits for process-tree startup, killed-root exit, and the orphan's final stdout." },
+      { "goal": "0004b", "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.AnOrphanHoldingThePipesIsAbandonedAfterTheKillGrace(System.Threading.CancellationToken)", "reason": "0004b: PR #18 separately bounds startup, observation of the grace timer, and launcher completion after advancing fake time." },
+      { "goal": "0004b", "member": "Ghcp.CodecTests.Platform.ExternalProcessLauncherTests.CancellingBeforeReadyStillStopsTheOrphanedHolder(System.Threading.CancellationToken)", "reason": "0004b: PR #18 cancels after real process ownership and root exit, then verifies independent orphan and directory cleanup." }
     ]
   }
 ]
