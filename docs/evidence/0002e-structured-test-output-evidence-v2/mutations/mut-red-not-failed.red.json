@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"evidence-guard.fail-red-not-failed-harness","passed":false,"notRun":false,"rule":"MUT.red-not-failed","ms":172050,"rules":["MUT.red-not-failed"],"detail":"expected [\u0022MUT.red-not-failed\u0022]; got []; findings "}]}
+{"schema":1,"cases":[{"name":"evidence-guard.fail-red-not-failed-harness","passed":false,"notRun":false,"rule":"MUT.red-not-failed","ms":54386,"rules":["MUT.red-not-failed"],"detail":"expected [\u0022MUT.red-not-failed\u0022]; got []; findings "}]}

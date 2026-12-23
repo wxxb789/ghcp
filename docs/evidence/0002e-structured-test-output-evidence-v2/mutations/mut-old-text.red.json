@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"evidence-guard.fail-old-text","passed":false,"notRun":false,"rule":"MUT.old-text","ms":160745,"rules":["MUT.old-text"],"detail":"0 findings"}]}
+{"schema":1,"cases":[{"name":"evidence-guard.fail-old-text","passed":false,"notRun":false,"rule":"MUT.old-text","ms":55720,"rules":["MUT.old-text"],"detail":"0 findings"}]}

@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"evidence-guard.fail-header-mismatch-restored-path","passed":false,"notRun":false,"rule":"MUT.header-mismatch","ms":203419,"rules":["MUT.header-mismatch"],"detail":"expected [\u0022MUT.header-mismatch\u0022]; got []; findings "}]}
+{"schema":1,"cases":[{"name":"evidence-guard.fail-header-mismatch-restored-path","passed":false,"notRun":false,"rule":"MUT.header-mismatch","ms":59394,"rules":["MUT.header-mismatch"],"detail":"expected [\u0022MUT.header-mismatch\u0022]; got []; findings "}]}

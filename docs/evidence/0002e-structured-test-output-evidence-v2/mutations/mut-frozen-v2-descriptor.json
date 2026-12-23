@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-frozen-v2-missing-descriptor --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-frozen-v2-descriptor.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 470,
+    "old": "                            if not (File.Exists(Path.Combine(root, relative))) then",
+    "new": "                            if false then"
+  },
+  "restored": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 470
+  }
+}

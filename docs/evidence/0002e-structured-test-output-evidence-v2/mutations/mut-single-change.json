@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
   "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-single-change-same --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-single-change.red.json",
   "mutation": {
     "path": ".harness/EvidenceGuard.fs",
-    "line": 475,
+    "line": 519,
     "old": "                        if value.Mutation.Old = value.Mutation.New then",
     "new": "                        if false then"
   },
   "restored": {
     "path": ".harness/EvidenceGuard.fs",
-    "line": 475
+    "line": 519
   }
 }

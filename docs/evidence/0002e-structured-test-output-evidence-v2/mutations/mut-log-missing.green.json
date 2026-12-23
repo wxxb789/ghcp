@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"evidence-guard.fail-log-missing","passed":true,"notRun":false,"rule":"MUT.log-missing","ms":193364,"rules":["MUT.log-missing"],"detail":"MUT.log-missing, MUT.format"}]}
+{"schema":1,"cases":[{"name":"evidence-guard.fail-log-missing","passed":true,"notRun":false,"rule":"MUT.log-missing","ms":52924,"rules":["MUT.log-missing"],"detail":"MUT.log-missing, MUT.format"}]}

@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"evidence-guard.fail-mutation-cell","passed":false,"notRun":false,"rule":"MUT.mutation-cell","ms":209672,"rules":["MUT.mutation-cell"],"detail":"0 findings"}]}
+{"schema":1,"cases":[{"name":"evidence-guard.fail-mutation-cell","passed":false,"notRun":false,"rule":"MUT.mutation-cell","ms":53977,"rules":["MUT.mutation-cell"],"detail":"0 findings"}]}

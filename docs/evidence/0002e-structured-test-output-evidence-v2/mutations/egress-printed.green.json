@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"test-egress.report-fields","passed":true,"notRun":false,"rule":"","ms":12,"rules":[],"detail":"blind=true seals=[(\u0022Ghcp.CodecTests.ExampleTests.Case\u0022, \u0022192.0.2.1:9\u0022, true)] printed=[\u0022EGRESS one\u0022] connects=2"}]}
+{"schema":1,"cases":[{"name":"test-egress.report-fields","passed":true,"notRun":false,"rule":"","ms":14,"rules":[],"detail":"blind=true seals=[(\u0022Ghcp.CodecTests.ExampleTests.Case\u0022, \u0022192.0.2.1:9\u0022, true)] printed=[\u0022EGRESS one\u0022] connects=2"}]}

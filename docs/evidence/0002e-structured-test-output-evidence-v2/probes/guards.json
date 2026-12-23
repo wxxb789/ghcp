@@ -1,35 +1,36 @@
 {
-  "schema": 1,
-  "commit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
   "base": "04b0254a1c903659a93a48c8cbd75a27f6122ac6",
-  "ok": true,
-  "checks": {
-    "gate-build": {
+  "checks": [
+    {
+      "name": "gate --group build",
       "exitCode": 0,
-      "ok": true,
-      "checks": [
-        "build",
-        "format",
-        "harness-compile"
-      ]
+      "summary": "3 passed, 0 failed, 0 skipped (build, format, harness-compile)"
     },
-    "evidence-guard": {
+    {
+      "name": "evidence-guard",
       "exitCode": 0,
-      "findings": 0
+      "summary": "0 findings (json written)"
     },
-    "scrape-guard": {
+    {
+      "name": "evidence-guard (GHCP_EVIDENCE_BASE=HEAD)",
       "exitCode": 0,
-      "findings": 0
+      "summary": "  evidence base a44d70e8e83b60b919a2887b7140008fe304186c (source env); 13 canonical table(s); 855 red row(s); INFO 0 rows accepted via HEAD-line fallback"
     },
-    "loc-guard": {
+    {
+      "name": "scrape-guard",
       "exitCode": 0,
-      "status": "PASS",
-      "sourceFiles": 927
+      "summary": "0 findings (json written)"
     },
-    "secrets": {
+    {
+      "name": "loc-guard",
       "exitCode": 0,
-      "status": "PASS",
-      "leaks": 0
+      "summary": "  927 source files"
+    },
+    {
+      "name": "secrets",
+      "exitCode": 0,
+      "summary": "SECRETS: PASS"
     }
-  }
+  ]
 }

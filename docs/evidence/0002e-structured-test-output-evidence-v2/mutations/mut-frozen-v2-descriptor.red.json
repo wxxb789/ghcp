@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-frozen-v2-missing-descriptor","passed":false,"notRun":false,"rule":"MUT.log-missing","ms":55785,"rules":["MUT.log-missing"],"detail":"expected [\u0022MUT.log-missing\u0022]; got []; findings "}]}

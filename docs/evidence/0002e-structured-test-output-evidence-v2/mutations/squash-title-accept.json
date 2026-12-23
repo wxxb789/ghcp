@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "0666db01d049ed7f5d15fb7442247a9d5f945fd1",
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
   "command": "dotnet fsi build.fsx self-test --filter squash-title.accepts-letter-suffix --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/squash-title-accept.red.json",
   "mutation": {
     "path": ".harness/ParsedText.fs",
-    "line": 268,
+    "line": 271,
     "old": "            Some pieces.[2]",
     "new": "            None"
   },
   "restored": {
     "path": ".harness/ParsedText.fs",
-    "line": 268
+    "line": 271
   }
 }
