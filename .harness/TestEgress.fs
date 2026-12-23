@@ -205,7 +205,7 @@ module TestEgress =
 
     let private targetOf (violation: ReportViolation) : string =
         match violation.Kind with
-        | "pending" -> "unknown, never completed"
+        | "pending" -> "pending unknown, never completed"
         | "dns" -> "dns " + violation.Name
         | _ -> violation.Transport + " " + violation.Address + ":" + string violation.Port
 

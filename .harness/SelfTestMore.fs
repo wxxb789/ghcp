@@ -173,13 +173,13 @@ module SelfTestMore =
               let rightId = parse 1 (SquashTitle.parse [ "0002d" ])
               wrongId.IsNone && rightId = Some "0002d", sprintf "wrong=%A right=%A" wrongId rightId)) ]
         @ [ "squash-title.rejects-hyphen-suffix", lazy (
-                let wrongId = parse 1 (SquashTitle.parse [ "0002d" ])
+                let wrongId = parse 0 (SquashTitle.parse [ "0002d" ])
                 wrongId.IsNone, sprintf "parsed=%A" wrongId)
             "squash-title.accepts-letter-suffix", lazy (
-                let goalIds = [ "0002d-a" ]
-                use document = JsonDocument.Parse("[\"fix: Goal 0002d-a right (#9)\"]")
+                let goalIds = [ "0002d"; "0019a" ]
+                use document = JsonDocument.Parse("[\"feat: Goal 0019a M365 broker (#13)\"]")
                 let parsed = SquashTitle.parse goalIds (ParsedText.ofJsonString document.RootElement.[0])
-                parsed = Some "0002d-a", sprintf "parsed=%A" parsed) ]
+                parsed = Some "0019a", sprintf "parsed=%A" parsed) ]
 
     let private evidenceStatusPunctuation () =
         let directory = Directory.CreateTempSubdirectory("ghcp-self-test-goal-status-")

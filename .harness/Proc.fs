@@ -173,7 +173,7 @@ module Proc =
         let isExpected expected = String.Equals(path, expected, comparison)
         let valid =
             not (isNull parent)
-            && (if shippedRids.Contains parent.Name then
+            && (if shippedRids.Contains parent.Name && not (isNull parent.Parent) && parent.Parent.Name = "publish" then
                     isExpected (Path.Combine(root, "artifacts", "publish", parent.Name, "ghcp" + suffix))
                 elif not (isNull parent.Parent) && parent.Parent.Name = "aot-tests" && shippedRids.Contains parent.Name then
                     isExpected (Path.Combine(root, "artifacts", "aot-tests", parent.Name, "Ghcp.CodecTests" + suffix))
