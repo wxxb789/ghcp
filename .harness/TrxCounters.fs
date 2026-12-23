@@ -477,7 +477,28 @@ module TrxCounters =
         0
 
     let private runWith reportError requireAncestor (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
+        let fullOutput = Path.GetFullPath outputPath
+        let fullThresholds = Path.GetFullPath thresholdPath
+        let fullDirectory = Path.GetFullPath directory
+        let samePath (a: string) (b: string) =
+            let comparison = if OperatingSystem.IsWindows() then StringComparison.OrdinalIgnoreCase else StringComparison.Ordinal
+            String.Equals(a, b, comparison)
+        let insideDirectory (dir: string) (file: string) =
+            let relative = Path.GetRelativePath(dir, file)
+            samePath dir file
+            || (not (Path.IsPathRooted relative)
+                && relative <> ".."
+                && not (matchesPattern (".." + string Path.DirectorySeparatorChar + "*") relative)
+                && not (matchesPattern (".." + string Path.AltDirectorySeparatorChar + "*") relative))
+        let deleteStaleOutput () =
+            try
+                if File.Exists fullOutput then File.Delete fullOutput
+            with _ -> ()
+
         try
+            if samePath fullOutput fullThresholds || insideDirectory fullDirectory fullOutput then
+                invalid "output path %s overlaps an input path (%s / %s)" outputPath thresholdPath directory
+
             let rules = thresholds thresholdPath
             let expected = expectedRids |> List.distinct |> List.sort
 
@@ -531,17 +552,19 @@ module TrxCounters =
                 | None -> ()
 
             if Array.exists (snd >> Option.isSome) rows then
-                if File.Exists outputPath then File.Delete outputPath
+                deleteStaleOutput ()
                 1
             else
-                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath outputPath)) |> ignore
+                Directory.CreateDirectory(Path.GetDirectoryName fullOutput) |> ignore
                 let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
-                File.WriteAllText(outputPath, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
+                File.WriteAllText(fullOutput, JsonSerializer.Serialize(Array.map fst rows, options) + "\n")
                 0
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
-                      || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException) ->
-            if File.Exists outputPath then File.Delete outputPath
+                      || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException
+                      || error :? UnauthorizedAccessException) ->
+            if not (samePath fullOutput fullThresholds || insideDirectory fullDirectory fullOutput) then
+                deleteStaleOutput ()
             reportError (sprintf "FAIL trx-counts: %s" error.Message)
             1
 

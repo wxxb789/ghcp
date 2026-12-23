@@ -62,10 +62,26 @@ internal static partial class UnixTerminal
     /// </summary>
     public static unsafe bool StdinIsAtEndOfInput()
     {
-        if (!IsTerminal(StdinDescriptor))
+        // Do NOT gate on isatty(0): glibc implements isatty() via tcgetattr(), which returns EIO
+        // on a hung-up Linux TTY and would misclassify a hung-up terminal as "not a terminal"!
+        // Instead, query tcgetattr directly: only ENOTTY means stdin is not a terminal at all;
+        // any other tcgetattr error (such as EIO on a hung-up/revoked TTY) means EOF.
+        int notATty = OnMacOs ? NotATerminalMacOs : NotATerminalLinux;
+        if (OnMacOs)
         {
-            // Stdin is not a TTY (e.g., redirected CI/test stdin): never report synthetic hangup.
-            return false;
+            DarwinTerminalAttributes attributes = default;
+            if (GetDarwinTerminalAttributes(StdinDescriptor, &attributes) != 0)
+            {
+                return Marshal.GetLastPInvokeError() != notATty;
+            }
+        }
+        else
+        {
+            LinuxTerminalAttributes attributes = default;
+            if (GetLinuxTerminalAttributes(StdinDescriptor, &attributes) != 0)
+            {
+                return Marshal.GetLastPInvokeError() != notATty;
+            }
         }
 
         var descriptor = new PollDescriptor { Descriptor = StdinDescriptor, Events = PollIn };
@@ -84,28 +100,6 @@ internal static partial class UnixTerminal
         if ((descriptor.Revents & (PollHangUp | PollError | PollInvalid)) != 0)
         {
             return true;
-        }
-
-        // If tcgetattr fails on a TTY with something other than ENOTTY (e.g., Linux EIO on a
-        // hung-up TTY), stdin is gone.
-        int notATty = OnMacOs ? NotATerminalMacOs : NotATerminalLinux;
-        if (OnMacOs)
-        {
-            DarwinTerminalAttributes attributes = default;
-            if (GetDarwinTerminalAttributes(StdinDescriptor, &attributes) != 0
-                && Marshal.GetLastPInvokeError() != notATty)
-            {
-                return true;
-            }
-        }
-        else
-        {
-            LinuxTerminalAttributes attributes = default;
-            if (GetLinuxTerminalAttributes(StdinDescriptor, &attributes) != 0
-                && Marshal.GetLastPInvokeError() != notATty)
-            {
-                return true;
-            }
         }
 
         return false;

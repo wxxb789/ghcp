@@ -47,18 +47,12 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
             return;
         }
 
-        // A console handle takes UTF-16 and rejects raw UTF-8 bytes.
+        // Even a real console handle can block WriteConsoleW indefinitely when Conhost pauses output
+        // (e.g. text selection or scrollbar drag), which would wedge the FIFO approval queue. Bound
+        // every console write through the same cancellable worker path as pipe writes.
         while (!chars.IsEmpty)
         {
-            uint written;
-            fixed (char* buffer = chars)
-            {
-                if (WriteConsole(_handle, buffer, (uint)chars.Length, &written, 0) == 0)
-                {
-                    throw new IOException($"cannot write to the console (error {Marshal.GetLastPInvokeError()})");
-                }
-            }
-
+            uint written = WriteConsoleChunk(chars);
             if (written == 0)
             {
                 throw new IOException("the console accepted no characters");
@@ -66,6 +60,35 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
             chars = chars[(int)written..];
         }
+    }
+
+    private uint WriteConsoleChunk(ReadOnlySpan<char> chars)
+    {
+        if (_pipeCompromised)
+        {
+            throw new IOException("standard error console output is paused");
+        }
+
+        var write = new ConsoleWrite(_handle, chars.ToArray());
+        var worker = new Thread(write.Run) { IsBackground = true, Name = "ghcp-standard-error-console" };
+        worker.Start();
+        if (!worker.Join(PipeWriteTimeoutMilliseconds))
+        {
+            bool exited = EndBlockedWrite(write, worker);
+            if (!exited || write.Written > 0)
+            {
+                _pipeCompromised = true;
+            }
+
+            throw new IOException("standard error console output is paused");
+        }
+
+        if (write.Error != 0)
+        {
+            throw new IOException($"cannot write to the console (error {write.Error})");
+        }
+
+        return write.Written;
     }
 
     protected override unsafe void WriteBytes(ReadOnlySpan<byte> bytes)
@@ -138,7 +161,7 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     /// Cancels the worker's blocked pipe write on the worker's own thread, so the rejected prompt is
     /// never delivered late and no worker thread is left behind.
     /// </summary>
-    private static bool EndBlockedWrite(PipeWrite write, Thread worker)
+    private static bool EndBlockedWrite(CancellableWrite write, Thread worker)
     {
         // A worker that has not entered WriteFile is stopped before it can start: this transition wins
         // over the worker's own, so the rejected prompt is never handed to the pipe at all.
@@ -232,8 +255,7 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     [LibraryImport("kernel32.dll", SetLastError = true)]
     private static unsafe partial int WriteFile(nint handle, byte* buffer, uint length, uint* written, nint overlapped);
 
-    /// <summary>One blocking pipe write on its own thread so a full pipe can be cancelled.</summary>
-    private sealed class PipeWrite(nint handle, byte[] bytes)
+    private abstract class CancellableWrite
     {
         private const int Starting = 0;
         private const int Writing = 1;
@@ -243,47 +265,69 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         private int _state = Starting;
         private uint _threadId;
 
-        /// <summary>The worker's native thread id, published before the write starts.</summary>
         public uint ThreadId => Volatile.Read(ref _threadId);
 
-        /// <summary>True while the worker is inside the write or about to enter it.</summary>
         public bool IsWriting => Volatile.Read(ref _state) == Writing;
 
-        /// <summary>
-        /// Stops a worker that has not started writing; true when this caller won the start claim, so
-        /// the worker returns without ever calling WriteFile.
-        /// </summary>
         public bool TryCancelStart() => Interlocked.CompareExchange(ref _state, Canceled, Starting) == Starting;
 
-        public uint Written { get; private set; }
+        public uint Written { get; protected set; }
 
-        public int Error { get; private set; }
+        public int Error { get; protected set; }
 
-        public unsafe void Run()
+        public void Run()
         {
-            // Published first so a caller that times out can find and cancel this thread.
             Volatile.Write(ref _threadId, GetCurrentThreadId());
             if (Interlocked.CompareExchange(ref _state, Writing, Starting) != Starting)
             {
-                // The caller canceled the start: nothing may reach the pipe for a rejected prompt.
                 return;
             }
 
-            uint written;
             try
             {
-                fixed (byte* buffer = bytes)
-                {
-                    if (WriteFile(handle, buffer, (uint)bytes.Length, &written, 0) == 0)
-                    {
-                        Error = Marshal.GetLastPInvokeError();
-                        return;
-                    }
-                }
+                Execute();
             }
             finally
             {
                 Volatile.Write(ref _state, Done);
+            }
+        }
+
+        protected abstract void Execute();
+    }
+
+    /// <summary>One blocking pipe write on its own thread so a full pipe can be cancelled.</summary>
+    private sealed class PipeWrite(nint handle, byte[] bytes) : CancellableWrite
+    {
+        protected override unsafe void Execute()
+        {
+            uint written;
+            fixed (byte* buffer = bytes)
+            {
+                if (WriteFile(handle, buffer, (uint)bytes.Length, &written, 0) == 0)
+                {
+                    Error = Marshal.GetLastPInvokeError();
+                    return;
+                }
+            }
+
+            Written = written;
+        }
+    }
+
+    /// <summary>One blocking console write on its own thread so paused Conhost output can be cancelled.</summary>
+    private sealed class ConsoleWrite(nint handle, char[] chars) : CancellableWrite
+    {
+        protected override unsafe void Execute()
+        {
+            uint written;
+            fixed (char* buffer = chars)
+            {
+                if (WriteConsole(handle, buffer, (uint)chars.Length, &written, 0) == 0)
+                {
+                    Error = Marshal.GetLastPInvokeError();
+                    return;
+                }
             }
 
             Written = written;

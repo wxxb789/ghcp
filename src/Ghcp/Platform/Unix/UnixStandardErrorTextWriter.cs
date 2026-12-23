@@ -13,6 +13,11 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
     private const int SetFlags = 4;
     private const int NonBlockingLinux = 0x800;
     private const int NonBlockingMacOs = 0x0004;
+    private const int OpenWriteOnly = 1;
+    private const int OpenNoControllingTerminalLinux = 0x100;
+    private const int OpenNoControllingTerminalMacOs = 0x20000;
+    private const int OpenCloseOnExecLinux = 0x80000;
+    private const int OpenCloseOnExecMacOs = 0x1000000;
     private const int WriteTimeoutMilliseconds = 250;
     private const short PollOut = 0x0004;
     private const short PollError = 0x0008;
@@ -45,14 +50,29 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
 
     protected override void WriteBytes(ReadOnlySpan<byte> bytes)
     {
-        // Even a PTY whose master stopped reading blocks a plain write once the line-discipline
-        // buffer fills, which would wedge the FIFO approval queue. Bound every stderr descriptor
-        // (pipes AND terminals) with O_NONBLOCK + one absolute poll deadline, restoring flags after.
         long deadline = Deadline();
+        // When stderr is a terminal, fd 0/1/2 typically share one open file description (login_tty):
+        // toggling O_NONBLOCK on _descriptor directly would leak EAGAIN onto concurrent stdin/stdout
+        // reads and writes! Open an independent open file description for the same TTY path when
+        // possible so O_NONBLOCK is strictly isolated to this bounded write.
+        int independent = TryOpenIndependentTerminal();
+        if (independent >= 0)
+        {
+            try
+            {
+                WriteAll(independent, bytes, deadline);
+                return;
+            }
+            finally
+            {
+                _ = Close(independent);
+            }
+        }
+
         int previousFlags = MakeNonBlocking();
         try
         {
-            WriteAll(bytes, deadline);
+            WriteAll(_descriptor, bytes, deadline);
         }
         finally
         {
@@ -60,23 +80,39 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
         }
     }
 
+    private unsafe int TryOpenIndependentTerminal()
+    {
+        if (!UnixTerminal.IsTerminal(_descriptor))
+        {
+            return -1;
+        }
+
+        byte* nameBuffer = stackalloc byte[256];
+        if (TtyName(_descriptor, nameBuffer, 256) != 0)
+        {
+            return -1;
+        }
+
+        int flags = OpenWriteOnly
+            | (OnMacOs ? NonBlockingMacOs : NonBlockingLinux)
+            | (OnMacOs ? OpenNoControllingTerminalMacOs : OpenNoControllingTerminalLinux)
+            | (OnMacOs ? OpenCloseOnExecMacOs : OpenCloseOnExecLinux);
+        return OpenPath(nameBuffer, flags);
+    }
+
     /// <summary>
-    /// Writes every byte, polling for room first when a deadline bounds the wait. The descriptor is
-    /// non-blocking for a redirected one, so a full pipe refuses with EAGAIN instead of blocking.
+    /// Writes every byte to a non-blocking descriptor, polling for room first within the absolute deadline.
     /// </summary>
-    private unsafe void WriteAll(ReadOnlySpan<byte> bytes, long? deadline)
+    private unsafe void WriteAll(int targetDescriptor, ReadOnlySpan<byte> bytes, long deadline)
     {
         while (!bytes.IsEmpty)
         {
-            if (deadline is { } bounded)
-            {
-                WaitForSpace(bounded);
-            }
+            WaitForSpace(targetDescriptor, deadline);
 
             nint written;
             fixed (byte* buffer = bytes)
             {
-                written = Write(_descriptor, buffer, (nuint)bytes.Length);
+                written = Write(targetDescriptor, buffer, (nuint)bytes.Length);
             }
 
             if (written > 0)
@@ -86,7 +122,7 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
             }
 
             int error = Marshal.GetLastPInvokeError();
-            if (written < 0 && (error == Interrupted || (error == WouldBlock && deadline is not null)))
+            if (written < 0 && (error == Interrupted || error == WouldBlock))
             {
                 // EINTR and EAGAIN are both "try again inside the budget": another writer filled the
                 // pipe after the poll said it had room, and the non-blocking write refused at once.
@@ -161,9 +197,9 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
             ? FcntlDarwinArm64(_descriptor, SetFlags, 0, 0, 0, 0, 0, 0, flags)
             : Fcntl(_descriptor, SetFlags, flags);
 
-    private unsafe void WaitForSpace(long deadline)
+    private unsafe void WaitForSpace(int targetDescriptor, long deadline)
     {
-        var descriptor = new PollDescriptor { Descriptor = _descriptor, Events = PollOut };
+        var descriptor = new PollDescriptor { Descriptor = targetDescriptor, Events = PollOut };
         while (true)
         {
             int remaining = Remaining(deadline);
@@ -225,6 +261,15 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
     [LibraryImport("libc", EntryPoint = "fcntl", SetLastError = true)]
     private static partial int FcntlDarwinArm64(int descriptor, int command, nint unused2, nint unused3,
         nint unused4, nint unused5, nint unused6, nint unused7, nint argument);
+
+    [LibraryImport("libc", EntryPoint = "ttyname_r", SetLastError = true)]
+    private static unsafe partial int TtyName(int descriptor, byte* buffer, nuint length);
+
+    [LibraryImport("libc", EntryPoint = "open", SetLastError = true)]
+    private static unsafe partial int OpenPath(byte* path, int flags);
+
+    [LibraryImport("libc", EntryPoint = "close", SetLastError = true)]
+    private static partial int Close(int descriptor);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct PollDescriptor
