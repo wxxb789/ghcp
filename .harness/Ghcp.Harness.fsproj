@@ -48,7 +48,9 @@
     <Compile Include="WorkflowGuard.fs" />
     <Compile Include="FileTypeGuard.fs" />
     <Compile Include="LockfileGuard.fs" />
+    <Compile Include="NativeInteropFetch.fs" />
     <Compile Include="DependencyGuard.fs" />
+    <Compile Include="NativeInteropGuardCases.fs" />
     <Compile Include="EgressGuard.fs" />
     <Compile Include="EvidenceLog.fs" />
     <Compile Include="EvidenceLifecycle.fs" />
@@ -86,6 +88,7 @@
     <Compile Include="SelfTestTrx.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
+    <Compile Include="CliUsage.fs" />
     <Compile Include="Cli.fs" />
   </ItemGroup>
 

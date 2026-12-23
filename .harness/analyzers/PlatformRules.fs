@@ -62,7 +62,13 @@ module PlatformRules =
         let model = source.SemanticModel
         let platformFile = file.IsPlatformFile
         let testFile = file.Area = "tests"
-        let checkConcrete = not testFile && path <> PlatformRegistration && not (platformFile && brokerTypes.Contains(Path.GetFileNameWithoutExtension path))
+        let superviseNativeLoad = file.Area = "src"
+        let fileName = Path.GetFileNameWithoutExtension path
+        let aspectName = Path.GetFileNameWithoutExtension fileName
+        let checkConcrete =
+            not testFile
+            && path <> PlatformRegistration
+            && not (platformFile && (brokerTypes.Contains fileName || brokerTypes.Contains aspectName))
         let checkSeam = not testFile && not platformFile && path <> M365BrokerChain && path <> M365BrokerCredential
         let reported = HashSet<string * TextSpan>()
 
@@ -97,6 +103,17 @@ module PlatformRules =
             | :? IAliasSymbol as alias -> checkSymbol node alias.Target
             | _ ->
                 let containing = symbol.ContainingType
+
+                if superviseNativeLoad then
+                    match symbol with
+                    | :? IMethodSymbol as methodSymbol
+                        when isNamed Interop "NativeLibrary" methodSymbol.ContainingType
+                             && (methodSymbol.Name = "Load" || methodSymbol.Name = "TryLoad") ->
+                        report
+                            "R9.native-library-load"
+                            node
+                            "Native loads must use an explicit platform loader with pinned search flags"
+                    | _ -> ()
 
                 if not platformFile then
                     if isNamed "System" "OperatingSystem" containing && startsWithIs symbol then
@@ -141,6 +158,16 @@ module PlatformRules =
                 | _ -> ()
             | :? FunctionPointerTypeSyntax as pointer when not platformFile ->
                 report "R9.interop-outside-platform" pointer "native interop function pointer belongs under Platform/"
+            | :? UsingDirectiveSyntax as directive
+                when superviseNativeLoad && not (isNull directive.Name)
+                     && directive.StaticKeyword.IsKind(SyntaxKind.StaticKeyword) ->
+                match model.GetSymbolInfo(directive.Name).Symbol with
+                | :? INamedTypeSymbol as named when isNamed Interop "NativeLibrary" named ->
+                    report
+                        "R9.native-library-load"
+                        directive
+                        "Native loads must use an explicit platform loader with pinned search flags"
+                | _ -> ()
             | :? SimpleNameSyntax as name ->
                 let info = model.GetSymbolInfo(name)
 

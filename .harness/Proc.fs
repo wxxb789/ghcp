@@ -364,6 +364,14 @@ module Proc =
     let runCaptureIn (workingDirectory: string) (executable: string) (arguments: string list) : ProcessResult =
         runCapture workingDirectory [] (Some defaultCaptureTimeout) executable arguments
 
+    let runCaptureInEnv
+        (workingDirectory: string)
+        (environment: (string * string option) list)
+        (executable: string)
+        (arguments: string list)
+        : ProcessResult =
+        runCapture workingDirectory environment (Some defaultCaptureTimeout) executable arguments
+
     let requireSuccess (label: string) (result: ProcessResult) : unit =
         if result.ExitCode <> 0 then
             failwithf

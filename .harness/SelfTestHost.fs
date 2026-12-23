@@ -208,6 +208,10 @@ module SelfTestHost =
               RoslynSupport.behind (Version(13, 0)) (Version(14, 0)) && not (RoslynSupport.behind (Version(14, 0)) (Version(13, 0))),
               "latest below supported maximum")
           fixture "scan.compilation-error" probe "public sealed class Probe { public int Value() => \"not an integer\"; }" (Some "SCAN.compilation-error")
+          fixture "native-library-alias-allowed" "src/Ghcp/Platform/Windows/Probe.cs"
+              "using NL = System.Runtime.InteropServices.NativeLibrary;\nclass Probe { bool Has(nint module) => NL.TryGetExport(module, \"x\", out _); }" None
+          fixture "native-library-alias-load" "src/Ghcp/Platform/Windows/Probe.cs"
+              "using NL = System.Runtime.InteropServices.NativeLibrary;\nclass Probe { nint Load(string path) => NL.Load(path); }" (Some "R9.native-library-load")
           fixture "scan.inactive-code" probe "#if false\npublic sealed class DisabledCode { }\n#endif\npublic sealed class Probe { }\n" (Some "SCAN.inactive-code")
           fixture "scan.fixture-owner" unknown "public sealed class Probe { }" (Some "SCAN.fixture-owner")
           fixture "scan.fixture-project-reference" testDependency

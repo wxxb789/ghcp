@@ -1,0 +1,19 @@
+commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/UpstreamTrustWiringTests/NuGetDisablesRedirectsOnInjectedHttpTransports*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs:107
+Running tests from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed NuGetDisablesRedirectsOnInjectedHttpTransports(False) (162ms)
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+passed NuGetDisablesRedirectsOnInjectedHttpTransports(True) (161ms)
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+2/x0/?0] (1s 298ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w0\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 2
+  failed: 0
+  succeeded: 2
+  skipped: 0
+  duration: 2s 179ms

@@ -4,35 +4,130 @@ namespace Ghcp.Features.M365BrokerCredential;
 
 internal static class M365BrokerDeadline
 {
+    /// <summary>
+    /// Runs one bounded broker call. Both the per-call timer and an optional <paramref name="pass"/>
+    /// cap arbitrate directly against the same single <see cref="M365DeadlineGate"/>, and caller
+    /// wake-up is decoupled from backend cancellation so a slow native cancel never stalls return.
+    /// </summary>
     internal static async ValueTask<M365BrokerResult<T>> RunAsync<T>(
         Func<CancellationToken, ValueTask<M365BrokerResult<T>>> operation, TimeSpan duration,
-        TimeProvider time, CancellationToken cancellationToken) where T : class
+        TimeProvider time, CancellationToken cancellationToken, M365PassCap? pass = null) where T : class
     {
+        var backendCancellation = new CancellationTokenSource();
+        var callerWake = new TaskCompletionSource<M365BrokerResult<T>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var gate = new M365DeadlineGate(
+            backendCancellation,
+            wakeTimeout: () => callerWake.TrySetResult(
+                M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded")),
+            wakeCancelled: () => callerWake.TrySetResult(
+                M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled")));
         using var timer = new CancellationTokenSource(duration, time);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(timer.Token, cancellationToken);
+        using CancellationTokenRegistration fired = timer.Token.Register(gate.TriggerTimeout);
+        // Caller cancellation routes through the SAME single gate (waking callerWake synchronously and
+        // cancelling backendCancellation asynchronously on the thread pool) — never linking caller
+        // directly to backend so a blocking native cancel cannot stall caller cancellation or caller locks!
+        using CancellationTokenRegistration callerCancelled = cancellationToken.Register(
+            static state => ((M365DeadlineGate)state!).TriggerCallerCancel(),
+            gate,
+            useSynchronizationContext: false);
+        pass?.Attach(gate);
         Task<M365BrokerResult<T>>? pending = null;
         try
         {
-            linked.Token.ThrowIfCancellationRequested();
-            pending = operation(linked.Token).AsTask();
-            M365BrokerResult<T> result = await pending.WaitAsync(linked.Token);
-            linked.Token.ThrowIfCancellationRequested();
-            return result;
-        }
-        catch (OperationCanceledException) when (linked.IsCancellationRequested)
-        {
-            if (pending is not null)
+            if (cancellationToken.IsCancellationRequested || pass?.IsStopRequested == true)
             {
-                _ = ObserveAsync(pending);
+                gate.TriggerCallerCancel();
+                return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
             }
 
-            return timer.IsCancellationRequested && !cancellationToken.IsCancellationRequested
-                ? M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded")
-                : M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
+            if (gate.TimedOut)
+            {
+                return M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded");
+            }
+
+            pending = Task.Run(
+                async () =>
+                {
+                    // Atomically claim start permission through the same gate before invoking operation:
+                    // if a timeout or caller cancellation already won, operation is NEVER called!
+                    if (cancellationToken.IsCancellationRequested
+                        || pass?.IsStopRequested == true)
+                    {
+                        // Settle the gate and wake callerWake synchronously so callerWake never waits
+                        // for a delayed linked-token callback or loses to a per-call timeout.
+                        gate.TriggerCallerCancel();
+                        return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
+                    }
+
+                    if (!gate.TryAdmitBackend())
+                    {
+                        return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
+                    }
+
+                    try
+                    {
+                        M365BrokerResult<T> result = await operation(backendCancellation.Token);
+                        if (gate.TryCompleteBackend())
+                        {
+                            callerWake.TrySetResult(result);
+                        }
+
+                        return result;
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        if (gate.TryCompleteBackend())
+                        {
+                            callerWake.TrySetResult(
+                                M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled"));
+                        }
+
+                        return M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled");
+                    }
+                    catch (Exception ex)
+                    {
+                        if (gate.TryCompleteBackend())
+                        {
+                            callerWake.TrySetException(ex);
+                        }
+
+                        throw;
+                    }
+                },
+                CancellationToken.None);
+            _ = ObserveAndDisposeAsync(pending, gate, backendCancellation);
+            M365BrokerResult<T> result = await callerWake.Task;
+            return Settle(result, gate, pass, cancellationToken);
+        }
+        finally
+        {
+            pass?.Detach(gate);
+            if (pending is null)
+            {
+                // Ensure any concurrent timer/caller cancel that won the gate has finished publishing
+                // CancelAsync() before backendCancellation is disposed.
+                await gate.WaitForCancelAsync();
+                backendCancellation.Dispose();
+            }
         }
     }
 
-    private static async Task ObserveAsync(Task task)
+    /// <summary>
+    /// A committed backend result stands only when the backend won the gate before any deadline; once
+    /// a deadline wins, caller return is unconditionally <see cref="M365FailureClass.Timeout"/>
+    /// unless the caller itself cancelled.
+    /// </summary>
+    private static M365BrokerResult<T> Settle<T>(
+        M365BrokerResult<T> result, M365DeadlineGate gate, M365PassCap? pass, CancellationToken cancellationToken)
+        where T : class =>
+        cancellationToken.IsCancellationRequested || pass?.IsStopRequested == true
+            ? M365BrokerResults.Fail<T>(M365FailureClass.Cancelled, "broker call cancelled")
+            : gate.TimedOut
+                ? M365BrokerResults.Fail<T>(M365FailureClass.Timeout, "broker call deadline exceeded")
+                : result;
+
+    private static async Task ObserveAndDisposeAsync(
+        Task task, M365DeadlineGate gate, CancellationTokenSource backendCancellation)
     {
         try
         {
@@ -40,6 +135,11 @@ internal static class M365BrokerDeadline
         }
         catch (Exception)
         {
+        }
+        finally
+        {
+            await gate.WaitForCancelAsync();
+            backendCancellation.Dispose();
         }
     }
 }

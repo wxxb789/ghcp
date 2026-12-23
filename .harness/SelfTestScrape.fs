@@ -252,6 +252,7 @@ module ToLower =
 open System
 module Proc =
     let runCaptureIn (_workingDirectory: string) (_executable: string) (_arguments: string list) : int = 0
+    let runCaptureInEnv (_workingDirectory: string) (_environment: (string * string option) list) (_executable: string) (_arguments: string list) : int = 0
     let runCapture (_workingDirectory: string) (_environment: (string * string option) list) (_timeout: TimeSpan option) (_executable: string) (_arguments: string list) : int = 0
     let runCaptureBounded (_limit: int) (_workingDirectory: string) (_environment: (string * string option) list) (_timeout: TimeSpan option) (_executable: string) (_arguments: string list) : int = 0
 """
@@ -285,14 +286,46 @@ module ProcGitEquals =
 module ProcGitIndirect =
     let run (root: string) args = Ghcp.Harness.Proc.runCaptureIn root "git" args
 """
+            write path "proc_env_git.fs" """namespace ScrapeProcess
+module ProcEnvGit =
+    let run (root: string) =
+        Ghcp.Harness.Proc.runCaptureInEnv root [ "GIT_DIR", None ] "git" [ "ls-files"; "-z" ]
+"""
+            write path "proc_env_grep.fs" """namespace ScrapeProcess
+module ProcEnvGrep =
+    let run (root: string) =
+        Ghcp.Harness.Proc.runCaptureInEnv root [] "grep" [ "x" ]
+"""
+            write path "proc_env_git_grep.fs" """namespace ScrapeProcess
+module ProcEnvGitGrep =
+    let run (root: string) =
+        Ghcp.Harness.Proc.runCaptureInEnv root [] "git" [ "grep"; "x" ]
+"""
             scan path)
 
-        [ for name, file in ["scrape.process-grep", "proc_grep.fs"; "scrape.process-nonconstant", "proc_nonconstant.fs"
-                             "scrape.process-git-grep", "proc_git_grep.fs"; "scrape.process-bounded", "proc_bounded.fs"
-                             "scrape.process-git-capture", "proc_git_capture.fs"
-                             "scrape.process-git-equals-option", "proc_git_equals.fs"
-                             "scrape.process-git-unresolved-args", "proc_git_indirect.fs" ] ->
-              name, [ "SCRAPE.process" ], lazy (cleanCheck findings.Value && anyRuleFile findings.Value file "SCRAPE.process", file) ]
+        let flagged =
+            [ "scrape.process-grep", "proc_grep.fs"
+              "scrape.process-nonconstant", "proc_nonconstant.fs"
+              "scrape.process-git-grep", "proc_git_grep.fs"
+              "scrape.process-bounded", "proc_bounded.fs"
+              "scrape.process-git-capture", "proc_git_capture.fs"
+              "scrape.process-git-equals-option", "proc_git_equals.fs"
+              "scrape.process-git-unresolved-args", "proc_git_indirect.fs"
+              "scrape.process-env-grep", "proc_env_grep.fs"
+              "scrape.process-env-git-grep", "proc_env_git_grep.fs" ]
+
+        [ for name, file in flagged do
+              yield
+                  name,
+                  [ "SCRAPE.process" ],
+                  lazy (cleanCheck findings.Value && anyRuleFile findings.Value file "SCRAPE.process", file)
+
+          yield
+              "scrape.process-env-git",
+              [ "SCRAPE.process" ],
+              lazy (
+                  cleanCheck findings.Value && not (anyRuleFile findings.Value "proc_env_git.fs" "SCRAPE.process"),
+                  "environment forwarder with approved git arguments stays clean") ]
 
     let private hashCases (root: string) : (string * string list * Lazy<bool * string>) list =
         [ for caseName, directive in

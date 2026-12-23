@@ -62,7 +62,7 @@ Nothing is wired into routing, and no wire adapter is added.
     (`accounts` with no `Ready` backend is class `Unavailable`), with the class, its ghc-proxy exit class (2 or 3), the
     per-backend entries and the class hint below; 2 for an invalid option value (`--auth-backends`), as `AuthCommand`
     does for an invalid account name. Parse errors (unknown option or subcommand) are not special-cased: they exit
-    with whatever `GhcpCli` returns for every other command (System.CommandLine's default, 1, on the 0003 branch),
+    with 2 through `GhcpCli`'s common mapping (delta `cli-usage-exit`),
     so `m365` and `start --msc-auth-exe x` behave alike. `--show-token` does not exist here.
   - Class hints (ghc-proxy `msc-auth.ts` `describeFailure`, command names updated): class 2 carries "no broker account
     matched; run ghcp m365 accounts or ghcp m365 login once", class 3 "the selected account could not obtain a gateway

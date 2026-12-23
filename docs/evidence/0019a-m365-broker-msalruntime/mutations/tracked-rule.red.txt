@@ -1,0 +1,12 @@
+commit: bddc1686c14cec7c6ffa26ab31b8690e35dc2842
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet fsi build.fsx self-test --filter-prefix dependency-guard.tracked.
+mutation: .harness/GuardRegistry.fs:74
+-                    DependencyGuard.trackedFindings root
++                    List.empty<DependencyGuard.Finding>
+PASS dependency-guard.tracked.msalruntime-untracked.dll ()
+FAIL dependency-guard.tracked.msalruntime.dll ()
+FAIL dependency-guard.tracked.msalruntime-deleted.dll ()
+FAIL dependency-guard.tracked.microsoft.identity.client.nativeinterop.0.20.7.nupkg ()
+PASS dependency-guard.tracked.MsalRuntimeNative.cs ()
+PASS dependency-guard.tracked.msalruntime-notes.md ()
+SELF-TEST: FAIL

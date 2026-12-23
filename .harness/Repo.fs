@@ -128,6 +128,36 @@ module Repo =
                 UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute
             )
 
+    /// Git environment overrides that would redirect worktree discovery away from the directory under test.
+    let cleanGitEnvironment : (string * string option) list =
+        [ "GIT_ALTERNATE_OBJECT_DIRECTORIES"
+          "GIT_CONFIG"
+          "GIT_CONFIG_PARAMETERS"
+          "GIT_CONFIG_COUNT"
+          "GIT_CONFIG_GLOBAL"
+          "GIT_CONFIG_SYSTEM"
+          "GIT_OBJECT_DIRECTORY"
+          "GIT_DIR"
+          "GIT_WORK_TREE"
+          "GIT_IMPLICIT_WORK_TREE"
+          "GIT_GRAFT_FILE"
+          "GIT_INDEX_FILE"
+          "GIT_NO_REPLACE_OBJECTS"
+          "GIT_REPLACE_REF_BASE"
+          "GIT_PREFIX"
+          "GIT_SHALLOW_FILE"
+          "GIT_COMMON_DIR" ]
+        |> List.map (fun name -> name, None)
+
+    /// The overrides for one `git` call at `root`: a separate temp or fixture repository must never
+    /// inherit a `GIT_DIR`, `GIT_WORK_TREE` or `GIT_INDEX_FILE` that points into this repository, while
+    /// the real repository keeps them so a hook running on a temporary index sees the staged index.
+    let private gitEnvironmentFor (root: string) : (string * string option) list =
+        if String.Equals(Path.GetFullPath root, repoRoot (), StringComparison.Ordinal) then
+            []
+        else
+            cleanGitEnvironment
+
     let gitLines (root: string) (arguments: string list) : string list =
         let result = Proc.runCaptureIn root "git" arguments
 
@@ -151,10 +181,14 @@ module Repo =
 
     let private lsFiles (root: string) (includeUntracked: bool) : string list =
         let result =
-            if includeUntracked then
-                Proc.runCaptureIn root "git" [ "ls-files"; "-z"; "--cached"; "--others"; "--exclude-standard" ]
-            else
-                Proc.runCaptureIn root "git" [ "ls-files"; "-z" ]
+            Proc.runCaptureInEnv
+                root
+                (gitEnvironmentFor root)
+                "git"
+                (if includeUntracked then
+                     [ "ls-files"; "-z"; "--cached"; "--others"; "--exclude-standard" ]
+                 else
+                     [ "ls-files"; "-z" ])
 
         if result.ExitCode <> 0 then
             failwithf "git ls-files failed (%d): %s" result.ExitCode result.Stderr

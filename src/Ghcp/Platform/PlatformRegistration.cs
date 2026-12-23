@@ -80,8 +80,12 @@ public static class PlatformRegistration
     private static void AddWindowsM365(IServiceCollection services, TimeProvider time)
     {
         services.AddSingleton<IM365TokenBroker>(_ => new WinRtM365TokenBroker(time));
-        services.AddSingleton<IM365TokenBroker>(_ =>
-            new UnsupportedM365TokenBroker("msal", "msal backend not built (Goal 0019a)"));
+        services.AddSingleton<IM365TokenBroker>(provider =>
+            provider.GetService<MsalRuntimeM365TokenBroker>()
+            ?? new MsalRuntimeM365TokenBroker(
+                provider.GetRequiredService<IAppDataLocation>(),
+                () => provider.GetRequiredService<MsalRuntimeHttpClient>()(),
+                time));
     }
 
     private static void AddUnsupportedM365(IServiceCollection services)

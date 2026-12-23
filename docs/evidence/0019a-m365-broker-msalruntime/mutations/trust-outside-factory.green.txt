@@ -1,0 +1,67 @@
+commit: 9b18fe457c7fdfc642c8b05aed3248d947cafec6
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.HostTests/MsalRuntimeInstallTests/NuGetClientUsesConfiguredTrustForTlsDownload*" --output detailed --show-test-results all --progress off
+restored: src/Ghcp/Features/UpstreamDispatch/CopilotHttpClientSetup.cs:86
+Running tests from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+passed NuGetClientUsesConfiguredTrustForTlsDownload(none) (1s 256ms)
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    
+  Error output
+passed NuGetClientUsesConfiguredTrustForTlsDownload(envB) (1s 257ms)
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    
+  Error output
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+passed NuGetClientUsesConfiguredTrustForTlsDownload(envA) (1s 404ms)
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    
+  Error output
+warn: Microsoft.AspNetCore.Server.Kestrel[0]
+      Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+
+Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+Trust store CurrentUser/Root: 54 -> 54; changed: False
+Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+Trust store LocalMachine/Root: 54 -> 54; changed: False
+passed NuGetClientUsesConfiguredTrustForTlsDownload(configA) (1s 409ms)
+  from Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+  Standard output
+    warn: Microsoft.AspNetCore.Server.Kestrel[0]
+          Overriding address(es) 'http://127.0.0.1:0'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+    
+    Trust store CurrentUser/CertificateAuthority: 110 -> 110; changed: False
+    Trust store CurrentUser/Root: 54 -> 54; changed: False
+    Trust store LocalMachine/CertificateAuthority: 96 -> 96; changed: False
+    Trust store LocalMachine/Root: 54 -> 54; changed: False
+    
+  Error output
+Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+4/x0/?0] (2s 419ms)
+
+  In process file artifacts produced:
+    - Q:\.tools\.temp\ghcp-0019a-m36-dgeto7uu\w3\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 4
+  failed: 0
+  succeeded: 4
+  skipped: 0
+  duration: 3s 169ms

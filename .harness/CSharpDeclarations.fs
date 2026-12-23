@@ -760,3 +760,27 @@ module CSharpDeclarations =
               Start = token.Start
               Length = token.Length
               Text = text.Substring(token.Start, token.Length) })
+
+    let kindName (kind: DeclarationKind) : string =
+        match kind with
+        | Class -> "class"
+        | Struct -> "struct"
+        | Interface -> "interface"
+        | Enum -> "enum"
+        | Record -> "record"
+        | RecordClass -> "record-class"
+        | RecordStruct -> "record-struct"
+        | Delegate -> "delegate"
+
+    /// `namespace <name>` plus one `Name<TAB>kind<TAB>top|nested<TAB>partial|plain` line per declaration.
+    let describe (declarations: FileDeclarations) : string list =
+        [ yield "namespace " + defaultArg declarations.Namespace "-"
+          for declaration in declarations.Declarations do
+              yield
+                  String.Join(
+                      "\t",
+                      [ declaration.Name
+                        kindName declaration.Kind
+                        (if declaration.IsNested then "nested" else "top")
+                        (if declaration.IsPartial then "partial" else "plain") ]
+                  ) ]

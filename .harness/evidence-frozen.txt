@@ -13,4 +13,5 @@
 0005b-deprecated-field-guard-bench-micro
 0008-responses-passthrough
 0007a-canonical-ir-chat-translation
+0019a-m365-broker-msalruntime
 0012-upstream-queue-recovery

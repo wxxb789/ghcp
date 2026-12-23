@@ -1,0 +1,82 @@
+commit: 774b6af292ff57da5f2ee9b6534e11b1ea09c3bb
+command: env -u CI NuGetAudit=false DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter "/*/Ghcp.CodecTests.Platform/MsalRuntimeOperationTests/*" --output detailed --show-test-results all --progress off
+mutation: src/Ghcp/Platform/Windows/MsalRuntimeOperation.cs:531
+-                 committed = result;
++                 committed = null;
+
+Running tests from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes(True) (42ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes(False) (0ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero (4ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CallbackInvokedSynchronouslyInsideStartReleasesOnceAfterStartReturns (1ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CallbackConcurrentWithBlockedCancelReleasesOnceByTimeoutPath (15ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TimeoutSkipsCancelWhenPublishedHandleIsZeroAndReleasesLateOnce (2ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancelErrorHandleIsReleasedExactlyOnceAndCancelNeverSeesZero (1ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TimeoutAfterBothReferencesAreGoneNeverCallsCancel (1ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed DeadlineInAdmissionWindowReturnsCallbackSuccessAndNeverCountsAbandonment (18ms)
+  [Test Failure] AssertionException: Expected to be equal to "ok"
+but received ""
+
+at Assert.That(result.Value).IsEqualTo("ok")
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be equal to "ok"
+  but received ""
+  
+  at Assert.That(result.Value).IsEqualTo("ok")
+    at Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.DeadlineInAdmissionWindowReturnsCallbackSuccessAndNeverCountsAbandonment(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeOperationTests.cs:209
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DeadlineInAdmissionWindowReturnsDiscoverBatchInsteadOfLeakingIt (4ms)
+  [Test Failure] AssertionException: Expected to be true
+but found False
+
+at Assert.That(ReferenceEquals(result.Value, batch)).IsTrue()
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(ReferenceEquals(result.Value, batch)).IsTrue()
+    at Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.DeadlineInAdmissionWindowReturnsDiscoverBatchInsteadOfLeakingIt(CancellationToken ct) in Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\Platform\MsalRuntimeOperationTests.cs:245
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+passed DeadlineIsArmedAfterTheStartCallReturns (3ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed UnverifiedStartErrorKeepsCookieUntilLateCallbackFreesIt (1ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OperationDeadlineCoversSignInSilentlyAsync (0ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancellationDuringBlockedStartCountsAbandonmentAndCancelsTheLateHandle (3ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RepeatedCancelledStartErrorsReleaseBothReferencesAndNeverDisableMsal (5ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancellationBeforeTheStartCallNeverInvokesTheNativeExport (1ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancellationBeforeAdmissionNeverSpendsAnAbandonmentSlot (5ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CancelledDiscoveryStartErrorsKeepTheRetainedCookieButNeverDisableMsal (3ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ThrowingStartReleasesInputsWithoutPassingAnErrorHandleToNative (6ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ThrowingReadErrorStillDropsBothReferencesAndReleasesAdmission (8ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ThrowingReleaseInputsStillReleasesAdmissionAndFreesCookie (1ms)
+  from Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0019a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 2 error(s) [+19/x2/?0] (1s 030ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0019a\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 21
+  failed: 2
+  succeeded: 19
+  skipped: 0
+  duration: 1s 396ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

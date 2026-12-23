@@ -163,7 +163,8 @@ public sealed class M365CommandTests
         services.AddSingleton<IM365TokenBroker>(broker);
         services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
         await using ServiceProvider provider = services.BuildServiceProvider();
-        M365BrokerCredential credential = M365BrokerCredential.Create(provider, new(["winrt"]));
+        M365BrokerCredential credential = M365BrokerCredential.Create(
+            provider, new(["winrt"]), stopping: CancellationToken.None);
 
         async Task<(int Exit, string Output, string Error)> Run(string command) =>
             await InvokeAsync(_ => credential, ct, command, "--auth-backends", "winrt", "--json");

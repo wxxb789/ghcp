@@ -5,6 +5,7 @@ using Ghcp.Features.CheckUsageCommand;
 using Ghcp.Features.GhcProxyImport;
 using Ghcp.Features.M365Command;
 using Ghcp.Features.StartCommand;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Ghcp.Hosting;
 
@@ -25,8 +26,9 @@ public static class GhcpCli
         TextWriter output,
         TextWriter error,
         Ghcp.Platform.IPlatformEnvironment? environment = null,
-        Action<SocketsHttpHandler>? configureSocketsHandler = null) =>
-        InvokeCoreAsync(args, output, error, error, environment, configureSocketsHandler);
+        Action<SocketsHttpHandler>? configureSocketsHandler = null,
+        Action<IServiceCollection>? configureServices = null) =>
+        InvokeCoreAsync(args, output, error, error, environment, configureSocketsHandler, configureServices);
 
     private static async Task<int> InvokeCoreAsync(
         string[] args,
@@ -34,7 +36,8 @@ public static class GhcpCli
         TextWriter error,
         TextWriter? approvalError,
         Ghcp.Platform.IPlatformEnvironment? environment = null,
-        Action<SocketsHttpHandler>? configureSocketsHandler = null)
+        Action<SocketsHttpHandler>? configureSocketsHandler = null,
+        Action<IServiceCollection>? configureServices = null)
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(output);
@@ -48,7 +51,9 @@ public static class GhcpCli
         root.Subcommands.Add(AuthCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(CheckUsageCommand.Create(output, error, resolvedEnvironment, configureSocketsHandler));
         root.Subcommands.Add(GhcProxyImportCommand.Create(output, error, resolvedEnvironment));
-        root.Subcommands.Add(M365Command.Create(output: output, error: error));
+        root.Subcommands.Add(M365Command.Create(
+            output: output, error: error, environment: resolvedEnvironment,
+            configureSocketsHandler: configureSocketsHandler, configureServices: configureServices));
 
         ParseResult parseResult = root.Parse(args);
         if (parseResult.Errors.Count > 0)
