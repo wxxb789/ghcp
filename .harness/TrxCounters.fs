@@ -477,105 +477,44 @@ module TrxCounters =
         0
 
     let private runWith reportError requireAncestor (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
-        let stripExtendedPrefix (path: string) =
+        let requireRegularPath (path: string) =
             if not (OperatingSystem.IsWindows()) then path
             else
-                // Reject Windows extended/device path prefixes (\\?\ or \\.\) outright so two spellings
-                // of the same file (C:\foo vs \\?\C:\foo) can never alias past the overlap check.
-                // On Windows, FileInfo.LinkTarget and ResolveLinkTarget return paths as stored, while
-                // Uri.TryCreate(path, UriKind.Absolute) rejects \\?\ and \\.\ device prefixes (returning
-                // false) and parses regular drive/UNC paths into a file URI whose LocalPath matches
-                // Path.GetFullPath (after unescaping any %xx sequences if spaces exist).
                 let full = Path.GetFullPath path
                 match Uri.TryCreate(full, UriKind.Absolute) with
                 | true, uri when uri.IsFile && String.Equals(Path.GetFullPath uri.LocalPath, full, StringComparison.OrdinalIgnoreCase) -> full
                 | _ -> invalid "extended or device path %s is not supported" path
-        let canonicalPath (value: string) =
-            let full = stripExtendedPrefix (Path.GetFullPath value)
-            // Count symlink hops separately from ordinary parent-directory depth so a legitimate deep
-            // path never hits a link limit, and reject any path containing a reparse point / symlink
-            // component inside the input tree (or exceeding 40 total link hops on --out/--thresholds).
-            let rec resolve (linkHops: int) (current: string) =
+        // Reject any symbolic link / reparse point anywhere along a path (including dangling symlinks
+        // via File.GetAttributes, skipping only filesystem roots like C:\ or /). Because no component
+        // is a link, `Path.GetFullPath` + Unicode NFC normalization uniquely identifies the directory
+        // entry without ever writing through a symlink, folding `..` over a link, or escaping `--trx`.
+        let requireLinkFreePath (value: string) =
+            let full = requireRegularPath (Path.GetFullPath value)
+            let rec check (current: string) =
                 let trimmed = Path.TrimEndingDirectorySeparator current
-                let parentResolved, hopsAfterParent =
+                let root = Path.GetPathRoot trimmed
+                if not (String.Equals(trimmed, root, StringComparison.OrdinalIgnoreCase)) then
+                    let attrs =
+                        try File.GetAttributes trimmed
+                        with
+                        | :? FileNotFoundException | :? DirectoryNotFoundException -> enum<FileAttributes> 0
+                    if (attrs &&& FileAttributes.ReparsePoint) <> enum<FileAttributes> 0 then
+                        invalid "symbolic link or reparse point is not allowed in path %s (%s)" value trimmed
                     match Path.GetDirectoryName trimmed with
-                    | null | "" -> trimmed, linkHops
-                    | parent when String.Equals(parent, trimmed, StringComparison.Ordinal) -> trimmed, linkHops
-                    | parent ->
-                        let resolvedParent, nextHops = resolve linkHops parent
-                        Path.Combine(resolvedParent, Path.GetFileName trimmed), nextHops
-                let target =
-                    let root = Path.GetPathRoot parentResolved
-                    if String.Equals(parentResolved, root, StringComparison.OrdinalIgnoreCase) then
-                        // Drive/filesystem roots (e.g. C:\ or /) are never reparse points; calling
-                        // DirectoryInfo("C:\\").ResolveLinkTarget on Windows throws DirectoryNotFoundException.
-                        null
-                    elif File.Exists parentResolved then
-                        // Resolve ONE hop at a time (returnFinalTarget = false) so linkHops counts
-                        // every symlink hop accurately and parent symlinks are expanded before `..`.
-                        FileInfo(parentResolved).LinkTarget
-                    elif Directory.Exists parentResolved then
-                        DirectoryInfo(parentResolved).LinkTarget
-                    else
-                        null
-                match target with
-                | null -> parentResolved, hopsAfterParent
-                | linkTarget ->
-                    if hopsAfterParent >= 40 then
-                        invalid "path %s exceeded symbolic link resolution depth" value
-                    // Resolve linkTarget segment by segment without prematurely folding `..` over a
-                    // symlink component: join relative targets against parentResolved's directory,
-                    // and recurse component-by-component on the raw segments.
-                    let baseDir =
-                        if Path.IsPathRooted linkTarget then ""
-                        else
-                            match Path.GetDirectoryName parentResolved with
-                            | null -> ""
-                            | parent -> parent
-                    let combined =
-                        if String.IsNullOrEmpty baseDir then linkTarget
-                        else Path.Combine(baseDir, linkTarget)
-                    resolveRaw (hopsAfterParent + 1) combined
-            and resolveRaw (linkHops: int) (rawPath: string) =
-                // Walk rawPath left-to-right one segment at a time so `pivot/../reports` resolves
-                // `pivot` BEFORE applying `..`, matching POSIX kernel path resolution exactly.
-                let root = Path.GetPathRoot rawPath
-                let normalizedRoot =
-                    if String.IsNullOrEmpty root then ""
-                    else stripExtendedPrefix (Path.GetFullPath root)
-                if String.IsNullOrEmpty normalizedRoot then
-                    resolve linkHops (stripExtendedPrefix (Path.GetFullPath rawPath))
-                else
-                    // Split rawPath after root without String.Split (keep scrape-guard clean) by
-                    // walking Path.GetDirectoryName / Path.GetFileName on the raw path itself.
-                    let rec collectSegments (p: string) (acc: string list) =
-                        let t = Path.TrimEndingDirectorySeparator p
-                        if String.Equals(t, Path.TrimEndingDirectorySeparator normalizedRoot, StringComparison.OrdinalIgnoreCase) then acc
-                        else
-                            match Path.GetDirectoryName t with
-                            | null | "" -> Path.GetFileName t :: acc
-                            | parent when String.Equals(parent, t, StringComparison.Ordinal) -> acc
-                            | parent -> collectSegments parent (Path.GetFileName t :: acc)
-                    let segments = collectSegments rawPath []
-                    let mutable current = normalizedRoot
-                    let mutable hops = linkHops
-                    for segment in segments do
-                        if segment = "" || segment = "." then ()
-                        elif segment = ".." then
-                            match Path.GetDirectoryName (Path.TrimEndingDirectorySeparator current) with
-                            | null | "" -> ()
-                            | up -> current <- up
-                        else
-                            let next, nextHops = resolve hops (Path.Combine(current, segment))
-                            current <- next
-                            hops <- nextHops
-                    current, hops
-            let resolved, _ = resolve 0 full
-            Path.TrimEndingDirectorySeparator resolved
+                    | null | "" -> ()
+                    | parent when String.Equals(parent, trimmed, StringComparison.Ordinal) -> ()
+                    | parent -> check parent
+            check full
+            Path.TrimEndingDirectorySeparator full
+        let normalizeForCompare (path: string) =
+            // Normalize Unicode canonical equivalence (APFS treats NFC/NFD spellings as one entry).
+            if OperatingSystem.IsMacOS() then path.Normalize(System.Text.NormalizationForm.FormC)
+            else path
         let pathComparison =
             if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparison.OrdinalIgnoreCase
             else StringComparison.Ordinal
-        let samePath (a: string) (b: string) = String.Equals(a, b, pathComparison)
+        let samePath (a: string) (b: string) =
+            String.Equals(normalizeForCompare a, normalizeForCompare b, pathComparison)
         let insideDirectory (dir: string) (file: string) =
             let rec walk (current: string) =
                 if samePath dir current then true
@@ -588,29 +527,28 @@ module TrxCounters =
         let mutable safeToDeleteOutput = false
         let mutable rawOutput = ""
         let deleteStaleOutput () =
-            try
-                if safeToDeleteOutput && rawOutput <> "" && File.Exists rawOutput then
+            if safeToDeleteOutput && rawOutput <> "" && File.Exists rawOutput then
+                try
                     File.Delete rawOutput
-            with _ -> ()
+                with _ -> ()
+            elif not safeToDeleteOutput && rawOutput <> "" && File.Exists rawOutput then
+                reportError (sprintf "WARN trx-counts: existing output %s was left untouched because input/output separation could not be verified" rawOutput)
 
         try
             let fullRawOutput = Path.GetFullPath outputPath
-            let _ = stripExtendedPrefix fullRawOutput
-            let outputAttributes =
-                try File.GetAttributes fullRawOutput
-                with
-                | :? FileNotFoundException | :? DirectoryNotFoundException -> enum<FileAttributes> 0
-            if (outputAttributes &&& FileAttributes.ReparsePoint) <> enum<FileAttributes> 0 then
-                invalid "output path %s must not be a symbolic link" outputPath
-
-            let fullOutput = canonicalPath outputPath
-            let fullThresholds = canonicalPath thresholdPath
-            let fullDirectory = canonicalPath directory
+            rawOutput <- fullRawOutput
+            let fullOutput = requireLinkFreePath outputPath
+            let fullThresholds = requireLinkFreePath thresholdPath
+            let fullDirectory = requireLinkFreePath directory
             if samePath fullOutput fullThresholds || insideDirectory fullDirectory fullOutput then
                 invalid "output path %s overlaps an input path (%s / %s)" outputPath thresholdPath directory
 
+            // Output is proven link-free and disjoint from both --thresholds and --trx; stale output
+            // cleanup is now safe even if thresholds.json is missing or corrupt.
+            safeToDeleteOutput <- true
+
             let ensureInputWithinTree (inputPath: string) =
-                let canonicalInput = canonicalPath inputPath
+                let canonicalInput = requireLinkFreePath inputPath
                 if samePath fullOutput canonicalInput then
                     invalid "output path %s overlaps input %s" outputPath inputPath
                 if not (insideDirectory fullDirectory canonicalInput) then
@@ -625,9 +563,6 @@ module TrxCounters =
             for rid in expected do
                 pathSegment directory rid |> ignore
 
-            // Verify every input path stays inside fullDirectory and never aliases fullOutput BEFORE
-            // enabling stale-output deletion, so a symlinked input pointing at --out can never cause
-            // the error handler to delete that input!
             let originPaths = Dictionary<string * string, string>()
             let reportPaths = Dictionary<string * string * string, string>()
             for project, projectRules in thresholdProjects rules do
@@ -637,9 +572,6 @@ module TrxCounters =
                     for name, _, _ in projectRules do
                         let rawReport = Path.Combine(fullDirectory, project, rid, name + ".trx")
                         reportPaths[(project, rid, name)] <- ensureInputWithinTree rawReport
-
-            rawOutput <- fullRawOutput
-            safeToDeleteOutput <- true
 
             let mutable commonOrigin = None
             let origins = Dictionary<string * string, Dictionary<string, string>>()
