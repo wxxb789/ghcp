@@ -293,22 +293,34 @@ internal sealed class MsalRuntimeLoader : IDisposable
                 return new RemovalOutcome(Removed: false, Replaced: true);
             }
 
+            // Rename the verified handle to a unique `.bad-<guid>` quarantine name FIRST so `fullPath`
+            // is vacated immediately and atomically even if another process holds a `FileShare.Delete`
+            // handle (which would leave legacy `FileDispositionInfo` delete-pending), then mark that
+            // same renamed handle for deletion so it cleans up as soon as all handles close.
+            // If rename is refused (e.g. fake ABI or filesystem policy), fall back to direct disposition.
+            bool VacateAndDelete()
+            {
+                if (abi.RenameByHandle(handle, $"{fullPath}.bad-{Guid.NewGuid():N}"))
+                {
+                    _ = abi.SetFileDisposition(handle, delete: true);
+                    return true;
+                }
+
+                return abi.SetFileDisposition(handle, delete: true);
+            }
+
             if (commitRemoval is null)
             {
-                bool removed = abi.SetFileDisposition(handle, delete: true)
-                    || abi.RenameByHandle(handle, $"{fullPath}.bad-{Guid.NewGuid():N}");
+                bool removed = VacateAndDelete();
                 return new RemovalOutcome(Removed: removed, Replaced: false);
             }
 
             // Keep CreateFileW and GetFileInformationByHandle OUTSIDE CommitSync; include closing the
-            // delete handle inside CommitSync when SetFileDisposition succeeds because FileDispositionInfo
-            // only unlinks the file on handle close, so DrainCommit() never returns while the path is
-            // still delete-pending.
+            // handle inside CommitSync so `fullPath` is completely vacated before DrainCommit() returns.
             bool committedRemoved = false;
             if (!commitRemoval(() =>
                 {
-                    committedRemoved = abi.SetFileDisposition(handle, delete: true)
-                        || abi.RenameByHandle(handle, $"{fullPath}.bad-{Guid.NewGuid():N}");
+                    committedRemoved = VacateAndDelete();
                     if (committedRemoved)
                     {
                         abi.CloseHandle(handle);

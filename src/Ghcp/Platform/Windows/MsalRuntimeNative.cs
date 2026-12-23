@@ -204,6 +204,23 @@ internal sealed partial class MsalRuntimeNative : MsalRuntimeAbi
 
     internal override bool SetFileDisposition(nint handle, bool delete)
     {
+        if (delete)
+        {
+            // Try FileDispositionInfoEx (21) with FILE_DISPOSITION_DELETE (0x1) |
+            // FILE_DISPOSITION_POSIX_SEMANTICS (0x2) first so Windows 10/11 unlinks the directory entry
+            // immediately on handle close even if another process holds a FileShare.Delete handle
+            // (never leaving finalPath delete-pending!). Fall back to legacy FileDispositionInfo (4)
+            // on filesystems that do not support POSIX delete semantics.
+            uint flags = 0x3u;
+            unsafe
+            {
+                if (NativeSetFileInformationByHandleBuffer(handle, 21, (byte*)&flags, sizeof(uint)) != 0)
+                {
+                    return true;
+                }
+            }
+        }
+
         byte value = delete ? (byte)1 : (byte)0;
         return NativeSetFileInformationByHandle(handle, 4, ref value, 1) != 0;
     }
