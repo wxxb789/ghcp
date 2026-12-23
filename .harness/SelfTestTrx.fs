@@ -139,7 +139,10 @@ module SelfTestTrx =
                                                  Skipped = Map.ofList [ ("Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.LoaderRejectsTamperedOrInvalidImages", 2) ] }
                && unixOnlySkipOnWindows = Ok { Counters = { Total = 2; Passed = 1; Failed = 0 }
                                                Skipped = Map.ofList [ ("Ghcp.HostTests.MsalRuntimeUnsupportedCliTests.InstallOnUnsupportedPlatformExitsOneWithoutDownloading", 1) ] },
-               completionDetail platformSkipResult)
+               sprintf "linux=%s; param=%s; win=%s"
+                   (completionDetail platformSkipResult)
+                   (completionDetail parameterizedSkipResult)
+                   (completionDetail unixOnlySkipOnWindows))
               ("trx-counters.unexpected-skip",
                Result.isError platformSkipOnWindows && Result.isError unexpectedSkipResult,
                completionDetail platformSkipOnWindows + "; " + completionDetail unexpectedSkipResult)

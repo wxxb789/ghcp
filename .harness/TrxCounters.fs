@@ -8,10 +8,14 @@ module TrxCounters =
     open System.IO
     open System.IO.Enumeration
     open System.Reflection.Metadata
+    open System.Runtime.InteropServices
     open System.Security.Cryptography
     open System.Text.Json
     open System.Xml
     open System.Xml.Linq
+
+    [<DllImport("libc", EntryPoint = "link", SetLastError = true)>]
+    extern int private posixLink([<MarshalAs(UnmanagedType.LPUTF8Str)>] string oldPath, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string newPath)
 
     let private ns = XNamespace.Get "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 
@@ -349,7 +353,7 @@ module TrxCounters =
 
     /// Requires a consistent report whose every result is a pass, or an allowlisted platform skip for
     /// the given RID. The skipped method-count map is returned so a JIT and an AOT run must agree on
-    /// both the passing count and every skipped test row.
+    /// both the passing count and the skipped count per method.
     let readCompleted (rid: string) (path: string) : Result<Completion, string> =
         if not (File.Exists path) then
             Error(sprintf "TRX file not found: %s" path)
@@ -536,17 +540,41 @@ module TrxCounters =
 
         0
 
-    let private runWith reportError requireAncestor (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
+    /// Atomically publishes `payloadBytes` to `fullOutput` via a flushed sibling temp file + atomic
+    /// kernel no-replace (POSIX `link(2)` + unlink on Unix; `File.Move(overwrite=false)` on Windows).
+    let private publishNewFile (fullOutput: string) (payloadBytes: byte[]) =
+        let outputDir =
+            match Path.GetDirectoryName fullOutput with
+            | null | "" -> "."
+            | parent ->
+                Directory.CreateDirectory parent |> ignore
+                parent
+        let tempOutput = Path.Combine(outputDir, ".trx-counts-" + Guid.NewGuid().ToString("N") + ".tmp")
+        let mutable moved = false
+        try
+            use tempStream = new FileStream(tempOutput, FileMode.CreateNew, FileAccess.Write, FileShare.None)
+            tempStream.Write(payloadBytes, 0, payloadBytes.Length)
+            tempStream.Flush(flushToDisk = true)
+            tempStream.Dispose()
+            if OperatingSystem.IsWindows() then
+                File.Move(tempOutput, fullOutput, overwrite = false)
+                moved <- true
+            else
+                if posixLink(tempOutput, fullOutput) <> 0 then
+                    let errno = Marshal.GetLastPInvokeError()
+                    raise (IOException(sprintf "cannot publish %s without overwriting (POSIX link errno %d)" fullOutput errno))
+        finally
+            if not moved && File.Exists tempOutput then
+                try File.Delete tempOutput with _ -> ()
+
+    let private runWithBeforePublish reportError requireAncestor beforePublish (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
         try
             let fullOutput = Path.GetFullPath outputPath
             let fullThresholds = Path.GetFullPath thresholdPath
             let fullDirectory = Path.GetFullPath directory
 
             // Fail closed on any pre-existing entry at --out rather than guessing path-string overlap
-            // or deleting existing files. At publish time we reserve --out atomically via kernel
-            // FileMode.CreateNew (O_CREAT|O_EXCL), write and flush our serialized buffer, and unlink
-            // --out only if our own write/flush fails after we created it, so no existing file is ever
-            // overwritten or replaced even under concurrent Unix publishers or OS path aliasing.
+            // or deleting existing files. publishNewFile guarantees atomic no-replace publication.
             let outputEntryExists =
                 try
                     let _ = File.GetAttributes fullOutput
@@ -611,28 +639,11 @@ module TrxCounters =
             if Array.exists (snd >> Option.isSome) rows then
                 1
             else
-                match Path.GetDirectoryName fullOutput with
-                | null | "" -> ()
-                | parent -> Directory.CreateDirectory parent |> ignore
                 let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
                 let payload = JsonSerializer.Serialize(Array.map fst rows, options) + "\n"
                 let payloadBytes = System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier = false).GetBytes(payload)
-                let publishOutput () =
-                    // Claim fullOutput exclusively via kernel O_CREAT|O_EXCL (CreateNew); if another
-                    // publisher or existing file already owns fullOutput, CreateNew fails without
-                    // touching it. Delete fullOutput only if our own write/flush fails after we created it.
-                    let mutable createdByUs = false
-                    let mutable committed = false
-                    try
-                        use outStream = new FileStream(fullOutput, FileMode.CreateNew, FileAccess.Write, FileShare.None)
-                        createdByUs <- true
-                        outStream.Write(payloadBytes, 0, payloadBytes.Length)
-                        outStream.Flush(flushToDisk = true)
-                        committed <- true
-                    finally
-                        if createdByUs && not committed then
-                            try File.Delete fullOutput with _ -> ()
-                publishOutput ()
+                beforePublish ()
+                publishNewFile fullOutput payloadBytes
                 0
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
@@ -640,6 +651,9 @@ module TrxCounters =
                       || error :? UnauthorizedAccessException || error :? ArgumentException || error :? NotSupportedException) ->
             reportError (sprintf "FAIL trx-counts: %s" error.Message)
             1
+
+    let private runWith reportError requireAncestor directory thresholdPath expectedRids outputPath =
+        runWithBeforePublish reportError requireAncestor ignore directory thresholdPath expectedRids outputPath
 
     let run root directory thresholdPath outputPath =
         let requireAncestor commit =
@@ -768,16 +782,17 @@ module TrxCounters =
                  && sha256File output = outputHash
              let raceOutput = Path.Combine(directory, "race-counts.json")
              if File.Exists raceOutput then File.Delete raceOutput
-             let startGate = new System.Threading.ManualResetEventSlim(false)
-             let t1 = System.Threading.Tasks.Task.Run(fun () -> startGate.Wait(); runWith ignore ignore runs thresholds [ "win-x64" ] raceOutput)
-             let t2 = System.Threading.Tasks.Task.Run(fun () -> startGate.Wait(); runWith ignore ignore runs thresholds [ "win-x64" ] raceOutput)
-             startGate.Set()
-             let rc1, rc2 = t1.GetAwaiter().GetResult(), t2.GetAwaiter().GetResult()
-             startGate.Dispose()
+             let winnerPayload = System.Text.UTF8Encoding(false).GetBytes("""[{"winner":true}]""" + "\n")
+             let winnerHash = SHA256.HashData winnerPayload |> Convert.ToHexStringLower
+             // Deterministically force the loser past the entry existence check before the winner
+             // atomically publishes distinct bytes to raceOutput, proving publishNewFile itself
+             // refuses to overwrite an already-published target.
+             let loserExit =
+                 runWithBeforePublish ignore ignore (fun () -> publishNewFile raceOutput winnerPayload) runs thresholds [ "win-x64" ] raceOutput
              let concurrentExclusive =
-                 ((rc1 = 0 && rc2 = 1) || (rc1 = 1 && rc2 = 0))
+                 loserExit = 1
                  && File.Exists raceOutput
-                 && sha256File raceOutput = outputHash
+                 && sha256File raceOutput = winnerHash
              clean && overlapThresholds && overlapReport && overlapOutput && concurrentExclusive),
             "existing output, input path, or concurrent publisher is refused without modifying or deleting existing files"
           "trx-counts.provenance", sidecarProofs (), "filtered reports reject mixed attempts, wrong jobs or RIDs, replayed digests and substituted bytes" ]
