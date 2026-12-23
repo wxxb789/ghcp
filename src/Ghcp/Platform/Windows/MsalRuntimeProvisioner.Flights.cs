@@ -54,7 +54,6 @@ internal sealed partial class MsalRuntimeProvisioner
                 return;
             }
 
-            waiter.Flight.MarkAbandoned();
             if (ReferenceEquals(installFlight, waiter.Flight))
             {
                 installFlight = null;
@@ -63,11 +62,11 @@ internal sealed partial class MsalRuntimeProvisioner
             toCancel = waiter.Flight;
         }
 
-        // Dispatch transport cancellation off the caller/disposing thread so a blocking HTTP/transport
-        // cancellation callback can never stall caller cancellation or CLI exit (MarkAbandoned already
-        // settled the commit gate synchronously under CommitSync!).
+        // Arbitrate CommitSync OUTSIDE provisioner.sync so a slow file move/disposition inside TryCommit
+        // can never block status queries or new flights on provisioner.sync, then cancel off-thread.
         if (toCancel is not null)
         {
+            toCancel.MarkAbandoned();
             ThreadPool.UnsafeQueueUserWorkItem(
                 static state => state.Cancel(),
                 toCancel,

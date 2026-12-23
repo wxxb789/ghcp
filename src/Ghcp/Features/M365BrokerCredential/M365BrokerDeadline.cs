@@ -104,6 +104,9 @@ internal static class M365BrokerDeadline
             pass?.Detach(gate);
             if (pending is null)
             {
+                // Ensure any concurrent timer/caller cancel that won the gate has finished publishing
+                // CancelAsync() before backendCancellation is disposed.
+                await gate.WaitForCancelAsync();
                 backendCancellation.Dispose();
             }
         }

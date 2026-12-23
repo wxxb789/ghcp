@@ -251,18 +251,18 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
                 string finalPath = FinalPath;
                 CleanStaleTemporaryFiles(Path.GetDirectoryName(finalPath)!);
-                if (File.Exists(finalPath))
+                for (int existingAttempt = 0; existingAttempt < 2 && File.Exists(finalPath); existingAttempt++)
                 {
                     try
                     {
                         flight.ThrowIfCancelled(token);
                         VerifyExisting(
                             finalPath, removeRejected: true, isAbandoned: () => flight.Abandoned,
-                            commitRemoval: action => flight.TryCommit(() => _ = action()), cancellationToken: token);
+                            commitRemoval: flight.TryCommit, cancellationToken: token);
                         flight.ThrowIfCancelled(token);
                         MsalRuntimeModule existing = Load(
                             finalPath, removeRejected: true, isAbandoned: () => flight.Abandoned,
-                            commitRemoval: action => flight.TryCommit(() => _ = action()), cancellationToken: token);
+                            commitRemoval: flight.TryCommit, cancellationToken: token);
                         if (flight.IsCancellationRequested)
                         {
                             ReleaseModule(existing);
@@ -284,7 +284,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                         // proceed to download and install fresh rather than failing with Unavailable + backoff.
                         if (!File.Exists(finalPath))
                         {
-                            // Fall through to fresh install below.
+                            break;
                         }
                         else if (ex is not MsalRuntimeImageRejectedException rejected)
                         {
@@ -292,11 +292,21 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
                             return M365BrokerResults.Fail<M365BackendInstallState>(
                                 M365FailureClass.Unavailable, ex.Message);
                         }
+                        else if (rejected.Replaced && existingAttempt == 0)
+                        {
+                            // Another process replaced the rejected file with a different file object:
+                            // re-verify the replacement once instead of blaming a locked corrupt file.
+                            continue;
+                        }
                         else if (!rejected.Removed)
                         {
                             string locked = $"corrupt native file cannot be removed: {finalPath}";
                             SetFailureForFlight(flight, locked);
                             return M365BrokerResults.Fail<M365BackendInstallState>(M365FailureClass.Unavailable, locked);
+                        }
+                        else
+                        {
+                            break;
                         }
                     }
                 }
@@ -445,7 +455,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
     private void VerifyExisting(
         string path, bool removeRejected = false, bool readOnly = false,
-        Func<bool>? isAbandoned = null, Func<Func<bool>, bool>? commitRemoval = null,
+        Func<bool>? isAbandoned = null, Func<Action, bool>? commitRemoval = null,
         CancellationToken cancellationToken = default)
     {
         if (loaderFactory is not null)
@@ -456,7 +466,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
     private AuthenticodeVerifier.Outcome VerifyFile(
         string path, bool load, bool removeRejected = false, bool readOnly = false,
-        Func<bool>? isAbandoned = null, Func<Func<bool>, bool>? commitRemoval = null,
+        Func<bool>? isAbandoned = null, Func<Action, bool>? commitRemoval = null,
         CancellationToken cancellationToken = default)
     {
         MsalRuntimeLoader loader = BorrowLoader();
@@ -504,7 +514,7 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
 
     private MsalRuntimeModule Load(
         string path, bool removeRejected = false, bool readOnly = false,
-        Func<bool>? isAbandoned = null, Func<Func<bool>, bool>? commitRemoval = null,
+        Func<bool>? isAbandoned = null, Func<Action, bool>? commitRemoval = null,
         CancellationToken cancellationToken = default)
     {
         if (loaderFactory is { } factory)
@@ -703,7 +713,6 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
             // cancel it, so a draining install can no longer place the final file once this returns.
             if (installFlight is { } current)
             {
-                current.MarkAbandoned();
                 flightToCancel = current;
             }
 
@@ -716,6 +725,10 @@ internal sealed partial class MsalRuntimeProvisioner : IMsalRuntimeProvisioner
         }
 
         loader?.Dispose();
+
+        // Arbitrate CommitSync OUTSIDE provisioner.sync so Dispose never holds provisioner.sync while
+        // waiting on a file disposition/move inside TryCommit.
+        flightToCancel?.MarkAbandoned();
 
         // Marking the flight abandoned above already refused its commit under the flight's own gate, so the
         // transport cancels only have to wake a worker: they are dispatched to the thread pool in one step

@@ -87,7 +87,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
     internal MsalRuntimeModule Load(
         string absolutePath, string version, MsalRuntimePins.Entry pin, CancellationToken cancellationToken,
         bool removeRejected = false, bool readOnly = false, Func<bool>? isAbandoned = null,
-        Func<Func<bool>, bool>? commitRemoval = null)
+        Func<Action, bool>? commitRemoval = null)
     {
         lock (sync)
         {
@@ -100,7 +100,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
     private MsalRuntimeModule LoadCore(
         string absolutePath, string version, MsalRuntimePins.Entry pin, bool removeRejected, bool readOnly,
-        Func<bool>? isAbandoned, Func<Func<bool>, bool>? commitRemoval, CancellationToken cancellationToken)
+        Func<bool>? isAbandoned, Func<Action, bool>? commitRemoval, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
@@ -123,8 +123,8 @@ internal sealed class MsalRuntimeLoader : IDisposable
             ThrowIfCancelled(isAbandoned, cancellationToken);
             MsalRuntimeFileIdentity identity = opened.Identity;
             opened.ReleaseFileHandle();
-            bool removed = RemoveUnderGate(identity, fullPath, commitRemoval, cancellationToken);
-            throw new MsalRuntimeImageRejectedException(ex.Message, removed);
+            RemovalOutcome outcome = RemoveUnderGate(identity, fullPath, commitRemoval, cancellationToken);
+            throw new MsalRuntimeImageRejectedException(ex.Message, outcome.Removed, outcome.Replaced);
         }
 
         ThrowIfCancelled(isAbandoned, cancellationToken);
@@ -182,7 +182,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
     internal AuthenticodeVerifier.Outcome VerifyFile(
         string absolutePath, MsalRuntimePins.Entry pin, bool load, CancellationToken cancellationToken,
         bool removeRejected = false, bool readOnly = false, Func<bool>? isAbandoned = null,
-        Func<Func<bool>, bool>? commitRemoval = null)
+        Func<Action, bool>? commitRemoval = null)
     {
         lock (sync)
         {
@@ -193,7 +193,7 @@ internal sealed class MsalRuntimeLoader : IDisposable
 
     private AuthenticodeVerifier.Outcome VerifyFileCore(
         string absolutePath, MsalRuntimePins.Entry pin, bool load, bool removeRejected, bool readOnly,
-        Func<bool>? isAbandoned, Func<Func<bool>, bool>? commitRemoval, CancellationToken cancellationToken)
+        Func<bool>? isAbandoned, Func<Action, bool>? commitRemoval, CancellationToken cancellationToken)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         string fullPath = Path.GetFullPath(absolutePath);
@@ -217,33 +217,23 @@ internal sealed class MsalRuntimeLoader : IDisposable
             ThrowIfCancelled(isAbandoned, cancellationToken);
             MsalRuntimeFileIdentity identity = opened.Identity;
             opened.ReleaseFileHandle();
-            bool removed = RemoveUnderGate(identity, fullPath, commitRemoval, cancellationToken);
-            throw new MsalRuntimeImageRejectedException(ex.Message, removed);
+            RemovalOutcome outcome = RemoveUnderGate(identity, fullPath, commitRemoval, cancellationToken);
+            throw new MsalRuntimeImageRejectedException(ex.Message, outcome.Removed, outcome.Replaced);
         }
     }
 
-    private bool RemoveUnderGate(
+    private RemovalOutcome RemoveUnderGate(
         MsalRuntimeFileIdentity identity,
         string fullPath,
-        Func<Func<bool>, bool>? commitRemoval,
+        Func<Action, bool>? commitRemoval,
         CancellationToken cancellationToken)
     {
         if (commitRemoval is null)
         {
-            return RemoveVerifiedHandle(identity, fullPath);
+            return RemoveVerifiedHandle(identity, fullPath, commitRemoval: null, cancellationToken);
         }
 
-        bool removed = false;
-        if (!commitRemoval(() =>
-            {
-                removed = RemoveVerifiedHandle(identity, fullPath);
-                return true;
-            }))
-        {
-            throw new OperationCanceledException(cancellationToken);
-        }
-
-        return removed;
+        return RemoveVerifiedHandle(identity, fullPath, commitRemoval, cancellationToken);
     }
 
     private static void ThrowIfCancelled(Func<bool>? isAbandoned, CancellationToken cancellationToken)
@@ -262,31 +252,61 @@ internal sealed class MsalRuntimeLoader : IDisposable
     /// renaming that same verified handle to <c>.bad-&lt;guid&gt;</c>: both paths name one file object, so a
     /// concurrent file at the same path is never moved by an older rejection.
     /// </summary>
-    private bool RemoveVerifiedHandle(MsalRuntimeFileIdentity verified, string fullPath)
+    private RemovalOutcome RemoveVerifiedHandle(
+        MsalRuntimeFileIdentity verified,
+        string fullPath,
+        Func<Action, bool>? commitRemoval,
+        CancellationToken cancellationToken)
     {
         nint handle = abi.CreateFileW(
             fullPath, DeleteAccess, ShareRead | ShareWrite | ShareDelete, 0, OpenExisting, FlagOpenReparsePoint, 0);
         if (IsInvalidHandle(handle))
         {
-            return false;
+            // If the file disappeared between releasing the read handle and reopening, it is already gone.
+            return new RemovalOutcome(Removed: !File.Exists(fullPath), Replaced: false);
         }
 
         try
         {
-            if (!abi.GetFileInformationByHandle(handle, out MsalRuntimeAbi.ByHandleFileInfo current)
-                || !MsalRuntimeFileIdentity.Capture(abi, handle, current).Matches(verified))
+            if (!abi.GetFileInformationByHandle(handle, out MsalRuntimeAbi.ByHandleFileInfo current))
             {
-                return false;
+                return new RemovalOutcome(Removed: false, Replaced: false);
             }
 
-            return abi.SetFileDisposition(handle, delete: true)
-                || abi.RenameByHandle(handle, $"{fullPath}.bad-{Guid.NewGuid():N}");
+            if (!MsalRuntimeFileIdentity.Capture(abi, handle, current).Matches(verified))
+            {
+                // Another process or flight already replaced the rejected file with a different file object.
+                return new RemovalOutcome(Removed: false, Replaced: true);
+            }
+
+            if (commitRemoval is null)
+            {
+                bool removed = abi.SetFileDisposition(handle, delete: true)
+                    || abi.RenameByHandle(handle, $"{fullPath}.bad-{Guid.NewGuid():N}");
+                return new RemovalOutcome(Removed: removed, Replaced: false);
+            }
+
+            // Keep CreateFileW, GetFileInformationByHandle, and CloseHandle OUTSIDE CommitSync so
+            // only the final metadata disposition/rename arbitrates against flight abandonment.
+            bool committedRemoved = false;
+            if (!commitRemoval(() =>
+                {
+                    committedRemoved = abi.SetFileDisposition(handle, delete: true)
+                        || abi.RenameByHandle(handle, $"{fullPath}.bad-{Guid.NewGuid():N}");
+                }))
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+
+            return new RemovalOutcome(Removed: committedRemoved, Replaced: false);
         }
         finally
         {
             abi.CloseHandle(handle);
         }
     }
+
+    private readonly record struct RemovalOutcome(bool Removed, bool Replaced);
 
     private NativeFile OpenHeld(string fullPath, bool readOnly)
     {

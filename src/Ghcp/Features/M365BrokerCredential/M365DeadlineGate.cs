@@ -2,9 +2,9 @@ namespace Ghcp.Features.M365BrokerCredential;
 
 /// <summary>
 /// Arbitrates which side of one bounded broker call won first: a deadline (per-call or pass cap),
-/// caller cancellation, or the backend call itself. Publishing the caller's wake signal happens
-/// strictly before notifying the backend asynchronously on the thread pool, so a blocking native
-/// cancel callback can never stall timeout OR caller-cancellation return (nor block any caller lock).
+/// caller cancellation, or the backend call itself. Cancellation visibility is published synchronously
+/// via <see cref="CancellationTokenSource.CancelAsync"/> before waking the caller, while callbacks run
+/// off-thread so a blocking native cancel can never stall timeout or caller-cancellation return.
 /// </summary>
 internal sealed class M365DeadlineGate(
     CancellationTokenSource backendCancellation,
