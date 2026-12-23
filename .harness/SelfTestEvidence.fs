@@ -329,9 +329,9 @@ module SelfTestEvidence =
           single "evidence-guard.fail-single-change-parent" (".harness/../Fixture.fs", 1, "let one = 1", "let one = 9", ".harness/../Fixture.fs", 1, ".harness/../Fixture.fs:1")
           header "evidence-guard.fail-header-mismatch-restored-path" path 2
           header "evidence-guard.fail-header-mismatch-restored-line" (path + ".other") 1
-          harnessOutcome "evidence-guard.fail-red-not-failed" [ "MUT.red-not-failed" ] "harness:fixture.case"
+          harnessOutcome "evidence-guard.fail-red-not-failed-harness" [ "MUT.red-not-failed" ] "harness:fixture.case"
               (Some(harnessCase "fixture.case" true)) (Some(harnessPass "fixture.case"))
-          harnessOutcome "evidence-guard.fail-green-not-passed" [ "MUT.green-not-passed" ] "harness:fixture.case"
+          harnessOutcome "evidence-guard.fail-green-not-passed-harness" [ "MUT.green-not-passed" ] "harness:fixture.case"
               (Some(harnessFail "fixture.case")) (Some(harnessCase "fixture.case" false))
           harnessOutcome "evidence-guard.fail-test-name-harness"
               [ "MUT.green-not-passed"; "MUT.red-not-failed"; "MUT.test-name" ] "harness:fixture.other"
@@ -390,12 +390,12 @@ module SelfTestEvidence =
               write root (logFile "one" "red" "trx") "<TestRun>"
               write root (logFile "one" "green" "trx") (trxOne "Ns.Class" "Method" "Passed" "")
               scanRules root)
-          evidenceName "evidence-guard.fail-size" [ "MUT.size" ] (fun root ->
+          evidenceName "evidence-guard.fail-size-v2" [ "MUT.size" ] (fun root ->
               setupHarness root defaultMarkdown
               write root (logFile "one" "red" "json") (harnessJson [ harnessCaseJson "fixture.case" false "" [] (String.replicate 300000 "x") ])
               write root (logFile "one" "green" "json") (harnessPass "fixture.case")
               scanRules root)
-          evidenceName "evidence-guard.fail-mutation-cell" [ "MUT.mutation-cell" ] (fun root ->
+          evidenceName "evidence-guard.fail-mutation-cell-v2" [ "MUT.mutation-cell" ] (fun root ->
               setup root
                   (head + table
                    + row "one" "changes the value" "harness:fixture.case" (harnessLink "one" "red" "json") (harnessLink "one" "green" "json") "red")
@@ -403,13 +403,13 @@ module SelfTestEvidence =
               write root (logFile "one" "red" "json") (harnessFail "fixture.case")
               write root (logFile "one" "green" "json") (harnessPass "fixture.case")
               scanRules root)
-          evidenceName "evidence-guard.fail-commit-unknown" [ "MUT.commit-unknown" ] (fun root ->
+          evidenceName "evidence-guard.fail-commit-unknown-v2" [ "MUT.commit-unknown" ] (fun root ->
               setup root defaultMarkdown
               writeSampleDescriptor root "one" sha path 1 "let one = 9" "let one = 10" path 1
               write root (logFile "one" "red" "json") (harnessFail "fixture.case")
               write root (logFile "one" "green" "json") (harnessPass "fixture.case")
               scanRules root)
-          evidenceName "evidence-guard.fail-old-text" [ "MUT.old-text" ] (fun root ->
+          evidenceName "evidence-guard.fail-old-text-v2" [ "MUT.old-text" ] (fun root ->
               write root ".harness/evidence-legacy.txt" "# no legacy evidence in this history\n"
               write root path "let value = 2\n"
               init root
@@ -446,7 +446,7 @@ module SelfTestEvidence =
         [ check "evidence-guard.distinct-assertions" []
               (harnessJson [ harnessCaseJson "fixture.case" false "assert" [] "one" ])
               (harnessJson [ harnessCaseJson "fixture.case" false "assert" [] "two" ]) false false
-          check "evidence-guard.fail-duplicate-output" duplicate (harnessFail "fixture.case") (harnessFail "fixture.case") false false
+          check "evidence-guard.fail-duplicate-output-harness" duplicate (harnessFail "fixture.case") (harnessFail "fixture.case") false false
           check "evidence-guard.fail-duplicate-output-reordered" duplicate
               (harnessJson [ harnessCaseJson "fixture.case" false "" [] "one"; harnessCaseJson "fixture.other" false "" [] "two" ])
               (harnessJson [ harnessCaseJson "fixture.other" false "" [] "two"; harnessCaseJson "fixture.case" false "" [] "one" ])
