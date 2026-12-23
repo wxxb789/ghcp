@@ -534,28 +534,30 @@ module TrxCounters =
         0
 
     /// Publishes `payloadBytes` to `fullOutput` via flushed sibling temp + kernel no-replace move/link.
-    let private publishNewFileWithHook (beforePublish: unit -> unit) (fullOutput: string) (payloadBytes: byte[]) =
+    let private publishNewFileWithHook (beforePublish: string -> unit) (fullOutput: string) (payloadBytes: byte[]) =
         let outputDir =
             match Path.GetDirectoryName fullOutput with
             | null | "" -> "."
             | parent -> Directory.CreateDirectory parent |> ignore; parent
         let tempOutput = Path.Combine(outputDir, ".trx-counts-" + Guid.NewGuid().ToString("N") + ".tmp")
         let mutable moved = false
+        let linkOrThrow () =
+            if posixLink(tempOutput, fullOutput) <> 0 then
+                raise (IOException(sprintf "cannot publish %s without overwriting; target volume must support exclusive rename or hard links (errno %d)" fullOutput (Marshal.GetLastPInvokeError())))
         let tryUnixNoReplace (renameFn: unit -> int) (fallbackErrnos: int list) =
-            if renameFn () = 0 then moved <- true
+            let rc = try renameFn () with :? EntryPointNotFoundException -> -2
+            if rc = 0 then moved <- true
+            elif rc = -2 then linkOrThrow ()
             else
                 let errno = Marshal.GetLastPInvokeError()
-                if List.contains errno fallbackErrnos then
-                    if posixLink(tempOutput, fullOutput) <> 0 then
-                        raise (IOException(sprintf "cannot publish %s without overwriting (errno %d)" fullOutput (Marshal.GetLastPInvokeError())))
-                else
-                    raise (IOException(sprintf "cannot publish %s without overwriting (errno %d)" fullOutput errno))
+                if List.contains errno fallbackErrnos then linkOrThrow ()
+                else raise (IOException(sprintf "cannot publish %s without overwriting (errno %d)" fullOutput errno))
         try
             use tempStream = new FileStream(tempOutput, FileMode.CreateNew, FileAccess.Write, FileShare.None)
             tempStream.Write(payloadBytes, 0, payloadBytes.Length)
             tempStream.Flush(flushToDisk = true)
             tempStream.Dispose()
-            beforePublish ()
+            beforePublish tempOutput
             if OperatingSystem.IsWindows() then
                 File.Move(tempOutput, fullOutput, overwrite = false)
                 moved <- true
@@ -565,8 +567,7 @@ module TrxCounters =
             elif OperatingSystem.IsMacOS() then
                 // RENAME_EXCL=4u; fallback on ENOTSUP(45)/ENOSYS(78)/EINVAL(22).
                 tryUnixNoReplace (fun () -> macRenameEx(tempOutput, fullOutput, 4u)) [ 45; 78; 22 ]
-            elif posixLink(tempOutput, fullOutput) <> 0 then
-                raise (IOException(sprintf "cannot publish %s without overwriting (errno %d)" fullOutput (Marshal.GetLastPInvokeError())))
+            else linkOrThrow ()
         finally
             if not moved && File.Exists tempOutput then
                 try File.Delete tempOutput with _ -> ()
@@ -781,15 +782,15 @@ module TrxCounters =
                  && sha256File output = outputHash
              let raceOutput = Path.Combine(directory, "race-counts.json")
              if File.Exists raceOutput then File.Delete raceOutput
-             let mutable absentBeforePublish = false
+             let mutable stagedReady = false
              let stagedExit =
-                 runWithBeforePublish ignore ignore (fun () -> absentBeforePublish <- not (File.Exists raceOutput)) runs thresholds [ "win-x64" ] raceOutput
-             let stagedClean = stagedExit = 0 && absentBeforePublish && File.Exists raceOutput && sha256File raceOutput = outputHash
+                 runWithBeforePublish ignore ignore (fun temp -> stagedReady <- not (File.Exists raceOutput) && File.Exists temp && sha256File temp = outputHash) runs thresholds [ "win-x64" ] raceOutput
+             let stagedClean = stagedExit = 0 && stagedReady && File.Exists raceOutput && sha256File raceOutput = outputHash
              if File.Exists raceOutput then File.Delete raceOutput
              let winnerPayload = System.Text.UTF8Encoding(false).GetBytes("""[{"winner":true}]""" + "\n")
              let winnerHash = SHA256.HashData winnerPayload |> Convert.ToHexStringLower
              let loserExit =
-                 runWithBeforePublish ignore ignore (fun () -> publishNewFile raceOutput winnerPayload) runs thresholds [ "win-x64" ] raceOutput
+                 runWithBeforePublish ignore ignore (fun _ -> publishNewFile raceOutput winnerPayload) runs thresholds [ "win-x64" ] raceOutput
              let concurrentExclusive =
                  loserExit = 1
                  && File.Exists raceOutput
