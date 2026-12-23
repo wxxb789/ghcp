@@ -62,6 +62,14 @@ module SelfTestTrx =
             let platformSkipped =
                 write "platform-skipped.trx"
                     (skippedReport "Ghcp.CodecTests.Platform.WinRtAbiTests" "ConstantsAgreeWithWinMetadata")
+            let parameterizedSkipped =
+                write "parameterized-skipped.trx"
+                    (document
+                        """<TestDefinitions><UnitTest id="1"><Execution id="1" /><TestMethod className="Sample.Tests" codeBase="Sample.dll" name="Run" /></UnitTest><UnitTest id="2"><Execution id="2" /><TestMethod className="Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests" codeBase="Sample.dll" name="LoaderRejectsTamperedOrInvalidImages" /></UnitTest><UnitTest id="3"><Execution id="3" /><TestMethod className="Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests" codeBase="Sample.dll" name="LoaderRejectsTamperedOrInvalidImages" /></UnitTest></TestDefinitions><Results><UnitTestResult testId="1" executionId="1" outcome="Passed" /><UnitTestResult testId="2" executionId="2" outcome="NotExecuted" /><UnitTestResult testId="3" executionId="3" outcome="NotExecuted" /></Results>"""
+                        """<Counters total="3" executed="1" passed="1" failed="0" notExecuted="2" />""")
+            let unixOnlySkipped =
+                write "unix-only-skipped.trx"
+                    (skippedReport "Ghcp.HostTests.MsalRuntimeUnsupportedCliTests" "InstallOnUnsupportedPlatformExitsOneWithoutDownloading")
             let unexpectedSkipped = write "unexpected-skipped.trx" (skippedReport "Sample.Tests" "Other")
 
             let detail (result: Result<TrxCounters.Counters, string>) =
@@ -95,6 +103,8 @@ module SelfTestTrx =
             let abortedResult = TrxCounters.readCompleted "win-x64" aborted
             let abortedCountersResult = TrxCounters.readCompleted "win-x64" abortedCounters
             let platformSkipResult = TrxCounters.readCompleted "linux-x64" platformSkipped
+            let parameterizedSkipResult = TrxCounters.readCompleted "linux-x64" parameterizedSkipped
+            let unixOnlySkipOnWindows = TrxCounters.readCompleted "win-x64" unixOnlySkipped
             let platformSkipOnWindows = TrxCounters.readCompleted "win-x64" platformSkipped
             let unexpectedSkipResult = TrxCounters.readCompleted "linux-x64" unexpectedSkipped
             let failedNamesResult = TrxCounters.failedTestNames failedNamesPath
@@ -124,7 +134,11 @@ module SelfTestTrx =
               ("trx-counters.aborted-counters", Result.isError abortedCountersResult, completionDetail abortedCountersResult)
               ("trx-counters.allowed-skip",
                platformSkipResult = Ok { Counters = { Total = 2; Passed = 1; Failed = 0 }
-                                         Skipped = Map.ofList [ ("Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata", 1) ] },
+                                         Skipped = Map.ofList [ ("Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata", 1) ] }
+               && parameterizedSkipResult = Ok { Counters = { Total = 3; Passed = 1; Failed = 0 }
+                                                 Skipped = Map.ofList [ ("Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests.LoaderRejectsTamperedOrInvalidImages", 2) ] }
+               && unixOnlySkipOnWindows = Ok { Counters = { Total = 2; Passed = 1; Failed = 0 }
+                                               Skipped = Map.ofList [ ("Ghcp.HostTests.MsalRuntimeUnsupportedCliTests.InstallOnUnsupportedPlatformExitsOneWithoutDownloading", 1) ] },
                completionDetail platformSkipResult)
               ("trx-counters.unexpected-skip",
                Result.isError platformSkipOnWindows && Result.isError unexpectedSkipResult,
