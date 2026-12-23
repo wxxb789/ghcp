@@ -17,6 +17,12 @@ module TrxCounters =
     [<DllImport("libc", EntryPoint = "link", SetLastError = true)>]
     extern int private posixLink([<MarshalAs(UnmanagedType.LPUTF8Str)>] string oldPath, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string newPath)
 
+    [<DllImport("libc", EntryPoint = "renameat2", SetLastError = true)>]
+    extern int private linuxRenameAt2(int oldDirFd, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string oldPath, int newDirFd, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string newPath, uint32 flags)
+
+    [<DllImport("libc", EntryPoint = "renamex_np", SetLastError = true)>]
+    extern int private macRenameEx([<MarshalAs(UnmanagedType.LPUTF8Str)>] string oldPath, [<MarshalAs(UnmanagedType.LPUTF8Str)>] string newPath, uint32 flags)
+
     let private ns = XNamespace.Get "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
 
     let tier1Rids = [ "win-x64"; "linux-x64"; "osx-arm64" ]
@@ -26,47 +32,34 @@ module TrxCounters =
 
     /// Classes whose every [Test] carries [RunOn(OS.Windows)].
     let private windowsOnlyClasses =
-        set [ "Ghcp.CodecTests.Platform.AuthenticodeTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeAbiTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeChildProcessTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeHandleSharingTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeLoaderDaclTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeLoaderFailureTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeLoaderTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeLoaderWalkTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimePathPolicyTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeProvisionerInstallTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeProvisionerPublishTests"
-              "Ghcp.CodecTests.Platform.MsalRuntimeProvisionerWalkTests"
-              "Ghcp.HostTests.MsalRuntimeInstallPolicyTests"
-              "Ghcp.HostTests.MsalRuntimeInstallTests"
-              "Ghcp.HostTests.MsalRuntimeProvisionerBackoffTests"
-              "Ghcp.HostTests.MsalRuntimeProvisionerDisposeTests"
-              "Ghcp.HostTests.MsalRuntimeProvisionerTests" ]
+        [ "Ghcp.CodecTests.Platform.",
+          [ "AuthenticodeTests"; "MsalRuntimeAbiTests"; "MsalRuntimeChildProcessTests"; "MsalRuntimeHandleSharingTests"
+            "MsalRuntimeLoaderDaclTests"; "MsalRuntimeLoaderFailureTests"; "MsalRuntimeLoaderTests"; "MsalRuntimeLoaderWalkTests"
+            "MsalRuntimePathPolicyTests"; "MsalRuntimeProvisionerInstallTests"; "MsalRuntimeProvisionerPublishTests"
+            "MsalRuntimeProvisionerWalkTests" ]
+          "Ghcp.HostTests.",
+          [ "MsalRuntimeInstallPolicyTests"; "MsalRuntimeInstallTests"; "MsalRuntimeProvisionerBackoffTests"
+            "MsalRuntimeProvisionerDisposeTests"; "MsalRuntimeProvisionerTests" ] ]
+        |> Seq.collect (fun (prefix, classes) -> classes |> Seq.map (fun cls -> prefix + cls))
+        |> Set.ofSeq
 
     /// Individual [RunOn(OS.Windows)] tests in mixed-platform classes.
     let private windowsOnlyMethods =
-        set [ "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CallbackInvokedSynchronouslyInsideStartReleasesOnceAfterStartReturns"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CallbackConcurrentWithBlockedCancelReleasesOnceByTimeoutPath"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.TimeoutSkipsCancelWhenPublishedHandleIsZeroAndReleasesLateOnce"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancelErrorHandleIsReleasedExactlyOnceAndCancelNeverSeesZero"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.TimeoutAfterBothReferencesAreGoneNeverCallsCancel"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.DeadlineInAdmissionWindowReturnsCallbackSuccessAndNeverCountsAbandonment"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.DeadlineInAdmissionWindowReturnsDiscoverBatchInsteadOfLeakingIt"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.DeadlineIsArmedAfterTheStartCallReturns"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.UnverifiedStartErrorKeepsCookieUntilLateCallbackFreesIt"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.OperationDeadlineCoversSignInSilentlyAsync"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancellationDuringBlockedStartCountsAbandonmentAndCancelsTheLateHandle"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.RepeatedCancelledStartErrorsReleaseBothReferencesAndNeverDisableMsal"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancellationBeforeTheStartCallNeverInvokesTheNativeExport"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancellationBeforeAdmissionNeverSpendsAnAbandonmentSlot"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.CancelledDiscoveryStartErrorsKeepTheRetainedCookieButNeverDisableMsal"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.ThrowingReadErrorStillDropsBothReferencesAndReleasesAdmission"
-              "Ghcp.CodecTests.Platform.MsalRuntimeOperationTests.ThrowingReleaseInputsStillReleasesAdmissionAndFreesCookie"
-              "Ghcp.CodecTests.Platform.MsalRuntimePackageTests.ExtractsBothPinnedImagesFromFetchedPackage"
-              "Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata" ]
+        [ "MsalRuntimeOperationTests",
+          [ "StartErrorReleasesOnceImmediatelyForBothAsyncHandleShapes"; "InlineCallbackThenStartErrorReturnsStartErrorAndNeverDropsBelowZero"
+            "CallbackInvokedSynchronouslyInsideStartReleasesOnceAfterStartReturns"; "CallbackConcurrentWithBlockedCancelReleasesOnceByTimeoutPath"
+            "TimeoutSkipsCancelWhenPublishedHandleIsZeroAndReleasesLateOnce"; "CancelErrorHandleIsReleasedExactlyOnceAndCancelNeverSeesZero"
+            "TimeoutAfterBothReferencesAreGoneNeverCallsCancel"; "DeadlineInAdmissionWindowReturnsCallbackSuccessAndNeverCountsAbandonment"
+            "DeadlineInAdmissionWindowReturnsDiscoverBatchInsteadOfLeakingIt"; "DeadlineIsArmedAfterTheStartCallReturns"
+            "UnverifiedStartErrorKeepsCookieUntilLateCallbackFreesIt"; "OperationDeadlineCoversSignInSilentlyAsync"
+            "CancellationDuringBlockedStartCountsAbandonmentAndCancelsTheLateHandle"; "RepeatedCancelledStartErrorsReleaseBothReferencesAndNeverDisableMsal"
+            "CancellationBeforeTheStartCallNeverInvokesTheNativeExport"; "CancellationBeforeAdmissionNeverSpendsAnAbandonmentSlot"
+            "CancelledDiscoveryStartErrorsKeepTheRetainedCookieButNeverDisableMsal"; "ThrowingReadErrorStillDropsBothReferencesAndReleasesAdmission"
+            "ThrowingReleaseInputsStillReleasesAdmissionAndFreesCookie" ]
+          "MsalRuntimePackageTests", [ "ExtractsBothPinnedImagesFromFetchedPackage" ]
+          "WinRtAbiTests", [ "ConstantsAgreeWithWinMetadata" ] ]
+        |> Seq.collect (fun (cls, methods) -> methods |> Seq.map (fun m -> "Ghcp.CodecTests.Platform." + cls + "." + m))
+        |> Set.ofSeq
 
     /// Individual [RunOn(OS.Linux | OS.MacOS)] tests skipped on Windows.
     let private nonWindowsOnlyMethods =
@@ -540,47 +533,54 @@ module TrxCounters =
 
         0
 
-    /// Atomically publishes `payloadBytes` to `fullOutput` via a flushed sibling temp file + atomic
-    /// kernel no-replace (POSIX `link(2)` + unlink on Unix; `File.Move(overwrite=false)` on Windows).
-    let private publishNewFile (fullOutput: string) (payloadBytes: byte[]) =
+    /// Publishes `payloadBytes` to `fullOutput` via flushed sibling temp + kernel no-replace move/link.
+    let private publishNewFileWithHook (beforePublish: unit -> unit) (fullOutput: string) (payloadBytes: byte[]) =
         let outputDir =
             match Path.GetDirectoryName fullOutput with
             | null | "" -> "."
-            | parent ->
-                Directory.CreateDirectory parent |> ignore
-                parent
+            | parent -> Directory.CreateDirectory parent |> ignore; parent
         let tempOutput = Path.Combine(outputDir, ".trx-counts-" + Guid.NewGuid().ToString("N") + ".tmp")
         let mutable moved = false
+        let tryUnixNoReplace (renameFn: unit -> int) (fallbackErrnos: int list) =
+            if renameFn () = 0 then moved <- true
+            else
+                let errno = Marshal.GetLastPInvokeError()
+                if List.contains errno fallbackErrnos then
+                    if posixLink(tempOutput, fullOutput) <> 0 then
+                        raise (IOException(sprintf "cannot publish %s without overwriting (errno %d)" fullOutput (Marshal.GetLastPInvokeError())))
+                else
+                    raise (IOException(sprintf "cannot publish %s without overwriting (errno %d)" fullOutput errno))
         try
             use tempStream = new FileStream(tempOutput, FileMode.CreateNew, FileAccess.Write, FileShare.None)
             tempStream.Write(payloadBytes, 0, payloadBytes.Length)
             tempStream.Flush(flushToDisk = true)
             tempStream.Dispose()
+            beforePublish ()
             if OperatingSystem.IsWindows() then
                 File.Move(tempOutput, fullOutput, overwrite = false)
                 moved <- true
-            else
-                if posixLink(tempOutput, fullOutput) <> 0 then
-                    let errno = Marshal.GetLastPInvokeError()
-                    raise (IOException(sprintf "cannot publish %s without overwriting (POSIX link errno %d)" fullOutput errno))
+            elif OperatingSystem.IsLinux() then
+                // AT_FDCWD=-100, RENAME_NOREPLACE=1u; fallback on ENOSYS(38)/EINVAL(22)/EOPNOTSUPP(95).
+                tryUnixNoReplace (fun () -> linuxRenameAt2(-100, tempOutput, -100, fullOutput, 1u)) [ 38; 22; 95 ]
+            elif OperatingSystem.IsMacOS() then
+                // RENAME_EXCL=4u; fallback on ENOTSUP(45)/ENOSYS(78)/EINVAL(22).
+                tryUnixNoReplace (fun () -> macRenameEx(tempOutput, fullOutput, 4u)) [ 45; 78; 22 ]
+            elif posixLink(tempOutput, fullOutput) <> 0 then
+                raise (IOException(sprintf "cannot publish %s without overwriting (errno %d)" fullOutput (Marshal.GetLastPInvokeError())))
         finally
             if not moved && File.Exists tempOutput then
                 try File.Delete tempOutput with _ -> ()
+
+    let private publishNewFile fullOutput payloadBytes = publishNewFileWithHook ignore fullOutput payloadBytes
 
     let private runWithBeforePublish reportError requireAncestor beforePublish (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
         try
             let fullOutput = Path.GetFullPath outputPath
             let fullThresholds = Path.GetFullPath thresholdPath
             let fullDirectory = Path.GetFullPath directory
-
-            // Fail closed on any pre-existing entry at --out rather than guessing path-string overlap
-            // or deleting existing files. publishNewFile guarantees atomic no-replace publication.
             let outputEntryExists =
-                try
-                    let _ = File.GetAttributes fullOutput
-                    true
-                with
-                | :? FileNotFoundException | :? DirectoryNotFoundException -> false
+                try File.GetAttributes fullOutput |> ignore; true
+                with :? FileNotFoundException | :? DirectoryNotFoundException -> false
             if outputEntryExists then
                 invalid "output path %s already exists; pass a fresh non-existent --out path" outputPath
 
@@ -642,8 +642,7 @@ module TrxCounters =
                 let options = JsonSerializerOptions(WriteIndented = true, NewLine = "\n")
                 let payload = JsonSerializer.Serialize(Array.map fst rows, options) + "\n"
                 let payloadBytes = System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier = false).GetBytes(payload)
-                beforePublish ()
-                publishNewFile fullOutput payloadBytes
+                publishNewFileWithHook beforePublish fullOutput payloadBytes
                 0
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
@@ -782,17 +781,19 @@ module TrxCounters =
                  && sha256File output = outputHash
              let raceOutput = Path.Combine(directory, "race-counts.json")
              if File.Exists raceOutput then File.Delete raceOutput
+             let mutable absentBeforePublish = false
+             let stagedExit =
+                 runWithBeforePublish ignore ignore (fun () -> absentBeforePublish <- not (File.Exists raceOutput)) runs thresholds [ "win-x64" ] raceOutput
+             let stagedClean = stagedExit = 0 && absentBeforePublish && File.Exists raceOutput && sha256File raceOutput = outputHash
+             if File.Exists raceOutput then File.Delete raceOutput
              let winnerPayload = System.Text.UTF8Encoding(false).GetBytes("""[{"winner":true}]""" + "\n")
              let winnerHash = SHA256.HashData winnerPayload |> Convert.ToHexStringLower
-             // Deterministically force the loser past the entry existence check before the winner
-             // atomically publishes distinct bytes to raceOutput, proving publishNewFile itself
-             // refuses to overwrite an already-published target.
              let loserExit =
                  runWithBeforePublish ignore ignore (fun () -> publishNewFile raceOutput winnerPayload) runs thresholds [ "win-x64" ] raceOutput
              let concurrentExclusive =
                  loserExit = 1
                  && File.Exists raceOutput
                  && sha256File raceOutput = winnerHash
-             clean && overlapThresholds && overlapReport && overlapOutput && concurrentExclusive),
+             clean && overlapThresholds && overlapReport && overlapOutput && stagedClean && concurrentExclusive),
             "existing output, input path, or concurrent publisher is refused without modifying or deleting existing files"
           "trx-counts.provenance", sidecarProofs (), "filtered reports reject mixed attempts, wrong jobs or RIDs, replayed digests and substituted bytes" ]
