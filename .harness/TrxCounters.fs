@@ -477,27 +477,57 @@ module TrxCounters =
         0
 
     let private runWith reportError requireAncestor (directory: string) (thresholdPath: string) (expectedRids: string list) (outputPath: string) =
-        let fullOutput = Path.GetFullPath outputPath
-        let fullThresholds = Path.GetFullPath thresholdPath
-        let fullDirectory = Path.GetFullPath directory
-        let samePath (a: string) (b: string) =
-            let comparison = if OperatingSystem.IsWindows() then StringComparison.OrdinalIgnoreCase else StringComparison.Ordinal
-            String.Equals(a, b, comparison)
+        let canonicalPath (value: string) =
+            let full = Path.GetFullPath value
+            let rec resolve (current: string) =
+                try
+                    if File.Exists current then
+                        match FileInfo(current).ResolveLinkTarget(returnFinalTarget = true) with
+                        | null -> current
+                        | target -> Path.GetFullPath target.FullName
+                    elif Directory.Exists current then
+                        match DirectoryInfo(current).ResolveLinkTarget(returnFinalTarget = true) with
+                        | null -> current
+                        | target -> Path.GetFullPath target.FullName
+                    else
+                        match Path.GetDirectoryName current with
+                        | null | "" -> current
+                        | parent ->
+                            let resolvedParent = resolve parent
+                            Path.Combine(resolvedParent, Path.GetFileName current)
+                with _ -> current
+            let resolved = resolve full
+            Path.TrimEndingDirectorySeparator resolved
+        let pathComparison =
+            if OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() then StringComparison.OrdinalIgnoreCase
+            else StringComparison.Ordinal
+        let samePath (a: string) (b: string) = String.Equals(a, b, pathComparison)
         let insideDirectory (dir: string) (file: string) =
-            let relative = Path.GetRelativePath(dir, file)
-            samePath dir file
-            || (not (Path.IsPathRooted relative)
-                && relative <> ".."
-                && not (matchesPattern (".." + string Path.DirectorySeparatorChar + "*") relative)
-                && not (matchesPattern (".." + string Path.AltDirectorySeparatorChar + "*") relative))
+            let rec walk (current: string) =
+                if samePath dir current then true
+                else
+                    match Path.GetDirectoryName current with
+                    | null | "" -> false
+                    | parent when String.Equals(parent, current, StringComparison.Ordinal) -> false
+                    | parent -> walk (Path.TrimEndingDirectorySeparator parent)
+            walk file
+        let mutable safeToDeleteOutput = false
+        let mutable resolvedOutput = ""
         let deleteStaleOutput () =
             try
-                if File.Exists fullOutput then File.Delete fullOutput
+                if safeToDeleteOutput && resolvedOutput <> "" && File.Exists resolvedOutput then
+                    File.Delete resolvedOutput
             with _ -> ()
 
         try
+            let fullOutput = canonicalPath outputPath
+            let fullThresholds = canonicalPath thresholdPath
+            let fullDirectory = canonicalPath directory
             if samePath fullOutput fullThresholds || insideDirectory fullDirectory fullOutput then
                 invalid "output path %s overlaps an input path (%s / %s)" outputPath thresholdPath directory
+
+            resolvedOutput <- fullOutput
+            safeToDeleteOutput <- true
 
             let rules = thresholds thresholdPath
             let expected = expectedRids |> List.distinct |> List.sort
@@ -562,9 +592,8 @@ module TrxCounters =
         with
         | error when (error :? InvalidDataException || error :? IOException || error :? XmlException || error :? JsonException
                       || error :? InvalidOperationException || error :? KeyNotFoundException || error :? FormatException
-                      || error :? UnauthorizedAccessException) ->
-            if not (samePath fullOutput fullThresholds || insideDirectory fullDirectory fullOutput) then
-                deleteStaleOutput ()
+                      || error :? UnauthorizedAccessException || error :? ArgumentException || error :? NotSupportedException) ->
+            deleteStaleOutput ()
             reportError (sprintf "FAIL trx-counts: %s" error.Message)
             1
 
@@ -672,4 +701,10 @@ module TrxCounters =
           "trx-counts.executed-mismatch", clean && executeRun "Completed" 1 windowsAssembly sampleClass 2 2 0 = 1
             && not (File.Exists output),
             "an executed count below the pass count is rejected even when its counters meet the threshold"
+          "trx-counts.output-overlap",
+            clean
+            && runWith ignore ignore runs thresholds [ "win-x64" ] thresholds = 1
+            && File.Exists thresholds
+            && runWith ignore ignore runs thresholds [ "win-x64" ] (Path.Combine(runs, "counts.json")) = 1,
+            "output overlapping thresholds or input directory is rejected without deleting inputs"
           "trx-counts.provenance", sidecarProofs (), "filtered reports reject mixed attempts, wrong jobs or RIDs, replayed digests and substituted bytes" ]

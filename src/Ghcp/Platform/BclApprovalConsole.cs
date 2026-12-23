@@ -204,17 +204,14 @@ public sealed class BclApprovalConsole : IApprovalConsole
             try
             {
                 TextWriter output = console._output;
-                if (_width != 0)
-                {
-                    output.Write('\r');
-                }
-
-                output.Write(text);
-                for (int i = text.Length; i < _width; i++)
-                {
-                    output.Write(' ');
-                }
-
+                // Build the full redraw line and send it in one Write call so Unix TTYs do one
+                // open/write/close and Windows consoles spawn one bounded worker instead of one per pad space.
+                string line = _width == 0
+                    ? text
+                    : text.Length < _width
+                        ? "\r" + text + new string(' ', _width - text.Length)
+                        : "\r" + text;
+                output.Write(line);
                 output.Flush();
                 _width = text.Length;
                 return true;

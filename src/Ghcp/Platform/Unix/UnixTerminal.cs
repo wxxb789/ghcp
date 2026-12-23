@@ -24,6 +24,8 @@ internal static partial class UnixTerminal
     private const int Interrupted = 4;
     private const int NotATerminalLinux = 25;
     private const int NotATerminalMacOs = 25;
+    private const int NoDeviceMacOs = 19;
+    private const int OperationNotSupportedMacOs = 45;
 
     private static readonly bool OnMacOs = OperatingSystem.IsMacOS();
 
@@ -66,13 +68,15 @@ internal static partial class UnixTerminal
         // on a hung-up Linux TTY and would misclassify a hung-up terminal as "not a terminal"!
         // Instead, query tcgetattr directly: only ENOTTY means stdin is not a terminal at all;
         // any other tcgetattr error (such as EIO on a hung-up/revoked TTY) means EOF.
-        int notATty = OnMacOs ? NotATerminalMacOs : NotATerminalLinux;
         if (OnMacOs)
         {
             DarwinTerminalAttributes attributes = default;
             if (GetDarwinTerminalAttributes(StdinDescriptor, &attributes) != 0)
             {
-                return Marshal.GetLastPInvokeError() != notATty;
+                // On Darwin/XNU, non-TTY fds (sockets, non-TTY char devices) may report EOPNOTSUPP
+                // or ENODEV in addition to ENOTTY; only real TTY hangup errors (EIO/ENXIO/EBADF) are EOF.
+                int error = Marshal.GetLastPInvokeError();
+                return error is not (NotATerminalMacOs or NoDeviceMacOs or OperationNotSupportedMacOs);
             }
         }
         else
@@ -80,7 +84,7 @@ internal static partial class UnixTerminal
             LinuxTerminalAttributes attributes = default;
             if (GetLinuxTerminalAttributes(StdinDescriptor, &attributes) != 0)
             {
-                return Marshal.GetLastPInvokeError() != notATty;
+                return Marshal.GetLastPInvokeError() != NotATerminalLinux;
             }
         }
 

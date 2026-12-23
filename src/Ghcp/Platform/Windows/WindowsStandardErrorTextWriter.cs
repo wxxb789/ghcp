@@ -12,30 +12,33 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     private const int Broken = 109;
     private const int NoData = 232;
     private const int ErrorNotFound = 1168;
-    private const int PipeWriteTimeoutMilliseconds = 250;
+    private const int WriteTimeoutMilliseconds = 250;
     private const int CancelAttempts = 1_000;
     private const uint ThreadTerminate = 0x0001;
 
     private readonly nint _handle;
+    private readonly TimeProvider _clock;
     private readonly bool _console;
-    private readonly bool _pipe;
-    private volatile bool _pipeCompromised;
+    private readonly bool _boundedByteWrite;
+    private volatile bool _handleCompromised;
 
     public WindowsStandardErrorTextWriter()
-        : this(GetStdHandle(StandardErrorHandle))
+        : this(GetStdHandle(StandardErrorHandle), TimeProvider.System)
     {
     }
 
-    internal WindowsStandardErrorTextWriter(nint handle)
+    internal WindowsStandardErrorTextWriter(nint handle, TimeProvider? clock = null)
     {
         // A missing handle is not refused here: the first prompt write fails, so the process still
         // starts and every approval is rejected instead of the whole run aborting at construction.
         _handle = handle;
+        _clock = clock ?? TimeProvider.System;
         uint type = handle is 0 or -1 ? 0 : GetFileType(handle);
-        // NUL (`2>NUL`) is a character device without a console mode, and only a real console takes
-        // UTF-16: a byte stream handed to WriteConsoleW would be refused. A pipe is write-bounded.
+        // Only a readable console handle reports a console mode for WriteConsoleW. A write-only
+        // CONOUT$ console handle (which lacks GENERIC_READ so GetConsoleMode fails) and pipes are
+        // both FileTypeChar/FileTypePipe and can block WriteFile indefinitely, so bound both.
         _console = type == FileTypeChar && GetConsoleMode(handle, out _) != 0;
-        _pipe = type == FileTypePipe;
+        _boundedByteWrite = type is FileTypePipe or FileTypeChar;
     }
 
     protected override unsafe void WriteChars(ReadOnlySpan<char> chars)
@@ -49,35 +52,49 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
         // Even a real console handle can block WriteConsoleW indefinitely when Conhost pauses output
         // (e.g. text selection or scrollbar drag), which would wedge the FIFO approval queue. Bound
-        // every console write through the same cancellable worker path as pipe writes.
+        // the whole write with one shared deadline and mark compromised if any chunk already wrote.
+        long deadline = Deadline();
+        bool anyWritten = false;
         while (!chars.IsEmpty)
         {
-            uint written = WriteConsoleChunk(chars);
+            int remaining = RemainingMilliseconds(deadline);
+            uint written = WriteConsoleChunk(chars, remaining, anyWritten);
             if (written == 0)
             {
+                if (anyWritten)
+                {
+                    _handleCompromised = true;
+                }
+
                 throw new IOException("the console accepted no characters");
             }
 
+            anyWritten = true;
             chars = chars[(int)written..];
         }
     }
 
-    private uint WriteConsoleChunk(ReadOnlySpan<char> chars)
+    private uint WriteConsoleChunk(ReadOnlySpan<char> chars, int timeoutMilliseconds, bool priorWritten)
     {
-        if (_pipeCompromised)
+        if (_handleCompromised || timeoutMilliseconds <= 0)
         {
+            if (priorWritten)
+            {
+                _handleCompromised = true;
+            }
+
             throw new IOException("standard error console output is paused");
         }
 
         var write = new ConsoleWrite(_handle, chars.ToArray());
         var worker = new Thread(write.Run) { IsBackground = true, Name = "ghcp-standard-error-console" };
         worker.Start();
-        if (!worker.Join(PipeWriteTimeoutMilliseconds))
+        if (!worker.Join(timeoutMilliseconds))
         {
             bool exited = EndBlockedWrite(write, worker);
-            if (!exited || write.Written > 0)
+            if (!exited || priorWritten || write.Written > 0)
             {
-                _pipeCompromised = true;
+                _handleCompromised = true;
             }
 
             throw new IOException("standard error console output is paused");
@@ -85,6 +102,11 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
         if (write.Error != 0)
         {
+            if (priorWritten || write.Written > 0)
+            {
+                _handleCompromised = true;
+            }
+
             throw new IOException($"cannot write to the console (error {write.Error})");
         }
 
@@ -93,14 +115,24 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
     protected override unsafe void WriteBytes(ReadOnlySpan<byte> bytes)
     {
+        long deadline = Deadline();
+        bool anyWritten = false;
         while (!bytes.IsEmpty)
         {
-            uint written = _pipe ? WritePipeChunk(bytes) : WriteFileChunk(bytes);
+            uint written = _boundedByteWrite
+                ? WritePipeChunk(bytes, RemainingMilliseconds(deadline), anyWritten)
+                : WriteFileChunk(bytes);
             if (written == 0)
             {
+                if (anyWritten)
+                {
+                    _handleCompromised = true;
+                }
+
                 throw new IOException("standard error accepted no bytes");
             }
 
+            anyWritten = true;
             bytes = bytes[(int)written..];
         }
     }
@@ -119,12 +151,17 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         return written;
     }
 
-    private uint WritePipeChunk(ReadOnlySpan<byte> bytes)
+    private uint WritePipeChunk(ReadOnlySpan<byte> bytes, int timeoutMilliseconds, bool priorWritten)
     {
-        if (_pipeCompromised)
+        if (_handleCompromised || timeoutMilliseconds <= 0)
         {
             // A prior timed-out pipe write could not be confirmed stopped: refuse all further prompts
             // on this pipe rather than spawning another blocked worker or interleaving a late prompt.
+            if (priorWritten)
+            {
+                _handleCompromised = true;
+            }
+
             throw new IOException("standard error is a pipe that is not being drained");
         }
 
@@ -134,16 +171,16 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         var write = new PipeWrite(_handle, bytes.ToArray());
         var worker = new Thread(write.Run) { IsBackground = true, Name = "ghcp-standard-error" };
         worker.Start();
-        if (!worker.Join(PipeWriteTimeoutMilliseconds))
+        if (!worker.Join(timeoutMilliseconds))
         {
             // Cancel the blocked write on the worker's own thread. If the worker did not confirm exit,
             // or if its WriteFile raced with CancelSynchronousIo and already delivered bytes to the
             // pipe, mark the pipe compromised so no subsequent prompt can interleave with a late or
             // partially-delivered prompt on the same handle.
             bool exited = EndBlockedWrite(write, worker);
-            if (!exited || write.Written > 0)
+            if (!exited || priorWritten || write.Written > 0)
             {
-                _pipeCompromised = true;
+                _handleCompromised = true;
             }
 
             throw new IOException("standard error is a pipe that is not being drained");
@@ -151,11 +188,22 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
         if (write.Error != 0)
         {
+            if (priorWritten || write.Written > 0)
+            {
+                _handleCompromised = true;
+            }
+
             throw Failure(write.Error);
         }
 
         return write.Written;
     }
+
+    private long Deadline() =>
+        _clock.GetTimestamp() + Math.Max(1L, (long)(_clock.TimestampFrequency * (WriteTimeoutMilliseconds / 1000.0)));
+
+    private int RemainingMilliseconds(long deadline) =>
+        (int)Math.Clamp((long)_clock.GetElapsedTime(_clock.GetTimestamp(), deadline).TotalMilliseconds, 0L, WriteTimeoutMilliseconds);
 
     /// <summary>
     /// Cancels the worker's blocked pipe write on the worker's own thread, so the rejected prompt is
@@ -167,7 +215,7 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         // over the worker's own, so the rejected prompt is never handed to the pipe at all.
         if (write.TryCancelStart())
         {
-            return worker.Join(PipeWriteTimeoutMilliseconds);
+            return worker.Join(WriteTimeoutMilliseconds);
         }
 
         // The worker claimed its start after publishing its thread id, so that id is either visible now
@@ -175,7 +223,7 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
         nint thread = OpenThread(ThreadTerminate, 0, write.ThreadId);
         if (thread is 0)
         {
-            return worker.Join(PipeWriteTimeoutMilliseconds);
+            return worker.Join(WriteTimeoutMilliseconds);
         }
 
         try
@@ -208,7 +256,7 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
 
         // A cancelled write returns at once; an abandoned one cannot keep the process alive, and this
         // wait is bounded so a refusal of the cancel never blocks the approval queue.
-        return worker.Join(PipeWriteTimeoutMilliseconds);
+        return worker.Join(WriteTimeoutMilliseconds);
     }
 
     private static IOException Failure(int error) =>
@@ -301,11 +349,12 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     {
         protected override unsafe void Execute()
         {
-            uint written;
+            uint written = 0;
             fixed (byte* buffer = bytes)
             {
                 if (WriteFile(handle, buffer, (uint)bytes.Length, &written, 0) == 0)
                 {
+                    Written = written;
                     Error = Marshal.GetLastPInvokeError();
                     return;
                 }
@@ -320,11 +369,12 @@ internal sealed partial class WindowsStandardErrorTextWriter : StandardErrorText
     {
         protected override unsafe void Execute()
         {
-            uint written;
+            uint written = 0;
             fixed (char* buffer = chars)
             {
                 if (WriteConsole(handle, buffer, (uint)chars.Length, &written, 0) == 0)
                 {
+                    Written = written;
                     Error = Marshal.GetLastPInvokeError();
                     return;
                 }

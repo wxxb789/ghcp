@@ -11,6 +11,8 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
     private const int WouldBlockMacOs = 35;
     private const int GetFlags = 3;
     private const int SetFlags = 4;
+    private const int AccessModeMask = 3;
+    private const int ReadOnlyAccess = 0;
     private const int NonBlockingLinux = 0x800;
     private const int NonBlockingMacOs = 0x0004;
     private const int OpenWriteOnly = 1;
@@ -53,11 +55,23 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
         long deadline = Deadline();
         // When stderr is a terminal, fd 0/1/2 typically share one open file description (login_tty):
         // toggling O_NONBLOCK on _descriptor directly would leak EAGAIN onto concurrent stdin/stdout
-        // reads and writes! Open an independent open file description for the same TTY path when
-        // possible so O_NONBLOCK is strictly isolated to this bounded write.
-        int independent = TryOpenIndependentTerminal();
-        if (independent >= 0)
+        // reads and writes! Require the original fd to actually be writable, then open an independent
+        // O_NONBLOCK open file description for the same TTY path; if a terminal cannot be opened
+        // independently (e.g. TIOCEXCL), fail closed rather than mutating the shared description.
+        if (UnixTerminal.IsTerminal(_descriptor))
         {
+            int currentFlags = FcntlGet(_descriptor, GetFlags);
+            if (currentFlags < 0)
+            {
+                throw new IOException($"cannot read the standard error flags (errno {Marshal.GetLastPInvokeError()})");
+            }
+
+            if ((currentFlags & AccessModeMask) == ReadOnlyAccess)
+            {
+                throw new IOException("standard error is not writable");
+            }
+
+            int independent = OpenIndependentTerminal();
             try
             {
                 WriteAll(independent, bytes, deadline);
@@ -80,24 +94,26 @@ internal sealed partial class UnixStandardErrorTextWriter : StandardErrorTextWri
         }
     }
 
-    private unsafe int TryOpenIndependentTerminal()
+    private unsafe int OpenIndependentTerminal()
     {
-        if (!UnixTerminal.IsTerminal(_descriptor))
+        byte* nameBuffer = stackalloc byte[1024];
+        int nameError = TtyName(_descriptor, nameBuffer, 1024);
+        if (nameError != 0)
         {
-            return -1;
-        }
-
-        byte* nameBuffer = stackalloc byte[256];
-        if (TtyName(_descriptor, nameBuffer, 256) != 0)
-        {
-            return -1;
+            throw new IOException($"cannot resolve standard error terminal path (errno {nameError})");
         }
 
         int flags = OpenWriteOnly
             | (OnMacOs ? NonBlockingMacOs : NonBlockingLinux)
             | (OnMacOs ? OpenNoControllingTerminalMacOs : OpenNoControllingTerminalLinux)
             | (OnMacOs ? OpenCloseOnExecMacOs : OpenCloseOnExecLinux);
-        return OpenPath(nameBuffer, flags);
+        int descriptor = OpenPath(nameBuffer, flags);
+        if (descriptor < 0)
+        {
+            throw new IOException($"cannot open standard error terminal non-blocking (errno {Marshal.GetLastPInvokeError()})");
+        }
+
+        return descriptor;
     }
 
     /// <summary>
