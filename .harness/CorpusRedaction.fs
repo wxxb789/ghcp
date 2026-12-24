@@ -99,6 +99,9 @@ module CorpusRedaction =
         | Some value -> value
         | None -> ""
 
+    let private isUserRole (root: Node) (segments: string list) =
+        String.Equals(tryStringAt (segments @ [ "role" ]) root |> Option.defaultValue "", "user", StringComparison.Ordinal)
+
     let private isImageData (root: Node) (segments: string list) =
         match List.rev segments with
         | "data" :: "source" :: _ -> blockTypeAt root (segments |> List.take (List.length segments - 2)) = "image"
@@ -128,13 +131,13 @@ module CorpusRedaction =
                 prose.[pointer] <- "prose"
             else
                 match segments with
-                | [ "messages"; role; "content" ] when blockTypeAt root [ "messages"; role ] = "user" ->
+                | [ "messages"; message; "content" ] when isUserRole root [ "messages"; message ] ->
                     userText.Add pointer |> ignore
-                | [ "messages"; role; "content"; _; "text" ] when blockTypeAt root [ "messages"; role ] = "user" ->
+                | [ "messages"; message; "content"; _; "text" ] when isUserRole root [ "messages"; message ] ->
                     userText.Add pointer |> ignore
-                | [ "messages"; role; "content"; block; "content" ] when blockTypeAt root [ "messages"; role; "content"; block ] = "tool_result" ->
+                | [ "messages"; message; "content"; block; "content" ] when blockTypeAt root [ "messages"; message; "content"; block ] = "tool_result" ->
                     toolResult.Add pointer |> ignore
-                | [ "messages"; role; "content"; block; "content"; _; "text" ] when blockTypeAt root [ "messages"; role; "content"; block ] = "tool_result" ->
+                | [ "messages"; message; "content"; block; "content"; _; "text" ] when blockTypeAt root [ "messages"; message; "content"; block ] = "tool_result" ->
                     toolResult.Add pointer |> ignore
                 | _ -> ()
 

@@ -32,6 +32,7 @@
     <Compile Include="CorpusArtifacts.fs" />
     <Compile Include="CorpusCapture.fs" />
     <Compile Include="CorpusGuard.fs" />
+    <Compile Include="SelfTestCorpus.fs" />
     <Compile Include="Host.fs" />
     <Compile Include="TrxCounters.fs" />
     <Compile Include="CaseResults.fs" />

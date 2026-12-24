@@ -374,7 +374,7 @@ module CorpusCapture =
             info.Environment.[name] <- value
 
         if prompt.AttachedImage.IsSome then
-            for argument in [ "-p"; "--input-format"; "stream-json"; "--output-format"; "json" ] do
+            for argument in [ "-p"; "--input-format"; "stream-json"; "--output-format"; "stream-json" ] do
                 info.ArgumentList.Add argument
         else
             info.ArgumentList.Add "-p"
@@ -435,6 +435,22 @@ module CorpusCapture =
             |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
             |> Seq.collect (fun path -> File.ReadAllLines path |> Array.filter (fun line -> line.Length > 0) |> Array.map JsonElement.Parse)
             |> List.ofSeq
+
+    /// The driver's JSONL rule: every line with `served: false` aborts the run and is listed by method and path.
+    let unlistedFromLines (lines: string list) : (string * string) list =
+        lines
+        |> List.filter (fun line -> line.Length > 0)
+        |> List.choose (fun line ->
+            let parsed = JsonElement.Parse line
+            let served = parsed.GetProperty("served").GetBoolean()
+
+            if served then
+                None
+            else
+                Some(
+                    parsed.GetProperty("method").GetString() |> Option.ofObj |> Option.defaultValue "",
+                    parsed.GetProperty("path").GetString() |> Option.ofObj |> Option.defaultValue ""
+                ))
 
     let private sha256 (bytes: byte[]) : string = Convert.ToHexStringLower(Security.Cryptography.SHA256.HashData bytes)
 
@@ -696,13 +712,12 @@ module CorpusCapture =
                         mock <- None
 
                         let unlisted =
-                            readCaptureLines captureDirectory
-                            |> List.filter (fun line -> not (line.GetProperty("served").GetBoolean()))
-                            |> List.map (fun line ->
-                                sprintf
-                                    "%s %s"
-                                    (line.GetProperty("method").GetString() |> Option.ofObj |> Option.defaultValue "")
-                                    (line.GetProperty("path").GetString() |> Option.ofObj |> Option.defaultValue ""))
+                            Directory.EnumerateFiles(captureDirectory, "*.jsonl")
+                            |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
+                            |> Seq.collect File.ReadAllLines
+                            |> List.ofSeq
+                            |> unlistedFromLines
+                            |> List.map (fun (method, path) -> method + " " + path)
 
                         if not unlisted.IsEmpty then
                             for entry in unlisted do

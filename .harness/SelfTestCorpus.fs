@@ -1,0 +1,427 @@
+namespace Ghcp.Harness
+
+/// Self-test cases for the recorded corpus: the guard's minimum rule, manifest plants, prose plants,
+/// content-class plants, and the capture driver's unlisted-request rule.
+module SelfTestCorpus =
+
+    open System
+    open System.IO
+    open System.Text
+    open System.Text.Json
+    open CorpusJson
+    open CorpusGuard
+
+    let private promptText = "plain prompt"
+
+    let private promptsJson = """{"schema":1,"prompts":[{"name":"plain","text":"plain prompt","args":[]}]}"""
+
+    let private pinJson = """{"name":"@anthropic-ai/claude-code","version":"2.1.100"}"""
+
+    let private vocabularyJson =
+        """{"schema":1,"words":["plain","prompt","filler"],"files":[],"largeFile":{"path":"big/large.txt","lines":1,"wordsPerLine":1},"image":{"path":"assets/pixel.png","base64":"AA=="}}"""
+
+    let private body (n: int) =
+        sprintf
+            """{"model":"claude-sonnet-5","max_tokens":%d,"messages":[{"role":"user","content":[{"type":"text","text":"%s"}]}]}"""
+            (16 + n)
+            promptText
+
+    let private fillerText = filler 300
+
+    let private proseBody (systemText: string) =
+        sprintf
+            """{"model":"claude-sonnet-5","max_tokens":32,"system":[{"type":"text","text":"%s"}],"messages":[{"role":"user","content":[{"type":"text","text":"%s"}]}]}"""
+            systemText
+            promptText
+
+    let private temporaryRoot () =
+        Path.Combine(Path.GetTempPath(), "ghcp-selftest-corpus-" + Guid.NewGuid().ToString("N").Substring(0, 8))
+
+    let private writeManifest (corpus: string) (recorded: (string * byte[]) list) (defect: string option) (prose: (string * string * int) list) =
+        let promptsDigest = sha256 (File.ReadAllBytes(Path.Combine(corpus, "capture", "prompts.json")))
+        let buffer = new MemoryStream()
+
+        using (new Utf8JsonWriter(buffer)) (fun writer ->
+            let planted name plantedValue current = if defect = Some name then plantedValue else current
+
+            writer.WriteStartObject()
+
+            writer.WriteString(
+                "producer",
+                match defect with
+                | Some "producer" -> "someone-else@9.9.9"
+                | _ -> "@anthropic-ai/claude-code@2.1.100"
+            )
+
+            writer.WriteStartObject("cliPackage")
+            writer.WriteString("name", "@anthropic-ai/claude-code")
+            writer.WriteString("version", "2.1.100")
+            writer.WriteString("integrity", "sha512-plant")
+            writer.WriteEndObject()
+            writer.WriteString("captureDate", "2026-12-24")
+            writer.WriteString("os", (planted "os" "windows" "linux"))
+            writer.WriteString("rid", "linux-x64")
+            writer.WriteStartObject("enforcement")
+            writer.WriteString("method", (planted "method" "env-flags" "unshare-net"))
+            writer.WriteNumber("uid", (if defect = Some "uid" then 0 else 1001))
+            writer.WriteStartArray("interfacesUp")
+
+            match defect with
+            | Some "interfacesUp" -> writer.WriteStringValue "eth0"
+            | _ -> writer.WriteStringValue "lo"
+
+            writer.WriteEndArray()
+            writer.WriteStartObject("egressProbe")
+            writer.WriteString("target", "192.0.2.1:9")
+            writer.WriteString("result", "refused")
+            writer.WriteNumber("elapsedMs", 501)
+            writer.WriteEndObject()
+            writer.WriteEndObject()
+
+            match defect with
+            | Some "workflowRunId" -> writer.WriteNull "workflowRunId"
+            | _ -> writer.WriteNumber("workflowRunId", 51567098688L)
+
+            writer.WriteString("promptsSha256", promptsDigest)
+            writer.WriteStartArray("redactionRules")
+            writer.WriteEndArray()
+            writer.WriteStartArray("prose")
+
+            for file, pointer, originalBytes in prose do
+                writer.WriteStartObject()
+                writer.WriteString("file", file)
+                writer.WriteString("pointer", pointer)
+                writer.WriteString("originalSha256", sha256OfString fillerText)
+                writer.WriteNumber("originalBytes", originalBytes)
+                writer.WriteEndObject()
+
+            writer.WriteEndArray()
+            writer.WriteStartObject("proseBlocksReplaced")
+            writer.WriteEndObject()
+            writer.WriteStartArray("ignoredRequests")
+            writer.WriteStartObject()
+            writer.WriteString("method", (planted "ignoredRequests" "HEAD" "GET"))
+            writer.WriteString("path", "/")
+            writer.WriteNumber("count", 3)
+            writer.WriteEndObject()
+            writer.WriteEndArray()
+            writer.WriteStartObject("counts")
+            writer.WriteNumber("messages/claude-code", List.length recorded)
+            writer.WriteEndObject()
+            writer.WriteStartArray("files")
+
+            for path, bytes in recorded do
+                writer.WriteStartObject()
+                writer.WriteString("path", path)
+                writer.WriteString("sha256", sha256 bytes)
+                writer.WriteEndObject()
+
+            writer.WriteEndArray()
+            writer.WriteBoolean("scratchDeleted", defect <> Some "scratchDeleted")
+            writer.WriteEndObject())
+
+        File.WriteAllBytes(Path.Combine(corpus, "corpus-manifest.json"), buffer.ToArray())
+
+    /// Builds a temporary repository whose corpus tree holds the given recorded bodies.
+    let private build
+        (recorded: string list)
+        (synthetic: int)
+        (defect: string option)
+        (prose: (string * string * int) list)
+        (mutate: string -> unit)
+        : string =
+        let root = temporaryRoot ()
+
+        try
+            let corpus = Path.Combine(root, "tests", "Ghcp.CodecTests", "Fixtures", "Corpus")
+            let capture = Path.Combine(corpus, "capture")
+            Directory.CreateDirectory capture |> ignore
+            File.WriteAllText(Path.Combine(capture, "prompts.json"), promptsJson)
+            File.WriteAllText(Path.Combine(capture, "cli-pin.json"), pinJson)
+            File.WriteAllText(Path.Combine(capture, "scratch-vocabulary.json"), vocabularyJson)
+
+            let written = ResizeArray<string * byte[]>()
+
+            if not recorded.IsEmpty then
+                let messages = Path.Combine(corpus, "messages", "claude-code")
+                Directory.CreateDirectory messages |> ignore
+
+                recorded
+                |> List.iteri (fun index content ->
+                    let name = sprintf "case-%02d.json" (index + 1)
+                    let bytes = Encoding.UTF8.GetBytes content
+                    File.WriteAllBytes(Path.Combine(messages, name), bytes)
+                    written.Add("messages/claude-code/" + name, bytes))
+
+            if synthetic > 0 then
+                let messages = Path.Combine(corpus, "messages", "synthetic")
+                Directory.CreateDirectory messages |> ignore
+
+                for index in 1..synthetic do
+                    File.WriteAllText(
+                        Path.Combine(messages, sprintf "syn-%02d.json" index),
+                        body (1000 + index),
+                        UTF8Encoding(false)
+                    )
+
+            if defect <> Some "no-manifest" then
+                writeManifest corpus (List.ofSeq written) defect prose
+
+            mutate corpus
+            root
+        with _ ->
+            try
+                Directory.Delete(root, recursive = true)
+            with _ ->
+                ()
+
+            reraise ()
+
+    let private inspect (root: string) = CorpusGuard.inspect root
+
+    let private rules (report: Report) = report.Findings |> List.map _.Rule |> List.distinct
+
+    let private guardCase (name: string) (expectedRule: string) (buildTree: unit -> string) : string * Lazy<bool * string> =
+        name,
+        lazy (
+            let root = buildTree ()
+
+            try
+                let report = inspect root
+                let found = rules report
+                let passed = List.contains expectedRule found
+
+                passed,
+                sprintf "%s (real %d, all %d) %s" (String.Join(", ", found)) report.RealUnique report.AllUnique (if passed then "ok" else "missing " + expectedRule)
+            finally
+                try
+                    Directory.Delete(root, recursive = true)
+                with _ ->
+                    ())
+
+    let private minimumCase
+        (name: string)
+        (expectedReal: int)
+        (expectedAll: int)
+        (buildTree: unit -> string)
+        : string * Lazy<bool * string> =
+        name,
+        lazy (
+            let root = buildTree ()
+
+            try
+                let report = inspect root
+                let found = rules report
+
+                let passed =
+                    List.contains "corpus-guard.minimum" found
+                    && report.RealUnique = expectedReal
+                    && report.AllUnique = expectedAll
+
+                passed, sprintf "real %d, all %d, %s" report.RealUnique report.AllUnique (String.Join(", ", found))
+            finally
+                try
+                    Directory.Delete(root, recursive = true)
+                with _ ->
+                    ())
+
+    let private cleanCase (name: string) (buildTree: unit -> string) : string * Lazy<bool * string> =
+        name,
+        lazy (
+            let root = buildTree ()
+
+            try
+                let report = inspect root
+                let found = rules report
+                found.IsEmpty, sprintf "%s (real %d, all %d)" (String.Join(", ", found)) report.RealUnique report.AllUnique
+            finally
+                try
+                    Directory.Delete(root, recursive = true)
+                with _ ->
+                    ())
+
+    /// The threshold case must pass: no `minimum` finding and the exact unique counts.
+    let private thresholdCase
+        (name: string)
+        (expectedReal: int)
+        (expectedAll: int)
+        (buildTree: unit -> string)
+        : string * Lazy<bool * string> =
+        name,
+        lazy (
+            let root = buildTree ()
+
+            try
+                let report = inspect root
+                let found = rules report
+
+                let passed =
+                    not (List.contains "corpus-guard.minimum" found)
+                    && report.RealUnique = expectedReal
+                    && report.AllUnique = expectedAll
+
+                passed, sprintf "real %d, all %d, %s" report.RealUnique report.AllUnique (String.Join(", ", found))
+            finally
+                try
+                    Directory.Delete(root, recursive = true)
+                with _ ->
+                    ())
+
+    let private captureCase (name: string) (lines: string list) (expected: (string * string) list) : string * Lazy<bool * string> =
+        name,
+        lazy (
+            let unlisted = CorpusCapture.unlistedFromLines lines
+
+            unlisted = expected, sprintf "%A" unlisted)
+
+    let private unlistedLine (method: string) (path: string) =
+        sprintf """{"method":"%s","path":"%s","served":false}""" method path
+
+    let private servedLine =
+        """{"method":"POST","path":"/v1/messages","served":true,"body":"{}","bodySha256":"00"}"""
+
+    let private cleanBuild = (fun () -> build (List.init 40 body) 10 None [] ignore)
+
+    let private proseBuild (systemText: string) (originalBytes: int) (proseFile: string) =
+        fun () ->
+            build
+                [ proseBody systemText; body 1 ]
+                10
+                None
+                [ proseFile, "/system/0/text", originalBytes ]
+                ignore
+
+    let private classPlant (payload: string) =
+        fun () ->
+            build
+                (List.init 40 body)
+                10
+                None
+                []
+                (fun corpus ->
+                    File.WriteAllText(Path.Combine(corpus, "messages", "claude-code", "plant.json"), payload, UTF8Encoding(false)))
+
+    let caseNames =
+        [ "corpus-guard.minimum.synthetic-only"
+          "corpus-guard.minimum.39-real"
+          "corpus-guard.minimum.40-real-49-unique"
+          "corpus-guard.minimum.duplicates"
+          "corpus-guard.minimum.at-threshold"
+          "corpus-guard.clean"
+          "corpus-guard.non-json"
+          "corpus-guard.host"
+          "corpus-guard.email"
+          "corpus-guard.home-path"
+          "corpus-guard.key-prefix"
+          "corpus-guard.jwt"
+          "corpus-guard.auth-header"
+          "corpus-guard.blob"
+          "corpus-guard.email-escaped"
+          "corpus-guard.home-path-escaped"
+          "corpus-guard.host-separator"
+          "corpus-guard.host-url-separator"
+          "corpus-guard.email-separator"
+          "corpus-guard.scp-separator"
+          "corpus-guard.email-escaped-nested"
+          "corpus-guard.manifest.enforcement.method"
+          "corpus-guard.manifest.os"
+          "corpus-guard.manifest.uid"
+          "corpus-guard.manifest.interfacesUp"
+          "corpus-guard.manifest.producer"
+          "corpus-guard.manifest.scratchDeleted"
+          "corpus-guard.manifest.workflowRunId"
+          "corpus-guard.manifest.ignoredRequests"
+          "corpus-guard.manifest.files"
+          "corpus-guard.scratch-deleted"
+          "corpus-guard.machine-name"
+          "corpus-guard.prose"
+          "corpus-guard.prose-unlisted"
+          "corpus-guard.prose-user-text"
+          "corpus-guard.prose-tool-result"
+          "corpus-guard.prose-user-text-40"
+          "corpus-guard.prose-tool-result-40"
+          "corpus-capture.unlisted.head-root"
+          "corpus-capture.unlisted.post-root"
+          "corpus-capture.unlisted.get-root-query"
+          "corpus-capture.unlisted.double-slash"
+          "corpus-capture.unlisted.lowercase-get"
+          "corpus-capture.unlisted.models"
+          "corpus-capture.unlisted.put-messages"
+          "corpus-capture.only-get-root" ]
+
+    let cases (root: string) : (string * Lazy<bool * string>) list =
+        let _ = root
+
+        let manifestPlant (name: string) (defect: string) (rule: string) =
+            guardCase name rule (fun () ->
+                build (List.init 40 body) 10 (Some defect) [] (fun corpus -> File.WriteAllText(Path.Combine(corpus, "messages", "claude-code", "edited.json"), body 500, UTF8Encoding(false))))
+
+        [ minimumCase "corpus-guard.minimum.synthetic-only" 0 28 (fun () -> build [] 28 (Some "no-manifest") [] ignore)
+          minimumCase "corpus-guard.minimum.39-real" 39 67 (fun () -> build (List.init 39 body) 28 None [] ignore)
+          minimumCase "corpus-guard.minimum.40-real-49-unique" 40 49 (fun () -> build (List.init 40 body) 9 None [] ignore)
+          minimumCase "corpus-guard.minimum.duplicates" 39 67 (fun () ->
+              build (List.init 39 body @ [ body 0; body 1 ]) 28 None [] ignore)
+          cleanCase "corpus-guard.clean" cleanBuild
+          thresholdCase "corpus-guard.minimum.at-threshold" 40 50 cleanBuild
+          guardCase "corpus-guard.non-json" "corpus-guard.non-json" (fun () ->
+              build (List.init 40 body) 10 None [] (fun corpus ->
+                  File.WriteAllText(Path.Combine(corpus, "messages", "claude-code", "plant.json"), "{ not json", UTF8Encoding(false))))
+          guardCase "corpus-guard.host" "corpus-guard.host" (classPlant """{"note":"see http://evil.example.net/path"}""")
+          guardCase "corpus-guard.email" "corpus-guard.email" (classPlant """{"note":"mail someone@elsewhere.com"}""")
+          guardCase "corpus-guard.home-path" "corpus-guard.home-path" (classPlant """{"note":"/home/runner/notes.txt"}""")
+          guardCase "corpus-guard.key-prefix" "corpus-guard.key-prefix" (classPlant(sprintf """{"note":"%s plant"}""" ("sk" + "-ant-api03-plant")))
+          guardCase "corpus-guard.jwt" "corpus-guard.jwt" (classPlant """{"note":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.c2lnbmF0dXJl"}""")
+          guardCase "corpus-guard.auth-header" "corpus-guard.auth-header" (classPlant """{"headers":{"authorization":"Bearer plant"}}""")
+          guardCase "corpus-guard.blob" "corpus-guard.blob" (classPlant """{"note":"QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlq"}""")
+          guardCase "corpus-guard.email-escaped" "corpus-guard.email" (classPlant """{"note":"mail escaped\u0040example.org"}""")
+          guardCase "corpus-guard.home-path-escaped" "corpus-guard.home-path" (classPlant """{"note":"C:\\\\Users\\\\runner\\\\notes.txt"}""")
+          guardCase "corpus-guard.host-separator" "corpus-guard.host" (classPlant """{"note":"`evil.example.org`"}""")
+          guardCase "corpus-guard.host-url-separator" "corpus-guard.host" (classPlant """{"note":"url=https://evil.example.net/x"}""")
+          guardCase "corpus-guard.email-separator" "corpus-guard.email" (classPlant """{"note":"someone@elsewhere.com."}""")
+          guardCase "corpus-guard.scp-separator" "corpus-guard.host" (classPlant """{"note":"git@evil.example.net:repo.git"}""")
+          guardCase "corpus-guard.email-escaped-nested" "corpus-guard.email" (classPlant """{"outer":{"inner":{"note":"nested\\u0040example.org"}}}""")
+          manifestPlant "corpus-guard.manifest.enforcement.method" "method" "corpus-guard.manifest.enforcement.method"
+          manifestPlant "corpus-guard.manifest.os" "os" "corpus-guard.manifest.os"
+          manifestPlant "corpus-guard.manifest.uid" "uid" "corpus-guard.manifest.enforcement.uid"
+          manifestPlant "corpus-guard.manifest.interfacesUp" "interfacesUp" "corpus-guard.manifest.enforcement.interfacesUp"
+          manifestPlant "corpus-guard.manifest.producer" "producer" "corpus-guard.manifest.producer"
+          manifestPlant "corpus-guard.manifest.scratchDeleted" "scratchDeleted" "corpus-guard.manifest.scratchDeleted"
+          manifestPlant "corpus-guard.manifest.workflowRunId" "workflowRunId" "corpus-guard.manifest.workflowRunId"
+          manifestPlant "corpus-guard.manifest.ignoredRequests" "ignoredRequests" "corpus-guard.manifest.ignoredRequests"
+          guardCase "corpus-guard.manifest.files" "corpus-guard.manifest.files" (fun () ->
+              build (List.init 40 body) 10 None [] (fun corpus ->
+                  let target = Path.Combine(corpus, "messages", "claude-code", "case-01.json")
+                  File.WriteAllText(target, body 400, UTF8Encoding(false))))
+          guardCase "corpus-guard.scratch-deleted" "corpus-guard.manifest.scratchDeleted" (fun () ->
+              build (List.init 40 body) 10 (Some "scratchDeleted") [] ignore)
+          guardCase "corpus-guard.machine-name" "corpus-guard.machine-name" (classPlant(sprintf """{"note":"%s"}""" Environment.MachineName))
+          guardCase "corpus-guard.prose" "corpus-guard.prose" (fun () ->
+              build [ proseBody ("x" + fillerText.Substring(1)); body 1 ] 10 None [ "messages/claude-code/case-01.json", "/system/0/text", 300 ] ignore)
+          guardCase "corpus-guard.prose-unlisted" "corpus-guard.prose-unlisted" (fun () ->
+              build [ proseBody fillerText; body 1 ] 10 None [] ignore)
+          guardCase "corpus-guard.prose-user-text" "corpus-guard.prose-user-text" (fun () ->
+              build [ sprintf """{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":[{"type":"text","text":"unlisted user text that is far longer than forty bytes"}]}]}""" ] 10 None [] ignore)
+          guardCase "corpus-guard.prose-tool-result" "corpus-guard.prose-tool-result" (fun () ->
+              build
+                  [ """{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":[{"type":"text","text":"unlisted tool result text that is far longer than forty bytes"}]}]}]}""" ]
+                  10
+                  None
+                  []
+                  ignore)
+          guardCase "corpus-guard.prose-user-text-40" "corpus-guard.prose-user-text" (fun () ->
+              build [ sprintf """{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":[{"type":"text","text":"%s"}]}]}""" (System.String('x', 40)) ] 10 None [] ignore)
+          guardCase "corpus-guard.prose-tool-result-40" "corpus-guard.prose-tool-result" (fun () ->
+              build
+                  [ sprintf """{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_1","content":[{"type":"text","text":"%s"}]}]}]}""" (System.String('x', 40)) ]
+                  10
+                  None
+                  []
+                  ignore)
+          captureCase "corpus-capture.unlisted.head-root" [ unlistedLine "HEAD" "/" ] [ "HEAD", "/" ]
+          captureCase "corpus-capture.unlisted.post-root" [ unlistedLine "POST" "/" ] [ "POST", "/" ]
+          captureCase "corpus-capture.unlisted.get-root-query" [ unlistedLine "GET" "/?x=1" ] [ "GET", "/?x=1" ]
+          captureCase "corpus-capture.unlisted.double-slash" [ unlistedLine "GET" "//" ] [ "GET", "//" ]
+          captureCase "corpus-capture.unlisted.lowercase-get" [ unlistedLine "get" "/" ] [ "get", "/" ]
+          captureCase "corpus-capture.unlisted.models" [ unlistedLine "GET" "/v1/models" ] [ "GET", "/v1/models" ]
+          captureCase "corpus-capture.unlisted.put-messages" [ unlistedLine "PUT" "/v1/messages" ] [ "PUT", "/v1/messages" ]
+          captureCase "corpus-capture.only-get-root" [ servedLine; servedLine ] [] ]
