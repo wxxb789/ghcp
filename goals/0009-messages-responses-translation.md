@@ -7,9 +7,10 @@ Status: Ready (2026-12-25, contract lane r2).
 - **0007a merged** (PR #21, `2846d556`): `Kernel/Conversation` (all IR types except the members this goal adds),
   `AnthropicMessagesProtocol` decoder/encoders, `CopilotChatWire`, `CopilotMessagesWire`,
   `WireSelection.WireSelector`, `Kernel/JsJson`, `Kernel/Sse`, `source-literal-guard`, `trx-counts`, `self-test`,
-  `evidence-guard` and the CI steps this goal extends. This goal **edits five 0007a artifacts** (the selection oracle
-  and its manifest, one 0007a probe, one 0007a Host test, one 0007a Codec test, two smoke rows); section H names each
-  and the frozen-evidence handling.
+  `evidence-guard` and the CI steps this goal extends. This goal **edits the 0007a artifacts section H lists** (the
+  selection oracle and its manifest, the selection probe with its re-recorded outputs, the Host provenance test, the
+  parity test, the stream-union fixture and its test, two smoke rows and 0007a's `smoke-expected.json`); section H
+  names each and the frozen-evidence handling.
 - **0008 merged** (PR #20, `a82f62aa`): `CopilotResponsesWire` (`CopilotResponsesPatchPlan`,
   `ResponsesStreamIdentityPatch`, `ResponsesTerminalObserver`, `ResponsesFrameScanner`),
   `OpenAiResponsesProtocol` (validator and facts scanner), the `/responses` routes, the mock `/responses` endpoint and
@@ -18,7 +19,8 @@ Status: Ready (2026-12-25, contract lane r2).
   depends on **neither**. It serializes upstream tool arguments with 0007a's `Kernel/JsJson` (`JsJsonWriter`,
   `JsNumberText`), not 0007c's legacy-site migration; it adds no count-mode validator, no tokenizer, no
   `RewriteVocabularyMatrix` case and no Chat SSE field rule. It edits none of their goals, evidence trees, suites,
-  thresholds or allowlist entries, and no 0007a/0007c/0007d pass-condition constant.
+  thresholds or allowlist entries, and no 0007a/0007c/0007d pass-condition constant — the 0007a pins it does move are
+  the artifacts section H lists, and none of them is a threshold, a TRX filter or a self-test name.
 - Base is `main` `5bba917d` ("chore: add corpus capture workflow (#26)"); 0002e (`0065cfdc`), 0012 (`28eb2963`) and
   `c126f7fd` (macOS CI paused, PR #25) are merged. Worktree `Q:/repos/ghcp-wt/g0009`, branch
   `feat/0009-messages-responses-translation`, branched from `main`; no stacking.
@@ -195,9 +197,13 @@ report).
   and `Validate` delegating to `OpenAiResponsesRequestValidator.Validate` — a mirror of `OpenAiChatAdapter`
   (15 lines, same-protocol caller: the 0008 `/responses` routes). **No IR decoder**: `OpenAiResponsesProtocol`'s
   `ConversationRequest` decoding stays 0010's.
-- New `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesWire.cs` implementing `IOutboundConversationWire`
+- New `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesAdapter.cs` implementing `IOutboundConversationWire`
   (`Wire => UpstreamWire.CopilotResponses`, the encoder, the two decoders and the stream codec), so
   `SourceRules.fs:343-345` grows 4 -> 6 expected pairs and `Plants.fs:51-62` grows to six adapters plus the duplicate.
+  The class is `CopilotResponsesAdapter`, not `CopilotResponsesWire`: a type named after its own namespace does not
+  bind from `Ghcp.Features.GenerativePipeline`, because lookup through the enclosing `Ghcp.Features` finds the
+  namespace first and yields CS0118. The repo convention is `CopilotChatAdapter`/`CopilotMessagesAdapter`; the
+  mutation row that says "the `CopilotResponsesWire` pair" stays valid, since it names the slice.
 - `canonical-ir.md` section 2's count sentence becomes: **"0009 completes 3 + 3 entry points (inbound Chat, Messages,
   Responses; outbound Chat, Messages, Responses); the Responses IR decoder/encoder land in 0010."** `design.md` needs
   no edit.
@@ -209,25 +215,46 @@ report).
 
 One encoder, one narrowed shaping entry, no second shaping path:
 
-- `CopilotResponsesRequestEncoder.Encode(ConversationRequest) -> CopilotResponsesEncodedRequest` writes ghc-proxy's
-  field set and order-independent content (`anthropic-to-responses.ts:60-103`): `model` = the **resolved** model the IR
-  carries, `input[]`, `instructions`, `temperature` (`?? null`), `top_p` (`?? null`), `top_k` (only when decoded),
+- `CopilotResponsesRequestEncoder.Encode(ConversationRequest, ModelProfile) -> CopilotResponsesEncodedRequest` writes
+  ghc-proxy's field set and order-independent content (`anthropic-to-responses.ts:60-103`): `model` = the **resolved**
+  model the IR carries, `input[]`, `instructions`, `temperature` (`?? null`), `top_p` (`?? null`), `top_k` (only when decoded),
   `max_output_tokens`, `tools` (`null` when empty), `tool_choice` (`"auto"` when absent), `metadata` (copied object or
   `null`), `safety_identifier`/`prompt_cache_key` from `metadata.user_id` (`:42-43,449-463`), `stream` (`?? null`),
   `store:false`, `parallel_tool_calls:true`, `text` (when the IR carries a format) and `reasoning` +
   `include:['reasoning.encrypted_content']` (when the IR carries an effort or mode). Reasoning effort is resolved and
-  clamped **here** (`:371-423`, including `rewriteRejectedUnrankedEffort`), never by a later op. Serialization uses
+  clamped **here** (`:371-423`, including `rewriteRejectedUnrankedEffort`), never by a later op: the profile argument
+  is what the clamp reads, because the IR carries only `Mode`, `BudgetTokens` and `Effort`
+  (`ConversationReasoning.cs`) and no advertised-effort list. The clamp is not a second implementation —
+  `CopilotResponsesPatchPlan.ClampEffort(effort, profile, out clamped)` is the 0008 code path
+  (`CopilotResponsesPatchPlan.cs:287-330`) and widens from `private static` to `internal static`, so the passthrough
+  plan's op 12 and this encoder run the same clamp. Serialization uses
   `Kernel/JsJson` (`JsJsonWriter`, `JsNumberText`) for every tool `arguments` text and re-serialized subtree;
   `JsonSerializer`, `ToString`/`Format` and hand-built JSON are forbidden at those sites.
 - **Shaping is not duplicated, and the passthrough plan is not reused.** The runner calls a new
   `CopilotResponsesPatchPlan.BuildTranslated(CopilotResponsesTranslatedFacts facts, ModelProfile profile,
-  CopilotRequestContext clientContext)` (the `BuildInputTokens` precedent) whose facts the encoder produces (phase
-  count, temperature/top-p presence, `max_output_tokens`, `stream`-null). It emits **only** op 8 (phase strip), op 9
-  (reasoning-model parameter filter), op 10 (floor) and op 11 (`stream:null` removal), plus the headers from
-  `InitiatorResolution.BuildResponsesHeaders` and their effects. It emits **no** op 0/1/2/3/4/5/6 and **no** op 12:
-  those are passthrough-only (0008) or already inside the encoder. `CopilotResponsesRequestEncoder` must not
-  re-implement them; a test asserts the encoder output still carries `phase`/`stream:null`/an unfloored
-  `max_output_tokens` and the post-plan body carries neither.
+  CopilotRequestContext clientContext)` (the `BuildInputTokens` precedent) whose facts the encoder produces. The facts
+  are `OpenAiResponsesRequestFacts`' translated subset: phase count, `max_output_tokens`, `stream`-null,
+  `StreamTrue`, **temperature/top-p key presence**, `HasAgentInitiator`, `Vision` and the `SubagentMarkerPayload`
+  marker (`CopilotResponsesPatchPlan.cs:47-60,175-178`). Presence means *key present*: the encoder always writes
+  `temperature: null` and `top_p: null`, and the reference deletes on `key in payload`
+  (`parameter-filter.ts:107-122`), so op 9 strips both keys on a reasoning model and records
+  `responses.parameter_filter:2`; a presence flag that meant "non-null" would record nothing and leave the keys
+  upstream rejects in the body. It emits **only** op 8 (phase strip), op 9 (reasoning-model parameter filter), op 10
+  (floor) and op 11 (`stream:null` removal), plus `SubagentMarker.Apply` and the headers from
+  `InitiatorResolution.BuildResponsesHeaders(normalizedContext, facts.HasAgentInitiator, facts.Vision)` with their
+  effects. It emits **no** op 0/1/2/3/4/5/6 and **no** op 12: those are passthrough-only (0008) or already inside the
+  encoder. `CopilotResponsesRequestEncoder` must not re-implement them; a test asserts the encoder output still
+  carries `phase`/`stream:null`/an unfloored `max_output_tokens` and the post-plan body carries neither.
+- **Ignored fields are counted, never dropped silently.** `CopilotResponsesRequestEncoder` emits
+  `lossy_field_ignored:<path>` for every `ConversationExtension` whose `Path` does not start with `metadata.`, for
+  `Metadata.ContextManagement`, for each `DocumentPart.Title` as `messages[*].content[*].title`, and for
+  `ConversationReasoning.BudgetTokens` as `thinking.budget_tokens` (decision 7; the Chat cell's rule at
+  `CopilotChatRequestEncoder.cs:15-30,109,135,165,187,236-246`). The extension loop already carries the reference's
+  drops because the decoder names them (`AnthropicMessagesRequestDecoder.cs:146,215,260,299,327,350`,
+  `Parts.cs:49,54`): unknown top-level keys (`container`, `mcp_servers`), `messages[*].*`, `tools[*].*`
+  (`strict`, `cache_control`), `tool_choice.disable_parallel_tool_use` and `output_config.<key>`. `metadata.*` is the
+  one carve-out: this cell copies `ConversationMetadata.Raw` whole, so counting those paths would count a field it
+  forwards.
 - Rejections, before dispatch, as `ConversationTranslationException` -> `MapTranslationFailure(..., UpstreamWire.CopilotResponses)`:
   - U1 `StopSequences` -> 400 `unsupported_stop_sequences` — `Anthropic stop_sequences cannot be forwarded through the
     Responses execution path.` (`:425-436`);
@@ -259,7 +286,7 @@ oracle; `Lossy` = equal plus a counted effect; `400` = a pre-dispatch rejection 
 | function tools -> Responses function tools (`:96`) | `anthropic-to-responses.ts:261-300`: no `strict` invented; the scoped annotation strip | `Exact` (delta `responses-schema-annotation-scope`, 0008) |
 | `thinking: disabled` -> `effort:"none"`, `summary:null` (`:102`) | `:375-377,331-337` | `Exact`; clamp-exempt unless the model is in `RejectedUnrankedEfforts` |
 | `thinking: adaptive` (no effort) -> candidate `medium` (`:103`) | `:383-385,407-423` | `Exact` after the clamp |
-| `thinking: enabled` (no effort) -> the configured default (`:104`) | `:387-389`: `reasoningEffortResolver` or `medium` | `Exact` with `medium` until 0011 owns `modelReasoningEfforts` (the IR carries no configured default today) |
+| `thinking: enabled` (no effort) -> the configured default (`:104`) | `:387-389`, `strategy-registry.ts:147-150`: the route always passes `reasoningEffortResolver`, and `config-store.ts:63-65` returns `modelReasoningEfforts?.[model] ?? DEFAULT_REASONING_EFFORT`, which `config.ts:85` sets to `'high'` | `Exact` with **`high`**: the translator's own `?? 'medium'` never fires on the route, so the doc's "defaulting to `medium`" is stale against the code and the code wins; ghcp has no `modelReasoningEfforts` until 0011, so its default is `high` too |
 | `output_config.effort` -> `reasoning.effort` (`:105`) | `:379-381,407-423`: ranked values clamp to the highest advertised; `none`/`minimal` pass; `grok-4.5`+`none` -> lowest ranked | `Exact` after `rewriteRejectedUnrankedEffort` |
 | `output_config.format` -> `text.format` (`:106`) | `:340-360`: `json_schema`, name default `anthropic_output`, `description`/`strict` carried | `Exact` (scope F) |
 | mid-conversation `tool_addition` (`:107`) | dropped when the tool is already declared; inline definition -> 400 (`:107`, `systemContentBlockText`) | already-declared -> dropped+counted; inline -> `400` U4 |
@@ -289,7 +316,7 @@ name:
 | `tool-choice-auto` | `:309-310`: `"auto"` | `Exact` |
 | `tool-choice-any` | `:311-312`: `"required"` | `Exact` |
 | `tool-choice-tool` | `:313-314`: `{type:"function",name}` | `Exact` |
-| `tool-choice-tool-without-name` | `:314`: `"auto"` | `Exact` |
+| `tool-choice-tool-without-name` | `:314`: `"auto"` — dead in the reference too (`anthropic-messages.ts:244-246` requires `name`) | `NotApplicable`: the Messages validator requires `tool_choice.name` (`AnthropicMessagesRequestValidator.Blocks.cs:584`, `:222-234`), proved by that validator fixture |
 | `tool-choice-none` | `:315-316`: `"none"` | `Exact` |
 | `user-id-parse` | `:42-43,449-463`: `user_<id>_account` and `_session_<id>` -> `safety_identifier`/`prompt_cache_key`, `null` otherwise | `Exact` |
 | `metadata-copy` | `:89`: shallow copy, `null` when absent | `Exact` |
@@ -298,9 +325,10 @@ name:
 | `is-error-incomplete` | `:228`: `status:"incomplete"` | `Exact` |
 | `top-k-forwarded` | `:85` (the doc's `:128` prose note) | `Exact`: the upstream body keeps `top_k` (no translated op removes it) |
 | `invalid-tool-schema` | 400 `invalid_tool_schema`, `:283-291` | `NotApplicable`: the Messages validator rejects a tool without `name`/`input_schema` first (`Blocks.cs:538-556`), proved by that validator fixture |
+| `ignored-fields-counted` | `anthropic-to-responses.ts:60-103,292-297` + `response-items.ts:122-136`: the payload is built field by field, so an unknown field never reaches it | `Lossy`: one `lossy_field_ignored:<path>` effect per dropped field (the clause above), and none for `metadata.*` |
 
-The row table above is exactly the 24 parsed rows (11 exact, 10 policy, 3 unsupported); the 22 rows of the extras table
-are the parser-invisible cases. 24 + 22 = the 46 cases of `MessagesToResponsesRequest`.
+The row table above is exactly the 24 parsed rows (11 exact, 10 policy, 3 unsupported); the 23 rows of the extras table
+are the parser-invisible cases. 24 + 23 = the 47 cases of `MessagesToResponsesRequest`.
 
 ### D. Responses -> Messages response and stream cell
 
@@ -423,13 +451,24 @@ recorded here rather than a surprise in review:
   replacement (`:8-9`), the `expectedStatus` ternary (`:46`) and the `ErrorDialect` emission block (`:52-58`) are
   removed; `generate-selection.out.txt` and `generate-selection.manifest.json` are re-recorded by re-running the probe
   against the pinned checkout (bun 1.4.5, `ghcProxyCommit`/`ghcProxyClean` asserted).
-- The four `tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.*` files are **deleted**;
-  `TranslationOracleProvenanceHostTests.cs:12-16` names 0009's replacement Host fixture
-  (`tests/Ghcp.HostTests/Fixtures/MessagesResponses/{request,upstream,oracle,client}.json`, claimed by 0009's own
-  manifest) instead. The 0007a `TranslationOracleProvenanceHost` threshold row stays 1.
+- The four `tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.*` files are **deleted**, and the
+  Host provenance test is **not** repointed at 0009's data. Its `claims` dictionary comes from
+  `TranslationOracleFiles.ManifestFiles(root)` (`TranslationOracleFiles.cs:33-58`), which enumerates only
+  `docs/evidence/0007a-…/probes/*.manifest.json` and throws on any other `ghcProxyCommit` — so a 0009 Host claim can
+  never appear there, and naming one would turn the test red. `HostOracleFixturesMatchManifests`
+  (`TranslationOracleProvenanceHostTests.cs:9-28`) instead asserts that the four
+  `ErrorDialect/messages-responses-pending.*` paths are absent from the tree **and** from every 0007a manifest, which
+  is the truthful statement its data source can carry. The 0007a `TranslationOracleProvenanceHost` threshold row stays
+  1. 0009's own `MessagesToResponsesProvenanceTests` claims
+  `tests/Ghcp.HostTests/Fixtures/MessagesResponses/*.json` against 0009's manifest, with the private `EvidenceRoot`
+  constant of scope J and the same "claimed by exactly one entry, matching sha256" rule.
 - `tests/Ghcp.HostTests/MessagesTranslatedParityTests.cs` — `AssertSelectionAsync` stubs `/responses` with a Responses
-  body (`:85`), branches on the Responses wire for the initiator (`agent`) and the encoded body's id instead of the Chat
-  fixture's `native`, and drops the `messages-responses-pending` arm (`:60`). `RouteRows` (24) is unchanged.
+  body (`:85`), branches on the Responses wire for the initiator (`user`) and the encoded body's id instead of the Chat
+  fixture's `native`, and drops the `messages-responses-pending` arm (`:60`). The initiator is `user`, not `agent`: the
+  selection oracle's inputs are a single user message, so `hasAgentInitiator` is false
+  (`context-management.ts:14-32`) and `InitiatorResolution.ResolveInitiator(false, null)` returns `user`; the `agent`
+  the existing test asserts belongs to the native-Messages arm, whose headers are hard-coded. `RouteRows` (24) is
+  unchanged.
 - `.harness/SmokeChat.fs` — `checkPendingMessages` (`:279-302,340`) becomes `checkTranslatedMessagesResponses` with two
   cases, `messages-responses-only-translated` and `messages-chat-responses-translated`, asserting 200, the ordered
   client events and the captured `/responses` body. `docs/evidence/0007a-…/smoke-expected.json` loses the two
@@ -437,6 +476,12 @@ recorded here rather than a surprise in review:
   manifest, so no sha moves).
 - `DeltaIds.cs:20,30,39` and `FixtureJson.cs:17` drop `messages-responses-pending`; `WireSelectorTests.cs:56` and
   `ErrorRouteTests.cs:191` lose the now-dead arm.
+- `tests/Ghcp.CodecTests/AnthropicToChatStreamUnionTests.cs` — the `KeepAlive` arm starts writing
+  `event: ping\ndata: {"type":"ping"}\n\n` (scope D), so its union row's expected types change from `[]` to
+  `["ping"]` and the `WrittenCount == 0` assertion for that row goes (`:30,47-51`). The `SignatureDelta` member joins
+  the same table with its `content_block_delta` frame and `ir-union-members.json` is regenerated
+  (`build.fsx source-literal-guard --write-unions`). Both are 0007a pin changes, and the Chat decoder still emits
+  neither event, so every Chat fixture stays byte-identical.
 - **Frozen evidence.** The 0007a mutation descriptors and their red/green logs are historical records: `evidence-guard`
   validates a frozen row's shape, links and file existence, not its content against the current tree
   (`EvidenceGuard.fs:451-505`), so editing `SmokeChat.fs` or `messages.oracle.json` does not invalidate them. What it
@@ -465,8 +510,19 @@ recorded here rather than a surprise in review:
   wrapped in `runStrategy`'s stream path (`src/lib/execution-strategy.ts:68-95`), so the stream oracle reproduces the
   catch that turns a thrown guard error into one `error` frame. Where the oracle disagrees with a row above, the oracle
   wins and the row is corrected in the same PR.
+- Request oracles are produced through `createServer`, as `generate-selection.ts` does, or by calling the translator
+  with the same `reasoningEffortResolver` and `supportedEfforts` the route passes (`strategy-registry.ts:145-151`).
+  That is what makes `thinking: enabled` record `high` (scope C): a translator call without the resolver would record
+  the dead `?? 'medium'` fallback and pin the wrong effort.
 - `smoke` gains the two translated cases of section H on every tier-1 RID the matrix runs; `MessagesToResponsesBenchTests`
   requires both at `pass` in `artifacts/smoke.json`.
+- **Mock upstream.** `/responses` picks its scenario by model instead of serving S7 unconditionally
+  (`MockEndpointMap.Responses.cs:57-62` today): the translated smoke cases and S6 need the S6 body, the way
+  `MockEndpointMap.cs:459` keys S5 off the Chat model. `bench/scenarios/scenarios.json` gains the S6 entry with its
+  `response` file, since `MockScenarioStore.Load` reads `id` and `response` per scenario (`MockScenarioStore.cs:23-39`).
+  `MessagesToResponsesBenchTests` returns early when `artifacts/smoke.json` is absent, like
+  `SmokeExpectedTests.cs:16-19`: without that, a local run of the head must-fail ("`@total = 112`, exit 0") fails on
+  the missing artifact rather than on the case count.
 
 ### J. Evidence tooling (0012 precedent; no harness migration)
 
@@ -475,8 +531,11 @@ recorded here rather than a surprise in review:
   or edited.
 - Harness edits are **data only**: the `adapter-count` expected table (`SourceRules.fs:343-345`, 4 -> 6), its plant
   (`Plants.fs:51-62`, 6 adapters + duplicate), the `crossSliceFixtures` set (`NamingGuard.fs:245-246`, two entries),
-  `DeltaIds.cs`/`FixtureJson.cs` losing the retired id, and `HostTestTimeoutPolicyTests.OtherChangedTests` gaining the
-  new Host classes. No threshold, baseline, allowlist reason or frozen evidence file is edited, and
+  `DeltaIds.cs`/`FixtureJson.cs` losing the retired id and gaining `messages-responses-stream-json-error`
+  (`DeltaIds.All`, `FixtureJson.AllowedTranslationDeltas`; `DeltaRegistryTests.cs:62` requires every named allowlist to
+  be a subset of `All`, so the id must reach both or the new fixture fails the registry test), and
+  `HostTestTimeoutPolicyTests.OtherChangedTests` gaining the new Host classes. No threshold, baseline, allowlist reason
+  or frozen evidence file is edited, and
   `HarnessBaselineTests.AddedPackagesAreAllowedAndDocumented` short-circuits because no package is added (no
   `allowed-packages.json` for 0009).
 - `ci.yml` gains one `trx-counts --capture` step under `artifacts/counts/0009`, after the 0012 step, with
@@ -521,8 +580,8 @@ recorded here rather than a surprise in review:
 >   `[{table, row, outcome}]` from the two tables **and** the Unsupported list (three items). Each parsed row is
 >   `table ∈ {exact, policy, unsupported}`; `MessagesToResponsesMatrixCoverageTests` asserts the oracle has 24 rows
 >   (11/10/3), that every row has exactly one fixture whose `meta.matrixRow` names it, that no fixture names a row
->   outside the oracle plus the 22 declared extras (which carry `matrixRow:null`), and that the request suite's case
->   count equals 24 + 22.
+>   outside the oracle plus the 23 declared extras (which carry `matrixRow:null`), and that the request suite's case
+>   count equals 24 + 23.
 
 > **Self-test results (R-SELFTEST).** For each named case `N`, `dotnet fsi build.fsx self-test --filter N --json
 > <path>` exits 0 and the JSON parses (STJ) to `{schema:1, cases:[…]}` with exactly one case named `N` and
@@ -534,9 +593,13 @@ recorded here rather than a surprise in review:
 > change (every command below compiles or runs product code):
 > - `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter "/*/*/MessagesToResponses*/*" --report-trx --report-trx-filename base-m2r.trx --results-directory artifacts/0009/base`
 >   exits 8 there (a TRX may not be written for zero matches; if one is, `Counters/@total = 0`); the same command on
->   the head exits 0 with `@total = 111`. `--treenode-filter "/*/*/ResponsesCarrier*/*"`,
+>   the head exits 0 with `@total = 112`. `--treenode-filter "/*/*/ResponsesCarrier*/*"`,
 >   `"/*/*/ResponsesStructuredOutput*/*"` and `"/*/*/ResponsesUsage*/*"` likewise match 0 there and 9 / 5 / 5 on the
 >   head.
+> - `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter "/*/*/MessagesToResponsesProvenance*/*" --report-trx --report-trx-filename base-provenance.trx --results-directory artifacts/0009/base`
+>   exits 8 there (no TRX, or `Counters/@total = 0`); on the head it exits 0 with `@passed = 3`, including case 3's
+>   manifest-and-sha claim over `matrix-rows.oracle.json`. The case reads committed files only — no reference
+>   checkout, no Markdown parser, no network — so it runs in `ci.yml`'s `tier1` step unchanged.
 > - `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -- --treenode-filter "/*/*/MessagesResponsesParity*/*" --report-trx --report-trx-filename base-parity.trx --results-directory artifacts/0009/base`
 >   exits 8 there (`@total = 0`); on the head it passes 9.
 > - **The cell answers 400 there.** With only the head's `tests/Ghcp.CodecTests/Fixtures/WireSelection/messages.oracle.json`
@@ -547,9 +610,18 @@ recorded here rather than a surprise in review:
 >   the same command has `@failed = 0` and the rows dispatch to `/responses`.
 > - **The adapter table grows.** With only the head's `SourceRules.fs` expected table and `Plants.fs` plant applied to
 >   the base tree, `dotnet fsi build.fsx gate --group guards --json artifacts/0009/base/gate-guards.json` writes
->   `checks[id=source-literal-guard].status = "FAIL"` with one finding whose `Rule` is `adapter-count` and whose
->   `Message` is `expected one IOutboundConversationWire, found 0`; on
->   the head the same artifact is `PASS` and `self-test --filter source-literal-guard.adapter-count` exits 0.
+>   `checks[id=source-literal-guard].status = "FAIL"`. The judgement is `artifacts/source-literal-guard.json`, the
+>   analyzer's own output — `Rules[{Id,Files,Matches,Allowed,Witness}]` and
+>   `Findings[{Rule,Member,Path,Line,Message,Allowed}]` — **not** the gate JSON, whose `findings[]` write the
+>   lower-case keys `rule`/`path`/`line`/`message` (`GuardRegistry.fs:126-131`, `HostTypes.fs:26-32`). On the base
+>   tree `Rules[Id="adapter-count"].Matches = 2` and the rule holds exactly these two findings (order not pinned),
+>   because `SourceRules.fs:346-350` yields one finding per missing expected pair and the head's table has two pairs
+>   with no implementation:
+>   `{Path:"src/Ghcp/Features/OpenAiResponsesProtocol", Message:"expected one IInboundConversationAdapter, found 0"}`
+>   and
+>   `{Path:"src/Ghcp/Features/CopilotResponsesWire", Message:"expected one IOutboundConversationWire, found 0"}`.
+>   On the head the same artifact has `Matches = 0` with no `adapter-count` finding, and
+>   `self-test --filter source-literal-guard.adapter-count` exits 0.
 
 1. **Gate and CI.**
    - `dotnet fsi build.fsx gate --json` exits 0 and every check in its JSON has `status` `PASS` (`Gate.fs:117-121`);
@@ -586,7 +658,7 @@ recorded here rather than a surprise in review:
 
    | Class | Project | Threshold | Composition |
    |---|---|---|---|
-   | `MessagesToResponsesRequest` | `Ghcp.CodecTests` | 46 | the 24 parsed rows (11 exact, 10 policy, 3 unsupported) of scope C plus the 22 declared extras, one case per row or extra |
+   | `MessagesToResponsesRequest` | `Ghcp.CodecTests` | 47 | the 24 parsed rows (11 exact, 10 policy, 3 unsupported) of scope C plus the 23 declared extras, one case per row or extra |
    | `MessagesToResponsesResponse` | `Ghcp.CodecTests` | 19 | reasoning carrier, reasoning without summary, empty summary text drops the block, function call, array arguments, invalid arguments, empty arguments, text+refusal combine, text only, compaction, `completed`->`end_turn`, `completed` with a function call->`tool_use`, `incomplete`+`max_output_tokens`->`max_tokens`, `incomplete`+`content_filter`->`end_turn`, `incomplete` other->no stop reason, cache read/write split, usage absent, output-text fallback, function call without an id |
    | `MessagesToResponsesStream` | `Ghcp.CodecTests` | 25 | message start, item added with arguments, item added without arguments, argument delta, arguments done with a delta, arguments done without a delta, text delta, text done only, summary delta, summary done only, multi-part summary, reasoning signature, reasoning without summary, compaction, function-call close, `completed` closes all blocks, `incomplete`, `failed` closes nothing, `error` closes nothing, EOF, duplicate terminal, ping, empty data skipped, malformed JSON, reopen of a completed block |
    | `MessagesToResponsesGuard` | `Ghcp.CodecTests` | 11 | structural 20 / 21, a run across deltas, string 256 / 257, escaped quote reset, backslash reset, quote toggles context, CR/LF/TAB, other whitespace vs non-whitespace, trip closes blocks and nothing follows |
@@ -594,7 +666,7 @@ recorded here rather than a surprise in review:
    | `ResponsesStructuredOutput` | `Ghcp.CodecTests` | 5 | json_schema mapping, name default, description+strict carried, strict absent, Chat fallback 400 |
    | `ResponsesUsage` | `Ghcp.CodecTests` | 5 | provisional start, terminal usage, cache read presence, cache write truthiness, reasoning tokens ignored |
    | `MessagesToResponsesMatrixCoverage` | `Ghcp.CodecTests` | 3 | exact table, policy table, unsupported list — each with its fixture-to-row bijection |
-   | `MessagesToResponsesProvenance` | `Ghcp.CodecTests` | 3 | fixture manifest, probes manifest, `matrix-rows.oracle.json` equals a fresh parse |
+   | `MessagesToResponsesProvenance` | `Ghcp.CodecTests` | 3 | fixture manifest, probes manifest, `matrix-rows.oracle.json` claimed by `parse-mapping-tables.manifest.json` with a matching sha256 and `ghcProxyCommit = ee0b3d5…`, `ghcProxyClean = true` — committed files only, so it runs in CI; the fresh parse stays a probe run, not a TUnit case |
    | `MessagesToResponsesThresholds` | `Ghcp.CodecTests` | 1 | committed thresholds equal the parsed contract |
    | `MessagesToResponsesMutationPlan` | `Ghcp.CodecTests` | 1 | every mutation row has an id and `caught` |
    | `MessagesToResponsesBench` | `Ghcp.CodecTests` | 2 | S6 fixture integrity; S6 runs the translated Responses cell |
@@ -602,7 +674,7 @@ recorded here rather than a surprise in review:
 
    **AOT parity.** The CodecTests `@total` and `@passed` from the JIT TRX equal those from the TRX the AOT executable
    writes under `test --aot`, on every tier-1 RID the matrix runs. Every suite above is CodecTests except
-   `MessagesResponsesParity`; the Codec total is 130.
+   `MessagesResponsesParity`; the Codec total is 131.
 4. **Behavior checks behind the counts.**
    - Every request row or extra of scope C produces its `out.responses.json` (canonical equality after
      `BuildTranslated`'s ops), its `error.json` (status, dialect, `type:"translation_error"`, `code`, no `param`), or
@@ -629,7 +701,7 @@ recorded here rather than a surprise in review:
 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
-   | Mapping cell (C) | the 46 request cases; `function_call.status`; `phase` present before the plan and absent after | `status:"completed"` omitted from the encoded `function_call` (`CopilotResponsesRequestEncoder`); the encoder strips `phase` itself instead of leaving it to op 8 |
+   | Mapping cell (C) | the 47 request cases; `function_call.status`; `phase` present before the plan and absent after; `ignored-fields-counted` | `status:"completed"` omitted from the encoded `function_call` (`CopilotResponsesRequestEncoder`); the encoder strips `phase` itself instead of leaving it to op 8 |
    | Unsupported row (C) | the `stop_sequences` row (U1) | the `StopSequences` rejection removed from the encoder |
    | Carrier round trip (A) | the 9 `ResponsesCarrier` cases | `ConversationOpaqueCarrierCodec.Decode` splits reasoning at the first `@` |
    | Structured routing (F) | the 5 `ResponsesStructuredOutput` cases | `text.format.description` dropped by the encoder |
@@ -652,9 +724,9 @@ recorded here rather than a surprise in review:
      display name, or `harness:<case>` for a self-test case. Mutate the copy production executes
      (`CopilotResponsesRequestEncoder`, `CopilotResponsesSseDecoder`, `ConversationOpaqueCarrierCodec`,
      `ResponsesFunctionCallGuard`, `SourceRules.fs`).
-   - Judging artifacts: `gate.json`, `selftest.json`, `selftest-expected.json`, `count-thresholds.json`, the
+   - Judging artifacts: `gate.json`, `selftest.json`, `count-thresholds.json`, the
      `filtered-counts-*` contents under `artifacts/counts/0009/<project>/<rid>/`, `artifacts/smoke.json`,
-     `mutations/`, and `probes/` with its manifests and extracted JSON. The four base-red commands of the behavior
+     `mutations/`, and `probes/` with its manifests and extracted JSON. The five base-red commands of the behavior
      must-fail clause are kept under `artifacts/0009/base/` and cited from the evidence file.
    - Design edits of this PR are committed before the evidence-only commits; no pass condition in this goal is
      satisfied by a docs-only commit (the design edits are documentation and are not cited as proof of anything the
@@ -689,21 +761,31 @@ recorded here rather than a surprise in review:
    | F: selection flip, runner branches, `GenerationOutput` member, same-wire fallback pin | 0.75 |
    | H: 0007a pins, provenance regeneration, smoke rework | 2.0 |
    | I: oracle generator driving the strategy, ~290 fixtures, manifests, S6 | 2.75 |
-   | Suites: 130 Codec cases and 9 Host cases | 1.5 |
+   | Suites: 131 Codec cases and 9 Host cases | 1.5 |
    | J: probes and the four evidence tests | 1.0 |
    | Mutations: 9 ids with logs | 0.75 |
    | Design edits, `ci.yml` step, smoke cases, evidence assembly, green gate, AOT | 1.0 |
    | **Total** | **22.0** |
 
-   **Why this is not split.** The review asked for a split if the recost exceeds ~12 h. The seam it proposes
-   (0009a = carriers, request cell, non-stream, flip, provenance; 0009b = SSE decoder, guard, signature stream, S6)
-   yields 0009a ≈ 15.5 h and 0009b ≈ 6.5 h, so it does not meet the ~12 h bar either: without the non-stream decoder
-   the flip has no client-visible behavior, and without the flip the encoder has no caller. Cutting earlier (request
-   only) leaves every new line dead code, which has no behavior must-fail and violates the "Done = end to end" rule.
-   The seam also costs a third state — `stream:true` requests to a `/responses`-only model must keep a pending 400 in
-   0009a (new delta id, two fixtures, one smoke case) that 0009b deletes — so the split adds work and two pin changes
-   without buying a smaller PR that is still a working slice. If the operator still wants it, the cut is at the
-   boundary above and the transient pending delta is named there.
+   **Split decision (N6, open).** The owner chose a split over a 12 h waiver. Two seams are costed against this table
+   before inventing a boundary, and neither is clean:
+   - *Messages side + adapter scaffold first* (the owner's framing: scope A, the three `AnthropicMessagesStreamEncoder`
+     and response-encoder additions, and `OpenAiResponsesAdapter`): 4.0 h of the 22.0, leaving 18.0 h. It has **no
+     behavioral must-fail**: `SignatureDelta` is emitted only by the Responses SSE decoder,
+     `ConversationOpaqueCarrierCodec` is read only by the Responses cells, and `ConversationFlattening` keeps the Chat
+     tier's bytes identical, so every new line is dead until the second PR. That is the cut the "Done = end to end"
+     rule forbids, and no TUnit case can observe it.
+   - *Request cell first, flip included* (scope A + B + C + F, the request fixtures and the selection-oracle re-record):
+     14.0 h / 9.0 h. The first PR still misses the ~12 h bar by 2 h, and it needs a state this goal does not have: once
+     `WireSelector` flips, `stream:true` requests reach the translated cell as well, so the first PR must return a
+     pending 400 for exactly those. `RequestFacts` carries no `Stream` member (`RequestFacts.cs:9-45`) and
+     `WireSelector.Select` reads only `(clientProtocol, facts, profile)`, so that state costs a new fact plus the
+     Messages scanner writing it, a delta id, two `ErrorDialect` fixtures and one smoke case — all deleted by the
+     second PR, which then rewrites the same smoke rows, the same selection-oracle rows and the same parity branch. Two
+     review rounds on one pin is the second thing the owner's instruction rules out.
+   So the split is not clean at the adapter boundary: no cut reaches ~12 h without either shipping dead code or
+   adding-then-deleting a client-visible state. The numbers are with the owner; until the decision lands the scope
+   stays as written and this stays a single 22 h PR.
 
 ## Out of scope
 
@@ -815,3 +897,45 @@ recorded here rather than a surprise in review:
      the same-wire overload fallback is a Host case; `HarnessBaselineTests` short-circuits because no package is added.
   12. **Lessons from 0007c/0007d.** Both fixture roots join `crossSliceFixtures`; no mutation row targets
      `docs/evidence/`; every self-test name is fully prefixed; no pass condition is satisfied by a docs-only commit.
+- **r3 (2026-12-24, contract lane).** Fixes after review r2, one line per finding. N6 is not applied: the owner chose a
+  split, and costing the two seams against the size table showed neither is clean, so the numbers went back to the
+  owner and the decision is open (section 9).
+  1. **N1 adapter must-fail.** The case now reads `artifacts/source-literal-guard.json`, the file `SourceLiteralGuard`
+     writes, instead of the gate JSON's lower-case `findings[]` keys: on the base tree
+     `Rules[Id="adapter-count"].Matches = 2` and the rule carries exactly the two `{Path, Message}` pairs
+     `SourceRules.fs:346-350` emits for the two unimplemented expected pairs, quoted character for character; the head
+     is `Matches = 0`. The old text was wrong in both count and key case.
+  2. **N2 provenance case 3.** "`matrix-rows.oracle.json` equals a fresh parse" cannot run in CI (no ghc-proxy
+     checkout, no Markdown parser in the test projects). Case 3 is the manifest claim now: matching sha256 plus
+     `ghcProxyCommit`/`ghcProxyClean`, judged by a TRX on `MessagesToResponsesProvenance` (exit 8 on the base,
+     `@passed = 3` on the head); the fresh parse stays a probe run.
+  3. **N3 Host provenance test.** The test is not repointed at 0009's Host fixtures: its claims come from
+     `TranslationOracleFiles.ManifestFiles`, which reads only 0007a manifests and rejects any other `ghcProxyCommit`.
+     It asserts the four pending paths are absent from the tree and from every 0007a manifest, and 0009's own
+     `MessagesToResponsesProvenanceTests` claims `Fixtures/MessagesResponses/` against 0009's manifest.
+  4. **N4 ignored-field accounting.** Scope C gains the `lossy_field_ignored:<path>` clause (extensions except
+     `metadata.*`, `Metadata.ContextManagement`, `DocumentPart.Title`, `Reasoning.BudgetTokens`), the extra
+     `ignored-fields-counted` with its `effects.json`, and the counts move 46 -> 47, Codec total 130 -> 131,
+     `MessagesToResponses*` 111 -> 112.
+  5. **N5 `thinking: enabled` is `high`.** The route always passes `reasoningEffortResolver`
+     (`strategy-registry.ts:147-150`) and `DEFAULT_REASONING_EFFORT` is `'high'` (`config-store.ts:63-65`,
+     `config.ts:85`), so the translator's `?? 'medium'` is dead on the route; the row says the doc text is stale
+     against the code and pins `high`, and the oracle producer must pass the same resolver or it pins `medium`.
+  6. **N9 wire class name.** `CopilotResponsesAdapter.cs` replaces `CopilotResponsesWire.cs`, with the CS0118 reason
+     stated; the mutation row keeps the slice name.
+  7. **N10 encoder clamp.** `Encode(ConversationRequest, ModelProfile)`; the clamp is
+     `CopilotResponsesPatchPlan.ClampEffort`, widened to `internal static`, so there is no second clamp.
+  8. **N11 `KeepAlive` pin.** The union row's `[]`/`WrittenCount == 0` becomes `["ping"]`
+     (`AnthropicToChatStreamUnionTests.cs:30,47-51`), listed in section H with the `SignatureDelta` member.
+  9. **N12 `BuildTranslated` facts.** `HasAgentInitiator`, `Vision` and the `SubagentMarkerPayload` marker are named;
+     presence means *key present* (the encoder writes `temperature: null`/`top_p: null`, the reference deletes on
+     `key in payload`), and op 9's strip is pinned as `responses.parameter_filter:2`.
+  10. **N13 initiator.** Section H's parity branch pins `user`, not `agent`: the oracle inputs are a single user
+     message, so `hasAgentInitiator` is false and `ResolveInitiator` returns `user`.
+  11. **N14 contradictions.** The 0007a and 0007c/0007d prerequisite bullets point at section H instead of counting
+     artifacts, and `selftest-expected.json` is gone from the judging artifacts.
+  12. **N15 smoke and the mock.** `/responses` scenario selection by model (`MockEndpointMap.Responses.cs:57-62`), the
+     S6 `response` entry in `scenarios.json`, and the `artifacts/smoke.json` early return join scope I.
+  13. **N16 `tool-choice-tool-without-name`.** `NotApplicable` with a validator fixture; the count is unchanged.
+  14. **N17 delta registration.** `messages-responses-stream-json-error` joins `DeltaIds.All` and
+     `FixtureJson.AllowedTranslationDeltas` in scope J.
