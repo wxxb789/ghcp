@@ -1,6 +1,6 @@
 # 0007b - Recorded Claude Code request corpus
 
-Status: Ready (r4 2026-12-24, Opus; r3 2026-12-19).
+Status: Done (PR #28; r4 2026-12-24, Opus; r3 2026-12-19).
 - Split from the r5 contract of Goal 0007 section H, after 0007a.
 - Applies operator decisions Q1, Q3 and Q4, the corpus-blocker decision (a)+(b), and audit R-SELFTEST and R-COUNTS.
 - r2 applies split review r1. r3 applies split review r2 and the operator decision on YamlDotNet (2026-12-19).
