@@ -245,13 +245,13 @@ module CorpusCapture =
 
     let private startMock (root: string) (project: string) (port: int) (script: string) (capture: string) : Process =
         let candidate =
-            Directory.EnumerateFiles(Path.Combine(root, "tools", "Ghcp.MockUpstream", "bin", "Release"), "Ghcp.MockUpstream.dll", SearchOption.AllDirectories)
+            Directory.EnumerateFiles(Path.Combine(root, "tools", "Ghcp.MockUpstream", "bin", "Release"), "ghcp-mock.dll", SearchOption.AllDirectories)
             |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
             |> Seq.toList
 
         let mockLibrary =
             match candidate with
-            | [] -> failwith "the capture mock has not been built: tools/Ghcp.MockUpstream/bin/Release/*/Ghcp.MockUpstream.dll is missing"
+            | [] -> failwith "the capture mock has not been built: tools/Ghcp.MockUpstream/bin/Release/*/ghcp-mock.dll is missing"
             | first :: _ -> first
 
         let info = ProcessStartInfo "dotnet"
@@ -528,7 +528,7 @@ module CorpusCapture =
         |> List.distinctBy fst
         |> List.sortWith (fun (left, _) (right, _) -> right.Length.CompareTo left.Length)
 
-    let run (root: string) (arguments: string list) : int =
+    let private runCapture (root: string) (arguments: string list) : int =
         match parseArguments arguments with
         | Error message ->
             error message
@@ -803,3 +803,15 @@ module CorpusCapture =
                 | None -> ()
 
                 exitCode
+
+    let run (root: string) (arguments: string list) : int =
+        match arguments with
+        | "--list-artifacts" :: runId :: rest when List.isEmpty rest ->
+            match CorpusArtifacts.list root runId with
+            | Ok path ->
+                printfn "corpus-capture: artifact listing written to %s" path
+                0
+            | Error message ->
+                error message
+                1
+        | _ -> runCapture root arguments

@@ -137,3 +137,4 @@ jobs:
             line="$(tr -d '\n' < "${RUNNER_TEMP}/line.txt")"
             printf '%s installExit=%s versionExit=%s name=%s packageVersion=%s integrity=%s line=%s\n' "${version}" "${install_exit}" "${version_exit}" "${name}" "${installed}" "${integrity}" "${line}"
             rm -rf "${prefix}"
+          done

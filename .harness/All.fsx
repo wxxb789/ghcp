@@ -16,6 +16,7 @@
 #load "Repo.fs"
 #load "CorpusJson.fs"
 #load "CorpusRedaction.fs"
+#load "CorpusArtifacts.fs"
 #load "CorpusCapture.fs"
 #load "CorpusGuard.fs"
 #load "Host.fs"
