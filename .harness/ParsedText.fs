@@ -117,6 +117,7 @@ module RuleTable =
     let newline = entry "\n"
     let workspaceProjectRoot = entry "/workspace/project"
     let dataImagePrefix = entry "data:image/"
+    let linuxPrefix = entry "linux-"
 
     let trustBannedNames =
         [ "X509Store"; "SslStreamCertificateContext"; "X509VerificationFlags"

@@ -19,24 +19,21 @@ module CorpusCapturePrompts =
     open CorpusRedaction
     open CorpusCaptureModel
 
-    let git (workingDirectory: string) (arguments: string list) : string =
-        (Proc.runCaptureIn workingDirectory "git" arguments).Stdout
-
     let scratchShas (project: string) : string list =
-        git project [ "init"; "-q" ] |> ignore
-        git project [ "config"; "user.name"; UserName ] |> ignore
-        git project [ "config"; "user.email"; "user@example.invalid" ] |> ignore
-        git project [ "add"; "--all" ] |> ignore
-        git project [ "commit"; "-q"; "--allow-empty"; "-m"; "scratch" ] |> ignore
+        (Proc.runCaptureIn project "git" [ "init"; "-q" ]).Stdout |> ignore
+        (Proc.runCaptureIn project "git" [ "config"; "user.name"; UserName ]).Stdout |> ignore
+        (Proc.runCaptureIn project "git" [ "config"; "user.email"; "user@example.invalid" ]).Stdout |> ignore
+        (Proc.runCaptureIn project "git" [ "add"; "--all" ]).Stdout |> ignore
+        (Proc.runCaptureIn project "git" [ "commit"; "-q"; "--allow-empty"; "-m"; "scratch" ]).Stdout |> ignore
 
-        git project [ "rev-list"; "--all" ]
-        |> fun text -> text.Split('\n', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
-        |> Array.filter (fun line ->
+        ParsedText.tokens (ParsedText.Unsafe.wrap (Proc.runCaptureIn project "git" [ "rev-list"; "--all" ]).Stdout, RuleTable.newline)
+        |> List.map (fun piece -> match ParsedText.parts (ParsedText.trimmed piece, RuleTable.space) with [ line ] -> line | _ -> "")
+        |> List.filter (fun line -> line.Length > 0)
+        |> List.filter (fun line ->
             try
                 (Convert.FromHexString line).Length = 20
             with :? FormatException ->
                 false)
-        |> List.ofArray
 
     type PromptOutcome =
         { ExitCode: int

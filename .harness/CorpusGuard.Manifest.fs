@@ -70,7 +70,7 @@ module CorpusGuardManifest =
         if text [ "os" ] <> "linux" then
             add "os" (sprintf "os is %s, not linux" (text [ "os" ]))
 
-        if not ((text [ "rid" ]).StartsWith("linux-", StringComparison.Ordinal)) then
+        if not (ParsedText.startsWith (ParsedText.Unsafe.wrap (text [ "rid" ]), RuleTable.linuxPrefix)) then
             add "rid" (sprintf "rid %s does not start with linux-" (text [ "rid" ]))
 
         let method = text [ "enforcement"; "method" ]

@@ -84,8 +84,8 @@ module CorpusRedact =
         | Error findings -> false, String.Join("; ", findings)
         | Ok redaction ->
             let text = Encoding.UTF8.GetString redaction.Body
-            let substituted = text.Contains(ProjectRoot + "/src/main.cs", StringComparison.Ordinal)
-            let leaked = text.Contains(proofRoot, StringComparison.Ordinal)
+            let substituted = ParsedText.containsNeedle (ParsedText.Unsafe.wrap text, ProjectRoot + "/src/main.cs")
+            let leaked = ParsedText.containsNeedle (ParsedText.Unsafe.wrap text, proofRoot)
             substituted && not leaked, sprintf "substituted=%b leaked-run-time-value=%b" substituted leaked
 
     let run (root: string) (arguments: string list) : int =
