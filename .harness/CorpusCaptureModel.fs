@@ -58,33 +58,52 @@ module CorpusCaptureModel =
 
     // ---------------------------------------------------------------- options
 
-    let private optionValue (name: string) (values: Map<string, string>) = Map.tryFind name values
+    /// The closed option set this entry point accepts; anything else is not an option at all.
+    type private Option =
+        | Cli
+        | Install
+        | Out
+        | Method
+        | Fixtures
+        | PromptTimeout
+
+    let private optionOf (name: string) : Option option =
+        match name with
+        | "--cli" -> Some Cli
+        | "--install" -> Some Install
+        | "--out" -> Some Out
+        | "--method" -> Some Method
+        | "--fixtures" -> Some Fixtures
+        | "--prompt-timeout" -> Some PromptTimeout
+        | _ -> None
 
     let parseArguments (arguments: string list) : Result<Settings, string> =
-        let rec loop values = function
+        let rec loop (values: Map<Option, string>) (remaining: string list) : Result<Map<Option, string>, string> =
+            match remaining with
             | [] -> Ok values
-            | "--cli" :: value :: tail -> loop (Map.add "--cli" value values) tail
-            | "--install" :: value :: tail -> loop (Map.add "--install" value values) tail
-            | "--out" :: value :: tail -> loop (Map.add "--out" value values) tail
-            | "--method" :: value :: tail -> loop (Map.add "--method" value values) tail
-            | "--fixtures" :: value :: tail -> loop (Map.add "--fixtures" value values) tail
-            | "--prompt-timeout" :: value :: tail -> loop (Map.add "--prompt-timeout" value values) tail
-            | name :: _ when ParsedText.startsWith (ParsedText.Unsafe.wrap name, RuleTable.dashes) ->
-                Error("unknown or incomplete option: " + name)
-            | value :: _ -> Error("unexpected argument: " + value)
+            | name :: value :: tail ->
+                match optionOf name with
+                | Some option -> loop (Map.add option value values) tail
+                | None -> Error("unexpected argument: " + name)
+            | [ name ] ->
+                match optionOf name with
+                | Some _ -> Error("unknown or incomplete option: " + name)
+                | None -> Error("unexpected argument: " + name)
+
+        let optionValue (name: Option) (values: Map<Option, string>) = Map.tryFind name values
 
         match loop Map.empty arguments with
         | Error message -> Error message
         | Ok values ->
             match
-                optionValue "--cli" values,
-                optionValue "--install" values,
-                optionValue "--out" values,
-                optionValue "--method" values
+                optionValue Cli values,
+                optionValue Install values,
+                optionValue Out values,
+                optionValue Method values
             with
             | Some cli, Some install, Some outputDirectory, Some method ->
                 let timeout =
-                    match optionValue "--prompt-timeout" values with
+                    match optionValue PromptTimeout values with
                     | Some text ->
                         match Int32.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture) with
                         | true, seconds when seconds > 0 -> TimeSpan.FromSeconds(float seconds)
@@ -98,7 +117,7 @@ module CorpusCaptureModel =
                       Method = method
                       Fixtures =
                         Path.GetFullPath(
-                            defaultArg (optionValue "--fixtures" values) "tests/Ghcp.CodecTests/Fixtures/Corpus"
+                            defaultArg (optionValue Fixtures values) "tests/Ghcp.CodecTests/Fixtures/Corpus"
                         )
                       PromptTimeout = timeout }
             | _ -> Error "corpus-capture requires --cli <prefix> --install <cli-install.json> --out <dir> --method <m>"

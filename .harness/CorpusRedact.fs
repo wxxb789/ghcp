@@ -87,9 +87,18 @@ module CorpusRedact =
         match redact (proofRules ()) "probe.json" (bytes body) with
         | Error findings -> false, String.Join("; ", findings)
         | Ok redaction ->
-            let text = Encoding.UTF8.GetString redaction.Body
-            let substituted = ParsedText.containsNeedle (ParsedText.Unsafe.wrap text, ProjectRoot + "/src/main.cs")
-            let leaked = ParsedText.containsNeedle (ParsedText.Unsafe.wrap text, proofRoot)
+            // The proof reads the redacted tree, not its text: the tool path is a leaf and the run-time root is
+            // searched for in every leaf.
+            let redactedTree = parse redaction.Body
+
+            let substituted =
+                match tryStringAt [ "messages"; "0"; "content"; "1"; "input"; "file_path" ] redactedTree with
+                | Some leaf -> String.Equals(leaf.Raw, ProjectRoot + "/src/main.cs", StringComparison.Ordinal)
+                | None -> false
+
+            let leaked =
+                strings [] redactedTree |> List.exists (fun (_, leaf) -> ParsedText.containsNeedle (leaf.Text, proofRoot))
+
             substituted && not leaked, sprintf "substituted=%b leaked-run-time-value=%b" substituted leaked
 
     let run (root: string) (arguments: string list) : int =

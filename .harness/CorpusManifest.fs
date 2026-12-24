@@ -22,15 +22,37 @@ module CorpusManifest =
         Console.Error.WriteLine("corpus-manifest: " + message)
         2
 
+    /// The closed option set this entry point accepts; anything else is not an option at all.
+    type private Option =
+        | CaptureRecord
+        | Install
+        | From
+        | RunId
+        | CaptureDate
+        | Corpus
+
+    let private optionOf (name: string) : Option option =
+        match name with
+        | "--capture-record" -> Some CaptureRecord
+        | "--install" -> Some Install
+        | "--from" -> Some From
+        | "--run-id" -> Some RunId
+        | "--capture-date" -> Some CaptureDate
+        | "--corpus" -> Some Corpus
+        | _ -> None
+
     let private parseSettings (arguments: string list) : Result<Settings, string> =
-        let rec loop (values: Map<string, string>) (remaining: string list) : Result<Map<string, string>, string> =
+        let rec loop (values: Map<Option, string>) (remaining: string list) : Result<Map<Option, string>, string> =
             match remaining with
             | [] -> Ok values
-            | name :: value :: tail when ParsedText.startsWith (ParsedText.Unsafe.wrap name, RuleTable.dashes) ->
-                loop (Map.add name value values) tail
-            | name :: [] when ParsedText.startsWith (ParsedText.Unsafe.wrap name, RuleTable.dashes) ->
-                Error("missing value for " + name)
-            | value :: _ -> Error("unexpected argument: " + value)
+            | name :: value :: tail ->
+                match optionOf name with
+                | Some option -> loop (Map.add option value values) tail
+                | None -> Error("unexpected argument: " + name)
+            | [ name ] ->
+                match optionOf name with
+                | Some _ -> Error("missing value for " + name)
+                | None -> Error("unexpected argument: " + name)
 
         match loop Map.empty arguments with
         | Error message -> Error message
@@ -40,7 +62,7 @@ module CorpusManifest =
                 | Some value when not (String.IsNullOrWhiteSpace value) -> Some value
                 | _ -> None
 
-            match required "--capture-record", required "--install", required "--from", required "--run-id", required "--capture-date" with
+            match required CaptureRecord, required Install, required From, required RunId, required CaptureDate with
             | Some record, Some install, Some from, Some runId, Some date ->
                 match Int64.TryParse runId with
                 | true, parsed when parsed > 0 ->
@@ -53,7 +75,7 @@ module CorpusManifest =
                           Corpus =
                             Path.GetFullPath(
                                 defaultArg
-                                    (Map.tryFind "--corpus" values)
+                                    (Map.tryFind Corpus values)
                                     "tests/Ghcp.CodecTests/Fixtures/Corpus"
                             ) }
                 | _ -> Error "--run-id must be a positive integer"
