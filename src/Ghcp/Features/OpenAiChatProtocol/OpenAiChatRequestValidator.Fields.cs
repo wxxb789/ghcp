@@ -178,8 +178,12 @@ public sealed partial class OpenAiChatRequestValidator
     private static void ValidateTopP(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateNullableNumber(root.FindProperty("top_p"), ["top_p"], 0, 1, issues);
 
-    private static void ValidateMaxTokens(JsonRewriteNode root, List<OpenAiIssue> issues, string name) =>
-        ValidateInteger(root.FindProperty(name), [name], nullable: true, minimum: 0, positive: false, issues);
+    private static void ValidateMaxTokens(
+        JsonRewriteNode root,
+        List<OpenAiIssue> issues,
+        IReadOnlyList<object> path,
+        string name) =>
+        ValidateInteger(root.FindProperty(name), path, nullable: true, minimum: 0, positive: false, issues);
 
     private static void ValidateStop(JsonRewriteNode root, List<OpenAiIssue> issues)
     {
@@ -232,8 +236,12 @@ public sealed partial class OpenAiChatRequestValidator
     private static void ValidateStream(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateNullableBoolean(root.FindProperty("stream"), ["stream"], issues);
 
-    private static void ValidatePenalty(JsonRewriteNode root, List<OpenAiIssue> issues, string name) =>
-        ValidateNullableNumber(root.FindProperty(name), [name], -2, 2, issues);
+    private static void ValidatePenalty(
+        JsonRewriteNode root,
+        List<OpenAiIssue> issues,
+        IReadOnlyList<object> path,
+        string name) =>
+        ValidateNullableNumber(root.FindProperty(name), path, -2, 2, issues);
 
     private static void ValidateLogitBias(JsonRewriteNode root, List<OpenAiIssue> issues)
     {

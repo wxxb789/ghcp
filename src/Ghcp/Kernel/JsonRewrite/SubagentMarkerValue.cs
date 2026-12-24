@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Text.Json;
+using Ghcp.Kernel.JsJson;
 
 namespace Ghcp.Kernel.JsonRewrite;
 
@@ -73,31 +73,6 @@ public readonly record struct SubagentMarkerValue(bool IsPresent, bool IsTruthy,
 
     public static string JsNumber(double number)
     {
-        if (double.IsNaN(number))
-        {
-            return "NaN";
-        }
-
-        if (double.IsPositiveInfinity(number))
-        {
-            return "Infinity";
-        }
-
-        if (double.IsNegativeInfinity(number))
-        {
-            return "-Infinity";
-        }
-
-        if (number == 0)
-        {
-            return "0";
-        }
-
-        if (number == Math.Truncate(number) && Math.Abs(number) < 1e21)
-        {
-            return number.ToString("0", CultureInfo.InvariantCulture);
-        }
-
-        return number.ToString("R", CultureInfo.InvariantCulture).ToLowerInvariant();
+        return JsNumberText.Format(number);
     }
 }

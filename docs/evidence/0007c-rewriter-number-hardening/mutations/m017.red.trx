@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="524a0444-0cbb-428c-8e60-ef6777608cfe" name="lhan@CPC-lhan-AWGGLB 2026-12-24 14:39:27.4269422" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T14:39:26.5952884Z" queuing="2026-12-24T14:39:26.5952884Z" start="2026-12-24T14:39:26.5952884Z" finish="2026-12-24T14:39:27.4276633Z" />
+  <TestSettings name="default" id="7af6c1a2-8f5a-4c4a-ba81-e56db305d700">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_14_39_27.4269422" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="11e1b64b-2449-4883-a7eb-49895d86478c" testId="ff8a3275-c810-3771-28fb-6ce268b1f7db" testName="MarkedFactsRemoveTheRecordedIndices(ResponsesMarkerString)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0495633" startTime="2026-12-24T14:39:26.9295009+00:00" endTime="2026-12-24T14:39:26.9790642+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="11e1b64b-2449-4883-a7eb-49895d86478c" />
+    <UnitTestResult executionId="66661ccf-898b-40a7-bbc6-002996d9d842" testId="ae3ed082-478b-c276-a538-559f4a025222" testName="UnmarkedFactsKeepEveryElement(ResponsesMarkerString)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0607619" startTime="2026-12-24T14:39:26.9295564+00:00" endTime="2026-12-24T14:39:26.9903183+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="66661ccf-898b-40a7-bbc6-002996d9d842">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be false, because dom threw for ResponsesMarkerString facts=null
+but found True
+
+at Assert.That(domThrew).IsFalse().Because("dom threw for ResponsesMarkerString facts=null")</Message>
+          <StackTrace>   at Ghcp.CodecTests.RewriteVocabularyMatrixFactsTests.AssertAgreement(JsonPatchPredicate predicate, RequestFacts facts, String document, String expected, Boolean expectedChange, CancellationToken ct) in /_/tests/Ghcp.CodecTests/RewriteVocabularyMatrixFactsTests.cs:line 89
+   at Ghcp.CodecTests.RewriteVocabularyMatrixFactsTests.UnmarkedFactsKeepEveryElement(JsonPatchPredicate predicate, CancellationToken ct) in /_/tests/Ghcp.CodecTests/RewriteVocabularyMatrixFactsTests.cs:line 32
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="MarkedFactsRemoveTheRecordedIndices(ResponsesMarkerString)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ff8a3275-c810-3771-28fb-6ce268b1f7db">
+      <Execution id="11e1b64b-2449-4883-a7eb-49895d86478c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RewriteVocabularyMatrixFactsTests" name="MarkedFactsRemoveTheRecordedIndices" />
+    </UnitTest>
+    <UnitTest name="UnmarkedFactsKeepEveryElement(ResponsesMarkerString)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ae3ed082-478b-c276-a538-559f4a025222">
+      <Execution id="66661ccf-898b-40a7-bbc6-002996d9d842" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RewriteVocabularyMatrixFactsTests" name="UnmarkedFactsKeepEveryElement" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="ff8a3275-c810-3771-28fb-6ce268b1f7db" executionId="11e1b64b-2449-4883-a7eb-49895d86478c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ae3ed082-478b-c276-a538-559f4a025222" executionId="66661ccf-898b-40a7-bbc6-002996d9d842" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="2" executed="2" passed="1" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-24T14:39:27.4401965">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

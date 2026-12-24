@@ -243,7 +243,10 @@ module NamingGuard =
 
         // These synthetic fixture roots exercise a protocol pair rather than a single slice.
         let crossSliceFixtures =
-            set [ "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat"; "tests/Ghcp.CodecTests/Fixtures/Corpus" ]
+            set
+                [ "tests/Ghcp.CodecTests/Fixtures/AnthropicToChat"
+                  "tests/Ghcp.CodecTests/Fixtures/Corpus"
+                  "tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries" ]
         for finding in testNamingFindings root do
             if finding.Rule <> "R7.fixture-mirror" || not (crossSliceFixtures.Contains finding.Path) then
                 findings.Add finding

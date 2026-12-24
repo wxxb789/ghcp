@@ -384,12 +384,16 @@ public sealed partial class AnthropicMessagesRequestValidator
         }
     }
 
-    private static void ValidateOptionalBoolean(JsonRewriteNode root, string property, List<Issue> issues)
+    private static void ValidateOptionalBoolean(
+        JsonRewriteNode root,
+        IReadOnlyList<object> path,
+        string property,
+        List<Issue> issues)
     {
         JsonRewriteNode? node = root.FindProperty(property);
         if (node is not null)
         {
-            ValidateBoolean(node, [property], required: false, issues);
+            ValidateBoolean(node, Append(path, property), required: false, issues);
         }
     }
 
@@ -457,7 +461,8 @@ public sealed partial class AnthropicMessagesRequestValidator
                 ValidateString(element, ["stop_sequences", index], required: true, minLength1: false, elementIssues));
     }
 
-    private static void ValidateStream(JsonRewriteNode root, List<Issue> issues) => ValidateOptionalBoolean(root, "stream", issues);
+    private static void ValidateStream(JsonRewriteNode root, List<Issue> issues) =>
+        ValidateOptionalBoolean(root, [], "stream", issues);
 
     private static void ValidateTemperature(JsonRewriteNode root, List<Issue> issues)
     {

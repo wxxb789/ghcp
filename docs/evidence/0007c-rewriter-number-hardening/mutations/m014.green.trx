@@ -1,0 +1,263 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="c4360cda-2ca2-47bd-a032-1e62d4bd7386" name="lhan@CPC-lhan-AWGGLB 2026-12-24 12:21:43.3128917" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T12:21:42.3091437Z" queuing="2026-12-24T12:21:42.3091437Z" start="2026-12-24T12:21:42.3091437Z" finish="2026-12-24T12:21:43.3135387Z" />
+  <TestSettings name="default" id="98848cb6-acb2-4627-88de-4f39240e82e4">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_12_21_43.3128917" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="b15c530c-b477-40c9-a82b-108ac837a544" testId="11a8488f-5f4c-dce2-b7ab-59f64f863586" testName="CellMatchesZodOracle(max-tool-calls-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0801421" startTime="2026-12-24T12:21:42.7237975+00:00" endTime="2026-12-24T12:21:42.8039396+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b15c530c-b477-40c9-a82b-108ac837a544" />
+    <UnitTestResult executionId="c822c671-56ad-4f6e-acd3-f1f1c66b12bd" testId="f344143a-1420-96aa-003f-d82ea6429981" testName="CellMatchesZodOracle(max-output-tokens-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0904717" startTime="2026-12-24T12:21:42.7132727+00:00" endTime="2026-12-24T12:21:42.8037444+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c822c671-56ad-4f6e-acd3-f1f1c66b12bd" />
+    <UnitTestResult executionId="084de93d-c0e8-471c-90f3-1136fb919276" testId="bcf1406b-9653-0293-d7af-60e4f02d71cf" testName="CellMatchesZodOracle(max-tool-calls-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0906239" startTime="2026-12-24T12:21:42.7131868+00:00" endTime="2026-12-24T12:21:42.8038107+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="084de93d-c0e8-471c-90f3-1136fb919276" />
+    <UnitTestResult executionId="1c23cbf4-1b87-4066-93c7-fd941c678465" testId="3ed87e8d-b966-791a-00c1-64f07ea292b5" testName="CellMatchesZodOracle(max-tool-calls-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0904528" startTime="2026-12-24T12:21:42.7132701+00:00" endTime="2026-12-24T12:21:42.8037229+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1c23cbf4-1b87-4066-93c7-fd941c678465" />
+    <UnitTestResult executionId="91e6f157-8b90-4495-8522-c3e59db76ee1" testId="c5ea177f-1967-072d-b16a-ea7bb4e3e27c" testName="CellMatchesZodOracle(compact-threshold-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0905001" startTime="2026-12-24T12:21:42.7132501+00:00" endTime="2026-12-24T12:21:42.8037502+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="91e6f157-8b90-4495-8522-c3e59db76ee1" />
+    <UnitTestResult executionId="9c736b0b-17b9-4aaf-baaf-70d5ca0380ed" testId="48074380-dc56-82e4-31bf-03692873c5f3" testName="CellMatchesZodOracle(compact-threshold-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0773700" startTime="2026-12-24T12:21:42.7265021+00:00" endTime="2026-12-24T12:21:42.8038721+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9c736b0b-17b9-4aaf-baaf-70d5ca0380ed" />
+    <UnitTestResult executionId="3a7d390b-795c-479b-8067-73710b748e62" testId="1f6dd06f-fb62-eaa5-273f-c0426d3f83d8" testName="CellMatchesZodOracle(max-tool-calls-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0909402" startTime="2026-12-24T12:21:42.7130031+00:00" endTime="2026-12-24T12:21:42.8039433+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3a7d390b-795c-479b-8067-73710b748e62" />
+    <UnitTestResult executionId="477ab4c6-c909-49f9-9ed5-1eff9320946a" testId="4a3f597f-5056-852a-48fa-98b5a68849b7" testName="CellMatchesZodOracle(max-output-tokens-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0908202" startTime="2026-12-24T12:21:42.7129649+00:00" endTime="2026-12-24T12:21:42.8037851+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="477ab4c6-c909-49f9-9ed5-1eff9320946a" />
+    <UnitTestResult executionId="4d5f8574-da01-4d36-8b60-f0efae1657c6" testId="be3a33d5-6925-9ad7-7ca8-de53293abf8f" testName="CellMatchesZodOracle(max-tool-calls-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0907218" startTime="2026-12-24T12:21:42.7132339+00:00" endTime="2026-12-24T12:21:42.8039557+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4d5f8574-da01-4d36-8b60-f0efae1657c6" />
+    <UnitTestResult executionId="17d3311a-8350-4d85-9af8-1afa2f8da674" testId="0eb78ffd-3564-8be5-fda6-8fbcdfea97de" testName="CellMatchesZodOracle(max-tool-calls-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0905522" startTime="2026-12-24T12:21:42.7131738+00:00" endTime="2026-12-24T12:21:42.8037260+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="17d3311a-8350-4d85-9af8-1afa2f8da674" />
+    <UnitTestResult executionId="06a5efb0-c8c2-460c-bfe1-bd73840bd0b3" testId="fd0777c9-a57d-d234-f07d-634316467f22" testName="CellMatchesZodOracle(max-output-tokens-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0906790" startTime="2026-12-24T12:21:42.7131460+00:00" endTime="2026-12-24T12:21:42.8038250+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="06a5efb0-c8c2-460c-bfe1-bd73840bd0b3" />
+    <UnitTestResult executionId="1647d3ba-76b4-4b50-be05-7b0919289760" testId="74fc2896-1dac-04b6-d2e9-0859386b6692" testName="CellMatchesZodOracle(max-output-tokens-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0908125" startTime="2026-12-24T12:21:42.7130594+00:00" endTime="2026-12-24T12:21:42.8038719+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1647d3ba-76b4-4b50-be05-7b0919289760" />
+    <UnitTestResult executionId="21502da1-eda8-491b-8838-6e135bcf338d" testId="96e88bf7-223e-7c1c-1cb2-f37b61dde724" testName="CellMatchesZodOracle(compact-threshold-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0749417" startTime="2026-12-24T12:21:42.7287824+00:00" endTime="2026-12-24T12:21:42.8037241+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="21502da1-eda8-491b-8838-6e135bcf338d" />
+    <UnitTestResult executionId="2a641a2d-62b0-4741-869e-5cf8186e9ef2" testId="13cd96e3-a88d-df50-cf17-526e261ee249" testName="CellMatchesZodOracle(max-tool-calls-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0724797" startTime="2026-12-24T12:21:42.7313849+00:00" endTime="2026-12-24T12:21:42.8038646+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2a641a2d-62b0-4741-869e-5cf8186e9ef2" />
+    <UnitTestResult executionId="c60b0962-4d70-4294-bcad-24c3870b48cc" testId="505691e1-8843-b828-e0c5-71708caf073c" testName="CellMatchesZodOracle(max-tool-calls-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0908391" startTime="2026-12-24T12:21:42.7129888+00:00" endTime="2026-12-24T12:21:42.8038279+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c60b0962-4d70-4294-bcad-24c3870b48cc" />
+    <UnitTestResult executionId="973c010f-78f7-4c41-afa2-1db85824b785" testId="26e6b617-bd60-a4f3-e486-03d8cfe00e89" testName="CellMatchesZodOracle(max-tool-calls-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0905595" startTime="2026-12-24T12:21:42.7132040+00:00" endTime="2026-12-24T12:21:42.8037635+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="973c010f-78f7-4c41-afa2-1db85824b785" />
+    <UnitTestResult executionId="665be771-aae9-4998-bb69-5afa4fbf1101" testId="55c5b54b-303d-6e0f-60c2-35c200071c74" testName="CellMatchesZodOracle(max-output-tokens-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0905563" startTime="2026-12-24T12:21:42.7132342+00:00" endTime="2026-12-24T12:21:42.8037905+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="665be771-aae9-4998-bb69-5afa4fbf1101" />
+    <UnitTestResult executionId="7aec45ea-7176-4773-8a4e-67b8f88c5fed" testId="ac74d3a1-7588-0fa5-031f-084b2c0c379d" testName="CellMatchesZodOracle(max-output-tokens-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1065446" startTime="2026-12-24T12:21:42.7326616+00:00" endTime="2026-12-24T12:21:42.8392062+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7aec45ea-7176-4773-8a4e-67b8f88c5fed" />
+    <UnitTestResult executionId="26f61bf5-30d7-4ad5-aa8f-cae19aa71f10" testId="259c96df-dc6d-57d0-687d-72757c6464e2" testName="CellMatchesZodOracle(max-output-tokens-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1261239" startTime="2026-12-24T12:21:42.7130824+00:00" endTime="2026-12-24T12:21:42.8392063+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="26f61bf5-30d7-4ad5-aa8f-cae19aa71f10" />
+    <UnitTestResult executionId="b602b0c2-045e-4fc4-801c-aea02ddf244e" testId="7f78ad2c-69a1-47c1-c960-9ad7a9ba5cb8" testName="CellMatchesZodOracle(max-tool-calls-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1259231" startTime="2026-12-24T12:21:42.7132882+00:00" endTime="2026-12-24T12:21:42.8392113+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b602b0c2-045e-4fc4-801c-aea02ddf244e" />
+    <UnitTestResult executionId="11ecf426-70b8-425d-b192-81e285b8e306" testId="41250292-23f0-6609-16a5-811b999a2d7d" testName="CellMatchesZodOracle(max-tool-calls-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1261719" startTime="2026-12-24T12:21:42.7131258+00:00" endTime="2026-12-24T12:21:42.8392977+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="11ecf426-70b8-425d-b192-81e285b8e306" />
+    <UnitTestResult executionId="5b073f68-dd5f-4cdd-88f8-228fc321313d" testId="b054a31e-7b72-a6c5-afe6-6bf82d4422e5" testName="CellMatchesZodOracle(max-tool-calls-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1261742" startTime="2026-12-24T12:21:42.7130332+00:00" endTime="2026-12-24T12:21:42.8392074+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5b073f68-dd5f-4cdd-88f8-228fc321313d" />
+    <UnitTestResult executionId="2ea85182-2d0f-44b8-af56-abb0fc66e2e3" testId="573c1b26-df0c-c4ba-e236-245f980ff4ec" testName="CellMatchesZodOracle(compact-threshold-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1141923" startTime="2026-12-24T12:21:42.7251351+00:00" endTime="2026-12-24T12:21:42.8393274+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2ea85182-2d0f-44b8-af56-abb0fc66e2e3" />
+    <UnitTestResult executionId="7774b041-2070-4726-a79c-90c5d659e44b" testId="7266289c-f2ad-13f9-13cb-1c21f8bfaa54" testName="CellMatchesZodOracle(max-output-tokens-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1120888" startTime="2026-12-24T12:21:42.7273189+00:00" endTime="2026-12-24T12:21:42.8394077+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7774b041-2070-4726-a79c-90c5d659e44b" />
+    <UnitTestResult executionId="1c3d41ac-9d02-4006-b15a-50ea0c29ee4a" testId="2060d1b8-0620-ff0c-06fe-271524cc49f5" testName="CellMatchesZodOracle(compact-threshold-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1072890" startTime="2026-12-24T12:21:42.7321741+00:00" endTime="2026-12-24T12:21:42.8394631+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1c3d41ac-9d02-4006-b15a-50ea0c29ee4a" />
+    <UnitTestResult executionId="f12cc982-8a42-40ba-81ff-4547441124d4" testId="c65dab37-1e73-6903-e0e5-fac12b05fcc1" testName="CellMatchesZodOracle(compact-threshold-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1155901" startTime="2026-12-24T12:21:42.7236281+00:00" endTime="2026-12-24T12:21:42.8392182+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f12cc982-8a42-40ba-81ff-4547441124d4" />
+    <UnitTestResult executionId="3eddf04b-4923-46cf-87e7-6332911b44d9" testId="24f91076-48b1-9915-a753-2b7b6248aa79" testName="CellMatchesZodOracle(compact-threshold-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1152551" startTime="2026-12-24T12:21:42.7243863+00:00" endTime="2026-12-24T12:21:42.8396414+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3eddf04b-4923-46cf-87e7-6332911b44d9" />
+    <UnitTestResult executionId="21486499-194d-4e3e-83ef-0eab26602693" testId="800fdeb4-bc75-0744-f5b4-ac8f703f2d15" testName="CellMatchesZodOracle(compact-threshold-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1139690" startTime="2026-12-24T12:21:42.7256678+00:00" endTime="2026-12-24T12:21:42.8396368+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="21486499-194d-4e3e-83ef-0eab26602693" />
+    <UnitTestResult executionId="875662b5-255d-425e-a53a-ed27842364ac" testId="57ec05d1-790b-99da-84a9-53871f63df73" testName="CellMatchesZodOracle(max-output-tokens-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1115583" startTime="2026-12-24T12:21:42.7280961+00:00" endTime="2026-12-24T12:21:42.8396544+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="875662b5-255d-425e-a53a-ed27842364ac" />
+    <UnitTestResult executionId="f945c5d2-ffd0-41fc-ad63-8c6b5745cb8a" testId="64f2fb6d-dc8c-0d97-a70b-59828a230153" testName="CellMatchesZodOracle(compact-threshold-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1100662" startTime="2026-12-24T12:21:42.7293636+00:00" endTime="2026-12-24T12:21:42.8394298+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f945c5d2-ffd0-41fc-ad63-8c6b5745cb8a" />
+    <UnitTestResult executionId="6200dc40-a666-4522-b244-09e5ff9ce9ab" testId="e3dcc941-b792-628a-dec1-0945d5b6d3d4" testName="CellMatchesZodOracle(compact-threshold-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1097505" startTime="2026-12-24T12:21:42.7299235+00:00" endTime="2026-12-24T12:21:42.8396740+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6200dc40-a666-4522-b244-09e5ff9ce9ab" />
+    <UnitTestResult executionId="9818317a-6b5d-4b7f-9a34-a1d44acc1584" testId="58b2e0fd-7830-41ee-94a0-d1f4b937b1c0" testName="CellMatchesZodOracle(compact-threshold-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1158145" startTime="2026-12-24T12:21:42.7307505+00:00" endTime="2026-12-24T12:21:42.8465650+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9818317a-6b5d-4b7f-9a34-a1d44acc1584" />
+    <UnitTestResult executionId="e9ec6848-1686-485a-8ece-8808473a5c2c" testId="a2d36908-a8f1-3f64-31f0-31c091158351" testName="CellMatchesZodOracle(compact-threshold-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0031693" startTime="2026-12-24T12:21:42.8469790+00:00" endTime="2026-12-24T12:21:42.8501483+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e9ec6848-1686-485a-8ece-8808473a5c2c" />
+    <UnitTestResult executionId="d87f65e1-1187-416f-b223-37807fb689c5" testId="ae58eada-de27-90d9-e7d2-2999a3ff8e38" testName="CellMatchesZodOracle(max-output-tokens-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0035813" startTime="2026-12-24T12:21:42.8468856+00:00" endTime="2026-12-24T12:21:42.8504669+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d87f65e1-1187-416f-b223-37807fb689c5" />
+    <UnitTestResult executionId="f03b118e-666d-4c74-a278-af9fc4101474" testId="8aa94bef-1239-d9c8-faa3-e54826edae80" testName="CellMatchesZodOracle(max-tool-calls-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0032439" startTime="2026-12-24T12:21:42.8472240+00:00" endTime="2026-12-24T12:21:42.8504679+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f03b118e-666d-4c74-a278-af9fc4101474" />
+    <UnitTestResult executionId="0052f163-95d9-4b67-b4d4-79dba1626627" testId="0de9186d-9d35-bd84-9452-5620486f4321" testName="CellMatchesZodOracle(compact-threshold-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0040082" startTime="2026-12-24T12:21:42.8468862+00:00" endTime="2026-12-24T12:21:42.8508944+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0052f163-95d9-4b67-b4d4-79dba1626627" />
+    <UnitTestResult executionId="d1f1ea27-21c1-4229-99f8-f170cf2b340f" testId="e0bfd4a9-c2ec-fd52-66bf-ff4e25dc9b1f" testName="CellMatchesZodOracle(max-output-tokens-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042727" startTime="2026-12-24T12:21:42.8469575+00:00" endTime="2026-12-24T12:21:42.8512302+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d1f1ea27-21c1-4229-99f8-f170cf2b340f" />
+    <UnitTestResult executionId="0422312e-8db2-4b81-a512-1372b855032b" testId="2ad84949-46fe-21dc-d349-32523357bea0" testName="CellMatchesZodOracle(max-output-tokens-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0041271" startTime="2026-12-24T12:21:42.8470841+00:00" endTime="2026-12-24T12:21:42.8512112+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0422312e-8db2-4b81-a512-1372b855032b" />
+    <UnitTestResult executionId="03f2aae4-ec18-458e-8bc9-fe28fac306ba" testId="3d0987d1-19d9-e502-6922-7d0bc56f4b93" testName="CellMatchesZodOracle(max-output-tokens-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0049430" startTime="2026-12-24T12:21:42.8468797+00:00" endTime="2026-12-24T12:21:42.8518227+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="03f2aae4-ec18-458e-8bc9-fe28fac306ba" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-max-plus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="11a8488f-5f4c-dce2-b7ab-59f64f863586">
+      <Execution id="b15c530c-b477-40c9-a82b-108ac837a544" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f344143a-1420-96aa-003f-d82ea6429981">
+      <Execution id="c822c671-56ad-4f6e-acd3-f1f1c66b12bd" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bcf1406b-9653-0293-d7af-60e4f02d71cf">
+      <Execution id="084de93d-c0e8-471c-90f3-1136fb919276" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-neg-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3ed87e8d-b966-791a-00c1-64f07ea292b5">
+      <Execution id="1c23cbf4-1b87-4066-93c7-fd941c678465" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c5ea177f-1967-072d-b16a-ea7bb4e3e27c">
+      <Execution id="91e6f157-8b90-4495-8522-c3e59db76ee1" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-neg-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="48074380-dc56-82e4-31bf-03692873c5f3">
+      <Execution id="9c736b0b-17b9-4aaf-baaf-70d5ca0380ed" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-absent)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1f6dd06f-fb62-eaa5-273f-c0426d3f83d8">
+      <Execution id="3a7d390b-795c-479b-8067-73710b748e62" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-neg-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4a3f597f-5056-852a-48fa-98b5a68849b7">
+      <Execution id="477ab4c6-c909-49f9-9ed5-1eff9320946a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="be3a33d5-6925-9ad7-7ca8-de53293abf8f">
+      <Execution id="4d5f8574-da01-4d36-8b60-f0efae1657c6" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-neg-max-minus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0eb78ffd-3564-8be5-fda6-8fbcdfea97de">
+      <Execution id="17d3311a-8350-4d85-9af8-1afa2f8da674" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-neg-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fd0777c9-a57d-d234-f07d-634316467f22">
+      <Execution id="06a5efb0-c8c2-460c-bfe1-bd73840bd0b3" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="74fc2896-1dac-04b6-d2e9-0859386b6692">
+      <Execution id="1647d3ba-76b4-4b50-be05-7b0919289760" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="96e88bf7-223e-7c1c-1cb2-f37b61dde724">
+      <Execution id="21502da1-eda8-491b-8838-6e135bcf338d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="13cd96e3-a88d-df50-cf17-526e261ee249">
+      <Execution id="2a641a2d-62b0-4741-869e-5cf8186e9ef2" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-neg-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="505691e1-8843-b828-e0c5-71708caf073c">
+      <Execution id="c60b0962-4d70-4294-bcad-24c3870b48cc" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="26e6b617-bd60-a4f3-e486-03d8cfe00e89">
+      <Execution id="973c010f-78f7-4c41-afa2-1db85824b785" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="55c5b54b-303d-6e0f-60c2-35c200071c74">
+      <Execution id="665be771-aae9-4998-bb69-5afa4fbf1101" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-neg-max-minus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ac74d3a1-7588-0fa5-031f-084b2c0c379d">
+      <Execution id="7aec45ea-7176-4773-8a4e-67b8f88c5fed" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-neg-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="259c96df-dc6d-57d0-687d-72757c6464e2">
+      <Execution id="26f61bf5-30d7-4ad5-aa8f-cae19aa71f10" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-fraction)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7f78ad2c-69a1-47c1-c960-9ad7a9ba5cb8">
+      <Execution id="b602b0c2-045e-4fc4-801c-aea02ddf244e" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-neg-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="41250292-23f0-6609-16a5-811b999a2d7d">
+      <Execution id="11ecf426-70b8-425d-b192-81e285b8e306" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-neg-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b054a31e-7b72-a6c5-afe6-6bf82d4422e5">
+      <Execution id="5b073f68-dd5f-4cdd-88f8-228fc321313d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-neg-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="573c1b26-df0c-c4ba-e236-245f980ff4ec">
+      <Execution id="2ea85182-2d0f-44b8-af56-abb0fc66e2e3" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7266289c-f2ad-13f9-13cb-1c21f8bfaa54">
+      <Execution id="7774b041-2070-4726-a79c-90c5d659e44b" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-fraction)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2060d1b8-0620-ff0c-06fe-271524cc49f5">
+      <Execution id="1c3d41ac-9d02-4006-b15a-50ea0c29ee4a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c65dab37-1e73-6903-e0e5-fac12b05fcc1">
+      <Execution id="f12cc982-8a42-40ba-81ff-4547441124d4" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-neg-max-minus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="24f91076-48b1-9915-a753-2b7b6248aa79">
+      <Execution id="3eddf04b-4923-46cf-87e7-6332911b44d9" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="800fdeb4-bc75-0744-f5b4-ac8f703f2d15">
+      <Execution id="21486499-194d-4e3e-83ef-0eab26602693" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-neg-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="57ec05d1-790b-99da-84a9-53871f63df73">
+      <Execution id="875662b5-255d-425e-a53a-ed27842364ac" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-max-plus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="64f2fb6d-dc8c-0d97-a70b-59828a230153">
+      <Execution id="f945c5d2-ffd0-41fc-ad63-8c6b5745cb8a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-neg-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e3dcc941-b792-628a-dec1-0945d5b6d3d4">
+      <Execution id="6200dc40-a666-4522-b244-09e5ff9ce9ab" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-absent)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="58b2e0fd-7830-41ee-94a0-d1f4b937b1c0">
+      <Execution id="9818317a-6b5d-4b7f-9a34-a1d44acc1584" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-neg-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a2d36908-a8f1-3f64-31f0-31c091158351">
+      <Execution id="e9ec6848-1686-485a-8ece-8808473a5c2c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ae58eada-de27-90d9-e7d2-2999a3ff8e38">
+      <Execution id="d87f65e1-1187-416f-b223-37807fb689c5" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tool-calls-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8aa94bef-1239-d9c8-faa3-e54826edae80">
+      <Execution id="f03b118e-666d-4c74-a278-af9fc4101474" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(compact-threshold-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0de9186d-9d35-bd84-9452-5620486f4321">
+      <Execution id="0052f163-95d9-4b67-b4d4-79dba1626627" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-max-plus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e0bfd4a9-c2ec-fd52-66bf-ff4e25dc9b1f">
+      <Execution id="d1f1ea27-21c1-4229-99f8-f170cf2b340f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-absent)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2ad84949-46fe-21dc-d349-32523357bea0">
+      <Execution id="0422312e-8db2-4b81-a512-1372b855032b" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-output-tokens-fraction)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3d0987d1-19d9-e502-6922-7d0bc56f4b93">
+      <Execution id="03f2aae4-ec18-458e-8bc9-fe28fac306ba" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryResponsesTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="11a8488f-5f4c-dce2-b7ab-59f64f863586" executionId="b15c530c-b477-40c9-a82b-108ac837a544" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f344143a-1420-96aa-003f-d82ea6429981" executionId="c822c671-56ad-4f6e-acd3-f1f1c66b12bd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bcf1406b-9653-0293-d7af-60e4f02d71cf" executionId="084de93d-c0e8-471c-90f3-1136fb919276" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3ed87e8d-b966-791a-00c1-64f07ea292b5" executionId="1c23cbf4-1b87-4066-93c7-fd941c678465" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c5ea177f-1967-072d-b16a-ea7bb4e3e27c" executionId="91e6f157-8b90-4495-8522-c3e59db76ee1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="48074380-dc56-82e4-31bf-03692873c5f3" executionId="9c736b0b-17b9-4aaf-baaf-70d5ca0380ed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1f6dd06f-fb62-eaa5-273f-c0426d3f83d8" executionId="3a7d390b-795c-479b-8067-73710b748e62" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4a3f597f-5056-852a-48fa-98b5a68849b7" executionId="477ab4c6-c909-49f9-9ed5-1eff9320946a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="be3a33d5-6925-9ad7-7ca8-de53293abf8f" executionId="4d5f8574-da01-4d36-8b60-f0efae1657c6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0eb78ffd-3564-8be5-fda6-8fbcdfea97de" executionId="17d3311a-8350-4d85-9af8-1afa2f8da674" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fd0777c9-a57d-d234-f07d-634316467f22" executionId="06a5efb0-c8c2-460c-bfe1-bd73840bd0b3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="74fc2896-1dac-04b6-d2e9-0859386b6692" executionId="1647d3ba-76b4-4b50-be05-7b0919289760" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="96e88bf7-223e-7c1c-1cb2-f37b61dde724" executionId="21502da1-eda8-491b-8838-6e135bcf338d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="13cd96e3-a88d-df50-cf17-526e261ee249" executionId="2a641a2d-62b0-4741-869e-5cf8186e9ef2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="505691e1-8843-b828-e0c5-71708caf073c" executionId="c60b0962-4d70-4294-bcad-24c3870b48cc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="26e6b617-bd60-a4f3-e486-03d8cfe00e89" executionId="973c010f-78f7-4c41-afa2-1db85824b785" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="55c5b54b-303d-6e0f-60c2-35c200071c74" executionId="665be771-aae9-4998-bb69-5afa4fbf1101" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ac74d3a1-7588-0fa5-031f-084b2c0c379d" executionId="7aec45ea-7176-4773-8a4e-67b8f88c5fed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="259c96df-dc6d-57d0-687d-72757c6464e2" executionId="26f61bf5-30d7-4ad5-aa8f-cae19aa71f10" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7f78ad2c-69a1-47c1-c960-9ad7a9ba5cb8" executionId="b602b0c2-045e-4fc4-801c-aea02ddf244e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="41250292-23f0-6609-16a5-811b999a2d7d" executionId="11ecf426-70b8-425d-b192-81e285b8e306" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b054a31e-7b72-a6c5-afe6-6bf82d4422e5" executionId="5b073f68-dd5f-4cdd-88f8-228fc321313d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="573c1b26-df0c-c4ba-e236-245f980ff4ec" executionId="2ea85182-2d0f-44b8-af56-abb0fc66e2e3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7266289c-f2ad-13f9-13cb-1c21f8bfaa54" executionId="7774b041-2070-4726-a79c-90c5d659e44b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2060d1b8-0620-ff0c-06fe-271524cc49f5" executionId="1c3d41ac-9d02-4006-b15a-50ea0c29ee4a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c65dab37-1e73-6903-e0e5-fac12b05fcc1" executionId="f12cc982-8a42-40ba-81ff-4547441124d4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="24f91076-48b1-9915-a753-2b7b6248aa79" executionId="3eddf04b-4923-46cf-87e7-6332911b44d9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="800fdeb4-bc75-0744-f5b4-ac8f703f2d15" executionId="21486499-194d-4e3e-83ef-0eab26602693" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="57ec05d1-790b-99da-84a9-53871f63df73" executionId="875662b5-255d-425e-a53a-ed27842364ac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="64f2fb6d-dc8c-0d97-a70b-59828a230153" executionId="f945c5d2-ffd0-41fc-ad63-8c6b5745cb8a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e3dcc941-b792-628a-dec1-0945d5b6d3d4" executionId="6200dc40-a666-4522-b244-09e5ff9ce9ab" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="58b2e0fd-7830-41ee-94a0-d1f4b937b1c0" executionId="9818317a-6b5d-4b7f-9a34-a1d44acc1584" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a2d36908-a8f1-3f64-31f0-31c091158351" executionId="e9ec6848-1686-485a-8ece-8808473a5c2c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ae58eada-de27-90d9-e7d2-2999a3ff8e38" executionId="d87f65e1-1187-416f-b223-37807fb689c5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8aa94bef-1239-d9c8-faa3-e54826edae80" executionId="f03b118e-666d-4c74-a278-af9fc4101474" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0de9186d-9d35-bd84-9452-5620486f4321" executionId="0052f163-95d9-4b67-b4d4-79dba1626627" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e0bfd4a9-c2ec-fd52-66bf-ff4e25dc9b1f" executionId="d1f1ea27-21c1-4229-99f8-f170cf2b340f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2ad84949-46fe-21dc-d349-32523357bea0" executionId="0422312e-8db2-4b81-a512-1372b855032b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3d0987d1-19d9-e502-6922-7d0bc56f4b93" executionId="03f2aae4-ec18-458e-8bc9-fe28fac306ba" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="39" executed="39" passed="39" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,1000 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="aba1d206-3061-4bee-8a1a-62357994938a" name="lhan@CPC-lhan-AWGGLB 2026-12-24 12:06:53.2029881" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T12:06:52.1275469Z" queuing="2026-12-24T12:06:52.1275469Z" start="2026-12-24T12:06:52.1275469Z" finish="2026-12-24T12:06:53.2038447Z" />
+  <TestSettings name="default" id="ba7d0b13-c2dc-4534-9a08-dcb1544e9dff">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_12_06_53.2029881" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="f8dd863d-cc32-468d-a224-19f02b859df1" testId="0f47d1b2-ef00-2182-8c26-83932af7ec89" testName="InvalidFixtureMatchesOracle(n-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0738456" startTime="2026-12-24T12:06:52.5255252+00:00" endTime="2026-12-24T12:06:52.5993708+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f8dd863d-cc32-468d-a224-19f02b859df1" />
+    <UnitTestResult executionId="df7fb812-a519-4d91-a575-f05ee6ab5b59" testId="d4a79b25-aa0d-49ff-07f7-7d2f9a0f2ddb" testName="InvalidFixtureMatchesOracle(msg-tool-no-id)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0694652" startTime="2026-12-24T12:06:52.5303078+00:00" endTime="2026-12-24T12:06:52.5997730+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="df7fb812-a519-4d91-a575-f05ee6ab5b59" />
+    <UnitTestResult executionId="10cce13f-c706-4392-9fbb-cd599a1d49fc" testId="1aedb8b7-526a-62f8-f883-0bdd75be7b20" testName="InvalidFixtureMatchesOracle(root-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0883214" startTime="2026-12-24T12:06:52.5113552+00:00" endTime="2026-12-24T12:06:52.5996766+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="10cce13f-c706-4392-9fbb-cd599a1d49fc" />
+    <UnitTestResult executionId="219d907e-5f36-4be2-bd92-8de2a70ac22f" testId="4bfd9bad-ad2e-6505-e86f-8b6155b500f2" testName="InvalidFixtureMatchesOracle(root-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0886962" startTime="2026-12-24T12:06:52.5110450+00:00" endTime="2026-12-24T12:06:52.5997412+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="219d907e-5f36-4be2-bd92-8de2a70ac22f" />
+    <UnitTestResult executionId="2d4148d3-4ec6-4e25-8dc6-5d03c1f11f79" testId="4e21a0e3-a9bb-8b48-ca59-b4dafb29491d" testName="InvalidFixtureMatchesOracle(root-bool)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0887097" startTime="2026-12-24T12:06:52.5109939+00:00" endTime="2026-12-24T12:06:52.5997036+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2d4148d3-4ec6-4e25-8dc6-5d03c1f11f79" />
+    <UnitTestResult executionId="5cfbf193-a1c3-4e73-aa95-169ad98c9467" testId="4d73c6c7-33d6-bce3-4e00-2f154713fe78" testName="InvalidFixtureMatchesOracle(temperature-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0883669" startTime="2026-12-24T12:06:52.5111750+00:00" endTime="2026-12-24T12:06:52.5995419+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5cfbf193-a1c3-4e73-aa95-169ad98c9467" />
+    <UnitTestResult executionId="08a1d6a1-767a-4882-bfea-576dedb1d38e" testId="e92e614b-4faa-7835-9e5b-02f9d28749a6" testName="InvalidFixtureMatchesOracle(temperature-high)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0882991" startTime="2026-12-24T12:06:52.5112060+00:00" endTime="2026-12-24T12:06:52.5995051+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="08a1d6a1-767a-4882-bfea-576dedb1d38e" />
+    <UnitTestResult executionId="89a2a87d-0cdb-4d39-9aff-46bc2a0f6b85" testId="18cc7bdf-a106-5165-cebd-13879c745341" testName="InvalidFixtureMatchesOracle(root-array)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0881056" startTime="2026-12-24T12:06:52.5112792+00:00" endTime="2026-12-24T12:06:52.5993848+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="89a2a87d-0cdb-4d39-9aff-46bc2a0f6b85" />
+    <UnitTestResult executionId="f754fbd5-0014-4c74-9bc1-e852d2619d66" testId="98b14a45-ea44-d4bd-f0ba-5e5eae1ae3a6" testName="InvalidFixtureMatchesOracle(stop-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0887006" startTime="2026-12-24T12:06:52.5111283+00:00" endTime="2026-12-24T12:06:52.5998289+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f754fbd5-0014-4c74-9bc1-e852d2619d66" />
+    <UnitTestResult executionId="71834289-482a-45d8-b2ad-609c14ce802d" testId="9ca4d996-b5ae-b817-cd27-d3c9ffad0ffe" testName="InvalidFixtureMatchesOracle(ct-form)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0885884" startTime="2026-12-24T12:06:52.5109754+00:00" endTime="2026-12-24T12:06:52.5995638+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="71834289-482a-45d8-b2ad-609c14ce802d" />
+    <UnitTestResult executionId="db7fc0aa-a6e9-4c2d-9719-8476e38a9035" testId="9b01e254-da9b-fde9-7011-237e9bcd7ee8" testName="InvalidFixtureMatchesOracle(stream-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0883075" startTime="2026-12-24T12:06:52.5111107+00:00" endTime="2026-12-24T12:06:52.5994182+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="db7fc0aa-a6e9-4c2d-9719-8476e38a9035" />
+    <UnitTestResult executionId="b369d3a0-3047-4a93-a8d8-6105e9a06132" testId="32c8c542-706b-445b-bd06-a4e5566a96ad" testName="InvalidFixtureMatchesOracle(root-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0881791" startTime="2026-12-24T12:06:52.5112989+00:00" endTime="2026-12-24T12:06:52.5994780+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b369d3a0-3047-4a93-a8d8-6105e9a06132" />
+    <UnitTestResult executionId="07b81117-dcfa-4e97-82a4-aa9effb46b1e" testId="59e0a214-3757-57d8-9d31-192b21fadafd" testName="InvalidFixtureMatchesOracle(seed-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0881192" startTime="2026-12-24T12:06:52.5113222+00:00" endTime="2026-12-24T12:06:52.5994414+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="07b81117-dcfa-4e97-82a4-aa9effb46b1e" />
+    <UnitTestResult executionId="da1ffdf5-c7ef-437c-bf6b-d9e8c7bea9c7" testId="47207c2d-3d3b-28f4-a631-f76ee6426698" testName="InvalidFixtureMatchesOracle(seed-2p53)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0888461" startTime="2026-12-24T12:06:52.5110085+00:00" endTime="2026-12-24T12:06:52.5998546+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="da1ffdf5-c7ef-437c-bf6b-d9e8c7bea9c7" />
+    <UnitTestResult executionId="5a5c18b5-031a-4277-a135-36b62043384f" testId="21b77365-4002-f04c-bfcd-d1c7dd193302" testName="InvalidFixtureMatchesOracle(temperature-low)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0885312" startTime="2026-12-24T12:06:52.5110595+00:00" endTime="2026-12-24T12:06:52.5995907+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5a5c18b5-031a-4277-a135-36b62043384f" />
+    <UnitTestResult executionId="897dcecd-6340-4a79-8b1f-f79dd32bacc5" testId="6bbbe0bb-25e5-aafb-0091-c6263d0af73a" testName="InvalidFixtureMatchesOracle(response-format-text)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0885519" startTime="2026-12-24T12:06:52.5110817+00:00" endTime="2026-12-24T12:06:52.5996336+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="897dcecd-6340-4a79-8b1f-f79dd32bacc5" />
+    <UnitTestResult executionId="0a9bc79a-8f3d-4bbe-a6f1-6494dacb66de" testId="88e84bcd-387d-94b1-4dde-5c618de0ac3c" testName="InvalidFixtureMatchesOracle(thinking-2p53)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0886242" startTime="2026-12-24T12:06:52.5112399+00:00" endTime="2026-12-24T12:06:52.5998641+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0a9bc79a-8f3d-4bbe-a6f1-6494dacb66de" />
+    <UnitTestResult executionId="9f402bd6-3c6e-4449-be96-274e84344c2b" testId="5201d70f-0aeb-3cca-a0cc-b116e20812e6" testName="InvalidFixtureMatchesOracle(seed-float)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1282818" startTime="2026-12-24T12:06:52.5111444+00:00" endTime="2026-12-24T12:06:52.6394262+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9f402bd6-3c6e-4449-be96-274e84344c2b" />
+    <UnitTestResult executionId="785601dd-e2de-4f6d-97bc-efef298c9a63" testId="2970960c-45ac-8265-9960-3b1c17571a94" testName="InvalidFixtureMatchesOracle(n-neg)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1131595" startTime="2026-12-24T12:06:52.5262667+00:00" endTime="2026-12-24T12:06:52.6394262+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="785601dd-e2de-4f6d-97bc-efef298c9a63" />
+    <UnitTestResult executionId="1183ae15-c34a-46c3-b37b-9ef99a0b86ac" testId="f55af901-33ae-d9e5-8d02-47c33e123293" testName="InvalidFixtureMatchesOracle(n-float)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1119097" startTime="2026-12-24T12:06:52.5275257+00:00" endTime="2026-12-24T12:06:52.6394354+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1183ae15-c34a-46c3-b37b-9ef99a0b86ac" />
+    <UnitTestResult executionId="14bde9d9-4f32-414e-9ec0-42155148b57d" testId="96ab797b-f24b-3936-e235-9b9dce776adc" testName="InvalidFixtureMatchesOracle(thinking-float)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1055483" startTime="2026-12-24T12:06:52.5342597+00:00" endTime="2026-12-24T12:06:52.6398080+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="14bde9d9-4f32-414e-9ec0-42155148b57d" />
+    <UnitTestResult executionId="cc61f0b5-5c6d-46ea-9b17-b66057c9023c" testId="3a8228b8-369e-4b30-834c-4b03be10f5e3" testName="InvalidFixtureMatchesOracle(n-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1129115" startTime="2026-12-24T12:06:52.5269097+00:00" endTime="2026-12-24T12:06:52.6398212+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cc61f0b5-5c6d-46ea-9b17-b66057c9023c" />
+    <UnitTestResult executionId="e284f4d5-c664-4731-8725-0414736074c9" testId="9d4e4bd1-ccb7-1c23-6125-79026ced9870" testName="InvalidFixtureMatchesOracle(n-2p53)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1100704" startTime="2026-12-24T12:06:52.5297891+00:00" endTime="2026-12-24T12:06:52.6398595+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e284f4d5-c664-4731-8725-0414736074c9" />
+    <UnitTestResult executionId="a8e1cbbd-b85b-4015-b1bf-11d23321e3c2" testId="f7d5dfcf-cb94-4a49-53b9-15ba66e48a80" testName="InvalidFixtureMatchesOracle(msg-tool-calls-user)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1090051" startTime="2026-12-24T12:06:52.5307880+00:00" endTime="2026-12-24T12:06:52.6397931+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a8e1cbbd-b85b-4015-b1bf-11d23321e3c2" />
+    <UnitTestResult executionId="dd0ea9bb-e9f4-4c27-ab6e-c90a21f3927c" testId="0b90133d-7642-7e38-339f-eaf6f77b46f4" testName="InvalidFixtureMatchesOracle(msg-tool-calls-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1076015" startTime="2026-12-24T12:06:52.5323429+00:00" endTime="2026-12-24T12:06:52.6399444+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dd0ea9bb-e9f4-4c27-ab6e-c90a21f3927c" />
+    <UnitTestResult executionId="3944bc1a-0cf6-4d8e-a943-6a26e44a7658" testId="9d490ee0-3884-a4cb-22e2-7e20ab79e084" testName="InvalidFixtureMatchesOracle(msg-tool-calls-system)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1080997" startTime="2026-12-24T12:06:52.5318885+00:00" endTime="2026-12-24T12:06:52.6399882+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3944bc1a-0cf6-4d8e-a943-6a26e44a7658" />
+    <UnitTestResult executionId="e6d99097-3e16-4e39-8308-333f733bde2a" testId="9cb543d9-8196-fe1c-f173-13c0418477cf" testName="InvalidFixtureMatchesOracle(msg-tool-empty-id)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1088292" startTime="2026-12-24T12:06:52.5313275+00:00" endTime="2026-12-24T12:06:52.6401567+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e6d99097-3e16-4e39-8308-333f733bde2a" />
+    <UnitTestResult executionId="3eb194db-b627-4c29-9d7a-721e474ea585" testId="3da34843-708c-7ea5-606c-dc877a5ef0d0" testName="InvalidFixtureMatchesOracle(response-format-json-schema)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1066983" startTime="2026-12-24T12:06:52.5335127+00:00" endTime="2026-12-24T12:06:52.6402110+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3eb194db-b627-4c29-9d7a-721e474ea585" />
+    <UnitTestResult executionId="75a4eed8-c120-4af6-9351-c9e18fff040d" testId="6aeaf71d-e72e-72ac-1dbd-01a2971725ea" testName="InvalidFixtureMatchesOracle(stop-array-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1288274" startTime="2026-12-24T12:06:52.5113655+00:00" endTime="2026-12-24T12:06:52.6401929+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="75a4eed8-c120-4af6-9351-c9e18fff040d" />
+    <UnitTestResult executionId="a48321fe-68af-4495-a1db-95b30f088a81" testId="66bb2831-f3ca-ef51-474d-fbe19ac121bd" testName="InvalidFixtureMatchesOracle(msg-tool-id-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1110309" startTime="2026-12-24T12:06:52.5291442+00:00" endTime="2026-12-24T12:06:52.6401751+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a48321fe-68af-4495-a1db-95b30f088a81" />
+    <UnitTestResult executionId="5395596c-dfab-4429-813c-ffa416142d2a" testId="b02c3b0b-1cb7-6ad7-998a-0b3e72cbc508" testName="InvalidFixtureMatchesOracle(msg-tool-calls-null-user)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1120539" startTime="2026-12-24T12:06:52.5281196+00:00" endTime="2026-12-24T12:06:52.6401735+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5395596c-dfab-4429-813c-ffa416142d2a" />
+    <UnitTestResult executionId="b038eabe-e380-41fe-94ba-4f30d0c07be5" testId="d00b3dca-7987-6aa1-59e9-52d498fe472d" testName="InvalidFixtureMatchesOracle(response-format-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1077579" startTime="2026-12-24T12:06:52.5329466+00:00" endTime="2026-12-24T12:06:52.6407045+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b038eabe-e380-41fe-94ba-4f30d0c07be5" />
+    <UnitTestResult executionId="f2094673-1288-440b-8b7f-cf9c8a546320" testId="42bb37df-ee59-98ba-0ea3-5296258b43a3" testName="InvalidFixtureMatchesOracle(top-k-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0043788" startTime="2026-12-24T12:06:52.6459058+00:00" endTime="2026-12-24T12:06:52.6502846+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f2094673-1288-440b-8b7f-cf9c8a546320" />
+    <UnitTestResult executionId="f920ab4d-2254-4276-aea9-7b146e8fe0f4" testId="4402fd08-425f-f11e-656f-da119ea1fc28" testName="InvalidFixtureMatchesOracle(thinking-neg)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0048893" startTime="2026-12-24T12:06:52.6456329+00:00" endTime="2026-12-24T12:06:52.6505222+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f920ab4d-2254-4276-aea9-7b146e8fe0f4" />
+    <UnitTestResult executionId="18e3974e-da53-4f6e-a3d7-df288b5853b6" testId="1c2dddf6-8773-5229-a287-b01109ef1b02" testName="InvalidFixtureMatchesOracle(thinking-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0048037" startTime="2026-12-24T12:06:52.6457063+00:00" endTime="2026-12-24T12:06:52.6505100+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="18e3974e-da53-4f6e-a3d7-df288b5853b6" />
+    <UnitTestResult executionId="78053a29-9077-4ee8-a901-611e9d4ed09e" testId="75239df9-b743-9b51-2b43-a5a47aff745f" testName="InvalidFixtureMatchesOracle(reasoning-bad)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0050417" startTime="2026-12-24T12:06:52.6456297+00:00" endTime="2026-12-24T12:06:52.6506714+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="78053a29-9077-4ee8-a901-611e9d4ed09e" />
+    <UnitTestResult executionId="2bbe6c19-3a50-459d-8d9a-86cdb472b593" testId="3eb1faf6-5f9d-de3c-aa18-759011ecec95" testName="InvalidFixtureMatchesOracle(top-p-high)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0044335" startTime="2026-12-24T12:06:52.6462659+00:00" endTime="2026-12-24T12:06:52.6506994+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2bbe6c19-3a50-459d-8d9a-86cdb472b593" />
+    <UnitTestResult executionId="a2a33466-105e-417f-ad10-0e511d3f1f3c" testId="7f66966d-bca7-7fe6-bb5b-7f6ac63920ec" testName="InvalidFixtureMatchesOracle(reasoning-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0050723" startTime="2026-12-24T12:06:52.6456292+00:00" endTime="2026-12-24T12:06:52.6507015+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a2a33466-105e-417f-ad10-0e511d3f1f3c" />
+    <UnitTestResult executionId="f618a90d-89d2-4453-a9d3-0b0a6c4f8902" testId="94403545-6bf6-dbb2-7b64-f42b7c61c627" testName="InvalidFixtureMatchesOracle(tools-object)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0049622" startTime="2026-12-24T12:06:52.6458444+00:00" endTime="2026-12-24T12:06:52.6508066+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f618a90d-89d2-4453-a9d3-0b0a6c4f8902" />
+    <UnitTestResult executionId="f75dd044-252d-4344-ae9d-6bf0c7a16a30" testId="daa64de0-c901-912f-7530-6ee4bf4197ee" testName="InvalidFixtureMatchesOracle(top-k-plus-model-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0047067" startTime="2026-12-24T12:06:52.6460121+00:00" endTime="2026-12-24T12:06:52.6507188+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f75dd044-252d-4344-ae9d-6bf0c7a16a30" />
+    <UnitTestResult executionId="99d3814b-9379-414e-8709-835b7cb24e04" testId="be7693c7-f60e-42dc-52be-2592c875c575" testName="InvalidFixtureMatchesOracle(top-k-plus-temp)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0048986" startTime="2026-12-24T12:06:52.6462661+00:00" endTime="2026-12-24T12:06:52.6511647+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="99d3814b-9379-414e-8709-835b7cb24e04" />
+    <UnitTestResult executionId="5fd5dc94-4517-4ec5-a99c-2d2b45fdcd6c" testId="c95c4027-1be9-3a76-910a-70801c05d756" testName="InvalidFixtureMatchesOracle(top-p-low)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0045457" startTime="2026-12-24T12:06:52.6470435+00:00" endTime="2026-12-24T12:06:52.6515892+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5fd5dc94-4517-4ec5-a99c-2d2b45fdcd6c" />
+    <UnitTestResult executionId="d3fc8f49-17fe-4878-a75d-8439c7ea42a8" testId="4432de79-c365-bfcd-381b-1392f97cbb1c" testName="InvalidFixtureMatchesOracle(tools-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0058006" startTime="2026-12-24T12:06:52.6458313+00:00" endTime="2026-12-24T12:06:52.6516319+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d3fc8f49-17fe-4878-a75d-8439c7ea42a8" />
+    <UnitTestResult executionId="7462605f-9a61-40cf-9737-48134bb687d1" testId="d4aeb39f-7709-de82-8441-67a1fe08d8ce" testName="InvalidFixtureMatchesOracle(thinking-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0056205" startTime="2026-12-24T12:06:52.6457980+00:00" endTime="2026-12-24T12:06:52.6514185+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7462605f-9a61-40cf-9737-48134bb687d1" />
+    <UnitTestResult executionId="37bfd2af-3be5-4c6a-8b46-1096de1c9eb9" testId="fa54fe93-3ac9-3fd1-39c7-45906717836b" testName="InvalidFixtureMatchesOracle(top-k-plus-model-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0053986" startTime="2026-12-24T12:06:52.6465720+00:00" endTime="2026-12-24T12:06:52.6519706+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="37bfd2af-3be5-4c6a-8b46-1096de1c9eb9" />
+    <UnitTestResult executionId="c811d4b6-cfe7-486c-add0-3cb6cdd32dd2" testId="e31e74f1-eefb-5f22-cbc5-679c071aa89f" testName="InvalidFixtureMatchesOracle(top-p-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042680" startTime="2026-12-24T12:06:52.6479446+00:00" endTime="2026-12-24T12:06:52.6522126+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c811d4b6-cfe7-486c-add0-3cb6cdd32dd2" />
+    <UnitTestResult executionId="c338298f-a575-41bc-8db9-2b4239956321" testId="203f6803-7484-972e-9554-34dbf8be9f67" testName="InvalidUtf8GivesTheBadRequestBodyByteForByte" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0052988" startTime="2026-12-24T12:06:52.6494677+00:00" endTime="2026-12-24T12:06:52.6547665+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c338298f-a575-41bc-8db9-2b4239956321" />
+    <UnitTestResult executionId="1b6eda44-ecbc-4214-a0ad-967a94c55d56" testId="27196dbb-d1ac-06dc-456c-61062d5e4793" testName="InvalidFixtureMatchesOracle(user-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0038679" startTime="2026-12-24T12:06:52.6509776+00:00" endTime="2026-12-24T12:06:52.6548455+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1b6eda44-ecbc-4214-a0ad-967a94c55d56" />
+    <UnitTestResult executionId="f2d1b840-1411-49a6-aee8-f0869e9cc5d7" testId="eb9b4950-aee7-0258-682d-bac01a7abed1" testName="InvalidFixtureMatchesOracle(tool-choice-name-empty-undeclared)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0034952" startTime="2026-12-24T12:06:52.6526588+00:00" endTime="2026-12-24T12:06:52.6561540+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f2d1b840-1411-49a6-aee8-f0869e9cc5d7" />
+    <UnitTestResult executionId="d7355591-5a0d-48cf-9899-202dc0d9f721" testId="b2887b45-27b3-f6e3-46fb-c60403d75fe5" testName="InvalidFixtureMatchesOracle(top-k-plus-tool-choice)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0074426" startTime="2026-12-24T12:06:52.6487359+00:00" endTime="2026-12-24T12:06:52.6561785+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d7355591-5a0d-48cf-9899-202dc0d9f721" />
+    <UnitTestResult executionId="985857ef-26bd-4bb8-a372-ac27e5ba8385" testId="3d08a758-6b99-d313-c7af-7b5579e39470" testName="InvalidFixtureMatchesOracle(tool-choice-bad)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0041590" startTime="2026-12-24T12:06:52.6520514+00:00" endTime="2026-12-24T12:06:52.6562104+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="985857ef-26bd-4bb8-a372-ac27e5ba8385" />
+    <UnitTestResult executionId="1bf96a8d-9c02-490d-baea-94e089c13679" testId="f2706c00-1540-32d5-ebef-12a2315b52bf" testName="InvalidFixtureMatchesOracle(tool-params-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0050526" startTime="2026-12-24T12:06:52.6512399+00:00" endTime="2026-12-24T12:06:52.6562925+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1bf96a8d-9c02-490d-baea-94e089c13679" />
+    <UnitTestResult executionId="2a526078-9cf2-4055-b057-f70cea241c6f" testId="ff755c8d-bf9b-a64c-6c19-9419d79ba201" testName="InvalidFixtureMatchesOracle(tool-params-missing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0053316" startTime="2026-12-24T12:06:52.6509968+00:00" endTime="2026-12-24T12:06:52.6563284+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2a526078-9cf2-4055-b057-f70cea241c6f" />
+    <UnitTestResult executionId="ded9d504-9960-44cd-be26-c5a2c62c1a46" testId="bcd6941b-ab23-4c33-2583-20897eac12b3" testName="InvalidFixtureMatchesOracle(tool-bad-type)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0046810" startTime="2026-12-24T12:06:52.6518556+00:00" endTime="2026-12-24T12:06:52.6565366+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ded9d504-9960-44cd-be26-c5a2c62c1a46" />
+    <UnitTestResult executionId="6e86d404-cf21-40ef-8867-6832be1b7512" testId="ff4cd195-8502-4a32-b68b-aacd4b841959" testName="InvalidFixtureMatchesOracle(tool-name-missing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0048793" startTime="2026-12-24T12:06:52.6517738+00:00" endTime="2026-12-24T12:06:52.6566531+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6e86d404-cf21-40ef-8867-6832be1b7512" />
+    <UnitTestResult executionId="6f042886-6784-4d03-9918-8a97b241cc89" testId="67066ff2-e34c-0270-c4c2-c7b7d38a324e" testName="InvalidFixtureMatchesOracle(tool-choice-name-empty-declared)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0051652" startTime="2026-12-24T12:06:52.6521991+00:00" endTime="2026-12-24T12:06:52.6573643+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6f042886-6784-4d03-9918-8a97b241cc89" />
+    <UnitTestResult executionId="5b13dc2f-113b-4a1d-9ec1-68d54dd16fee" testId="8a9040a5-d2c9-23d5-d25b-152c998258c9" testName="InvalidFixtureMatchesOracle(tool-choice-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0045604" startTime="2026-12-24T12:06:52.6534119+00:00" endTime="2026-12-24T12:06:52.6579723+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5b13dc2f-113b-4a1d-9ec1-68d54dd16fee" />
+    <UnitTestResult executionId="df9cd973-b160-4f9b-9990-bb02f0aee5c3" testId="d14aa002-4e39-aae7-2ba8-56b9880aeb1f" testName="JsonContentTypeIsCaseInsensitiveAndIgnoresParameters" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0084235" startTime="2026-12-24T12:06:52.6509357+00:00" endTime="2026-12-24T12:06:52.6593592+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="df9cd973-b160-4f9b-9990-bb02f0aee5c3" />
+    <UnitTestResult executionId="a9cd5fc2-53e9-4238-a323-5e9ecddd8e36" testId="98686df0-3144-c3a3-d962-1a31208bab4b" testName="BomIsAcceptedAndNotPartOfTheParsedDocument" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0088380" startTime="2026-12-24T12:06:52.6506999+00:00" endTime="2026-12-24T12:06:52.6595379+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a9cd5fc2-53e9-4238-a323-5e9ecddd8e36" />
+    <UnitTestResult executionId="76337c7f-fbe8-491a-a3c0-b5801daf3932" testId="c5dc8d87-6338-fe19-86d2-616b86e2f23b" testName="InvalidFixtureMatchesOracle(tool-choice-object-bad-type)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0049169" startTime="2026-12-24T12:06:52.6548282+00:00" endTime="2026-12-24T12:06:52.6597451+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="76337c7f-fbe8-491a-a3c0-b5801daf3932" />
+    <UnitTestResult executionId="9b6f014f-9e48-46ce-9e2d-9ab6e3a51b15" testId="9d2bf60a-d209-a09f-c471-3287dd2fb5aa" testName="InvalidFixtureMatchesOracle(response-format-missing-type)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0146156" startTime="2026-12-24T12:06:52.6456544+00:00" endTime="2026-12-24T12:06:52.6602700+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9b6f014f-9e48-46ce-9e2d-9ab6e3a51b15" />
+    <UnitTestResult executionId="583f8bf0-bb70-4aa3-a8ef-8173650ba5f2" testId="7cfc9c55-117b-8561-e8e5-0292c0d91b23" testName="InvalidFixtureMatchesOracle(tool-choice-object-missing-fn)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042742" startTime="2026-12-24T12:06:52.6561921+00:00" endTime="2026-12-24T12:06:52.6604663+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="583f8bf0-bb70-4aa3-a8ef-8173650ba5f2" />
+    <UnitTestResult executionId="3e7bd943-ca6e-4c7a-93c3-d07a7fc3c96f" testId="f4865d86-fc3e-51c0-b316-d3ae74273863" testName="InvalidFixtureMatchesOracle(msg-tool-calls-absent-name)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0049388" startTime="2026-12-24T12:06:52.6554548+00:00" endTime="2026-12-24T12:06:52.6603936+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3e7bd943-ca6e-4c7a-93c3-d07a7fc3c96f" />
+    <UnitTestResult executionId="785c1c56-3a87-4f1b-b559-e025c61ca464" testId="76ffdab5-72da-c614-9eff-2c1cac348f4f" testName="InvalidFixtureMatchesOracle(tool-choice-undeclared)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042188" startTime="2026-12-24T12:06:52.6568970+00:00" endTime="2026-12-24T12:06:52.6611158+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="785c1c56-3a87-4f1b-b559-e025c61ca464" />
+    <UnitTestResult executionId="dc31dba0-6db7-4740-8d6c-750f9e5396af" testId="1002c922-f1ef-c8e9-14c8-85af196da7ee" testName="InvalidFixtureMatchesOracle(tool-params-type-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0100464" startTime="2026-12-24T12:06:52.6514746+00:00" endTime="2026-12-24T12:06:52.6615210+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dc31dba0-6db7-4740-8d6c-750f9e5396af" />
+    <UnitTestResult executionId="988cc097-7dde-43c5-aede-5262eae291f2" testId="effbea1b-4e67-798c-6e75-22788c83a26b" testName="InvalidFixtureMatchesOracle(tool-fn-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0040503" startTime="2026-12-24T12:06:52.6575799+00:00" endTime="2026-12-24T12:06:52.6616302+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="988cc097-7dde-43c5-aede-5262eae291f2" />
+    <UnitTestResult executionId="3046eeb1-f12f-40e0-adb0-619ad221f0c1" testId="00567a29-cf4b-1802-0043-83983a0d634a" testName="InvalidFixtureMatchesOracle(tool-missing-fn)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0041434" startTime="2026-12-24T12:06:52.6579119+00:00" endTime="2026-12-24T12:06:52.6620553+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3046eeb1-f12f-40e0-adb0-619ad221f0c1" />
+    <UnitTestResult executionId="618aa99c-3f62-4f63-9cad-7acfd9d50ae2" testId="8abc64e2-fc9f-c6b5-0834-2673ce8edd75" testName="InvalidFixtureMatchesOracle(tool-desc-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0052624" startTime="2026-12-24T12:06:52.6569967+00:00" endTime="2026-12-24T12:06:52.6622591+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="618aa99c-3f62-4f63-9cad-7acfd9d50ae2" />
+    <UnitTestResult executionId="dfdb0e99-cd7f-4a3d-92ba-8e270ad5c24c" testId="bb605f81-c71e-c880-3d25-1f3737f1bc31" testName="InvalidFixtureMatchesOracle(tool-name-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0039703" startTime="2026-12-24T12:06:52.6582866+00:00" endTime="2026-12-24T12:06:52.6622569+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dfdb0e99-cd7f-4a3d-92ba-8e270ad5c24c" />
+    <UnitTestResult executionId="75e9bd03-8d36-4e56-8a42-038e1a2ec2e4" testId="3d7d1ea8-75fc-3155-1a91-a748572184cc" testName="InvalidFixtureMatchesOracle(tool-choice-undeclared-plus-ok-tools)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0048276" startTime="2026-12-24T12:06:52.6568026+00:00" endTime="2026-12-24T12:06:52.6616302+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="75e9bd03-8d36-4e56-8a42-038e1a2ec2e4" />
+    <UnitTestResult executionId="77b33882-7bd3-4687-ba83-81c11e964faf" testId="6171c724-0764-095e-1dcd-9c740d36e5a5" testName="IntegerDomainMatchesZod" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0115523" startTime="2026-12-24T12:06:52.6508923+00:00" endTime="2026-12-24T12:06:52.6624446+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="77b33882-7bd3-4687-ba83-81c11e964faf" />
+    <UnitTestResult executionId="26a0fb7c-9a29-4ca8-a450-bc9edd0b943a" testId="d4db09aa-acb1-541b-9902-240aa1bd5d34" testName="InvalidFixtureMatchesOracle(tool-choice-only-in-functions-with-tools)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0036921" startTime="2026-12-24T12:06:52.6596474+00:00" endTime="2026-12-24T12:06:52.6633395+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="26a0fb7c-9a29-4ca8-a450-bc9edd0b943a" />
+    <UnitTestResult executionId="b7b4793c-9558-4722-8791-e4f9acd4f874" testId="89d27e5c-0369-1bec-6aa7-71f9dbafabef" testName="InvalidFixtureMatchesOracle(tool-choice-undeclared-with-tools-and-functions)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0064983" startTime="2026-12-24T12:06:52.6568680+00:00" endTime="2026-12-24T12:06:52.6633663+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b7b4793c-9558-4722-8791-e4f9acd4f874" />
+    <UnitTestResult executionId="f6c87a03-e0fe-4d1f-961f-751b02366eec" testId="78d57306-b7c9-acb0-6f04-84cc0da31833" testName="InvalidFixtureMatchesOracle(legacy-function-call-type-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0037851" startTime="2026-12-24T12:06:52.6610639+00:00" endTime="2026-12-24T12:06:52.6648490+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f6c87a03-e0fe-4d1f-961f-751b02366eec" />
+    <UnitTestResult executionId="0ee1eb12-0ba3-439b-9240-0d52f672a12c" testId="4efcf757-90aa-1bea-ccde-17c098ee94f1" testName="InvalidFixtureMatchesOracle(msg-tool-call-name-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0051069" startTime="2026-12-24T12:06:52.6599577+00:00" endTime="2026-12-24T12:06:52.6650646+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0ee1eb12-0ba3-439b-9240-0d52f672a12c" />
+    <UnitTestResult executionId="1f9de304-d859-410e-94ab-987c00b9a48b" testId="7255bfb1-dd6f-1125-e237-34b5115c7715" testName="InvalidFixtureMatchesOracle(msg-tool-call-missing-fn)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0049891" startTime="2026-12-24T12:06:52.6600885+00:00" endTime="2026-12-24T12:06:52.6650776+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1f9de304-d859-410e-94ab-987c00b9a48b" />
+    <UnitTestResult executionId="7c748ca9-4662-4fdd-a6c5-7f2c032562d6" testId="41ef9be2-f1ce-6ffd-6996-e0e64924c1c5" testName="InvalidFixtureMatchesOracle(legacy-function-call-undeclared-with-functions)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0040099" startTime="2026-12-24T12:06:52.6610596+00:00" endTime="2026-12-24T12:06:52.6650695+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7c748ca9-4662-4fdd-a6c5-7f2c032562d6" />
+    <UnitTestResult executionId="369c86e6-bf7a-44bb-8932-a814c5b90c84" testId="1dd1de80-c5db-4775-ecea-9d4f75e3b738" testName="InvalidFixtureMatchesOracle(legacy-function-no-name)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0039968" startTime="2026-12-24T12:06:52.6618817+00:00" endTime="2026-12-24T12:06:52.6658785+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="369c86e6-bf7a-44bb-8932-a814c5b90c84" />
+    <UnitTestResult executionId="c70739c9-4f39-4a01-8d4a-61ae1a67d129" testId="ba837f20-f3fc-880e-7728-bd5f74e8050c" testName="InvalidFixtureMatchesOracle(legacy-functions-name-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0037827" startTime="2026-12-24T12:06:52.6623468+00:00" endTime="2026-12-24T12:06:52.6661295+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c70739c9-4f39-4a01-8d4a-61ae1a67d129" />
+    <UnitTestResult executionId="4fb02abf-b482-4aa6-a99a-bc6f6c0f0e2f" testId="283dfb53-ca82-ec95-9601-602df9495f52" testName="InvalidFixtureMatchesOracle(legacy-function-empty-name)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0044344" startTime="2026-12-24T12:06:52.6618728+00:00" endTime="2026-12-24T12:06:52.6663072+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4fb02abf-b482-4aa6-a99a-bc6f6c0f0e2f" />
+    <UnitTestResult executionId="d5c98d15-f93d-4c85-941e-e7186b322e9d" testId="fa8105e6-435d-d61f-6bb2-6865d73a4e71" testName="InvalidFixtureMatchesOracle(tool-choice-name-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0136323" startTime="2026-12-24T12:06:52.6527964+00:00" endTime="2026-12-24T12:06:52.6664287+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d5c98d15-f93d-4c85-941e-e7186b322e9d" />
+    <UnitTestResult executionId="750145cf-8610-446a-b95c-2b47f6f228b0" testId="ed2648f2-401b-6d3b-ee16-9bbbbdaf8324" testName="InvalidFixtureMatchesOracle(legacy-orphan-function)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0038372" startTime="2026-12-24T12:06:52.6628123+00:00" endTime="2026-12-24T12:06:52.6666495+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="750145cf-8610-446a-b95c-2b47f6f228b0" />
+    <UnitTestResult executionId="82168e0e-a0e0-4340-a1b8-913cfc0784be" testId="12cd13e2-e3b5-2193-d28c-9abfbc362082" testName="InvalidFixtureMatchesOracle(logit-bias-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0032027" startTime="2026-12-24T12:06:52.6635755+00:00" endTime="2026-12-24T12:06:52.6667782+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="82168e0e-a0e0-4340-a1b8-913cfc0784be" />
+    <UnitTestResult executionId="1e5c3148-6c36-4fd7-8c78-fd002c4385e9" testId="d818ada5-c850-89fc-0695-b13f17afb22e" testName="InvalidFixtureMatchesOracle(logit-bias-key)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0041314" startTime="2026-12-24T12:06:52.6631368+00:00" endTime="2026-12-24T12:06:52.6672682+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1e5c3148-6c36-4fd7-8c78-fd002c4385e9" />
+    <UnitTestResult executionId="d5aef273-a86d-4b8c-be2b-83bba7ce099d" testId="0a05ad1a-c097-a5ab-41a4-dab23dd3c632" testName="InvalidFixtureMatchesOracle(legacy-functions-params-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0050614" startTime="2026-12-24T12:06:52.6625348+00:00" endTime="2026-12-24T12:06:52.6675962+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d5aef273-a86d-4b8c-be2b-83bba7ce099d" />
+    <UnitTestResult executionId="631fa514-f796-447c-8949-eea5265f7052" testId="2f4bf295-05a5-f495-74b5-a5a8b03d3a38" testName="InvalidFixtureMatchesOracle(logit-bias-value-low)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0030760" startTime="2026-12-24T12:06:52.6648952+00:00" endTime="2026-12-24T12:06:52.6679712+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="631fa514-f796-447c-8949-eea5265f7052" />
+    <UnitTestResult executionId="28c9d1f3-17e3-4d72-9a5e-ad2def4c4c45" testId="ca4bfc60-e9a6-02a0-939a-f7e9d8737f23" testName="ValidEnumAndBoundaryValuesAreAccepted" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0099914" startTime="2026-12-24T12:06:52.6597182+00:00" endTime="2026-12-24T12:06:52.6697096+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="28c9d1f3-17e3-4d72-9a5e-ad2def4c4c45" />
+    <UnitTestResult executionId="ed2d5a8e-ec0c-42f5-9599-59d98aee9c86" testId="26ecc582-6fc6-fdf3-d3df-601ad2bbe3b3" testName="InvalidFixtureMatchesOracle(legacy-functions-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0077579" startTime="2026-12-24T12:06:52.6628096+00:00" endTime="2026-12-24T12:06:52.6705675+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ed2d5a8e-ec0c-42f5-9599-59d98aee9c86" />
+    <UnitTestResult executionId="1c74b524-8799-4c44-bd1e-49a763d566c6" testId="51047bb1-63a9-f7dc-c027-01a9b49340d3" testName="InvalidFixtureMatchesOracle(legacy-function-call-undeclared)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0084310" startTime="2026-12-24T12:06:52.6611659+00:00" endTime="2026-12-24T12:06:52.6695969+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1c74b524-8799-4c44-bd1e-49a763d566c6" />
+    <UnitTestResult executionId="fdf780d2-c909-4576-bcd5-d8b6cfda0714" testId="2061246d-2f35-8cdd-c4ac-f448bcbf6d99" testName="InvalidFixtureMatchesOracle(logprobs-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0031857" startTime="2026-12-24T12:06:52.6676623+00:00" endTime="2026-12-24T12:06:52.6708480+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fdf780d2-c909-4576-bcd5-d8b6cfda0714" />
+    <UnitTestResult executionId="d39009da-ff3e-401e-b3bc-e35db848f776" testId="cefed818-2ffd-cc73-abfe-45b5a4550876" testName="InvalidFixtureMatchesOracle(legacy-function-call-name-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0031684" startTime="2026-12-24T12:06:52.6681640+00:00" endTime="2026-12-24T12:06:52.6713324+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d39009da-ff3e-401e-b3bc-e35db848f776" />
+    <UnitTestResult executionId="8ce31e5a-b24c-44bf-bb74-d6f034c4d6af" testId="1045a25c-d755-071f-b76c-024418555a76" testName="InvalidFixtureMatchesOracle(legacy-function-call-bad-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0035795" startTime="2026-12-24T12:06:52.6681955+00:00" endTime="2026-12-24T12:06:52.6717750+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8ce31e5a-b24c-44bf-bb74-d6f034c4d6af" />
+    <UnitTestResult executionId="e9434c5b-5736-4627-aed4-9fa53a887fc0" testId="a3594e6e-869d-3e69-cbd8-9cbd07d0520e" testName="InvalidFixtureMatchesOracle(logit-bias-value-high)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0082790" startTime="2026-12-24T12:06:52.6639922+00:00" endTime="2026-12-24T12:06:52.6722712+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e9434c5b-5736-4627-aed4-9fa53a887fc0" />
+    <UnitTestResult executionId="62980a46-7307-4d75-9635-662dbdac61e7" testId="74219b20-37c6-4138-5167-720fc210638f" testName="InvalidFixtureMatchesOracle(duplicate-message)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0033775" startTime="2026-12-24T12:06:52.6695424+00:00" endTime="2026-12-24T12:06:52.6729199+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="62980a46-7307-4d75-9635-662dbdac61e7" />
+    <UnitTestResult executionId="f18b2bf8-c333-4f36-b8cf-414f7c52e8e9" testId="00227395-ea43-b581-ddf0-12cb54dd73f5" testName="InvalidFixtureMatchesOracle(legacy-functions-params-type-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0109928" startTime="2026-12-24T12:06:52.6627900+00:00" endTime="2026-12-24T12:06:52.6737828+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f18b2bf8-c333-4f36-b8cf-414f7c52e8e9" />
+    <UnitTestResult executionId="59e5d769-3753-4853-b87f-c6344e9db531" testId="349110d8-9aef-3727-a503-928b6535c94f" testName="InvalidFixtureMatchesOracle(ct-text)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0050305" startTime="2026-12-24T12:06:52.6688722+00:00" endTime="2026-12-24T12:06:52.6739027+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="59e5d769-3753-4853-b87f-c6344e9db531" />
+    <UnitTestResult executionId="244ba457-57e9-45b0-8da0-f3c303c57860" testId="5cb3e30d-8b8d-9ea0-0e29-b590e179d23e" testName="InvalidFixtureMatchesOracle(duplicate-top-level)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0044912" startTime="2026-12-24T12:06:52.6697392+00:00" endTime="2026-12-24T12:06:52.6742304+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="244ba457-57e9-45b0-8da0-f3c303c57860" />
+    <UnitTestResult executionId="b3c29088-6183-48ce-9cc8-c1958c04b194" testId="170e8163-5e1a-89f7-1cc2-0f62ea5f3c15" testName="InvalidFixtureMatchesOracle(ct-missing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0052716" startTime="2026-12-24T12:06:52.6692515+00:00" endTime="2026-12-24T12:06:52.6745231+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b3c29088-6183-48ce-9cc8-c1958c04b194" />
+    <UnitTestResult executionId="a7925123-a360-434b-adf0-9a05b2b3a0a7" testId="4d4c0022-0b58-2d08-9bb9-dde8f5e19ce5" testName="InvalidFixtureMatchesOracle(legacy-function-call-name-missing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0073114" startTime="2026-12-24T12:06:52.6672454+00:00" endTime="2026-12-24T12:06:52.6745568+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a7925123-a360-434b-adf0-9a05b2b3a0a7" />
+    <UnitTestResult executionId="fc81244e-3053-434e-9189-3dcc91c76eaf" testId="856a8049-3c02-1f6d-322c-2096619806e9" testName="InvalidFixtureMatchesOracle(ct-titlecase-invalid)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0061942" startTime="2026-12-24T12:06:52.6690142+00:00" endTime="2026-12-24T12:06:52.6752084+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fc81244e-3053-434e-9189-3dcc91c76eaf" />
+    <UnitTestResult executionId="9398aace-997c-4c7b-9ea0-6fdca89d1076" testId="495d2228-801c-f445-bb36-8bb09ef09fcc" testName="InvalidFixtureMatchesOracle(functions-tool-choice-undeclared)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0039545" startTime="2026-12-24T12:06:52.6715947+00:00" endTime="2026-12-24T12:06:52.6755492+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9398aace-997c-4c7b-9ea0-6fdca89d1076" />
+    <UnitTestResult executionId="bff22e90-57a7-49c4-ae75-6a280a861509" testId="872a179e-4b37-386f-db08-e584cc6c3a6e" testName="InvalidFixtureMatchesOracle(logit-bias-value-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0085059" startTime="2026-12-24T12:06:52.6670663+00:00" endTime="2026-12-24T12:06:52.6755722+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bff22e90-57a7-49c4-ae75-6a280a861509" />
+    <UnitTestResult executionId="a2046b4c-8266-4cb6-a02f-aa59608acd4f" testId="a52d09ac-f5c7-64a0-eb8c-9a7b6e7920e4" testName="InvalidFixtureMatchesOracle(legacy-assistant-fc-args-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0051008" startTime="2026-12-24T12:06:52.6720815+00:00" endTime="2026-12-24T12:06:52.6771823+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a2046b4c-8266-4cb6-a02f-aa59608acd4f" />
+    <UnitTestResult executionId="58a99aab-1f73-4a71-a888-2273ddb764e8" testId="d712a654-804e-ec7c-88a0-ba71bc116d05" testName="InvalidFixtureMatchesOracle(ct-text-malformed)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0085626" startTime="2026-12-24T12:06:52.6688001+00:00" endTime="2026-12-24T12:06:52.6773627+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="58a99aab-1f73-4a71-a888-2273ddb764e8" />
+    <UnitTestResult executionId="a782addb-eeae-4c9e-9857-356da837d267" testId="3c3d7813-f6fc-6158-6da6-e5b9b00c32b9" testName="InvalidFixtureMatchesOracle(legacy-assistant-fc-name-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0058768" startTime="2026-12-24T12:06:52.6721064+00:00" endTime="2026-12-24T12:06:52.6779832+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a782addb-eeae-4c9e-9857-356da837d267" />
+    <UnitTestResult executionId="ba4c2fa2-79f8-471f-8782-08288b3b2efa" testId="a3f9f257-a189-0224-881b-839f1bc942bb" testName="InvalidFixtureMatchesOracle(malformed-comment)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0044765" startTime="2026-12-24T12:06:52.6744110+00:00" endTime="2026-12-24T12:06:52.6788875+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ba4c2fa2-79f8-471f-8782-08288b3b2efa" />
+    <UnitTestResult executionId="77514ccb-04e6-4347-b78c-527414a778d3" testId="5e39e16a-86ec-b17b-b436-8ddf618ffcff" testName="InvalidFixtureMatchesOracle(malformed-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0043429" startTime="2026-12-24T12:06:52.6745779+00:00" endTime="2026-12-24T12:06:52.6789208+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="77514ccb-04e6-4347-b78c-527414a778d3" />
+    <UnitTestResult executionId="e1bd33d0-efae-4b04-b7a1-2b9096f2ed08" testId="386db17c-ffc3-b4e3-d4ef-80f85823109f" testName="InvalidFixtureMatchesOracle(malformed-not-json)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0045058" startTime="2026-12-24T12:06:52.6747580+00:00" endTime="2026-12-24T12:06:52.6792638+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e1bd33d0-efae-4b04-b7a1-2b9096f2ed08" />
+    <UnitTestResult executionId="c0e769fa-f4fb-475e-956c-ddbd2d9cb97a" testId="83c933cd-800e-bdac-c031-c86d6e4ed512" testName="InvalidFixtureMatchesOracle(msg-content-image-detail-bad)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0058029" startTime="2026-12-24T12:06:52.6748166+00:00" endTime="2026-12-24T12:06:52.6806195+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c0e769fa-f4fb-475e-956c-ddbd2d9cb97a" />
+    <UnitTestResult executionId="f9cda531-ca5e-4614-b342-f41664b5663e" testId="2a73b01e-8b0a-dec9-c038-9100a18cf833" testName="InvalidFixtureMatchesOracle(legacy-assistant-fc-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0074156" startTime="2026-12-24T12:06:52.6732244+00:00" endTime="2026-12-24T12:06:52.6806400+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f9cda531-ca5e-4614-b342-f41664b5663e" />
+    <UnitTestResult executionId="e441eca6-dbc7-4080-b93c-9f5755470261" testId="7238d065-28e7-1021-e13d-f6cd36dc2dba" testName="InvalidFixtureMatchesOracle(msg-content-image-missing-url)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0047297" startTime="2026-12-24T12:06:52.6760249+00:00" endTime="2026-12-24T12:06:52.6807546+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e441eca6-dbc7-4080-b93c-9f5755470261" />
+    <UnitTestResult executionId="fc0055b1-4be9-4566-b540-6ab405693690" testId="1581faae-9aa8-635f-8d78-4743aaedbfda" testName="InvalidFixtureMatchesOracle(msg-content-image-detail-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0048329" startTime="2026-12-24T12:06:52.6759405+00:00" endTime="2026-12-24T12:06:52.6807734+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fc0055b1-4be9-4566-b540-6ab405693690" />
+    <UnitTestResult executionId="cfb80b29-f2dc-4efd-a983-8cd7fcc21ec5" testId="9626ec1b-aefb-0766-a2e2-84fc5b77d3e2" testName="InvalidFixtureMatchesOracle(msg-content-missing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0038834" startTime="2026-12-24T12:06:52.6771482+00:00" endTime="2026-12-24T12:06:52.6810316+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cfb80b29-f2dc-4efd-a983-8cd7fcc21ec5" />
+    <UnitTestResult executionId="356cb1a2-8e31-43b9-a768-c9ed62e087c3" testId="4fa629fa-1fa0-2b56-72d5-67c4692f13e2" testName="InvalidFixtureMatchesOracle(ct-missing-malformed)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0131355" startTime="2026-12-24T12:06:52.6687013+00:00" endTime="2026-12-24T12:06:52.6818368+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="356cb1a2-8e31-43b9-a768-c9ed62e087c3" />
+    <UnitTestResult executionId="c29f9dda-29ea-4333-8c5c-e823a6fa57e4" testId="ea74fcee-9fe2-1076-7597-48b3840d8a4b" testName="InvalidFixtureMatchesOracle(msg-content-part-object-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042065" startTime="2026-12-24T12:06:52.6777862+00:00" endTime="2026-12-24T12:06:52.6819927+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c29f9dda-29ea-4333-8c5c-e823a6fa57e4" />
+    <UnitTestResult executionId="3cac8cba-b8e7-4e66-b173-94d339d8418c" testId="5c99afd2-c8fb-f44c-287d-beb8174e46fc" testName="InvalidFixtureMatchesOracle(msg-many-issues)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0036796" startTime="2026-12-24T12:06:52.6784464+00:00" endTime="2026-12-24T12:06:52.6821260+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3cac8cba-b8e7-4e66-b173-94d339d8418c" />
+    <UnitTestResult executionId="670b3b64-c64b-4396-9d95-e94bf9e39cbe" testId="178ea03e-779b-d147-8d5f-56c1c077024f" testName="InvalidFixtureMatchesOracle(msg-content-text-part-missing-text)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0036914" startTime="2026-12-24T12:06:52.6784346+00:00" endTime="2026-12-24T12:06:52.6821260+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="670b3b64-c64b-4396-9d95-e94bf9e39cbe" />
+    <UnitTestResult executionId="feba5421-d160-4044-9686-ab744ed888b5" testId="d45fa26a-332a-abb3-b704-8ea100d4cef0" testName="InvalidFixtureMatchesOracle(msg-name-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0032563" startTime="2026-12-24T12:06:52.6790250+00:00" endTime="2026-12-24T12:06:52.6822813+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="feba5421-d160-4044-9686-ab744ed888b5" />
+    <UnitTestResult executionId="88b0413b-89d7-4330-9afe-bc2c85bf8e35" testId="74dbfdad-ded9-0df3-f096-d81b479b1300" testName="InvalidFixtureMatchesOracle(msg-role-bad)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0032051" startTime="2026-12-24T12:06:52.6793521+00:00" endTime="2026-12-24T12:06:52.6825572+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="88b0413b-89d7-4330-9afe-bc2c85bf8e35" />
+    <UnitTestResult executionId="4b09321a-b6e7-48db-9297-89e33614967b" testId="d60b76a3-779e-e812-552a-295b761a339c" testName="InvalidFixtureMatchesOracle(msg-content-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0049407" startTime="2026-12-24T12:06:52.6777404+00:00" endTime="2026-12-24T12:06:52.6826811+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4b09321a-b6e7-48db-9297-89e33614967b" />
+    <UnitTestResult executionId="0b7cf710-52d2-4f04-93d6-ba8f059e5d94" testId="fa9330d0-b48f-46f1-30f5-2091259c9bc8" testName="InvalidFixtureMatchesOracle(legacy-function-call-declared-with-tools)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0037652" startTime="2026-12-24T12:06:52.6741656+00:00" endTime="2026-12-24T12:06:52.6779308+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0b7cf710-52d2-4f04-93d6-ba8f059e5d94" />
+    <UnitTestResult executionId="5e237e99-7d2d-4120-a6b6-a0a0a5c39655" testId="be976dd8-ac2a-87e0-d3d3-de63e11becb7" testName="InvalidFixtureMatchesOracle(legacy-assistant-fc-name-missing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0049646" startTime="2026-12-24T12:06:52.6725527+00:00" endTime="2026-12-24T12:06:52.6775173+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5e237e99-7d2d-4120-a6b6-a0a0a5c39655" />
+    <UnitTestResult executionId="1ac70be9-6a59-4e6e-851b-cbf6865522ab" testId="e6dc4b83-08d7-e560-ba3c-40af39faa393" testName="InvalidFixtureMatchesOracle(msg-content-input-audio)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0077531" startTime="2026-12-24T12:06:52.6763000+00:00" endTime="2026-12-24T12:06:52.6840531+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1ac70be9-6a59-4e6e-851b-cbf6865522ab" />
+    <UnitTestResult executionId="85d35c1c-e9dc-4d78-ade9-e38afc16bcda" testId="738433cf-f9e2-646a-65c1-85eca6790c92" testName="InvalidFixtureMatchesOracle(msg-role-missing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0046654" startTime="2026-12-24T12:06:52.6797060+00:00" endTime="2026-12-24T12:06:52.6843714+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="85d35c1c-e9dc-4d78-ade9-e38afc16bcda" />
+    <UnitTestResult executionId="a6eab1ca-b74c-48b0-ae83-eaeda8e1fb1f" testId="1ad0993d-eee4-d06a-db38-dbff385ee03d" testName="InvalidFixtureMatchesOracle(msg-content-empty-obj)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0026515" startTime="2026-12-24T12:06:52.6826915+00:00" endTime="2026-12-24T12:06:52.6853430+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a6eab1ca-b74c-48b0-ae83-eaeda8e1fb1f" />
+    <UnitTestResult executionId="efc9e89c-c907-4592-b0e4-85a1c4529ca8" testId="e5719e80-436d-b8be-953f-2b2e474676dc" testName="InvalidFixtureMatchesOracle(msg-tool-call-bad-type)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0033509" startTime="2026-12-24T12:06:52.6827163+00:00" endTime="2026-12-24T12:06:52.6860672+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="efc9e89c-c907-4592-b0e4-85a1c4529ca8" />
+    <UnitTestResult executionId="03602898-3919-4453-8098-e40ac2d2889f" testId="1713e09e-2ee8-7b06-df8e-3496b9fb9ab2" testName="InvalidFixtureMatchesOracle(msg-tool-call-args-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0175390" startTime="2026-12-24T12:06:52.6803118+00:00" endTime="2026-12-24T12:06:52.6978508+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="03602898-3919-4453-8098-e40ac2d2889f" />
+    <UnitTestResult executionId="0ac35c21-70b7-4fd2-84ff-8cb74cf7f999" testId="0e0203fa-4541-008b-7591-5f6d0c4572d4" testName="InvalidFixtureMatchesOracle(model-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0149731" startTime="2026-12-24T12:06:52.6831522+00:00" endTime="2026-12-24T12:06:52.6981253+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0ac35c21-70b7-4fd2-84ff-8cb74cf7f999" />
+    <UnitTestResult executionId="35e37110-f54e-4072-a4e9-e2d5ff2ef74b" testId="745e8eb0-5022-5d5f-5ca6-1321e4c2caa8" testName="InvalidFixtureMatchesOracle(max-tokens-float)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0140157" startTime="2026-12-24T12:06:52.6845627+00:00" endTime="2026-12-24T12:06:52.6985784+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="35e37110-f54e-4072-a4e9-e2d5ff2ef74b" />
+    <UnitTestResult executionId="77165e41-465a-4647-989d-e963ec47fce9" testId="e6cb1c8b-2801-250e-74ea-4656df114909" testName="InvalidFixtureMatchesOracle(max-tokens-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0145656" startTime="2026-12-24T12:06:52.6847397+00:00" endTime="2026-12-24T12:06:52.6993053+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="77165e41-465a-4647-989d-e963ec47fce9" />
+    <UnitTestResult executionId="4314244d-f225-4d20-85a6-0ad294a52b80" testId="220b56f1-2b3c-8283-f1ba-d2515a662787" testName="InvalidFixtureMatchesOracle(max-tokens-1e20)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0154189" startTime="2026-12-24T12:06:52.6843010+00:00" endTime="2026-12-24T12:06:52.6997199+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4314244d-f225-4d20-85a6-0ad294a52b80" />
+    <UnitTestResult executionId="3c680632-0751-4faa-a237-fe7d845f5e05" testId="81ca9b1c-04ff-735f-aead-2819ce114459" testName="InvalidFixtureMatchesOracle(msg-content-array-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0171022" startTime="2026-12-24T12:06:52.6828852+00:00" endTime="2026-12-24T12:06:52.6999874+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c680632-0751-4faa-a237-fe7d845f5e05" />
+    <UnitTestResult executionId="ad9839a2-4bd3-42b2-b3c6-16cf29527dbd" testId="98c879c1-7566-a46f-3ccb-99fb0863e9bb" testName="InvalidFixtureMatchesOracle(max-tokens-2p53)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0162861" startTime="2026-12-24T12:06:52.6845151+00:00" endTime="2026-12-24T12:06:52.7008012+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ad9839a2-4bd3-42b2-b3c6-16cf29527dbd" />
+    <UnitTestResult executionId="d75fefaa-a6ce-4521-a21c-bd5d8017f63f" testId="ac7568be-3855-499e-e2a1-7e9adc6c40d4" testName="InvalidFixtureMatchesOracle(mct-negative)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0145365" startTime="2026-12-24T12:06:52.6863871+00:00" endTime="2026-12-24T12:06:52.7009236+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d75fefaa-a6ce-4521-a21c-bd5d8017f63f" />
+    <UnitTestResult executionId="588404f3-a3c1-48dd-8958-7c53d08e9453" testId="afe35159-2d62-8b68-9d2c-aa61a745f698" testName="InvalidFixtureMatchesOracle(mct-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0146265" startTime="2026-12-24T12:06:52.6871554+00:00" endTime="2026-12-24T12:06:52.7017819+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="588404f3-a3c1-48dd-8958-7c53d08e9453" />
+    <UnitTestResult executionId="204a40c7-9b4d-46ab-b935-b82120a4ed5c" testId="ec8b6ebf-abe4-f3b2-28b8-c05c8aab4ca7" testName="InvalidFixtureMatchesOracle(messages-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0028843" startTime="2026-12-24T12:06:52.6994864+00:00" endTime="2026-12-24T12:06:52.7023707+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="204a40c7-9b4d-46ab-b935-b82120a4ed5c" />
+    <UnitTestResult executionId="110293a6-3f52-4497-bb85-34339b44a24d" testId="b3df83fe-3eb6-61b7-8a70-62bacf1a8f3e" testName="InvalidFixtureMatchesOracle(model-missing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0036757" startTime="2026-12-24T12:06:52.6989065+00:00" endTime="2026-12-24T12:06:52.7025822+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="110293a6-3f52-4497-bb85-34339b44a24d" />
+    <UnitTestResult executionId="04cd234e-8347-4172-8f0c-b9916eecbcc2" testId="6925e082-7822-8eb5-f057-fda0a3f2cbce" testName="InvalidFixtureMatchesOracle(malformed-trailing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0188527" startTime="2026-12-24T12:06:52.6838058+00:00" endTime="2026-12-24T12:06:52.7026585+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="04cd234e-8347-4172-8f0c-b9916eecbcc2" />
+    <UnitTestResult executionId="e3f75d8c-06d8-4ce4-a284-9a3a8a2649d7" testId="e5355a1b-3bf1-7105-3494-1d98efa323e0" testName="InvalidFixtureMatchesOracle(messages-missing)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0032420" startTime="2026-12-24T12:06:52.7001079+00:00" endTime="2026-12-24T12:06:52.7033499+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e3f75d8c-06d8-4ce4-a284-9a3a8a2649d7" />
+    <UnitTestResult executionId="3d710dea-c21a-4c58-b115-3149aca9db5f" testId="966a435b-2ed1-b23f-dde3-0c96f0e6230a" testName="InvalidFixtureMatchesOracle(mct-type-object)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0047294" startTime="2026-12-24T12:06:52.6986889+00:00" endTime="2026-12-24T12:06:52.7034183+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3d710dea-c21a-4c58-b115-3149aca9db5f" />
+    <UnitTestResult executionId="e490c981-201b-4e77-bb03-c199b637c3ef" testId="751b84bd-b46a-0ec7-7ee3-690f9f849bd5" testName="InvalidFixtureMatchesOracle(msg-tool-call-missing-id)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0181861" startTime="2026-12-24T12:06:52.6854056+00:00" endTime="2026-12-24T12:06:52.7035917+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e490c981-201b-4e77-bb03-c199b637c3ef" />
+    <UnitTestResult executionId="11954059-1d9f-4e09-a893-8ebd230af1cb" testId="4024d611-1c84-6bec-a8bf-d5c377f6b3e8" testName="InvalidFixtureMatchesOracle(mct-2p53)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0176549" startTime="2026-12-24T12:06:52.6860517+00:00" endTime="2026-12-24T12:06:52.7037066+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="11954059-1d9f-4e09-a893-8ebd230af1cb" />
+    <UnitTestResult executionId="2807d73f-ca44-407d-ad79-a864823341fd" testId="1d47d83d-d9c5-7c5b-fc5c-dee9eb2f5826" testName="InvalidFixtureMatchesOracle(msg-tool-call-id-number)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0216167" startTime="2026-12-24T12:06:52.6827524+00:00" endTime="2026-12-24T12:06:52.7043691+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2807d73f-ca44-407d-ad79-a864823341fd" />
+    <UnitTestResult executionId="c2e2c0a0-59ac-43b2-a5d9-12413ff23503" testId="27916933-5878-711a-46d5-d8986f422e0f" testName="InvalidFixtureMatchesOracle(model-empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0033711" startTime="2026-12-24T12:06:52.7010329+00:00" endTime="2026-12-24T12:06:52.7044040+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c2e2c0a0-59ac-43b2-a5d9-12413ff23503" />
+    <UnitTestResult executionId="773e0ad7-edee-4a77-96e9-b918ebf11717" testId="7bcf9b03-b759-97a9-773f-f601df180f67" testName="InvalidFixtureMatchesOracle(max-tokens-neg)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0198598" startTime="2026-12-24T12:06:52.6846503+00:00" endTime="2026-12-24T12:06:52.7045101+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="773e0ad7-edee-4a77-96e9-b918ebf11717" />
+    <UnitTestResult executionId="56940e3a-aa50-49fc-8207-bf3229016eab" testId="5ea34791-8116-adfe-a871-cd4e6715720c" testName="InvalidFixtureMatchesOracle(mct-float)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0033852" startTime="2026-12-24T12:06:52.7011850+00:00" endTime="2026-12-24T12:06:52.7045702+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="56940e3a-aa50-49fc-8207-bf3229016eab" />
+    <UnitTestResult executionId="3fbd116b-ac6b-462e-bd72-7af3e441a692" testId="20047ba4-b4d7-d66c-c6fa-f8befbd4bd7a" testName="SchemaValidationPathMatchesScannerFallbackFacts" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0040105" startTime="2026-12-24T12:06:52.7017987+00:00" endTime="2026-12-24T12:06:52.7058092+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3fbd116b-ac6b-462e-bd72-7af3e441a692" />
+    <UnitTestResult executionId="efce7363-b6dc-4d40-be7b-8a45a2624ad6" testId="ccac6d81-c58a-72df-d85a-5be2d8aebd88" testName="InvalidFixtureMatchesOracle(messages-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0061576" startTime="2026-12-24T12:06:52.7002842+00:00" endTime="2026-12-24T12:06:52.7064418+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="efce7363-b6dc-4d40-be7b-8a45a2624ad6" />
+    <UnitTestResult executionId="1806ef03-5311-4998-b05d-d2909841104b" testId="3828642c-dc93-9569-2d0f-dd985d469210" testName="InvalidFixtureMatchesOracle(freq-low)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0160854" startTime="2026-12-24T12:06:52.6708853+00:00" endTime="2026-12-24T12:06:52.6869707+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1806ef03-5311-4998-b05d-d2909841104b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())</Message>
+          <StackTrace>   at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in /_/tests/Ghcp.CodecTests/OpenAiChatRequestValidatorTests.cs:line 262
+   at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/OpenAiChatRequestValidatorTests.cs:line 71
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4744c5cf-c01c-41fa-aba9-2ffcc3a4a1b9" testId="e612c621-5022-fe7c-fe0a-aedbd0cc6421" testName="InvalidFixtureMatchesOracle(presence-high)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0528439" startTime="2026-12-24T12:06:52.6456124+00:00" endTime="2026-12-24T12:06:52.6984563+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4744c5cf-c01c-41fa-aba9-2ffcc3a4a1b9">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())</Message>
+          <StackTrace>   at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in /_/tests/Ghcp.CodecTests/OpenAiChatRequestValidatorTests.cs:line 262
+   at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/OpenAiChatRequestValidatorTests.cs:line 71
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="bec2d4e5-e9f8-492f-b2c9-40e304a77ace" testId="d6303c24-f5ac-d9a9-d09d-422a8d853519" testName="InvalidFixtureMatchesOracle(freq-string)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0153509" startTime="2026-12-24T12:06:52.6716072+00:00" endTime="2026-12-24T12:06:52.6869581+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bec2d4e5-e9f8-492f-b2c9-40e304a77ace">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())</Message>
+          <StackTrace>   at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in /_/tests/Ghcp.CodecTests/OpenAiChatRequestValidatorTests.cs:line 262
+   at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/OpenAiChatRequestValidatorTests.cs:line 71
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1b7ae663-6cc3-43ed-a701-d4f1bdb3fac4" testId="3eefa394-b9a0-68b9-1501-a87cca6e5ad7" testName="InvalidFixtureMatchesOracle(freq-high)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0165622" startTime="2026-12-24T12:06:52.6703738+00:00" endTime="2026-12-24T12:06:52.6869360+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1b7ae663-6cc3-43ed-a701-d4f1bdb3fac4">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(actual.Count).IsEqualTo(expected.GetArrayLength())</Message>
+          <StackTrace>   at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.AssertPathAsync(IReadOnlyList`1 actual, JsonElement expected) in /_/tests/Ghcp.CodecTests/OpenAiChatRequestValidatorTests.cs:line 262
+   at Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/OpenAiChatRequestValidatorTests.cs:line 71
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9821d441-39c9-4cb4-a33a-0c3639629621" testId="e04b5a0e-bede-f870-1e5e-c9a4102c952c" testName="InvalidFixtureMatchesOracle(many-issues-over-200)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0275947" startTime="2026-12-24T12:06:52.6841867+00:00" endTime="2026-12-24T12:06:52.7117814+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9821d441-39c9-4cb4-a33a-0c3639629621" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="InvalidFixtureMatchesOracle(n-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0f47d1b2-ef00-2182-8c26-83932af7ec89">
+      <Execution id="f8dd863d-cc32-468d-a224-19f02b859df1" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-no-id)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d4a79b25-aa0d-49ff-07f7-7d2f9a0f2ddb">
+      <Execution id="df7fb812-a519-4d91-a575-f05ee6ab5b59" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(root-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1aedb8b7-526a-62f8-f883-0bdd75be7b20">
+      <Execution id="10cce13f-c706-4392-9fbb-cd599a1d49fc" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(root-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4bfd9bad-ad2e-6505-e86f-8b6155b500f2">
+      <Execution id="219d907e-5f36-4be2-bd92-8de2a70ac22f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(root-bool)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4e21a0e3-a9bb-8b48-ca59-b4dafb29491d">
+      <Execution id="2d4148d3-4ec6-4e25-8dc6-5d03c1f11f79" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(temperature-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4d73c6c7-33d6-bce3-4e00-2f154713fe78">
+      <Execution id="5cfbf193-a1c3-4e73-aa95-169ad98c9467" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(temperature-high)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e92e614b-4faa-7835-9e5b-02f9d28749a6">
+      <Execution id="08a1d6a1-767a-4882-bfea-576dedb1d38e" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(root-array)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="18cc7bdf-a106-5165-cebd-13879c745341">
+      <Execution id="89a2a87d-0cdb-4d39-9aff-46bc2a0f6b85" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(stop-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="98b14a45-ea44-d4bd-f0ba-5e5eae1ae3a6">
+      <Execution id="f754fbd5-0014-4c74-9bc1-e852d2619d66" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(ct-form)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9ca4d996-b5ae-b817-cd27-d3c9ffad0ffe">
+      <Execution id="71834289-482a-45d8-b2ad-609c14ce802d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(stream-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9b01e254-da9b-fde9-7011-237e9bcd7ee8">
+      <Execution id="db7fc0aa-a6e9-4c2d-9719-8476e38a9035" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(root-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="32c8c542-706b-445b-bd06-a4e5566a96ad">
+      <Execution id="b369d3a0-3047-4a93-a8d8-6105e9a06132" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(seed-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="59e0a214-3757-57d8-9d31-192b21fadafd">
+      <Execution id="07b81117-dcfa-4e97-82a4-aa9effb46b1e" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(seed-2p53)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="47207c2d-3d3b-28f4-a631-f76ee6426698">
+      <Execution id="da1ffdf5-c7ef-437c-bf6b-d9e8c7bea9c7" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(temperature-low)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="21b77365-4002-f04c-bfcd-d1c7dd193302">
+      <Execution id="5a5c18b5-031a-4277-a135-36b62043384f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(response-format-text)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6bbbe0bb-25e5-aafb-0091-c6263d0af73a">
+      <Execution id="897dcecd-6340-4a79-8b1f-f79dd32bacc5" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(thinking-2p53)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="88e84bcd-387d-94b1-4dde-5c618de0ac3c">
+      <Execution id="0a9bc79a-8f3d-4bbe-a6f1-6494dacb66de" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(seed-float)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5201d70f-0aeb-3cca-a0cc-b116e20812e6">
+      <Execution id="9f402bd6-3c6e-4449-be96-274e84344c2b" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(n-neg)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2970960c-45ac-8265-9960-3b1c17571a94">
+      <Execution id="785601dd-e2de-4f6d-97bc-efef298c9a63" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(n-float)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f55af901-33ae-d9e5-8d02-47c33e123293">
+      <Execution id="1183ae15-c34a-46c3-b37b-9ef99a0b86ac" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(thinking-float)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="96ab797b-f24b-3936-e235-9b9dce776adc">
+      <Execution id="14bde9d9-4f32-414e-9ec0-42155148b57d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(n-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3a8228b8-369e-4b30-834c-4b03be10f5e3">
+      <Execution id="cc61f0b5-5c6d-46ea-9b17-b66057c9023c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(n-2p53)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9d4e4bd1-ccb7-1c23-6125-79026ced9870">
+      <Execution id="e284f4d5-c664-4731-8725-0414736074c9" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-calls-user)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f7d5dfcf-cb94-4a49-53b9-15ba66e48a80">
+      <Execution id="a8e1cbbd-b85b-4015-b1bf-11d23321e3c2" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-calls-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0b90133d-7642-7e38-339f-eaf6f77b46f4">
+      <Execution id="dd0ea9bb-e9f4-4c27-ab6e-c90a21f3927c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-calls-system)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9d490ee0-3884-a4cb-22e2-7e20ab79e084">
+      <Execution id="3944bc1a-0cf6-4d8e-a943-6a26e44a7658" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-empty-id)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9cb543d9-8196-fe1c-f173-13c0418477cf">
+      <Execution id="e6d99097-3e16-4e39-8308-333f733bde2a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(response-format-json-schema)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3da34843-708c-7ea5-606c-dc877a5ef0d0">
+      <Execution id="3eb194db-b627-4c29-9d7a-721e474ea585" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(stop-array-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6aeaf71d-e72e-72ac-1dbd-01a2971725ea">
+      <Execution id="75a4eed8-c120-4af6-9351-c9e18fff040d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-id-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="66bb2831-f3ca-ef51-474d-fbe19ac121bd">
+      <Execution id="a48321fe-68af-4495-a1db-95b30f088a81" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-calls-null-user)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b02c3b0b-1cb7-6ad7-998a-0b3e72cbc508">
+      <Execution id="5395596c-dfab-4429-813c-ffa416142d2a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(response-format-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d00b3dca-7987-6aa1-59e9-52d498fe472d">
+      <Execution id="b038eabe-e380-41fe-94ba-4f30d0c07be5" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(top-k-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="42bb37df-ee59-98ba-0ea3-5296258b43a3">
+      <Execution id="f2094673-1288-440b-8b7f-cf9c8a546320" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(thinking-neg)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4402fd08-425f-f11e-656f-da119ea1fc28">
+      <Execution id="f920ab4d-2254-4276-aea9-7b146e8fe0f4" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(thinking-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1c2dddf6-8773-5229-a287-b01109ef1b02">
+      <Execution id="18e3974e-da53-4f6e-a3d7-df288b5853b6" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(reasoning-bad)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="75239df9-b743-9b51-2b43-a5a47aff745f">
+      <Execution id="78053a29-9077-4ee8-a901-611e9d4ed09e" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(top-p-high)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3eb1faf6-5f9d-de3c-aa18-759011ecec95">
+      <Execution id="2bbe6c19-3a50-459d-8d9a-86cdb472b593" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(reasoning-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7f66966d-bca7-7fe6-bb5b-7f6ac63920ec">
+      <Execution id="a2a33466-105e-417f-ad10-0e511d3f1f3c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tools-object)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="94403545-6bf6-dbb2-7b64-f42b7c61c627">
+      <Execution id="f618a90d-89d2-4453-a9d3-0b0a6c4f8902" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(top-k-plus-model-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="daa64de0-c901-912f-7530-6ee4bf4197ee">
+      <Execution id="f75dd044-252d-4344-ae9d-6bf0c7a16a30" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(top-k-plus-temp)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="be7693c7-f60e-42dc-52be-2592c875c575">
+      <Execution id="99d3814b-9379-414e-8709-835b7cb24e04" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(top-p-low)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c95c4027-1be9-3a76-910a-70801c05d756">
+      <Execution id="5fd5dc94-4517-4ec5-a99c-2d2b45fdcd6c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tools-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4432de79-c365-bfcd-381b-1392f97cbb1c">
+      <Execution id="d3fc8f49-17fe-4878-a75d-8439c7ea42a8" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(thinking-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d4aeb39f-7709-de82-8441-67a1fe08d8ce">
+      <Execution id="7462605f-9a61-40cf-9737-48134bb687d1" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(top-k-plus-model-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fa54fe93-3ac9-3fd1-39c7-45906717836b">
+      <Execution id="37bfd2af-3be5-4c6a-8b46-1096de1c9eb9" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(top-p-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e31e74f1-eefb-5f22-cbc5-679c071aa89f">
+      <Execution id="c811d4b6-cfe7-486c-add0-3cb6cdd32dd2" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidUtf8GivesTheBadRequestBodyByteForByte" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="203f6803-7484-972e-9554-34dbf8be9f67">
+      <Execution id="c338298f-a575-41bc-8db9-2b4239956321" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidUtf8GivesTheBadRequestBodyByteForByte" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(user-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="27196dbb-d1ac-06dc-456c-61062d5e4793">
+      <Execution id="1b6eda44-ecbc-4214-a0ad-967a94c55d56" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-name-empty-undeclared)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="eb9b4950-aee7-0258-682d-bac01a7abed1">
+      <Execution id="f2d1b840-1411-49a6-aee8-f0869e9cc5d7" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(top-k-plus-tool-choice)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b2887b45-27b3-f6e3-46fb-c60403d75fe5">
+      <Execution id="d7355591-5a0d-48cf-9899-202dc0d9f721" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-bad)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3d08a758-6b99-d313-c7af-7b5579e39470">
+      <Execution id="985857ef-26bd-4bb8-a372-ac27e5ba8385" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-params-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f2706c00-1540-32d5-ebef-12a2315b52bf">
+      <Execution id="1bf96a8d-9c02-490d-baea-94e089c13679" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-params-missing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ff755c8d-bf9b-a64c-6c19-9419d79ba201">
+      <Execution id="2a526078-9cf2-4055-b057-f70cea241c6f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-bad-type)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bcd6941b-ab23-4c33-2583-20897eac12b3">
+      <Execution id="ded9d504-9960-44cd-be26-c5a2c62c1a46" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-name-missing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ff4cd195-8502-4a32-b68b-aacd4b841959">
+      <Execution id="6e86d404-cf21-40ef-8867-6832be1b7512" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-name-empty-declared)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="67066ff2-e34c-0270-c4c2-c7b7d38a324e">
+      <Execution id="6f042886-6784-4d03-9918-8a97b241cc89" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8a9040a5-d2c9-23d5-d25b-152c998258c9">
+      <Execution id="5b13dc2f-113b-4a1d-9ec1-68d54dd16fee" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="JsonContentTypeIsCaseInsensitiveAndIgnoresParameters" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d14aa002-4e39-aae7-2ba8-56b9880aeb1f">
+      <Execution id="df9cd973-b160-4f9b-9990-bb02f0aee5c3" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="JsonContentTypeIsCaseInsensitiveAndIgnoresParameters" />
+    </UnitTest>
+    <UnitTest name="BomIsAcceptedAndNotPartOfTheParsedDocument" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="98686df0-3144-c3a3-d962-1a31208bab4b">
+      <Execution id="a9cd5fc2-53e9-4238-a323-5e9ecddd8e36" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="BomIsAcceptedAndNotPartOfTheParsedDocument" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-object-bad-type)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c5dc8d87-6338-fe19-86d2-616b86e2f23b">
+      <Execution id="76337c7f-fbe8-491a-a3c0-b5801daf3932" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(response-format-missing-type)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9d2bf60a-d209-a09f-c471-3287dd2fb5aa">
+      <Execution id="9b6f014f-9e48-46ce-9e2d-9ab6e3a51b15" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-object-missing-fn)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7cfc9c55-117b-8561-e8e5-0292c0d91b23">
+      <Execution id="583f8bf0-bb70-4aa3-a8ef-8173650ba5f2" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-calls-absent-name)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f4865d86-fc3e-51c0-b316-d3ae74273863">
+      <Execution id="3e7bd943-ca6e-4c7a-93c3-d07a7fc3c96f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-undeclared)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="76ffdab5-72da-c614-9eff-2c1cac348f4f">
+      <Execution id="785c1c56-3a87-4f1b-b559-e025c61ca464" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-params-type-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1002c922-f1ef-c8e9-14c8-85af196da7ee">
+      <Execution id="dc31dba0-6db7-4740-8d6c-750f9e5396af" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-fn-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="effbea1b-4e67-798c-6e75-22788c83a26b">
+      <Execution id="988cc097-7dde-43c5-aede-5262eae291f2" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-missing-fn)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="00567a29-cf4b-1802-0043-83983a0d634a">
+      <Execution id="3046eeb1-f12f-40e0-adb0-619ad221f0c1" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-desc-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8abc64e2-fc9f-c6b5-0834-2673ce8edd75">
+      <Execution id="618aa99c-3f62-4f63-9cad-7acfd9d50ae2" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-name-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bb605f81-c71e-c880-3d25-1f3737f1bc31">
+      <Execution id="dfdb0e99-cd7f-4a3d-92ba-8e270ad5c24c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-undeclared-plus-ok-tools)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3d7d1ea8-75fc-3155-1a91-a748572184cc">
+      <Execution id="75e9bd03-8d36-4e56-8a42-038e1a2ec2e4" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="IntegerDomainMatchesZod" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6171c724-0764-095e-1dcd-9c740d36e5a5">
+      <Execution id="77b33882-7bd3-4687-ba83-81c11e964faf" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="IntegerDomainMatchesZod" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-only-in-functions-with-tools)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d4db09aa-acb1-541b-9902-240aa1bd5d34">
+      <Execution id="26a0fb7c-9a29-4ca8-a450-bc9edd0b943a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-undeclared-with-tools-and-functions)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="89d27e5c-0369-1bec-6aa7-71f9dbafabef">
+      <Execution id="b7b4793c-9558-4722-8791-e4f9acd4f874" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-function-call-type-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="78d57306-b7c9-acb0-6f04-84cc0da31833">
+      <Execution id="f6c87a03-e0fe-4d1f-961f-751b02366eec" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-call-name-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4efcf757-90aa-1bea-ccde-17c098ee94f1">
+      <Execution id="0ee1eb12-0ba3-439b-9240-0d52f672a12c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-call-missing-fn)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7255bfb1-dd6f-1125-e237-34b5115c7715">
+      <Execution id="1f9de304-d859-410e-94ab-987c00b9a48b" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-function-call-undeclared-with-functions)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="41ef9be2-f1ce-6ffd-6996-e0e64924c1c5">
+      <Execution id="7c748ca9-4662-4fdd-a6c5-7f2c032562d6" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-function-no-name)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1dd1de80-c5db-4775-ecea-9d4f75e3b738">
+      <Execution id="369c86e6-bf7a-44bb-8932-a814c5b90c84" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-functions-name-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ba837f20-f3fc-880e-7728-bd5f74e8050c">
+      <Execution id="c70739c9-4f39-4a01-8d4a-61ae1a67d129" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-function-empty-name)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="283dfb53-ca82-ec95-9601-602df9495f52">
+      <Execution id="4fb02abf-b482-4aa6-a99a-bc6f6c0f0e2f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(tool-choice-name-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fa8105e6-435d-d61f-6bb2-6865d73a4e71">
+      <Execution id="d5c98d15-f93d-4c85-941e-e7186b322e9d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-orphan-function)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ed2648f2-401b-6d3b-ee16-9bbbbdaf8324">
+      <Execution id="750145cf-8610-446a-b95c-2b47f6f228b0" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(logit-bias-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="12cd13e2-e3b5-2193-d28c-9abfbc362082">
+      <Execution id="82168e0e-a0e0-4340-a1b8-913cfc0784be" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(logit-bias-key)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d818ada5-c850-89fc-0695-b13f17afb22e">
+      <Execution id="1e5c3148-6c36-4fd7-8c78-fd002c4385e9" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-functions-params-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0a05ad1a-c097-a5ab-41a4-dab23dd3c632">
+      <Execution id="d5aef273-a86d-4b8c-be2b-83bba7ce099d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(logit-bias-value-low)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2f4bf295-05a5-f495-74b5-a5a8b03d3a38">
+      <Execution id="631fa514-f796-447c-8949-eea5265f7052" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="ValidEnumAndBoundaryValuesAreAccepted" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ca4bfc60-e9a6-02a0-939a-f7e9d8737f23">
+      <Execution id="28c9d1f3-17e3-4d72-9a5e-ad2def4c4c45" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="ValidEnumAndBoundaryValuesAreAccepted" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-functions-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="26ecc582-6fc6-fdf3-d3df-601ad2bbe3b3">
+      <Execution id="ed2d5a8e-ec0c-42f5-9599-59d98aee9c86" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-function-call-undeclared)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="51047bb1-63a9-f7dc-c027-01a9b49340d3">
+      <Execution id="1c74b524-8799-4c44-bd1e-49a763d566c6" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(logprobs-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2061246d-2f35-8cdd-c4ac-f448bcbf6d99">
+      <Execution id="fdf780d2-c909-4576-bcd5-d8b6cfda0714" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-function-call-name-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="cefed818-2ffd-cc73-abfe-45b5a4550876">
+      <Execution id="d39009da-ff3e-401e-b3bc-e35db848f776" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-function-call-bad-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1045a25c-d755-071f-b76c-024418555a76">
+      <Execution id="8ce31e5a-b24c-44bf-bb74-d6f034c4d6af" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(logit-bias-value-high)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a3594e6e-869d-3e69-cbd8-9cbd07d0520e">
+      <Execution id="e9434c5b-5736-4627-aed4-9fa53a887fc0" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(duplicate-message)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="74219b20-37c6-4138-5167-720fc210638f">
+      <Execution id="62980a46-7307-4d75-9635-662dbdac61e7" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-functions-params-type-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="00227395-ea43-b581-ddf0-12cb54dd73f5">
+      <Execution id="f18b2bf8-c333-4f36-b8cf-414f7c52e8e9" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(ct-text)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="349110d8-9aef-3727-a503-928b6535c94f">
+      <Execution id="59e5d769-3753-4853-b87f-c6344e9db531" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(duplicate-top-level)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5cb3e30d-8b8d-9ea0-0e29-b590e179d23e">
+      <Execution id="244ba457-57e9-45b0-8da0-f3c303c57860" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(ct-missing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="170e8163-5e1a-89f7-1cc2-0f62ea5f3c15">
+      <Execution id="b3c29088-6183-48ce-9cc8-c1958c04b194" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-function-call-name-missing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4d4c0022-0b58-2d08-9bb9-dde8f5e19ce5">
+      <Execution id="a7925123-a360-434b-adf0-9a05b2b3a0a7" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(ct-titlecase-invalid)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="856a8049-3c02-1f6d-322c-2096619806e9">
+      <Execution id="fc81244e-3053-434e-9189-3dcc91c76eaf" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(functions-tool-choice-undeclared)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="495d2228-801c-f445-bb36-8bb09ef09fcc">
+      <Execution id="9398aace-997c-4c7b-9ea0-6fdca89d1076" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(logit-bias-value-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="872a179e-4b37-386f-db08-e584cc6c3a6e">
+      <Execution id="bff22e90-57a7-49c4-ae75-6a280a861509" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-assistant-fc-args-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a52d09ac-f5c7-64a0-eb8c-9a7b6e7920e4">
+      <Execution id="a2046b4c-8266-4cb6-a02f-aa59608acd4f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(ct-text-malformed)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d712a654-804e-ec7c-88a0-ba71bc116d05">
+      <Execution id="58a99aab-1f73-4a71-a888-2273ddb764e8" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-assistant-fc-name-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3c3d7813-f6fc-6158-6da6-e5b9b00c32b9">
+      <Execution id="a782addb-eeae-4c9e-9857-356da837d267" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(malformed-comment)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a3f9f257-a189-0224-881b-839f1bc942bb">
+      <Execution id="ba4c2fa2-79f8-471f-8782-08288b3b2efa" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(malformed-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5e39e16a-86ec-b17b-b436-8ddf618ffcff">
+      <Execution id="77514ccb-04e6-4347-b78c-527414a778d3" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(malformed-not-json)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="386db17c-ffc3-b4e3-d4ef-80f85823109f">
+      <Execution id="e1bd33d0-efae-4b04-b7a1-2b9096f2ed08" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-image-detail-bad)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="83c933cd-800e-bdac-c031-c86d6e4ed512">
+      <Execution id="c0e769fa-f4fb-475e-956c-ddbd2d9cb97a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-assistant-fc-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2a73b01e-8b0a-dec9-c038-9100a18cf833">
+      <Execution id="f9cda531-ca5e-4614-b342-f41664b5663e" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-image-missing-url)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7238d065-28e7-1021-e13d-f6cd36dc2dba">
+      <Execution id="e441eca6-dbc7-4080-b93c-9f5755470261" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-image-detail-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1581faae-9aa8-635f-8d78-4743aaedbfda">
+      <Execution id="fc0055b1-4be9-4566-b540-6ab405693690" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-missing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9626ec1b-aefb-0766-a2e2-84fc5b77d3e2">
+      <Execution id="cfb80b29-f2dc-4efd-a983-8cd7fcc21ec5" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(ct-missing-malformed)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4fa629fa-1fa0-2b56-72d5-67c4692f13e2">
+      <Execution id="356cb1a2-8e31-43b9-a768-c9ed62e087c3" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-part-object-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ea74fcee-9fe2-1076-7597-48b3840d8a4b">
+      <Execution id="c29f9dda-29ea-4333-8c5c-e823a6fa57e4" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-many-issues)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5c99afd2-c8fb-f44c-287d-beb8174e46fc">
+      <Execution id="3cac8cba-b8e7-4e66-b173-94d339d8418c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-text-part-missing-text)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="178ea03e-779b-d147-8d5f-56c1c077024f">
+      <Execution id="670b3b64-c64b-4396-9d95-e94bf9e39cbe" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-name-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d45fa26a-332a-abb3-b704-8ea100d4cef0">
+      <Execution id="feba5421-d160-4044-9686-ab744ed888b5" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-role-bad)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="74dbfdad-ded9-0df3-f096-d81b479b1300">
+      <Execution id="88b0413b-89d7-4330-9afe-bc2c85bf8e35" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d60b76a3-779e-e812-552a-295b761a339c">
+      <Execution id="4b09321a-b6e7-48db-9297-89e33614967b" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-function-call-declared-with-tools)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fa9330d0-b48f-46f1-30f5-2091259c9bc8">
+      <Execution id="0b7cf710-52d2-4f04-93d6-ba8f059e5d94" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(legacy-assistant-fc-name-missing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="be976dd8-ac2a-87e0-d3d3-de63e11becb7">
+      <Execution id="5e237e99-7d2d-4120-a6b6-a0a0a5c39655" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-input-audio)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e6dc4b83-08d7-e560-ba3c-40af39faa393">
+      <Execution id="1ac70be9-6a59-4e6e-851b-cbf6865522ab" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-role-missing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="738433cf-f9e2-646a-65c1-85eca6790c92">
+      <Execution id="85d35c1c-e9dc-4d78-ade9-e38afc16bcda" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-empty-obj)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1ad0993d-eee4-d06a-db38-dbff385ee03d">
+      <Execution id="a6eab1ca-b74c-48b0-ae83-eaeda8e1fb1f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-call-bad-type)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e5719e80-436d-b8be-953f-2b2e474676dc">
+      <Execution id="efc9e89c-c907-4592-b0e4-85a1c4529ca8" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-call-args-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1713e09e-2ee8-7b06-df8e-3496b9fb9ab2">
+      <Execution id="03602898-3919-4453-8098-e40ac2d2889f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(model-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0e0203fa-4541-008b-7591-5f6d0c4572d4">
+      <Execution id="0ac35c21-70b7-4fd2-84ff-8cb74cf7f999" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(max-tokens-float)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="745e8eb0-5022-5d5f-5ca6-1321e4c2caa8">
+      <Execution id="35e37110-f54e-4072-a4e9-e2d5ff2ef74b" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(max-tokens-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e6cb1c8b-2801-250e-74ea-4656df114909">
+      <Execution id="77165e41-465a-4647-989d-e963ec47fce9" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(max-tokens-1e20)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="220b56f1-2b3c-8283-f1ba-d2515a662787">
+      <Execution id="4314244d-f225-4d20-85a6-0ad294a52b80" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-content-array-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="81ca9b1c-04ff-735f-aead-2819ce114459">
+      <Execution id="3c680632-0751-4faa-a237-fe7d845f5e05" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(max-tokens-2p53)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="98c879c1-7566-a46f-3ccb-99fb0863e9bb">
+      <Execution id="ad9839a2-4bd3-42b2-b3c6-16cf29527dbd" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(mct-negative)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ac7568be-3855-499e-e2a1-7e9adc6c40d4">
+      <Execution id="d75fefaa-a6ce-4521-a21c-bd5d8017f63f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(mct-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="afe35159-2d62-8b68-9d2c-aa61a745f698">
+      <Execution id="588404f3-a3c1-48dd-8958-7c53d08e9453" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(messages-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ec8b6ebf-abe4-f3b2-28b8-c05c8aab4ca7">
+      <Execution id="204a40c7-9b4d-46ab-b935-b82120a4ed5c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(model-missing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b3df83fe-3eb6-61b7-8a70-62bacf1a8f3e">
+      <Execution id="110293a6-3f52-4497-bb85-34339b44a24d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(malformed-trailing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6925e082-7822-8eb5-f057-fda0a3f2cbce">
+      <Execution id="04cd234e-8347-4172-8f0c-b9916eecbcc2" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(messages-missing)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e5355a1b-3bf1-7105-3494-1d98efa323e0">
+      <Execution id="e3f75d8c-06d8-4ce4-a284-9a3a8a2649d7" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(mct-type-object)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="966a435b-2ed1-b23f-dde3-0c96f0e6230a">
+      <Execution id="3d710dea-c21a-4c58-b115-3149aca9db5f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-call-missing-id)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="751b84bd-b46a-0ec7-7ee3-690f9f849bd5">
+      <Execution id="e490c981-201b-4e77-bb03-c199b637c3ef" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(mct-2p53)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4024d611-1c84-6bec-a8bf-d5c377f6b3e8">
+      <Execution id="11954059-1d9f-4e09-a893-8ebd230af1cb" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(msg-tool-call-id-number)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1d47d83d-d9c5-7c5b-fc5c-dee9eb2f5826">
+      <Execution id="2807d73f-ca44-407d-ad79-a864823341fd" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(model-empty)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="27916933-5878-711a-46d5-d8986f422e0f">
+      <Execution id="c2e2c0a0-59ac-43b2-a5d9-12413ff23503" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(max-tokens-neg)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7bcf9b03-b759-97a9-773f-f601df180f67">
+      <Execution id="773e0ad7-edee-4a77-96e9-b918ebf11717" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(mct-float)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5ea34791-8116-adfe-a871-cd4e6715720c">
+      <Execution id="56940e3a-aa50-49fc-8207-bf3229016eab" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="SchemaValidationPathMatchesScannerFallbackFacts" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="20047ba4-b4d7-d66c-c6fa-f8befbd4bd7a">
+      <Execution id="3fbd116b-ac6b-462e-bd72-7af3e441a692" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="SchemaValidationPathMatchesScannerFallbackFacts" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(messages-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ccac6d81-c58a-72df-d85a-5be2d8aebd88">
+      <Execution id="efce7363-b6dc-4d40-be7b-8a45a2624ad6" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(freq-low)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3828642c-dc93-9569-2d0f-dd985d469210">
+      <Execution id="1806ef03-5311-4998-b05d-d2909841104b" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(presence-high)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e612c621-5022-fe7c-fe0a-aedbd0cc6421">
+      <Execution id="4744c5cf-c01c-41fa-aba9-2ffcc3a4a1b9" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(freq-string)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d6303c24-f5ac-d9a9-d09d-422a8d853519">
+      <Execution id="bec2d4e5-e9f8-492f-b2c9-40e304a77ace" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(freq-high)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3eefa394-b9a0-68b9-1501-a87cca6e5ad7">
+      <Execution id="1b7ae663-6cc3-43ed-a701-d4f1bdb3fac4" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+    <UnitTest name="InvalidFixtureMatchesOracle(many-issues-over-200)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e04b5a0e-bede-f870-1e5e-c9a4102c952c">
+      <Execution id="9821d441-39c9-4cb4-a33a-0c3639629621" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.OpenAiChatRequestValidatorTests" name="InvalidFixtureMatchesOracle" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="0f47d1b2-ef00-2182-8c26-83932af7ec89" executionId="f8dd863d-cc32-468d-a224-19f02b859df1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d4a79b25-aa0d-49ff-07f7-7d2f9a0f2ddb" executionId="df7fb812-a519-4d91-a575-f05ee6ab5b59" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1aedb8b7-526a-62f8-f883-0bdd75be7b20" executionId="10cce13f-c706-4392-9fbb-cd599a1d49fc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4bfd9bad-ad2e-6505-e86f-8b6155b500f2" executionId="219d907e-5f36-4be2-bd92-8de2a70ac22f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4e21a0e3-a9bb-8b48-ca59-b4dafb29491d" executionId="2d4148d3-4ec6-4e25-8dc6-5d03c1f11f79" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4d73c6c7-33d6-bce3-4e00-2f154713fe78" executionId="5cfbf193-a1c3-4e73-aa95-169ad98c9467" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e92e614b-4faa-7835-9e5b-02f9d28749a6" executionId="08a1d6a1-767a-4882-bfea-576dedb1d38e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="18cc7bdf-a106-5165-cebd-13879c745341" executionId="89a2a87d-0cdb-4d39-9aff-46bc2a0f6b85" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="98b14a45-ea44-d4bd-f0ba-5e5eae1ae3a6" executionId="f754fbd5-0014-4c74-9bc1-e852d2619d66" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9ca4d996-b5ae-b817-cd27-d3c9ffad0ffe" executionId="71834289-482a-45d8-b2ad-609c14ce802d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9b01e254-da9b-fde9-7011-237e9bcd7ee8" executionId="db7fc0aa-a6e9-4c2d-9719-8476e38a9035" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="32c8c542-706b-445b-bd06-a4e5566a96ad" executionId="b369d3a0-3047-4a93-a8d8-6105e9a06132" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="59e0a214-3757-57d8-9d31-192b21fadafd" executionId="07b81117-dcfa-4e97-82a4-aa9effb46b1e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="47207c2d-3d3b-28f4-a631-f76ee6426698" executionId="da1ffdf5-c7ef-437c-bf6b-d9e8c7bea9c7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="21b77365-4002-f04c-bfcd-d1c7dd193302" executionId="5a5c18b5-031a-4277-a135-36b62043384f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6bbbe0bb-25e5-aafb-0091-c6263d0af73a" executionId="897dcecd-6340-4a79-8b1f-f79dd32bacc5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="88e84bcd-387d-94b1-4dde-5c618de0ac3c" executionId="0a9bc79a-8f3d-4bbe-a6f1-6494dacb66de" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5201d70f-0aeb-3cca-a0cc-b116e20812e6" executionId="9f402bd6-3c6e-4449-be96-274e84344c2b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2970960c-45ac-8265-9960-3b1c17571a94" executionId="785601dd-e2de-4f6d-97bc-efef298c9a63" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f55af901-33ae-d9e5-8d02-47c33e123293" executionId="1183ae15-c34a-46c3-b37b-9ef99a0b86ac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="96ab797b-f24b-3936-e235-9b9dce776adc" executionId="14bde9d9-4f32-414e-9ec0-42155148b57d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3a8228b8-369e-4b30-834c-4b03be10f5e3" executionId="cc61f0b5-5c6d-46ea-9b17-b66057c9023c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9d4e4bd1-ccb7-1c23-6125-79026ced9870" executionId="e284f4d5-c664-4731-8725-0414736074c9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f7d5dfcf-cb94-4a49-53b9-15ba66e48a80" executionId="a8e1cbbd-b85b-4015-b1bf-11d23321e3c2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0b90133d-7642-7e38-339f-eaf6f77b46f4" executionId="dd0ea9bb-e9f4-4c27-ab6e-c90a21f3927c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9d490ee0-3884-a4cb-22e2-7e20ab79e084" executionId="3944bc1a-0cf6-4d8e-a943-6a26e44a7658" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9cb543d9-8196-fe1c-f173-13c0418477cf" executionId="e6d99097-3e16-4e39-8308-333f733bde2a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3da34843-708c-7ea5-606c-dc877a5ef0d0" executionId="3eb194db-b627-4c29-9d7a-721e474ea585" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6aeaf71d-e72e-72ac-1dbd-01a2971725ea" executionId="75a4eed8-c120-4af6-9351-c9e18fff040d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="66bb2831-f3ca-ef51-474d-fbe19ac121bd" executionId="a48321fe-68af-4495-a1db-95b30f088a81" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b02c3b0b-1cb7-6ad7-998a-0b3e72cbc508" executionId="5395596c-dfab-4429-813c-ffa416142d2a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d00b3dca-7987-6aa1-59e9-52d498fe472d" executionId="b038eabe-e380-41fe-94ba-4f30d0c07be5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="42bb37df-ee59-98ba-0ea3-5296258b43a3" executionId="f2094673-1288-440b-8b7f-cf9c8a546320" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4402fd08-425f-f11e-656f-da119ea1fc28" executionId="f920ab4d-2254-4276-aea9-7b146e8fe0f4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1c2dddf6-8773-5229-a287-b01109ef1b02" executionId="18e3974e-da53-4f6e-a3d7-df288b5853b6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="75239df9-b743-9b51-2b43-a5a47aff745f" executionId="78053a29-9077-4ee8-a901-611e9d4ed09e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3eb1faf6-5f9d-de3c-aa18-759011ecec95" executionId="2bbe6c19-3a50-459d-8d9a-86cdb472b593" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7f66966d-bca7-7fe6-bb5b-7f6ac63920ec" executionId="a2a33466-105e-417f-ad10-0e511d3f1f3c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="94403545-6bf6-dbb2-7b64-f42b7c61c627" executionId="f618a90d-89d2-4453-a9d3-0b0a6c4f8902" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="daa64de0-c901-912f-7530-6ee4bf4197ee" executionId="f75dd044-252d-4344-ae9d-6bf0c7a16a30" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="be7693c7-f60e-42dc-52be-2592c875c575" executionId="99d3814b-9379-414e-8709-835b7cb24e04" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c95c4027-1be9-3a76-910a-70801c05d756" executionId="5fd5dc94-4517-4ec5-a99c-2d2b45fdcd6c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4432de79-c365-bfcd-381b-1392f97cbb1c" executionId="d3fc8f49-17fe-4878-a75d-8439c7ea42a8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d4aeb39f-7709-de82-8441-67a1fe08d8ce" executionId="7462605f-9a61-40cf-9737-48134bb687d1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fa54fe93-3ac9-3fd1-39c7-45906717836b" executionId="37bfd2af-3be5-4c6a-8b46-1096de1c9eb9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e31e74f1-eefb-5f22-cbc5-679c071aa89f" executionId="c811d4b6-cfe7-486c-add0-3cb6cdd32dd2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="203f6803-7484-972e-9554-34dbf8be9f67" executionId="c338298f-a575-41bc-8db9-2b4239956321" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="27196dbb-d1ac-06dc-456c-61062d5e4793" executionId="1b6eda44-ecbc-4214-a0ad-967a94c55d56" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="eb9b4950-aee7-0258-682d-bac01a7abed1" executionId="f2d1b840-1411-49a6-aee8-f0869e9cc5d7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b2887b45-27b3-f6e3-46fb-c60403d75fe5" executionId="d7355591-5a0d-48cf-9899-202dc0d9f721" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3d08a758-6b99-d313-c7af-7b5579e39470" executionId="985857ef-26bd-4bb8-a372-ac27e5ba8385" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f2706c00-1540-32d5-ebef-12a2315b52bf" executionId="1bf96a8d-9c02-490d-baea-94e089c13679" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ff755c8d-bf9b-a64c-6c19-9419d79ba201" executionId="2a526078-9cf2-4055-b057-f70cea241c6f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bcd6941b-ab23-4c33-2583-20897eac12b3" executionId="ded9d504-9960-44cd-be26-c5a2c62c1a46" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ff4cd195-8502-4a32-b68b-aacd4b841959" executionId="6e86d404-cf21-40ef-8867-6832be1b7512" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="67066ff2-e34c-0270-c4c2-c7b7d38a324e" executionId="6f042886-6784-4d03-9918-8a97b241cc89" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8a9040a5-d2c9-23d5-d25b-152c998258c9" executionId="5b13dc2f-113b-4a1d-9ec1-68d54dd16fee" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d14aa002-4e39-aae7-2ba8-56b9880aeb1f" executionId="df9cd973-b160-4f9b-9990-bb02f0aee5c3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="98686df0-3144-c3a3-d962-1a31208bab4b" executionId="a9cd5fc2-53e9-4238-a323-5e9ecddd8e36" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c5dc8d87-6338-fe19-86d2-616b86e2f23b" executionId="76337c7f-fbe8-491a-a3c0-b5801daf3932" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9d2bf60a-d209-a09f-c471-3287dd2fb5aa" executionId="9b6f014f-9e48-46ce-9e2d-9ab6e3a51b15" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7cfc9c55-117b-8561-e8e5-0292c0d91b23" executionId="583f8bf0-bb70-4aa3-a8ef-8173650ba5f2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f4865d86-fc3e-51c0-b316-d3ae74273863" executionId="3e7bd943-ca6e-4c7a-93c3-d07a7fc3c96f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="76ffdab5-72da-c614-9eff-2c1cac348f4f" executionId="785c1c56-3a87-4f1b-b559-e025c61ca464" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1002c922-f1ef-c8e9-14c8-85af196da7ee" executionId="dc31dba0-6db7-4740-8d6c-750f9e5396af" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="effbea1b-4e67-798c-6e75-22788c83a26b" executionId="988cc097-7dde-43c5-aede-5262eae291f2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="00567a29-cf4b-1802-0043-83983a0d634a" executionId="3046eeb1-f12f-40e0-adb0-619ad221f0c1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8abc64e2-fc9f-c6b5-0834-2673ce8edd75" executionId="618aa99c-3f62-4f63-9cad-7acfd9d50ae2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bb605f81-c71e-c880-3d25-1f3737f1bc31" executionId="dfdb0e99-cd7f-4a3d-92ba-8e270ad5c24c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3d7d1ea8-75fc-3155-1a91-a748572184cc" executionId="75e9bd03-8d36-4e56-8a42-038e1a2ec2e4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6171c724-0764-095e-1dcd-9c740d36e5a5" executionId="77b33882-7bd3-4687-ba83-81c11e964faf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d4db09aa-acb1-541b-9902-240aa1bd5d34" executionId="26a0fb7c-9a29-4ca8-a450-bc9edd0b943a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="89d27e5c-0369-1bec-6aa7-71f9dbafabef" executionId="b7b4793c-9558-4722-8791-e4f9acd4f874" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="78d57306-b7c9-acb0-6f04-84cc0da31833" executionId="f6c87a03-e0fe-4d1f-961f-751b02366eec" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4efcf757-90aa-1bea-ccde-17c098ee94f1" executionId="0ee1eb12-0ba3-439b-9240-0d52f672a12c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7255bfb1-dd6f-1125-e237-34b5115c7715" executionId="1f9de304-d859-410e-94ab-987c00b9a48b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="41ef9be2-f1ce-6ffd-6996-e0e64924c1c5" executionId="7c748ca9-4662-4fdd-a6c5-7f2c032562d6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1dd1de80-c5db-4775-ecea-9d4f75e3b738" executionId="369c86e6-bf7a-44bb-8932-a814c5b90c84" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ba837f20-f3fc-880e-7728-bd5f74e8050c" executionId="c70739c9-4f39-4a01-8d4a-61ae1a67d129" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="283dfb53-ca82-ec95-9601-602df9495f52" executionId="4fb02abf-b482-4aa6-a99a-bc6f6c0f0e2f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fa8105e6-435d-d61f-6bb2-6865d73a4e71" executionId="d5c98d15-f93d-4c85-941e-e7186b322e9d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ed2648f2-401b-6d3b-ee16-9bbbbdaf8324" executionId="750145cf-8610-446a-b95c-2b47f6f228b0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="12cd13e2-e3b5-2193-d28c-9abfbc362082" executionId="82168e0e-a0e0-4340-a1b8-913cfc0784be" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d818ada5-c850-89fc-0695-b13f17afb22e" executionId="1e5c3148-6c36-4fd7-8c78-fd002c4385e9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0a05ad1a-c097-a5ab-41a4-dab23dd3c632" executionId="d5aef273-a86d-4b8c-be2b-83bba7ce099d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2f4bf295-05a5-f495-74b5-a5a8b03d3a38" executionId="631fa514-f796-447c-8949-eea5265f7052" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ca4bfc60-e9a6-02a0-939a-f7e9d8737f23" executionId="28c9d1f3-17e3-4d72-9a5e-ad2def4c4c45" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="26ecc582-6fc6-fdf3-d3df-601ad2bbe3b3" executionId="ed2d5a8e-ec0c-42f5-9599-59d98aee9c86" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="51047bb1-63a9-f7dc-c027-01a9b49340d3" executionId="1c74b524-8799-4c44-bd1e-49a763d566c6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2061246d-2f35-8cdd-c4ac-f448bcbf6d99" executionId="fdf780d2-c909-4576-bcd5-d8b6cfda0714" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cefed818-2ffd-cc73-abfe-45b5a4550876" executionId="d39009da-ff3e-401e-b3bc-e35db848f776" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1045a25c-d755-071f-b76c-024418555a76" executionId="8ce31e5a-b24c-44bf-bb74-d6f034c4d6af" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a3594e6e-869d-3e69-cbd8-9cbd07d0520e" executionId="e9434c5b-5736-4627-aed4-9fa53a887fc0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="74219b20-37c6-4138-5167-720fc210638f" executionId="62980a46-7307-4d75-9635-662dbdac61e7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="00227395-ea43-b581-ddf0-12cb54dd73f5" executionId="f18b2bf8-c333-4f36-b8cf-414f7c52e8e9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="349110d8-9aef-3727-a503-928b6535c94f" executionId="59e5d769-3753-4853-b87f-c6344e9db531" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5cb3e30d-8b8d-9ea0-0e29-b590e179d23e" executionId="244ba457-57e9-45b0-8da0-f3c303c57860" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="170e8163-5e1a-89f7-1cc2-0f62ea5f3c15" executionId="b3c29088-6183-48ce-9cc8-c1958c04b194" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4d4c0022-0b58-2d08-9bb9-dde8f5e19ce5" executionId="a7925123-a360-434b-adf0-9a05b2b3a0a7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="856a8049-3c02-1f6d-322c-2096619806e9" executionId="fc81244e-3053-434e-9189-3dcc91c76eaf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="495d2228-801c-f445-bb36-8bb09ef09fcc" executionId="9398aace-997c-4c7b-9ea0-6fdca89d1076" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="872a179e-4b37-386f-db08-e584cc6c3a6e" executionId="bff22e90-57a7-49c4-ae75-6a280a861509" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a52d09ac-f5c7-64a0-eb8c-9a7b6e7920e4" executionId="a2046b4c-8266-4cb6-a02f-aa59608acd4f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d712a654-804e-ec7c-88a0-ba71bc116d05" executionId="58a99aab-1f73-4a71-a888-2273ddb764e8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3c3d7813-f6fc-6158-6da6-e5b9b00c32b9" executionId="a782addb-eeae-4c9e-9857-356da837d267" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a3f9f257-a189-0224-881b-839f1bc942bb" executionId="ba4c2fa2-79f8-471f-8782-08288b3b2efa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5e39e16a-86ec-b17b-b436-8ddf618ffcff" executionId="77514ccb-04e6-4347-b78c-527414a778d3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="386db17c-ffc3-b4e3-d4ef-80f85823109f" executionId="e1bd33d0-efae-4b04-b7a1-2b9096f2ed08" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="83c933cd-800e-bdac-c031-c86d6e4ed512" executionId="c0e769fa-f4fb-475e-956c-ddbd2d9cb97a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2a73b01e-8b0a-dec9-c038-9100a18cf833" executionId="f9cda531-ca5e-4614-b342-f41664b5663e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7238d065-28e7-1021-e13d-f6cd36dc2dba" executionId="e441eca6-dbc7-4080-b93c-9f5755470261" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1581faae-9aa8-635f-8d78-4743aaedbfda" executionId="fc0055b1-4be9-4566-b540-6ab405693690" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9626ec1b-aefb-0766-a2e2-84fc5b77d3e2" executionId="cfb80b29-f2dc-4efd-a983-8cd7fcc21ec5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4fa629fa-1fa0-2b56-72d5-67c4692f13e2" executionId="356cb1a2-8e31-43b9-a768-c9ed62e087c3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ea74fcee-9fe2-1076-7597-48b3840d8a4b" executionId="c29f9dda-29ea-4333-8c5c-e823a6fa57e4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5c99afd2-c8fb-f44c-287d-beb8174e46fc" executionId="3cac8cba-b8e7-4e66-b173-94d339d8418c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="178ea03e-779b-d147-8d5f-56c1c077024f" executionId="670b3b64-c64b-4396-9d95-e94bf9e39cbe" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d45fa26a-332a-abb3-b704-8ea100d4cef0" executionId="feba5421-d160-4044-9686-ab744ed888b5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="74dbfdad-ded9-0df3-f096-d81b479b1300" executionId="88b0413b-89d7-4330-9afe-bc2c85bf8e35" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d60b76a3-779e-e812-552a-295b761a339c" executionId="4b09321a-b6e7-48db-9297-89e33614967b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fa9330d0-b48f-46f1-30f5-2091259c9bc8" executionId="0b7cf710-52d2-4f04-93d6-ba8f059e5d94" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="be976dd8-ac2a-87e0-d3d3-de63e11becb7" executionId="5e237e99-7d2d-4120-a6b6-a0a0a5c39655" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e6dc4b83-08d7-e560-ba3c-40af39faa393" executionId="1ac70be9-6a59-4e6e-851b-cbf6865522ab" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="738433cf-f9e2-646a-65c1-85eca6790c92" executionId="85d35c1c-e9dc-4d78-ade9-e38afc16bcda" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1ad0993d-eee4-d06a-db38-dbff385ee03d" executionId="a6eab1ca-b74c-48b0-ae83-eaeda8e1fb1f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e5719e80-436d-b8be-953f-2b2e474676dc" executionId="efc9e89c-c907-4592-b0e4-85a1c4529ca8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1713e09e-2ee8-7b06-df8e-3496b9fb9ab2" executionId="03602898-3919-4453-8098-e40ac2d2889f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0e0203fa-4541-008b-7591-5f6d0c4572d4" executionId="0ac35c21-70b7-4fd2-84ff-8cb74cf7f999" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="745e8eb0-5022-5d5f-5ca6-1321e4c2caa8" executionId="35e37110-f54e-4072-a4e9-e2d5ff2ef74b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e6cb1c8b-2801-250e-74ea-4656df114909" executionId="77165e41-465a-4647-989d-e963ec47fce9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="220b56f1-2b3c-8283-f1ba-d2515a662787" executionId="4314244d-f225-4d20-85a6-0ad294a52b80" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="81ca9b1c-04ff-735f-aead-2819ce114459" executionId="3c680632-0751-4faa-a237-fe7d845f5e05" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="98c879c1-7566-a46f-3ccb-99fb0863e9bb" executionId="ad9839a2-4bd3-42b2-b3c6-16cf29527dbd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ac7568be-3855-499e-e2a1-7e9adc6c40d4" executionId="d75fefaa-a6ce-4521-a21c-bd5d8017f63f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="afe35159-2d62-8b68-9d2c-aa61a745f698" executionId="588404f3-a3c1-48dd-8958-7c53d08e9453" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ec8b6ebf-abe4-f3b2-28b8-c05c8aab4ca7" executionId="204a40c7-9b4d-46ab-b935-b82120a4ed5c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b3df83fe-3eb6-61b7-8a70-62bacf1a8f3e" executionId="110293a6-3f52-4497-bb85-34339b44a24d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6925e082-7822-8eb5-f057-fda0a3f2cbce" executionId="04cd234e-8347-4172-8f0c-b9916eecbcc2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e5355a1b-3bf1-7105-3494-1d98efa323e0" executionId="e3f75d8c-06d8-4ce4-a284-9a3a8a2649d7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="966a435b-2ed1-b23f-dde3-0c96f0e6230a" executionId="3d710dea-c21a-4c58-b115-3149aca9db5f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="751b84bd-b46a-0ec7-7ee3-690f9f849bd5" executionId="e490c981-201b-4e77-bb03-c199b637c3ef" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4024d611-1c84-6bec-a8bf-d5c377f6b3e8" executionId="11954059-1d9f-4e09-a893-8ebd230af1cb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1d47d83d-d9c5-7c5b-fc5c-dee9eb2f5826" executionId="2807d73f-ca44-407d-ad79-a864823341fd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="27916933-5878-711a-46d5-d8986f422e0f" executionId="c2e2c0a0-59ac-43b2-a5d9-12413ff23503" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7bcf9b03-b759-97a9-773f-f601df180f67" executionId="773e0ad7-edee-4a77-96e9-b918ebf11717" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5ea34791-8116-adfe-a871-cd4e6715720c" executionId="56940e3a-aa50-49fc-8207-bf3229016eab" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="20047ba4-b4d7-d66c-c6fa-f8befbd4bd7a" executionId="3fbd116b-ac6b-462e-bd72-7af3e441a692" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ccac6d81-c58a-72df-d85a-5be2d8aebd88" executionId="efce7363-b6dc-4d40-be7b-8a45a2624ad6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3828642c-dc93-9569-2d0f-dd985d469210" executionId="1806ef03-5311-4998-b05d-d2909841104b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e612c621-5022-fe7c-fe0a-aedbd0cc6421" executionId="4744c5cf-c01c-41fa-aba9-2ffcc3a4a1b9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d6303c24-f5ac-d9a9-d09d-422a8d853519" executionId="bec2d4e5-e9f8-492f-b2c9-40e304a77ace" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3eefa394-b9a0-68b9-1501-a87cca6e5ad7" executionId="1b7ae663-6cc3-43ed-a701-d4f1bdb3fac4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e04b5a0e-bede-f870-1e5e-c9a4102c952c" executionId="9821d441-39c9-4cb4-a33a-0c3639629621" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="153" executed="153" passed="149" failed="4" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-24T12:06:53.2223797">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

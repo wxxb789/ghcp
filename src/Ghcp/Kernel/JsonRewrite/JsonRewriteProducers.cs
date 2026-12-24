@@ -1,4 +1,4 @@
-using System.Globalization;
+using Ghcp.Kernel.JsJson;
 
 namespace Ghcp.Kernel.JsonRewrite;
 
@@ -472,9 +472,7 @@ internal static class JsonRewriteProducers
             return null;
         }
 
-        string text = clamped == Math.Truncate(clamped) && Math.Abs(clamped) < 1e21
-            ? clamped.ToString("0", CultureInfo.InvariantCulture)
-            : clamped.ToString("R", CultureInfo.InvariantCulture);
+        string text = JsNumberText.Format(clamped);
         return JsonRewriteNode.NewRaw(text);
     }
 }

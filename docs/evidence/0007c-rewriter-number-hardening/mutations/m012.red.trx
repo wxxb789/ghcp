@@ -1,0 +1,868 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="03112adc-c6ed-4505-8416-4b503d0537f5" name="lhan@CPC-lhan-AWGGLB 2026-12-24 12:19:25.2095445" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T12:19:23.750318Z" queuing="2026-12-24T12:19:23.750318Z" start="2026-12-24T12:19:23.750318Z" finish="2026-12-24T12:19:25.2109601Z" />
+  <TestSettings name="default" id="a7cbab1c-1603-48f9-bb32-74f767a8104a">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_12_19_25.2095445" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="c49f70ff-6d1a-424e-a9ae-defad8c9da66" testId="59226354-e4de-3fee-d5c4-f96076c1385b" testName="CellMatchesZodOracle(thinking-budget-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0888417" startTime="2026-12-24T12:19:24.2790688+00:00" endTime="2026-12-24T12:19:24.3679105+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c49f70ff-6d1a-424e-a9ae-defad8c9da66">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-max-minus-one: detail count
+but found 1
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-max-minus-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0b28396e-078f-498e-83fd-08135717a96d" testId="ff8df42e-0359-ab5c-939b-046709619ebe" testName="CellMatchesZodOracle(n-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1496213" startTime="2026-12-24T12:19:24.2625796+00:00" endTime="2026-12-24T12:19:24.4122009+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0b28396e-078f-498e-83fd-08135717a96d" />
+    <UnitTestResult executionId="730b7044-830a-4e30-81b8-0a4e9ce90eb1" testId="e518c022-86bf-35c5-7ed7-f29e4ad5e155" testName="CellMatchesZodOracle(n-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1052838" startTime="2026-12-24T12:19:24.2625493+00:00" endTime="2026-12-24T12:19:24.3678331+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="730b7044-830a-4e30-81b8-0a4e9ce90eb1">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/n-neg-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/n-neg-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="48d7668d-9aa8-4586-823f-e256e267a99e" testId="3b36bad7-e8fd-f529-d363-2533f7b0ba3a" testName="CellMatchesZodOracle(thinking-budget-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0900149" startTime="2026-12-24T12:19:24.2777933+00:00" endTime="2026-12-24T12:19:24.3678082+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="48d7668d-9aa8-4586-823f-e256e267a99e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-zero detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-zero detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6c54183c-7a27-47f2-aa89-e1083c5e508d" testId="604c6aff-dc62-9841-fc0e-aaa0e98a87c0" testName="CellMatchesZodOracle(seed-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1476499" startTime="2026-12-24T12:19:24.2624608+00:00" endTime="2026-12-24T12:19:24.4101107+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6c54183c-7a27-47f2-aa89-e1083c5e508d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/seed-neg-max-minus-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/seed-neg-max-minus-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ae835690-1ae0-4878-8919-2f3ff928a29d" testId="233cac8c-ccc7-3436-dd9b-3fdd3478469d" testName="CellMatchesZodOracle(seed-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1283398" startTime="2026-12-24T12:19:24.2839071+00:00" endTime="2026-12-24T12:19:24.4122469+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ae835690-1ae0-4878-8919-2f3ff928a29d" />
+    <UnitTestResult executionId="2201ae51-8a77-4d48-a186-c58dc98e8ca5" testId="829cdd96-904d-87e6-db4e-49d9082101d3" testName="CellMatchesZodOracle(seed-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1497053" startTime="2026-12-24T12:19:24.2626348+00:00" endTime="2026-12-24T12:19:24.4123401+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2201ae51-8a77-4d48-a186-c58dc98e8ca5" />
+    <UnitTestResult executionId="807a7978-5713-4421-8f67-5b426a109766" testId="4b01b9a2-940a-fdae-6140-f99775de6c98" testName="CellMatchesZodOracle(seed-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1054235" startTime="2026-12-24T12:19:24.2623707+00:00" endTime="2026-12-24T12:19:24.3677942+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="807a7978-5713-4421-8f67-5b426a109766">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to not be null, because OpenAiChatProtocol/invalid/boundary/seed-fraction: expected a rejection
+but received null
+
+at Assert.That(error).IsNotNull().Because("OpenAiChatProtocol/invalid/boundary/seed-fraction: expected a rejection")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 52
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b23ddfb2-19fa-44bc-91cb-96afff0c0cf7" testId="bdb24dbc-439f-0158-feaa-27a661f3b9c7" testName="CellMatchesZodOracle(seed-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1053379" startTime="2026-12-24T12:19:24.2624285+00:00" endTime="2026-12-24T12:19:24.3677664+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b23ddfb2-19fa-44bc-91cb-96afff0c0cf7">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/seed-neg-1e300 detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/seed-neg-1e300 detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3c378640-8335-41bd-b925-dc2e6949d3d0" testId="339bc614-37b0-da63-2769-afbe75d1103d" testName="CellMatchesZodOracle(thinking-budget-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1323244" startTime="2026-12-24T12:19:24.2797823+00:00" endTime="2026-12-24T12:19:24.4121067+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c378640-8335-41bd-b925-dc2e6949d3d0" />
+    <UnitTestResult executionId="f86bc479-50c4-496b-b198-778ebd769d13" testId="84f529f5-fc9b-1924-887c-070521c89bdb" testName="CellMatchesZodOracle(thinking-budget-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1302963" startTime="2026-12-24T12:19:24.2783832+00:00" endTime="2026-12-24T12:19:24.4086795+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f86bc479-50c4-496b-b198-778ebd769d13">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/thinking-budget-1e300 detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/thinking-budget-1e300 detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="23815e91-7929-4734-9da4-f8072776d74f" testId="00f450b6-b0c9-6a26-a0e2-25426aa2cbf3" testName="CellMatchesZodOracle(seed-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1495841" startTime="2026-12-24T12:19:24.2627236+00:00" endTime="2026-12-24T12:19:24.4123077+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="23815e91-7929-4734-9da4-f8072776d74f" />
+    <UnitTestResult executionId="9863798d-286e-4f53-ae3b-9e7d45e944a8" testId="b437821f-e26d-922f-d061-a0c6f42245ec" testName="CellMatchesZodOracle(thinking-budget-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1300481" startTime="2026-12-24T12:19:24.2820950+00:00" endTime="2026-12-24T12:19:24.4121431+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9863798d-286e-4f53-ae3b-9e7d45e944a8" />
+    <UnitTestResult executionId="cd45fdea-7db6-4e16-8096-1470cbe49844" testId="0da43151-52a2-3692-b52e-49ff1d93805c" testName="CellMatchesZodOracle(max-completion-tokens-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1049698" startTime="2026-12-24T12:19:24.2628142+00:00" endTime="2026-12-24T12:19:24.3677840+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cd45fdea-7db6-4e16-8096-1470cbe49844">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/max-completion-tokens-1e300 detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/max-completion-tokens-1e300 detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c387cf95-2589-4787-96e9-8ae7197d4195" testId="c2347851-7b17-730f-0742-800bafbf00ea" testName="CellMatchesZodOracle(thinking-budget-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0939846" startTime="2026-12-24T12:19:24.2738159+00:00" endTime="2026-12-24T12:19:24.3678005+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c387cf95-2589-4787-96e9-8ae7197d4195">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to not be null, because OpenAiChatProtocol/invalid/boundary/thinking-budget-fraction: expected a rejection
+but received null
+
+at Assert.That(error).IsNotNull().Because("OpenAiChatProtocol/invalid/boundary/thinking-budget-fraction: expected a rejection")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 52
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a9783319-ecb7-4a60-a95d-50a3e493b710" testId="f91a6e6a-cd72-a939-17f9-01787959c36a" testName="CellMatchesZodOracle(seed-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1493866" startTime="2026-12-24T12:19:24.2627544+00:00" endTime="2026-12-24T12:19:24.4121410+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a9783319-ecb7-4a60-a95d-50a3e493b710" />
+    <UnitTestResult executionId="ad7b5de0-1de7-4c50-a15c-53bfb618e209" testId="3ed5b956-cf00-fc3a-c5de-f2e93967e77a" testName="CellMatchesZodOracle(thinking-budget-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0918981" startTime="2026-12-24T12:19:24.2758961+00:00" endTime="2026-12-24T12:19:24.3677942+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ad7b5de0-1de7-4c50-a15c-53bfb618e209">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="64290560-19d6-48f6-8cf5-70b95f50ea55" testId="1773a5ab-8102-4c63-5f09-9cc5105606e5" testName="CellMatchesZodOracle(thinking-budget-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0875289" startTime="2026-12-24T12:19:24.2804470+00:00" endTime="2026-12-24T12:19:24.3679759+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="64290560-19d6-48f6-8cf5-70b95f50ea55">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/thinking-budget-max-plus-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/thinking-budget-max-plus-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5182e887-700a-49ba-8c2a-3611ae32d1af" testId="8ebfcad1-d86e-451d-25f8-6abcdeef6fdc" testName="CellMatchesZodOracle(n-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1052406" startTime="2026-12-24T12:19:24.2625162+00:00" endTime="2026-12-24T12:19:24.3677568+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5182e887-700a-49ba-8c2a-3611ae32d1af">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/n-neg-zero detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/n-neg-zero detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7e94051d-3a8e-4987-ab62-8d6b3c62aa30" testId="1ca67ed3-6af2-5507-7737-df08b9b8e164" testName="CellMatchesZodOracle(seed-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1496097" startTime="2026-12-24T12:19:24.2626074+00:00" endTime="2026-12-24T12:19:24.4122171+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7e94051d-3a8e-4987-ab62-8d6b3c62aa30" />
+    <UnitTestResult executionId="357a933d-9d0a-4db6-8fb2-e30c601fbe70" testId="aaa57272-f3a5-9433-0b1a-ec958c99b54f" testName="CellMatchesZodOracle(thinking-budget-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0946442" startTime="2026-12-24T12:19:24.2730968+00:00" endTime="2026-12-24T12:19:24.3677410+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="357a933d-9d0a-4db6-8fb2-e30c601fbe70">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-max detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-max detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4b58b7b7-1610-4588-b1ba-ef32942e5b6f" testId="6f0e2d85-af6c-b7ad-f322-e7993e48025a" testName="CellMatchesZodOracle(seed-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1497143" startTime="2026-12-24T12:19:24.2624025+00:00" endTime="2026-12-24T12:19:24.4121168+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4b58b7b7-1610-4588-b1ba-ef32942e5b6f" />
+    <UnitTestResult executionId="91e60135-2302-482b-baac-5a63244e30f0" testId="58dea6ff-bd5c-9791-12d2-fa5b165bb2d3" testName="CellMatchesZodOracle(seed-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1053009" startTime="2026-12-24T12:19:24.2626601+00:00" endTime="2026-12-24T12:19:24.3679610+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="91e60135-2302-482b-baac-5a63244e30f0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/seed-max-plus-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/seed-max-plus-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="11517493-04ee-44f6-b1e2-edb09ecf0391" testId="dd863df3-9ce7-856b-e449-98996e985cf0" testName="CellMatchesZodOracle(n-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1494116" startTime="2026-12-24T12:19:24.2626978+00:00" endTime="2026-12-24T12:19:24.4121094+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="11517493-04ee-44f6-b1e2-edb09ecf0391" />
+    <UnitTestResult executionId="b2720484-fbd9-4b58-8529-726e378ecd7e" testId="ccabc0a9-8982-bc76-b0e5-0f18d44ddd9e" testName="CellMatchesZodOracle(seed-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1289684" startTime="2026-12-24T12:19:24.2833229+00:00" endTime="2026-12-24T12:19:24.4122913+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b2720484-fbd9-4b58-8529-726e378ecd7e" />
+    <UnitTestResult executionId="ac24a088-236c-44a9-b08a-2b76c67b36af" testId="11803b8e-d9b4-9650-2a20-39da636e8fb9" testName="CellMatchesZodOracle(thinking-budget-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1375641" startTime="2026-12-24T12:19:24.2745225+00:00" endTime="2026-12-24T12:19:24.4120866+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ac24a088-236c-44a9-b08a-2b76c67b36af" />
+    <UnitTestResult executionId="573a431c-ed2f-468e-90d8-814ad08114da" testId="1e4857c3-f156-be99-e745-7495cb41b0ab" testName="CellMatchesZodOracle(thinking-budget-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0907340" startTime="2026-12-24T12:19:24.2771241+00:00" endTime="2026-12-24T12:19:24.3678581+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="573a431c-ed2f-468e-90d8-814ad08114da">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-1e300: detail count
+but found 1
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("OpenAiChatProtocol/invalid/boundary/thinking-budget-neg-1e300: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5d943e3c-0a5f-4202-90c0-01a14a764587" testId="33400f34-ec0a-f3cf-914d-6693c31feb0a" testName="CellMatchesZodOracle(thinking-budget-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1358128" startTime="2026-12-24T12:19:24.2765096+00:00" endTime="2026-12-24T12:19:24.4123224+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5d943e3c-0a5f-4202-90c0-01a14a764587" />
+    <UnitTestResult executionId="931370fc-f1f7-4801-9379-cc807810be8a" testId="2a474a54-a9c4-16fe-b156-7af1a7c20d9c" testName="CellMatchesZodOracle(n-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1050039" startTime="2026-12-24T12:19:24.2627869+00:00" endTime="2026-12-24T12:19:24.3677908+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="931370fc-f1f7-4801-9379-cc807810be8a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/n-zero detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/n-zero detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="120d65b4-e60d-4c40-a715-5e5072f37847" testId="556d77c4-8c09-bc8f-c7c9-9e891cf4f23b" testName="CellMatchesZodOracle(seed-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1496471" startTime="2026-12-24T12:19:24.2624960+00:00" endTime="2026-12-24T12:19:24.4121431+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="120d65b4-e60d-4c40-a715-5e5072f37847" />
+    <UnitTestResult executionId="e0485fd6-4b14-46b7-8995-2da930991017" testId="85111082-4a0c-7d6a-df3a-6d0b5114d98d" testName="CellMatchesZodOracle(n-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0925751" startTime="2026-12-24T12:19:24.2751721+00:00" endTime="2026-12-24T12:19:24.3677472+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e0485fd6-4b14-46b7-8995-2da930991017">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/n-neg-max detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/n-neg-max detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6c97b8d0-d11e-4eae-ab1f-6a52c5f29d1a" testId="e339a87d-d79d-1af7-5699-80ca32206be1" testName="CellMatchesZodOracle(seed-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1049252" startTime="2026-12-24T12:19:24.2628326+00:00" endTime="2026-12-24T12:19:24.3677578+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6c97b8d0-d11e-4eae-ab1f-6a52c5f29d1a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/seed-1e300 detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/seed-1e300 detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9e960bab-7976-45c2-a9e4-a0cdbfeb8fcf" testId="e18703fd-4e18-9345-ba72-a5a8397904ca" testName="CellMatchesZodOracle(n-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0048688" startTime="2026-12-24T12:19:24.4267151+00:00" endTime="2026-12-24T12:19:24.4315839+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9e960bab-7976-45c2-a9e4-a0cdbfeb8fcf" />
+    <UnitTestResult executionId="9275d18e-8aed-4c24-a2c5-4bc32a26960d" testId="a89b6b42-1f13-f375-7326-b32e71338289" testName="CellMatchesZodOracle(n-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0044862" startTime="2026-12-24T12:19:24.4269652+00:00" endTime="2026-12-24T12:19:24.4314514+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9275d18e-8aed-4c24-a2c5-4bc32a26960d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because OpenAiChatProtocol/invalid/boundary/n-neg-max-minus-one: detail count
+but found 1
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("OpenAiChatProtocol/invalid/boundary/n-neg-max-minus-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b4549b86-5e34-4396-9363-e5c5c5712515" testId="851e45c8-638a-306a-9287-4e5277102005" testName="CellMatchesZodOracle(max-completion-tokens-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0052345" startTime="2026-12-24T12:19:24.4288545+00:00" endTime="2026-12-24T12:19:24.4340890+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b4549b86-5e34-4396-9363-e5c5c5712515" />
+    <UnitTestResult executionId="892788b6-6b15-4382-8c58-573bee0cb2df" testId="7d5fa3cc-903a-eaf4-e46f-58b9f03a5408" testName="CellMatchesZodOracle(max-completion-tokens-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0038465" startTime="2026-12-24T12:19:24.4298192+00:00" endTime="2026-12-24T12:19:24.4336657+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="892788b6-6b15-4382-8c58-573bee0cb2df">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because OpenAiChatProtocol/invalid/boundary/max-completion-tokens-neg-1e300: detail count
+but found 1
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("OpenAiChatProtocol/invalid/boundary/max-completion-tokens-neg-1e300: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="620a7665-94b2-46ab-b7d1-cbe6244270b1" testId="87f196cd-250a-00bf-e5db-d3daad563856" testName="CellMatchesZodOracle(max-completion-tokens-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0038073" startTime="2026-12-24T12:19:24.4304237+00:00" endTime="2026-12-24T12:19:24.4342310+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="620a7665-94b2-46ab-b7d1-cbe6244270b1">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because OpenAiChatProtocol/invalid/boundary/max-completion-tokens-neg-max-minus-one: detail count
+but found 1
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("OpenAiChatProtocol/invalid/boundary/max-completion-tokens-neg-max-minus-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="698e86be-16e5-415d-975e-93184c0fcec4" testId="3813f133-4cfb-7d1e-eccb-a7a3b0569fb1" testName="CellMatchesZodOracle(max-completion-tokens-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0046080" startTime="2026-12-24T12:19:24.4306252+00:00" endTime="2026-12-24T12:19:24.4352332+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="698e86be-16e5-415d-975e-93184c0fcec4">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/max-completion-tokens-neg-max detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/max-completion-tokens-neg-max detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a8d8d972-20a5-465d-98f6-2edba102b04d" testId="6f5a12ea-db7b-c88a-d6b3-ae8e66c4c56e" testName="CellMatchesZodOracle(max-tokens-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0038953" startTime="2026-12-24T12:19:24.4328486+00:00" endTime="2026-12-24T12:19:24.4367439+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a8d8d972-20a5-465d-98f6-2edba102b04d" />
+    <UnitTestResult executionId="c574fad1-d6a5-492e-b110-7147abf482a3" testId="e0e07c24-e0c7-a170-6ec7-e2d08ce07372" testName="CellMatchesZodOracle(max-completion-tokens-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0045992" startTime="2026-12-24T12:19:24.4321598+00:00" endTime="2026-12-24T12:19:24.4367590+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c574fad1-d6a5-492e-b110-7147abf482a3" />
+    <UnitTestResult executionId="10832655-c765-4855-9559-18a58dce7d6d" testId="91796bba-60c2-155d-6dd3-219b2e964fa8" testName="CellMatchesZodOracle(max-tokens-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0041818" startTime="2026-12-24T12:19:24.4326149+00:00" endTime="2026-12-24T12:19:24.4367967+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="10832655-c765-4855-9559-18a58dce7d6d" />
+    <UnitTestResult executionId="f2500d6a-0d3a-4c5b-ad6c-a8c42cb5d98d" testId="af7b145f-df20-e7ea-322a-a005fbe3dddb" testName="CellMatchesZodOracle(max-completion-tokens-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0046173" startTime="2026-12-24T12:19:24.4325802+00:00" endTime="2026-12-24T12:19:24.4371975+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f2500d6a-0d3a-4c5b-ad6c-a8c42cb5d98d" />
+    <UnitTestResult executionId="1f10cb34-e6a7-417a-871d-3ab8d81d7537" testId="6cb4209b-b83f-3c4f-25aa-379b940eb1e1" testName="CellMatchesZodOracle(max-tokens-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042820" startTime="2026-12-24T12:19:24.4326059+00:00" endTime="2026-12-24T12:19:24.4368879+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1f10cb34-e6a7-417a-871d-3ab8d81d7537">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/max-tokens-1e300 detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/max-tokens-1e300 detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c2d7f455-a024-4720-a4ef-27aeaa46bc31" testId="a176caff-3a99-0f96-5f4e-868b86e19084" testName="CellMatchesZodOracle(max-tokens-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042200" startTime="2026-12-24T12:19:24.4326804+00:00" endTime="2026-12-24T12:19:24.4369004+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c2d7f455-a024-4720-a4ef-27aeaa46bc31">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to not be null, because OpenAiChatProtocol/invalid/boundary/max-tokens-fraction: expected a rejection
+but received null
+
+at Assert.That(error).IsNotNull().Because("OpenAiChatProtocol/invalid/boundary/max-tokens-fraction: expected a rejection")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 52
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="fa84adfb-b28c-4c4c-bc3e-7038e3355ea6" testId="2dab4451-205a-96db-3827-7c7b9ec23ff9" testName="CellMatchesZodOracle(max-completion-tokens-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0100003" startTime="2026-12-24T12:19:24.4284598+00:00" endTime="2026-12-24T12:19:24.4384601+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fa84adfb-b28c-4c4c-bc3e-7038e3355ea6" />
+    <UnitTestResult executionId="d72c82d0-5b4a-4b2a-8623-ea86abc5af74" testId="39165aed-6ecb-581b-611a-eeaeee21a4f8" testName="CellMatchesZodOracle(max-tokens-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0041818" startTime="2026-12-24T12:19:24.4332789+00:00" endTime="2026-12-24T12:19:24.4374607+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d72c82d0-5b4a-4b2a-8623-ea86abc5af74">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because OpenAiChatProtocol/invalid/boundary/max-tokens-neg-1e300: detail count
+but found 1
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("OpenAiChatProtocol/invalid/boundary/max-tokens-neg-1e300: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ab5b025d-a43a-4afa-b81a-7b95fd6d66d9" testId="0e0606c9-0b62-6cf5-e395-0bea237a565c" testName="CellMatchesZodOracle(max-tokens-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0048326" startTime="2026-12-24T12:19:24.4327410+00:00" endTime="2026-12-24T12:19:24.4375736+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ab5b025d-a43a-4afa-b81a-7b95fd6d66d9">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/max-tokens-max-plus-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/max-tokens-max-plus-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7b852893-3fc5-4f66-a636-42578794171d" testId="9bc227f2-842b-188d-e189-5a1146fae71b" testName="CellMatchesZodOracle(max-tokens-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0048057" startTime="2026-12-24T12:19:24.4335228+00:00" endTime="2026-12-24T12:19:24.4383285+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7b852893-3fc5-4f66-a636-42578794171d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because OpenAiChatProtocol/invalid/boundary/max-tokens-neg-max-minus-one: detail count
+but found 1
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("OpenAiChatProtocol/invalid/boundary/max-tokens-neg-max-minus-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a456835d-5768-4615-bf3b-bef200a219b8" testId="4444bbb5-edca-f0d7-62d2-1063d4d68f06" testName="CellMatchesZodOracle(max-completion-tokens-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0102314" startTime="2026-12-24T12:19:24.4285824+00:00" endTime="2026-12-24T12:19:24.4388138+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a456835d-5768-4615-bf3b-bef200a219b8">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to not be null, because OpenAiChatProtocol/invalid/boundary/max-completion-tokens-fraction: expected a rejection
+but received null
+
+at Assert.That(error).IsNotNull().Because("OpenAiChatProtocol/invalid/boundary/max-completion-tokens-fraction: expected a rejection")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 52
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="89dfd8b4-957f-4a54-8b9e-6d5beeb33a06" testId="057a936a-5a9f-26cd-ac48-297a2c251c95" testName="CellMatchesZodOracle(max-completion-tokens-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0076851" startTime="2026-12-24T12:19:24.4326249+00:00" endTime="2026-12-24T12:19:24.4403100+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="89dfd8b4-957f-4a54-8b9e-6d5beeb33a06" />
+    <UnitTestResult executionId="f25c748b-7c45-4821-9eda-b1c7e2fceabe" testId="ae674f12-f7c8-d718-3e63-473f11620632" testName="CellMatchesZodOracle(max-tokens-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0037257" startTime="2026-12-24T12:19:24.4402719+00:00" endTime="2026-12-24T12:19:24.4439976+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f25c748b-7c45-4821-9eda-b1c7e2fceabe" />
+    <UnitTestResult executionId="fccbee8a-4ba0-4e8b-9021-2204b3afcb31" testId="e623ecb2-0f99-d812-9d53-b0120abfb132" testName="CellMatchesZodOracle(max-tokens-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0037754" startTime="2026-12-24T12:19:24.4402847+00:00" endTime="2026-12-24T12:19:24.4440601+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fccbee8a-4ba0-4e8b-9021-2204b3afcb31" />
+    <UnitTestResult executionId="9cfc229c-ba50-44d0-9565-adb1bdf8332a" testId="9c68d438-791c-1792-cddd-73b0192d1ec4" testName="CellMatchesZodOracle(n-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0028278" startTime="2026-12-24T12:19:24.4405057+00:00" endTime="2026-12-24T12:19:24.4433335+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9cfc229c-ba50-44d0-9565-adb1bdf8332a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/n-1e300 detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/n-1e300 detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c5b044a9-bc31-47f4-98c8-d0ce95af7a4e" testId="a90096ac-4b45-6756-b7c3-f5ab38a9f2b8" testName="CellMatchesZodOracle(max-tokens-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0040015" startTime="2026-12-24T12:19:24.4403824+00:00" endTime="2026-12-24T12:19:24.4443839+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c5b044a9-bc31-47f4-98c8-d0ce95af7a4e" />
+    <UnitTestResult executionId="6620e390-1e1a-418b-af2c-92831fb1f0b6" testId="111fdb24-7421-a399-8d70-ee91ef56d5ac" testName="CellMatchesZodOracle(max-tokens-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0049293" startTime="2026-12-24T12:19:24.4402922+00:00" endTime="2026-12-24T12:19:24.4452215+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6620e390-1e1a-418b-af2c-92831fb1f0b6" />
+    <UnitTestResult executionId="80ad194d-50f3-4b83-b3b2-bbda239604e9" testId="c0ffca91-f849-8688-7aee-e38f9fde4f41" testName="CellMatchesZodOracle(n-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0034849" startTime="2026-12-24T12:19:24.4408264+00:00" endTime="2026-12-24T12:19:24.4443113+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="80ad194d-50f3-4b83-b3b2-bbda239604e9">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to not be null, because OpenAiChatProtocol/invalid/boundary/n-fraction: expected a rejection
+but received null
+
+at Assert.That(error).IsNotNull().Because("OpenAiChatProtocol/invalid/boundary/n-fraction: expected a rejection")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 52
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="54a59486-ee82-4c15-87c8-0a8a176331be" testId="29c79018-ca26-1625-800f-286cc3ee3bea" testName="CellMatchesZodOracle(max-completion-tokens-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0035692" startTime="2026-12-24T12:19:24.4422086+00:00" endTime="2026-12-24T12:19:24.4457778+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="54a59486-ee82-4c15-87c8-0a8a176331be" />
+    <UnitTestResult executionId="1eb5b169-c45c-4972-9209-21a728e4b58b" testId="c39e2a89-fc78-1d7c-a463-76bd53d4445e" testName="CellMatchesZodOracle(max-completion-tokens-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0160652" startTime="2026-12-24T12:19:24.4290198+00:00" endTime="2026-12-24T12:19:24.4450850+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1eb5b169-c45c-4972-9209-21a728e4b58b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/max-completion-tokens-max-plus-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/max-completion-tokens-max-plus-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f3bb123a-f1dd-49c8-b3ba-cf12633977a2" testId="ce025d30-0f0c-400a-5581-a3c8a4b0da44" testName="CellMatchesZodOracle(max-completion-tokens-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0036136" startTime="2026-12-24T12:19:24.4414061+00:00" endTime="2026-12-24T12:19:24.4450197+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f3bb123a-f1dd-49c8-b3ba-cf12633977a2">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/max-completion-tokens-neg-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/max-completion-tokens-neg-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="bdf81ff6-6590-4dc7-af10-195b0ef8f2a4" testId="ee387429-3fdc-121f-8250-943354889add" testName="CellMatchesZodOracle(n-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0044123" startTime="2026-12-24T12:19:24.4408997+00:00" endTime="2026-12-24T12:19:24.4453120+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bdf81ff6-6590-4dc7-af10-195b0ef8f2a4">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_big", because OpenAiChatProtocol/invalid/boundary/n-max-plus-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/n-max-plus-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d9411ffc-f54d-463f-b6e1-787a6b7f7be1" testId="8672498c-1592-6352-4215-ace194379632" testName="CellMatchesZodOracle(max-tokens-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0062246" startTime="2026-12-24T12:19:24.4401479+00:00" endTime="2026-12-24T12:19:24.4463725+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d9411ffc-f54d-463f-b6e1-787a6b7f7be1">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/max-tokens-neg-one detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/max-tokens-neg-one detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="203d8976-cd36-41a3-bc2c-463d1a2c5909" testId="8c57e224-05d0-fb2b-e0d6-d89154d79970" testName="CellMatchesZodOracle(n-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0057196" startTime="2026-12-24T12:19:24.4409406+00:00" endTime="2026-12-24T12:19:24.4466602+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="203d8976-cd36-41a3-bc2c-463d1a2c5909">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because OpenAiChatProtocol/invalid/boundary/n-neg-1e300: detail count
+but found 1
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("OpenAiChatProtocol/invalid/boundary/n-neg-1e300: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8a984cb5-00df-4594-9888-a256d598b732" testId="ade13086-70ba-b4cf-74fd-2baa39b47110" testName="CellMatchesZodOracle(n-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0078126" startTime="2026-12-24T12:19:24.4408140+00:00" endTime="2026-12-24T12:19:24.4486266+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8a984cb5-00df-4594-9888-a256d598b732" />
+    <UnitTestResult executionId="4cba9878-1262-4ecb-9ed8-9f666b496c80" testId="19225695-8472-7a5e-aabf-7ad24697cd61" testName="CellMatchesZodOracle(max-tokens-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0089709" startTime="2026-12-24T12:19:24.4396842+00:00" endTime="2026-12-24T12:19:24.4486551+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4cba9878-1262-4ecb-9ed8-9f666b496c80">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/max-tokens-neg-max detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/max-tokens-neg-max detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4a88fab8-9e6f-4c7a-9d6d-102fcdc740f0" testId="1c8af490-250f-ec64-c54a-64d053f30e56" testName="CellMatchesZodOracle(thinking-budget-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0065644" startTime="2026-12-24T12:19:24.4433386+00:00" endTime="2026-12-24T12:19:24.4499030+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4a88fab8-9e6f-4c7a-9d6d-102fcdc740f0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "too_small", because OpenAiChatProtocol/invalid/boundary/thinking-budget-zero detail 0 code
+but received "invalid_type"
+
+at Assert.That(detail.Code).IsEqualTo(expectedDetail.GetProperty("code").GetString()).Because("OpenAiChatProtocol/invalid/boundary/thinking-budget-zero detail 0 code")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryCases.cs:line 70
+   at Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ValidatorBoundaryChatTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-neg-max-minus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="59226354-e4de-3fee-d5c4-f96076c1385b">
+      <Execution id="c49f70ff-6d1a-424e-a9ae-defad8c9da66" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ff8df42e-0359-ab5c-939b-046709619ebe">
+      <Execution id="0b28396e-078f-498e-83fd-08135717a96d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-neg-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e518c022-86bf-35c5-7ed7-f29e4ad5e155">
+      <Execution id="730b7044-830a-4e30-81b8-0a4e9ce90eb1" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-neg-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3b36bad7-e8fd-f529-d363-2533f7b0ba3a">
+      <Execution id="48d7668d-9aa8-4586-823f-e256e267a99e" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-neg-max-minus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="604c6aff-dc62-9841-fc0e-aaa0e98a87c0">
+      <Execution id="6c54183c-7a27-47f2-aa89-e1083c5e508d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="233cac8c-ccc7-3436-dd9b-3fdd3478469d">
+      <Execution id="ae835690-1ae0-4878-8919-2f3ff928a29d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-neg-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="829cdd96-904d-87e6-db4e-49d9082101d3">
+      <Execution id="2201ae51-8a77-4d48-a186-c58dc98e8ca5" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-fraction)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4b01b9a2-940a-fdae-6140-f99775de6c98">
+      <Execution id="807a7978-5713-4421-8f67-5b426a109766" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-neg-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bdb24dbc-439f-0158-feaa-27a661f3b9c7">
+      <Execution id="b23ddfb2-19fa-44bc-91cb-96afff0c0cf7" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="339bc614-37b0-da63-2769-afbe75d1103d">
+      <Execution id="3c378640-8335-41bd-b925-dc2e6949d3d0" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="84f529f5-fc9b-1924-887c-070521c89bdb">
+      <Execution id="f86bc479-50c4-496b-b198-778ebd769d13" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="00f450b6-b0c9-6a26-a0e2-25426aa2cbf3">
+      <Execution id="23815e91-7929-4734-9da4-f8072776d74f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-absent)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b437821f-e26d-922f-d061-a0c6f42245ec">
+      <Execution id="9863798d-286e-4f53-ae3b-9e7d45e944a8" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0da43151-52a2-3692-b52e-49ff1d93805c">
+      <Execution id="cd45fdea-7db6-4e16-8096-1470cbe49844" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-fraction)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c2347851-7b17-730f-0742-800bafbf00ea">
+      <Execution id="c387cf95-2589-4787-96e9-8ae7197d4195" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-neg-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f91a6e6a-cd72-a939-17f9-01787959c36a">
+      <Execution id="a9783319-ecb7-4a60-a95d-50a3e493b710" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-neg-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3ed5b956-cf00-fc3a-c5de-f2e93967e77a">
+      <Execution id="ad7b5de0-1de7-4c50-a15c-53bfb618e209" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-max-plus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1773a5ab-8102-4c63-5f09-9cc5105606e5">
+      <Execution id="64290560-19d6-48f6-8cf5-70b95f50ea55" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-neg-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8ebfcad1-d86e-451d-25f8-6abcdeef6fdc">
+      <Execution id="5182e887-700a-49ba-8c2a-3611ae32d1af" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1ca67ed3-6af2-5507-7737-df08b9b8e164">
+      <Execution id="7e94051d-3a8e-4987-ab62-8d6b3c62aa30" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-neg-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="aaa57272-f3a5-9433-0b1a-ec958c99b54f">
+      <Execution id="357a933d-9d0a-4db6-8fb2-e30c601fbe70" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-neg-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6f0e2d85-af6c-b7ad-f322-e7993e48025a">
+      <Execution id="4b58b7b7-1610-4588-b1ba-ef32942e5b6f" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-max-plus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="58dea6ff-bd5c-9791-12d2-fa5b165bb2d3">
+      <Execution id="91e60135-2302-482b-baac-5a63244e30f0" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="dd863df3-9ce7-856b-e449-98996e985cf0">
+      <Execution id="11517493-04ee-44f6-b1e2-edb09ecf0391" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ccabc0a9-8982-bc76-b0e5-0f18d44ddd9e">
+      <Execution id="b2720484-fbd9-4b58-8529-726e378ecd7e" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="11803b8e-d9b4-9650-2a20-39da636e8fb9">
+      <Execution id="ac24a088-236c-44a9-b08a-2b76c67b36af" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-neg-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1e4857c3-f156-be99-e745-7495cb41b0ab">
+      <Execution id="573a431c-ed2f-468e-90d8-814ad08114da" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="33400f34-ec0a-f3cf-914d-6693c31feb0a">
+      <Execution id="5d943e3c-0a5f-4202-90c0-01a14a764587" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2a474a54-a9c4-16fe-b156-7af1a7c20d9c">
+      <Execution id="931370fc-f1f7-4801-9379-cc807810be8a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-absent)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="556d77c4-8c09-bc8f-c7c9-9e891cf4f23b">
+      <Execution id="120d65b4-e60d-4c40-a715-5e5072f37847" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-neg-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="85111082-4a0c-7d6a-df3a-6d0b5114d98d">
+      <Execution id="e0485fd6-4b14-46b7-8995-2da930991017" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(seed-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e339a87d-d79d-1af7-5699-80ca32206be1">
+      <Execution id="6c97b8d0-d11e-4eae-ab1f-6a52c5f29d1a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e18703fd-4e18-9345-ba72-a5a8397904ca">
+      <Execution id="9e960bab-7976-45c2-a9e4-a0cdbfeb8fcf" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-neg-max-minus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a89b6b42-1f13-f375-7326-b32e71338289">
+      <Execution id="9275d18e-8aed-4c24-a2c5-4bc32a26960d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-absent)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="851e45c8-638a-306a-9287-4e5277102005">
+      <Execution id="b4549b86-5e34-4396-9363-e5c5c5712515" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-neg-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7d5fa3cc-903a-eaf4-e46f-58b9f03a5408">
+      <Execution id="892788b6-6b15-4382-8c58-573bee0cb2df" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-neg-max-minus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="87f196cd-250a-00bf-e5db-d3daad563856">
+      <Execution id="620a7665-94b2-46ab-b7d1-cbe6244270b1" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-neg-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3813f133-4cfb-7d1e-eccb-a7a3b0569fb1">
+      <Execution id="698e86be-16e5-415d-975e-93184c0fcec4" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6f5a12ea-db7b-c88a-d6b3-ae8e66c4c56e">
+      <Execution id="a8d8d972-20a5-465d-98f6-2edba102b04d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-neg-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e0e07c24-e0c7-a170-6ec7-e2d08ce07372">
+      <Execution id="c574fad1-d6a5-492e-b110-7147abf482a3" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-absent)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="91796bba-60c2-155d-6dd3-219b2e964fa8">
+      <Execution id="10832655-c765-4855-9559-18a58dce7d6d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="af7b145f-df20-e7ea-322a-a005fbe3dddb">
+      <Execution id="f2500d6a-0d3a-4c5b-ad6c-a8c42cb5d98d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6cb4209b-b83f-3c4f-25aa-379b940eb1e1">
+      <Execution id="1f10cb34-e6a7-417a-871d-3ab8d81d7537" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-fraction)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a176caff-3a99-0f96-5f4e-868b86e19084">
+      <Execution id="c2d7f455-a024-4720-a4ef-27aeaa46bc31" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2dab4451-205a-96db-3827-7c7b9ec23ff9">
+      <Execution id="fa84adfb-b28c-4c4c-bc3e-7038e3355ea6" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-neg-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="39165aed-6ecb-581b-611a-eeaeee21a4f8">
+      <Execution id="d72c82d0-5b4a-4b2a-8623-ea86abc5af74" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-max-plus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0e0606c9-0b62-6cf5-e395-0bea237a565c">
+      <Execution id="ab5b025d-a43a-4afa-b81a-7b95fd6d66d9" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-neg-max-minus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9bc227f2-842b-188d-e189-5a1146fae71b">
+      <Execution id="7b852893-3fc5-4f66-a636-42578794171d" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-fraction)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4444bbb5-edca-f0d7-62d2-1063d4d68f06">
+      <Execution id="a456835d-5768-4615-bf3b-bef200a219b8" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="057a936a-5a9f-26cd-ac48-297a2c251c95">
+      <Execution id="89dfd8b4-957f-4a54-8b9e-6d5beeb33a06" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ae674f12-f7c8-d718-3e63-473f11620632">
+      <Execution id="f25c748b-7c45-4821-9eda-b1c7e2fceabe" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e623ecb2-0f99-d812-9d53-b0120abfb132">
+      <Execution id="fccbee8a-4ba0-4e8b-9021-2204b3afcb31" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9c68d438-791c-1792-cddd-73b0192d1ec4">
+      <Execution id="9cfc229c-ba50-44d0-9565-adb1bdf8332a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a90096ac-4b45-6756-b7c3-f5ab38a9f2b8">
+      <Execution id="c5b044a9-bc31-47f4-98c8-d0ce95af7a4e" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-neg-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="111fdb24-7421-a399-8d70-ee91ef56d5ac">
+      <Execution id="6620e390-1e1a-418b-af2c-92831fb1f0b6" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-fraction)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c0ffca91-f849-8688-7aee-e38f9fde4f41">
+      <Execution id="80ad194d-50f3-4b83-b3b2-bbda239604e9" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="29c79018-ca26-1625-800f-286cc3ee3bea">
+      <Execution id="54a59486-ee82-4c15-87c8-0a8a176331be" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-max-plus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c39e2a89-fc78-1d7c-a463-76bd53d4445e">
+      <Execution id="1eb5b169-c45c-4972-9209-21a728e4b58b" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-completion-tokens-neg-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ce025d30-0f0c-400a-5581-a3c8a4b0da44">
+      <Execution id="f3bb123a-f1dd-49c8-b3ba-cf12633977a2" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-max-plus-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ee387429-3fdc-121f-8250-943354889add">
+      <Execution id="bdf81ff6-6590-4dc7-af10-195b0ef8f2a4" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-neg-one)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8672498c-1592-6352-4215-ace194379632">
+      <Execution id="d9411ffc-f54d-463f-b6e1-787a6b7f7be1" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-neg-1e300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8c57e224-05d0-fb2b-e0d6-d89154d79970">
+      <Execution id="203d8976-cd36-41a3-bc2c-463d1a2c5909" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(n-absent)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ade13086-70ba-b4cf-74fd-2baa39b47110">
+      <Execution id="8a984cb5-00df-4594-9888-a256d598b732" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(max-tokens-neg-max)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="19225695-8472-7a5e-aabf-7ad24697cd61">
+      <Execution id="4cba9878-1262-4ecb-9ed8-9f666b496c80" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracle(thinking-budget-zero)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1c8af490-250f-ec64-c54a-64d053f30e56">
+      <Execution id="4a88fab8-9e6f-4c7a-9d6d-102fcdc740f0" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryChatTests" name="CellMatchesZodOracle" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="59226354-e4de-3fee-d5c4-f96076c1385b" executionId="c49f70ff-6d1a-424e-a9ae-defad8c9da66" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ff8df42e-0359-ab5c-939b-046709619ebe" executionId="0b28396e-078f-498e-83fd-08135717a96d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e518c022-86bf-35c5-7ed7-f29e4ad5e155" executionId="730b7044-830a-4e30-81b8-0a4e9ce90eb1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3b36bad7-e8fd-f529-d363-2533f7b0ba3a" executionId="48d7668d-9aa8-4586-823f-e256e267a99e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="604c6aff-dc62-9841-fc0e-aaa0e98a87c0" executionId="6c54183c-7a27-47f2-aa89-e1083c5e508d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="233cac8c-ccc7-3436-dd9b-3fdd3478469d" executionId="ae835690-1ae0-4878-8919-2f3ff928a29d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="829cdd96-904d-87e6-db4e-49d9082101d3" executionId="2201ae51-8a77-4d48-a186-c58dc98e8ca5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4b01b9a2-940a-fdae-6140-f99775de6c98" executionId="807a7978-5713-4421-8f67-5b426a109766" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bdb24dbc-439f-0158-feaa-27a661f3b9c7" executionId="b23ddfb2-19fa-44bc-91cb-96afff0c0cf7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="339bc614-37b0-da63-2769-afbe75d1103d" executionId="3c378640-8335-41bd-b925-dc2e6949d3d0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="84f529f5-fc9b-1924-887c-070521c89bdb" executionId="f86bc479-50c4-496b-b198-778ebd769d13" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="00f450b6-b0c9-6a26-a0e2-25426aa2cbf3" executionId="23815e91-7929-4734-9da4-f8072776d74f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b437821f-e26d-922f-d061-a0c6f42245ec" executionId="9863798d-286e-4f53-ae3b-9e7d45e944a8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0da43151-52a2-3692-b52e-49ff1d93805c" executionId="cd45fdea-7db6-4e16-8096-1470cbe49844" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c2347851-7b17-730f-0742-800bafbf00ea" executionId="c387cf95-2589-4787-96e9-8ae7197d4195" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f91a6e6a-cd72-a939-17f9-01787959c36a" executionId="a9783319-ecb7-4a60-a95d-50a3e493b710" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3ed5b956-cf00-fc3a-c5de-f2e93967e77a" executionId="ad7b5de0-1de7-4c50-a15c-53bfb618e209" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1773a5ab-8102-4c63-5f09-9cc5105606e5" executionId="64290560-19d6-48f6-8cf5-70b95f50ea55" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8ebfcad1-d86e-451d-25f8-6abcdeef6fdc" executionId="5182e887-700a-49ba-8c2a-3611ae32d1af" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1ca67ed3-6af2-5507-7737-df08b9b8e164" executionId="7e94051d-3a8e-4987-ab62-8d6b3c62aa30" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aaa57272-f3a5-9433-0b1a-ec958c99b54f" executionId="357a933d-9d0a-4db6-8fb2-e30c601fbe70" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6f0e2d85-af6c-b7ad-f322-e7993e48025a" executionId="4b58b7b7-1610-4588-b1ba-ef32942e5b6f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="58dea6ff-bd5c-9791-12d2-fa5b165bb2d3" executionId="91e60135-2302-482b-baac-5a63244e30f0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dd863df3-9ce7-856b-e449-98996e985cf0" executionId="11517493-04ee-44f6-b1e2-edb09ecf0391" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ccabc0a9-8982-bc76-b0e5-0f18d44ddd9e" executionId="b2720484-fbd9-4b58-8529-726e378ecd7e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="11803b8e-d9b4-9650-2a20-39da636e8fb9" executionId="ac24a088-236c-44a9-b08a-2b76c67b36af" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1e4857c3-f156-be99-e745-7495cb41b0ab" executionId="573a431c-ed2f-468e-90d8-814ad08114da" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="33400f34-ec0a-f3cf-914d-6693c31feb0a" executionId="5d943e3c-0a5f-4202-90c0-01a14a764587" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2a474a54-a9c4-16fe-b156-7af1a7c20d9c" executionId="931370fc-f1f7-4801-9379-cc807810be8a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="556d77c4-8c09-bc8f-c7c9-9e891cf4f23b" executionId="120d65b4-e60d-4c40-a715-5e5072f37847" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="85111082-4a0c-7d6a-df3a-6d0b5114d98d" executionId="e0485fd6-4b14-46b7-8995-2da930991017" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e339a87d-d79d-1af7-5699-80ca32206be1" executionId="6c97b8d0-d11e-4eae-ab1f-6a52c5f29d1a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e18703fd-4e18-9345-ba72-a5a8397904ca" executionId="9e960bab-7976-45c2-a9e4-a0cdbfeb8fcf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a89b6b42-1f13-f375-7326-b32e71338289" executionId="9275d18e-8aed-4c24-a2c5-4bc32a26960d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="851e45c8-638a-306a-9287-4e5277102005" executionId="b4549b86-5e34-4396-9363-e5c5c5712515" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7d5fa3cc-903a-eaf4-e46f-58b9f03a5408" executionId="892788b6-6b15-4382-8c58-573bee0cb2df" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="87f196cd-250a-00bf-e5db-d3daad563856" executionId="620a7665-94b2-46ab-b7d1-cbe6244270b1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3813f133-4cfb-7d1e-eccb-a7a3b0569fb1" executionId="698e86be-16e5-415d-975e-93184c0fcec4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6f5a12ea-db7b-c88a-d6b3-ae8e66c4c56e" executionId="a8d8d972-20a5-465d-98f6-2edba102b04d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e0e07c24-e0c7-a170-6ec7-e2d08ce07372" executionId="c574fad1-d6a5-492e-b110-7147abf482a3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="91796bba-60c2-155d-6dd3-219b2e964fa8" executionId="10832655-c765-4855-9559-18a58dce7d6d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="af7b145f-df20-e7ea-322a-a005fbe3dddb" executionId="f2500d6a-0d3a-4c5b-ad6c-a8c42cb5d98d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6cb4209b-b83f-3c4f-25aa-379b940eb1e1" executionId="1f10cb34-e6a7-417a-871d-3ab8d81d7537" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a176caff-3a99-0f96-5f4e-868b86e19084" executionId="c2d7f455-a024-4720-a4ef-27aeaa46bc31" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2dab4451-205a-96db-3827-7c7b9ec23ff9" executionId="fa84adfb-b28c-4c4c-bc3e-7038e3355ea6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="39165aed-6ecb-581b-611a-eeaeee21a4f8" executionId="d72c82d0-5b4a-4b2a-8623-ea86abc5af74" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0e0606c9-0b62-6cf5-e395-0bea237a565c" executionId="ab5b025d-a43a-4afa-b81a-7b95fd6d66d9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9bc227f2-842b-188d-e189-5a1146fae71b" executionId="7b852893-3fc5-4f66-a636-42578794171d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4444bbb5-edca-f0d7-62d2-1063d4d68f06" executionId="a456835d-5768-4615-bf3b-bef200a219b8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="057a936a-5a9f-26cd-ac48-297a2c251c95" executionId="89dfd8b4-957f-4a54-8b9e-6d5beeb33a06" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ae674f12-f7c8-d718-3e63-473f11620632" executionId="f25c748b-7c45-4821-9eda-b1c7e2fceabe" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e623ecb2-0f99-d812-9d53-b0120abfb132" executionId="fccbee8a-4ba0-4e8b-9021-2204b3afcb31" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9c68d438-791c-1792-cddd-73b0192d1ec4" executionId="9cfc229c-ba50-44d0-9565-adb1bdf8332a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a90096ac-4b45-6756-b7c3-f5ab38a9f2b8" executionId="c5b044a9-bc31-47f4-98c8-d0ce95af7a4e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="111fdb24-7421-a399-8d70-ee91ef56d5ac" executionId="6620e390-1e1a-418b-af2c-92831fb1f0b6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c0ffca91-f849-8688-7aee-e38f9fde4f41" executionId="80ad194d-50f3-4b83-b3b2-bbda239604e9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="29c79018-ca26-1625-800f-286cc3ee3bea" executionId="54a59486-ee82-4c15-87c8-0a8a176331be" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c39e2a89-fc78-1d7c-a463-76bd53d4445e" executionId="1eb5b169-c45c-4972-9209-21a728e4b58b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ce025d30-0f0c-400a-5581-a3c8a4b0da44" executionId="f3bb123a-f1dd-49c8-b3ba-cf12633977a2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ee387429-3fdc-121f-8250-943354889add" executionId="bdf81ff6-6590-4dc7-af10-195b0ef8f2a4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8672498c-1592-6352-4215-ace194379632" executionId="d9411ffc-f54d-463f-b6e1-787a6b7f7be1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8c57e224-05d0-fb2b-e0d6-d89154d79970" executionId="203d8976-cd36-41a3-bc2c-463d1a2c5909" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ade13086-70ba-b4cf-74fd-2baa39b47110" executionId="8a984cb5-00df-4594-9888-a256d598b732" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="19225695-8472-7a5e-aabf-7ad24697cd61" executionId="4cba9878-1262-4ecb-9ed8-9f666b496c80" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1c8af490-250f-ec64-c54a-64d053f30e56" executionId="4a88fab8-9e6f-4c7a-9d6d-102fcdc740f0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="65" executed="65" passed="28" failed="37" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-24T12:19:25.237247">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

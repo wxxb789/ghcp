@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "670b50b261f8928893950df4c9c9ea8abd253556",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/RewriteVocabularyMatrixSpotTests/*\" --report-trx --report-trx-filename m001.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Frames.cs",
+  "line": 47,
+  "old": "        EnsurePathCapacity();",
+  "new": "        _ = depth;"
+ },
+ "restored": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Frames.cs",
+  "line": 47
+ }
+}

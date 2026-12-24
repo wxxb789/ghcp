@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "7f03d2d472aab07e3f13644352557dc10e4df5a2",
+ "command": "dotnet fsi build.fsx self-test --filter source-literal-guard.issue-path-root --json docs/evidence/0007c-rewriter-number-hardening/mutations/m010.red.json",
+ "mutation": {
+  "path": ".harness/analyzers/SourceRules.fs",
+  "line": 189,
+  "old": "                    | :? IParameterSymbol | :? ILocalSymbol ->",
+  "new": "                    | :? ILocalSymbol ->"
+ },
+ "restored": {
+  "path": ".harness/analyzers/SourceRules.fs",
+  "line": 189
+ }
+}
