@@ -8,13 +8,12 @@ public sealed class CountTokensSmokeExpectedTests
     [Test, Timeout(10_000)]
     public async Task TheSmokeCasePassed(CancellationToken ct)
     {
-        string root = CountTokensEvidence.Root();
         string expected = JsonDocument.Parse(
                 await File.ReadAllBytesAsync(CountTokensEvidence.EvidencePath("smoke-expected.json"), ct))
             .RootElement.EnumerateArray().Single().GetString()!;
 
         string? artifact = Environment.GetEnvironmentVariable("GHCP_SMOKE_RESULTS");
-        string path = artifact ?? Path.Combine(root, "artifacts", "smoke.json");
+        string path = artifact ?? Path.Combine(CountTokensEvidence.Root(), "artifacts", "smoke.json");
         if (!File.Exists(path))
         {
             // A clean local checkout has no generated smoke artifact; CI supplies artifacts/smoke.json.
@@ -22,12 +21,13 @@ public sealed class CountTokensSmokeExpectedTests
         }
 
         using JsonDocument report = JsonDocument.Parse(await File.ReadAllBytesAsync(path, ct));
-        JsonElement cases = report.RootElement.GetProperty("cases");
-        JsonElement entry = cases.ValueKind == JsonValueKind.Array
-            ? cases.EnumerateArray().Single(item => item.GetProperty("name").GetString() == expected)
-            : cases.GetProperty(expected);
-        string status = entry.ValueKind == JsonValueKind.String ? entry.GetString()! : entry.GetProperty("status").GetString()!;
-        await Assert.That(status).IsEqualTo("pass").Because(expected);
+        JsonElement checks = report.RootElement.GetProperty("checks");
+        string[] statuses = [.. checks.EnumerateArray()
+            .Where(entry => entry.GetProperty("name").GetString() == expected)
+            .Select(entry => entry.GetProperty("status").GetString()!)];
+        await Assert.That(statuses.Length).IsEqualTo(1).Because($"{path}: {expected}");
+        await Assert.That(statuses[0]).IsEqualTo("pass").Because(expected);
+        await Assert.That(report.RootElement.GetProperty("ok").GetBoolean()).IsTrue();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 }

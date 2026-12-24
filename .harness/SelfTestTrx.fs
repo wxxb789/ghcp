@@ -4,6 +4,7 @@ module SelfTestTrx =
 
     open System
     open System.IO
+    open System.Text.Json
 
     let cases () : (string * bool * string) list =
         let directory = Path.Combine(Path.GetTempPath(), "ghcp-selftest-trx-" + Guid.NewGuid().ToString("N"))
@@ -118,6 +119,51 @@ module SelfTestTrx =
                 | Ok names -> "ok: " + (names |> List.map (fun (name, message) -> name + " " + message) |> String.concat ", ")
                 | Error message -> "error: " + message
 
+            // One plant per rejected shape: a duplicated (project, class) row and a non-positive threshold.
+            let duplicateThresholds =
+                write
+                    "duplicate-thresholds.json"
+                    """[{"class":"Sample","project":"Ghcp.CodecTests","threshold":2},{"class":"Sample","project":"Ghcp.CodecTests","threshold":2}]"""
+            let zeroThresholds =
+                write "zero-thresholds.json" """[{"class":"Sample","project":"Ghcp.CodecTests","threshold":0}]"""
+
+            // The predicate itself: the message is deterministic, so the case compares it ordinally.
+            let rejectedMessage (path: string) =
+                use document = JsonDocument.Parse(File.ReadAllText path)
+                try
+                    TrxCounters.parseThresholds path document.RootElement |> ignore
+                    None
+                with :? InvalidDataException as error ->
+                    Some error.Message
+
+            let invalidShape path =
+                sprintf "%s: invalid or duplicate threshold for %s/%s" path "Ghcp.CodecTests" "Sample"
+
+            // The entry point keeps the observable end-to-end shape: exit 1 and no output file. With the check
+            // removed the run still exits 1, through the missing count origin, so the predicate above is the kill.
+            let runExit (thresholds: string) (name: string) =
+                let out = Path.Combine(directory, name)
+                let code = TrxCounters.run directory directory thresholds out
+                code, File.Exists out
+
+            let duplicateRun = runExit duplicateThresholds "duplicate-counts.json"
+            let zeroRun = runExit zeroThresholds "zero-counts.json"
+            let shapeOk =
+                rejectedMessage duplicateThresholds = Some(invalidShape duplicateThresholds)
+                && rejectedMessage zeroThresholds = Some(invalidShape zeroThresholds)
+                && fst duplicateRun = 1
+                && not (snd duplicateRun)
+                && fst zeroRun = 1
+                && not (snd zeroRun)
+
+            let shapeDetail =
+                sprintf
+                    "duplicate=%A zero=%A runs=%A/%A"
+                    (rejectedMessage duplicateThresholds)
+                    (rejectedMessage zeroThresholds)
+                    duplicateRun
+                    zeroRun
+
             [ ("trx-counters.pass", passOk, detail passResult)
               ("trx-counters.failed", Result.isError failedResult, detail failedResult)
               ("trx-counters.missing-counters", Result.isError missingResult, detail missingResult)
@@ -146,7 +192,8 @@ module SelfTestTrx =
               ("trx-counters.unexpected-skip",
                Result.isError platformSkipOnWindows && Result.isError unexpectedSkipResult,
                completionDetail platformSkipOnWindows + "; " + completionDetail unexpectedSkipResult)
-              ("trx-counters.failed-names", failedNamesOk, namesDetail failedNamesResult) ]
+              ("trx-counters.failed-names", failedNamesOk, namesDetail failedNamesResult)
+              ("trx-counts.threshold-shape", shapeOk, shapeDetail) ]
         finally
             if Directory.Exists directory then
                 Directory.Delete(directory, recursive = true)

@@ -361,3 +361,27 @@ module SmokeChat =
         addResult "GET /v1/messages 404 anthropic dialect" messages404Passed messages404Detail
         let nope404Passed, nope404Detail = check404 "/v1/nope" false
         addResult "GET /v1/nope 404 openai dialect" nope404Passed nope404Detail
+
+        // The count route answers the tokenizer's number with no upstream call. `gpt-4.1` has no
+        // `capabilities.tokenizer` in the mock catalog, so it counts with o200k_base and the gpt factor:
+        // 3 (per message) + enc("user") + enc("hello") + 3 (reply priming) = 8, 8 * 1.10 = 9, the same value the
+        // committed Fixtures/MessagesCountTokens/probe-gpt41-hello oracle pins.
+        let countStatus, countBody, countType =
+            postBytes
+                client
+                (sprintf "http://127.0.0.1:%d/v1/messages/count_tokens" ghcpPort)
+                (Encoding.UTF8.GetBytes """{"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}]}""")
+
+        let countTokens =
+            try
+                use document = JsonDocument.Parse countBody
+                match document.RootElement.TryGetProperty "input_tokens" with
+                | true, value when value.ValueKind = JsonValueKind.Number -> value.GetInt64()
+                | _ -> -1L
+            with _ ->
+                -1L
+
+        addResult
+            "count_tokens fixed body"
+            (countStatus = 200 && countType.StartsWith("application/json", StringComparison.Ordinal) && countTokens = 9L)
+            (sprintf "status %d, input_tokens %d, type %s" countStatus countTokens countType)
