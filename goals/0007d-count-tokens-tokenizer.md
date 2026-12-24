@@ -1,6 +1,8 @@
 # 0007d - Count tokens, tokenizer, and Chat SSE field rule
 
-Status: Ready (2026-12-25, contract lane; review r4 applied).
+Status: Done (2026-12-24, implementation lane; the committed oracles under
+`tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/` are the authority for every count number, and
+`docs/evidence/0007d-count-tokens-tokenizer.md` records which prose probe values they reproduce).
 
 **Prerequisites, stated as they are today.**
 

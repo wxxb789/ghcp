@@ -176,21 +176,6 @@ public sealed class CopilotChatFrameProjectionTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task StreamUsesSpecFieldRuleForChat(CancellationToken ct)
-    {
-        const string firstFrame = "data: {\"id\":\"x\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null,\"logprobs\":null}]}\n\n";
-        const string input = firstFrame + "data:\u00A0[DONE]\n\n";
-        DefaultHttpContext context = CreateContext();
-        await using var upstream = new MemoryStream(Encoding.UTF8.GetBytes(input));
-
-        bool unprojectable = await CopilotChatResponseShaper.WriteStreamAsync(context.Response, upstream, ct);
-
-        await Assert.That(unprojectable).IsTrue();
-        await Assert.That(Encoding.UTF8.GetString(((MemoryStream)context.Response.Body).ToArray())).IsEqualTo(firstFrame);
-        await Assert.That(ct.IsCancellationRequested).IsFalse();
-    }
-
-    [Test, Timeout(10_000)]
     public async Task StreamKeepsMetadataDropsCommentsAndEmptyData(CancellationToken ct)
     {
         const string input = "id: 7\nevent: message\n: comment\nretry: 5\ndata: {\"id\":\"x\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null,\"logprobs\":null}]}\n\ndata:\n\ndata: [DONE]\n\n";

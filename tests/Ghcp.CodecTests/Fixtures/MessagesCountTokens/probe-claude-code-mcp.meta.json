@@ -1,0 +1,24 @@
+{
+  "model": "claude-sonnet-5.5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "anthropicBeta": "claude-code/2.0.1",
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "contract probe value: claude-code beta plus one mcp__ tool is 77 (no family overhead)",
+  "sources": [
+    "count-tokens-handler.ts:87-100"
+  ]
+}

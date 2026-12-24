@@ -1,0 +1,23 @@
+{
+  "model": "claude-3-5-sonnet-20241022",
+  "catalog": [
+    {
+      "id": "claude-3-5-sonnet-20241022",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "contract probe value: the mcp__ body without the beta is 475 (346 overhead added)",
+  "sources": [
+    "count-tokens-handler.ts:87-100"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "model": "count-fixture-model",
+  "catalog": [
+    {
+      "id": "count-fixture-model",
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "chatBody": {
+    "model": "count-fixture-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hello"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "numbers",
+          "description": "Exponent values.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "ratio": {
+                "type": "number",
+                "minimum": 1e-7
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "a JSON.stringify site spells 1E-07 as 1e-7",
+  "sources": [
+    "tokenizer.ts:220-230"
+  ]
+}

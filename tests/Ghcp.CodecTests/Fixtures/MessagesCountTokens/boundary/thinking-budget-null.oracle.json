@@ -1,0 +1,34 @@
+{
+  "error": {
+    "message": "Invalid request payload",
+    "type": "invalid_request_error",
+    "param": "anthropic.messages.count_tokens",
+    "details": [
+      {
+        "path": [
+          "thinking",
+          "type"
+        ],
+        "message": "Invalid input: expected \"disabled\"",
+        "code": "invalid_value"
+      },
+      {
+        "path": [
+          "thinking",
+          "type"
+        ],
+        "message": "Invalid input: expected \"adaptive\"",
+        "code": "invalid_value"
+      },
+      {
+        "path": [
+          "thinking",
+          "budget_tokens"
+        ],
+        "message": "Invalid input: expected number, received null",
+        "code": "invalid_type",
+        "expected": "number"
+      }
+    ]
+  }
+}

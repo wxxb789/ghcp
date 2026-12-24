@@ -1,0 +1,16 @@
+{
+  "note": "data: [DONE] with a trailing space is not the done marker",
+  "frames": [
+    {
+      "data": "[DONE] "
+    }
+  ],
+  "unprojectable": true,
+  "translated": true,
+  "translatedEvents": [
+    {
+      "event": "error",
+      "data": "{\"type\":\"error\",\"error\":{\"type\":\"api_error\",\"message\":\"An unexpected error occurred during streaming.\"}}"
+    }
+  ]
+}

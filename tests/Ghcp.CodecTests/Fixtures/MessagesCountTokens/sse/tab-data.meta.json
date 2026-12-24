@@ -1,0 +1,11 @@
+{
+  "note": "fetch-event-stream strips the tab run, so the passthrough re-emits data: {...}",
+  "frames": [
+    {
+      "data": "{\"id\":\"x\",\"model\":\"fixture-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null,\"logprobs\":null}]}"
+    }
+  ],
+  "unprojectable": false,
+  "translated": false,
+  "translatedEvents": []
+}

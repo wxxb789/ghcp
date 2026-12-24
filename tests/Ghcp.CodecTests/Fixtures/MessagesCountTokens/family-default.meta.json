@@ -1,0 +1,23 @@
+{
+  "model": "claude-opus-9-9",
+  "catalog": [
+    {
+      "id": "claude-opus-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "a claude family id absent from the catalog resolves to the configured opus default",
+  "sources": [
+    "model-resolver.ts:31-80"
+  ]
+}

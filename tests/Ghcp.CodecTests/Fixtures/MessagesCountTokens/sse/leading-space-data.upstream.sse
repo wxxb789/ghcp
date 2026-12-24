@@ -1,0 +1,2 @@
+ data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
+

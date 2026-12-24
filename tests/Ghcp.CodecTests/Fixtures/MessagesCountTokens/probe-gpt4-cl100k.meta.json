@@ -1,0 +1,24 @@
+{
+  "model": "gpt-4",
+  "catalog": [
+    {
+      "id": "gpt-4",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "tokenizer": "cl100k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "gpt-4 counts on cl100k: the contractions split apart there and merge into five ids on o200k",
+  "sources": [
+    "tokenizer.ts:150-160",
+    "tokenizer.ts:92-116"
+  ]
+}

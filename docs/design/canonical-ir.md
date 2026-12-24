@@ -779,8 +779,12 @@ argument fragments are buffered and emitted in order. The client stream can clos
 index order, emits no ping, and does not close open blocks after emitting an error. A completed
 stream with no start event has no content type or body. The `ConversationStreamEvent` outline
 names map to corresponding `…Event` members (for example `TextDelta` to `TextDeltaEvent`).
-The translated decoder uses `FetchEventStream` framing against the pinned reference; Chat
-passthrough keeps its existing `Spec` framing until 0007d adds cross-tier field-rule parity.
+Both Chat tiers parse the upstream stream with `SseFieldRule.FetchEventStream`, the grammar
+ghc-proxy's `fetch-event-stream` client applies: the rule is a property of the wire, not of the
+tier. The pinned edges are a whitespace run after `data:` (one payload), `data:` + U+00A0 + `[DONE]`
+(the done marker), a bare `data` line (ignored), a leading-space ` data:` line (ignored), `[DONE]`
+with a trailing space (an unprojectable payload, an error event on the translated tier), a data-less
+`retry`/`id` frame (dispatched and dropped), and a tab after `data:` (stripped).
 
 ## 7. Test contract for adapters and patches
 

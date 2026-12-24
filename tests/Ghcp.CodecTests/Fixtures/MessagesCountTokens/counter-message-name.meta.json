@@ -1,0 +1,34 @@
+{
+  "model": "count-fixture-model",
+  "catalog": [
+    {
+      "id": "count-fixture-model",
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "chatBody": {
+    "model": "count-fixture-model",
+    "messages": [
+      {
+        "role": "user",
+        "name": "alice",
+        "content": "hello"
+      },
+      {
+        "role": "assistant",
+        "content": "hi"
+      }
+    ]
+  },
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "a message name adds one token; no Anthropic input produces one",
+  "sources": [
+    "tokenizer.ts:92-116"
+  ]
+}
