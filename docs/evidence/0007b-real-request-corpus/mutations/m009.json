@@ -4,12 +4,12 @@
   "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/RedactorStructureTests/*\" --report-trx --report-trx-filename m009.red.trx --output detailed --progress off",
   "mutation": {
     "path": ".harness/CorpusRedaction.fs",
-    "line": 213,
-    "old": "                              if ParsedText.containsNeedle (leaf.Text, search) then",
-    "new": "                              if false then"
+    "line": 141,
+    "old": "        let substitutions = rules.Substitutions |> List.filter (fun (search, _) -> search.Length > 0)",
+    "new": "        let substitutions: (string * string) list = []"
   },
   "restored": {
     "path": ".harness/CorpusRedaction.fs",
-    "line": 213
+    "line": 141
   }
 }
