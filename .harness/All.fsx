@@ -19,6 +19,7 @@
 #load "CorpusArtifacts.fs"
 #load "CorpusCapture.fs"
 #load "CorpusGuard.fs"
+#load "CorpusManifest.fs"
 #load "SelfTestCorpus.fs"
 #load "Host.fs"
 #load "TrxCounters.fs"

@@ -33,6 +33,7 @@ module Cli =
         | OracleRegenCommand
         | CorpusCaptureCommand of arguments: string list
         | CorpusGuardCommand of json: string option
+        | CorpusManifestCommand of arguments: string list
         | EvidenceClausesCommand of trxDirectory: string
         | VerifyEvidenceClausesCommand
         | TrxCountsCommand of trxDirectory: string * thresholdsPath: string * outputPath: string
@@ -407,6 +408,7 @@ module Cli =
             |> CliRuns.reportFindings "SOURCE-LITERAL-GUARD (IR unions)"
         | OracleRegenCommand -> OracleRegen.run root [| "--check" |]
         | CorpusCaptureCommand arguments -> CorpusCapture.run root arguments
+        | CorpusManifestCommand arguments -> CorpusManifest.run root arguments
         | CorpusGuardCommand json ->
             let report = CorpusGuard.inspect root
             json |> Option.iter (fun path -> CorpusGuard.writeJson (Path.GetFullPath(path, root)) report)
@@ -514,6 +516,7 @@ module Cli =
                 | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
                 | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand
                 | "corpus-capture" -> Ok(CorpusCaptureCommand rest)
+                | "corpus-manifest" -> Ok(CorpusManifestCommand rest)
                 | "corpus-guard" ->
                     match parseOptions [ ([ "--json" ], true) ] rest with
                     | Error message -> Error message

@@ -481,7 +481,13 @@ module CorpusCapture =
         File.WriteAllBytes(path, buffer.ToArray())
         printfn "corpus-capture: enforcement=%s" (Encoding.UTF8.GetString(buffer.ToArray()))
 
-    let private writeCaptureRecord (outputDirectory: string) (scratchDeleted: bool) (rawFilesWritten: int) : unit =
+    let private writeCaptureRecord
+        (outputDirectory: string)
+        (enforcement: Enforcement)
+        (prose: ProseEntry list)
+        (proseBlocks: (string * int) list)
+        (scratchDeleted: bool)
+        : unit =
         let files =
             Directory.EnumerateFiles(outputDirectory, "*", SearchOption.AllDirectories)
             |> Seq.map (fun path -> Path.GetRelativePath(outputDirectory, path).Replace('\\', '/'))
@@ -496,7 +502,33 @@ module CorpusCapture =
             writer.WriteStartObject()
             writer.WriteNumber("schema", 1)
             writer.WriteBoolean("scratchDeleted", scratchDeleted)
-            writer.WriteNumber("rawFilesWritten", rawFilesWritten)
+            writer.WriteNumber("rawFilesWritten", 0)
+            writer.WriteStartObject("enforcement")
+            writer.WriteString("method", enforcement.Method)
+            writer.WriteNumber("uid", int enforcement.Uid)
+            writer.WriteStartArray("interfacesUp")
+            for name in enforcement.InterfacesUp do
+                writer.WriteStringValue name
+            writer.WriteEndArray()
+            writer.WriteStartObject("egressProbe")
+            writer.WriteString("target", EgressTarget)
+            writer.WriteString("result", enforcement.EgressResult)
+            writer.WriteNumber("elapsedMs", enforcement.EgressElapsedMs)
+            writer.WriteEndObject()
+            writer.WriteEndObject()
+            writer.WriteStartArray("prose")
+            for entry in prose do
+                writer.WriteStartObject()
+                writer.WriteString("file", entry.File)
+                writer.WriteString("pointer", entry.Pointer)
+                writer.WriteString("originalSha256", entry.OriginalSha256)
+                writer.WriteNumber("originalBytes", entry.OriginalBytes)
+                writer.WriteEndObject()
+            writer.WriteEndArray()
+            writer.WriteStartObject("proseBlocksReplaced")
+            for file, count in proseBlocks |> List.sortWith (fun (left, _) (right, _) -> String.CompareOrdinal(left, right)) do
+                writer.WriteNumber(file, count)
+            writer.WriteEndObject()
             writer.WriteStartArray("outFiles")
             for path, digest in files do
                 writer.WriteStartObject()
@@ -786,7 +818,7 @@ module CorpusCapture =
 
                             Directory.Delete(scratchRoot, recursive = true)
                             let scratchDeleted = not (Directory.Exists scratchRoot)
-                            writeCaptureRecord outputDirectory scratchDeleted 0
+                            writeCaptureRecord outputDirectory enforcement (List.ofSeq prose) (blocks |> Seq.map (fun pair -> pair.Key, pair.Value) |> List.ofSeq) scratchDeleted
                             writeEnforcement (Path.Combine(root, "artifacts", "logs", "corpus-enforcement.json")) enforcement
 
                             printfn
