@@ -110,7 +110,9 @@ module ScrapeBody =
             // guard's host and SCP token scanners, which hand each slice to Uri/MailAddress.
             "ParsedText.trimmed", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Trim" ]
             "ParsedText.parts", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Split"
-                                      "Microsoft.FSharp.Collections.ArrayModule.ToList" ] ]
+                                      "Microsoft.FSharp.Collections.ArrayModule.ToList" ]
+            "ParsedText.containsNeedle", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Contains" ]
+            "ParsedText.replacedNeedle", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Replace" ] ]
 
     let private analyzePrimitive context (entry: PrimitiveEntry) (body: FSharpExpr) =
         let fail (expr: FSharpExpr) reason = addFinding context "SCRAPE.primitive-body" expr.Range.StartLine (sprintf "primitive %s: %s" entry.Binding reason)
@@ -159,6 +161,11 @@ module ScrapeBody =
                 | _ when entry.Binding = "ParsedText.parts" && not receiver ->
                     fail expr "parts must split the typed ParsedText input"
                     Pieces
+                // Goal 0007b's single corpus tokenizer: one literal character-class split with empty pieces removed.
+                | NewArray(elementType, charItems) :: tail when entry.Binding = "ParsedText.scannedTokens" && receiver
+                                                                 && typeName elementType = "System.Char" && not charItems.IsEmpty
+                                                                 && (charItems |> List.forall (fun item -> (literalDelimiter item).IsSome))
+                                                                 && (match tail with [ options ] -> splitOptions options = Some 1 | _ -> false) -> Pieces
                 | NewArray(_, items) :: tail when entry.Kind = "path" && pathSeparators items && validOptions tail -> PathPieces
                 | delimiter :: tail when validOptions tail ->
                     let items = match delimiter with NewArray(_, items) -> items | _ -> [delimiter]
@@ -232,6 +239,19 @@ module ScrapeBody =
                             | _ -> false
                         | _ -> false)
                     && (receiver |> Option.exists (fun input -> rawParsedInput input || assemblyNameInput input))
+                // Goal 0007b's dynamic needles: a substring search of one parsed leaf for one run-time value
+                // (the machine name), and the in-leaf substitution the redactor applies before it writes.
+                let plainString (expression: FSharpExpr) = typeName (definition expression).Type = "System.String"
+                let parsedNeedle =
+                    owner = "System.String"
+                    && (match entry.Binding, args with
+                        | "ParsedText.containsNeedle", [ needle; comparison ] ->
+                            isNamed "Contains" && comparisonIs StringComparison.Ordinal comparison
+                            && receiver |> Option.exists rawParsedInput && plainString needle
+                        | "ParsedText.replacedNeedle", [ search; replacement; comparison ] ->
+                            isNamed "Replace" && comparisonIs StringComparison.Ordinal comparison
+                            && receiver |> Option.exists rawParsedInput && plainString search && plainString replacement
+                        | _ -> false)
                 let typedRaw = receiver |> Option.exists rawParsedInput
                 let failureFormat = entry.Binding = "LineText.single" && core &&
                                     (owner = "Microsoft.FSharp.Core.PrintfFormat`4" || owner = "Microsoft.FSharp.Core.PrintfFormat`5")
@@ -248,7 +268,7 @@ module ScrapeBody =
                     if not (allowedMember && (match args with [leaf] -> fromPackageParser leaf | _ -> false)) then
                         fail expr "parser bridge input must come from the declared parser-node parameter"
                     Independent
-                elif typedLexical then Independent
+                elif typedLexical || parsedNeedle then Independent
                 elif owner = "System.String" && isNamed "Split" then
                     if tracks then fail expr "a split piece cannot be split again"
                     checkSplit typedRaw args
@@ -275,18 +295,36 @@ module ScrapeBody =
                     elif transparent && hasPieces && not hasPiece then flows |> List.find isPieces
                     elif projection && hasPieces && not hasPiece then Piece
                     elif isArrayOrList && isNamed "Map" && hasPieces && not hasPiece &&
-                         (entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.ofCapturedLine" || entry.Binding = "GitZ.records") then
+                         (entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.ofCapturedLine"
+                          || entry.Binding = "GitZ.records" || entry.Binding = "ParsedText.scannedTokens") then
                         let target = if entry.Binding = "GitZ.records" then "RepoPath.wrap" else "ParsedText"
                         let rec validMapper (f: FSharpExpr) =
                             match definition f with
                             | Lambda(_, inner) | TypeLambda(_, inner) -> validMapper inner
                             | NewUnionCase(t, _, [Value _]) -> target = "ParsedText" && typeName t = "Ghcp.Harness.ParsedText"
+                            // The corpus tokenizer trims the declared trailing punctuation off each piece before wrapping.
+                            | NewUnionCase(t, _, [ Call(Some(Value _), trim, _, _, trimArgs) ]) ->
+                                entry.Binding = "ParsedText.scannedTokens"
+                                && typeName t = "Ghcp.Harness.ParsedText"
+                                && calls trim "System.String" "TrimEnd"
+                                && not trimArgs.IsEmpty
+                                && (trimArgs |> List.forall (fun item -> (literalDelimiter item).IsSome))
                             | Call(None, factory, _, _, [Value _]) | Value factory ->
                                 let info = memberFacts factory
                                 info.InHarness && bindingName info = target
                             | _ -> false
                         if List.tryHead args |> Option.exists validMapper then Independent
                         else fail expr "split pieces may only be wrapped without interpretation"; Independent
+                    elif isArrayOrList && isNamed "Filter" && hasPieces && not hasPiece
+                         && entry.Binding = "ParsedText.scannedTokens" then
+                        // Emptied pieces are dropped with a length test on the wrapped piece, nothing else.
+                        let rec validPredicate (f: FSharpExpr) =
+                            match definition f with
+                            | Lambda(_, inner) | TypeLambda(_, inner) -> validPredicate inner
+                            | Call(None, m, _, _, _) -> m.Assembly.SimpleName = "FSharp.Core" && named m "op_Inequality"
+                            | _ -> false
+                        if List.tryHead args |> Option.exists validPredicate then Pieces
+                        else fail expr "split pieces may only be dropped by an emptiness test"; Pieces
                     else
                         fail expr (sprintf "split piece passed to unsupported operation %s" (if info.InHarness then binding else bindingName info))
                         Independent
@@ -373,7 +411,7 @@ module ScrapeBody =
         let result = visit body
         if result = Piece && entry.Binding <> "GoalStatus.firstWord" && entry.Binding <> "SquashTitle.parse" && entry.Binding <> "EvidenceLifecycle.stemId" then
             fail body "body returns an uninterpreted split piece instead of performing its declared operation"
-        elif isPieces result && not (Set.contains entry.Binding (set ["PathText.segments"; "MsBuildList.items"; "HarnessList.read"; "Identifier.words"; "Cli.splitList"; "ParsedText.parts"])) then
+        elif isPieces result && not (Set.contains entry.Binding (set ["PathText.segments"; "MsBuildList.items"; "HarnessList.read"; "Identifier.words"; "Cli.splitList"; "ParsedText.parts"; "ParsedText.scannedTokens"])) then
             fail body "body returns a raw split array outside an approved list primitive"
 
     // `gh` runs the artifact listing of Goal 0007b's capture run; `claude` is the pinned CLI the capture driver

@@ -14,6 +14,8 @@
     { "binding": "SecretValue.ofPlantedFixture", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.plantSecret"] },
     { "binding": "ParsedText.trimmed", "goal": "0007b" },
     { "binding": "ParsedText.parts", "goal": "0007b" },
-    { "binding": "ParsedText.scannedTokens", "goal": "0007b" }
+    { "binding": "ParsedText.scannedTokens", "goal": "0007b" },
+    { "binding": "ParsedText.containsNeedle", "goal": "0007b" },
+    { "binding": "ParsedText.replacedNeedle", "goal": "0007b" }
   ]
 }
