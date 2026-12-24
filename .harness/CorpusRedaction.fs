@@ -64,12 +64,20 @@ module CorpusRedaction =
 
     /// A token passes the vocabulary rule: a scratch word, a number, a workspace path, or a filler word.
     let tokenPasses (vocabulary: Set<string>) (token: string) : bool =
+        let text = ParsedText.Unsafe.wrap token
+
+        // `left -> right` and `left → right` count as a number when the left side parses.
+        let arrowNumber (marker: RuleText) =
+            match ParsedText.parts (text, marker) with
+            | [ left; right ] -> parsesAsNumber left && right.Length > 0
+            | _ -> false
+
         isFillerToken token
         || parsesAsNumber token
         || vocabulary.Contains token
-        || token.StartsWith(ProjectRoot, StringComparison.Ordinal)
-        || ((token.EndsWith("\u2192", StringComparison.Ordinal) || token.EndsWith("->", StringComparison.Ordinal))
-            && parsesAsNumber(token.Substring(0, token.Length - (if token.EndsWith("\u2192", StringComparison.Ordinal) then 1 else 2))))
+        || ParsedText.startsWith (text, RuleTable.workspaceProjectRoot)
+        || arrowNumber RuleTable.arrow
+        || arrowNumber RuleTable.hyphenArrow
 
     let leafPasses (vocabulary: Set<string>) (value: string) : bool =
         tokens value |> List.forall (tokenPasses vocabulary)
@@ -138,10 +146,10 @@ module CorpusRedaction =
     let substitute (rules: Rules) (value: string) : string =
         rules.Substitutions
         |> List.fold (fun (text: string) (search, replacement) ->
-            if search.Length = 0 || not (text.Contains(search, StringComparison.Ordinal)) then
+            if search.Length = 0 then
                 text
             else
-                text.Replace(search, replacement, StringComparison.Ordinal))
+                ParsedText.replacedNeedle (ParsedText.Unsafe.wrap text, search, replacement))
             value
 
     /// Redacts one recorded body. `file` is the corpus-relative path the prose entries name.
@@ -211,7 +219,7 @@ module CorpusRedaction =
                 [ for search, _ in rules.Substitutions do
                       if search.Length > 0 then
                           for leaf in substitutedLeaves do
-                              if leaf.Contains(search, StringComparison.Ordinal) then
+                              if ParsedText.containsNeedle (ParsedText.Unsafe.wrap leaf, search) then
                                   yield sprintf "%s: a leaf still contains a run-time value" file ]
                 |> List.distinct
 

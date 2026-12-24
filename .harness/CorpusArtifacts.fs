@@ -11,63 +11,26 @@ module CorpusArtifacts =
     open System.Text
     open System.Text.Json
 
-    let private runGh (arguments: string list) (captureTo: string option) : Result<byte[], string> =
-        let info = ProcessStartInfo "gh"
-        info.UseShellExecute <- false
-        info.RedirectStandardOutput <- captureTo.IsNone
-        info.RedirectStandardError <- true
+    /// `gh` runs through `Proc`; text output comes back on stdout and binary downloads use `--output`.
+    let private runGh (root: string) (arguments: string list) : Result<string, string> =
+        let result = Proc.runCaptureIn root "gh" arguments
 
-        for argument in arguments do
-            info.ArgumentList.Add argument
-
-        use child = Process.Start info
-
-        match captureTo with
-        | None ->
-            use buffer = new MemoryStream()
-            child.StandardOutput.BaseStream.CopyTo buffer
-            let stderr = child.StandardError.ReadToEnd()
-            child.WaitForExit()
-
-            if child.ExitCode <> 0 then
-                Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) stderr)
-            else
-                Ok(buffer.ToArray())
-        | Some path ->
-            let stderr = child.StandardError.ReadToEnd()
-            child.WaitForExit()
-
-            if child.ExitCode <> 0 then
-                Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) stderr)
-            else
-                Ok(Array.empty<byte>)
-
-    let private runGhToFile (arguments: string list) (path: string) : Result<unit, string> =
-        let info = ProcessStartInfo "gh"
-        info.UseShellExecute <- false
-        info.RedirectStandardOutput <- true
-        info.RedirectStandardError <- true
-
-        for argument in arguments do
-            info.ArgumentList.Add argument
-
-        use child = Process.Start info
-        use stream = File.Create path
-        child.StandardOutput.BaseStream.CopyTo stream
-        stream.Flush()
-        let stderr = child.StandardError.ReadToEnd()
-        child.WaitForExit()
-
-        if child.ExitCode <> 0 then
-            Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) stderr)
+        if result.ExitCode <> 0 then
+            Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) result.Stderr)
         else
-            Ok()
+            Ok result.Stdout
+
+    let private runGhToFile (root: string) (arguments: string list) (path: string) : Result<unit, string> =
+        match runGh root (arguments @ [ "--output"; path ]) with
+        | Error message -> Error message
+        | Ok _ when File.Exists path -> Ok()
+        | Ok _ -> Error(sprintf "gh %s wrote no file" (String.Join(" ", arguments)))
 
     let private repository (root: string) : Result<string, string> =
-        match runGh [ "repo"; "view"; "--json"; "nameWithOwner"; "--jq"; ".nameWithOwner" ] None with
+        match runGh root [ "repo"; "view"; "--json"; "nameWithOwner"; "--jq"; ".nameWithOwner" ] with
         | Error message -> Error message
-        | Ok bytes ->
-            let name = Encoding.UTF8.GetString(bytes).Trim()
+        | Ok text ->
+            let name = ParsedText.parts (ParsedText.trimmed (ParsedText.Unsafe.wrap text), RuleTable.space) |> String.concat " "
 
             if String.IsNullOrEmpty name then
                 Error "gh repo view returned no repository"
@@ -88,14 +51,14 @@ module CorpusArtifacts =
         match repository root with
         | Error message -> Error message
         | Ok repo ->
-            match runGh [ "api"; sprintf "repos/%s/actions/runs/%s/artifacts" repo runId ] None with
+            match runGh root [ "api"; sprintf "repos/%s/actions/runs/%s/artifacts" repo runId ] with
             | Error message -> Error message
-            | Ok bytes ->
-                use document = JsonDocument.Parse(ReadOnlyMemory<byte> bytes)
+            | Ok text ->
+                use document = JsonDocument.Parse text
                 let artifacts = document.RootElement.GetProperty "artifacts"
 
                 let staged =
-                    Path.Combine(Path.GetTempPath(), "ghcp-corpus-artifacts-" + Guid.NewGuid().ToString("N").Substring(0, 8))
+                    Path.Combine(Path.GetTempPath(), "ghcp-corpus-artifacts-" + Path.GetRandomFileName())
                 Directory.CreateDirectory staged |> ignore
 
                 try
@@ -107,7 +70,7 @@ module CorpusArtifacts =
                               let id = artifact.GetProperty("id").GetInt64()
                               let archive = Path.Combine(staged, sprintf "%d.zip" id)
 
-                              match runGhToFile [ "api"; sprintf "repos/%s/actions/artifacts/%d/zip" repo id ] archive with
+                              match runGhToFile root [ "api"; sprintf "repos/%s/actions/artifacts/%d/zip" repo id ] archive with
                               | Error message -> failure <- Some message
                               | Ok() -> yield name, entries archive, int id ]
                         |> List.sortWith (fun (left, _, _) (right, _, _) -> String.CompareOrdinal(left, right))

@@ -210,6 +210,15 @@ type ParsedText =
         let (RuleText text) = separator
         value.Raw.Split([| text |], StringSplitOptions.None) |> Array.toList
 
+    /// Ordinal substring test with a needle the rule table cannot name (the machine name, a scanned key prefix).
+    static member containsNeedle (value: ParsedText, needle: string) : bool =
+        value.Raw.Contains(needle, StringComparison.Ordinal)
+
+    /// Ordinal in-leaf replacement for the redactor's run-time values. Returns the realized text, because a
+    /// substituted leaf is written back verbatim and any re-wrap would need a lossy unwrap to leave this file.
+    static member replacedNeedle (value: ParsedText, search: string, replacement: string) : string =
+        value.Raw.Replace(search, replacement, StringComparison.Ordinal)
+
     static member ofJsonString (element: JsonElement) : ParsedText =
         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
 
