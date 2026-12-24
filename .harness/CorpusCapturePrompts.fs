@@ -26,18 +26,19 @@ module CorpusCapturePrompts =
         (Proc.runCaptureIn project "git" [ "add"; "--all" ]).Stdout |> ignore
         (Proc.runCaptureIn project "git" [ "commit"; "-q"; "--allow-empty"; "-m"; "scratch" ]).Stdout |> ignore
 
-        ParsedText.tokens (ParsedText.Unsafe.wrap (Proc.runCaptureIn project "git" [ "rev-list"; "--all" ]).Stdout, RuleTable.newline)
-        |> List.map (fun piece -> match ParsedText.parts (ParsedText.trimmed piece, RuleTable.space) with [ line ] -> line | _ -> "")
-        |> List.filter (fun line -> line.Length > 0)
+        ParsedText.ofCapturedLine (Proc.runCaptureIn project "git" [ "rev-list"; "--all" ])
         |> List.filter (fun line ->
             try
-                (Convert.FromHexString line).Length = 20
+                (Convert.FromHexString(ParsedText.toParserInput (ParsedText.trimmed line))).Length = 20
             with :? FormatException ->
                 false)
+        |> List.map ParsedText.toParserInput
 
     type PromptOutcome =
         { ExitCode: int
-          Stdout: string
+          Capture: ProcCapture
+          // Log only: stderr never feeds a text predicate. If it ever does it goes through a `ProcCapture` and
+          // `ofCapturedLine`, not a new producer.
           Stderr: string
           TimedOut: bool }
 
@@ -101,6 +102,6 @@ module CorpusCapturePrompts =
                 Proc.tryRunCaptureBounded Proc.MaxCaptureBytes project environment (Some settings.PromptTimeout) "claude" arguments
 
         { ExitCode = result.ExitCode
-          Stdout = result.Stdout
+          Capture = result
           Stderr = result.Stderr
           TimedOut = result.TimedOut }

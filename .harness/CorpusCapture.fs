@@ -329,28 +329,19 @@ module CorpusCapture =
                             seen <- lines.Length
                             let served = fresh |> List.filter (fun line -> line.GetProperty("served").GetBoolean())
 
-                            let lastStdout =
-                                ParsedText.trimmed (ParsedText.Unsafe.wrap outcome.Stdout)
-                                |> fun text -> ParsedText.tokens (text, RuleTable.newline)
-                                |> List.map (fun piece -> match ParsedText.parts (piece, RuleTable.space) with [ value ] -> value | _ -> "")
-                                |> List.filter (fun value -> value.Length > 0)
-                                |> List.tryLast
-                                |> Option.defaultValue ""
+                            let stdoutLines =
+                                ParsedText.ofCapturedLine outcome.Capture |> List.length
 
                             printfn
-                                "corpus-capture: prompt %s exit=%d timedOut=%b served=%d stdout=%s"
+                                "corpus-capture: prompt %s exit=%d timedOut=%b served=%d stdoutLines=%d"
                                 prompt.Name
                                 outcome.ExitCode
                                 outcome.TimedOut
                                 served.Length
-                                lastStdout
+                                stdoutLines
 
                             if outcome.ExitCode <> 0 then
-                                let stderr =
-                                    ParsedText.parts (ParsedText.trimmed (ParsedText.Unsafe.wrap outcome.Stderr), RuleTable.space)
-                                    |> String.concat " "
-
-                                printfn "corpus-capture: prompt %s stderr=%s" prompt.Name stderr
+                                printfn "corpus-capture: prompt %s stderr=%s" prompt.Name outcome.Stderr
 
                             for index, line in served |> List.indexed do
                                 captured.Add
