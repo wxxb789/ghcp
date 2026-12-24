@@ -253,7 +253,7 @@ module CorpusGuardManifest =
             add "files" "files lists a path more than once"
 
         for path, digest in listed do
-            let absolute = Path.Combine(corpus, path.Replace('/', Path.DirectorySeparatorChar))
+            let absolute = Path.Combine(corpus, path)
 
             if not (File.Exists absolute) then
                 add "files" (sprintf "files names missing path %s" path)
@@ -266,7 +266,7 @@ module CorpusGuardManifest =
             match properties |> List.tryFind (fun (property, _) -> property = "counts") with
             | Some(_, Object counts) ->
                 for folder, value in counts do
-                    let actual = requestFiles (Path.Combine(corpus, folder.Replace('/', Path.DirectorySeparatorChar))) |> List.length
+                    let actual = requestFiles (Path.Combine(corpus, folder)) |> List.length
 
                     let expected =
                         match value with
@@ -287,7 +287,7 @@ module CorpusGuardManifest =
             |> List.exists (fun path ->
                 let node =
                     try
-                        Some(parse (File.ReadAllBytes(Path.Combine(corpus, path.Replace('/', Path.DirectorySeparatorChar)))))
+                        Some(parse (File.ReadAllBytes(Path.Combine(corpus, path))))
                     with _ ->
                         None
 

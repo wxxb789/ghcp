@@ -53,7 +53,7 @@ module CorpusGuardProse =
         for path in paths do
             let node =
                 try
-                    Some(parse (File.ReadAllBytes(Path.Combine(corpus, path.Replace('/', Path.DirectorySeparatorChar)))))
+                    Some(parse (File.ReadAllBytes(Path.Combine(corpus, path))))
                 with _ ->
                     None
 

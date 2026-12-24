@@ -113,7 +113,7 @@ module CorpusCapture =
             |> Seq.map (fun path -> Path.GetRelativePath(outputDirectory, path).Replace('\\', '/'))
             |> Seq.filter (fun path -> path <> "capture-record.json")
             |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
-            |> Seq.map (fun path -> path, sha256 (File.ReadAllBytes(Path.Combine(outputDirectory, path.Replace('/', Path.DirectorySeparatorChar)))))
+            |> Seq.map (fun path -> path, sha256 (File.ReadAllBytes(Path.Combine(outputDirectory, path))))
             |> Seq.toList
 
         let buffer = new MemoryStream()
@@ -400,7 +400,7 @@ module CorpusCapture =
                                 elif written.Add digest then
                                     match redact rules file body.Body with
                                     | Ok redaction ->
-                                        let destination = Path.Combine(outputDirectory, file.Replace('/', Path.DirectorySeparatorChar))
+                                        let destination = Path.Combine(outputDirectory, file)
                                         Directory.CreateDirectory(Path.GetDirectoryName destination) |> ignore
                                         File.WriteAllBytes(destination, redaction.Body)
                                         prose.AddRange redaction.Prose

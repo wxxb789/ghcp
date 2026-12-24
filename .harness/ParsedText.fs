@@ -175,6 +175,26 @@ type ParsedText =
         |> Array.map ParsedText
         |> Array.toList
 
+    /// Splits a parsed leaf on a lexical delimiter, dropping empty pieces.
+    static member segments (value: ParsedText, separator: RuleText) : ParsedText list =
+        let (RuleText text) = separator
+        value.Raw.Split([| text |], StringSplitOptions.RemoveEmptyEntries)
+        |> Array.map ParsedText
+        |> Array.toList
+
+    /// The leaf without its surrounding whitespace.
+    static member trimmed (value: ParsedText) : ParsedText = ParsedText(value.Raw.Trim())
+
+    /// The two halves around the first occurrence of a lexical marker, marker excluded.
+    static member splitAt (value: ParsedText, marker: RuleText) : (ParsedText * ParsedText) option =
+        let (RuleText text) = marker
+        let index = value.Raw.IndexOf(text, StringComparison.Ordinal)
+
+        if index < 0 then
+            None
+        else
+            Some(ParsedText(value.Raw.Substring(0, index)), ParsedText(value.Raw.Substring(index + text.Length)))
+
     static member ofJsonString (element: JsonElement) : ParsedText =
         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
 

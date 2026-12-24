@@ -249,7 +249,7 @@ module CorpusGuardContent =
             | _ -> ()
 
         for path in files do
-            let absolute = Path.Combine(corpus, path.Replace('/', Path.DirectorySeparatorChar))
+            let absolute = Path.Combine(corpus, path)
 
             match
                 try

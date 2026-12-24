@@ -73,7 +73,7 @@ module CorpusCaptureInputs =
 
         for file in root.GetProperty("files").EnumerateArray() do
             let relative = requiredString file "path" "scratch-vocabulary.json"
-            let target = Path.Combine(project, relative.Replace('/', Path.DirectorySeparatorChar))
+            let target = Path.Combine(project, relative)
             Directory.CreateDirectory(Path.GetDirectoryName target) |> ignore
             File.WriteAllText(target, String.Join("\n", stringList file "lines") + "\n", UTF8Encoding(false))
 
@@ -81,7 +81,7 @@ module CorpusCaptureInputs =
         let largePath = requiredString large "path" "scratch-vocabulary.json"
         let lines = large.GetProperty("lines").GetInt32()
         let wordsPerLine = large.GetProperty("wordsPerLine").GetInt32()
-        let largeTarget = Path.Combine(project, largePath.Replace('/', Path.DirectorySeparatorChar))
+        let largeTarget = Path.Combine(project, largePath)
         Directory.CreateDirectory(Path.GetDirectoryName largeTarget) |> ignore
 
         let builder = StringBuilder()
@@ -94,7 +94,7 @@ module CorpusCaptureInputs =
 
         let image = root.GetProperty("image")
         let imagePath = requiredString image "path" "scratch-vocabulary.json"
-        let imageTarget = Path.Combine(project, imagePath.Replace('/', Path.DirectorySeparatorChar))
+        let imageTarget = Path.Combine(project, imagePath)
         Directory.CreateDirectory(Path.GetDirectoryName imageTarget) |> ignore
         File.WriteAllBytes(imageTarget, Convert.FromBase64String(requiredString image "base64" "scratch-vocabulary.json"))
 

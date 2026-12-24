@@ -107,7 +107,7 @@ module CorpusCapturePrompts =
         if not (child.Start()) then failwithf "failed to start claude for prompt %s" prompt.Name
 
         if prompt.AttachedImage.IsSome then
-            let imagePath = Path.Combine(project, prompt.AttachedImage.Value.Replace('/', Path.DirectorySeparatorChar))
+            let imagePath = Path.Combine(project, prompt.AttachedImage.Value)
             let image = Convert.ToBase64String(File.ReadAllBytes imagePath)
 
             let message =

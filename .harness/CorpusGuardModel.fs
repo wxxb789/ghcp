@@ -32,13 +32,18 @@ module CorpusGuardModel =
           Message = message }
 
     let relative (corpus: string) (path: string) =
-        Path.GetRelativePath(corpus, path).Replace('\\', '/')
+        PathText.relative (RepoPath.wrap corpus) (RepoPath.wrap path)
 
+    /// Sidecars are `x.meta.json`, `x.oracle.json` and `x.out.chat.json`: decide on the path extensions, which
+    /// `System.IO.Path` reports, instead of scanning the file name for a suffix.
     let isSidecar (path: string) =
-        let name = Path.GetFileName path
-        name.EndsWith(".meta.json", StringComparison.Ordinal)
-        || name.EndsWith(".oracle.json", StringComparison.Ordinal)
-        || name.EndsWith(".out.chat.json", StringComparison.Ordinal)
+        let stem = Path.GetFileNameWithoutExtension path
+        let outer = Path.GetExtension stem
+
+        String.Equals(outer, ".meta", StringComparison.Ordinal)
+        || String.Equals(outer, ".oracle", StringComparison.Ordinal)
+        || (String.Equals(outer, ".chat", StringComparison.Ordinal)
+            && String.Equals(Path.GetExtension(Path.GetFileNameWithoutExtension stem), ".out", StringComparison.Ordinal))
 
     let requestFiles (directory: string) =
         if Directory.Exists directory then
