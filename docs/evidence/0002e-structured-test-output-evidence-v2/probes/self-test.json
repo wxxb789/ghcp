@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "commit": "373efce0bbdfa2aaaadd5a9c75966aca9293cbca",
+  "commit": "a6bbfe0c23b0690843c9fdf3646e42e42ea71ce2",
   "cases": [
     {
       "name": "loc.pass",
@@ -38,7 +38,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 41,
+      "ms": 40,
       "rules": [],
       "detail": "0 findings"
     },
@@ -124,7 +124,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.os-check-outside-platform",
-      "ms": 62547,
+      "ms": 58942,
       "rules": [
         "R9.os-check-outside-platform"
       ],
@@ -135,7 +135,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.os-check-outside-platform",
-      "ms": 13234,
+      "ms": 13625,
       "rules": [
         "R9.os-check-outside-platform"
       ],
@@ -146,7 +146,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.os-check-outside-platform",
-      "ms": 1359,
+      "ms": 1242,
       "rules": [
         "R9.os-check-outside-platform"
       ],
@@ -157,7 +157,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.os-check-outside-platform",
-      "ms": 1123,
+      "ms": 1088,
       "rules": [
         "R9.os-check-outside-platform"
       ],
@@ -168,7 +168,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.platform-directive",
-      "ms": 1290,
+      "ms": 1263,
       "rules": [
         "R9.platform-directive"
       ],
@@ -179,7 +179,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.interop-outside-platform",
-      "ms": 61670,
+      "ms": 59376,
       "rules": [
         "R9.interop-outside-platform"
       ],
@@ -190,7 +190,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.broker-type",
-      "ms": 13622,
+      "ms": 13521,
       "rules": [
         "R9.broker-type"
       ],
@@ -201,7 +201,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.broker-seam",
-      "ms": 1350,
+      "ms": 1255,
       "rules": [
         "R9.broker-seam"
       ],
@@ -212,7 +212,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.native-library-load",
-      "ms": 1126,
+      "ms": 1134,
       "rules": [
         "R9.native-library-load"
       ],
@@ -223,7 +223,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.native-library-load",
-      "ms": 1246,
+      "ms": 1213,
       "rules": [
         "R9.native-library-load"
       ],
@@ -234,7 +234,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.native-library-load",
-      "ms": 1380,
+      "ms": 1371,
       "rules": [
         "R9.native-library-load"
       ],
@@ -245,7 +245,7 @@
       "passed": true,
       "notRun": false,
       "rule": "DEPEND.prohibited-source",
-      "ms": 927,
+      "ms": 918,
       "rules": [
         "DEPEND.prohibited-source"
       ],
@@ -256,7 +256,7 @@
       "passed": true,
       "notRun": false,
       "rule": "DEPEND.prohibited-source",
-      "ms": 926,
+      "ms": 899,
       "rules": [
         "DEPEND.prohibited-source"
       ],
@@ -267,7 +267,7 @@
       "passed": true,
       "notRun": false,
       "rule": "DEPEND.prohibited-source",
-      "ms": 1102,
+      "ms": 1019,
       "rules": [
         "DEPEND.prohibited-source"
       ],
@@ -278,7 +278,7 @@
       "passed": true,
       "notRun": false,
       "rule": "DEPEND.prohibited-source",
-      "ms": 961,
+      "ms": 1027,
       "rules": [
         "DEPEND.prohibited-source"
       ],
@@ -289,7 +289,7 @@
       "passed": true,
       "notRun": false,
       "rule": "DEPEND.prohibited-source",
-      "ms": 1193,
+      "ms": 1243,
       "rules": [
         "DEPEND.prohibited-source"
       ],
@@ -300,7 +300,7 @@
       "passed": true,
       "notRun": false,
       "rule": "DEPEND.prohibited-source",
-      "ms": 1164,
+      "ms": 1143,
       "rules": [
         "DEPEND.prohibited-source"
       ],
@@ -311,7 +311,7 @@
       "passed": true,
       "notRun": false,
       "rule": "DEPEND.prohibited-source",
-      "ms": 812,
+      "ms": 841,
       "rules": [
         "DEPEND.prohibited-source"
       ],
@@ -322,7 +322,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SLICE.unlisted-dependency",
-      "ms": 18,
+      "ms": 19,
       "rules": [
         "SLICE.unlisted-dependency"
       ],
@@ -333,7 +333,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SLICE.unlisted-dependency",
-      "ms": 9,
+      "ms": 7,
       "rules": [
         "SLICE.unlisted-dependency"
       ],
@@ -344,7 +344,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SLICE.unlisted-dependency",
-      "ms": 5,
+      "ms": 4,
       "rules": [
         "SLICE.unlisted-dependency"
       ],
@@ -355,7 +355,7 @@
       "passed": true,
       "notRun": false,
       "rule": "WF.action-unpinned",
-      "ms": 48,
+      "ms": 50,
       "rules": [
         "WF.action-unpinned"
       ],
@@ -531,7 +531,7 @@
       "passed": true,
       "notRun": false,
       "rule": "WF.egress-deny-job",
-      "ms": 48,
+      "ms": 50,
       "rules": [
         "WF.egress-deny-job"
       ],
@@ -553,7 +553,7 @@
       "passed": true,
       "notRun": false,
       "rule": "WF.guards-full-history",
-      "ms": 3,
+      "ms": 4,
       "rules": [
         "WF.guards-full-history"
       ],
@@ -564,7 +564,7 @@
       "passed": true,
       "notRun": false,
       "rule": "WF.guards-full-history",
-      "ms": 0,
+      "ms": 1,
       "rules": [
         "WF.guards-full-history"
       ],
@@ -575,7 +575,7 @@
       "passed": true,
       "notRun": false,
       "rule": "EGRESS.detector-missing",
-      "ms": 5610,
+      "ms": 5249,
       "rules": [
         "EGRESS.detector-missing"
       ],
@@ -597,7 +597,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.log-name",
-      "ms": 2,
+      "ms": 3,
       "rules": [
         "MUT.log-name"
       ],
@@ -630,7 +630,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.format",
-      "ms": 8,
+      "ms": 9,
       "rules": [
         "MUT.format"
       ],
@@ -641,7 +641,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.single-change",
-      "ms": 12,
+      "ms": 11,
       "rules": [
         "MUT.single-change"
       ],
@@ -652,7 +652,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.mutation-cell",
-      "ms": 4,
+      "ms": 5,
       "rules": [
         "MUT.mutation-cell"
       ],
@@ -674,7 +674,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.old-text",
-      "ms": 1441,
+      "ms": 1442,
       "rules": [
         "MUT.old-text"
       ],
@@ -685,7 +685,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.header-mismatch",
-      "ms": 3,
+      "ms": 4,
       "rules": [
         "MUT.header-mismatch"
       ],
@@ -707,7 +707,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.red-not-failed",
-      "ms": 3,
+      "ms": 4,
       "rules": [
         "MUT.red-not-failed"
       ],
@@ -729,7 +729,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.duplicate-output",
-      "ms": 6,
+      "ms": 8,
       "rules": [
         "MUT.duplicate-output"
       ],
@@ -740,7 +740,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.size",
-      "ms": 14,
+      "ms": 16,
       "rules": [
         "MUT.size"
       ],
@@ -784,7 +784,7 @@
       "passed": true,
       "notRun": false,
       "rule": "FT.script",
-      "ms": 6,
+      "ms": 5,
       "rules": [
         "FT.script"
       ],
@@ -806,7 +806,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.missing-lockfile",
-      "ms": 15299,
+      "ms": 10121,
       "rules": [
         "LOCK.missing-lockfile"
       ],
@@ -817,7 +817,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 12,
+      "ms": 9,
       "rules": [
         "LOCK.feed"
       ],
@@ -828,7 +828,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.il-nowarn",
-      "ms": 6159,
+      "ms": 6415,
       "rules": [
         "LOCK.il-nowarn"
       ],
@@ -839,7 +839,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.testhost-codec",
-      "ms": 4461,
+      "ms": 4586,
       "rules": [
         "LOCK.testhost-codec"
       ],
@@ -850,7 +850,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.testhost-codec",
-      "ms": 14045,
+      "ms": 14171,
       "rules": [
         "LOCK.testhost-codec"
       ],
@@ -861,7 +861,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.testhost-codec",
-      "ms": 3488,
+      "ms": 4916,
       "rules": [
         "LOCK.testhost-codec"
       ],
@@ -872,7 +872,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.testhost-codec",
-      "ms": 2517,
+      "ms": 2458,
       "rules": [
         "LOCK.testhost-codec"
       ],
@@ -883,7 +883,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 38,
+      "ms": 33,
       "rules": [
         "LOCK.feed"
       ],
@@ -894,7 +894,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.il-nowarn",
-      "ms": 10459,
+      "ms": 10611,
       "rules": [
         "LOCK.il-nowarn"
       ],
@@ -905,7 +905,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.ui-lockfile",
-      "ms": 10,
+      "ms": 11,
       "rules": [
         "LOCK.ui-lockfile"
       ],
@@ -916,7 +916,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 46051,
+      "ms": 43801,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -927,7 +927,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 13348,
+      "ms": 13475,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -938,7 +938,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 1362,
+      "ms": 1182,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -949,7 +949,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 1117,
+      "ms": 1132,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -960,7 +960,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 1287,
+      "ms": 1276,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -971,7 +971,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 1339,
+      "ms": 1307,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -982,7 +982,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 915,
+      "ms": 914,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -993,7 +993,7 @@
       "passed": true,
       "notRun": false,
       "rule": "RS0030",
-      "ms": 1059,
+      "ms": 1050,
       "rules": [
         "RS0030"
       ],
@@ -1004,7 +1004,7 @@
       "passed": true,
       "notRun": false,
       "rule": "RS0030",
-      "ms": 1075,
+      "ms": 996,
       "rules": [
         "RS0030"
       ],
@@ -1015,7 +1015,7 @@
       "passed": true,
       "notRun": false,
       "rule": "RS0030",
-      "ms": 845,
+      "ms": 932,
       "rules": [
         "RS0030"
       ],
@@ -1026,7 +1026,7 @@
       "passed": true,
       "notRun": false,
       "rule": "RS0030",
-      "ms": 1220,
+      "ms": 1210,
       "rules": [
         "RS0030"
       ],
@@ -1048,7 +1048,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 815,
+      "ms": 863,
       "rules": [
         "BANNED.suppression"
       ],
@@ -1059,7 +1059,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 28961,
+      "ms": 29594,
       "rules": [
         "BANNED.suppression"
       ],
@@ -1070,7 +1070,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 1298,
+      "ms": 1278,
       "rules": [
         "BANNED.suppression"
       ],
@@ -1081,7 +1081,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.justification",
-      "ms": 1164,
+      "ms": 1075,
       "rules": [
         "BANNED.justification"
       ],
@@ -1092,7 +1092,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.symbols",
-      "ms": 1274,
+      "ms": 1268,
       "rules": [
         "BANNED.symbols"
       ],
@@ -1103,7 +1103,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.symbols",
-      "ms": 1341,
+      "ms": 1285,
       "rules": [
         "BANNED.symbols"
       ],
@@ -1114,7 +1114,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 1218,
+      "ms": 1146,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -1125,7 +1125,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 935,
+      "ms": 925,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -1136,7 +1136,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 1102,
+      "ms": 1053,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -1147,7 +1147,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 962,
+      "ms": 999,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -1158,7 +1158,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 928,
+      "ms": 1002,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -1169,7 +1169,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 1144,
+      "ms": 1133,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -1180,7 +1180,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 1096,
+      "ms": 1129,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -1191,7 +1191,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 895,
+      "ms": 871,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -1202,7 +1202,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-certificate-context",
-      "ms": 872,
+      "ms": 882,
       "rules": [
         "TRUST.banned-certificate-context"
       ],
@@ -1213,7 +1213,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-verification-flags",
-      "ms": 1112,
+      "ms": 1086,
       "rules": [
         "TRUST.banned-verification-flags"
       ],
@@ -1224,7 +1224,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 1169,
+      "ms": 1141,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1235,7 +1235,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 1414,
+      "ms": 1386,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1246,7 +1246,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 954,
+      "ms": 1168,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1257,7 +1257,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 1012,
+      "ms": 905,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1268,7 +1268,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 1059,
+      "ms": 1018,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1279,7 +1279,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 838,
+      "ms": 1028,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1290,7 +1290,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 1230,
+      "ms": 973,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1301,7 +1301,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 1098,
+      "ms": 1133,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1312,7 +1312,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 866,
+      "ms": 1121,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1323,7 +1323,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 951,
+      "ms": 911,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1334,7 +1334,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 931,
+      "ms": 892,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1345,7 +1345,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 1097,
+      "ms": 1121,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1356,7 +1356,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 1211,
+      "ms": 1131,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1367,7 +1367,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.snapshot-allowlist",
-      "ms": 774,
+      "ms": 823,
       "rules": [
         "TRUST.snapshot-allowlist"
       ],
@@ -1378,7 +1378,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.unicode-escape",
-      "ms": 978,
+      "ms": 679,
       "rules": [
         "TRUST.unicode-escape"
       ],
@@ -1389,7 +1389,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.unicode-escape",
-      "ms": 1714,
+      "ms": 1032,
       "rules": [
         "TRUST.unicode-escape"
       ],
@@ -1400,7 +1400,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.unicode-escape",
-      "ms": 1073,
+      "ms": 1704,
       "rules": [
         "TRUST.unicode-escape"
       ],
@@ -1411,7 +1411,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.unicode-escape",
-      "ms": 1159,
+      "ms": 1190,
       "rules": [
         "TRUST.unicode-escape"
       ],
@@ -1422,7 +1422,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.unicode-escape",
-      "ms": 910,
+      "ms": 924,
       "rules": [
         "TRUST.unicode-escape"
       ],
@@ -1433,7 +1433,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.shadow-trust-type",
-      "ms": 1101,
+      "ms": 1084,
       "rules": [
         "TRUST.shadow-trust-type"
       ],
@@ -1444,7 +1444,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.shadow-trust-type",
-      "ms": 1238,
+      "ms": 1207,
       "rules": [
         "TRUST.shadow-trust-type"
       ],
@@ -1455,7 +1455,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.shadow-trust-type",
-      "ms": 772,
+      "ms": 807,
       "rules": [
         "TRUST.shadow-trust-type"
       ],
@@ -1466,7 +1466,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.shadow-trust-type",
-      "ms": 1002,
+      "ms": 963,
       "rules": [
         "TRUST.shadow-trust-type"
       ],
@@ -1477,7 +1477,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.shadow-trust-type",
-      "ms": 1496,
+      "ms": 1533,
       "rules": [
         "TRUST.shadow-trust-type"
       ],
@@ -1488,7 +1488,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.remote-callback-allowlist",
-      "ms": 1056,
+      "ms": 976,
       "rules": [
         "TRUST.remote-callback-allowlist"
       ],
@@ -1499,7 +1499,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.allowlist-missing",
-      "ms": 1114,
+      "ms": 470,
       "rules": [
         "TRUST.allowlist-missing"
       ],
@@ -1510,7 +1510,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.handler-factory-allowlist",
-      "ms": 468,
+      "ms": 479,
       "rules": [
         "TRUST.handler-factory-allowlist"
       ],
@@ -1521,7 +1521,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.handler-factory-allowlist",
-      "ms": 477,
+      "ms": 450,
       "rules": [
         "TRUST.handler-factory-allowlist"
       ],
@@ -1532,7 +1532,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.handler-factory-allowlist",
-      "ms": 399,
+      "ms": 428,
       "rules": [
         "TRUST.handler-factory-allowlist"
       ],
@@ -1543,7 +1543,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.macos-key-storage",
-      "ms": 307,
+      "ms": 323,
       "rules": [
         "TRUST.macos-key-storage"
       ],
@@ -1554,7 +1554,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.macos-key-storage",
-      "ms": 568,
+      "ms": 496,
       "rules": [
         "TRUST.macos-key-storage"
       ],
@@ -1576,7 +1576,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 392,
+      "ms": 410,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1612,7 +1612,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 4088,
+      "ms": 3932,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1621,7 +1621,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 474,
+      "ms": 656,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1630,7 +1630,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1058,
+      "ms": 1021,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1639,7 +1639,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1407,
+      "ms": 1428,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1648,7 +1648,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3213,
+      "ms": 3125,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1657,7 +1657,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3376,
+      "ms": 3557,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1666,7 +1666,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 2,
+      "ms": 1,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1675,7 +1675,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3373,
+      "ms": 4173,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1684,7 +1684,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1268,
+      "ms": 1090,
       "rules": [],
       "detail": "0 findings"
     },
@@ -1766,7 +1766,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 9,
+      "ms": 10,
       "rules": [],
       "detail": "[(\"DOTNET_CLI_TELEMETRY_OPTOUT\", Some \"1\");\n (\"TESTINGPLATFORM_TELEMETRY_OPTOUT\", Some \"1\"); (\"DOTNET_NOLOGO\", Some \"1\");\n (\"DOTNET_SKIP_FIRST_TIME_EXPERIENCE\", Some \"1\")]"
     },
@@ -1784,7 +1784,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 5,
+      "ms": 6,
       "rules": [],
       "detail": "9 fixture files, 0 mismatch(es): "
     },
@@ -2009,7 +2009,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1490,
+      "ms": 1544,
       "rules": [],
       "detail": "1 drift line(s) in the mismatch fixture"
     },
@@ -2018,7 +2018,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 64,
+      "ms": 58,
       "rules": [],
       "detail": "p50: before 10.00 us, after 25.00 us, delta +15.00 us, threshold 5.00 us, before 95% CI [9.60, 10.40], after 95% CI [24.70, 25.30]: regression"
     },
@@ -2027,7 +2027,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 19,
+      "ms": 18,
       "rules": [],
       "detail": "compare: no regression"
     },
@@ -2036,7 +2036,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 17,
+      "ms": 18,
       "rules": [],
       "detail": "p50: before 6.00 us, after 18.00 us, delta +12.00 us, threshold 5.00 us, before 95% CI [-11.50, 23.50], after 95% CI [0.50, 35.50]: no regression"
     },
@@ -2045,7 +2045,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 17,
+      "ms": 18,
       "rules": [],
       "detail": "0 GCs in 20000 requests; ratio >= 40.00x (floor-limited)"
     },
@@ -2090,7 +2090,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 9,
+      "ms": 8,
       "rules": [],
       "detail": "3 rows, 1959 chars"
     },
@@ -2099,7 +2099,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 75,
+      "ms": 74,
       "rules": [],
       "detail": "1467689 bytes (> 1048576 capture limit), 200000 samples read back"
     },
@@ -2117,7 +2117,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 2,
       "rules": [],
       "detail": "report.json: self_check failed"
     },
@@ -2126,7 +2126,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 2,
+      "ms": 3,
       "rules": [],
       "detail": "report.json: EGRESS Ghcp.CodecTests.ExampleTests.Case(1) -> tcp 192.0.2.1:9 (_OTHER)"
     },
@@ -2162,7 +2162,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 236,
+      "ms": 232,
       "rules": [],
       "detail": "microsoft.identity.client.nativeinterop.0.20.7.nupkg, msalruntime-deleted.dll, msalruntime.dll"
     },
@@ -2252,7 +2252,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 2,
+      "ms": 4,
       "rules": [],
       "detail": "Invalid msalruntime version pin"
     },
@@ -2261,7 +2261,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 2,
       "rules": [],
       "detail": "Invalid msalruntime packageSha256 pin"
     },
@@ -2270,7 +2270,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 2,
       "rules": [],
       "detail": "Invalid msalruntime win-x64 fileSha256 pin"
     },
@@ -2279,7 +2279,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 2,
       "rules": [],
       "detail": "Invalid msalruntime win-x64 length pin"
     },
@@ -2288,7 +2288,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 2,
+      "ms": 1,
       "rules": [],
       "detail": "Invalid msalruntime win-x64 length pin"
     },
@@ -2315,7 +2315,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 2,
       "rules": [],
       "detail": "[\"compiled-in NativeInterop module\"]"
     },
@@ -2324,7 +2324,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 6,
+      "ms": 4,
       "rules": [],
       "detail": "[\"embedded pinned msalruntime image\"]"
     },
@@ -2333,7 +2333,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 182,
+      "ms": 185,
       "rules": [],
       "detail": "[\"embedded pinned msalruntime image\"]"
     },
@@ -2342,7 +2342,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 12174,
+      "ms": 10652,
       "rules": [],
       "detail": "[\"compiled-in NativeInterop module\"]"
     },
@@ -2360,7 +2360,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3,
+      "ms": 7,
       "rules": [],
       "detail": "PASS micro.s1-request-allocation (100 B <= 4096 B) | SKIP micro.s2-chunk-allocation (filtered out) | BENCH-MICRO: PASS"
     },
@@ -2450,7 +2450,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 26,
+      "ms": 25,
       "rules": [],
       "detail": "2 files, 2 requests, DEPRECATED.listed-field requests-1-00000000000000000000000000000001.jsonl:1 functions is on the chat deprecated-field list (chat-functions); action upgrade -> tools"
     },
@@ -2477,7 +2477,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 3,
       "rules": [],
       "detail": "DEPRECATED.listed-field tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json:0 max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens"
     },
@@ -2513,7 +2513,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 0,
+      "ms": 1,
       "rules": [],
       "detail": "DEPRECATED.listed-field tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json:0 messages[1].role is on the chat deprecated-field list (chat-function-role); action upgrade -> role: tool with tool_call_id"
     },
@@ -2540,7 +2540,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 0,
       "rules": [],
       "detail": "DEPRECATED.listed-field tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json:0 max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens; DEPRECATED.listed-field tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/case.out.chat.json:0 messages[1].function_call is on the chat deprecated-field list (chat-message-function-call); action upgrade -> tool_calls[0]"
     },
@@ -2558,7 +2558,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3,
+      "ms": 2,
       "rules": [],
       "detail": "2 oracle files, 2 scanned files, 0 findings"
     },
@@ -2720,7 +2720,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 0,
       "rules": [],
       "detail": "0 files, 0 requests, DEPRECATED.list-invalid .harness/deprecated-fields.json:0 the list is not valid JSON"
     },
@@ -2801,7 +2801,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 0,
       "rules": [],
       "detail": "1 files, 0 requests, DEPRECATED.capture-body requests-1.jsonl:1 a captured chat request body is not a valid JSON object: the JSON root is null, not an object"
     },
@@ -2846,7 +2846,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 0,
       "rules": [],
       "detail": "1 files, 0 requests, DEPRECATED.no-requests Q:/repos/ghcp-wt/g0002e/.harness/fixtures/deprecated-field-guard/fail-capture-non-generative:0 scanned no generative upstream requests, so the guard proved nothing"
     },
@@ -2855,7 +2855,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 0,
       "rules": [],
       "detail": "1 files, 0 requests, DEPRECATED.capture-record requests-1.jsonl:1 a captured record has no string path, so it could not be checked; DEPRECATED.capture-record requests-1.jsonl:2 a captured record has no string path, so it could not be checked"
     },
@@ -2864,7 +2864,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 4,
+      "ms": 3,
       "rules": [],
       "detail": "1 files, 0 requests, DEPRECATED.capture-body requests-1.jsonl:2 a captured chat request body is not JSON; DEPRECATED.capture-body requests-1.jsonl:5 a captured responses request body is not JSON; DEPRECATED.capture-body requests-1.jsonl:6 a captured responses request body is not JSON; DEPRECATED.capture-body requests-1.jsonl:8 a captured messages request body is not JSON; DEPRECATED.capture-body requests-1.jsonl:15 a captured responses request body is not JSON"
     },
@@ -2909,7 +2909,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 11,
+      "ms": 12,
       "rules": [],
       "detail": "2 files, 2 requests, 0 findings; distinct runs true"
     },
@@ -2927,7 +2927,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 37244,
+      "ms": 38169,
       "rules": [],
       "detail": "caller index untouched true; decoy index untouched true; clean true; temp index own true"
     },
@@ -2936,7 +2936,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 12,
+      "ms": 8,
       "rules": [],
       "detail": "capture 1 files/1 requests/0 findings; fixture 1 files/0 findings"
     },
@@ -2945,7 +2945,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 5,
+      "ms": 4,
       "rules": [],
       "detail": "capture 1 files/1 requests/DEPRECATED.listed-field; fixture 1 files/DEPRECATED.listed-field"
     },
@@ -2954,7 +2954,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 11,
+      "ms": 10,
       "rules": [],
       "detail": "capture 1 files/1 requests/0 findings; fixture 1 files/0 findings"
     },
@@ -2972,7 +2972,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 2,
       "rules": [],
       "detail": "1 files, 2 requests, DEPRECATED.capture-record requests-1.jsonl:2 a captured request record has a string that is not valid UTF-16; DEPRECATED.capture-record requests-1.jsonl:3 a captured request record has a string that is not valid UTF-16; DEPRECATED.listed-field requests-1.jsonl:4 max_tokens is on the chat deprecated-field list (chat-max-tokens); action upgrade -> max_completion_tokens"
     },
@@ -2981,7 +2981,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 26,
+      "ms": 20,
       "rules": [],
       "detail": "after test missing=[smoke] ok=false; after non-generative missing=[smoke]; missing test=[test]; missing smoke=[smoke]; after both missing=[]; test 1 capture files, 1 upstream requests >= 1, smoke 1 capture files, 1 upstream requests >= 1"
     },
@@ -2990,7 +2990,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 16,
+      "ms": 15,
       "rules": [],
       "detail": "before smoke [test 1 files/1 requests, smoke 0 files/0 requests]; after both [test 1 files/1 requests, smoke 1 files/1 requests]; recursive 3 files, 3 requests, stale true"
     },
@@ -2999,7 +2999,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3,
+      "ms": 2,
       "rules": [],
       "detail": "1 files, 1 requests, DEPRECATED.listed-field"
     },
@@ -3008,7 +3008,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 59188,
+      "ms": 55147,
       "rules": [],
       "detail": "clean exit 0 ok true; planted exit 1, scanned 382, path tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/adaptive-non-claude.out.chat.json listed true"
     },
@@ -3028,7 +3028,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: TRX reports 1 failed test(s): Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\failed.trx"
+      "detail": "error: TRX reports 1 failed test(s): Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\failed.trx"
     },
     {
       "name": "trx-counters.missing-counters",
@@ -3037,7 +3037,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\missing-counters.trx: expected one Counters under ResultSummary"
+      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\missing-counters.trx: expected one Counters under ResultSummary"
     },
     {
       "name": "trx-counters.non-integer",
@@ -3046,7 +3046,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\non-integer.trx: TRX Counters @passed is not an integer: many"
+      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\non-integer.trx: TRX Counters @passed is not an integer: many"
     },
     {
       "name": "trx-counters.missing-file",
@@ -3055,7 +3055,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: TRX file not found: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\missing.trx"
+      "detail": "error: TRX file not found: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\missing.trx"
     },
     {
       "name": "trx-counters.completed-missing-file",
@@ -3064,7 +3064,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: TRX file not found: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\missing.trx"
+      "detail": "error: TRX file not found: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\missing.trx"
     },
     {
       "name": "trx-counters.completed",
@@ -3082,7 +3082,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\truncated.trx: Counters total=2 does not match 1 UnitTestResult elements; error: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\inflated.trx: Counters total=2 does not match 1 UnitTestResult elements"
+      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\truncated.trx: Counters total=2 does not match 1 UnitTestResult elements; error: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\inflated.trx: Counters total=2 does not match 1 UnitTestResult elements"
     },
     {
       "name": "trx-counters.incomplete",
@@ -3091,7 +3091,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\incomplete.trx: Sample.Tests.Run is NotExecuted"
+      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\incomplete.trx: Sample.Tests.Run is NotExecuted"
     },
     {
       "name": "trx-counters.aborted-run",
@@ -3100,7 +3100,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\aborted.trx: ResultSummary outcome is Aborted, not Completed"
+      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\aborted.trx: ResultSummary outcome is Aborted, not Completed"
     },
     {
       "name": "trx-counters.aborted-counters",
@@ -3109,7 +3109,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\aborted-counters.trx: Counters executed=0 does not match passed=1, so the run was aborted"
+      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\aborted-counters.trx: Counters executed=0 does not match passed=1, so the run was aborted"
     },
     {
       "name": "trx-counters.allowed-skip",
@@ -3127,7 +3127,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\platform-skipped.trx: Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata is NotExecuted; error: Q:\\.tools\\.temp\\ghcp-selftest-trx-3c27d6af5b244dab8154e01426b8fb4a\\unexpected-skipped.trx: Sample.Tests.Other is NotExecuted"
+      "detail": "error: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\platform-skipped.trx: Ghcp.CodecTests.Platform.WinRtAbiTests.ConstantsAgreeWithWinMetadata is NotExecuted; error: Q:\\.tools\\.temp\\ghcp-selftest-trx-a95659e762a642df90732ff25d9e5dd0\\unexpected-skipped.trx: Sample.Tests.Other is NotExecuted"
     },
     {
       "name": "trx-counters.failed-names",
@@ -3136,7 +3136,7 @@
       "rule": "",
       "ms": 0,
       "rules": [],
-      "detail": "ok: Sample.FailedTest"
+      "detail": "ok: Sample.FailedTest boom"
     },
     {
       "name": "trx-counts.below-threshold",
@@ -3260,7 +3260,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 13558,
+      "ms": 13429,
       "rules": [],
       "detail": "432 scoped files (sha256 d5f8c639cef1d2a8329bab47ed8a8a17dbb7ac1e31409b73c4154d78834575fd), 435 Compile, 310 references, 29 analyzers, 15 generators, 17 generated trees, 0 generator diagnostics; Roslyn 5.12.0.0 (C:\\Program Files\\dotnet\\sdk\\11.0.101\\Roslyn\\bincore\\Microsoft.CodeAnalysis.dll); RoslynCSharp 5.12.0.0 (C:\\Program Files\\dotnet\\sdk\\11.0.101\\Roslyn\\bincore\\Microsoft.CodeAnalysis.CSharp.dll); Fcs 43.14.102.0 (C:\\Program Files\\dotnet\\sdk\\11.0.101\\FSharp\\FSharp.Compiler.Service.dll); C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\11.0.1\\; chatwire-max-tokens=0 (0 allowed; 10 witnesses); chat-extension-literal=0 (0 allowed; 5 witnesses); gpt5-literal=0 (0 allowed; 1 witnesses); pending-text=0 (0 allowed; 0 witnesses); removed-symbol=0 (0 allowed; 0 witnesses); issue-path-root=3 (3 allowed; 0 witnesses); number-format=15 (15 allowed; 0 witnesses); adapter-count=0 (0 allowed; 0 witnesses); test-timeout=176 (176 allowed; 0 witnesses)"
     },
@@ -3611,7 +3611,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3045,
+      "ms": 3024,
       "rules": [],
       "detail": "only evidence paths pass; changed plans and dirty or untracked substitutes fail"
     },
@@ -3620,7 +3620,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 7,
+      "ms": 5,
       "rules": [],
       "detail": "regenerate head, committed, pinned reference and empty differences are enforced"
     },
@@ -3638,16 +3638,16 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 15,
+      "ms": 13,
       "rules": [],
-      "detail": "recorded report: Ok (); changed bytes: Error\n  \"Q:\\.tools\\.temp\\ghcp-self-test-digest-ekq0y302.uor\\selftest.json does not match the SHA-256 in Q:\\.tools\\.temp\\ghcp-self-test-digest-ekq0y302.uor\\selftest.ci-run.json\""
+      "detail": "recorded report: Ok (); changed bytes: Error\n  \"Q:\\.tools\\.temp\\ghcp-self-test-digest-f4aiz41t.cav\\selftest.json does not match the SHA-256 in Q:\\.tools\\.temp\\ghcp-self-test-digest-f4aiz41t.cav\\selftest.ci-run.json\""
     },
     {
       "name": "evidence-clauses.trx-provenance",
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 105,
+      "ms": 95,
       "rules": [],
       "detail": "the complete matrix passes; missing suites or tests, wrong digests, mixed attempts, forged counters and aborted runs fail"
     },
@@ -3656,7 +3656,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 191,
+      "ms": 148,
       "rules": [],
       "detail": "the receipt binds exact mappings, report digests, passing filtered counts and tier-1 smoke"
     },
@@ -3676,7 +3676,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.test-name",
-      "ms": 4,
+      "ms": 3,
       "rules": [
         "MUT.test-name"
       ],
@@ -3687,7 +3687,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.test-name",
-      "ms": 3,
+      "ms": 4,
       "rules": [
         "MUT.test-name"
       ],
@@ -3698,7 +3698,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.old-text",
-      "ms": 1449,
+      "ms": 1501,
       "rules": [
         "MUT.old-text"
       ],
@@ -3709,7 +3709,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.commit-unknown",
-      "ms": 4090,
+      "ms": 4341,
       "rules": [
         "MUT.commit-unknown"
       ],
@@ -3720,7 +3720,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.lifecycle",
-      "ms": 1019,
+      "ms": 1177,
       "rules": [
         "MUT.lifecycle"
       ],
@@ -3731,7 +3731,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.lifecycle",
-      "ms": 3,
+      "ms": 4,
       "rules": [
         "MUT.lifecycle"
       ],
@@ -3742,7 +3742,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.lifecycle",
-      "ms": 4,
+      "ms": 3,
       "rules": [
         "MUT.lifecycle"
       ],
@@ -3753,7 +3753,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1321,
+      "ms": 1293,
       "rules": [],
       "detail": "frozen=[0041-merged-goal] bootstrap=true rules=[]"
     },
@@ -3762,7 +3762,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.lifecycle",
-      "ms": 10,
+      "ms": 12,
       "rules": [
         "MUT.lifecycle"
       ],
@@ -3773,7 +3773,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3,
+      "ms": 2,
       "rules": [],
       "detail": "2 line(s)"
     },
@@ -3791,7 +3791,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 2,
+      "ms": 3,
       "rules": [],
       "detail": "relative='src/a.cs' segments=[\"src\"; \"a.cs\"]"
     },
@@ -3884,7 +3884,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 0,
       "rules": [],
       "detail": "truncate keeps only whole lines"
     },
@@ -3947,7 +3947,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3,
+      "ms": 4,
       "rules": [],
       "detail": "SSE producer keeps data lines, not the event name"
     },
@@ -3956,7 +3956,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 9,
+      "ms": 8,
       "rules": [],
       "detail": "header values are joined in order; missing header is empty"
     },
@@ -3983,7 +3983,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-name-literal",
-      "ms": 790,
+      "ms": 1029,
       "rules": [
         "TRUST.banned-name-literal",
         "R9.os-check-outside-platform"
@@ -4006,7 +4006,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 1,
+      "ms": 2,
       "rules": [],
       "detail": "wrong=None right=Some \"0002d\""
     },
@@ -4033,7 +4033,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.lifecycle",
-      "ms": 137,
+      "ms": 156,
       "rules": [
         "MUT.lifecycle"
       ],
@@ -4044,7 +4044,7 @@
       "passed": true,
       "notRun": false,
       "rule": "EGRESS.detector-missing",
-      "ms": 2980,
+      "ms": 3072,
       "rules": [
         "EGRESS.detector-missing"
       ],
@@ -4055,7 +4055,7 @@
       "passed": true,
       "notRun": false,
       "rule": "EGRESS.detector-missing",
-      "ms": 2892,
+      "ms": 2793,
       "rules": [
         "EGRESS.detector-missing"
       ],
@@ -4066,7 +4066,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 3,
+      "ms": 2,
       "rules": [
         "LOCK.feed"
       ],
@@ -4077,7 +4077,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 3,
+      "ms": 2,
       "rules": [
         "LOCK.feed"
       ],
@@ -4088,7 +4088,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.il-nowarn",
-      "ms": 2913,
+      "ms": 2546,
       "rules": [
         "LOCK.il-nowarn"
       ],
@@ -4099,7 +4099,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.il-nowarn",
-      "ms": 14136,
+      "ms": 13829,
       "rules": [
         "LOCK.il-nowarn"
       ],
@@ -4110,7 +4110,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.il-nowarn",
-      "ms": 12179,
+      "ms": 12074,
       "rules": [
         "LOCK.il-nowarn"
       ],
@@ -4132,7 +4132,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 5,
+      "ms": 2,
       "rules": [
         "LOCK.feed"
       ],
@@ -4143,7 +4143,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 5,
+      "ms": 3,
       "rules": [
         "LOCK.feed"
       ],
@@ -4154,7 +4154,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 6,
+      "ms": 5,
       "rules": [
         "LOCK.feed"
       ],
@@ -4165,7 +4165,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 6,
+      "ms": 5,
       "rules": [
         "LOCK.feed"
       ],
@@ -4176,7 +4176,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.il-nowarn",
-      "ms": 2912,
+      "ms": 2853,
       "rules": [
         "LOCK.il-nowarn"
       ],
@@ -4187,7 +4187,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.il-nowarn",
-      "ms": 10327,
+      "ms": 10579,
       "rules": [
         "LOCK.il-nowarn"
       ],
@@ -4198,7 +4198,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.il-nowarn",
-      "ms": 2818,
+      "ms": 2574,
       "rules": [
         "LOCK.il-nowarn"
       ],
@@ -4209,7 +4209,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.unrestored",
-      "ms": 2963,
+      "ms": 3080,
       "rules": [
         "LOCK.unrestored"
       ],
@@ -4220,7 +4220,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.unrestored",
-      "ms": 6314,
+      "ms": 5990,
       "rules": [
         "LOCK.unrestored",
         "SCAN.restore"
@@ -4254,7 +4254,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.create-client-constant",
-      "ms": 229,
+      "ms": 261,
       "rules": [
         "TRUST.create-client-constant"
       ],
@@ -4265,7 +4265,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-name-literal",
-      "ms": 233,
+      "ms": 262,
       "rules": [
         "TRUST.banned-name-literal"
       ],
@@ -4276,7 +4276,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 231,
+      "ms": 250,
       "rules": [],
       "detail": ""
     },
@@ -4285,7 +4285,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 224,
+      "ms": 249,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -4296,7 +4296,7 @@
       "passed": true,
       "notRun": false,
       "rule": "EGRESS.detector-missing",
-      "ms": 11022,
+      "ms": 11181,
       "rules": [
         "EGRESS.detector-missing"
       ],
@@ -4360,7 +4360,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.use",
-      "ms": 2044,
+      "ms": 2851,
       "rules": [
         "SCRAPE.use"
       ],
@@ -4580,7 +4580,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.use",
-      "ms": 1,
+      "ms": 0,
       "rules": [
         "SCRAPE.use"
       ],
@@ -4613,7 +4613,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.process",
-      "ms": 931,
+      "ms": 704,
       "rules": [
         "SCRAPE.process"
       ],
@@ -4723,7 +4723,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.hash-directive",
-      "ms": 574,
+      "ms": 393,
       "rules": [
         "SCRAPE.hash-directive"
       ],
@@ -4734,7 +4734,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.hash-directive",
-      "ms": 478,
+      "ms": 452,
       "rules": [
         "SCRAPE.hash-directive"
       ],
@@ -4745,7 +4745,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.hash-directive",
-      "ms": 17,
+      "ms": 12,
       "rules": [
         "SCRAPE.hash-directive"
       ],
@@ -4756,7 +4756,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.primitive-signature",
-      "ms": 1437,
+      "ms": 1212,
       "rules": [
         "SCRAPE.primitive-signature"
       ],
@@ -5075,7 +5075,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.rule-doc",
-      "ms": 462,
+      "ms": 454,
       "rules": [
         "SCRAPE.rule-doc"
       ],
@@ -5130,7 +5130,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.waiver-reason",
-      "ms": 432,
+      "ms": 988,
       "rules": [
         "SCRAPE.waiver-reason"
       ],
@@ -5273,7 +5273,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.use",
-      "ms": 953,
+      "ms": 218,
       "rules": [
         "SCRAPE.use"
       ],
@@ -5284,7 +5284,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCAN.compilation-error",
-      "ms": 421,
+      "ms": 901,
       "rules": [
         "SCAN.compilation-error"
       ],
@@ -5295,7 +5295,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.primitive-planned",
-      "ms": 619,
+      "ms": 407,
       "rules": [
         "SCRAPE.primitive-planned"
       ],
@@ -5306,7 +5306,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 36727,
+      "ms": 37419,
       "rules": [],
       "detail": ""
     },
@@ -5315,7 +5315,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.primitive-planned",
-      "ms": 14,
+      "ms": 13,
       "rules": [
         "SCRAPE.primitive-planned"
       ],
@@ -5326,7 +5326,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 2,
+      "ms": 3,
       "rules": [],
       "detail": "NUL records preserve both spaces and newlines in paths"
     },
@@ -5379,7 +5379,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCAN.compilation-error",
-      "ms": 1083,
+      "ms": 447,
       "rules": [
         "SCAN.compilation-error"
       ],
@@ -5390,7 +5390,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 473,
+      "ms": 397,
       "rules": [],
       "detail": ""
     },
@@ -5399,7 +5399,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.native-library-load",
-      "ms": 434,
+      "ms": 1257,
       "rules": [
         "R9.native-library-load"
       ],
@@ -5410,7 +5410,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCAN.inactive-code",
-      "ms": 1462,
+      "ms": 443,
       "rules": [
         "SCAN.inactive-code"
       ],
@@ -5421,7 +5421,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCAN.fixture-owner",
-      "ms": 42,
+      "ms": 586,
       "rules": [
         "SCAN.fixture-owner"
       ],
@@ -5432,7 +5432,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 849,
+      "ms": 649,
       "rules": [],
       "detail": ""
     },
@@ -5441,7 +5441,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 8950,
+      "ms": 8045,
       "rules": [
         "BANNED.suppression"
       ],
@@ -5461,7 +5461,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3135,
+      "ms": 3029,
       "rules": [],
       "detail": "Debug/neutral: generated entry point true, 337 resolved references; Release/neutral: generated entry point true, 337 resolved references"
     },
@@ -5470,7 +5470,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 15,
+      "ms": 13,
       "rules": [],
       "detail": "waiver output remains unchanged after growth or scan errors"
     },
@@ -5479,29 +5479,29 @@
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.unchecked-file",
-      "ms": 268,
+      "ms": 323,
       "rules": [
         "SCRAPE.unchecked-file"
       ],
-      "detail": "SCRAPE.unchecked-file .harness/UncheckedProbe-c1a3a28000ce41749e2ee76d6d742f7a.fs: F# file has no checked implementation in either allowed project or script"
+      "detail": "SCRAPE.unchecked-file .harness/UncheckedProbe-ad49b265bbb94dd6aba433be9f3270c0.fs: F# file has no checked implementation in either allowed project or script"
     },
     {
       "name": "scrape.release-only-compile-input",
       "passed": true,
       "notRun": false,
       "rule": "SCRAPE.unchecked-file",
-      "ms": 3067,
+      "ms": 3203,
       "rules": [
         "SCRAPE.unchecked-file"
       ],
-      "detail": "SCRAPE.unchecked-file .harness/Ghcp.Harness.fsproj: FCS input is not an enumerated F# source: Q:\\.tools\\.temp\\ghcp-host-selftest-zscwzfcc.lec\\ReleaseOnly.fs"
+      "detail": "SCRAPE.unchecked-file .harness/Ghcp.Harness.fsproj: FCS input is not an enumerated F# source: Q:\\.tools\\.temp\\ghcp-host-selftest-jixebdka.1ou\\ReleaseOnly.fs"
     },
     {
       "name": "bypass.trust-guard/fail-allowlist-comment",
       "passed": true,
       "notRun": false,
       "rule": "TRUST.allowlist-missing",
-      "ms": 464,
+      "ms": 412,
       "rules": [
         "TRUST.allowlist-missing"
       ],
@@ -5523,7 +5523,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 6,
+      "ms": 5,
       "rules": [
         "LOCK.feed"
       ],
@@ -5534,7 +5534,7 @@
       "passed": true,
       "notRun": false,
       "rule": "LOCK.feed",
-      "ms": 23013,
+      "ms": 22485,
       "rules": [
         "LOCK.feed"
       ],
@@ -5571,14 +5571,14 @@
       "rules": [
         "SCAN.restore"
       ],
-      "detail": "Restored Q:\\.tools\\.temp\\ghcp-bound-restore-r1iczywk.cwh\\checkout\\Probe.csproj (in 90 ms).\r\n"
+      "detail": "Restored Q:\\.tools\\.temp\\ghcp-bound-restore-crb1e5tk.3xa\\checkout\\Probe.csproj (in 89 ms).\r\n"
     },
     {
       "name": "trust-guard.legacy-store-line-multiset",
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 311,
+      "ms": 496,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -5589,7 +5589,7 @@
       "passed": true,
       "notRun": false,
       "rule": "TRUST.banned-store-access",
-      "ms": 415,
+      "ms": 411,
       "rules": [
         "TRUST.banned-store-access"
       ],
@@ -5990,7 +5990,7 @@
       "passed": true,
       "notRun": false,
       "rule": "R9.interop-outside-platform",
-      "ms": 287,
+      "ms": 258,
       "rules": [
         "R9.interop-outside-platform"
       ],
@@ -6043,7 +6043,7 @@
       "passed": true,
       "notRun": false,
       "rule": "DEPEND.prohibited-source",
-      "ms": 277,
+      "ms": 265,
       "rules": [
         "DEPEND.prohibited-source"
       ],
@@ -6054,7 +6054,7 @@
       "passed": true,
       "notRun": false,
       "rule": "DEPEND.prohibited-source",
-      "ms": 320,
+      "ms": 313,
       "rules": [
         "DEPEND.prohibited-source"
       ],
@@ -6160,7 +6160,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 367,
+      "ms": 273,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -6211,7 +6211,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SECRETLOG.banned-placeholder",
-      "ms": 291,
+      "ms": 272,
       "rules": [
         "SECRETLOG.banned-placeholder"
       ],
@@ -6222,7 +6222,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCAN.compilation-error",
-      "ms": 315,
+      "ms": 264,
       "rules": [
         "SCAN.compilation-error"
       ],
@@ -6233,7 +6233,7 @@
       "passed": true,
       "notRun": false,
       "rule": "RS0030",
-      "ms": 250,
+      "ms": 281,
       "rules": [
         "RS0030"
       ],
@@ -6255,7 +6255,7 @@
       "passed": true,
       "notRun": false,
       "rule": "RS0030",
-      "ms": 317,
+      "ms": 350,
       "rules": [
         "RS0030"
       ],
@@ -6288,18 +6288,18 @@
       "passed": true,
       "notRun": false,
       "rule": "RS0030",
-      "ms": 9979,
+      "ms": 8652,
       "rules": [
         "RS0030"
       ],
-      "detail": "Q:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\HandwrittenAttribute.cs(8,47): error RS0030: The symbol 'char.IsDigit(char)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\Fixture.csproj]\r\nQ:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\HandwrittenComment.cs(9,40): error RS0030: The symbol 'LoggerMessage.Define(LogLevel, EventId, string)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\Fixture.csproj]\r\nQ:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\HandwrittenSuffix.g.cs(5,47): error RS0030: The symbol 'char.IsDigit(char)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\Fixture.csproj]\r\n\r\nBuild FAILED.\r\n\r\nQ:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\HandwrittenAttribute.cs(8,47): error RS0030: The symbol 'char.IsDigit(char)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\Fixture.csproj]\r\nQ:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\HandwrittenComment.cs(9,40): error RS0030: The symbol 'LoggerMessage.Define(LogLevel, EventId, string)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\Fixture.csproj]\r\nQ:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\HandwrittenSuffix.g.cs(5,47): error RS0030: The symbol 'char.IsDigit(char)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-ifmuoafp.ccu\\Fixture.csproj]\r\n    0 Warning(s)\r\n    3 Error(s)\r\n\r\nTime Elapsed 00:00:03.39"
+      "detail": "Q:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\HandwrittenAttribute.cs(8,47): error RS0030: The symbol 'char.IsDigit(char)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\Fixture.csproj]\r\nQ:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\HandwrittenSuffix.g.cs(5,47): error RS0030: The symbol 'char.IsDigit(char)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\Fixture.csproj]\r\nQ:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\HandwrittenComment.cs(9,40): error RS0030: The symbol 'LoggerMessage.Define(LogLevel, EventId, string)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\Fixture.csproj]\r\n\r\nBuild FAILED.\r\n\r\nQ:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\HandwrittenAttribute.cs(8,47): error RS0030: The symbol 'char.IsDigit(char)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\Fixture.csproj]\r\nQ:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\HandwrittenSuffix.g.cs(5,47): error RS0030: The symbol 'char.IsDigit(char)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\Fixture.csproj]\r\nQ:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\HandwrittenComment.cs(9,40): error RS0030: The symbol 'LoggerMessage.Define(LogLevel, EventId, string)' is banned in this project (https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md) [Q:\\.tools\\.temp\\ghcp-banned-build-1micjnhg.ivh\\Fixture.csproj]\r\n    0 Warning(s)\r\n    3 Error(s)\r\n\r\nTime Elapsed 00:00:03.41"
     },
     {
       "name": "banned.suppression-generated-config-tamper",
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 4614,
+      "ms": 4149,
       "rules": [
         "BANNED.suppression"
       ],
@@ -6321,7 +6321,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 1971,
+      "ms": 1910,
       "rules": [
         "BANNED.suppression"
       ],
@@ -6332,7 +6332,7 @@
       "passed": true,
       "notRun": false,
       "rule": "SCAN.compilation-error",
-      "ms": 3946,
+      "ms": 3786,
       "rules": [
         "SCAN.compilation-error"
       ],
@@ -6343,31 +6343,31 @@
       "passed": true,
       "notRun": false,
       "rule": "SCAN.host",
-      "ms": 6428,
+      "ms": 6685,
       "rules": [
         "SCAN.host",
         "DEPEND.prohibited-source"
       ],
-      "detail": "neutral [\"Q:\\.tools\\.temp\\ghcp-banned-query-zisptk32.n4p\\refs\\neutral\\Microsoft.CodeAnalysis.dll\"]; linux-x64 [\"Q:\\.tools\\.temp\\ghcp-banned-query-zisptk32.n4p\\refs\\Microsoft.Identity.Client.PathProbe\\Microsoft.CodeAnalysis.dll\"]; osx-arm64 resolution rejected: true; DEPEND.prohibited-source Fixture.csproj:0 prohibited resolved reference path 'Q:\\.tools\\.temp\\ghcp-banned-query-zisptk32.n4p\\refs\\Microsoft.Identity.Client.PathProbe\\Microsoft.CodeAnalysis.dll'"
+      "detail": "neutral [\"Q:\\.tools\\.temp\\ghcp-banned-query-oxzh34on.l5g\\refs\\neutral\\Microsoft.CodeAnalysis.dll\"]; linux-x64 [\"Q:\\.tools\\.temp\\ghcp-banned-query-oxzh34on.l5g\\refs\\Microsoft.Identity.Client.PathProbe\\Microsoft.CodeAnalysis.dll\"]; osx-arm64 resolution rejected: true; DEPEND.prohibited-source Fixture.csproj:0 prohibited resolved reference path 'Q:\\.tools\\.temp\\ghcp-banned-query-oxzh34on.l5g\\refs\\Microsoft.Identity.Client.PathProbe\\Microsoft.CodeAnalysis.dll'"
     },
     {
       "name": "dependency-guard.fail-renamed-reference-identity",
       "passed": true,
       "notRun": false,
       "rule": "SCAN.host",
-      "ms": 4093,
+      "ms": 3710,
       "rules": [
         "SCAN.host",
         "DEPEND.prohibited-source"
       ],
-      "detail": "same file size and mtime: true; clean=[]; stale=[SCAN.host Fixture.csproj:0 metadata reference 'Q:\\.tools\\.temp\\ghcp-banned-query-zisptk32.n4p\\refs\\OpaqueProbe.dll' changed since the MSBuild query or has no captured identity]; blocked=[DEPEND.prohibited-source Fixture.csproj:0 prohibited reference assembly identity 'Microsoft.Identity.Client.Probe']"
+      "detail": "same file size and mtime: true; clean=[]; stale=[SCAN.host Fixture.csproj:0 metadata reference 'Q:\\.tools\\.temp\\ghcp-banned-query-oxzh34on.l5g\\refs\\OpaqueProbe.dll' changed since the MSBuild query or has no captured identity]; blocked=[DEPEND.prohibited-source Fixture.csproj:0 prohibited reference assembly identity 'Microsoft.Identity.Client.Probe']"
     },
     {
       "name": "banned.suppression-inactive-xml",
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 585,
+      "ms": 523,
       "rules": [
         "BANNED.suppression"
       ],
@@ -6378,7 +6378,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 401,
+      "ms": 410,
       "rules": [],
       "detail": ""
     },
@@ -6387,7 +6387,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 492,
+      "ms": 447,
       "rules": [
         "BANNED.suppression"
       ],
@@ -6442,7 +6442,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.justification",
-      "ms": 370,
+      "ms": 603,
       "rules": [
         "BANNED.justification"
       ],
@@ -6453,7 +6453,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 584,
+      "ms": 561,
       "rules": [
         "BANNED.suppression"
       ],
@@ -6464,7 +6464,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 498,
+      "ms": 512,
       "rules": [
         "BANNED.suppression"
       ],
@@ -6475,7 +6475,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.suppression",
-      "ms": 491,
+      "ms": 430,
       "rules": [
         "BANNED.suppression"
       ],
@@ -6508,7 +6508,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.symbols",
-      "ms": 480,
+      "ms": 419,
       "rules": [
         "BANNED.symbols"
       ],
@@ -6530,7 +6530,7 @@
       "passed": true,
       "notRun": false,
       "rule": "BANNED.symbols",
-      "ms": 526,
+      "ms": 499,
       "rules": [
         "BANNED.symbols"
       ],
@@ -6561,7 +6561,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 153136,
+      "ms": 149935,
       "rules": [],
       "detail": "self-test: exit=1, diagnostic and evidence=true; test: exit=1, diagnostic and evidence=true; bench micro: exit=1, diagnostic and evidence=true; test --aot: exit=2, diagnostic and evidence=true"
     },
@@ -6570,7 +6570,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 24569,
+      "ms": 22427,
       "rules": [],
       "detail": "blank filters were rejected; selected self-tests preserved rule metadata without evaluating unrelated fixtures"
     },
@@ -6579,7 +6579,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 8429,
+      "ms": 8312,
       "rules": [],
       "detail": "MTP exit=8; filtered=SuiteUnmatched; unfiltered=SuiteFailed"
     },
@@ -6588,7 +6588,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 28,
+      "ms": 23,
       "rules": [],
       "detail": "exit=0; {\"schema\":1,\"reconciliations\":[{\"rule\":\"M\",\"path\":\"Source.cs\",\"line\":3,\"newLine\":6},{\"rule\":\"C\",\"path\":\"Source.cs\",\"line\":1,\"reason\":\"inside a comment\"}],\"missing\":[],\"errors\":[]}"
     },
@@ -6597,7 +6597,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 4,
+      "ms": 3,
       "rules": [],
       "detail": "exit=1; {\"schema\":1,\"reconciliations\":[],\"missing\":[{\"rule\":\"M\",\"path\":\"Source.cs\",\"line\":3}],\"errors\":[]}"
     },
@@ -6606,7 +6606,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 13,
+      "ms": 8,
       "rules": [],
       "detail": "exit=1; {\"schema\":1,\"reconciliations\":[{\"rule\":\"M\",\"path\":\"Source.cs\",\"line\":3,\"newLine\":6}],\"missing\":[{\"rule\":\"C\",\"path\":\"Source.cs\",\"line\":2},{\"rule\":\"M\",\"path\":\"Source.cs\",\"line\":4}],\"errors\":[\"M Source.cs:4: no unmatched new finding at M Source.cs:6\",\"C Source.cs:2: old line is not wholly inside parsed C# comment trivia\"]}"
     },
@@ -6615,7 +6615,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 9,
+      "ms": 8,
       "rules": [],
       "detail": "valid move: exit=0; {\"schema\":1,\"reconciliations\":[{\"rule\":\"M\",\"path\":\"Source.cs\",\"line\":3,\"newPath\":\"Destination.cs\",\"newLine\":3}],\"missing\":[],\"errors\":[]}; reused or mismatched destination: exit=1; {\"schema\":1,\"reconciliations\":[{\"rule\":\"M\",\"path\":\"Source.cs\",\"line\":3,\"newPath\":\"Destination.cs\",\"newLine\":3}],\"missing\":[{\"rule\":\"M\",\"path\":\"Second.cs\",\"line\":4},{\"rule\":\"X\",\"path\":\"Second.cs\",\"line\":4}],\"errors\":[\"M Second.cs:4: no unmatched new finding at M Destination.cs:3\",\"X Second.cs:4: no unmatched new finding at X Destination.cs:3\"]}"
     },
@@ -6642,7 +6642,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 8,
+      "ms": 10,
       "rules": [],
       "detail": "exit=1; {\"schema\":1,\"reconciliations\":[],\"missing\":[{\"rule\":\"SECRETLOG.banned-placeholder\",\"path\":\"src/Ghcp/Features/RequestActivity/RequestActivityLog.cs\",\"line\":9},{\"rule\":\"SECRETLOG.banned-placeholder\",\"path\":\"src/Ghcp/Features/RequestActivity/RequestActivityLog.cs\",\"line\":10}],\"errors\":[\"SECRETLOG.banned-placeholder src/Ghcp/Features/RequestActivity/RequestActivityLog.cs:9: unapproved rule migration to OTHER src/Ghcp/Features/RequestActivity/RequestActivityLog.cs:9\",\"SECRETLOG.banned-placeholder src/Ghcp/Features/RequestActivity/RequestActivityLog.cs:10: unapproved rule migration to RS0030 src/Ghcp/Features/RequestActivity/RequestActivityLog.cs:10\"]}"
     },
@@ -6651,7 +6651,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 9,
+      "ms": 11,
       "rules": [],
       "detail": "cycle with a useful move: exit=1; {\"schema\":1,\"reconciliations\":[],\"missing\":[{\"rule\":\"M\",\"path\":\"Source.cs\",\"line\":3}],\"errors\":[\"moved reconciliations contain a redundant cycle\"]}; spare exact match: exit=1; {\"schema\":1,\"reconciliations\":[],\"missing\":[],\"errors\":[\"M Source.cs:3: move is unnecessary; a spare exact new finding remains\"]}"
     },
@@ -6660,7 +6660,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3,
+      "ms": 4,
       "rules": [],
       "detail": "exit=1; {\"schema\":1,\"reconciliations\":[],\"missing\":[],\"errors\":[\"C Source.cs:1: an exact new finding cannot be reconciled as a comment\"]}"
     },
@@ -6678,7 +6678,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.log-name",
-      "ms": 11,
+      "ms": 9,
       "rules": [
         "MUT.log-name"
       ],
@@ -6689,7 +6689,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.log-name",
-      "ms": 7,
+      "ms": 31,
       "rules": [
         "MUT.log-name"
       ],
@@ -6733,7 +6733,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.log-name",
-      "ms": 6,
+      "ms": 7,
       "rules": [
         "MUT.log-name"
       ],
@@ -6744,7 +6744,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.log-name",
-      "ms": 6,
+      "ms": 7,
       "rules": [
         "MUT.log-name"
       ],
@@ -6766,7 +6766,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.log-name",
-      "ms": 6,
+      "ms": 7,
       "rules": [
         "MUT.log-name"
       ],
@@ -6777,7 +6777,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.format",
-      "ms": 4,
+      "ms": 5,
       "rules": [
         "MUT.format",
         "MUT.log-name",
@@ -6790,7 +6790,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.log-missing",
-      "ms": 6,
+      "ms": 9,
       "rules": [
         "MUT.log-missing"
       ],
@@ -6812,7 +6812,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.not-run",
-      "ms": 4,
+      "ms": 5,
       "rules": [
         "MUT.not-run"
       ],
@@ -6823,7 +6823,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.not-run",
-      "ms": 5,
+      "ms": 6,
       "rules": [
         "MUT.not-run"
       ],
@@ -6845,7 +6845,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.noncanonical-table",
-      "ms": 9,
+      "ms": 8,
       "rules": [
         "MUT.noncanonical-table",
         "MUT.noncanonical-table",
@@ -6869,7 +6869,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.noncanonical-table",
-      "ms": 7,
+      "ms": 8,
       "rules": [
         "MUT.noncanonical-table"
       ],
@@ -6880,18 +6880,29 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.noncanonical-table",
-      "ms": 8,
+      "ms": 7,
       "rules": [
         "MUT.noncanonical-table"
       ],
       "detail": "expected [\"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"]; findings docs/evidence/sample.md:7:MUT.noncanonical-table:log link 'sample/mutations/notes.md' is outside canonical log cells"
     },
     {
+      "name": "evidence-guard.fail-noncanonical-cross-file-row",
+      "passed": true,
+      "notRun": false,
+      "rule": "MUT.noncanonical-table",
+      "ms": 9,
+      "rules": [
+        "MUT.noncanonical-table"
+      ],
+      "detail": "expected [\"MUT.noncanonical-table\"]; got [\"MUT.noncanonical-table\"]; findings docs/evidence/zzz.md:5:MUT.noncanonical-table:log link 'sample/mutations/one.red.json' is outside canonical log cells"
+    },
+    {
       "name": "evidence-guard.fail-noncanonical-reference-link",
       "passed": true,
       "notRun": false,
       "rule": "MUT.noncanonical-table",
-      "ms": 15,
+      "ms": 18,
       "rules": [
         "MUT.noncanonical-table",
         "MUT.noncanonical-table"
@@ -6903,7 +6914,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.noncanonical-table",
-      "ms": 4,
+      "ms": 5,
       "rules": [
         "MUT.noncanonical-table"
       ],
@@ -6914,7 +6925,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.noncanonical-table",
-      "ms": 9,
+      "ms": 7,
       "rules": [
         "MUT.noncanonical-table"
       ],
@@ -6925,7 +6936,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.format",
-      "ms": 9,
+      "ms": 8,
       "rules": [
         "MUT.format"
       ],
@@ -6936,7 +6947,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.format",
-      "ms": 10,
+      "ms": 7,
       "rules": [
         "MUT.format"
       ],
@@ -6947,7 +6958,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.format",
-      "ms": 8,
+      "ms": 7,
       "rules": [
         "MUT.format"
       ],
@@ -6980,7 +6991,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.single-change",
-      "ms": 7,
+      "ms": 8,
       "rules": [
         "MUT.single-change"
       ],
@@ -6991,7 +7002,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.single-change",
-      "ms": 7,
+      "ms": 11,
       "rules": [
         "MUT.single-change"
       ],
@@ -7024,7 +7035,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.header-mismatch",
-      "ms": 7,
+      "ms": 9,
       "rules": [
         "MUT.header-mismatch"
       ],
@@ -7035,7 +7046,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.red-not-failed",
-      "ms": 9,
+      "ms": 8,
       "rules": [
         "MUT.red-not-failed"
       ],
@@ -7053,11 +7064,44 @@
       "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]; findings docs/evidence/sample/mutations/one.green.json:0:MUT.green-not-passed:green self-test log has no passed case for 'harness:fixture.case'"
     },
     {
+      "name": "evidence-guard.fail-red-not-run-harness",
+      "passed": true,
+      "notRun": false,
+      "rule": "MUT.red-not-failed",
+      "ms": 8,
+      "rules": [
+        "MUT.red-not-failed"
+      ],
+      "detail": "expected [\"MUT.red-not-failed\"]; got [\"MUT.red-not-failed\"]; findings docs/evidence/sample/mutations/one.red.json:0:MUT.red-not-failed:red self-test log has no failed case for 'harness:fixture.case'"
+    },
+    {
+      "name": "evidence-guard.fail-harness-json-case",
+      "passed": true,
+      "notRun": false,
+      "rule": "MUT.format",
+      "ms": 9,
+      "rules": [
+        "MUT.format"
+      ],
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]; findings docs/evidence/sample/mutations/one.red.json:0:MUT.format:self-test case passed must be a boolean"
+    },
+    {
+      "name": "evidence-guard.fail-harness-json-duplicate-case",
+      "passed": true,
+      "notRun": false,
+      "rule": "MUT.format",
+      "ms": 8,
+      "rules": [
+        "MUT.format"
+      ],
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]; findings docs/evidence/sample/mutations/one.red.json:0:MUT.format:self-test log has duplicate case names"
+    },
+    {
       "name": "evidence-guard.fail-test-name-harness",
       "passed": true,
       "notRun": false,
       "rule": "MUT.green-not-passed",
-      "ms": 9,
+      "ms": 8,
       "rules": [
         "MUT.green-not-passed",
         "MUT.red-not-failed",
@@ -7070,18 +7114,29 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.green-not-passed",
-      "ms": 8,
+      "ms": 10,
       "rules": [
         "MUT.green-not-passed"
       ],
-      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]; findings docs/evidence/sample/mutations/one.green.trx:0:MUT.green-not-passed:green TRX has no passed result for 'Ns.Class.Method'"
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]; findings docs/evidence/sample/mutations/one.green.trx:0:MUT.green-not-passed:green TRX is not a completed clean run with a passed result for 'Ns.Class.Method'"
+    },
+    {
+      "name": "evidence-guard.fail-green-not-passed-trx-aborted",
+      "passed": true,
+      "notRun": false,
+      "rule": "MUT.green-not-passed",
+      "ms": 10,
+      "rules": [
+        "MUT.green-not-passed"
+      ],
+      "detail": "expected [\"MUT.green-not-passed\"]; got [\"MUT.green-not-passed\"]; findings docs/evidence/sample/mutations/one.green.trx:0:MUT.green-not-passed:green TRX is not a completed clean run with a passed result for 'Ns.Class.Method'"
     },
     {
       "name": "evidence-guard.fail-red-not-failed-trx",
       "passed": true,
       "notRun": false,
       "rule": "MUT.red-not-failed",
-      "ms": 8,
+      "ms": 10,
       "rules": [
         "MUT.red-not-failed"
       ],
@@ -7092,7 +7147,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.red-not-failed",
-      "ms": 7,
+      "ms": 10,
       "rules": [
         "MUT.red-not-failed",
         "MUT.test-name"
@@ -7104,13 +7159,13 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.green-not-passed",
-      "ms": 7,
+      "ms": 9,
       "rules": [
         "MUT.green-not-passed",
         "MUT.red-not-failed",
         "MUT.test-name"
       ],
-      "detail": "expected [\"MUT.green-not-passed\"; \"MUT.red-not-failed\"; \"MUT.test-name\"]; got [\"MUT.green-not-passed\"; \"MUT.red-not-failed\"; \"MUT.test-name\"]; findings docs/evidence/sample.md:5:MUT.test-name:cite 'Ns.Class.Method(2)' does not match any test in the log | docs/evidence/sample/mutations/one.green.trx:0:MUT.green-not-passed:green TRX has no passed result for 'Ns.Class.Method(2)' | docs/evidence/sample/mutations/one.red.trx:0:MUT.red-not-failed:red TRX has no failed result for 'Ns.Class.Method(2)'"
+      "detail": "expected [\"MUT.green-not-passed\"; \"MUT.red-not-failed\"; \"MUT.test-name\"]; got [\"MUT.green-not-passed\"; \"MUT.red-not-failed\"; \"MUT.test-name\"]; findings docs/evidence/sample.md:5:MUT.test-name:cite 'Ns.Class.Method(2)' does not match any test in the log | docs/evidence/sample/mutations/one.green.trx:0:MUT.green-not-passed:green TRX is not a completed clean run with a passed result for 'Ns.Class.Method(2)' | docs/evidence/sample/mutations/one.red.trx:0:MUT.red-not-failed:red TRX has no failed result for 'Ns.Class.Method(2)'"
     },
     {
       "name": "evidence-guard.pass-trx-display-name",
@@ -7126,7 +7181,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.log-missing",
-      "ms": 7,
+      "ms": 8,
       "rules": [
         "MUT.log-missing"
       ],
@@ -7137,7 +7192,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.format",
-      "ms": 8,
+      "ms": 9,
       "rules": [
         "MUT.format"
       ],
@@ -7170,29 +7225,29 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.format",
-      "ms": 9,
+      "ms": 7,
       "rules": [
         "MUT.format"
       ],
-      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]; findings docs/evidence/sample/mutations/one.red.trx:0:MUT.format:Q:\\.tools\\.temp\\ghcp-evidence-akz3dlwl.2wu\\docs/evidence/sample/mutations/one.red.trx: expected one Counters under ResultSummary"
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]; findings docs/evidence/sample/mutations/one.red.trx:0:MUT.format:Q:\\.tools\\.temp\\ghcp-evidence-hcuoddhb.whj\\docs/evidence/sample/mutations/one.red.trx: expected one Counters under ResultSummary"
     },
     {
       "name": "evidence-guard.fail-trx-parse",
       "passed": true,
       "notRun": false,
       "rule": "MUT.format",
-      "ms": 9,
+      "ms": 8,
       "rules": [
         "MUT.format"
       ],
-      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]; findings docs/evidence/sample/mutations/one.red.trx:0:MUT.format:TRX is not valid XML: Q:\\.tools\\.temp\\ghcp-evidence-rqu1xq0m.pfo\\docs/evidence/sample/mutations/one.red.trx: Unexpected end of file has occurred. The following elements are not closed: TestRun. Line 1, position 10."
+      "detail": "expected [\"MUT.format\"]; got [\"MUT.format\"]; findings docs/evidence/sample/mutations/one.red.trx:0:MUT.format:TRX is not valid XML: Q:\\.tools\\.temp\\ghcp-evidence-isphm3so.bhs\\docs/evidence/sample/mutations/one.red.trx: Unexpected end of file has occurred. The following elements are not closed: TestRun. Line 1, position 10."
     },
     {
       "name": "evidence-guard.fail-size-v2",
       "passed": true,
       "notRun": false,
       "rule": "MUT.size",
-      "ms": 11,
+      "ms": 12,
       "rules": [
         "MUT.size"
       ],
@@ -7203,7 +7258,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.mutation-cell",
-      "ms": 8,
+      "ms": 7,
       "rules": [
         "MUT.mutation-cell"
       ],
@@ -7214,7 +7269,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.commit-unknown",
-      "ms": 8,
+      "ms": 9,
       "rules": [
         "MUT.commit-unknown"
       ],
@@ -7225,11 +7280,11 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.old-text",
-      "ms": 1424,
+      "ms": 1392,
       "rules": [
         "MUT.old-text"
       ],
-      "detail": "expected [\"MUT.old-text\"]; got [\"MUT.old-text\"]; findings docs/evidence/sample/mutations/one.json:0:MUT.old-text:line 1 of .harness/Fixture.fs at 036866bff69dbf003df55272668342e71697dbb5 is not the logged old line"
+      "detail": "expected [\"MUT.old-text\"]; got [\"MUT.old-text\"]; findings docs/evidence/sample/mutations/one.json:0:MUT.old-text:line 1 of .harness/Fixture.fs at f434829e2a9ffc2d13b22d237f5b7ced57612473 is not the logged old line"
     },
     {
       "name": "evidence-guard.distinct-assertions",
@@ -7245,7 +7300,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.duplicate-output",
-      "ms": 9,
+      "ms": 10,
       "rules": [
         "MUT.duplicate-output",
         "MUT.duplicate-output"
@@ -7269,7 +7324,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.duplicate-output",
-      "ms": 10,
+      "ms": 11,
       "rules": [
         "MUT.duplicate-output",
         "MUT.duplicate-output"
@@ -7281,7 +7336,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.duplicate-output",
-      "ms": 9,
+      "ms": 11,
       "rules": [
         "MUT.duplicate-output",
         "MUT.duplicate-output"
@@ -7305,7 +7360,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.duplicate-output",
-      "ms": 8,
+      "ms": 9,
       "rules": [
         "MUT.duplicate-output",
         "MUT.not-run",
@@ -7320,7 +7375,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.duplicate-output",
-      "ms": 11,
+      "ms": 10,
       "rules": [
         "MUT.duplicate-output"
       ],
@@ -7331,7 +7386,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.not-run",
-      "ms": 7,
+      "ms": 6,
       "rules": [
         "MUT.not-run",
         "MUT.orphan-log",
@@ -7354,7 +7409,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.duplicate-output",
-      "ms": 14,
+      "ms": 11,
       "rules": [
         "MUT.duplicate-output",
         "MUT.duplicate-output"
@@ -7366,7 +7421,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.duplicate-output",
-      "ms": 17,
+      "ms": 10,
       "rules": [
         "MUT.duplicate-output",
         "MUT.duplicate-output",
@@ -7379,7 +7434,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.legacy-entry",
-      "ms": 1071,
+      "ms": 991,
       "rules": [
         "MUT.legacy-entry",
         "MUT.legacy-entry"
@@ -7391,7 +7446,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.legacy-entry",
-      "ms": 989,
+      "ms": 1152,
       "rules": [
         "MUT.legacy-entry",
         "MUT.legacy-entry"
@@ -7403,7 +7458,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.legacy-entry",
-      "ms": 1096,
+      "ms": 1082,
       "rules": [
         "MUT.legacy-entry"
       ],
@@ -7414,7 +7469,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.legacy-entry",
-      "ms": 1011,
+      "ms": 985,
       "rules": [
         "MUT.legacy-entry"
       ],
@@ -7434,7 +7489,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 871,
+      "ms": 953,
       "rules": [],
       "detail": "expected []; got []; findings "
     },
@@ -7443,7 +7498,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 4,
+      "ms": 8,
       "rules": [],
       "detail": "expected []; got []; findings "
     },
@@ -7452,7 +7507,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.legacy-entry",
-      "ms": 1,
+      "ms": 2,
       "rules": [
         "MUT.legacy-entry"
       ],
@@ -7463,7 +7518,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 2670,
+      "ms": 2764,
       "rules": [],
       "detail": "expected []; got []; findings "
     },
@@ -7472,7 +7527,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.legacy-entry",
-      "ms": 2705,
+      "ms": 2733,
       "rules": [
         "MUT.legacy-entry",
         "MUT.legacy-entry"
@@ -7484,7 +7539,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.legacy-entry",
-      "ms": 2671,
+      "ms": 2713,
       "rules": [
         "MUT.legacy-entry"
       ],
@@ -7495,7 +7550,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3058,
+      "ms": 3182,
       "rules": [],
       "detail": "expected []; got []; findings "
     },
@@ -7504,7 +7559,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.legacy-entry",
-      "ms": 3368,
+      "ms": 3117,
       "rules": [
         "MUT.legacy-entry"
       ],
@@ -7515,7 +7570,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 972,
+      "ms": 958,
       "rules": [],
       "detail": "expected []; got []; findings "
     },
@@ -7524,7 +7579,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.lifecycle",
-      "ms": 4,
+      "ms": 5,
       "rules": [
         "MUT.lifecycle"
       ],
@@ -7535,7 +7590,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.lifecycle",
-      "ms": 5,
+      "ms": 6,
       "rules": [
         "MUT.lifecycle"
       ],
@@ -7546,11 +7601,11 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.base-unresolved",
-      "ms": 1025,
+      "ms": 920,
       "rules": [
         "MUT.base-unresolved"
       ],
-      "detail": "expected [\"MUT.base-unresolved\"]; got [\"MUT.base-unresolved\"]; findings .harness/evidence-frozen.txt:0:MUT.base-unresolved:GHCP_EVIDENCE_BASE=7f9fb29888de7d80d6c6efa8d4234571d716964b has no merge base with HEAD"
+      "detail": "expected [\"MUT.base-unresolved\"]; got [\"MUT.base-unresolved\"]; findings .harness/evidence-frozen.txt:0:MUT.base-unresolved:GHCP_EVIDENCE_BASE=71b3543b7ce34fd36182e4313b45420452160fff has no merge base with HEAD"
     },
     {
       "name": "evidence-guard.pass-frozen-v2",
@@ -7566,7 +7621,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.log-missing",
-      "ms": 981,
+      "ms": 1060,
       "rules": [
         "MUT.log-missing"
       ],
@@ -7577,7 +7632,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.v1-tampered",
-      "ms": 10,
+      "ms": 9,
       "rules": [
         "MUT.v1-tampered"
       ],
@@ -7588,7 +7643,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.v1-tampered",
-      "ms": 1418,
+      "ms": 1495,
       "rules": [
         "MUT.v1-tampered"
       ],
@@ -7599,7 +7654,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.v1-tampered",
-      "ms": 1438,
+      "ms": 1461,
       "rules": [
         "MUT.v1-tampered"
       ],
@@ -7621,7 +7676,7 @@
       "passed": true,
       "notRun": false,
       "rule": "MUT.v1-manifest",
-      "ms": 1087,
+      "ms": 1194,
       "rules": [
         "MUT.v1-manifest"
       ],
@@ -7641,25 +7696,25 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 830,
+      "ms": 831,
       "rules": [],
-      "detail": "base={ BaseCommit = Some \"59c5d1469ff76f5d067161784428c3947bbc246d\"\n  MergeBase = Some \"59c5d1469ff76f5d067161784428c3947bbc246d\"\n  Source = \"env\"\n  EnvError = None\n  Unresolved = false }"
+      "detail": "base={ BaseCommit = Some \"58e02dccc57099256ba40d20b4e3291ac72828a8\"\n  MergeBase = Some \"58e02dccc57099256ba40d20b4e3291ac72828a8\"\n  Source = \"env\"\n  EnvError = None\n  Unresolved = false }"
     },
     {
       "name": "evidence-base.mutation-override",
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 830,
+      "ms": 860,
       "rules": [],
-      "detail": "base={ BaseCommit = Some \"e67f7f7ddff8365559d8b3d36c2eb56a0cef18a1\"\n  MergeBase = Some \"e67f7f7ddff8365559d8b3d36c2eb56a0cef18a1\"\n  Source = \"env\"\n  EnvError = None\n  Unresolved = false }"
+      "detail": "base={ BaseCommit = Some \"6c2c04a87a7ddaad751071197420f8730ffa7efe\"\n  MergeBase = Some \"6c2c04a87a7ddaad751071197420f8730ffa7efe\"\n  Source = \"env\"\n  EnvError = None\n  Unresolved = false }"
     },
     {
       "name": "evidence-base.unset-warn",
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 591,
+      "ms": 601,
       "rules": [],
       "detail": "WARN evidence base unresolved; nothing frozen; 0 canonical table(s); 0 red row(s); INFO 0 rows accepted via HEAD-line fallback"
     },
@@ -7668,7 +7723,7 @@
       "passed": true,
       "notRun": false,
       "rule": "",
-      "ms": 3,
+      "ms": 1,
       "rules": [],
       "detail": "0002d"
     }

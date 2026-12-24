@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "goal": "0002e-structured-test-output-evidence-v2",
-  "codeCommit": "373efce0bbdfa2aaaadd5a9c75966aca9293cbca",
+  "codeCommit": "a6bbfe0c23b0690843c9fdf3646e42e42ea71ce2",
   "contractBase": "a2763737eb3eae0fd5d37dea5a2f3daf9fe44102",
-  "mergeBase": "04b0254a1c903659a93a48c8cbd75a27f6122ac6",
+  "mergeBase": "c126f7fd2515e6405b469f5fc3a675e19512c215",
   "status": "pending-pr-ci",
   "items": [
     {
       "id": "E1",
-      "command": "dotnet fsi build.fsx gate --group build --json; evidence-guard; scrape-guard; source-literal-guard; loc-guard; secrets",
+      "command": "dotnet fsi build.fsx gate --group build --json; GHCP_EVIDENCE_BASE=<base> dotnet fsi build.fsx gate --group guards --json",
       "expectExit": 0,
       "evidence": "probes/guards.json",
-      "observed": "gate --group build, evidence-guard (0 findings), scrape-guard (0 findings), source-literal-guard (0 findings), loc-guard (927 source files) and secrets (0 leaks) all passed on 373efce0.",
+      "observed": "gate --group build (build, format, harness-compile) and gate --group guards (18 guards including evidence-guard, scrape-guard, source-literal-guard, loc-guard, secrets and self-test with 752 guard cases) all passed on a6bbfe0c against base c126f7fd; evidence-guard also passes with GHCP_EVIDENCE_BASE=HEAD.",
       "status": "verified",
       "expectJson": {
         "file": "probes/guards.json",
@@ -22,10 +22,10 @@
     },
     {
       "id": "E2",
-      "command": "gh pr checks --watch (PR CI on final head)",
+      "command": "gh pr checks 24 (PR CI on final head)",
       "expectExit": 0,
       "evidence": "PR CI run on final head",
-      "observed": "Pending PR push and CI completion on tier-1 x3, guards, egress-deny.",
+      "observed": "Pending: guards, tier-1 win-x64 and linux-x64 (osx-arm64 is paused on main by #25), egress-deny and tier-2 on the final head.",
       "status": "pending"
     },
     {
@@ -50,7 +50,7 @@
       "command": "dotnet fsi build.fsx test --aot (win-x64 local; all tier-1 RIDs + egress-deny on PR CI)",
       "expectExit": 0,
       "evidence": "probes/p2-aot-trx.json",
-      "observed": "JIT and AOT TRX files both report total=3602, executed=3601, passed=3601, failed=0, parameterizedCount=2737, with matching TUnit display names (1 non-elevated local Windows DACL test skipped identically in both; CI win-x64 runs elevated).",
+      "observed": "Local win-x64 receipt: JIT and AOT TRX both report total=3602, executed=3601, passed=3601, failed=0 and 2737 parameterized display names (1 non-elevated Windows DACL test skipped identically in both). No product or test-project source changed after that receipt; PR CI repeats E4 on win-x64, linux-x64 and egress-deny.",
       "status": "verified",
       "expectJson": {
         "file": "probes/p2-aot-trx.json",
@@ -78,13 +78,13 @@
       "command": "dotnet fsi build.fsx self-test --json docs/evidence/0002e-structured-test-output-evidence-v2/probes/self-test.json",
       "expectExit": 0,
       "evidence": "probes/self-test.json",
-      "observed": "All 98 evidence-guard.fail-* cases (out of 749 total self-test cases, 749 passed, 0 notRun) passed.",
+      "observed": "All 103 evidence-guard.fail-* cases passed; 754 self-test cases, 754 passed, 0 notRun.",
       "status": "verified",
       "expectJson": {
         "file": "probes/self-test.json",
         "path": "$.cases",
         "op": "len_eq",
-        "value": 749
+        "value": 754
       }
     },
     {
@@ -114,7 +114,7 @@
       "command": "dotnet fsi build.fsx evidence-guard --json docs/evidence/0002e-structured-test-output-evidence-v2/probes/evidence-guard.json",
       "expectExit": 0,
       "evidence": "probes/evidence-guard.json",
-      "observed": "All 31 Goal 0002e rows use v2 .json descriptors plus .red.json/.green.json logs; evidence-guard reported 0 findings.",
+      "observed": "All 31 Goal 0002e rows use v2 .json descriptors plus .red.json/.green.json logs; evidence-guard reported 0 findings against base c126f7fd.",
       "status": "verified",
       "expectJson": {
         "file": "probes/evidence-guard.json",
@@ -125,7 +125,7 @@
     },
     {
       "id": "M1",
-      "command": "GHCP_EVIDENCE_BASE=04b0254a1c903659a93a48c8cbd75a27f6122ac6 dotnet fsi build.fsx evidence-guard --json docs/evidence/0002e-structured-test-output-evidence-v2/probes/m1-head.json",
+      "command": "GHCP_EVIDENCE_BASE=c126f7fd2515e6405b469f5fc3a675e19512c215 dotnet fsi build.fsx evidence-guard --json docs/evidence/0002e-structured-test-output-evidence-v2/probes/m1-head.json",
       "expectExit": 1,
       "evidence": "probes/m1-head.json",
       "observed": "Tampering docs/evidence/0006-messages-native-passthrough/mutations/c-case-insensitive-prefix.red.txt exited 1 with MUT.v1-tampered.",
@@ -142,7 +142,7 @@
       "command": "GHCP_EVIDENCE_BASE=HEAD dotnet fsi build.fsx evidence-guard --json docs/evidence/0002e-structured-test-output-evidence-v2/probes/m2-head.json",
       "expectExit": 0,
       "evidence": "probes/m2-head.json",
-      "observed": "Overlay commit `feat: Goal 0099z-1 Parser rule (#17)` adding `goals/0099z-2-x.md` (Status: Ready) exited 0 with 0 findings (0099z-1 rejected by SquashTitle.parse).",
+      "observed": "In a temporary clone at a6bbfe0c, overlay commit `feat: Goal 0099z-1 Parser rule (#17)` adding `goals/0099z-2-x.md` (Status: Ready) exited 0 with 0 findings (0099z-1 rejected by SquashTitle.parse).",
       "status": "verified",
       "expectJson": {
         "file": "probes/m2-head.json",

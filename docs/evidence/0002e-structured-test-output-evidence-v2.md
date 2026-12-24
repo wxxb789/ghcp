@@ -2,8 +2,8 @@
 
 Contract: [Goal 0002e](../../goals/0002e-structured-test-output-evidence-v2.md)\
 Design: [Harness and CI](../design/harness-and-ci.md), [Design decisions](../design.md)\
-Base: `04b0254a1c903659a93a48c8cbd75a27f6122ac6`\
-Code under test: `373efce0bbdfa2aaaadd5a9c75966aca9293cbca` (mutation descriptors recorded at ancestor `a44d70e8e83b60b919a2887b7140008fe304186c`)
+Base: `c126f7fd2515e6405b469f5fc3a675e19512c215`\
+Code under test: `a6bbfe0c23b0690843c9fdf3646e42e42ea71ce2` (mutation descriptors recorded at ancestor `a44d70e8e83b60b919a2887b7140008fe304186c`)
 
 ## What changed
 
@@ -27,6 +27,13 @@ Code under test: `373efce0bbdfa2aaaadd5a9c75966aca9293cbca` (mutation descriptor
 - **v1 freeze.** `docs/evidence/v1-manifest.json` pins the SHA-256 of every v1 mutation log; a working-tree edit,
   a HEAD edit, an unlisted new log and a changed manifest are `MUT.v1-tampered`, `MUT.v1-new` and
   `MUT.v1-manifest`.
+- **Final audit (PR #24).** Harness JSON logs need a unique nonempty `name` and a boolean `passed`, and a
+  `notRun` case proves neither outcome; a green TRX must be a completed clean run; log links are admitted per
+  evidence file. A failing `test --aot` prints the first TRX `ErrorInfo/Message` values, and CI uploads the TRX
+  directories unless the run was cancelled. Win-x64 run `51457471188` attempt 1 lost its assertion text because
+  the upload was skipped after the failed step; the same commit passed on attempt 2.
+- **Known residuals.** Secondary hardening found in the final audit, none of it a Done-when gap, is recorded as
+  Provisional goal [0002g](../../goals/0002g-evidence-guard-hardening.md).
 
 ## Probe P2 — NativeAOT TRX carries TUnit display names
 
@@ -47,10 +54,10 @@ requires elevation and skips identically in both local non-elevated runs).
 
 | Id | Command | Observed | Evidence |
 |---|---|---|---|
-| E1 | `dotnet fsi build.fsx gate --group build --json`; `evidence-guard`, `scrape-guard`, `source-literal-guard`, `loc-guard`, `secrets` | `gate --group build` passed on `373efce0` (build, format, harness-compile). All guard commands were re-run on the evidence head; observed exits and findings are in the receipts. | [guards.json](0002e-structured-test-output-evidence-v2/probes/guards.json) |
-| E2 | PR run on the final head | Not run in this local step: the branch has not been pushed yet. Tier-1 `win-x64`, `linux-x64`, `osx-arm64`, `guards` and `egress-deny` must pass on the PR head. | PR run after push |
+| E1 | `dotnet fsi build.fsx gate --group build --json`; `GHCP_EVIDENCE_BASE=<base> dotnet fsi build.fsx gate --group guards --json` | Both gates passed on `a6bbfe0c` against base `c126f7fd`: build, format, harness-compile and all 18 guards, including `self-test` (752 guard cases). `evidence-guard` also passes with `GHCP_EVIDENCE_BASE=HEAD`. | [guards.json](0002e-structured-test-output-evidence-v2/probes/guards.json) |
+| E2 | PR run on the final head | Recorded on the PR: `guards`, tier-1 `win-x64` and `linux-x64` (`osx-arm64` is paused on `main` by #25), `egress-deny` and tier 2 must pass on the final head. | PR #24 checks |
 | E3 | `.harness/scrape-waivers.json`; `dotnet fsi build.fsx scrape-guard --json` | 0 waivers with `until:"0002e"`; the goal file and the design table start with `Done`, so `SCRAPE.waiver-expired` has nothing to expire; `scrape-guard` passed. | [waivers.json](0002e-structured-test-output-evidence-v2/probes/waivers.json), [scrape-guard.json](0002e-structured-test-output-evidence-v2/probes/scrape-guard.json) |
-| E4 | `gate --group tests` (`test-aot` on `win-x64`) | One TRX per suite run under `artifacts/test-results/**`; every parsed TRX has `failed=0`; AOT `total` equals JIT `total` (3602). Other tier-1 RIDs and `egress-deny` run on the PR. | [p2-aot-trx.json](0002e-structured-test-output-evidence-v2/probes/p2-aot-trx.json) |
+| E4 | `gate --group tests` (`test-aot` on `win-x64`) | One TRX per suite run under `artifacts/test-results/**`; every parsed TRX has `failed=0`; AOT `total` equals JIT `total` (3602). No product or test-project source changed after this receipt; the other tier-1 RID and `egress-deny` run on the PR. | [p2-aot-trx.json](0002e-structured-test-output-evidence-v2/probes/p2-aot-trx.json) |
 | E5 | `dotnet fsi build.fsx scrape-guard --json` | 0 banned uses in `DotNet`, `AotTests`, `TestEgress`, `EvidenceResults`, `EvidenceGuard`, `EvidenceLifecycle`, `SelfTestEvidence`. | [scrape-guard.json](0002e-structured-test-output-evidence-v2/probes/scrape-guard.json) |
 | E6 | `dotnet fsi build.fsx self-test --json <path>` | Every `evidence-guard.fail-*` case keeps its rule id and passes. | [self-test.json](0002e-structured-test-output-evidence-v2/probes/self-test.json) |
 | E7 | `dotnet fsi build.fsx self-test --json <path>` | `evidence-guard.fail-v1-tampered`, `evidence-guard.fail-v1-new`, `evidence-guard.fail-v1-manifest`, `evidence-guard.fail-trx-missing`, `evidence-guard.fail-trx-test-name`, `squash-title.rejects-hyphen-suffix`, `squash-title.accepts-letter-suffix` and `test-egress.report-fields` all pass. | [self-test.json](0002e-structured-test-output-evidence-v2/probes/self-test.json) |
@@ -61,7 +68,7 @@ requires elevation and skips identically in both local non-elevated runs).
 
 | Id | Overlay | Command | Observed | Evidence |
 |---|---|---|---|---|
-| M1 | Append `tampered` to `docs/evidence/0006-messages-native-passthrough/mutations/c-case-insensitive-prefix.red.txt` | `GHCP_EVIDENCE_BASE=04b0254a1c903659a93a48c8cbd75a27f6122ac6 dotnet fsi build.fsx evidence-guard --json <path>` | Exit 1 with `MUT.v1-tampered docs/evidence/0006-messages-native-passthrough/mutations/c-case-insensitive-prefix.red.txt`; the file was restored with `git checkout` immediately afterwards. | [m1-head.json](0002e-structured-test-output-evidence-v2/probes/m1-head.json) |
+| M1 | Append `tampered` to `docs/evidence/0006-messages-native-passthrough/mutations/c-case-insensitive-prefix.red.txt` | `GHCP_EVIDENCE_BASE=c126f7fd2515e6405b469f5fc3a675e19512c215 dotnet fsi build.fsx evidence-guard --json <path>` | Exit 1 with `MUT.v1-tampered docs/evidence/0006-messages-native-passthrough/mutations/c-case-insensitive-prefix.red.txt`; the file was restored byte for byte immediately afterwards. | [m1-head.json](0002e-structured-test-output-evidence-v2/probes/m1-head.json) |
 | M2 | In a temporary clone at the code head, a commit titled `feat: Goal 0099z-1 Parser rule (#17)` that adds `goals/0099z-2-x.md` containing `# 0099z-2` and `Status: Ready` | `GHCP_EVIDENCE_BASE=HEAD dotnet fsi build.fsx evidence-guard --json <path>` | Exit 0, `EVIDENCE-GUARD: PASS`: `0099z-1` is not a goal id at the base, so no merge is recorded; `0099z-2-x` is Ready in file and table-free, so the goal states agree. | [m2-head.json](0002e-structured-test-output-evidence-v2/probes/m2-head.json) |
 
 ## Mutation proofs

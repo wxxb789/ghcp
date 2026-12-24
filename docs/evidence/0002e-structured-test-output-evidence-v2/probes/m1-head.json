@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "commit": "373efce0bbdfa2aaaadd5a9c75966aca9293cbca",
+  "commit": "a6bbfe0c23b0690843c9fdf3646e42e42ea71ce2",
   "findings": [
     {
       "rule": "MUT.v1-tampered",
