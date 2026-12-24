@@ -116,6 +116,7 @@ module RuleTable =
     let dashes = entry "--"
     let newline = entry "\n"
     let workspaceProjectRoot = entry "/workspace/project"
+    let dataImagePrefix = entry "data:image/"
 
     let trustBannedNames =
         [ "X509Store"; "SslStreamCertificateContext"; "X509VerificationFlags"

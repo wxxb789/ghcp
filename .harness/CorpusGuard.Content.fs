@@ -7,6 +7,7 @@ module CorpusGuardContent =
     open System.Collections.Generic
     open System.Globalization
     open System.IO
+    open System.Linq
     open System.Net
     open System.Net.Mail
     open System.Text
@@ -43,26 +44,54 @@ module CorpusGuardContent =
         | true, address -> IPAddress.IsLoopback address
         | _ -> false
 
+    /// True when the last JSON-pointer segment names the given member.
+    let private pointerMember (pointer: string) (name: string) : bool =
+        match ParsedText.parts (ParsedText.Unsafe.wrap pointer, RuleTable.forwardSlash) |> List.tryLast with
+        | Some last -> String.Equals(last, name, StringComparison.Ordinal)
+        | None -> false
+
+    /// True when the pointer ends with the given segment tail, in order.
+    let private pointerAfter (pointer: string) (tail: string list) : bool =
+        let segments =
+            ParsedText.parts (ParsedText.Unsafe.wrap pointer, RuleTable.forwardSlash)
+            |> List.filter (fun segment -> segment.Length > 0)
+            |> List.rev
+
+        if segments.Length < tail.Length then
+            false
+        else
+            List.forall2 (fun actual expected -> String.Equals(actual, expected, StringComparison.Ordinal)) (List.take tail.Length segments) (List.rev tail)
+
+    let private fileNamed (path: string) (name: string) : bool =
+        String.Equals(Path.GetFileName path, name, StringComparison.Ordinal)
+
     let hostFindings (path: string) (pointer: string) (token: string) : Finding list =
         let findings = ResizeArray<Finding>()
+        let text = ParsedText.Unsafe.wrap token
 
         let scpCandidate =
-            match token.IndexOf ':' with
-            | -1 -> None
-            | index -> Some("ssh://" + token.Substring(0, index) + "/" + token.Substring(index + 1))
+            match ParsedText.parts (text, RuleTable.colon) with
+            | [ host; target ] when host.Length > 0 && target.Length > 0 -> Some("ssh://" + host + "/" + target)
+            | _ -> None
 
         // A bare host, `host:port` and `host/path` are host-shaped too; a version number is not.
         let bareCandidate =
-            if not (token.Contains('.', StringComparison.Ordinal))
-               || not (token |> Seq.exists Char.IsAsciiLetter)
-               || token.Contains('/', StringComparison.Ordinal)
-               || token.Contains('\\', StringComparison.Ordinal) then
+            let hasLetter = Enumerable.Any(token, Func<char, bool>(fun character -> Char.IsAsciiLetter character))
+
+            if not (ParsedText.contains (text, RuleTable.dot))
+               || not hasLetter
+               || ParsedText.contains (text, RuleTable.forwardSlash)
+               || ParsedText.contains (text, RuleTable.backslash) then
                 None
             else
-                let last = token.Split('.') |> Array.last
-                let hostPart = last.Split(':').[0]
+                let hostPart =
+                    ParsedText.tokens (text, RuleTable.dot)
+                    |> List.tryLast
+                    |> Option.map (fun piece -> ParsedText.parts (piece, RuleTable.colon) |> List.tryHead)
+                    |> Option.flatten
+                    |> Option.defaultValue ""
 
-                if topLevelDomains.Contains(hostPart.ToLowerInvariant()) then
+                if topLevelDomains |> Set.exists (fun domain -> String.Equals(hostPart, domain, StringComparison.OrdinalIgnoreCase)) then
                     Some("http://" + token)
                 else
                     None
@@ -107,12 +136,18 @@ module CorpusGuardContent =
             false
 
     let jwtFindings (path: string) (pointer: string) (token: string) : Finding list =
-        let parts = token.Split('.')
+        let pieces = ParsedText.tokens (ParsedText.Unsafe.wrap token, RuleTable.dot)
 
-        if parts.Length <> 3 then
+        if pieces.Length <> 3 then
             []
         else
-            let decode (part: string) =
+            let realized (piece: ParsedText) =
+                match ParsedText.parts (piece, RuleTable.space) with
+                | [ value ] -> value
+                | _ -> ""
+
+            let decode (piece: ParsedText) =
+                let part = realized piece
                 let padded =
                     match part.Length % 4 with
                     | 0 -> part
@@ -120,13 +155,18 @@ module CorpusGuardContent =
                     | 3 -> part + "="
                     | _ -> part
 
+                let normalized =
+                    ParsedText.parts (ParsedText.Unsafe.wrap padded, RuleTable.minus) |> String.concat "+"
+                    |> ParsedText.Unsafe.wrap
+                    |> fun text -> ParsedText.parts (text, RuleTable.underscore) |> String.concat "/"
+
                 try
-                    let bytes = Convert.FromBase64String(padded.Replace('-', '+').Replace('_', '/'))
+                    let bytes = Convert.FromBase64String normalized
                     Some(Encoding.UTF8.GetString bytes)
                 with _ ->
                     None
 
-            match decode parts.[0] with
+            match decode pieces.[0] with
             | Some header when (hasAlgorithm header) ->
                 [ finding "corpus-guard.jwt" path pointer "a JWT header was found" ]
             | _ -> []
@@ -137,7 +177,7 @@ module CorpusGuardContent =
 
         /// Reads a leaf that was escaped once more: its characters are re-read as a JSON string body.
         let unescape (value: string) : string option =
-            if not (value.Contains("\\", StringComparison.Ordinal)) then
+            if not (ParsedText.contains (ParsedText.Unsafe.wrap value, RuleTable.backslash)) then
                 None
             else
                 try
@@ -168,15 +208,14 @@ module CorpusGuardContent =
 
                 // A manifest's `file`/`pointer` members are corpus paths, not data: they carry no token class.
                 let manifestPathMember =
-                    (path.EndsWith("corpus-manifest.json", StringComparison.Ordinal)
-                     || path.EndsWith("capture-record.json", StringComparison.Ordinal))
-                    && (pointer.EndsWith("/file", StringComparison.Ordinal)
-                        || pointer.EndsWith("/pointer", StringComparison.Ordinal)
-                        || pointer.EndsWith("/path", StringComparison.Ordinal))
+                    (fileNamed path "corpus-manifest.json" || fileNamed path "capture-record.json")
+                    && (pointerMember pointer "file"
+                        || pointerMember pointer "pointer"
+                        || pointerMember pointer "path")
 
                 if
                     Environment.MachineName.Length > 2
-                    && value.Contains(Environment.MachineName, StringComparison.Ordinal)
+                    && ParsedText.containsNeedle (ParsedText.Unsafe.wrap value, Environment.MachineName)
                 then
                     findings.Add(finding "corpus-guard.machine-name" path pointer "a leaf carries the host machine name")
 
@@ -188,11 +227,16 @@ module CorpusGuardContent =
                         | _ -> [ token ]
 
                     for token in variants |> List.collect tokens |> List.distinct do
-                        for part in token.Split([| '@'; ':' |], StringSplitOptions.RemoveEmptyEntries) do
+                        let addresses =
+                            ParsedText.parts (ParsedText.Unsafe.wrap token, RuleTable.at)
+                            |> List.collect (fun piece -> ParsedText.parts (ParsedText.Unsafe.wrap piece, RuleTable.colon))
+                            |> List.filter (fun piece -> piece.Length > 0)
+
+                        for part in addresses do
                             // `$schema` is the structural JSON Schema identifier the tools declare, not a host
                             // the client contacts.
                             let hostClass =
-                                if pointer.EndsWith("/$schema", StringComparison.Ordinal) then
+                                if pointerMember pointer "$schema" then
                                     []
                                 else
                                     hostFindings path pointer part
@@ -206,10 +250,13 @@ module CorpusGuardContent =
                                     findings.Add(finding "corpus-guard.email" path pointer (sprintf "email %s is not user@example.invalid" address.Address))
                             | _ -> ()
 
-                            if keyPrefixes |> List.exists (fun prefix -> part.StartsWith(prefix, StringComparison.Ordinal)) then
+                            if keyPrefixes |> List.exists (fun prefix -> ParsedText.containsNeedle (ParsedText.Unsafe.wrap part, prefix)) then
                                 findings.Add(finding "corpus-guard.key-prefix" path pointer "a credential prefix was found")
 
-                            let segments = part.Split([| '/'; '\\' |], StringSplitOptions.RemoveEmptyEntries) |> Array.toList
+                            let segments =
+                                ParsedText.parts (ParsedText.Unsafe.wrap part, RuleTable.forwardSlash)
+                                |> List.collect (fun piece -> ParsedText.parts (ParsedText.Unsafe.wrap piece, RuleTable.backslash))
+                                |> List.filter (fun piece -> piece.Length > 0)
 
                             let homePath =
                                 match segments with
@@ -222,27 +269,34 @@ module CorpusGuardContent =
                             if homePath then
                                 findings.Add(finding "corpus-guard.home-path" path pointer (sprintf "home path %s was found" part))
 
-                            let isHex = part.Length >= 32 && part |> Seq.forall (fun character -> Uri.IsHexDigit character)
+                            let isHex =
+                                part.Length >= 32
+                                && Enumerable.All(part, Func<char, bool>(fun character -> Uri.IsHexDigit character))
+
                             let isBase64 =
                                 part.Length >= 32
-                                && part |> Seq.forall (fun character ->
-                                    Char.IsAsciiLetterOrDigit character || character = '+' || character = '/' || character = '=')
+                                && Enumerable.All(
+                                    part,
+                                    Func<char, bool>(fun character ->
+                                        Char.IsAsciiLetterOrDigit character
+                                        || character = '+'
+                                        || character = '/'
+                                        || character = '=')
+                                )
 
                             // The fixed 1x1 PNG is public: it is the redaction target and it is not a credential.
                             let pngExempt =
-                                pointer.EndsWith("/source/data", StringComparison.Ordinal)
-                                || value.StartsWith("data:image/", StringComparison.Ordinal)
-                                || (pointer.EndsWith("/image/base64", StringComparison.Ordinal)
-                                    && path.EndsWith("scratch-vocabulary.json", StringComparison.Ordinal))
+                                pointerAfter pointer [ "source"; "data" ]
+                                || ParsedText.startsWith (ParsedText.Unsafe.wrap value, RuleTable.dataImagePrefix)
+                                || (pointerAfter pointer [ "image"; "base64" ] && fileNamed path "scratch-vocabulary.json")
 
                             // A committed digest is a sha256 of redacted bytes, not a credential.
                             let digestExempt =
-                                (path.EndsWith("corpus-manifest.json", StringComparison.Ordinal)
-                                 || path.EndsWith("capture-record.json", StringComparison.Ordinal))
-                                && (pointer.EndsWith("/sha256", StringComparison.Ordinal)
-                                    || pointer.EndsWith("/originalSha256", StringComparison.Ordinal)
-                                    || pointer.EndsWith("/promptsSha256", StringComparison.Ordinal)
-                                    || pointer.EndsWith("/integrity", StringComparison.Ordinal))
+                                (fileNamed path "corpus-manifest.json" || fileNamed path "capture-record.json")
+                                && (pointerMember pointer "sha256"
+                                    || pointerMember pointer "originalSha256"
+                                    || pointerMember pointer "promptsSha256"
+                                    || pointerMember pointer "integrity")
 
                             if (isHex || isBase64) && not (pngExempt || digestExempt) then
                                 findings.Add(finding "corpus-guard.blob" path pointer (sprintf "a %d-character blob was found" part.Length))
