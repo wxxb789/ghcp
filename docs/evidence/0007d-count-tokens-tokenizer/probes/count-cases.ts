@@ -352,7 +352,15 @@ export const cases: CountCase[] = [
   },
   {
     id: 'family-fallback-non-claude',
-    body: { model: 'claude-opus-9-9', max_tokens: 256, messages: user('hello') },
+    // Long enough that the claude factor (1.15) and the resolved row's gpt factor (1.10) cannot round alike.
+    body: {
+      model: 'claude-opus-9-9',
+      max_tokens: 256,
+      messages: user(
+        'The quick brown fox jumps over the lazy dog while the tokenizer counts every word of this '
+        + 'paragraph, and the family of the requested id decides the multiplier that scales the raw total.',
+      ),
+    },
     catalog: [row('gpt-5.6-sol', 'cl100k_base', chat)],
     oracleCatalog: [row('claude-opus-9-9', 'cl100k_base')],
     fallback: { opus: 'gpt-5.6-sol' },

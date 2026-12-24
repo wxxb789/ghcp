@@ -9,7 +9,7 @@
   "files": [
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/manifest.json",
-      "sha256": "6a10c167ce433316db79f1cc6335ab7981729a8ae716f2c1007c6b00ecf8fbd8"
+      "sha256": "84348b2f95af1659712f0ed6b1100cb4e619a12768b7503a993ef2ba5f95e39f"
     }
   ]
 }

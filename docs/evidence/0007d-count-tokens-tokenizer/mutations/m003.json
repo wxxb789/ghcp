@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "f3654e7d5a95c7d9a91ea2773407c6bcf66aad0c",
+ "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-build --results-directory Q:/repos/ghcp-wt/g0007d/docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/CountTokensRouteTests*/* --report-trx --report-trx-filename m003.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Hosting/GhcpApplication.cs",
+  "line": 221,
+  "old": "normalized is \"/v1/messages\" or \"/v1/messages/count_tokens\" or \"/chat/completions\" or \"/v1/chat/completions\"",
+  "new": "normalized is \"/v1/messages\" or \"/chat/completions\" or \"/v1/chat/completions\""
+ },
+ "restored": {
+  "path": "src/Ghcp/Hosting/GhcpApplication.cs",
+  "line": 221
+ }
+}

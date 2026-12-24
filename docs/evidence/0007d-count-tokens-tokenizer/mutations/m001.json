@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "f3654e7d5a95c7d9a91ea2773407c6bcf66aad0c",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory Q:/repos/ghcp-wt/g0007d/docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/ValidatorBoundaryCountTokensTests*/* --report-trx --report-trx-filename m001.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.cs",
+  "line": 228,
+  "old": "ValidateMaxTokens(root, issues, mode == AnthropicMessagesValidationMode.Normal);",
+  "new": "ValidateMaxTokens(root, issues, true);"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.cs",
+  "line": 228
+ }
+}

@@ -1,0 +1,653 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="44e86c74-286f-4920-a9d5-7adc6e8340f9" name="lhan@CPC-lhan-AWGGLB 2026-12-24 22:28:37.4442886" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T22:28:36.2423188Z" queuing="2026-12-24T22:28:36.2423188Z" start="2026-12-24T22:28:36.2423188Z" finish="2026-12-24T22:28:37.4449496Z" />
+  <TestSettings name="default" id="17fbb25a-350b-4cec-9b47-cf9292fd7698">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_22_28_37.4442886" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="611b56b0-4c68-474c-bafa-c6079080ab3a" testId="27faf4c5-8c78-04f0-6d87-0cd6b458e4f1" testName="CaseCountsAsTheGhcProxyOracle(service-tier-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2318593" startTime="2026-12-24T22:28:36.6243715+00:00" endTime="2026-12-24T22:28:36.8562308+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="611b56b0-4c68-474c-bafa-c6079080ab3a" />
+    <UnitTestResult executionId="82094720-2743-4a71-9cdb-bc0c6dd6c85c" testId="69abbf3a-c42b-092a-5c33-9fe6713c01fd" testName="CaseCountsAsTheGhcProxyOracle(empty-messages-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0449107" startTime="2026-12-24T22:28:36.8113315+00:00" endTime="2026-12-24T22:28:36.8562422+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="82094720-2743-4a71-9cdb-bc0c6dd6c85c" />
+    <UnitTestResult executionId="0b18bff0-a26d-4d06-88e3-81c5e5372952" testId="3f1becc7-e12c-d3e4-e6cb-0d14aa86da94" testName="CaseCountsAsTheGhcProxyOracle(tool-reference-rejected)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2320431" startTime="2026-12-24T22:28:36.6242051+00:00" endTime="2026-12-24T22:28:36.8562482+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0b18bff0-a26d-4d06-88e3-81c5e5372952" />
+    <UnitTestResult executionId="1c363023-8095-4687-8c2c-4a385dc03d1f" testId="1a77ea18-bd44-6313-ca5e-d429aebc8b1e" testName="CaseCountsAsTheGhcProxyOracle(js-array-type)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2930580" startTime="2026-12-24T22:28:36.6461216+00:00" endTime="2026-12-24T22:28:36.9391796+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1c363023-8095-4687-8c2c-4a385dc03d1f">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 43, because js-array-type: {"input_tokens":40}
+but found 40
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("js-array-type: {"input_tokens":40}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="265ab39c-2b0b-41b8-8a80-e0012f27d6be" testId="fd8e6e7f-953d-13aa-db3b-6737dbf3ee2e" testName="CaseCountsAsTheGhcProxyOracle(probe-gpt41-hello)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3152540" startTime="2026-12-24T22:28:36.6241360+00:00" endTime="2026-12-24T22:28:36.9393900+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="265ab39c-2b0b-41b8-8a80-e0012f27d6be">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 9, because probe-gpt41-hello: {"input_tokens":6}
+but found 6
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-gpt41-hello: {"input_tokens":6}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8d630e4c-2d9b-4f3f-900e-de65583899fc" testId="72ddbb07-e474-d6f5-565d-34e54046764e" testName="CaseCountsAsTheGhcProxyOracle(document)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1288058" startTime="2026-12-24T22:28:36.8102784+00:00" endTime="2026-12-24T22:28:36.9390842+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8d630e4c-2d9b-4f3f-900e-de65583899fc">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 21, because document: {"input_tokens":17}
+but found 17
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("document: {"input_tokens":17}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="471af539-e6a0-4311-9785-d99dda269a85" testId="55e8aa19-41ea-fdaa-48ee-7249e8a43bc8" testName="CaseCountsAsTheGhcProxyOracle(probe-browser-toolset)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3148384" startTime="2026-12-24T22:28:36.6243020+00:00" endTime="2026-12-24T22:28:36.9391404+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="471af539-e6a0-4311-9785-d99dda269a85">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 7559, because probe-browser-toolset: {"input_tokens":7556}
+but found 7556
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-browser-toolset: {"input_tokens":7556}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8c01fdfe-76d9-45ce-89c0-377ce3853429" testId="0689f8c3-66e3-3047-9df4-c13fc20a92d2" testName="CaseCountsAsTheGhcProxyOracle(probe-claude-mcp-no-beta)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3152245" startTime="2026-12-24T22:28:36.6240625+00:00" endTime="2026-12-24T22:28:36.9392870+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8c01fdfe-76d9-45ce-89c0-377ce3853429">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 457, because probe-claude-mcp-no-beta: {"input_tokens":453}
+but found 453
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-claude-mcp-no-beta: {"input_tokens":453}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8492b8a4-1d6c-4208-b1bd-33519caf1b2b" testId="dac3a232-5554-26fa-fd3b-ac64550038a9" testName="CaseCountsAsTheGhcProxyOracle(counter-detail-low-data-url)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3151062" startTime="2026-12-24T22:28:36.6239659+00:00" endTime="2026-12-24T22:28:36.9390721+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8492b8a4-1d6c-4208-b1bd-33519caf1b2b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 92, because counter-detail-low-data-url: {"input_tokens":89}
+but found 89
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("counter-detail-low-data-url: {"input_tokens":89}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ff939a9c-e2db-463c-a83b-8826302250fc" testId="aa4b92d2-eeaa-b011-1295-a889f7cbd4bd" testName="CaseCountsAsTheGhcProxyOracle(family-default)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2932220" startTime="2026-12-24T22:28:36.6460442+00:00" endTime="2026-12-24T22:28:36.9392662+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ff939a9c-e2db-463c-a83b-8826302250fc">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 9, because family-default: {"input_tokens":6}
+but found 6
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("family-default: {"input_tokens":6}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d6597b5d-7830-4a54-be14-15201d7714ff" testId="2bde5169-4c67-b578-76ac-08f63652e12e" testName="CaseCountsAsTheGhcProxyOracle(o-series-family)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1301581" startTime="2026-12-24T22:28:36.8089823+00:00" endTime="2026-12-24T22:28:36.9391404+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d6597b5d-7830-4a54-be14-15201d7714ff">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 9, because o-series-family: {"input_tokens":6}
+but found 6
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("o-series-family: {"input_tokens":6}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="81269d84-5fda-4612-97d1-7da585bbc15d" testId="40728efb-8728-8c24-d36b-d627cc38b33f" testName="CaseCountsAsTheGhcProxyOracle(dash-id)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1295673" startTime="2026-12-24T22:28:36.8095021+00:00" endTime="2026-12-24T22:28:36.9390694+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="81269d84-5fda-4612-97d1-7da585bbc15d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 9, because dash-id: {"input_tokens":6}
+but found 6
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("dash-id: {"input_tokens":6}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3b77e2b6-a22a-4751-81f4-1d6b8c952014" testId="697f58db-78f4-8cfd-97c2-8bf9df1d6a43" testName="CaseCountsAsTheGhcProxyOracle(probe-web-search-builtin)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2933742" startTime="2026-12-24T22:28:36.6460442+00:00" endTime="2026-12-24T22:28:36.9394184+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3b77e2b6-a22a-4751-81f4-1d6b8c952014">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 35, because probe-web-search-builtin: {"input_tokens":31}
+but found 31
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-web-search-builtin: {"input_tokens":31}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4f96aaaa-42c4-4003-9878-5be970bd600d" testId="4dde9121-77eb-fda2-5bd7-dbcf8043e6bd" testName="CaseCountsAsTheGhcProxyOracle(enum-parameter-values)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1304575" startTime="2026-12-24T22:28:36.8087172+00:00" endTime="2026-12-24T22:28:36.9391747+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4f96aaaa-42c4-4003-9878-5be970bd600d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 480, because enum-parameter-values: {"input_tokens":476}
+but found 476
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("enum-parameter-values: {"input_tokens":476}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="346ffd32-252b-4b73-9c7f-3483f8243068" testId="b52f3b8b-aebb-f631-07e7-ed61a88b9832" testName="CaseCountsAsTheGhcProxyOracle(tool-result-array)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3153984" startTime="2026-12-24T22:28:36.6240004+00:00" endTime="2026-12-24T22:28:36.9393988+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="346ffd32-252b-4b73-9c7f-3483f8243068">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 462, because tool-result-array: {"input_tokens":459}
+but found 459
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("tool-result-array: {"input_tokens":459}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a71a3e46-491d-4a90-a79e-983a143677aa" testId="bc268ef1-297a-ffaa-0824-89640685b9ec" testName="CaseCountsAsTheGhcProxyOracle(image-detail-low)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1271291" startTime="2026-12-24T22:28:36.8119734+00:00" endTime="2026-12-24T22:28:36.9391025+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a71a3e46-491d-4a90-a79e-983a143677aa">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 100, because image-detail-low: {"input_tokens":97}
+but found 97
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("image-detail-low: {"input_tokens":97}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f94e6d2d-e99e-4542-9cc4-d089f613369a" testId="f08e4e1f-dca3-e8d0-91a5-b7e98a6be212" testName="CaseCountsAsTheGhcProxyOracle(probe-computer-toolset)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3155704" startTime="2026-12-24T22:28:36.6239421+00:00" endTime="2026-12-24T22:28:36.9395125+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f94e6d2d-e99e-4542-9cc4-d089f613369a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 5038, because probe-computer-toolset: {"input_tokens":5035}
+but found 5035
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-computer-toolset: {"input_tokens":5035}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a65a7109-b533-47c4-9266-03cf22d1abdd" testId="79c8dce2-8e44-0743-de50-405c128439c8" testName="CaseCountsAsTheGhcProxyOracle(probe-claude-enum-tool)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3150559" startTime="2026-12-24T22:28:36.6241019+00:00" endTime="2026-12-24T22:28:36.9391578+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a65a7109-b533-47c4-9266-03cf22d1abdd">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 478, because probe-claude-enum-tool: {"input_tokens":475}
+but found 475
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-claude-enum-tool: {"input_tokens":475}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="395ee84f-88a9-47af-9902-35fd0a3167b7" testId="6edcb6ee-aa54-2762-183a-c23ba9644a4d" testName="CaseCountsAsTheGhcProxyOracle(js-integer-like-keys)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0197051" startTime="2026-12-24T22:28:36.9193644+00:00" endTime="2026-12-24T22:28:36.9390695+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="395ee84f-88a9-47af-9902-35fd0a3167b7">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 50, because js-integer-like-keys: {"input_tokens":47}
+but found 47
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("js-integer-like-keys: {"input_tokens":47}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f42adaee-401d-4f3c-af5c-9f9677ab3988" testId="56be9254-871f-1099-1d69-b22f48aa7810" testName="CaseCountsAsTheGhcProxyOracle(js-number-exponent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0195600" startTime="2026-12-24T22:28:36.9196626+00:00" endTime="2026-12-24T22:28:36.9392226+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f42adaee-401d-4f3c-af5c-9f9677ab3988">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 49, because js-number-exponent: {"input_tokens":46}
+but found 46
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("js-number-exponent: {"input_tokens":46}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="dd3bd12c-e6bd-4d01-815a-fcaed6805c67" testId="fdb13e3d-44df-a8e1-5321-99cbae971c28" testName="CaseCountsAsTheGhcProxyOracle(js-max-safe-integer)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0199028" startTime="2026-12-24T22:28:36.9193194+00:00" endTime="2026-12-24T22:28:36.9392222+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dd3bd12c-e6bd-4d01-815a-fcaed6805c67">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 52, because js-max-safe-integer: {"input_tokens":49}
+but found 49
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("js-max-safe-integer: {"input_tokens":49}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6b2a2fc9-c1c8-4571-9b61-42d7bb3cf61e" testId="76cc1c3b-ee9c-841f-6707-1814c3796087" testName="CaseCountsAsTheGhcProxyOracle(system-blocks)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3149768" startTime="2026-12-24T22:28:36.6242765+00:00" endTime="2026-12-24T22:28:36.9392533+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6b2a2fc9-c1c8-4571-9b61-42d7bb3cf61e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 23, because system-blocks: {"input_tokens":20}
+but found 20
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("system-blocks: {"input_tokens":20}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="279ec4b3-1e96-45df-b304-05690d7ea159" testId="8af72e94-6c19-3a37-d95f-edb08dbd98d2" testName="CaseCountsAsTheGhcProxyOracle(special-tokens)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3151461" startTime="2026-12-24T22:28:36.6241862+00:00" endTime="2026-12-24T22:28:36.9393323+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="279ec4b3-1e96-45df-b304-05690d7ea159">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 18, because special-tokens: {"input_tokens":15}
+but found 15
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("special-tokens: {"input_tokens":15}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="37dde03a-a704-4183-817e-8ff8068900e8" testId="c0a011b8-a8fd-f56d-1875-95328b5efb65" testName="CaseCountsAsTheGhcProxyOracle(format-accepted)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1290778" startTime="2026-12-24T22:28:36.8099900+00:00" endTime="2026-12-24T22:28:36.9390678+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="37dde03a-a704-4183-817e-8ff8068900e8">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 9, because format-accepted: {"input_tokens":6}
+but found 6
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("format-accepted: {"input_tokens":6}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1adae6f8-7b35-4258-b6ab-93347fd178ee" testId="4bf67b41-f24d-f223-4d6f-e31c114b7dd3" testName="CaseCountsAsTheGhcProxyOracle(search-result)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3151877" startTime="2026-12-24T22:28:36.6240223+00:00" endTime="2026-12-24T22:28:36.9392100+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1adae6f8-7b35-4258-b6ab-93347fd178ee">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 33, because search-result: {"input_tokens":30}
+but found 30
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("search-result: {"input_tokens":30}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ec264bfa-2b6b-4c94-9b33-3265d4f4ee1d" testId="39ac4ce3-ab13-4228-20d2-1ced189f2b66" testName="CaseCountsAsTheGhcProxyOracle(probe-claude-code-mcp)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3150586" startTime="2026-12-24T22:28:36.6243240+00:00" endTime="2026-12-24T22:28:36.9393826+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ec264bfa-2b6b-4c94-9b33-3265d4f4ee1d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 59, because probe-claude-code-mcp: {"input_tokens":55}
+but found 55
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-claude-code-mcp: {"input_tokens":55}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="537af57a-c852-43e7-8d71-953214c09527" testId="c58f5c5d-3b0a-aaf3-8d50-a9dcc051e5c2" testName="CaseCountsAsTheGhcProxyOracle(probe-image-text)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3151994" startTime="2026-12-24T22:28:36.6242210+00:00" endTime="2026-12-24T22:28:36.9394204+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="537af57a-c852-43e7-8d71-953214c09527">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1163, because probe-image-text: {"input_tokens":1159}
+but found 1159
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-image-text: {"input_tokens":1159}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3c4dbeac-b16b-48b2-b288-95e424c0ac1b" testId="b82aad57-fe1f-1e0a-f8b9-ab7baeb90593" testName="CaseCountsAsTheGhcProxyOracle(probe-assistant-turns)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1310040" startTime="2026-12-24T22:28:36.8084325+00:00" endTime="2026-12-24T22:28:36.9394365+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c4dbeac-b16b-48b2-b288-95e424c0ac1b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 26, because probe-assistant-turns: {"input_tokens":23}
+but found 23
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-assistant-turns: {"input_tokens":23}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4709a05b-8092-4547-81b7-bd9ddb55d71c" testId="b638d978-a89d-ce55-a6e2-18e9c3bad461" testName="CaseCountsAsTheGhcProxyOracle(non-string-parameter-values)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2933575" startTime="2026-12-24T22:28:36.6461419+00:00" endTime="2026-12-24T22:28:36.9394994+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4709a05b-8092-4547-81b7-bd9ddb55d71c">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 476, because non-string-parameter-values: {"input_tokens":473}
+but found 473
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("non-string-parameter-values: {"input_tokens":473}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d0815852-faef-4519-b863-17559ea4425f" testId="faeb765a-619c-d3b1-0148-52325a996cbf" testName="CaseCountsAsTheGhcProxyOracle(responses-capable-model)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3147892" startTime="2026-12-24T22:28:36.6243801+00:00" endTime="2026-12-24T22:28:36.9391693+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d0815852-faef-4519-b863-17559ea4425f">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 9, because responses-capable-model: {"input_tokens":6}
+but found 6
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("responses-capable-model: {"input_tokens":6}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ce84e43b-edd2-4086-b5bf-75580f20f397" testId="d851c7c3-1341-5f37-121b-ab3f0e80ff9f" testName="CaseCountsAsTheGhcProxyOracle(tool-without-description)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2931338" startTime="2026-12-24T22:28:36.6461473+00:00" endTime="2026-12-24T22:28:36.9392811+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ce84e43b-edd2-4086-b5bf-75580f20f397">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 445, because tool-without-description: {"input_tokens":442}
+but found 442
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("tool-without-description: {"input_tokens":442}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="abe79baf-508c-40eb-9dc5-82119e190942" testId="1b5c9aeb-7840-f0be-b7f5-8819349d155c" testName="CaseCountsAsTheGhcProxyOracle(counter-message-name)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2909857" startTime="2026-12-24T22:28:36.6483182+00:00" endTime="2026-12-24T22:28:36.9393039+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="abe79baf-508c-40eb-9dc5-82119e190942">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 18, because counter-message-name: {"input_tokens":15}
+but found 15
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("counter-message-name: {"input_tokens":15}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b9e0860d-c348-4b0d-af5a-7159992ed53b" testId="9b123215-76fe-eb45-471f-e275b9445295" testName="CaseCountsAsTheGhcProxyOracle(probe-grok-no-endpoints)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3151665" startTime="2026-12-24T22:28:36.6240816+00:00" endTime="2026-12-24T22:28:36.9392481+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b9e0860d-c348-4b0d-af5a-7159992ed53b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 8, because probe-grok-no-endpoints: {"input_tokens":5}
+but found 5
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-grok-no-endpoints: {"input_tokens":5}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="15303192-7e6a-47f6-8e9a-698f542cd3a6" testId="b6020fb0-1e73-5609-48aa-c9b22a69cbc0" testName="CaseCountsAsTheGhcProxyOracle(unknown-model-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0021921" startTime="2026-12-24T22:28:36.9498841+00:00" endTime="2026-12-24T22:28:36.9520762+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="15303192-7e6a-47f6-8e9a-698f542cd3a6" />
+    <UnitTestResult executionId="064533b4-5ca2-48ac-8e5d-6da04add39e8" testId="19390663-e532-ac83-9812-102f24bf8771" testName="CaseCountsAsTheGhcProxyOracle(non-o200k-fallback)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0028087" startTime="2026-12-24T22:28:36.9498246+00:00" endTime="2026-12-24T22:28:36.9526333+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="064533b4-5ca2-48ac-8e5d-6da04add39e8">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 9, because non-o200k-fallback: {"input_tokens":6}
+but found 6
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("non-o200k-fallback: {"input_tokens":6}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="31db5531-959d-41e8-aaab-ed9a9f9d0c3a" testId="ec0578cd-c6c9-40df-e828-d6d20e26e6e6" testName="CaseCountsAsTheGhcProxyOracle(image-data-url)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0031528" startTime="2026-12-24T22:28:36.9498227+00:00" endTime="2026-12-24T22:28:36.9529755+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="31db5531-959d-41e8-aaab-ed9a9f9d0c3a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1158, because image-data-url: {"input_tokens":1155}
+but found 1155
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("image-data-url: {"input_tokens":1155}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="686448eb-d10a-4f71-a906-78c7506a3d02" testId="73a26ed2-99f6-dc02-24bd-a3d31b890b16" testName="CaseCountsAsTheGhcProxyOracle(family-fallback-non-claude)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1431802" startTime="2026-12-24T22:28:36.8110337+00:00" endTime="2026-12-24T22:28:36.9542139+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="686448eb-d10a-4f71-a906-78c7506a3d02">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 48, because family-fallback-non-claude: {"input_tokens":45}
+but found 45
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("family-fallback-non-claude: {"input_tokens":45}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b6e3d17b-b73d-4cb9-929e-9f30ff1400bd" testId="9172e585-ba30-0f0c-6df7-f3e1ea2f2fde" testName="CaseCountsAsTheGhcProxyOracle(probe-gpt4-cl100k)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3304226" startTime="2026-12-24T22:28:36.6239161+00:00" endTime="2026-12-24T22:28:36.9543387+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b6e3d17b-b73d-4cb9-929e-9f30ff1400bd">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 19, because probe-gpt4-cl100k: {"input_tokens":15}
+but found 15
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("probe-gpt4-cl100k: {"input_tokens":15}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0016742a-6ce3-4ab6-b606-dfb5a257a8f3" testId="79a5acab-92d2-f56f-378d-b98708039350" testName="CaseCountsAsTheGhcProxyOracle(multiple-tool-calls)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0114755" startTime="2026-12-24T22:28:36.9498027+00:00" endTime="2026-12-24T22:28:36.9612782+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0016742a-6ce3-4ab6-b606-dfb5a257a8f3">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 587, because multiple-tool-calls: {"input_tokens":583}
+but found 583
+
+at Assert.That(actual.RootElement.GetProperty("input_tokens").GetInt64()).IsEqualTo(tokens).Because("multiple-tool-calls: {"input_tokens":583}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\MessagesCountTokensTests.cs:line 61
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(service-tier-400)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="27faf4c5-8c78-04f0-6d87-0cd6b458e4f1">
+      <Execution id="611b56b0-4c68-474c-bafa-c6079080ab3a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(empty-messages-400)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="69abbf3a-c42b-092a-5c33-9fe6713c01fd">
+      <Execution id="82094720-2743-4a71-9cdb-bc0c6dd6c85c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(tool-reference-rejected)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3f1becc7-e12c-d3e4-e6cb-0d14aa86da94">
+      <Execution id="0b18bff0-a26d-4d06-88e3-81c5e5372952" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(js-array-type)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1a77ea18-bd44-6313-ca5e-d429aebc8b1e">
+      <Execution id="1c363023-8095-4687-8c2c-4a385dc03d1f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-gpt41-hello)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fd8e6e7f-953d-13aa-db3b-6737dbf3ee2e">
+      <Execution id="265ab39c-2b0b-41b8-8a80-e0012f27d6be" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(document)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="72ddbb07-e474-d6f5-565d-34e54046764e">
+      <Execution id="8d630e4c-2d9b-4f3f-900e-de65583899fc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-browser-toolset)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="55e8aa19-41ea-fdaa-48ee-7249e8a43bc8">
+      <Execution id="471af539-e6a0-4311-9785-d99dda269a85" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-claude-mcp-no-beta)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0689f8c3-66e3-3047-9df4-c13fc20a92d2">
+      <Execution id="8c01fdfe-76d9-45ce-89c0-377ce3853429" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(counter-detail-low-data-url)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="dac3a232-5554-26fa-fd3b-ac64550038a9">
+      <Execution id="8492b8a4-1d6c-4208-b1bd-33519caf1b2b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(family-default)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="aa4b92d2-eeaa-b011-1295-a889f7cbd4bd">
+      <Execution id="ff939a9c-e2db-463c-a83b-8826302250fc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(o-series-family)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2bde5169-4c67-b578-76ac-08f63652e12e">
+      <Execution id="d6597b5d-7830-4a54-be14-15201d7714ff" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(dash-id)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="40728efb-8728-8c24-d36b-d627cc38b33f">
+      <Execution id="81269d84-5fda-4612-97d1-7da585bbc15d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-web-search-builtin)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="697f58db-78f4-8cfd-97c2-8bf9df1d6a43">
+      <Execution id="3b77e2b6-a22a-4751-81f4-1d6b8c952014" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(enum-parameter-values)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4dde9121-77eb-fda2-5bd7-dbcf8043e6bd">
+      <Execution id="4f96aaaa-42c4-4003-9878-5be970bd600d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(tool-result-array)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b52f3b8b-aebb-f631-07e7-ed61a88b9832">
+      <Execution id="346ffd32-252b-4b73-9c7f-3483f8243068" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(image-detail-low)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bc268ef1-297a-ffaa-0824-89640685b9ec">
+      <Execution id="a71a3e46-491d-4a90-a79e-983a143677aa" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-computer-toolset)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f08e4e1f-dca3-e8d0-91a5-b7e98a6be212">
+      <Execution id="f94e6d2d-e99e-4542-9cc4-d089f613369a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-claude-enum-tool)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="79c8dce2-8e44-0743-de50-405c128439c8">
+      <Execution id="a65a7109-b533-47c4-9266-03cf22d1abdd" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(js-integer-like-keys)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6edcb6ee-aa54-2762-183a-c23ba9644a4d">
+      <Execution id="395ee84f-88a9-47af-9902-35fd0a3167b7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(js-number-exponent)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="56be9254-871f-1099-1d69-b22f48aa7810">
+      <Execution id="f42adaee-401d-4f3c-af5c-9f9677ab3988" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(js-max-safe-integer)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fdb13e3d-44df-a8e1-5321-99cbae971c28">
+      <Execution id="dd3bd12c-e6bd-4d01-815a-fcaed6805c67" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(system-blocks)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="76cc1c3b-ee9c-841f-6707-1814c3796087">
+      <Execution id="6b2a2fc9-c1c8-4571-9b61-42d7bb3cf61e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(special-tokens)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8af72e94-6c19-3a37-d95f-edb08dbd98d2">
+      <Execution id="279ec4b3-1e96-45df-b304-05690d7ea159" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(format-accepted)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c0a011b8-a8fd-f56d-1875-95328b5efb65">
+      <Execution id="37dde03a-a704-4183-817e-8ff8068900e8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(search-result)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4bf67b41-f24d-f223-4d6f-e31c114b7dd3">
+      <Execution id="1adae6f8-7b35-4258-b6ab-93347fd178ee" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-claude-code-mcp)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="39ac4ce3-ab13-4228-20d2-1ced189f2b66">
+      <Execution id="ec264bfa-2b6b-4c94-9b33-3265d4f4ee1d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-image-text)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c58f5c5d-3b0a-aaf3-8d50-a9dcc051e5c2">
+      <Execution id="537af57a-c852-43e7-8d71-953214c09527" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-assistant-turns)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b82aad57-fe1f-1e0a-f8b9-ab7baeb90593">
+      <Execution id="3c4dbeac-b16b-48b2-b288-95e424c0ac1b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(non-string-parameter-values)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b638d978-a89d-ce55-a6e2-18e9c3bad461">
+      <Execution id="4709a05b-8092-4547-81b7-bd9ddb55d71c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(responses-capable-model)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="faeb765a-619c-d3b1-0148-52325a996cbf">
+      <Execution id="d0815852-faef-4519-b863-17559ea4425f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(tool-without-description)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d851c7c3-1341-5f37-121b-ab3f0e80ff9f">
+      <Execution id="ce84e43b-edd2-4086-b5bf-75580f20f397" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(counter-message-name)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1b5c9aeb-7840-f0be-b7f5-8819349d155c">
+      <Execution id="abe79baf-508c-40eb-9dc5-82119e190942" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-grok-no-endpoints)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9b123215-76fe-eb45-471f-e275b9445295">
+      <Execution id="b9e0860d-c348-4b0d-af5a-7159992ed53b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(unknown-model-400)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b6020fb0-1e73-5609-48aa-c9b22a69cbc0">
+      <Execution id="15303192-7e6a-47f6-8e9a-698f542cd3a6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(non-o200k-fallback)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="19390663-e532-ac83-9812-102f24bf8771">
+      <Execution id="064533b4-5ca2-48ac-8e5d-6da04add39e8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(image-data-url)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ec0578cd-c6c9-40df-e828-d6d20e26e6e6">
+      <Execution id="31db5531-959d-41e8-aaab-ed9a9f9d0c3a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(family-fallback-non-claude)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="73a26ed2-99f6-dc02-24bd-a3d31b890b16">
+      <Execution id="686448eb-d10a-4f71-a906-78c7506a3d02" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(probe-gpt4-cl100k)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9172e585-ba30-0f0c-6df7-f3e1ea2f2fde">
+      <Execution id="b6e3d17b-b73d-4cb9-929e-9f30ff1400bd" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+    <UnitTest name="CaseCountsAsTheGhcProxyOracle(multiple-tool-calls)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="79a5acab-92d2-f56f-378d-b98708039350">
+      <Execution id="0016742a-6ce3-4ab6-b606-dfb5a257a8f3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesCountTokensTests" name="CaseCountsAsTheGhcProxyOracle" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="27faf4c5-8c78-04f0-6d87-0cd6b458e4f1" executionId="611b56b0-4c68-474c-bafa-c6079080ab3a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="69abbf3a-c42b-092a-5c33-9fe6713c01fd" executionId="82094720-2743-4a71-9cdb-bc0c6dd6c85c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3f1becc7-e12c-d3e4-e6cb-0d14aa86da94" executionId="0b18bff0-a26d-4d06-88e3-81c5e5372952" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1a77ea18-bd44-6313-ca5e-d429aebc8b1e" executionId="1c363023-8095-4687-8c2c-4a385dc03d1f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fd8e6e7f-953d-13aa-db3b-6737dbf3ee2e" executionId="265ab39c-2b0b-41b8-8a80-e0012f27d6be" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="72ddbb07-e474-d6f5-565d-34e54046764e" executionId="8d630e4c-2d9b-4f3f-900e-de65583899fc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="55e8aa19-41ea-fdaa-48ee-7249e8a43bc8" executionId="471af539-e6a0-4311-9785-d99dda269a85" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0689f8c3-66e3-3047-9df4-c13fc20a92d2" executionId="8c01fdfe-76d9-45ce-89c0-377ce3853429" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dac3a232-5554-26fa-fd3b-ac64550038a9" executionId="8492b8a4-1d6c-4208-b1bd-33519caf1b2b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aa4b92d2-eeaa-b011-1295-a889f7cbd4bd" executionId="ff939a9c-e2db-463c-a83b-8826302250fc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2bde5169-4c67-b578-76ac-08f63652e12e" executionId="d6597b5d-7830-4a54-be14-15201d7714ff" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="40728efb-8728-8c24-d36b-d627cc38b33f" executionId="81269d84-5fda-4612-97d1-7da585bbc15d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="697f58db-78f4-8cfd-97c2-8bf9df1d6a43" executionId="3b77e2b6-a22a-4751-81f4-1d6b8c952014" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4dde9121-77eb-fda2-5bd7-dbcf8043e6bd" executionId="4f96aaaa-42c4-4003-9878-5be970bd600d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b52f3b8b-aebb-f631-07e7-ed61a88b9832" executionId="346ffd32-252b-4b73-9c7f-3483f8243068" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bc268ef1-297a-ffaa-0824-89640685b9ec" executionId="a71a3e46-491d-4a90-a79e-983a143677aa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f08e4e1f-dca3-e8d0-91a5-b7e98a6be212" executionId="f94e6d2d-e99e-4542-9cc4-d089f613369a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="79c8dce2-8e44-0743-de50-405c128439c8" executionId="a65a7109-b533-47c4-9266-03cf22d1abdd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6edcb6ee-aa54-2762-183a-c23ba9644a4d" executionId="395ee84f-88a9-47af-9902-35fd0a3167b7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="56be9254-871f-1099-1d69-b22f48aa7810" executionId="f42adaee-401d-4f3c-af5c-9f9677ab3988" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fdb13e3d-44df-a8e1-5321-99cbae971c28" executionId="dd3bd12c-e6bd-4d01-815a-fcaed6805c67" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="76cc1c3b-ee9c-841f-6707-1814c3796087" executionId="6b2a2fc9-c1c8-4571-9b61-42d7bb3cf61e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8af72e94-6c19-3a37-d95f-edb08dbd98d2" executionId="279ec4b3-1e96-45df-b304-05690d7ea159" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c0a011b8-a8fd-f56d-1875-95328b5efb65" executionId="37dde03a-a704-4183-817e-8ff8068900e8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4bf67b41-f24d-f223-4d6f-e31c114b7dd3" executionId="1adae6f8-7b35-4258-b6ab-93347fd178ee" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="39ac4ce3-ab13-4228-20d2-1ced189f2b66" executionId="ec264bfa-2b6b-4c94-9b33-3265d4f4ee1d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c58f5c5d-3b0a-aaf3-8d50-a9dcc051e5c2" executionId="537af57a-c852-43e7-8d71-953214c09527" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b82aad57-fe1f-1e0a-f8b9-ab7baeb90593" executionId="3c4dbeac-b16b-48b2-b288-95e424c0ac1b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b638d978-a89d-ce55-a6e2-18e9c3bad461" executionId="4709a05b-8092-4547-81b7-bd9ddb55d71c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="faeb765a-619c-d3b1-0148-52325a996cbf" executionId="d0815852-faef-4519-b863-17559ea4425f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d851c7c3-1341-5f37-121b-ab3f0e80ff9f" executionId="ce84e43b-edd2-4086-b5bf-75580f20f397" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1b5c9aeb-7840-f0be-b7f5-8819349d155c" executionId="abe79baf-508c-40eb-9dc5-82119e190942" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9b123215-76fe-eb45-471f-e275b9445295" executionId="b9e0860d-c348-4b0d-af5a-7159992ed53b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b6020fb0-1e73-5609-48aa-c9b22a69cbc0" executionId="15303192-7e6a-47f6-8e9a-698f542cd3a6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="19390663-e532-ac83-9812-102f24bf8771" executionId="064533b4-5ca2-48ac-8e5d-6da04add39e8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ec0578cd-c6c9-40df-e828-d6d20e26e6e6" executionId="31db5531-959d-41e8-aaab-ed9a9f9d0c3a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="73a26ed2-99f6-dc02-24bd-a3d31b890b16" executionId="686448eb-d10a-4f71-a906-78c7506a3d02" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9172e585-ba30-0f0c-6df7-f3e1ea2f2fde" executionId="b6e3d17b-b73d-4cb9-929e-9f30ff1400bd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="79a5acab-92d2-f56f-378d-b98708039350" executionId="0016742a-6ce3-4ab6-b606-dfb5a257a8f3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="39" executed="39" passed="4" failed="35" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-24T22:28:37.4578023">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

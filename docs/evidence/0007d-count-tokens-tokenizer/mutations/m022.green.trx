@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="9642af1b-4ed2-41ee-86f5-7ac7193ce276" name="lhan@CPC-lhan-AWGGLB 2026-12-24 22:31:46.4197600" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T22:31:45.5103365Z" queuing="2026-12-24T22:31:45.5103365Z" start="2026-12-24T22:31:45.5103365Z" finish="2026-12-24T22:31:46.420351Z" />
+  <TestSettings name="default" id="bae07078-340a-410f-b007-9c4813dab919">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_22_31_46.4197600" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="04cc7895-e3c2-4795-9ecf-c876a383a5b1" testId="9bcb0ed5-d74a-9d6a-9700-c24f84ee5c04" testName="ProbeManifestsListTheirInputsAndOutputs" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0323134" startTime="2026-12-24T22:31:45.8509481+00:00" endTime="2026-12-24T22:31:45.8832615+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="04cc7895-e3c2-4795-9ecf-c876a383a5b1" />
+    <UnitTestResult executionId="f964fd03-6a35-47c1-b127-597d32d7412a" testId="2a07bd08-f71f-80e2-cdec-9292b9db59d6" testName="GeneratorClosureReachesThePinnedReference" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0229545" startTime="2026-12-24T22:31:45.8509316+00:00" endTime="2026-12-24T22:31:45.8738861+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f964fd03-6a35-47c1-b127-597d32d7412a" />
+    <UnitTestResult executionId="25581269-722f-46d2-9871-294abb428a67" testId="1ef8904d-06de-c45c-cb41-0c1402725ff9" testName="EveryFixtureIsClaimedOnceWithItsSha256" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1615808" startTime="2026-12-24T22:31:45.8509069+00:00" endTime="2026-12-24T22:31:46.0124877+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="25581269-722f-46d2-9871-294abb428a67" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ProbeManifestsListTheirInputsAndOutputs" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9bcb0ed5-d74a-9d6a-9700-c24f84ee5c04">
+      <Execution id="04cc7895-e3c2-4795-9ecf-c876a383a5b1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CountTokensProvenanceTests" name="ProbeManifestsListTheirInputsAndOutputs" />
+    </UnitTest>
+    <UnitTest name="GeneratorClosureReachesThePinnedReference" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2a07bd08-f71f-80e2-cdec-9292b9db59d6">
+      <Execution id="f964fd03-6a35-47c1-b127-597d32d7412a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CountTokensProvenanceTests" name="GeneratorClosureReachesThePinnedReference" />
+    </UnitTest>
+    <UnitTest name="EveryFixtureIsClaimedOnceWithItsSha256" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1ef8904d-06de-c45c-cb41-0c1402725ff9">
+      <Execution id="25581269-722f-46d2-9871-294abb428a67" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CountTokensProvenanceTests" name="EveryFixtureIsClaimedOnceWithItsSha256" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="9bcb0ed5-d74a-9d6a-9700-c24f84ee5c04" executionId="04cc7895-e3c2-4795-9ecf-c876a383a5b1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2a07bd08-f71f-80e2-cdec-9292b9db59d6" executionId="f964fd03-6a35-47c1-b127-597d32d7412a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1ef8904d-06de-c45c-cb41-0c1402725ff9" executionId="25581269-722f-46d2-9871-294abb428a67" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -102,34 +102,46 @@ committed. The plan (`probes/mutation-plan.json`) therefore reports these entrie
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| m001 | `max_tokens` required again in count mode | `ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode` | not run | not run | not run |
-| m002 | count mode reports `param:"anthropic.messages"` | `ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode` | not run | not run | not run |
-| m003 | `count_tokens` removed from the ordinal generative path list | `CountTokensRouteTests.CaseVariantAnswersTheOpenAiEnvelope` | not run | not run | not run |
-| m004 | the `AcquireAsync` call removed from the handler | `CountTokensRouteTests.RateLimitAnswersWithoutRetryAfter` | not run | not run | not run |
-| m005 | factor taken from the resolved instead of the requested model | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m006 | tool overhead added with `claude-code` and an `mcp__` tool | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m007 | `Math.round` replaced by banker's rounding | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m008 | reply priming dropped | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m009 | calibrated built-in added before rounding | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m010 | parameter value stringified with .NET formatting | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m011 | one `JSON.stringify` input re-serialized with `JsonSerializer` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m012 | token-count payload keeps `copilot_cache_control` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m013 | the handler leaves `OutputFormat` set | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m014 | wrong encoding selected | `TokenizerTests.O200kIdsMatchTheGptTokenizerOracle` | not run | not run | not run |
-| m015 | eager load at construction | `TokenizerTests.ConstructionLoadsNothingUntilTheFirstCount` | not run | not run | not run |
-| m016 | `p50k_base` falls back without the `tokenizer` effect | `TokenizerTests.TheThreeLegacyEncodingsRecordTheTokenizerEffect` | not run | not run | not run |
-| m017 | the effect recorded for an absent encoding | `TokenizerTests.TheThreeLegacyEncodingsRecordTheTokenizerEffect` | not run | not run | not run |
-| m018 | `Spec` rule kept on the Chat passthrough | `ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle` | not run | not run | not run |
-| m019 | the duplicate/non-positive check removed in `TrxCounters.parseThresholds` | `harness:trx-counts.threshold-shape` | not run | not run | not run |
-| m020 | `TrxCounters.classPattern` loses its `*` | `harness:trx-counts.class-scope` | not run | not run | not run |
-| m021 | one token id edited by hand in `Fixtures/MessagesCountTokens/tokenizer/` oracle | `CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | not run | not run | not run |
-| m022 | a count fixture not named in the manifest | `CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | not run | not run | not run |
+| m001 | `src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.cs:228` | `Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode` `CellMatchesZodOracleInCountMode(thinking-budget-zero)` | `mutations/m001.red.trx` | `mutations/m001.green.trx` | red |
+| m002 | `src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.cs:55` | `Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode` `CellMatchesZodOracleInCountMode(thinking-budget-neg-max)` | `mutations/m002.red.trx` | `mutations/m002.green.trx` | red |
+| m003 | `src/Ghcp/Hosting/GhcpApplication.cs:221` | `Ghcp.HostTests.CountTokensRouteTests.RateLimitAnswersWithoutRetryAfter` | `mutations/m003.red.trx` | `mutations/m003.green.trx` | red |
+| m004 | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:98` | `Ghcp.HostTests.CountTokensRouteTests.RateLimitAnswersWithoutRetryAfter` | `mutations/m004.red.trx` | `mutations/m004.green.trx` | red |
+| m005 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:100` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` `CaseCountsAsTheGhcProxyOracle(family-fallback-non-claude)` | `mutations/m005.red.trx` | `mutations/m005.green.trx` | red |
+| m006 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:138` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` `CaseCountsAsTheGhcProxyOracle(probe-claude-code-mcp)` | `mutations/m006.red.trx` | `mutations/m006.green.trx` | red |
+| m008 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:82` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` `CaseCountsAsTheGhcProxyOracle(js-array-type)` | `mutations/m008.red.trx` | `mutations/m008.green.trx` | red |
+| m009 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:107` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` `CaseCountsAsTheGhcProxyOracle(probe-computer-toolset)` | `mutations/m009.red.trx` | `mutations/m009.green.trx` | red |
+| m012 | `src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:16` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` `CaseCountsAsTheGhcProxyOracle(multiple-tool-calls)` | `mutations/m012.red.trx` | `mutations/m012.green.trx` | red |
+| m013 | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:152` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` `CaseCountsAsTheGhcProxyOracle(format-accepted)` | `mutations/m013.red.trx` | `mutations/m013.green.trx` | red |
+| m014 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:34` | `Ghcp.CodecTests.TokenizerTests.EncodingSelectionMapsTheCatalogName` | `mutations/m014.red.trx` | `mutations/m014.green.trx` | red |
+| m015 | `src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs:25` | `Ghcp.CodecTests.TokenizerTests.ConstructionLoadsNothingUntilTheFirstCount` | `mutations/m015.red.trx` | `mutations/m015.green.trx` | red |
+| m016 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:36` | `Ghcp.CodecTests.TokenizerTests.TheThreeLegacyEncodingsRecordTheTokenizerEffect` | `mutations/m016.red.trx` | `mutations/m016.green.trx` | red |
+| m017 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:37` | `Ghcp.CodecTests.TokenizerTests.EncodingSelectionMapsTheCatalogName` | `mutations/m017.red.trx` | `mutations/m017.green.trx` | red |
+| m018 | `src/Ghcp/Features/CopilotChatWire/CopilotChatResponseShaper.cs:106` | `Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle` `CaseFramesAsTheFetchEventStreamOracle(nbsp-done)` | `mutations/m018.red.trx` | `mutations/m018.green.trx` | red |
+| m019 | `.harness/TrxCounters.fs:421` | harness:trx-counts.threshold-shape | `mutations/m019.red.txt` | `mutations/m019.green.txt` | red |
+| m021 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/o200k_base.oracle.json:5` | `Ghcp.CodecTests.CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | `mutations/m021.red.trx` | `mutations/m021.green.trx` | red |
+| m022 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/stray.fixture.json:1` | `Ghcp.CodecTests.CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | `mutations/m022.red.trx` | `mutations/m022.green.trx` | red |
+| m007 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:106` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
+| m010 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:305` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
+| m011 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:388` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
+| m020 | `.harness/TrxCounters.fs:452` | `harness:trx-counts.class-scope` | not run | not run | not run |
 
 ### Mutation proof limits
 
-No mutation was executed: the evidence commits for this PR carry no logs, so every row is honestly `not run`
-rather than claiming a red run that does not exist. The thresholds, oracles and fixtures they would exercise
-are committed and green locally, so a later run only has to record the two logs per id.
+18 of the 22 mutations are executed above, one mutation per run, each on a single physical line, with the line
+restored before the green re-run and every descriptor citing commit `f3654e7d5a95c7d9a91ea2773407c6bcf66aad0c`,
+the red and green logs in `mutations/`. Four remain `not run`, each with its reason rather than a claimed run:
+
+- **m007** (`Math.round` replaced by banker's rounding) needs a raw total of exactly 15 under the gpt factor;
+  no committed case reaches a `.5` product, and adding one would break the 39-case threshold row, so the case
+  set has to change with the contract.
+- **m010** (a parameter value stringified with .NET formatting) has two byte-identical sites
+  (`TokenCounter.cs:269,305`), so the mutation is only expressible as one of them; the recorded injection
+  point must name one, not both.
+- **m011** (a `JSON.stringify` input re-serialized with `JsonSerializer`) cannot build: the tree compiles with
+  IL2026/IL3050 as errors, because STJ reflection serialization is forbidden here. That is why the counting
+  path uses `JsJsonWriter`.
+- **m020** (`TrxCounters.classPattern` loses its `*`) shifts the harness self-test's own filter, and its log
+  shape is a `PASS|FAIL <case>` pair this host's smoke shard does not print for `trx-counts.class-scope`.
 
 ### Items this PR does not carry
 

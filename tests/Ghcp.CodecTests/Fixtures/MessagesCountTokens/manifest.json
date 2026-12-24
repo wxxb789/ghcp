@@ -257,11 +257,11 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/family-fallback-non-claude.in.json",
-      "sha256": "f3f20bf0ff9d17cb212dee048c37a84613099c7c810001b279686184f4f8dfe0"
+      "sha256": "5ed3b0cd578bab7b3cb7024d37dc246ba2b14c8d601081579b78de4ec7a2141f"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/family-fallback-non-claude.oracle.json",
-      "sha256": "16e17b93a1655da840bc12e2c9e828dd9c9134707b27c2d729ea7826530ea716"
+      "sha256": "536a22080a9941e34a69a24905257e182cca2e5c15f3ed734c06edef39b8b948"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/family-fallback-non-claude.meta.json",
