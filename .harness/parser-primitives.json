@@ -523,6 +523,17 @@
       "reason": "Ordinal in-leaf replacement for the redactor's run-time values, returning the realized text so a substituted leaf is written back verbatim.",
       "decision": "primitive-ParsedText.replacedNeedle",
       "mustFail": "scrape.primitive-corpus-replaced-needle"
+    },
+    {
+      "binding": "ParsedText.ofJsonLeaf",
+      "signature": "string -> ParsedText",
+      "callers": [
+        ".harness/CorpusJson.fs:Ghcp.Harness.CorpusJson.parseElement"
+      ],
+      "kind": "producer",
+      "reason": "Leaf the corpus parser read straight out of the document (Utf8JsonReader/JsonElement GetString, JsonProperty name); only CorpusJson calls it so no corpus site wraps a string it built itself.",
+      "decision": "primitive-ParsedText.ofJsonLeaf",
+      "mustFail": "scrape.primitive-corpus-of-json-leaf"
     }
   ]
 }

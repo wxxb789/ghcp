@@ -226,6 +226,10 @@ type ParsedText =
 
     static member ofJsonString (property: JsonProperty) : ParsedText = ParsedText property.Name
 
+    /// A leaf the corpus parser read straight out of the document, so the caller never wraps a string it built
+    /// itself. Only `CorpusJson` may call it, with the parser's own result.
+    static member ofJsonLeaf (value: string) : ParsedText = ParsedText value
+
 module ParsedText =
     /// The one string -> ParsedText entry point for package-typed analyzer factories.
     module Unsafe =
