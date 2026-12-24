@@ -47,6 +47,7 @@ module SelfTestScrape =
     let primitiveCaseNames =
         [ mintCase; listCase; gitZCaseName; statusName; markdigLiteralName
           "source-literal-guard.chatwire-max-tokens"; "source-literal-guard.gpt5-literal" ]
+        @ SelfTestScrapeConsumer.caseNames
 
     let private markdigLiteralCase root =
         let path = makeRoot root
@@ -736,6 +737,7 @@ module Scoped =
 
     let cases (root: string) priorScan : (string * string list * Lazy<bool * string>) list =
         useCases root @ processCases root @ hashCases root @ primitiveCases root @ docsCases root @ waiverCases root
+        @ SelfTestScrapeConsumer.cases root
         @ [ "scrape.use.script", [ "SCRAPE.use" ], lazy (scriptCase root)
             "scrape.fcs-bind-error", [ "SCAN.compilation-error" ], lazy (bindErrorCase root)
             "scrape.primitive-planned-done", [ "SCRAPE.primitive-planned" ], lazy (plannedCase root)

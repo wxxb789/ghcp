@@ -65,6 +65,7 @@
 #load "SelfTestEvidence.fs"
 #load "SelfTestTrust.fs"
 #load "SelfTestMore.fs"
+#load "SelfTestScrapeConsumer.fs"
 #load "SelfTestScrape.fs"
 #load "SelfTestHost.fs"
 #load "SelfTestSecurity.fs"
