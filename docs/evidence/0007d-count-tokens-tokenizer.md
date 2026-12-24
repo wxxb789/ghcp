@@ -127,7 +127,7 @@ committed. The plan (`probes/mutation-plan.json`) therefore reports these entrie
 | m018 | `src/Ghcp/Features/CopilotChatWire/CopilotChatResponseShaper.cs:106` | `Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(nbsp-done)` | [red](0007d-count-tokens-tokenizer/mutations/m018.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m018.green.trx) | red |
 | m021 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/o200k_base.oracle.json:5` | `Ghcp.CodecTests.CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | [red](0007d-count-tokens-tokenizer/mutations/m021.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m021.green.trx) | red |
 | m007 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:106` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
-| m010 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:305` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
+| m010 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:305` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(probe-claude-enum-tool)` | [red](0007d-count-tokens-tokenizer/mutations/m010.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m010.green.trx) | red |
 | m011 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:388` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
 | m019 | `.harness/TrxCounters.fs:421` | `harness:trx-counts.threshold-shape` | not run | not run | not run |
 | m020 | `.harness/TrxCounters.fs:452` | `harness:trx-counts.class-scope` | not run | not run | not run |
@@ -135,23 +135,22 @@ committed. The plan (`probes/mutation-plan.json`) therefore reports these entrie
 
 ### Mutation proof limits
 
-16 of the 22 mutations are executed above, one mutation per run, each on a single physical line, with the line
+17 of the 22 mutations are executed above, one mutation per run, each on a single physical line, with the line
 restored before the green re-run and every descriptor citing commit `f3654e7d5a95c7d9a91ea2773407c6bcf66aad0c`,
-the red and green logs in `0007d-count-tokens-tokenizer/mutations/`. Four remain `not run`, each with its reason rather than a claimed run:
+the red and green logs in `0007d-count-tokens-tokenizer/mutations/`. Five remain `not run`, each with its reason rather than a claimed run:
 
 - **m007** (`Math.round` replaced by banker's rounding) needs a raw total of exactly 15 under the gpt factor;
   no committed case reaches a `.5` product, and adding one would break the 39-case threshold row, so the case
   set has to change with the contract.
-- **m010** (a parameter value stringified with .NET formatting) has two byte-identical sites
-  (`TokenCounter.cs:269,305`), so the mutation is only expressible as one of them; the recorded injection
-  point must name one, not both.
+- **m010** was recorded by line: `TokenCounter.cs:269` and `:305` are byte-identical, so the injection names
+  `:305` and the guard compares that line only.
 - **m011** (a `JSON.stringify` input re-serialized with `JsonSerializer`) cannot build: the tree compiles with
   IL2026/IL3050 as errors, because STJ reflection serialization is forbidden here. That is why the counting
   path uses `JsJsonWriter`.
-- **m019** and **m020** are harness self-test mutations whose log cells `evidence-guard` resolves as
-  `<id>.<color>.json`; the runs this host produced print `PASS|FAIL <case>` and were captured as `.txt`, so
-  they were removed rather than cited under a name the guard rejects. The predicate they exercise
-  (`parseThresholds`) is green and its case passes.
+- **m019** (drop the `OutputFormat = null` reset) and **m020** (make the output threshold class-scoped) have
+  no self-test case that observes the destroyed behaviour; the contract's test list does not add one, so their
+  kill is `not run` rather than claimed. Their log cells would also have to be `.<color>.json`, which the
+  harness only writes as `--json` artifacts.
 - **m022** (a count fixture the manifest does not name) creates a file, and the descriptor's
   `line`/`old` shape can only describe a replaced line; the provenance walk itself is green.
 

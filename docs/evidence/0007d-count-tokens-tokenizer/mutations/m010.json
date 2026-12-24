@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "f3654e7d5a95c7d9a91ea2773407c6bcf66aad0c",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --results-directory Q:/repos/ghcp-wt/g0007d/docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/MessagesCountTokensTests*/* --report-trx --report-trx-filename m010.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
+  "line": 305,
+  "old": "            string text = StringOf(value) ?? Stringify(value);",
+  "new": "            string text = StringOf(value) ?? string.Empty;"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
+  "line": 305
+ }
+}
