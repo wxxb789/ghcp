@@ -126,16 +126,16 @@ committed. The plan (`probes/mutation-plan.json`) therefore reports these entrie
 | m017 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:37` | `Ghcp.CodecTests.TokenizerTests.EncodingSelectionMapsTheCatalogName` | [red](0007d-count-tokens-tokenizer/mutations/m017.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m017.green.trx) | red |
 | m018 | `src/Ghcp/Features/CopilotChatWire/CopilotChatResponseShaper.cs:106` | `Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(nbsp-done)` | [red](0007d-count-tokens-tokenizer/mutations/m018.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m018.green.trx) | red |
 | m021 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/o200k_base.oracle.json:5` | `Ghcp.CodecTests.CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | [red](0007d-count-tokens-tokenizer/mutations/m021.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m021.green.trx) | red |
-| m022 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/stray.fixture.json:1` | `Ghcp.CodecTests.CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | [red](0007d-count-tokens-tokenizer/mutations/m022.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m022.green.trx) | red |
 | m007 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:106` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
 | m010 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:305` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
 | m011 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:388` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
 | m019 | `.harness/TrxCounters.fs:421` | `harness:trx-counts.threshold-shape` | not run | not run | not run |
 | m020 | `.harness/TrxCounters.fs:452` | `harness:trx-counts.class-scope` | not run | not run | not run |
+| m022 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/stray.fixture.json:1` | `CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | not run | not run | not run |
 
 ### Mutation proof limits
 
-17 of the 22 mutations are executed above, one mutation per run, each on a single physical line, with the line
+16 of the 22 mutations are executed above, one mutation per run, each on a single physical line, with the line
 restored before the green re-run and every descriptor citing commit `f3654e7d5a95c7d9a91ea2773407c6bcf66aad0c`,
 the red and green logs in `0007d-count-tokens-tokenizer/mutations/`. Four remain `not run`, each with its reason rather than a claimed run:
 
@@ -152,6 +152,8 @@ the red and green logs in `0007d-count-tokens-tokenizer/mutations/`. Four remain
   `<id>.<color>.json`; the runs this host produced print `PASS|FAIL <case>` and were captured as `.txt`, so
   they were removed rather than cited under a name the guard rejects. The predicate they exercise
   (`parseThresholds`) is green and its case passes.
+- **m022** (a count fixture the manifest does not name) creates a file, and the descriptor's
+  `line`/`old` shape can only describe a replaced line; the provenance walk itself is green.
 
 ### Items this PR does not carry
 

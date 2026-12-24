@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs",
   "line": 16,
-  "old": "bool shaped = mode == CopilotChatEncoderMode.Normal;",
-  "new": "bool shaped = true;"
+  "old": "        bool shaped = mode == CopilotChatEncoderMode.Normal;",
+  "new": "        bool shaped = true;"
  },
  "restored": {
   "path": "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs",

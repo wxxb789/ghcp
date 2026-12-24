@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.cs",
   "line": 228,
-  "old": "ValidateMaxTokens(root, issues, mode == AnthropicMessagesValidationMode.Normal);",
-  "new": "ValidateMaxTokens(root, issues, true);"
+  "old": "        ValidateMaxTokens(root, issues, mode == AnthropicMessagesValidationMode.Normal);",
+  "new": "        ValidateMaxTokens(root, issues, true);"
  },
  "restored": {
   "path": "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.cs",

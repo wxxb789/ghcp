@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs",
   "line": 98,
-  "old": "await _guard.AcquireAsync(ErrorDialectKind.Anthropic, cancellationToken);",
-  "new": "_ = _guard;"
+  "old": "            await _guard.AcquireAsync(ErrorDialectKind.Anthropic, cancellationToken);",
+  "new": "            _ = _guard;"
  },
  "restored": {
   "path": "src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs",

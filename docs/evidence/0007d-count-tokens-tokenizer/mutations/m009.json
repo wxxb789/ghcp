@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
   "line": 107,
-  "old": "long total = (long)scaled + parameters.CalibratedBuiltinTokens;",
-  "new": "long total = (long)Math.Floor(((inputTokens + outputTokens + parameters.CalibratedBuiltinTokens) * TokenCountFamilyTable.Factor(family)) + 0.5);"
+  "old": "        long total = (long)scaled + parameters.CalibratedBuiltinTokens;",
+  "new": "        long total = (long)Math.Floor(((inputTokens + outputTokens + parameters.CalibratedBuiltinTokens) * TokenCountFamilyTable.Factor(family)) + 0.5);"
  },
  "restored": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",

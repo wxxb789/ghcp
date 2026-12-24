@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Hosting/GhcpApplication.cs",
   "line": 221,
-  "old": "normalized is \"/v1/messages\" or \"/v1/messages/count_tokens\" or \"/chat/completions\" or \"/v1/chat/completions\"",
-  "new": "normalized is \"/v1/messages\" or \"/chat/completions\" or \"/v1/chat/completions\""
+  "old": "        normalized is \"/v1/messages\" or \"/v1/messages/count_tokens\" or \"/chat/completions\" or \"/v1/chat/completions\"",
+  "new": "        normalized is \"/v1/messages\" or \"/chat/completions\" or \"/v1/chat/completions\""
  },
  "restored": {
   "path": "src/Ghcp/Hosting/GhcpApplication.cs",

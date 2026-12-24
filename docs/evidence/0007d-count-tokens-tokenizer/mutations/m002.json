@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.cs",
   "line": 55,
-  "old": "string param = mode == AnthropicMessagesValidationMode.CountTokens ? CountTokensContext : Context;",
-  "new": "string param = Context;"
+  "old": "        string param = mode == AnthropicMessagesValidationMode.CountTokens ? CountTokensContext : Context;",
+  "new": "        string param = Context;"
  },
  "restored": {
   "path": "src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestValidator.cs",

@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
   "line": 34,
-  "old": "\"cl100k_base\" => (TokenizerEncoding.Cl100kBase, false),",
-  "new": "\"cl100k_base\" => (TokenizerEncoding.O200kBase, false),"
+  "old": "        \"cl100k_base\" => (TokenizerEncoding.Cl100kBase, false),",
+  "new": "        \"cl100k_base\" => (TokenizerEncoding.O200kBase, false),"
  },
  "restored": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",

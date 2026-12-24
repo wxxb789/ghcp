@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
   "line": 36,
-  "old": "\"p50k_base\" or \"p50k_edit\" or \"r50k_base\" => (TokenizerEncoding.O200kBase, true),",
-  "new": "\"p50k_base\" or \"p50k_edit\" or \"r50k_base\" => (TokenizerEncoding.O200kBase, false),"
+  "old": "        \"p50k_base\" or \"p50k_edit\" or \"r50k_base\" => (TokenizerEncoding.O200kBase, true),",
+  "new": "        \"p50k_base\" or \"p50k_edit\" or \"r50k_base\" => (TokenizerEncoding.O200kBase, false),"
  },
  "restored": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",

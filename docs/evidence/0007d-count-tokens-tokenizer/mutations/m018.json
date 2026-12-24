@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/CopilotChatWire/CopilotChatResponseShaper.cs",
   "line": 106,
-  "old": "var frameReader = new SseFrameReader(SseFieldRule.FetchEventStream);",
-  "new": "var frameReader = new SseFrameReader();"
+  "old": "        var frameReader = new SseFrameReader(SseFieldRule.FetchEventStream);",
+  "new": "        var frameReader = new SseFrameReader();"
  },
  "restored": {
   "path": "src/Ghcp/Features/CopilotChatWire/CopilotChatResponseShaper.cs",

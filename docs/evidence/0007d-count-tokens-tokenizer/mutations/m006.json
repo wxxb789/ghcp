@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
   "line": 138,
-  "old": "if (name.StartsWith(\"mcp__\", StringComparison.Ordinal))",
-  "new": "if (!name.StartsWith(\"mcp__\", StringComparison.Ordinal))"
+  "old": "            if (name.StartsWith(\"mcp__\", StringComparison.Ordinal))",
+  "new": "            if (!name.StartsWith(\"mcp__\", StringComparison.Ordinal))"
  },
  "restored": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",

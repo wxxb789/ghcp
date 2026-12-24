@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs",
   "line": 152,
-  "old": "counted = counted with { Tools = [.. functionTools], OutputFormat = null };",
-  "new": "counted = counted with { Tools = [.. functionTools] };"
+  "old": "        counted = counted with { Tools = [.. functionTools], OutputFormat = null };",
+  "new": "        counted = counted with { Tools = [.. functionTools] };"
  },
  "restored": {
   "path": "src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs",

@@ -5,8 +5,8 @@
  "mutation": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
   "line": 100,
-  "old": "TokenCountFamily family = TokenCountFamilyTable.Infer(parameters.RequestedModel);",
-  "new": "TokenCountFamily family = TokenCountFamilyTable.Infer(StringOf(root.FindProperty(\"model\")) ?? parameters.RequestedModel);"
+  "old": "        TokenCountFamily family = TokenCountFamilyTable.Infer(parameters.RequestedModel);",
+  "new": "        TokenCountFamily family = TokenCountFamilyTable.Infer(StringOf(root.FindProperty(\"model\")) ?? parameters.RequestedModel);"
  },
  "restored": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
