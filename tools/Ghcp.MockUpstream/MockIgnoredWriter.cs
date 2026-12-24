@@ -38,6 +38,12 @@ public sealed class MockIgnoredWriter
     /// <summary>Counts one served root probe for the method and rewrites <c>ignored.json</c>.</summary>
     public void Record(string method)
     {
+        if (!RootMethods.Contains(method, StringComparer.Ordinal))
+        {
+            // A served request outside the listed root methods would otherwise vanish from every artifact.
+            throw new InvalidOperationException($"the capture mock counts only {string.Join(" and ", RootMethods)} root probes; got {method}");
+        }
+
         if (_path is null)
         {
             return;

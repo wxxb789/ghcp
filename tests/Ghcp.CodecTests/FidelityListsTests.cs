@@ -93,7 +93,7 @@ public sealed class FidelityListsTests
     private static JsonDocument ReadMetadata(string name) =>
         FixtureJson.ReadDocument(Path.Combine(AnthropicToChatRequestTests.DirectoryPath, name + ".meta.json"));
 
-    [Test, Timeout(20_000)]
+    [Test, Timeout(10_000)]
     public async Task EveryRecordedKeyHasADisposition(CancellationToken ct)
     {
         await Task.CompletedTask;

@@ -28,13 +28,15 @@ public sealed class CaptureMockExceptionTests
         ("GET", "/?x=1", "/?x=1"),
         ("HEAD", "/?x=1", "/?x=1"),
         ("GET", "//", "//"),
+        ("GET", "/./", "/./"),
+        ("HEAD", "/x/..", "/x/.."),
         ("get", "/", "/"),
         ("head", "/", "/"),
         ("GET", "/v1/models", "/v1/models"),
         ("PUT", "/v1/messages", "/v1/messages"),
     ];
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task GetRootIsServedAndCountedButNotRecorded(CancellationToken ct)
     {
         await using CaptureMockRun run = await CaptureMockRun.StartAsync(ct);
@@ -42,7 +44,7 @@ public sealed class CaptureMockExceptionTests
         using HttpResponseMessage response = await client.GetAsync(new Uri(run.Url + "/"), ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
-        await Assert.That(response.Content.Headers.ContentType?.MediaType).IsEqualTo("text/plain");
+        await Assert.That(response.Content.Headers.ContentType?.ToString()).IsEqualTo("text/plain; charset=utf-8");
         await Assert.That(await response.Content.ReadAsStringAsync(ct)).IsEmpty();
         await Assert.That(run.CaptureLines()).IsEmpty();
 
@@ -53,12 +55,14 @@ public sealed class CaptureMockExceptionTests
         await Assert.That(entry.GetProperty("count").GetInt32()).IsEqualTo(1);
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task HeadRootIsServedAndCountedSeparatelyButNotRecorded(CancellationToken ct)
     {
         await using CaptureMockRun run = await CaptureMockRun.StartAsync(ct);
         await Assert.That(await run.SendAsync("GET", "/", ct)).IsEqualTo(200);
-        await Assert.That(await run.SendAsync("HEAD", "/", ct)).IsEqualTo(200);
+        string head = await run.SendRawAsync("HEAD", "/", ct);
+        await Assert.That(head.StartsWith("HTTP/1.1 200", StringComparison.Ordinal)).IsTrue().Because(head);
+        await Assert.That(head.Contains("text/plain; charset=utf-8", StringComparison.OrdinalIgnoreCase)).IsTrue().Because(head);
         await Assert.That(await run.SendAsync("HEAD", "/", ct)).IsEqualTo(200);
         await Assert.That(run.CaptureLines()).IsEmpty();
 
@@ -71,7 +75,7 @@ public sealed class CaptureMockExceptionTests
         await Assert.That(entries[1].GetProperty("count").GetInt32()).IsEqualTo(2);
     }
 
-    [Test, MethodDataSource(nameof(UnlistedCases)), Timeout(30_000)]
+    [Test, MethodDataSource(nameof(UnlistedCases)), Timeout(10_000)]
     public async Task UnlistedRequestsAreRecordedUnservedAndNotCounted(string method, string path, string recorded, CancellationToken ct)
     {
         await using CaptureMockRun run = await CaptureMockRun.StartAsync(ct);
@@ -88,7 +92,7 @@ public sealed class CaptureMockExceptionTests
         await Assert.That(File.Exists(Path.Combine(run.CaptureDirectory, "ignored.json"))).IsFalse();
     }
 
-    [Test, Timeout(30_000)]
+    [Test, Timeout(10_000)]
     public async Task MessagesAndCountTokensAreServedAndRecorded(CancellationToken ct)
     {
         await using CaptureMockRun run = await CaptureMockRun.StartAsync(ct);
@@ -171,6 +175,15 @@ public sealed class CaptureMockExceptionTests
         /// </summary>
         public async Task<int> SendAsync(string method, string path, CancellationToken ct, string? body = null)
         {
+            string text = await SendRawAsync(method, path, ct, body);
+            int first = text.IndexOf(' ');
+            int second = text.IndexOf(' ', first + 1);
+            return int.Parse(text.AsSpan(first + 1, second - first - 1), CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>The whole response head plus body, for header assertions.</summary>
+        public async Task<string> SendRawAsync(string method, string path, CancellationToken ct, string? body = null)
+        {
             var uri = new Uri(Url);
             using var client = new TcpClient();
             await client.ConnectAsync(uri.Host, uri.Port, ct);
@@ -193,10 +206,7 @@ public sealed class CaptureMockExceptionTests
 
             using var response = new MemoryStream();
             await stream.CopyToAsync(response, ct);
-            string text = Encoding.Latin1.GetString(response.ToArray());
-            int first = text.IndexOf(' ');
-            int second = text.IndexOf(' ', first + 1);
-            return int.Parse(text.AsSpan(first + 1, second - first - 1), CultureInfo.InvariantCulture);
+            return Encoding.Latin1.GetString(response.ToArray());
         }
 
         public JsonElement[] CaptureLines()

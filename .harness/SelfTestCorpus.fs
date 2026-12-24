@@ -102,7 +102,7 @@ module SelfTestCorpus =
             writer.WriteStartObject()
             writer.WriteString("method", (planted "ignoredRequests" "HEAD" (planted "ignoredRequestsRootProbes" "HEAD" "GET")))
             writer.WriteString("path", (planted "ignoredRequests" "/x" "/"))
-            writer.WriteNumber("count", 3)
+            writer.WriteNumber("count", (planted "ignoredRequestsCount" 0 3))
             writer.WriteEndObject()
             // A second member proves the root-probe class is a set: another listed method is allowed, a
             // duplicate of the same method is not.
@@ -316,6 +316,7 @@ module SelfTestCorpus =
           "corpus-guard.minimum.duplicates"
           "corpus-guard.minimum.at-threshold"
           "corpus-guard.clean"
+          "corpus-guard.filler-long"
           "corpus-guard.non-json"
           "corpus-guard.host"
           "corpus-guard.email"
@@ -340,6 +341,7 @@ module SelfTestCorpus =
           "corpus-guard.manifest.workflowRunId"
           "corpus-guard.manifest.ignoredRequests"
           "corpus-guard.manifest.ignoredRequests-duplicate"
+          "corpus-guard.manifest.ignoredRequests-count"
           "corpus-guard.manifest.root-probes"
           "corpus-guard.manifest.files"
           "corpus-guard.scratch-deleted"
@@ -360,8 +362,9 @@ module SelfTestCorpus =
           "corpus-capture.unlisted.lowercase-head"
           "corpus-capture.unlisted.models"
           "corpus-capture.unlisted.put-messages"
-          "corpus-capture.only-get-root"
-          "corpus-capture.only-root-probes" ]
+          "corpus-capture.unlisted.dot-segment"
+          "corpus-capture.unlisted.dot-dot-segment"
+          "corpus-capture.only-get-root" ]
 
     let cases (root: string) : (string * Lazy<bool * string>) list =
         let _ = root
@@ -376,6 +379,21 @@ module SelfTestCorpus =
           minimumCase "corpus-guard.minimum.duplicates" 39 67 (fun () ->
               build (List.init 39 body @ [ body 0; body 1 ]) 28 None [] ignore)
           cleanCase "corpus-guard.clean" cleanBuild
+          cleanCase
+              "corpus-guard.filler-long"
+              (fun () ->
+                  build
+                      // A >200-byte pure filler leaf outside every prose pointer: the 200-byte branch must skip it.
+                      (List.init 40 (fun n ->
+                          sprintf
+                              """{"note":"%s","model":"claude-sonnet-5","max_tokens":%d,"messages":[{"role":"user","content":[{"type":"text","text":"%s"}]}]}"""
+                              (filler 240)
+                              (16 + n)
+                              promptText))
+                      10
+                      None
+                      []
+                      ignore)
           thresholdCase "corpus-guard.minimum.at-threshold" 40 50 cleanBuild
           guardCase "corpus-guard.non-json" "corpus-guard.non-json" (fun () ->
               build (List.init 40 body) 10 None [] (fun corpus ->
@@ -405,6 +423,10 @@ module SelfTestCorpus =
           manifestPlant
               "corpus-guard.manifest.ignoredRequests-duplicate"
               "ignoredRequestsDuplicate"
+              "corpus-guard.manifest.ignoredRequests"
+          manifestPlant
+              "corpus-guard.manifest.ignoredRequests-count"
+              "ignoredRequestsCount"
               "corpus-guard.manifest.ignoredRequests"
           cleanCase "corpus-guard.manifest.root-probes" (fun () -> build (List.init 40 body) 10 (Some "ignoredRequestsRootProbes") [] ignore)
           guardCase "corpus-guard.manifest.files" "corpus-guard.manifest.files" (fun () ->
@@ -446,5 +468,6 @@ module SelfTestCorpus =
           captureCase "corpus-capture.unlisted.lowercase-head" [ (unlistedLine "head" "/") ] [ "head", "/" ]
           captureCase "corpus-capture.unlisted.models" [ (unlistedLine "GET" "/v1/models") ] [ "GET", "/v1/models" ]
           captureCase "corpus-capture.unlisted.put-messages" [ (unlistedLine "PUT" "/v1/messages") ] [ "PUT", "/v1/messages" ]
-          captureCase "corpus-capture.only-get-root" [ servedLine; servedLine ] []
-          captureCase "corpus-capture.only-root-probes" [ servedLine; servedLine ] [] ]
+          captureCase "corpus-capture.unlisted.dot-segment" [ (unlistedLine "GET" "/./") ] [ ("GET", "/./") ]
+          captureCase "corpus-capture.unlisted.dot-dot-segment" [ (unlistedLine "HEAD" "/x/..") ] [ ("HEAD", "/x/..") ]
+          captureCase "corpus-capture.only-get-root" [ servedLine; servedLine ] [] ]

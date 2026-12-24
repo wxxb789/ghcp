@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Ghcp.MockUpstream;
@@ -40,14 +41,16 @@ public sealed class MockMessagesScript
     }
 
     /// <summary>
-    /// The listed requests: `GET /` or `HEAD /` with no query string (blocker decision (a), extended by the
-    /// 2026-12-24 operator decision for the CLI's `HEAD /` reachability probe), and `POST` to the two
-    /// Messages paths. The comparison is ordinal and case-sensitive by design; an unlisted request aborts
-    /// the capture.
+    /// The listed requests: the root probe `GET /` or `HEAD /` whose raw target is exactly `/` and whose query
+    /// string is absent (blocker decision (a), extended by the 2026-12-24 operator decision for the CLI's
+    /// `HEAD /` probe), and `POST` to the two Messages paths. `rawTarget` is required because Kestrel removes
+    /// dot-segments before `Path.Value`: `GET /./` and `HEAD /x/..` arrive as `/` and are still unlisted. The
+    /// comparison is ordinal and case-sensitive by design; an unlisted request aborts the capture.
     /// </summary>
-    public static bool Serves(string method, string path, bool hasQuery) =>
+    public static bool Serves(string method, string path, string rawTarget, bool hasQuery) =>
         ((string.Equals(method, "GET", StringComparison.Ordinal) || string.Equals(method, "HEAD", StringComparison.Ordinal))
             && string.Equals(path, RootPath, StringComparison.Ordinal)
+            && string.Equals(rawTarget, RootPath, StringComparison.Ordinal)
             && !hasQuery)
         || (string.Equals(method, "POST", StringComparison.Ordinal)
             && (string.Equals(path, MockEndpointMap.MessagesPath, StringComparison.Ordinal)
@@ -94,11 +97,15 @@ public sealed class MockMessagesScript
 
         string method = context.Request.Method;
         string path = context.Request.Path.Value ?? "";
+        string rawTarget = context.Features.Get<IHttpRequestFeature>()?.RawTarget ?? "";
         bool hasQuery = context.Request.QueryString.HasValue;
 
-        if (!Serves(method, path, hasQuery))
+        if (!Serves(method, path, rawTarget, hasQuery))
         {
-            capture.AppendUnlisted(method, hasQuery ? path + context.Request.QueryString.Value : path);
+            // Record the request line as sent: Kestrel would otherwise hide dot-segments inside Path.Value.
+            capture.AppendUnlisted(
+                method,
+                String.IsNullOrEmpty(rawTarget) ? (hasQuery ? path + context.Request.QueryString.Value : path) : rawTarget);
             context.Response.StatusCode = StatusCodes.Status404NotFound;
             return;
         }

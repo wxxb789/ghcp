@@ -139,6 +139,13 @@ module CorpusManifest =
                     let countTokens =
                         if Directory.Exists(Path.Combine(corpus, "count_tokens", "claude-code")) then
                             Directory.EnumerateFiles(Path.Combine(corpus, "count_tokens", "claude-code"), "*.json")
+                            |> Seq.filter (fun path ->
+                                let name = Path.GetFileName path
+                                not (
+                                    name.Contains(".meta.", StringComparison.Ordinal)
+                                    || name.Contains(".oracle.", StringComparison.Ordinal)
+                                    || name.Contains(".out.", StringComparison.Ordinal)
+                                ))
                             |> List.ofSeq
                         else
                             []
@@ -163,7 +170,21 @@ module CorpusManifest =
                                                     | _ -> None)
 
                                             match field "method", field "path" with
-                                            | Some method, Some item -> Some(method, item)
+                                            | Some method, Some item ->
+                                                // The manifest copies the run's counters; a constant would be a lie.
+                                                let count =
+                                                    members
+                                                    |> List.tryFind (fun (property, _) -> property = "count")
+                                                    |> Option.bind (fun (_, value) ->
+                                                        match value with
+                                                        | Number raw ->
+                                                            match Int32.TryParse raw with
+                                                            | true, parsed when parsed > 0 -> Some parsed
+                                                            | _ -> None
+                                                        | _ -> None)
+                                                    |> Option.defaultValue 0
+
+                                                Some(method, item, count)
                                             | _ -> None
                                         | _ -> None)
                                 | _ -> []
@@ -254,11 +275,11 @@ module CorpusManifest =
                             writer.WriteNumber(file, count)
                         writer.WriteEndObject()
                         writer.WriteStartArray("ignoredRequests")
-                        for method, path in ignoredRequests do
+                        for method, path, count in ignoredRequests do
                             writer.WriteStartObject()
                             writer.WriteString("method", method)
                             writer.WriteString("path", path)
-                            writer.WriteNumber("count", 1)
+                            writer.WriteNumber("count", count)
                             writer.WriteEndObject()
                         writer.WriteEndArray()
                         writer.WriteStartObject("counts")

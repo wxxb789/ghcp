@@ -10,12 +10,12 @@ public sealed class CountThresholdsTests
 {
     private static readonly (string Class, string Project, int Threshold)[] Contract =
     [
-        ("CorpusTests", "Ghcp.CodecTests", 68),
+        ("CorpusTests", "Ghcp.CodecTests", 75),
         ("CorpusLayout", "Ghcp.CodecTests", 3),
         ("CorpusProvenance", "Ghcp.CodecTests", 3),
         ("TranslationOracleProvenance", "Ghcp.CodecTests", 3),
         ("FidelityLists", "Ghcp.CodecTests", 6),
-        ("CaptureMockException", "Ghcp.HostTests", 13),
+        ("CaptureMockException", "Ghcp.HostTests", 15),
         ("CaptureWorkflow", "Ghcp.HostTests", 1),
         ("CountThresholds", "Ghcp.CodecTests", 1),
         ("RedactorStructure", "Ghcp.CodecTests", 3),

@@ -193,6 +193,32 @@ module CorpusGuard =
                                 (defaultArg entryMethod "")
                                 (defaultArg entryPath ""))
 
+                    // The manifest copies the run's counter; a fabricated or zero count is not provenance.
+                    let entryCount =
+                        match entry with
+                        | Object members ->
+                            members
+                            |> List.tryFind (fun (property, _) -> property = "count")
+                            |> Option.bind (fun (_, value) ->
+                                match value with
+                                | Number raw ->
+                                    match Int32.TryParse raw with
+                                    | true, parsed -> Some parsed
+                                    | _ -> None
+                                | _ -> None)
+                        | _ -> None
+
+                    match entryCount with
+                    | Some parsed when parsed > 0 -> ()
+                    | _ ->
+                        add
+                            "ignoredRequests"
+                            (sprintf
+                                "ignoredRequests lists %s %s with count %s; the count must be a positive integer"
+                                (defaultArg entryMethod "")
+                                (defaultArg entryPath "")
+                                (defaultArg entryCount 0 |> string))
+
                     match entryMethod with
                     | Some method ->
                         let occurrences =
@@ -261,9 +287,10 @@ module CorpusGuard =
                 | _ -> []
             | _ -> []
 
+        // Request files only: a `.meta.`/`.oracle.`/`.out.` sidecar is not a recorded request, exactly as
+        // `realUnique` already excludes it.
         let claudeCode =
-            allCorpusFiles corpus
-            |> List.filter (fun path -> path.Contains("/claude-code/", StringComparison.Ordinal))
+            requestFiles (Path.Combine(corpus, "messages", "claude-code")) |> List.map (relative corpus)
 
         let listedPaths = listed |> List.map fst
 
@@ -282,16 +309,13 @@ module CorpusGuard =
             elif sha256 (File.ReadAllBytes absolute) <> digest then
                 add "files" (sprintf "the sha256 of %s does not match the manifest" path)
 
-        // counts equal the per-folder file counts
+        // counts equal the per-folder request-file counts (sidecars are never counted)
         match manifest with
         | Object properties ->
             match properties |> List.tryFind (fun (property, _) -> property = "counts") with
             | Some(_, Object counts) ->
                 for folder, value in counts do
-                    let actual =
-                        allCorpusFiles corpus
-                        |> List.filter (fun path -> path.StartsWith(folder + "/", StringComparison.Ordinal))
-                        |> List.length
+                    let actual = requestFiles (Path.Combine(corpus, folder.Replace('/', Path.DirectorySeparatorChar))) |> List.length
 
                     let expected =
                         match value with
@@ -302,7 +326,7 @@ module CorpusGuard =
                         | _ -> -1
 
                     if actual <> expected then
-                        add "counts" (sprintf "counts.%s is %d but %d files are committed" folder expected actual)
+                        add "counts" (sprintf "counts.%s is %d but %d request files are committed" folder expected actual)
             | _ -> add "counts" "counts is not an object"
         | _ -> ()
 
@@ -446,7 +470,7 @@ module CorpusGuard =
                         | Some _ ->
                             findings.Add(finding "corpus-guard.prose" path pointer "a prose entry points at a leaf that is not prose")
                         | None ->
-                            if byteLength value > 200 && not (allowed.Contains value) then
+                            if byteLength value > 200 && not (isFiller value) && not (allowed.Contains value) then
                                 findings.Add(
                                     finding
                                         "corpus-guard.prose-unlisted"
@@ -841,7 +865,15 @@ module CorpusGuard =
                 use document = JsonDocument.Parse(File.ReadAllBytes manifestPath)
                 findings.AddRange(manifestFindings corpus (parseElement document.RootElement))
 
-            findings.AddRange(proseFindings corpus rules prose (allCorpusFiles corpus |> List.filter (fun path -> path.Contains("/claude-code/", StringComparison.Ordinal))))
+            // Prose applies to recorded request bodies: an oracle or expected-body sidecar repeats the filler but
+            // is derived from the same entries, so scanning it would double-count.
+            findings.AddRange(
+                proseFindings
+                    corpus
+                    rules
+                    prose
+                    (requestFiles (Path.Combine(corpus, "messages", "claude-code")) |> List.map (relative corpus))
+            )
             findings.AddRange(contentFindings corpus)
 
             let realUnique = distinctDigests recorded

@@ -13,7 +13,7 @@ public sealed class CaptureWorkflowTests
 {
     private static readonly string[] ExpectedTriggers = ["workflow_dispatch"];
 
-    [Test, Timeout(20_000)]
+    [Test, Timeout(10_000)]
     public async Task WorkflowShapeMatchesTheContract(CancellationToken ct)
     {
         await Task.CompletedTask;

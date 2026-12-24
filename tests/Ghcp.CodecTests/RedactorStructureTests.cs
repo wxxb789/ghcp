@@ -11,21 +11,21 @@ public sealed class RedactorStructureTests
 {
     private static readonly Lazy<Dictionary<string, (bool Passed, string Detail)>> Proofs = new(RunProofs);
 
-    [Test, Timeout(300_000)]
+    [Test, Timeout(10_000)]
     public async Task CleanBodyRedactsToIdenticalBytes(CancellationToken ct)
     {
         var proof = await Proof("identity", ct);
         await Assert.That(proof.Passed).IsTrue().Because(proof.Detail);
     }
 
-    [Test, Timeout(300_000)]
+    [Test, Timeout(10_000)]
     public async Task ProseFillKeepsStructureBlockOrderAndCacheControl(CancellationToken ct)
     {
         var proof = await Proof("structure", ct);
         await Assert.That(proof.Passed).IsTrue().Because(proof.Detail);
     }
 
-    [Test, Timeout(300_000)]
+    [Test, Timeout(10_000)]
     public async Task RunTimeValuesAreSubstitutedAndNeverLeak(CancellationToken ct)
     {
         var proof = await Proof("substitution", ct);

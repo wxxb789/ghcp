@@ -824,11 +824,12 @@ actions pinned by full SHA (`actions/checkout`, `actions/setup-dotnet` reading `
 `capture` job therefore calls a `corpus-capture` command that does not exist on `main` yet.
 
 The capture mock (`--messages-script <file>`) lists exactly two request shapes: `POST` to
-`/v1/messages` or `/v1/messages/count_tokens`, and the root reachability probe `GET /` or `HEAD /` with no
-query string, which is answered `200` with an empty `text/plain` body, counted per method into
-`ignored.json`, and never written to the capture JSONL, so it never enters the corpus or the unique-body
+`/v1/messages` or `/v1/messages/count_tokens`, and the root reachability probe `GET /` or `HEAD /` whose raw
+target is exactly `/` and which carries no query string (Kestrel removes dot-segments before `Path.Value`, so
+`GET /./` and `HEAD /x/..` stay unlisted), which is answered `200` with an empty `text/plain` body, counted per method
+into `ignored.json`, and never written to the capture JSONL, so it never enters the corpus or the unique-body
 minimums (operator decisions: blocker (a), and 2026-12-24 for `HEAD /`, which the pinned CLI sends). Every
-other request — `HEAD /x`, `GET /x`, `POST /`, `GET /?x=1`, `HEAD /?x=1`, `GET //`, `get /`, `head /`,
+other request — `HEAD /x`, `GET /x`, `POST /`, `GET /?x=1`, `HEAD /?x=1`, `GET //`, `GET /./`, `HEAD /x/..`, `get /`,
 `GET /v1/models`, a non-`POST` to a served path — is answered `404` and recorded with `served: false`,
 which aborts the capture. Only the operator can add a listed request.
 

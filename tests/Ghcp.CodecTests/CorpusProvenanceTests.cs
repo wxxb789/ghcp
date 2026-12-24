@@ -78,7 +78,7 @@ public sealed class CorpusProvenanceTests
         await Assert.That(candidates.RootElement.GetProperty("pinned").GetString()).IsEqualTo(pinned);
     }
 
-    [Test, Timeout(20_000)]
+    [Test, Timeout(10_000)]
     public async Task CaptureRecordMatchesTheCommittedCorpus(CancellationToken ct)
     {
         using JsonDocument record = Read(Path.Combine(EvidenceDirectory, "capture-record.json"));
