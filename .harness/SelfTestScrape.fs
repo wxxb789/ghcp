@@ -5,30 +5,10 @@ module SelfTestScrape =
     open System
     open System.IO
 
-    let private makeRoot (root: string) : string =
-        let path =
-            Path.Combine(root, ".harness", "fixtures", "scrape-selftest-" + Guid.NewGuid().ToString("N"))
-
-        Directory.CreateDirectory path |> ignore
-        path
-
-    let private write (root: string) (relative: string) (content: string) : unit =
-        let path = Path.Combine(root, relative)
-        let directory = Path.GetDirectoryName path
-        if not (String.IsNullOrEmpty directory) then Directory.CreateDirectory directory |> ignore
-        File.WriteAllText(path, content)
-
-    let private emptyConfigs (root: string) : unit =
-        write root ".harness/parser-primitives.json" """{"schema":1,"primitives":[]}"""
-        write root ".harness/parser-primitives-planned.json" """{"schema":1,"planned":[]}"""
-        write root ".harness/scrape-waivers.json" """{"schema":1,"waivers":[]}"""
-
-    let private scan (path: string) : HostFinding list =
-        try
-            AnalyzerHost.scan path "scrape-guard"
-        finally
-            if Directory.Exists path then
-                Directory.Delete(path, true)
+    let private makeRoot (root: string) : string = SelfTestScrapeFixture.makeRoot root "scrape-selftest"
+    let private write = SelfTestScrapeFixture.write
+    let private emptyConfigs = SelfTestScrapeFixture.emptyConfigs
+    let private scan = SelfTestScrapeFixture.scan
 
     let private anyRule (findings: HostFinding list) (rule: string) : bool =
         findings |> List.exists (fun finding -> String.Equals(finding.Rule, rule, StringComparison.Ordinal))
