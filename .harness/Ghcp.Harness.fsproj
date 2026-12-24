@@ -29,12 +29,12 @@
     <Compile Include="Repo.fs" />
     <Compile Include="CorpusJson.fs" />
     <Compile Include="CorpusRedaction.fs" />
+    <Compile Include="CorpusGuardModel.fs" />
     <Compile Include="CorpusArtifacts.fs" />
     <Compile Include="CorpusCaptureModel.fs" />
     <Compile Include="CorpusCaptureInputs.fs" />
     <Compile Include="CorpusCapturePrompts.fs" />
     <Compile Include="CorpusCapture.fs" />
-    <Compile Include="CorpusGuardModel.fs" />
     <Compile Include="CorpusGuard.Manifest.fs" />
     <Compile Include="CorpusGuard.Prose.fs" />
     <Compile Include="CorpusGuard.Content.fs" />

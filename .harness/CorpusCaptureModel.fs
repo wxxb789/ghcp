@@ -69,7 +69,8 @@ module CorpusCaptureModel =
             | "--method" :: value :: tail -> loop (Map.add "--method" value values) tail
             | "--fixtures" :: value :: tail -> loop (Map.add "--fixtures" value values) tail
             | "--prompt-timeout" :: value :: tail -> loop (Map.add "--prompt-timeout" value values) tail
-            | name :: _ when name.StartsWith("--", StringComparison.Ordinal) -> Error("unknown or incomplete option: " + name)
+            | name :: _ when ParsedText.startsWith (ParsedText.Unsafe.wrap name, RuleTable.dashes) ->
+                Error("unknown or incomplete option: " + name)
             | value :: _ -> Error("unexpected argument: " + value)
 
         match loop Map.empty arguments with

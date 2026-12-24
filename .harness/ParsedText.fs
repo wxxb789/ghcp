@@ -114,6 +114,8 @@ module RuleTable =
     let hashedTilde = entry "~0"
     let hashedSlash = entry "~1"
     let dashes = entry "--"
+    let newline = entry "\n"
+    let workspaceProjectRoot = entry "/workspace/project"
 
     let trustBannedNames =
         [ "X509Store"; "SslStreamCertificateContext"; "X509VerificationFlags"

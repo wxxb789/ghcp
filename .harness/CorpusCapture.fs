@@ -110,7 +110,7 @@ module CorpusCapture =
         : unit =
         let files =
             Directory.EnumerateFiles(outputDirectory, "*", SearchOption.AllDirectories)
-            |> Seq.map (fun path -> Path.GetRelativePath(outputDirectory, path).Replace('\\', '/'))
+            |> Seq.map (CorpusGuardModel.relative outputDirectory)
             |> Seq.filter (fun path -> path <> "capture-record.json")
             |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
             |> Seq.map (fun path -> path, sha256 (File.ReadAllBytes(Path.Combine(outputDirectory, path))))
@@ -179,22 +179,14 @@ module CorpusCapture =
         |> Map.ofList
 
     let claudeVersionLine (settings: Settings) (project: string) (environment: (string * string) list) : string =
-        let info = ProcessStartInfo(Path.Combine(settings.CliPrefix, "bin", "claude"))
-        info.UseShellExecute <- false
-        info.WorkingDirectory <- project
-        info.RedirectStandardOutput <- true
-        info.RedirectStandardError <- true
-        info.Environment.Clear()
-
-        for name, value in environment do
-            info.Environment.[name] <- value
-
-        info.ArgumentList.Add "--version"
-        use child = Process.Start info
-        let stdout = child.StandardOutput.ReadToEnd()
-        let _ = child.StandardError.ReadToEnd()
-        child.WaitForExit()
-        stdout.Trim()
+        let cliBin = Path.Combine(settings.CliPrefix, "bin")
+        let inheritedPath = environment |> List.tryFind (fun (name, _) -> name = "PATH") |> Option.map snd |> Option.defaultValue ""
+        let childEnvironment =
+            ("PATH", Some(cliBin + string Path.PathSeparator + inheritedPath))
+            :: (environment |> List.filter (fun (name, _) -> name <> "PATH") |> List.map (fun (name, value) -> name, Some value))
+        let result = Proc.runCaptureInEnv project childEnvironment "claude" [ "--version" ]
+        let trimmed = ParsedText.trimmed (ParsedText.Unsafe.wrap result.Stdout)
+        ParsedText.parts (trimmed, RuleTable.space) |> String.concat " "
 
     let longestFirst (values: (string * string) list) : (string * string) list =
         values
@@ -216,7 +208,7 @@ module CorpusCapture =
                 1
             | Ok enforcement ->
                 let scratchRoot =
-                    Path.Combine(Path.GetTempPath(), "ghcp-corpus-" + Guid.NewGuid().ToString("N").Substring(0, 12))
+                    Path.Combine(Path.GetTempPath(), "ghcp-corpus-" + Path.GetRandomFileName())
 
                 let project = Path.Combine(scratchRoot, "project")
                 let home = Path.Combine(scratchRoot, "home")
@@ -305,7 +297,7 @@ module CorpusCapture =
                             longestFirst
                                 ([ project, ProjectRoot
                                    scratchRoot, HomeRoot
-                                   Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar), HomeRoot
+                                   Path.TrimEndingDirectorySeparator(Path.GetTempPath()), HomeRoot
                                    (match Environment.GetEnvironmentVariable "HOME" with
                                     | null -> ""
                                     | value -> value),
@@ -338,7 +330,12 @@ module CorpusCapture =
                             let served = fresh |> List.filter (fun line -> line.GetProperty("served").GetBoolean())
 
                             let lastStdout =
-                                outcome.Stdout.Trim().Split('\n') |> Array.tryLast |> Option.defaultValue ""
+                                ParsedText.trimmed (ParsedText.Unsafe.wrap outcome.Stdout)
+                                |> fun text -> ParsedText.tokens (text, RuleTable.newline)
+                                |> List.map (fun piece -> match ParsedText.parts (piece, RuleTable.space) with [ value ] -> value | _ -> "")
+                                |> List.filter (fun value -> value.Length > 0)
+                                |> List.tryLast
+                                |> Option.defaultValue ""
 
                             printfn
                                 "corpus-capture: prompt %s exit=%d timedOut=%b served=%d stdout=%s"
@@ -349,7 +346,11 @@ module CorpusCapture =
                                 lastStdout
 
                             if outcome.ExitCode <> 0 then
-                                printfn "corpus-capture: prompt %s stderr=%s" prompt.Name (outcome.Stderr.Trim())
+                                let stderr =
+                                    ParsedText.parts (ParsedText.trimmed (ParsedText.Unsafe.wrap outcome.Stderr), RuleTable.space)
+                                    |> String.concat " "
+
+                                printfn "corpus-capture: prompt %s stderr=%s" prompt.Name stderr
 
                             for index, line in served |> List.indexed do
                                 captured.Add
