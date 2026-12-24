@@ -80,7 +80,8 @@ const fields: Field[] = [
     id: 'budget-tokens',
     withValue: raw =>
       `${messagesBase.slice(0, -1)},"max_tokens":16,"thinking":{"type":"enabled","budget_tokens":${raw}}}`,
-    absent: messagesBase,
+    // Only `thinking.budget_tokens` is missing: max_tokens stays so the body is otherwise valid.
+    absent: `${messagesBase.slice(0, -1)},"max_tokens":16,"thinking":{"type":"enabled"}}`,
     sources: ['src/ingest/validation/anthropic-messages.ts:258', 'src/ingest/validation/shared.ts:10'],
   },
   chatField('max-tokens', 'max_tokens', 102),
@@ -94,7 +95,8 @@ const fields: Field[] = [
     protocol: 'responses',
     id: 'compact-threshold',
     withValue: raw => `${responsesBase.slice(0, -1)},"context_management":[{"type":"compaction","compact_threshold":${raw}}]}`,
-    absent: responsesBase,
+    // Only `context_management[0].compact_threshold` is missing.
+    absent: `${responsesBase.slice(0, -1)},"context_management":[{"type":"compaction"}]}`,
     sources: ['src/ingest/validation/responses.ts:317', 'src/ingest/validation/shared.ts:10'],
   },
 ]
@@ -187,14 +189,25 @@ for (const item of fields) {
     writeBytes(`${name}.in.json`, `${text}\n`)
     write(`${name}.oracle.json`, oracle.body)
     write(`${name}.error.json`, delta ?? oracle.body)
-    write(`${name}.meta.json`, {
-      contentType: 'application/json',
-      kind: 'validation',
-      oracleStatus: oracle.status,
-      expectedStatus: delta === null ? oracle.status : 400,
-      sources: item.sources,
-      deltas,
-    })
+    write(`${name}.meta.json`, item.protocol === 'responses'
+      ? {
+          contentType: 'application/json',
+          kind: 'validation',
+          inputTokens: false,
+          applyPatch: true,
+          oracleStatus: oracle.status,
+          expectedStatus: delta === null ? oracle.status : 400,
+          sources: item.sources,
+          deltas,
+        }
+      : {
+          contentType: 'application/json',
+          kind: 'validation',
+          oracleStatus: oracle.status,
+          expectedStatus: delta === null ? oracle.status : 400,
+          sources: item.sources,
+          deltas,
+        })
     cells += 1
   }
 }

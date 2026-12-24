@@ -38,6 +38,16 @@ const text = (node: MarkdownNode | undefined): string => {
 
 const inlineChildren = (node: MarkdownNode | undefined) => node?.children?.[0]?.children ?? []
 
+const inlineCodeValues = (node: MarkdownNode): string[] => {
+  const values: string[] = []
+  const walk = (current: MarkdownNode) => {
+    if (current.type === 'inlineCode') values.push(current.value ?? '')
+    for (const child of current.children ?? []) walk(child)
+  }
+  walk(node)
+  return values
+}
+
 function findStrong(blocks: MarkdownNode[], label: string): MarkdownNode | undefined {
   for (const block of blocks) {
     if (block.type !== 'list') continue
@@ -82,9 +92,10 @@ function section(document: MarkdownNode, heading: string): MarkdownNode[] {
 const goalBytes = readFileSync('goals/0007c-rewriter-number-hardening.md')
 const evidenceBytes = readFileSync('docs/evidence/0007c-rewriter-number-hardening.md')
 const goal = parse(goalBytes.toString('utf8'))
-const evidenceText = evidenceBytes.toString('utf8')
-const evidence = parse(evidenceText)
-if (!evidenceText.includes('`ee0b3d5`')) throw new Error('Evidence must identify the pinned ghc-proxy commit as inline code')
+const evidence = parse(evidenceBytes.toString('utf8'))
+const pinnedCommit = 'ee0b3d5'
+if (!inlineCodeValues(evidence).includes(pinnedCommit))
+  throw new Error('Evidence must identify the pinned ghc-proxy commit as inline code')
 
 const doneWhen = section(goal, 'Done when')
 const countItem = findStrong(doneWhen, 'Filtered counts (R-COUNTS; CodecTests unless marked; each at least):')
@@ -98,9 +109,11 @@ const thresholds = countList.flatMap(item => {
   if (filter?.type !== 'inlineCode' || text(separator) !== ' ' || threshold?.type !== 'strong')
     throw new Error(`Incomplete filtered-count item: ${text(item)}`)
   const literal = text(threshold)
-  if (!/^[1-9][0-9]*$/.test(literal)) throw new Error(`Invalid threshold ${literal}`)
+  const value = Number(literal)
+  if (!Number.isSafeInteger(value) || value < 1 || String(value) !== literal)
+    throw new Error(`Invalid threshold ${literal}`)
   const filterText = text(filter)
-  return [{ class: filterText.endsWith('*') ? filterText.slice(0, -1) : filterText, project: 'Ghcp.CodecTests', threshold: Number(literal) }]
+  return [{ class: filterText.endsWith('*') ? filterText.slice(0, -1) : filterText, project: 'Ghcp.CodecTests', threshold: value }]
 })
 
 const planTables = tablesIn(doneWhen).filter(table => table.header[2] === 'Mutation each must catch')
@@ -142,6 +155,7 @@ const outputs = [
   writeJson(`${probes}/mutation-plan.json`, plan),
 ]
 writeJson(`${probes}/parse-mutation-plan.manifest.json`, {
+  pinnedCommit,
   inputs: [
     { path: 'goals/0007c-rewriter-number-hardening.md', sha256: digest(goalBytes) },
     { path: 'docs/evidence/0007c-rewriter-number-hardening.md', sha256: digest(evidenceBytes) },

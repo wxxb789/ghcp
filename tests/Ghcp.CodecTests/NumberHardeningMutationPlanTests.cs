@@ -31,7 +31,7 @@ public sealed class NumberHardeningMutationPlanTests
             }
         }
 
-        await Assert.That(total).IsEqualTo(16);
+        await Assert.That(total).IsEqualTo(17);
         await Assert.That(notRun * 10).IsLessThanOrEqualTo(total);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }

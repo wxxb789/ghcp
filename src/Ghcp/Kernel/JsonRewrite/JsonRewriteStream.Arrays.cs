@@ -379,7 +379,7 @@ internal sealed partial class JsonRewriteStream
             JsonPatchPredicate.ResponsesUnresolvableItem => EvaluateResponsesUnresolvableItem(current, callIds!),
             JsonPatchPredicate.MessagesPlaceholderThinking => EvaluatePlaceholderThinkingDom(current),
             _ when JsonRewritePredicates.IsFactsMarked(predicate) =>
-                _facts is not null && _facts.IsArrayElementRemoved(arrayPath, predicate, entry.OriginalIndex),
+                JsonRewritePredicates.EvaluateFactsMarkedArrayElement(_facts, arrayPath, predicate, entry.OriginalIndex),
             _ => throw JsonRewritePredicates.Unsupported(predicate),
         };
     }

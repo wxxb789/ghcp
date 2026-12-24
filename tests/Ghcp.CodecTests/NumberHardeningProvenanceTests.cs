@@ -63,6 +63,13 @@ public sealed class NumberHardeningProvenanceTests
                 .Order(StringComparer.Ordinal));
         await Assert.That(outputs).IsEqualTo(
             $"{NumberHardeningFiles.ProbeRoot}/count-thresholds.oracle.json,{NumberHardeningFiles.ProbeRoot}/mutation-plan.json");
+        foreach (JsonElement entry in parser.RootElement.GetProperty("outputs").EnumerateArray())
+        {
+            string path = entry.GetProperty("path").GetString()!;
+            await Assert.That(NumberHardeningFiles.Sha256(path)).IsEqualTo(entry.GetProperty("sha256").GetString()!).Because(path);
+        }
+
+        await Assert.That(parser.RootElement.GetProperty("pinnedCommit").GetString()).IsEqualTo("ee0b3d5");
 
         using JsonDocument probes = NumberHardeningFiles.Read($"{NumberHardeningFiles.ProbeRoot}/generators.check.json");
         int generators = 0;
@@ -91,8 +98,6 @@ public sealed class NumberHardeningProvenanceTests
 
         await Assert.That(generators).IsEqualTo(1);
         await Assert.That(parsers).IsEqualTo(1);
-        await Assert.That(File.ReadAllText(NumberHardeningFiles.FullPath($"{NumberHardeningFiles.EvidenceRoot}.md"))
-            .Contains("`ee0b3d5`", StringComparison.Ordinal)).IsTrue();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 }

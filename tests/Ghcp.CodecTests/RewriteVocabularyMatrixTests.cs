@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Collections;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Kernel.JsonRewrite;
@@ -272,8 +273,16 @@ public sealed class RewriteVocabularyMatrixTests
                 JsonRewriteOp.RewriteString(path, JsonStringTransform.SubagentMarkerStrip, predicate),
                 FactsMarking(path, predicate),
                 ExpectThrow: false),
-            JsonPatchPredicate.ResponsesBeforeLatestCompaction or JsonPatchPredicate.MessagesUserTextCitations
-                or JsonPatchPredicate.ResponsesToolNeedsNormalization => ArrayCase(path, "[1,2]", predicate, expectThrow: true),
+            JsonPatchPredicate.ResponsesToolNeedsNormalization => new CaseSpec(
+                """{"input":[{"type":"function","parameters":{"type":"object","$schema":"https://example.test/schema"}}]}""",
+                JsonRewriteOp.ReplaceSubtree(
+                    Child(path, "input[0]"),
+                    JsonSubtreeProducer.ResponsesToolNormalize,
+                    predicate),
+                ToolNormalizationFacts(),
+                ExpectThrow: false),
+            JsonPatchPredicate.ResponsesBeforeLatestCompaction or JsonPatchPredicate.MessagesUserTextCitations =>
+                ArrayCase(path, "[1,2]", predicate, expectThrow: true),
             var other => throw new InvalidDataException($"unknown predicate {other}"),
         };
 
@@ -352,4 +361,7 @@ public sealed class RewriteVocabularyMatrixTests
         facts.MarkPath(JsonPath.Format(JsonPath.Parse(path).Segments), predicate);
         return facts;
     }
+
+    private static RequestFacts ToolNormalizationFacts() =>
+        new() { ResponsesToolNormalization = new BitArray(1, true) };
 }

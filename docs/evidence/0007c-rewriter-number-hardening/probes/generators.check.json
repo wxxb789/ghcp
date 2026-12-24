@@ -2,7 +2,7 @@
   {
     "file": "generate-validator-boundaries.ts",
     "kind": "reference",
-    "sha256": "692e01e94fba8a7da3f356603fbd46bffc93e156620258371c2caa6812628846",
+    "sha256": "a96b89391c8709c0ddc867934bcad10c0722a0b90b3c94ab98c0c5b9de5d5f5a",
     "imports": [
       "ghc-proxy/src/ingest/validation/anthropic-messages.ts",
       "ghc-proxy/src/ingest/validation/openai-chat.ts",
@@ -44,7 +44,7 @@
   {
     "file": "parse-mutation-plan.ts",
     "kind": "markdown",
-    "sha256": "412bbc9d39c73b67fca60a830c2bdb4485b3910665821bc5079302b05f88a334",
+    "sha256": "3a041db797232f93fa8859579e2a5600cc5ada0ee0b68ea17a5d2e2de8ab0490",
     "imports": [
       "mdast-util-from-markdown",
       "mdast-util-gfm",
@@ -57,6 +57,7 @@
       "Buffer.from",
       "JSON.stringify",
       "Number",
+      "Number.isSafeInteger",
       "String",
       "actions.map",
       "blocks.push",
@@ -68,7 +69,6 @@
       "digest",
       "entry.trim",
       "evidenceBytes.toString",
-      "evidenceText.includes",
       "filterText.endsWith",
       "filterText.slice",
       "findStrong",
@@ -78,6 +78,7 @@
       "goalBytes.toString",
       "heads.every",
       "inlineChildren",
+      "inlineCodeValues",
       "mutation.split",
       "nodes.forEach",
       "parse",
@@ -96,6 +97,7 @@
       "tables.push",
       "tablesIn",
       "text",
+      "values.push",
       "walk",
       "writeFileSync",
       "writeJson"

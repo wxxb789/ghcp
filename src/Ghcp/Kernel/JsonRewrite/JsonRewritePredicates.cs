@@ -15,6 +15,17 @@ internal static class JsonRewritePredicates
 
     public static bool IsFactsMarked(JsonPatchPredicate predicate) => FactsMarked.Contains(predicate);
 
+    /// <summary>
+    /// A facts-marked predicate on an array element: the scan recorded the removed indices per array
+    /// path, so a path without marks removes nothing. Both executors decide through this method.
+    /// </summary>
+    public static bool EvaluateFactsMarkedArrayElement(
+        RequestFacts? facts,
+        string concretePath,
+        JsonPatchPredicate predicate,
+        int originalIndex) =>
+        facts is not null && facts.IsArrayElementRemoved(concretePath, predicate, originalIndex);
+
     public static NotSupportedException Unsupported(JsonPatchPredicate predicate) =>
         new($"The patch predicate '{predicate}' has no implementation.");
 
