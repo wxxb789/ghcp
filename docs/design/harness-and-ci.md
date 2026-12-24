@@ -899,8 +899,10 @@ admits only the two dedicated typed operations below. Later registry changes sti
 reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
 
 Goal 0007b plans its evidence-harness text primitives the same way, in two steps: this repository
-carries the planned entries for `CorpusText.segments`, `CorpusText.trimmed` and `CorpusText.splitAt`
-(goal `0007b`), and the goal branch consumes them, adding the applied entries, their doc rows and
+carries the planned entries for `ParsedText.segments` (`ParsedText * RuleText -> ParsedText list`),
+`ParsedText.trimmed` (`ParsedText -> ParsedText`) and `ParsedText.parts`
+(`ParsedText * RuleText -> string list`, the reviewed raw-slice escape hatch for the host and SCP
+tokens the corpus guard then hands to `Uri` and `MailAddress`), and the goal branch consumes them, adding the applied entries, their doc rows and
 their must-fail self-test cases. `scrape-guard` admits a planned entry that is absent from the base
 commit only while the goal-0007b base-registry digest matches, so the exemption cannot survive a
 registry change; every other goal still needs its planned entry reviewed on the base commit first.
