@@ -30,6 +30,7 @@
     <Compile Include="CorpusJson.fs" />
     <Compile Include="CorpusRedaction.fs" />
     <Compile Include="CorpusCapture.fs" />
+    <Compile Include="CorpusGuard.fs" />
     <Compile Include="Host.fs" />
     <Compile Include="TrxCounters.fs" />
     <Compile Include="CaseResults.fs" />

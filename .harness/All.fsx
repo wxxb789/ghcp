@@ -17,6 +17,7 @@
 #load "CorpusJson.fs"
 #load "CorpusRedaction.fs"
 #load "CorpusCapture.fs"
+#load "CorpusGuard.fs"
 #load "Host.fs"
 #load "TrxCounters.fs"
 #load "CaseResults.fs"

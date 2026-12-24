@@ -115,13 +115,10 @@ jobs:
       - name: Install each candidate with install scripts disabled and report its metadata
         run: |
           set -u
-          for version in 2.1.358 2.1.356 2.1.354 2.1.352 2.1.350 2.1.345 2.1.340 2.1.330 2.1.320 \
-                         2.1.310 2.1.300 2.1.280 2.1.260 2.1.240 2.1.220 2.1.200 2.1.180 2.1.160 \
-                         2.1.140 2.1.120 2.1.100; do
+          for version in 2.1.358 2.1.356 2.1.354 2.1.352 2.1.350 2.1.345 2.1.340 2.1.330 2.1.320 2.1.310 2.1.300 2.1.280 2.1.260 2.1.240 2.1.220 2.1.200 2.1.180 2.1.160 2.1.140 2.1.120 2.1.100; do
             prefix="${RUNNER_TEMP}/probe-${version}"
             rm -rf "${prefix}"
-            npm install --global --ignore-scripts --prefix "${prefix}" \
-              "@anthropic-ai/claude-code@${version}" > /dev/null 2>&1
+            npm install --global --ignore-scripts --prefix "${prefix}" "@anthropic-ai/claude-code@${version}" > /dev/null 2>&1
             install_exit=$?
             "${prefix}/bin/claude" --version > "${RUNNER_TEMP}/line.txt" 2>&1
             version_exit=$?
@@ -137,7 +134,6 @@ jobs:
             if [ -f "${lock}" ]; then
               integrity="$(jq -r '.packages["node_modules/@anthropic-ai/claude-code"].integrity // "null"' "${lock}")"
             fi
-            printf '%s installExit=%s versionExit=%s name=%s packageVersion=%s integrity=%s line=%s\n' \
-              "${version}" "${install_exit}" "${version_exit}" "${name}" "${installed}" "${integrity}" \
-              "$(tr -d '\n' < "${RUNNER_TEMP}/line.txt")"
+            line="$(tr -d '\n' < "${RUNNER_TEMP}/line.txt")"
+            printf '%s installExit=%s versionExit=%s name=%s packageVersion=%s integrity=%s line=%s\n' "${version}" "${install_exit}" "${version_exit}" "${name}" "${installed}" "${integrity}" "${line}"
             rm -rf "${prefix}"
