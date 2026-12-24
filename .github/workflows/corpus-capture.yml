@@ -28,7 +28,6 @@ jobs:
           CLI_VERSION: ${{ inputs['cli-version'] }}
         run: |
           set +e
-          set +e
           set -uo pipefail
           prefix="${RUNNER_TEMP}/cli"
           rm -rf "${prefix}"
@@ -42,11 +41,15 @@ jobs:
             printf 'null\n' > "${RUNNER_TEMP}/package-missing.json"
             package="${RUNNER_TEMP}/package-missing.json"
           fi
+          npm view --json "@anthropic-ai/claude-code@${CLI_VERSION}" > "${RUNNER_TEMP}/registry.json" 2>/dev/null
+          integrity="$(jq -r '.dist.integrity // "null"' "${RUNNER_TEMP}/registry.json")"
           jq -n --slurpfile package "${package}" \
             --rawfile versionLine "${RUNNER_TEMP}/version-line.txt" \
             --arg requestedVersion "${CLI_VERSION}" \
+            --arg integrity "${integrity}" \
             --argjson installExit "${install_exit}" --argjson versionExit "${version_exit}" \
             '{requestedVersion: $requestedVersion, name: $package[0].name, version: $package[0].version,
+              integrity: $integrity,
               versionLine: ($versionLine | rtrimstr("\n")),
               installExit: $installExit, versionExit: $versionExit}' \
             > "${RUNNER_TEMP}/cli-install.json"
@@ -107,36 +110,3 @@ jobs:
           name: corpus-capture-log
           path: ${{ runner.temp }}/log
           retention-days: 7
-
-  probe:
-    name: probe
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - name: Install each candidate with install scripts disabled and report its metadata
-        run: |
-          set +e
-          set -u
-          for version in 2.1.358 2.1.356 2.1.354 2.1.352 2.1.350 2.1.345 2.1.340 2.1.330 2.1.320 2.1.310 2.1.300 2.1.280 2.1.260 2.1.240 2.1.220 2.1.200 2.1.180 2.1.160 2.1.140 2.1.120 2.1.100; do
-            prefix="${RUNNER_TEMP}/probe-${version}"
-            rm -rf "${prefix}"
-            npm install --global --ignore-scripts --prefix "${prefix}" "@anthropic-ai/claude-code@${version}" > /dev/null 2>&1
-            install_exit=$?
-            "${prefix}/bin/claude" --version > "${RUNNER_TEMP}/line.txt" 2>&1
-            version_exit=$?
-            package="${prefix}/lib/node_modules/@anthropic-ai/claude-code/package.json"
-            lock="${prefix}/lib/node_modules/.package-lock.json"
-            name=null
-            installed=null
-            integrity=null
-            if [ -f "${package}" ]; then
-              name="$(jq -r '.name // "null"' "${package}")"
-              installed="$(jq -r '.version // "null"' "${package}")"
-            fi
-            if [ -f "${lock}" ]; then
-              integrity="$(jq -r '.packages["node_modules/@anthropic-ai/claude-code"].integrity // "null"' "${lock}")"
-            fi
-            line="$(tr -d '\n' < "${RUNNER_TEMP}/line.txt")"
-            printf '%s installExit=%s versionExit=%s name=%s packageVersion=%s integrity=%s line=%s\n' "${version}" "${install_exit}" "${version_exit}" "${name}" "${installed}" "${integrity}" "${line}"
-            rm -rf "${prefix}"
-          done
