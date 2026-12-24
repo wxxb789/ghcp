@@ -229,10 +229,12 @@ module OutsideProbe =
         SelfTestScrapeFixture.scan path
 
     let cases (root: string) : (string * string list * Lazy<bool * string>) list =
-        let mainRegistry = SelfTestScrapeFixture.read root ".harness/fixtures/scrape/parser-primitives-main.json"
-        let reviewed = lazy (tree root (Some mainRegistry) (registry (callers jsonBridge) "[]") corpusJsonSource)
-        let planted = lazy (tree root (Some mainRegistry) (registry (callers guardCaller) "[]") corpusJsonSource)
-        let minted = lazy (tree root (Some mainRegistry) (registry (callers jsonBridge) "[]") mintedJsonSource)
+        // The frozen copy of the registry goal 0007b's plan landed on main: the base digest the exemption pins.
+        // Read inside the cases, because an isolated CLI tree carries the harness sources without the fixtures.
+        let mainRegistry = lazy (SelfTestScrapeFixture.read root ".harness/fixtures/scrape/parser-primitives-main.json")
+        let reviewed = lazy (tree root (Some mainRegistry.Value) (registry (callers jsonBridge) "[]") corpusJsonSource)
+        let planted = lazy (tree root (Some mainRegistry.Value) (registry (callers guardCaller) "[]") corpusJsonSource)
+        let minted = lazy (tree root (Some mainRegistry.Value) (registry (callers jsonBridge) "[]") mintedJsonSource)
         let signature = "SCRAPE.primitive-signature"
         let consumer = "SCRAPE.primitive-consumer"
         let mintRule = "SCRAPE.use"
@@ -272,9 +274,10 @@ module OutsideProbe =
               callerIn reviewed.Value "CorpusJson.fs" && not (callerIn reviewed.Value "CorpusCapture.fs"),
               "the capture-line producer is scoped to the four capture files")
           additionCase, [ "SCRAPE.primitive-new" ], lazy (
-              let control = tree root (Some mainRegistry) (registry (callers jsonBridge) "[]") corpusJsonSource
-              let altered = tree root (Some mainRegistry) (registry (callers jsonBridge) (callers guardCaller)) corpusJsonSource
-              let drifted = tree root (Some(mainRegistry + "\n")) (registry (callers jsonBridge) "[]") corpusJsonSource
+              let registryText = mainRegistry.Value
+              let control = tree root (Some registryText) (registry (callers jsonBridge) "[]") corpusJsonSource
+              let altered = tree root (Some registryText) (registry (callers jsonBridge) (callers guardCaller)) corpusJsonSource
+              let drifted = tree root (Some(registryText + "\n")) (registry (callers jsonBridge) "[]") corpusJsonSource
               let accepted = not (control |> List.exists (fun f -> f.Rule = "SCRAPE.primitive-new"))
               let alteredFound = hasMessage altered "SCRAPE.primitive-new" addedMessage
               let driftedFound = hasMessage drifted "SCRAPE.primitive-new" addedMessage
