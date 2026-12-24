@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "7f03d2d472aab07e3f13644352557dc10e4df5a2",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/JsonStreamRewriterTests/*\" --report-trx --report-trx-filename m001.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Frames.cs",
+  "line": 47,
+  "old": "        EnsurePathCapacity();",
+  "new": "        // mutated: object-frame path capacity check removed"
+ },
+ "restored": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Frames.cs",
+  "line": 47
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "7f03d2d472aab07e3f13644352557dc10e4df5a2",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/ValidatorBoundaryResponsesTests/*\" --report-trx --report-trx-filename m015.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestValidator.Root.cs",
+  "line": 338,
+  "old": "                    ValidateNonNegativeInteger(value.FindProperty(\"compact_threshold\"), Append(path, \"compact_threshold\"), required: true, local);",
+  "new": "                    ValidateNonNegativeInteger(value.FindProperty(\"compact_threshold\"), [\"compact_threshold\"], required: true, local);"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestValidator.Root.cs",
+  "line": 338
+ }
+}

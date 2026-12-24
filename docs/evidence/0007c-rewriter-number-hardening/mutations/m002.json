@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "7f03d2d472aab07e3f13644352557dc10e4df5a2",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/RewriteVocabularyMatrixCoverageTests/*\" --report-trx --report-trx-filename m002.red.trx --output detailed",
+ "mutation": {
+  "path": "tests/Ghcp.CodecTests/RewriteVocabularyMatrixTests.cs",
+  "line": 17,
+  "old": "    public static IEnumerable<int> Depths() => [15, 16, 17, 31, 32, 33, 63, 64, 65];",
+  "new": "    public static IEnumerable<int> Depths() => [15, 16, 17, 31, 32, 33, 63, 64];"
+ },
+ "restored": {
+  "path": "tests/Ghcp.CodecTests/RewriteVocabularyMatrixTests.cs",
+  "line": 17
+ }
+}

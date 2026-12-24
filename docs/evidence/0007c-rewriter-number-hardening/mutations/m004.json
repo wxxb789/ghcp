@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "7f03d2d472aab07e3f13644352557dc10e4df5a2",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/CopilotMessagesWireRequestTests/*\" --report-trx --report-trx-filename m004.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Arrays.cs",
+  "line": 380,
+  "old": "            JsonPatchPredicate.MessagesPlaceholderThinking => EvaluatePlaceholderThinkingDom(current),",
+  "new": "            JsonPatchPredicate.MessagesPlaceholderThinking => false,"
+ },
+ "restored": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Arrays.cs",
+  "line": 380
+ }
+}

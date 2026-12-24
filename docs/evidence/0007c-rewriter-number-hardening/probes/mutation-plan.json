@@ -1,0 +1,98 @@
+[
+  {
+    "area": "Vocabulary matrix (A)",
+    "entry": "one EnsurePathCapacity call removed for the object frame",
+    "id": "m001",
+    "result": "caught"
+  },
+  {
+    "area": "Vocabulary matrix (A)",
+    "entry": "one depth removed from the depth source",
+    "id": "m002",
+    "result": "caught"
+  },
+  {
+    "area": "Vocabulary matrix (A)",
+    "entry": "one container frame skipped in the shape builder (every shape flattened by one level)",
+    "id": "m003",
+    "result": "caught"
+  },
+  {
+    "area": "Vocabulary matrix (A)",
+    "entry": "the streaming arm made silent for MessagesPlaceholderThinking",
+    "id": "m004",
+    "result": "caught"
+  },
+  {
+    "area": "Executor split (A)",
+    "entry": "EvaluateArrayPredicate throws for MessagesPlaceholderThinking again (DOM arm deleted)",
+    "id": "m005",
+    "result": "caught"
+  },
+  {
+    "area": "Legacy JS numbers (B)",
+    "entry": "the marker site reverted to number.ToString()",
+    "id": "m006",
+    "result": "caught"
+  },
+  {
+    "area": "Legacy JS numbers (B)",
+    "entry": "the stream clamp reverted to clamped.ToString()",
+    "id": "m007",
+    "result": "caught"
+  },
+  {
+    "area": "Issue paths (C)",
+    "entry": "ValidateMaxTokens drops the caller path (path -> [])",
+    "id": "m008",
+    "result": "caught"
+  },
+  {
+    "area": "Issue paths (C)",
+    "entry": "ValidatePenalty drops the caller path",
+    "id": "m009",
+    "result": "caught"
+  },
+  {
+    "area": "Issue paths (C)",
+    "entry": "issue-path-root stops flagging a parameter element (analyzer mutation in SourceRules.fs)",
+    "id": "m010",
+    "result": "caught"
+  },
+  {
+    "area": "Boundary parity (D)",
+    "entry": "early return after the unsafe too_small in the Chat helper",
+    "id": "m011",
+    "result": "caught"
+  },
+  {
+    "area": "Boundary parity (D)",
+    "entry": "the Chat non-integer guard inverted (!= -> == at OpenAiChatRequestValidator.Fields.cs:144)",
+    "id": "m012",
+    "result": "caught"
+  },
+  {
+    "area": "Boundary parity (D)",
+    "entry": "max_completion_tokens removed from the Chat field list",
+    "id": "m013",
+    "result": "caught"
+  },
+  {
+    "area": "Responses sweep (D)",
+    "entry": "the non-negative check after the unsafe too_small in ValidateNonNegativeInteger never fires",
+    "id": "m014",
+    "result": "caught"
+  },
+  {
+    "area": "Responses sweep (D)",
+    "entry": "compact_threshold loses its parent path segment",
+    "id": "m015",
+    "result": "caught"
+  },
+  {
+    "area": "Oracle provenance",
+    "entry": "one generated fixture byte edited by hand",
+    "id": "m016",
+    "result": "caught"
+  }
+]

@@ -39,8 +39,14 @@ const text = (node: MarkdownNode | undefined): string => {
 const inlineChildren = (node: MarkdownNode | undefined) => node?.children?.[0]?.children ?? []
 
 function findStrong(blocks: MarkdownNode[], label: string): MarkdownNode | undefined {
-  return blocks.find(block => block.type === 'list' && block.children?.some(item =>
-    inlineChildren(item).some(inline => inline.type === 'strong' && text(inline) === label)))
+  for (const block of blocks) {
+    if (block.type !== 'list') continue
+    for (const item of block.children ?? []) {
+      if (inlineChildren(item).some(inline => inline.type === 'strong' && text(inline) === label)) return item
+    }
+  }
+
+  return undefined
 }
 
 function tablesIn(nodes: MarkdownNode[]): MarkdownTable[] {

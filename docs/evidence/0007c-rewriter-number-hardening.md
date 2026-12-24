@@ -20,15 +20,19 @@ Two boundaries are worth stating up front:
 ## Regeneration
 
 ```text
-commit: <filled at merge>
 reference: Q:/repos/ghc-proxy at ee0b3d5 (src/ read from the pinned blobs)
 bun: 1.5.0
 GHCP_REPO_ROOT=<repo> NODE_PATH="<reference>/node_modules;<temp>/pin" \
   bun docs/evidence/0007c-rewriter-number-hardening/probes/generate-validator-boundaries.ts
+GHCP_REPO_ROOT=<repo> NODE_PATH="<reference>/node_modules" \
+  bun docs/evidence/0007c-rewriter-number-hardening/probes/parse-mutation-plan.ts
+GHCP_REPO_ROOT=<repo> NODE_PATH="<reference>/node_modules" \
+  bun docs/evidence/0007c-rewriter-number-hardening/probes/check-generators.ts
 ```
 
-`generate-validator-boundaries.manifest.json` lists all 576 generated files with their sha256.
-`check-generators.json` (written by `probes/check-generators.ts`) records every probe's import
+`<temp>/pin` holds `ghc-proxy` extracted from the pinned commit, so `ghc-proxy/src/...` resolves
+without touching the working reference checkout. `generate-validator-boundaries.manifest.json` lists
+all 576 generated files with their sha256. `generators.check.json` records every probe's import
 closure: the generator imports `ghc-proxy/src/...`; `parse-mutation-plan.ts` imports
 `mdast-util-from-markdown`, `mdast-util-gfm` and `micromark-extension-gfm` and declares its two input
 files.
@@ -54,11 +58,11 @@ files.
 ## Validator parity
 
 The generated cells are the reference's own zod results. ghcp already matched all of them: on the
-first run of the 143 cells, 38 Messages, 65 Chat and 39 Responses cells passed with no divergence
-to fix, so this PR records "0 fixes" for `OpenAiChatRequestValidator` and
+first run of the 143 cells, 39 Messages, 65 Chat and 39 Responses cells passed with no divergence to
+fix, so this PR records "0 fixes" for `OpenAiChatRequestValidator` and
 `OpenAiResponsesRequestValidator` and "0 fixes" for `AnthropicMessagesRequestValidator`. The two
-`-9007199254740992` cells per field carry the two issues zod emits, in zod's order:
-`too_small` for the safe-integer bound, then `too_small` for `>=0`/`>0`.
+`-9007199254740992` cells per field carry the two issues zod emits, in zod's order: `too_small` for
+the safe-integer bound, then `too_small` for `>=0`/`>0`.
 
 ## Self-test results
 
@@ -77,23 +81,40 @@ JSON verdict.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| m001 | [array-frame path capacity](0007c-rewriter-number-hardening/mutations/m001.red.trx) | not run | not run | not run | not run |
-| m002 | [depth source](0007c-rewriter-number-hardening/mutations/m002.red.trx) | not run | not run | not run | not run |
-| m003 | [shape flattening](0007c-rewriter-number-hardening/mutations/m003.red.trx) | not run | not run | not run | not run |
-| m004 | [streaming arm silence](0007c-rewriter-number-hardening/mutations/m004.red.trx) | not run | not run | not run | not run |
-| m005 | [array predicate throw](0007c-rewriter-number-hardening/mutations/m005.red.trx) | not run | not run | not run | not run |
-| m006 | [marker number text](0007c-rewriter-number-hardening/mutations/m006.red.trx) | not run | not run | not run | not run |
-| m007 | [stream clamp number text](0007c-rewriter-number-hardening/mutations/m007.red.trx) | not run | not run | not run | not run |
-| m008 | [max-token caller path](0007c-rewriter-number-hardening/mutations/m008.red.trx) | not run | not run | not run | not run |
-| m009 | [penalty caller path](0007c-rewriter-number-hardening/mutations/m009.red.trx) | not run | not run | not run | not run |
-| m010 | [issue-path analyzer plant](0007c-rewriter-number-hardening/mutations/m010.red.json) | not run | not run | not run | not run |
-| m011 | [Chat unsafe-int early return](0007c-rewriter-number-hardening/mutations/m011.red.trx) | not run | not run | not run | not run |
-| m012 | [Chat non-integer guard](0007c-rewriter-number-hardening/mutations/m012.red.trx) | not run | not run | not run | not run |
-| m013 | [Chat max_completion_tokens](0007c-rewriter-number-hardening/mutations/m013.red.trx) | not run | not run | not run | not run |
-| m014 | [Responses unsafe-int early return](0007c-rewriter-number-hardening/mutations/m014.red.trx) | not run | not run | not run | not run |
-| m015 | [compact_threshold parent path](0007c-rewriter-number-hardening/mutations/m015.red.trx) | not run | not run | not run | not run |
-| m016 | [generated fixture byte](0007c-rewriter-number-hardening/mutations/m016.red.trx) | not run | not run | not run | not run |
+| m001 | object-frame path capacity `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Frames.cs:47` | `Ghcp.CodecTests.JsonStreamRewriterTests.StreamingRewriteMatchesDomAcrossObjectFrameDepthBoundaries(64)` | [red](0007c-rewriter-number-hardening/mutations/m001.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m001.green.trx) | red |
+| m002 | depth source `tests/Ghcp.CodecTests/RewriteVocabularyMatrixTests.cs:17` | `Ghcp.CodecTests.RewriteVocabularyMatrixCoverageTests.GeneratedCasesMatchTheLiteralVocabularyFactors` | [red](0007c-rewriter-number-hardening/mutations/m002.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m002.green.trx) | red |
+| m003 | one container frame skipped `tests/Ghcp.CodecTests/VocabularyFrame.cs:27` | `Ghcp.CodecTests.RewriteVocabularyMatrixFramesTests.WrapperReachesTheCaseDepth(objects, 15)` | [red](0007c-rewriter-number-hardening/mutations/m003.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m003.green.trx) | red |
+| m004 | stream arm silent for placeholder thinking `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Arrays.cs:380` | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.RequestFixtureMatchesOracle(thinking-filter-drop-placeholder)` | [red](0007c-rewriter-number-hardening/mutations/m004.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m004.green.trx) | red |
+| m005 | array predicate throws for placeholder thinking `src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs:96` | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.StreamingPathMatchesDomPathForEveryFixture` | [red](0007c-rewriter-number-hardening/mutations/m005.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m005.green.trx) | red |
+| m006 | marker number text `src/Ghcp/Kernel/JsonRewrite/SubagentMarkerValue.cs:76` | `Ghcp.CodecTests.JsNumberSitesTests.MarkerScalarMatchesJavaScript(1E-07, 1e-7)` | [red](0007c-rewriter-number-hardening/mutations/m006.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m006.green.trx) | red |
+| m007 | stream clamp number text `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs:302` | `Ghcp.CodecTests.JsNumberSitesTests.StreamClampReemitsJavaScriptBytes(0, 1e-7, null, 1e-7)` | [red](0007c-rewriter-number-hardening/mutations/m007.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m007.green.trx) | red |
+| m008 | max-token caller path `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs:186` | `Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(max-tokens-fraction)` | [red](0007c-rewriter-number-hardening/mutations/m008.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m008.green.trx) | red |
+| m009 | penalty caller path `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs:244` | `Ghcp.CodecTests.OpenAiChatRequestValidatorTests.InvalidFixtureMatchesOracle(freq-high)` | [red](0007c-rewriter-number-hardening/mutations/m009.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m009.green.trx) | red |
+| m010 | issue-path analyzer plant `.harness/analyzers/SourceRules.fs:189` | `harness:source-literal-guard.issue-path-root` | [red](0007c-rewriter-number-hardening/mutations/m010.red.json) | [green](0007c-rewriter-number-hardening/mutations/m010.green.json) | red |
+| m011 | Chat unsafe-int early return `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs:159` | `Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(max-tokens-neg-max-minus-one)` | [red](0007c-rewriter-number-hardening/mutations/m011.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m011.green.trx) | red |
+| m012 | Chat non-integer guard inverted `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs:144` | `Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(n-neg-one)` | [red](0007c-rewriter-number-hardening/mutations/m012.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m012.green.trx) | red |
+| m013 | Chat max_completion_tokens `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.cs:202` | `Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(max-completion-tokens-fraction)` | [red](0007c-rewriter-number-hardening/mutations/m013.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m013.green.trx) | red |
+| m014 | Responses non-negative check never fires `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestValidator.Primitives.cs:192` | `Ghcp.CodecTests.ValidatorBoundaryResponsesTests.CellMatchesZodOracle(compact-threshold-neg-one)` | [red](0007c-rewriter-number-hardening/mutations/m014.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m014.green.trx) | red |
+| m015 | compact_threshold parent path `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestValidator.Root.cs:338` | `Ghcp.CodecTests.ValidatorBoundaryResponsesTests.CellMatchesZodOracle(compact-threshold-fraction)` | [red](0007c-rewriter-number-hardening/mutations/m015.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m015.green.trx) | red |
+| m016 | generated fixture byte `tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries/responses/compact-threshold-fraction.oracle.json:1` | `Ghcp.CodecTests.NumberHardeningProvenanceTests.BoundaryManifestsClaimEveryFile` | [red](0007c-rewriter-number-hardening/mutations/m016.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m016.green.trx) | red |
 
 ## Gate and CI
 
-Placeholder until the head is green; the numbers are filled from the run recorded in the PR.
+Local gate on Windows x64, `NuGetAudit=false`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`,
+`TESTINGPLATFORM_TELEMETRY_OPTOUT=1`:
+
+- `gate --group guards --json`: every guard `PASS` — `loc-guard`, `naming-guard`, `platform-guard`,
+  `slice-deps-guard`, `workflow-guard`, `filetype-guard`, `lockfile-guard`, `dependency-guard`,
+  `secret-log-guard`, `trust-guard`, `egress-guard`, `scrape-guard`, `banned-api`, `evidence-guard`,
+  `deprecated-field-guard`, `source-literal-guard` (`issue-path-root` 0/0, `number-format` 9/9),
+  `secrets` — except `self-test`, whose three `dependency-guard.CL-7` cases need the host's
+  `msalruntime-fetch` cache. That is the known host-only gap; CI runs the fetch step.
+- `gate --group tests --json`: `smoke` 44 checks `PASS`, `test-egress` 30 cases `PASS`,
+  `deprecated-field-guard-captures` 0 findings over 489 test and 3 smoke capture files. The CodecTests
+  JIT TRX reports 5205 tests with 0 goal failures: the 44 failures are the same host-only
+  `msalruntime-fetch` tests. `test-aot` cannot compare counters while the JIT run reports those host
+  failures.
+
+The CI run ids for the head are recorded in the PR; the workflow's tier-1 jobs run
+`gate --group guards --json` and `gate --group tests` after `msalruntime-fetch`, plus the 0007c
+`trx-counts --capture` step over `artifacts/counts/0007c`.

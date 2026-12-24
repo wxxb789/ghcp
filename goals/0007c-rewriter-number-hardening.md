@@ -394,12 +394,12 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
-   | Vocabulary matrix (A) | every member x 9 depths x 4 shapes; effect over body and headers; measured depth; two-executor throws | one `EnsurePathCapacity` call removed for the array frame; one depth removed from the depth source; the array-of-arrays shape flattened by one level; the streaming arm made silent for an unimplemented member |
-   | Executor split (A) | `None`, `Null`, `Falsy`, `ChatDeltaRoleDropped` on an array element, both executors | `EvaluateArrayPredicate` throws for `ChatDeltaRoleDropped` again (DOM arm deleted) |
+   | Vocabulary matrix (A) | every member x 9 depths x 4 shapes; effect over body and headers; measured depth; two-executor throws | one `EnsurePathCapacity` call removed for the object frame; one depth removed from the depth source; one container frame skipped in the shape builder (every shape flattened by one level); the streaming arm made silent for `MessagesPlaceholderThinking` |
+   | Executor split (A) | `None`, `Null`, `Falsy`, `ChatDeltaRoleDropped` on an array element, both executors | `EvaluateArrayPredicate` throws for `MessagesPlaceholderThinking` again (DOM arm deleted) |
    | Legacy JS numbers (B) | the three migrated sites over the 15 assertions of section B | the marker site reverted to `number.ToString()`; the stream clamp reverted to `clamped.ToString()` |
-   | Issue paths (C) | the 3 fixed members; rule report 0; nested `thinking.budget_tokens` path; the appended-path plant | `ValidateMaxTokens` drops the caller path (`path` -> `[]`); `ValidatePenalty` drops the caller path; `issue-path-root` accepts a parameter element (analyzer mutation in `SourceRules.fs`) |
-   | Boundary parity (D) | 143 generated cells, zod-equal details and order | early return after the unsafe `too_small` in the Chat helper; `value != Math.Truncate(value)` replaced by `false` in the Chat helper (`OpenAiChatRequestValidator.Fields.cs:144`); `max_completion_tokens` removed from the Chat field list |
-   | Responses sweep (D) | 39 cells, nested `compact_threshold` path | early return after the unsafe `too_small` in `ValidateNonNegativeInteger`; `compact_threshold` loses its parent path segment |
+   | Issue paths (C) | the 3 fixed members; rule report 0; nested `thinking.budget_tokens` path; the appended-path plant | `ValidateMaxTokens` drops the caller path (`path` -> `[]`); `ValidatePenalty` drops the caller path; `issue-path-root` stops flagging a parameter element (analyzer mutation in `SourceRules.fs`) |
+   | Boundary parity (D) | 143 generated cells, zod-equal details and order | early return after the unsafe `too_small` in the Chat helper; the Chat non-integer guard inverted (`!=` -> `==` at `OpenAiChatRequestValidator.Fields.cs:144`); `max_completion_tokens` removed from the Chat field list |
+   | Responses sweep (D) | 39 cells, nested `compact_threshold` path | the non-negative check after the unsafe `too_small` in `ValidateNonNegativeInteger` never fires; `compact_threshold` loses its parent path segment |
    | Oracle provenance | boundary manifests; plan parser manifest | one generated fixture byte edited by hand |
 
    **How the table is judged.** This goal's `probes/parse-mutation-plan.ts` parses this table and the evidence mutation

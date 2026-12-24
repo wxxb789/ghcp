@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "7f03d2d472aab07e3f13644352557dc10e4df5a2",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/NumberHardeningProvenanceTests/*\" --report-trx --report-trx-filename m016.red.trx --output detailed",
+ "mutation": {
+  "path": "tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries/responses/compact-threshold-fraction.oracle.json",
+  "line": 1,
+  "old": "{\"error\":{\"message\":\"Invalid request payload\",\"type\":\"invalid_request_error\",\"param\":\"openai.responses\",\"details\":[{\"path\":[\"context_management\",0,\"compact_threshold\"],\"message\":\"Invalid input: expected int, received number\",\"code\":\"invalid_type\",\"expected\":\"int\"}]}}",
+  "new": "{\"error\":{\"message\":\"Invalid request payload\",\"type\":\"invalid_request_error\",\"param\":\"openai.responses\",\"details\":[{\"path\":[\"context_management\",0,\"compact_threshold\"],\"message\":\"Invalid input: expected int, received number\",\"code\":\"invalid_typE\",\"expected\":\"int\"}]}}"
+ },
+ "restored": {
+  "path": "tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries/responses/compact-threshold-fraction.oracle.json",
+  "line": 1
+ }
+}

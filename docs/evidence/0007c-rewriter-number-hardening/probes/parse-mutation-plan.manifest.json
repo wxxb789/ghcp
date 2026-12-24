@@ -1,0 +1,22 @@
+{
+  "inputs": [
+    {
+      "path": "goals/0007c-rewriter-number-hardening.md",
+      "sha256": "3b98d9d0e56217a87c5b87d92f5888080060ce7396413f235b9a2369bfd48515"
+    },
+    {
+      "path": "docs/evidence/0007c-rewriter-number-hardening.md",
+      "sha256": "4c90a3a5f16255043d994f2041d78496f4d8f1468954f825a9b0562fda060e4c"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "docs/evidence/0007c-rewriter-number-hardening/probes/count-thresholds.oracle.json",
+      "sha256": "21574561122ee707e3849f959eff13ad5bf6559a2939eee6a5f3d8ba3f7dd8a6"
+    },
+    {
+      "path": "docs/evidence/0007c-rewriter-number-hardening/probes/mutation-plan.json",
+      "sha256": "600520c9d3086ac5ca2079427bf1db775285cce94237d1be8ef80554eb597bd7"
+    }
+  ]
+}

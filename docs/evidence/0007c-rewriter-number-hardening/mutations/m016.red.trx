@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="99fe40c2-b408-47ff-a178-0079bcdd4c36" name="lhan@CPC-lhan-AWGGLB 2026-12-24 12:24:57.4678036" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T12:24:56.2622388Z" queuing="2026-12-24T12:24:56.2622388Z" start="2026-12-24T12:24:56.2622388Z" finish="2026-12-24T12:24:57.4684462Z" />
+  <TestSettings name="default" id="1ff7cfb7-16f7-46b8-a07a-bc3b82ab8dfb">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_12_24_57.4678036" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="3b6470c5-c9ec-45a2-a64c-7997b284ecd4" testId="0d625e09-fed1-68bc-59df-38998fdb7924" testName="ProbesDeclareTheirInputsAndGenerators" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0432467" startTime="2026-12-24T12:24:56.6417111+00:00" endTime="2026-12-24T12:24:56.6849578+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3b6470c5-c9ec-45a2-a64c-7997b284ecd4" />
+    <UnitTestResult executionId="aa31c6fb-2dfc-4f42-bb3a-4ac3f48100e1" testId="b094a201-92aa-4814-3798-91366fb3fa45" testName="BoundaryManifestsClaimEveryFile" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3822558" startTime="2026-12-24T12:24:56.6416968+00:00" endTime="2026-12-24T12:24:57.0239526+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="aa31c6fb-2dfc-4f42-bb3a-4ac3f48100e1">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "f17bb1f842b761c83be66754701c4de2733b5c9f458c957fe4f68faaff6030c5", because tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries/responses/compact-threshold-fraction.oracle.json
+but received "bcd889b60e0b688b8d39cf427c9842b3083c849af7bcbeeeb4e42a7e5fec2c54"
+
+at Assert.That(NumberHardeningFiles.Sha256(file)).IsEqualTo(sha256!.ToLowerInvariant()).Because("tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries/responses/compact-threshold-fraction.oracle.json")</Message>
+          <StackTrace>   at Ghcp.CodecTests.NumberHardeningProvenanceTests.BoundaryManifestsClaimEveryFile(CancellationToken ct) in /_/tests/Ghcp.CodecTests/NumberHardeningProvenanceTests.cs:line 32
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ProbesDeclareTheirInputsAndGenerators" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0d625e09-fed1-68bc-59df-38998fdb7924">
+      <Execution id="3b6470c5-c9ec-45a2-a64c-7997b284ecd4" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.NumberHardeningProvenanceTests" name="ProbesDeclareTheirInputsAndGenerators" />
+    </UnitTest>
+    <UnitTest name="BoundaryManifestsClaimEveryFile" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b094a201-92aa-4814-3798-91366fb3fa45">
+      <Execution id="aa31c6fb-2dfc-4f42-bb3a-4ac3f48100e1" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.NumberHardeningProvenanceTests" name="BoundaryManifestsClaimEveryFile" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="0d625e09-fed1-68bc-59df-38998fdb7924" executionId="3b6470c5-c9ec-45a2-a64c-7997b284ecd4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b094a201-92aa-4814-3798-91366fb3fa45" executionId="aa31c6fb-2dfc-4f42-bb3a-4ac3f48100e1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="2" executed="2" passed="1" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-24T12:24:57.480999">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>
