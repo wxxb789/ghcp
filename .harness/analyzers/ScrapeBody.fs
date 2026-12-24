@@ -288,11 +288,70 @@ module ScrapeBody =
         | "System.Runtime" | "System.Private.CoreLib" | "System.Memory" | "System.IO.FileSystem" | "netstandard" -> true
         | _ -> false
 
-    let private wholeStringSpan (m: MemberFacts) (args: FSharpExpr list) =
-        m.Owner = "System.MemoryExtensions" && m.IsNamed "AsSpan" && frameworkAssembly m.Symbol
-        && (match args with [value] -> typeName value.Type = "System.String" | _ -> false)
+    let private isCharSpan (t: FSharpType) =
+        let name = typeName t
+        (name = "System.ReadOnlySpan`1" || name = "System.Span`1") && typeExists (fun entity -> entityName entity = "System.Char") t
 
-    let private inspectCall context caller inPrimitive parserInput locals (m: MemberFacts) receiver types args (at: range) =
+    /// `AsSpan` or the implicit string -> char-span conversion of one whole string.
+    let private textAdapter (m: MemberFacts) (args: FSharpExpr list) =
+        let wholeString = match args with [value] -> typeName value.Type = "System.String" | _ -> false
+        frameworkAssembly m.Symbol && wholeString
+        && ((m.Owner = "System.MemoryExtensions" && m.IsNamed "AsSpan")
+            || (m.Owner = "System.String" && m.IsNamed "op_Implicit" && isCharSpan m.Symbol.ReturnParameter.Type))
+
+    /// `+` or `String.Concat` over whole strings: the one way a gated parser's text argument is assembled.
+    let private textAssembly (m: MemberFacts) =
+        (m.Owner = "System.String" && m.IsNamed "Concat")
+        || (m.Owner = "Microsoft.FSharp.Core.Operators" && m.IsNamed "op_Addition" && isFSharpCore m.Symbol)
+
+    /// Parsers that may receive the one parsed text unwrap as their text argument; every one takes it first.
+    let private gatedParsers =
+        set [ "System.Uri.TryCreate"; "System.Net.Mail.MailAddress.TryCreate"; "System.Convert.FromBase64String"
+              "System.Convert.FromHexString"; "System.Convert.TryFromHexString"; "System.Convert.TryFromBase64String"
+              "System.Buffers.Text.Base64Url.DecodeFromChars"; "System.Buffers.Text.Base64Url.TryDecodeFromChars"
+              "System.Buffers.Text.Base64Url.IsValid"; "System.Version.TryParse"; "System.Double.TryParse"
+              "System.Text.Json.JsonDocument.Parse" ]
+
+    /// Message formatting: the only consumers of the displayed leaf.
+    let private messageFormats =
+        set [ "Microsoft.FSharp.Core.ExtraTopLevelOperators.PrintFormatToString"
+              "Microsoft.FSharp.Core.ExtraTopLevelOperators.PrintFormatToStringThen"
+              "Microsoft.FSharp.Core.ExtraTopLevelOperators.PrintFormatToStringThenFail"
+              "Microsoft.FSharp.Core.PrintfModule.PrintFormatToStringThen"
+              "Microsoft.FSharp.Core.PrintfModule.PrintFormatToStringThenFail"
+              "System.String.Format"; "System.Text.StringBuilder.Append"; "System.Text.StringBuilder.AppendLine"
+              "ScrapeModel.report" ]
+
+    let private printfFormatTypes =
+        set [ "Microsoft.FSharp.Core.PrintfFormat`4"; "Microsoft.FSharp.Core.PrintfFormat`5" ]
+
+    let private isMessageFormat (info: MemberFacts) (args: FSharpExpr list) =
+        let identity = if info.InHarness then bindingName info else info.Owner + "." + info.CompiledName
+        messageFormats.Contains identity
+        || printfFormatTypes.Contains info.Owner
+        || args |> List.exists (fun arg -> printfFormatTypes.Contains(typeName arg.Type))
+
+    /// A printf call whose format value is already built; the printer it returns is applied to the arguments.
+    let rec private isPrintfCall (expr: FSharpExpr) =
+        match expr with
+        // The printer is bound to a local before it is applied, so look through the binding.
+        | Let((_, assigned, _), _) -> isPrintfCall assigned
+        | Call(None, _, _, _, args) | CallWithWitnesses(None, _, _, _, _, args) ->
+            args |> List.exists (fun arg -> printfFormatTypes.Contains(typeName arg.Type))
+        | _ -> false
+
+    /// Which reviewed consumer an expression position admits: a gated parser's text, or a message format.
+    [<Struct>]
+    type private InputPosition =
+        { Span: bool
+          Unwrap: bool
+          Display: bool }
+
+    let private noPosition = { Span = false; Unwrap = false; Display = false }
+    let private gatedPosition = { Span = true; Unwrap = true; Display = false }
+    let private displayPosition = { Span = false; Unwrap = false; Display = true }
+
+    let private inspectCall context caller inPrimitive (position: InputPosition) locals (m: MemberFacts) receiver types args (at: range) =
         let binding = if m.InHarness then bindingName m else ""
         if m.InHarness then
             match context.Primitives.TryFind binding with
@@ -301,12 +360,21 @@ module ScrapeBody =
                    && goal0007bPrimitiveFiles.Contains context.FilePath
                    && goal0007bPrimitiveBindings.Contains binding then
                     ()
+                elif binding = "ParsedText.length" && goal0007bPrimitiveFiles.Contains context.FilePath then
+                    ()
                 else
                     addFinding context "SCRAPE.primitive-caller" at.StartLine (sprintf "primitive %s called from unlisted caller %s" binding (if caller = "" then context.CurrentBinding else caller))
             | _ -> ()
+            // The leaf's realized text leaves the typed world only through these two reviewed consumers.
+            if binding = "ParsedText.toParserInput" && not position.Unwrap then
+                addFinding context "SCRAPE.primitive-consumer" at.StartLine "the parsed text unwrap is accepted only as the text argument of a gated parser"
+            elif binding = "ParsedText.display" && not position.Display then
+                addFinding context "SCRAPE.primitive-consumer" at.StartLine "displayed parsed text is accepted only as a message-formatting argument"
+            elif binding = "ParsedText.length" && not (goal0007bPrimitiveFiles.Contains context.FilePath) then
+                addFinding context "SCRAPE.primitive-consumer" at.StartLine "the parsed text length is accepted only in the corpus harness files"
         checkProvenance context caller binding at m types
         checkProcess context locals m binding args at
-        if inPrimitive || (parserInput && wholeStringSpan m args) then None
+        if inPrimitive || (position.Span && textAdapter m args) then None
         else
             let banned = classifyBanned m receiver types args
 
@@ -337,37 +405,46 @@ module ScrapeBody =
         | TypeTest(t, _) when not inPrimitive -> inspectRegexType context t expr.Range
         | _ -> ()
 
-    let private childInputs (expr: FSharpExpr) =
+    let private childInputs (expr: FSharpExpr) : struct (int * InputPosition * FSharpExpr list) =
         // These two static parsers take full text as span arguments. Scope the adapter to the
         // direct operand: a local, slice, or any transformation inside AsSpan remains audited.
         match expr with
         | Call(None, m, _, _, (_ :: _ :: _ as args))
             when calls m "System.Reflection.Metadata.TypeName" "TryParse" && m.Assembly.SimpleName = "System.Reflection.Metadata" ->
-            struct (1, args)
+            struct (1, { noPosition with Span = true }, args)
         | Call(None, m, _, _, ([_; _; _] as args))
             when calls m "System.IO.Enumeration.FileSystemName" "MatchesSimpleExpression" && frameworkAssembly m ->
-            struct (2, args)
-        | _ -> struct (0, expr.ImmediateSubExpressions)
+            struct (2, { noPosition with Span = true }, args)
+        // A gated parser inspects the text it is given first; a message format realizes every argument it is given.
+        | Call(None, m, _, _, (_ :: _ as args)) when gatedParsers.Contains(memberOwner m + "." + m.CompiledName) ->
+            struct (1, gatedPosition, args)
+        | Call(_, m, _, _, args) when isMessageFormat (memberFacts m) args ->
+            struct (expr.ImmediateSubExpressions.Length, displayPosition, expr.ImmediateSubExpressions)
+        | Application(fn, _, args) when not args.IsEmpty && isPrintfCall fn ->
+            struct (args.Length, displayPosition, args)
+        | NewObject(m, _, args) when printfFormatTypes.Contains(memberOwner m) ->
+            struct (args.Length, displayPosition, args)
+        | _ -> struct (0, noPosition, expr.ImmediateSubExpressions)
 
-    let rec private walk context caller inPrimitive (locals: BodyLocals) hasByteAliases parserInput (expr: FSharpExpr) : (string * range) list =
+    let rec private walk context caller inPrimitive (locals: BodyLocals) hasByteAliases (position: InputPosition) (expr: FSharpExpr) : (string * range) list =
         match expr with
         | Let((v, assigned, _), result) ->
             let mutableBinding = v.IsMutable
             match assigned with
             // FCS creates an out slot before an omitted byref argument. It is not a source-level parser leaf.
             | DefaultValue t when mutableBinding && v.IsCompilerGenerated && typeName t = "System.Text.Json.JsonElement" ->
-                walk context caller inPrimitive locals hasByteAliases false result
+                walk context caller inPrimitive locals hasByteAliases noPosition result
             | _ ->
-                let origins = walk context caller inPrimitive locals hasByteAliases false assigned
+                let origins = walk context caller inPrimitive locals hasByteAliases noPosition assigned
                 if not mutableBinding || not origins.IsEmpty then
                     locals.[v] <- struct ((if mutableBinding then ValueNone else ValueSome assigned), origins)
-                    let output = walk context caller inPrimitive locals (hasByteAliases || not origins.IsEmpty) false result
+                    let output = walk context caller inPrimitive locals (hasByteAliases || not origins.IsEmpty) noPosition result
                     locals.Remove v |> ignore
                     output
-                else walk context caller inPrimitive locals hasByteAliases false result
+                else walk context caller inPrimitive locals hasByteAliases noPosition result
         | Value v ->
             if v.IsModuleValueOrMember then
-                inspectCall context caller inPrimitive false locals (memberFacts v) None [] [] expr.Range |> ignore
+                inspectCall context caller inPrimitive position locals (memberFacts v) None [] [] expr.Range |> ignore
             if not hasByteAliases then []
             else
                 match locals.TryGetValue v with
@@ -378,20 +455,38 @@ module ScrapeBody =
                 match callShape expr with
                 | Some(receiver, m, types, args) ->
                     let info = memberFacts m
-                    let banned = inspectCall context caller inPrimitive parserInput locals info receiver types args expr.Range
+                    let banned = inspectCall context caller inPrimitive position locals info receiver types args expr.Range
                     let source = if inPrimitive then None else byteSource info
                     struct (source, banned)
                 | _ ->
                     inspectExpression context caller inPrimitive expr
                     struct (None, None)
             // Walk the FCS children, not just call arguments: coercions, witnesses and other wrappers carry byte origins too.
-            let struct (adapterCount, children) = childInputs expr
-            let mutable adapters = adapterCount
+            let struct (leading, childSlot, children) = childInputs expr
+            // A span adapter or a string concatenation inside a gated text or format argument keeps the position:
+            // the leaf is still headed for the same reviewed consumer.
+            let carried, carriedSlot =
+                // A coercion, address or debug point hands the value on unchanged: boxing a format argument is one.
+                match expr with
+                | Coerce(_, _) | AddressOf _ | DebugPoint(_, _) -> true, position
+                | _ ->
+                    match callShape expr with
+                    | Some(_, m, _, args) ->
+                        let info = memberFacts m
+                        if position.Span && textAdapter info args then
+                            true, { Span = false; Unwrap = position.Unwrap; Display = position.Display }
+                        elif (position.Unwrap || position.Display) && textAssembly info then
+                            true, { Span = false; Unwrap = position.Unwrap; Display = position.Display }
+                        else
+                            false, noPosition
+                    | _ -> false, noPosition
+            let mutable index = 0
             let mutable last = []
             let mutable earlier = []
             for child in children do
-                let origins = walk context caller inPrimitive locals hasByteAliases (adapters > 0) child
-                adapters <- adapters - 1
+                let childPosition = if index < leading then childSlot elif carried then carriedSlot else noPosition
+                index <- index + 1
+                let origins = walk context caller inPrimitive locals hasByteAliases childPosition child
                 if not origins.IsEmpty then
                     if not last.IsEmpty then earlier <- last :: earlier
                     last <- origins
@@ -444,7 +539,7 @@ module ScrapeBody =
                     if regexUse body && not hasComment then
                         addFinding inner "SCRAPE.regex-comment" body.Range.StartLine (sprintf "primitive %s uses regex without a line comment explaining why" binding)
                 | _ -> ()
-                walk inner (callerIdentity inner.FilePath info) primitive.IsSome (BodyLocals()) false false body |> ignore
+                walk inner (callerIdentity inner.FilePath info) primitive.IsSome (BodyLocals()) false noPosition body |> ignore
             | FSharpImplementationFileDeclaration.InitAction(action) ->
-                walk context "" false (BodyLocals()) false false action |> ignore
+                walk context "" false (BodyLocals()) false noPosition action |> ignore
         for declaration in declarations do visit declaration

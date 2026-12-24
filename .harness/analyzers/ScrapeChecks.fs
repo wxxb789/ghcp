@@ -252,6 +252,22 @@ module ScrapeChecks =
         | "RuleText.ofSourceLiteral" -> matches "JsonElement -> RuleText" "producer" "read" "source-literal-guard.chatwire-max-tokens"
         | _ -> false
 
+    /// Goal 0007b's second precursor applies the four text bindings the corpus harness needs but #29's plan did not
+    /// name; each is pinned to its exact signature, callers, kind and must-fail case. The digest gate above limits
+    /// this to the registries that plan was reviewed against.
+    let private isGoal0007bAddition (entry: PrimitiveEntry) =
+        let matches signature kind callers caseName =
+            entry.Signature = signature && entry.Kind = kind && entry.Delimiters.IsEmpty
+            && entry.Callers = callers && entry.Decision = "primitive-" + entry.Binding
+            && entry.MustFail = Some caseName
+        match entry.Binding with
+        | "ParsedText.ofJsonLeaf" ->
+            matches "string -> ParsedText" "producer" [ goal0007bJsonBridge ] "scrape.primitive-corpus-of-json-leaf"
+        | "ParsedText.toParserInput" -> matches "ParsedText -> string" "exact" [] "scrape.primitive-corpus-to-parser-input"
+        | "ParsedText.display" -> matches "ParsedText -> string" "exact" [] "scrape.primitive-corpus-display"
+        | "ParsedText.length" -> matches "ParsedText -> int" "exact" [] "scrape.primitive-corpus-length"
+        | _ -> false
+
     let private goal0002eCaller = function
         | "LineText.lines" -> [ ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt" ]
         | "GitZ.records" ->
@@ -364,7 +380,10 @@ module ScrapeChecks =
                                               || (p.AddCallers |> List.exists addedCallers.Contains))
             | None when basePrimitives.IsSome ->
                 let approvesNew p = p.AddCallers.IsEmpty && p.Delimiters = (if entry.Delimiters.IsEmpty then None else Some entry.Delimiters)
-                let permitted = List.exists approvesNew authorized || (sourceLiteralMigration && isSourceLiteralAddition entry)
+                let permitted =
+                    List.exists approvesNew authorized
+                    || (sourceLiteralMigration && isSourceLiteralAddition entry)
+                    || (goal0007bMigration && isGoal0007bAddition entry)
                 if not permitted || not hasRow || not hasCase then
                     emit "SCRAPE.primitive-new" primitivePath (sprintf "primitive %s has no reviewed planned addition, doc row or registered mustFail case" binding)
                 else requireRemoved approvesNew

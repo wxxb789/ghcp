@@ -478,6 +478,44 @@
       "reason": "Planted secret fixture constructor.",
       "decision": "primitive-SecretValue.ofPlantedFixture",
       "mustFail": "prim.secretvalue-of-planted-fixture"
+    },
+    {
+      "binding": "ParsedText.ofJsonLeaf",
+      "signature": "string -> ParsedText",
+      "callers": [
+        ".harness/CorpusJson.fs:Ghcp.Harness.CorpusJson.parseElement"
+      ],
+      "kind": "producer",
+      "reason": "Leaf the corpus parser read straight out of the document (the Utf8JsonReader/JsonElement string and the property name); only CorpusJson calls it, so no corpus site wraps a string it built itself.",
+      "decision": "primitive-ParsedText.ofJsonLeaf",
+      "mustFail": "scrape.primitive-corpus-of-json-leaf"
+    },
+    {
+      "binding": "ParsedText.toParserInput",
+      "signature": "ParsedText -> string",
+      "callers": [],
+      "kind": "exact",
+      "reason": "The single unwrap a parsed leaf gets, accepted only as the text argument of a gated parser (Uri/MailAddress creation, the Base64/Base64Url decoders, Version/Double.TryParse, JsonDocument.Parse) in the corpus harness files; every other position stays typed.",
+      "decision": "primitive-ParsedText.toParserInput",
+      "mustFail": "scrape.primitive-corpus-to-parser-input"
+    },
+    {
+      "binding": "ParsedText.display",
+      "signature": "ParsedText -> string",
+      "callers": [],
+      "kind": "exact",
+      "reason": "Realized text for a guard message only: accepted as an argument of sprintf/PrintfModule, String.Format, StringBuilder.Append/AppendLine or the guard's finding constructor; never a comparison, dictionary key, receiver, condition or another primitive argument.",
+      "decision": "primitive-ParsedText.display",
+      "mustFail": "scrape.primitive-corpus-display"
+    },
+    {
+      "binding": "ParsedText.length",
+      "signature": "ParsedText -> int",
+      "callers": [],
+      "kind": "exact",
+      "reason": "Character count of a parsed leaf, with no view of its content; accepted only in the corpus harness file set, where the guard sizes a token before decoding it.",
+      "decision": "primitive-ParsedText.length",
+      "mustFail": "scrape.primitive-corpus-length"
     }
   ]
 }

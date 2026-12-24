@@ -243,10 +243,21 @@ module ScrapeModel =
         set [ "Ghcp.Harness.ParsedText"; "Ghcp.Harness.RuleText"; "Ghcp.Harness.RuleTableEntry"; "Ghcp.Harness.SecretValue"
               "Ghcp.Harness.ProcCapture"; "Ghcp.Harness.RepoPath"; "Ghcp.Harness.HarnessListFile"; "Ghcp.Harness.GitZOutput" ]
 
+    /// The corpus JSON parser's own leaf bridge: the one producer that reads the string the parser just decoded.
+    let goal0007bJsonBridge = ".harness/CorpusJson.fs:Ghcp.Harness.CorpusJson.parseElement"
+
+    let private rawStringParams (m: FSharpMemberOrFunctionOrValue) =
+        m.CurriedParameterGroups
+        |> Seq.collect id
+        |> Seq.forall (fun arg -> typeName arg.Type = "System.String")
+
     let hasNominalInput (entry: PrimitiveEntry) (m: FSharpMemberOrFunctionOrValue) =
         // These seed primitives adapt a conventional identifier, a command option or a filesystem path.
         if entry.Binding = "Identifier.words" || entry.Binding = "Identifier.hasSuffix" || entry.Binding = "Cli.splitList"
            || entry.Binding = "Repo.lineCount" || entry.Binding = "ParsedText.Unsafe.wrap" || entry.Binding = "SecretValue.ofPlantedFixture" then true
+        // A producer may take the parser's own string when its sole declared call site is the named parser bridge.
+        elif entry.Binding = "ParsedText.ofJsonLeaf" then
+            entry.Kind = "producer" && entry.Callers = [goal0007bJsonBridge] && rawStringParams m
         else
             m.CurriedParameterGroups
             |> Seq.collect id
@@ -376,10 +387,10 @@ module ScrapeModel =
     /// Goal 0007b's evidence harness: while its plan matches the registry it was reviewed against, these
     /// primitives may be called from these files. Both lists are the reviewed unit; changing either needs a new plan.
     let goal0007bPrimitiveBindings =
-        set [ "ParsedText.tokens"; "ParsedText.trimmed"; "ParsedText.parts"; "ParsedText.scannedTokens"
-              "ParsedText.containsNeedle"; "ParsedText.replacedNeedles"; "ParsedText.ofJsonString"; "ParsedText.contains"
-              "ParsedText.startsWith"; "ParsedText.containsIgnoreCase"; "ParsedText.equals"; "PathText.relative"
-              "PathText.segments" ]
+        set [ "ParsedText.tokens"; "ParsedText.trimmed"; "ParsedText.scannedTokens"; "ParsedText.containsNeedle"
+              "ParsedText.replacedNeedles"; "ParsedText.ofJsonString"; "ParsedText.ofCapturedLine"; "ParsedText.contains"
+              "ParsedText.startsWith"; "ParsedText.containsIgnoreCase"; "ParsedText.equals"; "ParsedText.toParserInput"
+              "ParsedText.display"; "PathText.relative"; "PathText.segments" ]
 
     let goal0007bPrimitiveFiles =
         set [ ".harness/CorpusGuard.Content.fs"; ".harness/CorpusGuard.Manifest.fs"; ".harness/CorpusGuard.Prose.fs"

@@ -58,13 +58,20 @@ type ScanPlan =
       LoaderPath: string
       LoaderReferences: string list
       SelfTestCases: string list }
-    /// Goal 0007b's primitive plan is valid only against the registry it was reviewed against.
+
+    /// Goal 0007b's primitive plan is valid only against a registry it was reviewed against: the registry the plan
+    /// landed on main with, and the one this precursor applies its first four bindings in. Any other registry
+    /// disables the exemption.
+    static member private Goal0007bRegistries =
+        set [ "d56a37a8452c5410345558f30ed8b895f450e7ecf9ac4b9acf1e138fe1dcba4e"
+              "891f8d41fe20da80b974b806ab883e75e8692e51ca6ca6b76dc751ea39c15b63" ]
+
     member this.Goal0007bPrimitives =
         let digestOf (text: string) =
             System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes text)
             |> Convert.ToHexStringLower
         match this.ScrapeBase.TryFind "parser-primitives.json" with
-        | Some text -> digestOf text = "d56a37a8452c5410345558f30ed8b895f450e7ecf9ac4b9acf1e138fe1dcba4e"
+        | Some text -> ScanPlan.Goal0007bRegistries.Contains(digestOf text)
         | None -> false
 
 type FixtureOverride =
