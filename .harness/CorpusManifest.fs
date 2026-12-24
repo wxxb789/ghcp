@@ -26,9 +26,10 @@ module CorpusManifest =
         let rec loop (values: Map<string, string>) (remaining: string list) : Result<Map<string, string>, string> =
             match remaining with
             | [] -> Ok values
-            | name :: value :: tail when name.StartsWith("--", StringComparison.Ordinal) ->
+            | name :: value :: tail when ParsedText.startsWith (ParsedText.Unsafe.wrap name, RuleTable.dashes) ->
                 loop (Map.add name value values) tail
-            | name :: [] when name.StartsWith("--", StringComparison.Ordinal) -> Error("missing value for " + name)
+            | name :: [] when ParsedText.startsWith (ParsedText.Unsafe.wrap name, RuleTable.dashes) ->
+                Error("missing value for " + name)
             | value :: _ -> Error("unexpected argument: " + value)
 
         match loop Map.empty arguments with
@@ -103,10 +104,16 @@ module CorpusManifest =
                 let mutable mismatched = 0
 
                 for path, digest in outFiles do
-                    if path.StartsWith("messages/claude-code/", StringComparison.Ordinal)
-                       || path.StartsWith("count_tokens/claude-code/", StringComparison.Ordinal) then
-                        let source = Path.Combine(settings.From, path.Replace('/', Path.DirectorySeparatorChar))
-                        let destination = Path.Combine(settings.Corpus, path.Replace('/', Path.DirectorySeparatorChar))
+                    let captured (folder: string) =
+                        match PathText.segments (RepoPath.wrap path) with
+                        | first :: second :: _ ->
+                            String.Equals(first, folder, StringComparison.Ordinal)
+                            && String.Equals(second, "claude-code", StringComparison.Ordinal)
+                        | _ -> false
+
+                    if captured "messages" || captured "count_tokens" then
+                        let source = Path.Combine(settings.From, path)
+                        let destination = Path.Combine(settings.Corpus, path)
 
                         if File.Exists source then
                             Directory.CreateDirectory(Path.GetDirectoryName destination) |> ignore
@@ -125,13 +132,7 @@ module CorpusManifest =
                     let claudeCode =
                         if Directory.Exists(Path.Combine(corpus, "messages", "claude-code")) then
                             Directory.EnumerateFiles(Path.Combine(corpus, "messages", "claude-code"), "*.json")
-                            |> Seq.filter (fun path ->
-                                let name = Path.GetFileName path
-                                not (
-                                    name.EndsWith(".meta.json", StringComparison.Ordinal)
-                                    || name.EndsWith(".oracle.json", StringComparison.Ordinal)
-                                    || name.EndsWith(".out.chat.json", StringComparison.Ordinal)
-                                ))
+                            |> Seq.filter (fun path -> not (CorpusGuardModel.isSidecar path))
                             |> List.ofSeq
                         else
                             []
@@ -139,13 +140,7 @@ module CorpusManifest =
                     let countTokens =
                         if Directory.Exists(Path.Combine(corpus, "count_tokens", "claude-code")) then
                             Directory.EnumerateFiles(Path.Combine(corpus, "count_tokens", "claude-code"), "*.json")
-                            |> Seq.filter (fun path ->
-                                let name = Path.GetFileName path
-                                not (
-                                    name.Contains(".meta.", StringComparison.Ordinal)
-                                    || name.Contains(".oracle.", StringComparison.Ordinal)
-                                    || name.Contains(".out.", StringComparison.Ordinal)
-                                ))
+                            |> Seq.filter (fun path -> not (CorpusGuardModel.isSidecar path))
                             |> List.ofSeq
                         else
                             []
@@ -225,7 +220,7 @@ module CorpusManifest =
                         claudeCode
                         |> List.append countTokens
                         |> List.map (fun path ->
-                            Path.GetRelativePath(corpus, path).Replace('\\', '/'), sha256 (File.ReadAllBytes path))
+                            CorpusGuardModel.relative corpus path, sha256 (File.ReadAllBytes path))
                         |> List.sortWith (fun (left, _) (right, _) -> String.CompareOrdinal(left, right))
 
                     let target = Path.Combine(corpus, "corpus-manifest.json")

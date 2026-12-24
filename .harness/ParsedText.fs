@@ -113,6 +113,7 @@ module RuleTable =
     let hyphenArrow = entry "->"
     let hashedTilde = entry "~0"
     let hashedSlash = entry "~1"
+    let dashes = entry "--"
 
     let trustBannedNames =
         [ "X509Store"; "SslStreamCertificateContext"; "X509VerificationFlags"
