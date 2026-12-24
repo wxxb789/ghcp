@@ -18,6 +18,8 @@ public static partial class MockEndpointMap
 
     public const string MessagesPath = "/v1/messages";
 
+    public const string CountTokensPath = "/v1/messages/count_tokens";
+
     public const string ResponsesPath = "/responses";
 
     public const string ResponsesInputTokensPath = "/responses/input_tokens";

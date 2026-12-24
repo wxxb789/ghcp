@@ -31,6 +31,7 @@ module Cli =
         | ListExpectedSelfTestsCommand
         | WriteIrUnionsCommand
         | OracleRegenCommand
+        | CorpusCaptureCommand of arguments: string list
         | EvidenceClausesCommand of trxDirectory: string
         | VerifyEvidenceClausesCommand
         | TrxCountsCommand of trxDirectory: string * thresholdsPath: string * outputPath: string
@@ -404,6 +405,7 @@ module Cli =
             |> Array.toList
             |> CliRuns.reportFindings "SOURCE-LITERAL-GUARD (IR unions)"
         | OracleRegenCommand -> OracleRegen.run root [| "--check" |]
+        | CorpusCaptureCommand arguments -> CorpusCapture.run root arguments
         | EvidenceClausesCommand directory -> EvidenceClauses.run root directory
         | VerifyEvidenceClausesCommand -> EvidenceClauses.verify root
         | TrxCountsCommand(directory, thresholds, output) -> TrxCounters.run root directory thresholds output
@@ -499,6 +501,7 @@ module Cli =
                 | "self-test" -> parseSelfTest rest
                 | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
                 | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand
+                | "corpus-capture" -> Ok(CorpusCaptureCommand rest)
                 | "evidence-clauses" ->
                     match rest with
                     | [ "--trx"; directory ] -> Ok(EvidenceClausesCommand directory)
