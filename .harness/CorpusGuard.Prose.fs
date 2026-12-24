@@ -107,7 +107,7 @@ module CorpusGuardProse =
                         elif fillerEntry.IsSome then
                             findings.Add(finding "corpus-guard.prose" path pointer "a scripted prompt leaf has a prose entry")
                     elif classification.ToolResult.Contains pointer then
-                        if not (leafPasses rules.Vocabulary value.Raw) then
+                        if not (leafPasses rules.Vocabulary value.Text) then
                             if isFiller value.Raw then
                                 requireFillerEntry "corpus-guard.prose" "a tool_result filler leaf has no prose entry"
                             else

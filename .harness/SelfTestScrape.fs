@@ -47,7 +47,6 @@ module SelfTestScrape =
     let primitiveCaseNames =
         [ mintCase; listCase; gitZCaseName; statusName; markdigLiteralName
           "scrape.primitive-corpus-trimmed"
-          "scrape.primitive-corpus-parts"
           "scrape.primitive-corpus-tokens"
           "scrape.primitive-corpus-contains-needle"
           "scrape.primitive-corpus-replaced-needle"
@@ -792,15 +791,6 @@ module UnlistedCorpusCaller =
                     "ParsedText -> ParsedText"
                     "static member trimmed (value: ParsedText) : ParsedText = value"
                     "ParsedText.trimmed leaf")
-            "scrape.primitive-corpus-parts", [ "SCRAPE.primitive-caller" ],
-            lazy (
-                primitiveCallerCase
-                    root
-                    "scrape.primitive-corpus-parts"
-                    "ParsedText.parts"
-                    "ParsedText * RuleText -> string list"
-                    "static member parts (value: ParsedText, separator: RuleText) : string list = failwith \"probe\""
-                    "ParsedText.parts (leaf, separator)")
             "scrape.primitive-corpus-tokens", [ "SCRAPE.primitive-caller" ],
             lazy (
                 primitiveCallerCase

@@ -18,7 +18,11 @@ module CorpusRedact =
             [ proofRoot + "/project", ProjectRoot
               proofRoot, HomeRoot
               "proof-key-1234", Redacted ]
-          Vocabulary = set [ "plain"; "prompt"; "filler" ]
+          Vocabulary =
+              parse (Encoding.UTF8.GetBytes """["plain","prompt","filler"]""")
+              |> strings []
+              |> List.map (fun (_, leaf) -> leaf.Text)
+              |> Set.ofList
           Prompts = [ "plain prompt" ]
           PngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" }
 

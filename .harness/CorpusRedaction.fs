@@ -8,6 +8,7 @@ module CorpusRedaction =
     open System.Collections.Generic
     open System.Globalization
     open System.Text
+    open System.Text.Json
     open CorpusJson
 
     [<Literal>]
@@ -31,7 +32,7 @@ module CorpusRedaction =
     type Rules =
         { /// Ordinal replacements applied to every kept string leaf, longest search first.
           Substitutions: (string * string) list
-          Vocabulary: Set<string>
+          Vocabulary: Set<ParsedText>
           Prompts: string list
           PngBase64: string }
 
@@ -47,40 +48,29 @@ module CorpusRedaction =
           ProseBlocks: int }
 
     /// A token that is pure filler carries no client content.
-    let isFillerToken (token: string) = token = "ghcp-filler"
+    let isFillerToken (token: ParsedText) = ParsedText.equals (token, RuleTable.fillerToken)
 
-    /// Splits a leaf into tokens through the typed tokenizer. A token cannot contain the space it was split on, so
-    /// `parts` returns exactly one piece and the caller gets the realized token back.
-    let tokens (value: string) : string list =
-        ParsedText.scannedTokens (ParsedText.Unsafe.wrap value)
-        |> List.map (fun token ->
-            match ParsedText.parts (token, RuleTable.space) with
-            | [ text ] -> text
-            | _ -> "")
-
-    let private parsesAsNumber (text: string) =
+    let private parsesAsNumber (text: ParsedText) =
         let mutable parsed = 0.0
-        Double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, &parsed)
+        Double.TryParse(ParsedText.toParserInput text, NumberStyles.Float, CultureInfo.InvariantCulture, &parsed)
 
     /// A token passes the vocabulary rule: a scratch word, a number, a workspace path, or a filler word.
-    let tokenPasses (vocabulary: Set<string>) (token: string) : bool =
-        let text = ParsedText.Unsafe.wrap token
-
+    let tokenPasses (vocabulary: Set<ParsedText>) (token: ParsedText) : bool =
         // `left -> right` and `left → right` count as a number when the left side parses.
         let arrowNumber (marker: RuleText) =
-            match ParsedText.parts (text, marker) with
-            | [ left; right ] -> parsesAsNumber left && right.Length > 0
+            match ParsedText.tokens (token, marker) with
+            | [ left; right ] -> parsesAsNumber left && ParsedText.length right > 0
             | _ -> false
 
         isFillerToken token
         || parsesAsNumber token
         || vocabulary.Contains token
-        || ParsedText.startsWith (text, RuleTable.workspaceProjectRoot)
+        || ParsedText.startsWith (token, RuleTable.workspaceProjectRoot)
         || arrowNumber RuleTable.arrow
         || arrowNumber RuleTable.hyphenArrow
 
-    let leafPasses (vocabulary: Set<string>) (value: string) : bool =
-        tokens value |> List.forall (tokenPasses vocabulary)
+    let leafPasses (vocabulary: Set<ParsedText>) (value: ParsedText) : bool =
+        ParsedText.scannedTokens value |> List.forall (tokenPasses vocabulary)
 
     type Classification =
         { Prose: Map<string, string>
@@ -181,14 +171,14 @@ module CorpusRedaction =
                         fill ()
                     elif classification.UserText.Contains pointer && not (List.contains raw rules.Prompts) then
                         fill ()
-                    elif classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary raw) then
+                    elif classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary value.Text) then
                         fill ()
                     else
                         // The token rule is judged on the value that will be committed, so the guard can mirror it
                         // without ever seeing the raw text: substitute first, then decide.
                         let substituted = substitute rules value.Text
 
-                        if classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary substituted) then
+                        if classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary (ParsedText.ofJsonString (JsonDocument.Parse("\"" + substituted + "\"").RootElement))) then
                             fill ()
                         elif not (String.Equals(substituted, raw, StringComparison.Ordinal)) then
                             Some substituted

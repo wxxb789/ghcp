@@ -118,6 +118,7 @@ module RuleTable =
     let workspaceProjectRoot = entry "/workspace/project"
     let dataImagePrefix = entry "data:image/"
     let linuxPrefix = entry "linux-"
+    let fillerToken = entry "ghcp-filler"
     let usersSegment = entry "Users"
     let homeSegment = entry "home"
     let rootSegment = entry "root"
@@ -207,13 +208,6 @@ type ParsedText =
 
     /// The leaf without its surrounding whitespace.
     static member trimmed (value: ParsedText) : ParsedText = ParsedText(value.Raw.Trim())
-
-    /// The realized pieces of a parsed leaf around a lexical separator, empties kept. This is the reviewed
-    /// raw-slice escape hatch: a caller that needs a string for `Uri`, `MailAddress` or a finding message takes it
-    /// here instead of slicing the text itself.
-    static member parts (value: ParsedText, separator: RuleText) : string list =
-        let (RuleText text) = separator
-        value.Raw.Split([| text |], StringSplitOptions.None) |> Array.toList
 
     /// Ordinal substring test with a needle the rule table cannot name (the machine name, a scanned key prefix).
     static member containsNeedle (value: ParsedText, needle: string) : bool =

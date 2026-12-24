@@ -96,7 +96,7 @@ module CorpusGuard =
                             words
                             |> List.choose (fun word ->
                                 match word with
-                                | String value -> Some value.Raw
+                                | String value -> Some value.Text
                                 | _ -> None)
                             |> Set.ofList
                         | _ -> Set.empty

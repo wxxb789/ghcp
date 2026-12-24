@@ -60,11 +60,11 @@ module CorpusCaptureInputs =
                 | _ -> None })
         |> List.ofSeq
 
-    let vocabulary (fixtures: string) : Set<string> * string * JsonElement =
+    let vocabulary (fixtures: string) : Set<ParsedText> * string * JsonElement =
         let path = Path.Combine(fixtures, "capture", "scratch-vocabulary.json")
         use document = readJson path
         let root = document.RootElement
-        let words = stringList root "words" |> Set.ofList
+        let words = root.GetProperty("words").EnumerateArray() |> Seq.map ParsedText.ofJsonString |> Set.ofSeq
         let image = root.GetProperty "image"
         words, requiredString image "base64" path, root.Clone()
 
