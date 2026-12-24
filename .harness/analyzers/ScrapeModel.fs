@@ -246,6 +246,10 @@ module ScrapeModel =
     /// The corpus JSON parser's own leaf bridge: the one producer that reads the string the parser just decoded.
     let goal0007bJsonBridge = ".harness/CorpusJson.fs:Ghcp.Harness.CorpusJson.parseElement"
 
+    /// The corpus guard's finding constructor: the only message sink the displayed leaf may reach.
+    let corpusMessageSinkOwner = "Ghcp.Harness.CorpusGuardModel"
+    let corpusMessageSinkMember = "finding"
+
     let private rawStringParams (m: FSharpMemberOrFunctionOrValue) =
         m.CurriedParameterGroups
         |> Seq.collect id
@@ -391,6 +395,13 @@ module ScrapeModel =
               "ParsedText.replacedNeedles"; "ParsedText.ofJsonString"; "ParsedText.ofCapturedLine"; "ParsedText.contains"
               "ParsedText.startsWith"; "ParsedText.containsIgnoreCase"; "ParsedText.equals"; "ParsedText.toParserInput"
               "ParsedText.display"; "PathText.relative"; "PathText.segments" ]
+
+    /// Narrower than the file set: goal 0007b's capture-line producer is called only where a CLI capture is read.
+    let goal0007bBindingFiles =
+        let captureFiles =
+            set [ ".harness/CorpusCapture.fs"; ".harness/CorpusCapturePrompts.fs"
+                  ".harness/CorpusCaptureModel.fs"; ".harness/CorpusArtifacts.fs" ]
+        Map.empty |> Map.add "ParsedText.ofCapturedLine" captureFiles
 
     let goal0007bPrimitiveFiles =
         set [ ".harness/CorpusGuard.Content.fs"; ".harness/CorpusGuard.Manifest.fs"; ".harness/CorpusGuard.Prose.fs"

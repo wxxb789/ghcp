@@ -910,7 +910,8 @@ ordinal fold, so no substituted leaf re-enters a primitive); segment splitting r
 retired in favour of it. The goal branch consumes those planned entries, adding the applied entries,
 their doc rows and their must-fail self-test cases. This precursor already applies the four bindings
 the corpus harness needs but no plan can name in advance: `ParsedText.ofJsonLeaf`
-(`string -> ParsedText`, callable only from `CorpusJson.parseElement` with the parser's own result),
+(`string -> ParsedText`, callable only from `CorpusJson.parseElement` and there only with a
+`JsonProperty` name or the string value of the `JsonElement` parameter it was given),
 `ParsedText.toParserInput` (`ParsedText -> string`, the one unwrap), `ParsedText.display`
 (`ParsedText -> string`, guard messages only) and `ParsedText.length` (`ParsedText -> int`, corpus
 harness files only). Their addition is pinned to those exact signatures, callers, kinds and must-fail
@@ -924,14 +925,25 @@ contains/startsWith/containsIgnoreCase/equals/toParserInput/display`, `PathText.
 `.harness/SelfTestCorpus.fs`. It never covers `ParsedText.Unsafe.wrap`, `SecretValue.*` or a package
 producer, and `ParsedText.ofJsonLeaf` stays outside it, so the corpus files reach parsed text only
 through real producers: `ofCapturedLine` included, since its `ProcCapture` comes only from an
-approved `Proc` factory. `ParsedText.toParserInput` additionally has to sit in its reviewed position:
-the text argument of `Uri.TryCreate`, `MailAddress.TryCreate`, `Convert.FromBase64String`,
-`Convert.FromHexString`, `Convert.TryFromHexString`, `Convert.TryFromBase64String`,
-`Base64Url.DecodeFromChars`, `Base64Url.TryDecodeFromChars`, `Base64Url.IsValid`, `Version.TryParse`,
-`Double.TryParse` or `JsonDocument.Parse`, directly or through a char-span conversion or a string
-concatenation inside that argument. `ParsedText.display` has to be an argument of
-`sprintf`/`PrintfModule`, `String.Format`, `StringBuilder.Append`/`AppendLine` or the guard's finding
-call, and `ParsedText.length` stays inside the corpus file set. This repository also admits `gh` and
+approved `Proc` factory and its callers are narrowed further to the four capture files
+(`CorpusCapture`, `CorpusCapturePrompts`, `CorpusCaptureModel`, `CorpusArtifacts`).
+`ParsedText.toParserInput` additionally has to sit in its reviewed position: the text argument of
+`Uri.TryCreate`, `MailAddress.TryCreate`, `Convert.FromBase64String`, `Convert.FromHexString`,
+`Convert.TryFromHexString`, `Convert.TryFromBase64String`, `Base64Url.DecodeFromChars`,
+`Base64Url.TryDecodeFromChars`, `Base64Url.IsValid`, `Version.TryParse`, `Double.TryParse` or
+`JsonDocument.Parse`, each pinned to the framework assembly that declares it, directly or through a
+char-span conversion or a string concatenation inside that argument, or through a local bound to that
+argument and used nowhere else. A string it reassembles for `JsonDocument.Parse` may only be re-read
+into a leaf by `ParsedText.ofJsonString document.RootElement`; any other use of that document fails.
+`ParsedText.display` is accepted only inside the message argument of the corpus guard's finding
+constructor (`CorpusGuardModel.finding`), through FSharp.Core `sprintf`/`PrintfModule`,
+`String.Format` or `StringBuilder` pinned to their assemblies: the message a guard reports is the only
+thing a displayed leaf may become, and a comparison, dictionary key, receiver, condition, format
+string or other argument fails `SCRAPE.primitive-consumer`. `ParsedText.length` stays inside the
+corpus file set. Two round-trips stay out of scope and are stated limits: a gated parser that returns
+its input text (`Uri.OriginalString`) and a document parsed from the unwrap itself
+(`JsonDocument.Parse (toParserInput leaf)`), both of which a guard would have to misuse deliberately
+to launder. This repository also admits `gh` and
 `claude` as constant executables: the capture driver lists the run's artifacts through `gh` and
 launches the pinned CLI headless inside its sandbox.
 
@@ -974,10 +986,10 @@ on `GitZ.records` (reading NUL-delimited `git log --format=%H -z` output instead
 | `ParsedText.ofCapturedLine` <a id="primitive-ParsedText.ofCapturedLine"></a> | producer | captured process line producer. |
 | `ParsedText.ofSyntaxValueText` <a id="primitive-ParsedText.ofSyntaxValueText"></a> | producer | Roslyn token value-text or symbol-name leaf producer. |
 | `ParsedText.ofMarkdigLiteral` <a id="primitive-ParsedText.ofMarkdigLiteral"></a> | producer | Markdig literal content producer. |
-| `ParsedText.toParserInput` <a id="primitive-ParsedText.toParserInput"></a> | exact | the one unwrap, accepted only as the text argument of a gated parser (`Uri`/`MailAddress` creation, the Base64 and Base64Url decoders, `Version`/`Double.TryParse`, `JsonDocument.Parse`), directly or through a char-span conversion or a string concatenation inside that argument. |
-| `ParsedText.display` <a id="primitive-ParsedText.display"></a> | exact | realized text for a guard message only: an argument of `sprintf`/`PrintfModule`, `String.Format`, `StringBuilder.Append`/`AppendLine` or the guard's finding call; never a comparison, key, receiver, condition or primitive argument. |
+| `ParsedText.toParserInput` <a id="primitive-ParsedText.toParserInput"></a> | exact | the one unwrap, accepted only as the text argument of a gated parser (`Uri`/`MailAddress` creation, the Base64 and Base64Url decoders, `Version`/`Double.TryParse`, `JsonDocument.Parse`), each pinned to its framework assembly, directly or through a char-span conversion or a string concatenation inside that argument; a reassembled string is re-read only by `ParsedText.ofJsonString`. Stated limits: `Uri.OriginalString` and a document parsed from the unwrap itself. |
+| `ParsedText.display` <a id="primitive-ParsedText.display"></a> | exact | realized text for a guard message only: inside the message argument of `CorpusGuardModel.finding`, through FSharp.Core `sprintf`/`PrintfModule`, `String.Format` or `StringBuilder` pinned to their assemblies; a comparison, key, receiver, condition, format string or other argument fails. |
 | `ParsedText.length` <a id="primitive-ParsedText.length"></a> | exact | character count of a parsed leaf, taken before a decoder runs; corpus harness files only. |
-| `ParsedText.ofJsonLeaf` <a id="primitive-ParsedText.ofJsonLeaf"></a> | producer | leaf the corpus parser read from the document; callable only from `CorpusJson.parseElement` with the parser's own result. |
+| `ParsedText.ofJsonLeaf` <a id="primitive-ParsedText.ofJsonLeaf"></a> | producer | leaf the corpus parser read from the document; callable only from `CorpusJson.parseElement`, and there only with a `JsonProperty` name or a string value of the `JsonElement` parameter it was given. |
 | `ParsedText.Unsafe.wrap` <a id="primitive-ParsedText.Unsafe.wrap"></a> | producer | private constructor bridge used only by package factories. |
 | `RuleText.ofRuleTable` <a id="primitive-RuleText.ofRuleTable"></a> | producer | typed rule-table constructor. |
 | `RuleText.ofSourceLiteral` <a id="primitive-RuleText.ofSourceLiteral"></a> | producer | JSON string leaf from the source-literal rule table, accepted only in the source-rule reader. |
@@ -1031,7 +1043,8 @@ waivers remain after 0002f. Rule ids: `SCAN.host`, `SCAN.restore`, `SCAN.sdk-mis
 `primitive-removed-doc`, `primitive-doc`, `list-format`, `regex-comment`, `rule-doc`, `waiver-reason`, `waiver-grew`,
 `waiver-new`, `waiver-until`, `waiver-expired`, `waiver-stale`, `waiver-slack`; `BANNED.suppression`,
 `BANNED.justification`, `BANNED.symbols`. Stated limits: a conditional element under a property
-indirection false in every queried configuration is not seen; fixture files must compile under the
+indirection false in every queried configuration is not seen; a gated parser that returns its input
+text or a document parsed from the unwrap itself is not followed; fixture files must compile under the
 owning project settings; `.npmrc` stays on its temporary waiver until 0002f.
 
 ### Worker guidance (paste verbatim)

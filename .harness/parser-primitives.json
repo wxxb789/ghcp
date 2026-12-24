@@ -486,7 +486,7 @@
         ".harness/CorpusJson.fs:Ghcp.Harness.CorpusJson.parseElement"
       ],
       "kind": "producer",
-      "reason": "Leaf the corpus parser read straight out of the document (the Utf8JsonReader/JsonElement string and the property name); only CorpusJson calls it, so no corpus site wraps a string it built itself.",
+      "reason": "Leaf the corpus parser read straight out of the document; only CorpusJson calls it, and only with a JsonProperty name or a JsonElement string value the parser decoded, never a literal or an assembled string.",
       "decision": "primitive-ParsedText.ofJsonLeaf",
       "mustFail": "scrape.primitive-corpus-of-json-leaf"
     },
@@ -495,7 +495,7 @@
       "signature": "ParsedText -> string",
       "callers": [],
       "kind": "exact",
-      "reason": "The single unwrap a parsed leaf gets, accepted only as the text argument of a gated parser (Uri/MailAddress creation, the Base64/Base64Url decoders, Version/Double.TryParse, JsonDocument.Parse) in the corpus harness files; every other position stays typed.",
+      "reason": "The single unwrap a parsed leaf gets, accepted only as the text argument of a gated parser (Uri/MailAddress creation, the Base64/Base64Url decoders, Version/Double.TryParse, JsonDocument.Parse) pinned to its framework assembly; a reassembled string may only be re-read by ParsedText.ofJsonString, and every other position stays typed.",
       "decision": "primitive-ParsedText.toParserInput",
       "mustFail": "scrape.primitive-corpus-to-parser-input"
     },
@@ -504,7 +504,7 @@
       "signature": "ParsedText -> string",
       "callers": [],
       "kind": "exact",
-      "reason": "Realized text for a guard message only: accepted as an argument of sprintf/PrintfModule, String.Format, StringBuilder.Append/AppendLine or the guard's finding constructor; never a comparison, dictionary key, receiver, condition or another primitive argument.",
+      "reason": "Realized text for a guard message only: accepted inside the message argument of the corpus guard's finding constructor, through FSharp.Core sprintf/PrintfModule, String.Format or StringBuilder pinned to its assembly; a comparison, dictionary key, receiver, condition, format string or other argument fails.",
       "decision": "primitive-ParsedText.display",
       "mustFail": "scrape.primitive-corpus-display"
     },

@@ -32,6 +32,20 @@ module ScrapePrimitives =
             path + ":" + scope + "." + value.LogicalName
         | None -> ""
 
+    /// A short, stable description of one typed expression, for rule messages.
+    let rec describe (expr: FSharpExpr) : string =
+        match expr with
+        | Call(Some receiver, m, _, _, args) -> "method " + memberOwner m + "." + m.CompiledName + "@" + describe receiver + "/" + string args.Length
+        | Call(None, m, _, _, args) -> "static " + memberOwner m + "." + m.CompiledName + "/" + string args.Length + "(" + String.Join(",", args |> List.map describe) + ")"
+        | Value v -> "value " + (memberFacts v).Owner + "." + v.CompiledName
+        | Coerce(t, inner) -> "coerce " + typeName t + "(" + describe inner + ")"
+        | DebugPoint(_, inner) -> "debug(" + describe inner + ")"
+        | Let((v, assigned, _), result) -> "let " + v.CompiledName + "=" + describe assigned + " in " + describe result
+        | Sequential(first, last) -> "seq(" + describe first + "," + describe last + ")"
+        | Application(fn, _, args) -> "app(" + describe fn + "->" + String.Join(",", args |> List.map describe) + ")"
+        | IfThenElse(condition, yes, no) -> "if(" + describe condition + "," + describe yes + "," + describe no + ")"
+        | Const(c, _) -> "const " + string c
+        | other -> other.GetType().Name
     let pathSeparators items =
         match items with
         | [first; second] ->
@@ -135,6 +149,30 @@ module ScrapePrimitives =
             | ILFieldGet(Some node, t, "Content") -> typeName t = "Markdig.Syntax.Inlines.LiteralInline" && fromParameter node
             | AddressOf slice | Coerce(_, slice) -> markdigSlice slice
             | _ -> false
+        // The two unwraps and the count have no other shape: exactly the raw-value call (the count: its length).
+        let rec shape (expression: FSharpExpr) =
+            match expression with
+            | DebugPoint(_, inner) | Coerce(_, inner) | AddressOf inner -> shape inner
+            | _ -> definition expression
+        let rec rawValue (expression: FSharpExpr) =
+            match shape expression with
+            | Call(Some parsed, getter, _, _, getterArgs) ->
+                calls getter "Ghcp.Harness.ParsedText" "get_Raw" && fromParameter parsed
+                && getterArgs |> List.forall (fun argument -> typeName argument.Type = "Microsoft.FSharp.Core.Unit")
+            | _ -> false
+        let exactBody =
+            match entry.Binding with
+            | "ParsedText.toParserInput" | "ParsedText.display" -> rawValue body
+            | "ParsedText.length" ->
+                match shape body with
+                | Call(Some value, getter, _, _, getterArgs) ->
+                    calls getter "System.String" "get_Length" && rawValue value
+                    && getterArgs |> List.forall (fun argument -> typeName argument.Type = "Microsoft.FSharp.Core.Unit")
+                | _ -> false
+            | _ -> true
+        if not exactBody then
+            fail body ("the body must be exactly the raw-value call (the count: its character length) [" + describe (shape body) + "]")
+
         let markdigToString m = calls m "Markdig.Helpers.StringSlice" "ToString" || calls m "System.Object" "ToString"
         let fromPackageParser (expression: FSharpExpr) =
             match entry.Binding, definition expression with

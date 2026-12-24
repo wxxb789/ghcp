@@ -304,6 +304,14 @@ module ScrapeBody =
         (m.Owner = "System.String" && m.IsNamed "Concat")
         || (m.Owner = "Microsoft.FSharp.Core.Operators" && m.IsNamed "op_Addition" && isFSharpCore m.Symbol)
 
+    /// The framework assemblies that declare the gated parsers and the BCL message formatters. A harness file may
+    /// take a `System.*` namespace, but its symbols then belong to the harness assembly and never match here.
+    let private frameworkAssemblies =
+        set [ "System.Runtime"; "System.Private.CoreLib"; "System.Private.Uri"; "System.Net.Mail"; "System.Memory"
+              "System.Text.Json"; "netstandard" ]
+
+    let private frameworkSymbol (m: MemberFacts) = frameworkAssemblies.Contains m.Symbol.Assembly.SimpleName
+
     /// Parsers that may receive the one parsed text unwrap as their text argument; every one takes it first.
     let private gatedParsers =
         set [ "System.Uri.TryCreate"; "System.Net.Mail.MailAddress.TryCreate"; "System.Convert.FromBase64String"
@@ -312,44 +320,160 @@ module ScrapeBody =
               "System.Buffers.Text.Base64Url.IsValid"; "System.Version.TryParse"; "System.Double.TryParse"
               "System.Text.Json.JsonDocument.Parse" ]
 
-    /// Message formatting: the only consumers of the displayed leaf.
-    let private messageFormats =
-        set [ "Microsoft.FSharp.Core.ExtraTopLevelOperators.PrintFormatToString"
-              "Microsoft.FSharp.Core.ExtraTopLevelOperators.PrintFormatToStringThen"
-              "Microsoft.FSharp.Core.ExtraTopLevelOperators.PrintFormatToStringThenFail"
-              "Microsoft.FSharp.Core.PrintfModule.PrintFormatToStringThen"
-              "Microsoft.FSharp.Core.PrintfModule.PrintFormatToStringThenFail"
-              "System.String.Format"; "System.Text.StringBuilder.Append"; "System.Text.StringBuilder.AppendLine"
-              "ScrapeModel.report" ]
+    let private isGatedParser (info: MemberFacts) =
+        gatedParsers.Contains(info.Owner + "." + info.CompiledName) && frameworkSymbol info
+
+    /// Message formatting: FSharp.Core's printers and the two BCL string builders, each pinned to its assembly.
+    /// Any call carrying a `PrintfFormat` argument is not a message format, and neither is a `PrintfFormat` built
+    /// from the leaf: the format-string slot is an injection position.
+    let private printMembers =
+        set [ "PrintFormatToString"; "PrintFormatToStringThen"; "PrintFormatToStringThenFail" ]
+
+    let private isMessageFormatter (info: MemberFacts) =
+        (info.Owner = "System.String" && info.IsNamed "Format" && frameworkSymbol info)
+        || (info.Owner = "System.Text.StringBuilder" && (info.IsNamed "Append" || info.IsNamed "AppendLine") && frameworkSymbol info)
+        || (isFSharpCore info.Symbol
+            && (info.Owner = "Microsoft.FSharp.Core.ExtraTopLevelOperators"
+                || info.Owner = "Microsoft.FSharp.Core.PrintfModule")
+            && printMembers.Contains info.CompiledName)
+
+    /// The corpus guard's finding constructor is the only message sink the displayed leaf may reach: its last
+    /// argument is the message. The module is harness code, so the harness assembly declares it exactly once.
+    let private isMessageSink (info: MemberFacts) =
+        info.InHarness && info.Owner = corpusMessageSinkOwner && info.IsNamed corpusMessageSinkMember
 
     let private printfFormatTypes =
         set [ "Microsoft.FSharp.Core.PrintfFormat`4"; "Microsoft.FSharp.Core.PrintfFormat`5" ]
 
-    let private isMessageFormat (info: MemberFacts) (args: FSharpExpr list) =
-        let identity = if info.InHarness then bindingName info else info.Owner + "." + info.CompiledName
-        messageFormats.Contains identity
-        || printfFormatTypes.Contains info.Owner
-        || args |> List.exists (fun arg -> printfFormatTypes.Contains(typeName arg.Type))
-
-    /// A printf call whose format value is already built; the printer it returns is applied to the arguments.
+    /// A printer value the FSharp.Core print functions return: the call that built the format object.
     let rec private isPrintfCall (expr: FSharpExpr) =
         match expr with
         // The printer is bound to a local before it is applied, so look through the binding.
         | Let((_, assigned, _), _) -> isPrintfCall assigned
-        | Call(None, _, _, _, args) | CallWithWitnesses(None, _, _, _, _, args) ->
-            args |> List.exists (fun arg -> printfFormatTypes.Contains(typeName arg.Type))
+        | Call(None, m, _, _, args) | CallWithWitnesses(None, m, _, _, _, args) ->
+            isMessageFormatter (memberFacts m) && args |> List.exists (fun arg -> printfFormatTypes.Contains(typeName arg.Type))
         | _ -> false
 
-    /// Which reviewed consumer an expression position admits: a gated parser's text, or a message format.
+    /// Which reviewed consumer an expression position admits: a gated parser's text, the message argument of the
+    /// guard's finding constructor, or the document that reassembles an escaped leaf.
     [<Struct>]
     type private InputPosition =
         { Span: bool
           Unwrap: bool
-          Display: bool }
+          Display: bool
+          Document: bool }
 
-    let private noPosition = { Span = false; Unwrap = false; Display = false }
-    let private gatedPosition = { Span = true; Unwrap = true; Display = false }
-    let private displayPosition = { Span = false; Unwrap = false; Display = true }
+    let private noPosition = { Span = false; Unwrap = false; Display = false; Document = false }
+    let private gatedPosition = { noPosition with Span = true; Unwrap = true }
+    let private displayPosition = { noPosition with Display = true }
+
+    /// The JSON leaf bridge wraps a string the parser itself decoded: a property name, or an element's string
+    /// value, through the option helpers `ParsedText.ofJsonString` also accepts.
+    let private jsonLeafInput (lookup: FSharpExpr -> FSharpExpr) (expr: FSharpExpr) =
+        let decoded = ref false
+        let accepted = ref true
+        let optionHelper (m: FSharpMemberOrFunctionOrValue) = isFSharpCore m && (named m "OfObj" || named m "DefaultValue")
+        let rec audit (current: FSharpExpr) =
+            match callShape current with
+            | Some(receiver, m, _, args) when Option.isSome receiver || m.IsModuleValueOrMember ->
+                match receiver with
+                | Some source when calls m "System.Text.Json.JsonElement" "GetString" && typeName source.Type = "System.Text.Json.JsonElement" ->
+                    decoded.Value <- true
+                | Some source when calls m "System.Text.Json.JsonProperty" "get_Name" && typeName source.Type = "System.Text.Json.JsonProperty" ->
+                    decoded.Value <- true
+                | None when isFSharpCore m && (named m "op_PipeRight" || named m "op_PipeLeft" || optionHelper m) -> ()
+                | _ -> accepted.Value <- false
+                args |> List.iter audit
+            | _ ->
+                match current with
+                | Coerce(_, inner) | DebugPoint(_, inner) -> audit inner
+                | Const((:? string as value), _) when value <> "" -> accepted.Value <- false
+                | _ -> current.ImmediateSubExpressions |> List.iter audit
+        audit (lookup expr)
+        decoded.Value && accepted.Value
+
+    /// FCS appends a unit argument to property getters; it is not a source-level argument.
+    let private sourceArgs (args: FSharpExpr list) =
+        args |> List.filter (fun argument -> typeName argument.Type <> "Microsoft.FSharp.Core.Unit")
+
+    /// The text carries the one parser unwrap somewhere in the expression it was assembled from.
+    let rec private carriesUnwrap (expr: FSharpExpr) =
+        match callShape expr with
+        | Some(_, m, _, _) when bindingName (memberFacts m) = "ParsedText.toParserInput" -> true
+        | _ -> expr.ImmediateSubExpressions |> List.exists carriesUnwrap
+
+    /// A parsed document that reassembles the escaped leaf: `JsonDocument.Parse` of an assembled string.
+    let private isEscapedDocument (lookup: FSharpExpr -> FSharpExpr) (expr: FSharpExpr) =
+        let rec plain (current: FSharpExpr) =
+            match current with
+            | Coerce(_, inner) | DebugPoint(_, inner) -> plain inner
+            | _ -> current
+        match callShape (plain expr) with
+        | Some(_, parse, _, args) when calls parse "System.Text.Json.JsonDocument" "Parse" ->
+            (match sourceArgs args |> List.tryHead with
+             | Some argument ->
+                 let text = lookup argument
+                 (match text with
+                  | Call(_, assembly, _, _, _) -> textAssembly (memberFacts assembly) && carriesUnwrap text
+                  | _ -> false)
+             | None -> false)
+        | _ -> false
+
+    /// The reassembled document reaches only `ParsedText.ofJsonString document.RootElement`, plus the null-guarded
+    /// disposal its `use` binding emits.
+    let private reReadOnly (variable: FSharpMemberOrFunctionOrValue) (result: FSharpExpr) =
+        let mutable approved = false
+        let mutable other = 0
+        let isDispose (m: FSharpMemberOrFunctionOrValue) = m.CompiledName = "Dispose" || m.LogicalName = "Dispose"
+        let rec isDisposeCall (expr: FSharpExpr) =
+            match expr with
+            | Call(_, dispose, _, _, _) -> isDispose dispose
+            | IfThenElse(_, yes, no) -> isDisposeCall yes || isDisposeCall no
+            | _ -> false
+        let rec scan (disposing: bool) (expr: FSharpExpr) =
+            match expr with
+            | Call(None, m, _, _, args) when calls m "Ghcp.Harness.ParsedText" "ofJsonString" ->
+                match sourceArgs args with
+                | [ Call(Some(Value v), getter, _, _, rootArgs) ] when
+                    named getter "get_RootElement" && typeName getter.ReturnParameter.Type = "System.Text.Json.JsonElement"
+                    && (sourceArgs rootArgs).IsEmpty
+                    && v.IsEffectivelySameAs variable -> approved <- true
+                | _ -> expr.ImmediateSubExpressions |> List.iter (scan disposing)
+            // A `use` binding disposes its document, behind the null check that reads it: the only other use.
+            | Call(_, dispose, _, _, _) when isDispose dispose -> expr.ImmediateSubExpressions |> List.iter (scan true)
+            | IfThenElse(_, yes, no) when isDisposeCall yes || isDisposeCall no ->
+                expr.ImmediateSubExpressions |> List.iter (scan true)
+            | Coerce(_, inner) | DebugPoint(_, inner) -> scan disposing inner
+            | Value v when v.IsEffectivelySameAs variable -> if not disposing then other <- other + 1
+            | _ -> expr.ImmediateSubExpressions |> List.iter (scan disposing)
+        scan false result
+        approved && other = 0
+
+    /// A local is the same as writing its initializer inline when it is used exactly once, in one reviewed
+    /// position: a gated parser's text, or the message argument of the finding constructor.
+    let private singleUse (variable: FSharpMemberOrFunctionOrValue) (approved: FSharpExpr -> bool) (result: FSharpExpr) =
+        let mutable uses = 0
+        let mutable found = false
+        let rec scan (expr: FSharpExpr) =
+            match expr with
+            | Value v when v.IsEffectivelySameAs variable -> uses <- uses + 1
+            | _ ->
+                if approved expr then found <- true
+                expr.ImmediateSubExpressions |> List.iter scan
+        scan result
+        found && uses = 1
+
+    let private parserTextUse (variable: FSharpMemberOrFunctionOrValue) (expr: FSharpExpr) =
+        match callShape expr with
+        | Some(_, m, _, Value v :: _) -> v.IsEffectivelySameAs variable && isGatedParser (memberFacts m)
+        | _ -> false
+
+    let private sinkMessageUse (variable: FSharpMemberOrFunctionOrValue) (expr: FSharpExpr) =
+        match callShape expr with
+        | Some(_, m, _, args) ->
+            isMessageSink (memberFacts m)
+            && (match List.tryLast args with Some(Value v) -> v.IsEffectivelySameAs variable | _ -> false)
+        | _ -> false
 
     let private inspectCall context caller inPrimitive (position: InputPosition) locals (m: MemberFacts) receiver types args (at: range) =
         let binding = if m.InHarness then bindingName m else ""
@@ -358,7 +482,9 @@ module ScrapeBody =
             | Some entry when caller = "" || not (List.contains caller entry.Callers) ->
                 if context.Goal0007bPrimitives
                    && goal0007bPrimitiveFiles.Contains context.FilePath
-                   && goal0007bPrimitiveBindings.Contains binding then
+                   && (match goal0007bBindingFiles.TryFind binding with
+                       | Some files -> files.Contains context.FilePath
+                       | None -> goal0007bPrimitiveBindings.Contains binding) then
                     ()
                 elif binding = "ParsedText.length" && goal0007bPrimitiveFiles.Contains context.FilePath then
                     ()
@@ -369,9 +495,24 @@ module ScrapeBody =
             if binding = "ParsedText.toParserInput" && not position.Unwrap then
                 addFinding context "SCRAPE.primitive-consumer" at.StartLine "the parsed text unwrap is accepted only as the text argument of a gated parser"
             elif binding = "ParsedText.display" && not position.Display then
-                addFinding context "SCRAPE.primitive-consumer" at.StartLine "displayed parsed text is accepted only as a message-formatting argument"
+                addFinding context "SCRAPE.primitive-consumer" at.StartLine "displayed parsed text is accepted only as the message argument of the guard's finding constructor"
             elif binding = "ParsedText.length" && not (goal0007bPrimitiveFiles.Contains context.FilePath) then
                 addFinding context "SCRAPE.primitive-consumer" at.StartLine "the parsed text length is accepted only in the corpus harness files"
+            // The JSON leaf bridge wraps a string the parser decoded, never one the caller built.
+            if binding = "ParsedText.ofJsonLeaf" && not (match args with [ argument ] -> jsonLeafInput (lookupLocal locals) argument | _ -> false) then
+                addFinding context "SCRAPE.use" at.StartLine "the JSON leaf bridge wraps only a property name or string value the parser decoded"
+        // A reassembled escaped leaf is re-read into a leaf: the document may reach nothing else.
+        if m.Owner = "System.Text.Json.JsonDocument" && m.IsNamed "Parse" && not position.Document then
+            let reassembled =
+                match args with
+                | argument :: _ ->
+                    let text = lookupLocal locals argument
+                    match text with
+                    | Call(_, assembly, _, _, _) -> textAssembly (memberFacts assembly) && carriesUnwrap text
+                    | _ -> false
+                | [] -> false
+            if reassembled then
+                addFinding context "SCRAPE.primitive-consumer" at.StartLine "a parsed document that reassembles the parsed text is accepted only when ParsedText.ofJsonString re-reads it"
         checkProvenance context caller binding at m types
         checkProcess context locals m binding args at
         if inPrimitive || (position.Span && textAdapter m args) then None
@@ -405,26 +546,33 @@ module ScrapeBody =
         | TypeTest(t, _) when not inPrimitive -> inspectRegexType context t expr.Range
         | _ -> ()
 
-    let private childInputs (expr: FSharpExpr) : struct (int * InputPosition * FSharpExpr list) =
+    let private childInputs (position: InputPosition) (expr: FSharpExpr) : struct ((int -> InputPosition) * FSharpExpr list) =
+        let at (slot: InputPosition) (indexes: int list) (child: int) = if List.contains child indexes then slot else noPosition
         // These two static parsers take full text as span arguments. Scope the adapter to the
         // direct operand: a local, slice, or any transformation inside AsSpan remains audited.
         match expr with
         | Call(None, m, _, _, (_ :: _ :: _ as args))
             when calls m "System.Reflection.Metadata.TypeName" "TryParse" && m.Assembly.SimpleName = "System.Reflection.Metadata" ->
-            struct (1, { noPosition with Span = true }, args)
+            struct (at { noPosition with Span = true } [ 0 ], args)
         | Call(None, m, _, _, ([_; _; _] as args))
             when calls m "System.IO.Enumeration.FileSystemName" "MatchesSimpleExpression" && frameworkAssembly m ->
-            struct (2, { noPosition with Span = true }, args)
-        // A gated parser inspects the text it is given first; a message format realizes every argument it is given.
-        | Call(None, m, _, _, (_ :: _ as args)) when gatedParsers.Contains(memberOwner m + "." + m.CompiledName) ->
-            struct (1, gatedPosition, args)
-        | Call(_, m, _, _, args) when isMessageFormat (memberFacts m) args ->
-            struct (expr.ImmediateSubExpressions.Length, displayPosition, expr.ImmediateSubExpressions)
-        | Application(fn, _, args) when not args.IsEmpty && isPrintfCall fn ->
-            struct (args.Length, displayPosition, args)
+            struct (at { noPosition with Span = true } [ 0; 1 ], args)
+        // A gated parser inspects the text it is given first. A message format realizes its value arguments only
+        // inside the message argument of the finding constructor, and never its format string.
+        | Call(None, m, _, _, (_ :: _ as args)) when isGatedParser (memberFacts m) ->
+            struct (at gatedPosition [ 0 ], args)
+        | Call(None, m, _, _, args) when isMessageSink (memberFacts m) ->
+            struct (at displayPosition [ args.Length - 1 ], args)
+        | Call(_, m, _, _, args) when isMessageFormatter (memberFacts m) ->
+            let info = memberFacts m
+            let formatSlot = if info.Owner = "System.String" then 1 else 0
+            struct ((fun child -> if position.Display && child >= formatSlot then displayPosition else noPosition), args)
+        | Application(fn, _, (_ :: _ as args)) when isPrintfCall fn ->
+            struct ((fun child -> if child = 0 || not position.Display then noPosition else displayPosition), expr.ImmediateSubExpressions)
+        // A format object built from the leaf is a format-string position, not a message argument.
         | NewObject(m, _, args) when printfFormatTypes.Contains(memberOwner m) ->
-            struct (args.Length, displayPosition, args)
-        | _ -> struct (0, noPosition, expr.ImmediateSubExpressions)
+            struct ((fun _ -> noPosition), args)
+        | _ -> struct ((fun _ -> noPosition), expr.ImmediateSubExpressions)
 
     let rec private walk context caller inPrimitive (locals: BodyLocals) hasByteAliases (position: InputPosition) (expr: FSharpExpr) : (string * range) list =
         match expr with
@@ -435,7 +583,15 @@ module ScrapeBody =
             | DefaultValue t when mutableBinding && v.IsCompilerGenerated && typeName t = "System.Text.Json.JsonElement" ->
                 walk context caller inPrimitive locals hasByteAliases noPosition result
             | _ ->
-                let origins = walk context caller inPrimitive locals hasByteAliases noPosition assigned
+                // A local used once in a reviewed position is the same as its inline initializer; a document that
+                // reassembles the escaped leaf is walked as the one approved re-read.
+                let lookup = lookupLocal locals
+                let slot =
+                    if isEscapedDocument lookup assigned && reReadOnly v result then { noPosition with Document = true }
+                    elif singleUse v (parserTextUse v) result then gatedPosition
+                    elif singleUse v (sinkMessageUse v) result then displayPosition
+                    else noPosition
+                let origins = walk context caller inPrimitive locals hasByteAliases slot assigned
                 if not mutableBinding || not origins.IsEmpty then
                     locals.[v] <- struct ((if mutableBinding then ValueNone else ValueSome assigned), origins)
                     let output = walk context caller inPrimitive locals (hasByteAliases || not origins.IsEmpty) noPosition result
@@ -462,21 +618,23 @@ module ScrapeBody =
                     inspectExpression context caller inPrimitive expr
                     struct (None, None)
             // Walk the FCS children, not just call arguments: coercions, witnesses and other wrappers carry byte origins too.
-            let struct (leading, childSlot, children) = childInputs expr
+            let struct (childPositionAt, children) = childInputs position expr
             // A span adapter or a string concatenation inside a gated text or format argument keeps the position:
             // the leaf is still headed for the same reviewed consumer.
             let carried, carriedSlot =
                 // A coercion, address or debug point hands the value on unchanged: boxing a format argument is one.
                 match expr with
                 | Coerce(_, _) | AddressOf _ | DebugPoint(_, _) -> true, position
+                // A parameter array carries the message argument of an overload that spreads it.
+                | NewArray(_, _) -> true, position
                 | _ ->
                     match callShape expr with
                     | Some(_, m, _, args) ->
                         let info = memberFacts m
                         if position.Span && textAdapter info args then
-                            true, { Span = false; Unwrap = position.Unwrap; Display = position.Display }
+                            true, { position with Span = false }
                         elif (position.Unwrap || position.Display) && textAssembly info then
-                            true, { Span = false; Unwrap = position.Unwrap; Display = position.Display }
+                            true, { position with Span = false }
                         else
                             false, noPosition
                     | _ -> false, noPosition
@@ -484,7 +642,7 @@ module ScrapeBody =
             let mutable last = []
             let mutable earlier = []
             for child in children do
-                let childPosition = if index < leading then childSlot elif carried then carriedSlot else noPosition
+                let childPosition = if carried then carriedSlot else childPositionAt index
                 index <- index + 1
                 let origins = walk context caller inPrimitive locals hasByteAliases childPosition child
                 if not origins.IsEmpty then

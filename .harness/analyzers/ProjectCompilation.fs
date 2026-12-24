@@ -64,7 +64,7 @@ type ScanPlan =
     /// disables the exemption.
     static member private Goal0007bRegistries =
         set [ "d56a37a8452c5410345558f30ed8b895f450e7ecf9ac4b9acf1e138fe1dcba4e"
-              "891f8d41fe20da80b974b806ab883e75e8692e51ca6ca6b76dc751ea39c15b63" ]
+              "f815514d818a4fbe438e8ca399da2e4f78bd269b64b401bdeccaa3c4252c4e65" ]
 
     member this.Goal0007bPrimitives =
         let digestOf (text: string) =
