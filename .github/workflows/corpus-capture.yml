@@ -106,3 +106,13 @@ jobs:
           name: corpus-capture-log
           path: ${{ runner.temp }}/log
           retention-days: 7
+
+  probe:
+    name: probe
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: List published versions
+        run: |
+          curl -s -m 60 "https://registry.npmjs.org/@anthropic-ai%2fclaude-code" -o "$RUNNER_TEMP/cc.json"
+          jq -r '.versions | keys | .[]' "$RUNNER_TEMP/cc.json" | sort -V | tail -80
