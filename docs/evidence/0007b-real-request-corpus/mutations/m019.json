@@ -4,12 +4,12 @@
   "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-capture.only-get-root --json docs/evidence/0007b-real-request-corpus/mutations/m019.red.json",
   "mutation": {
     "path": ".harness/CorpusCapture.fs",
-    "line": 50,
+    "line": 60,
     "old": "            if served then",
     "new": "            if false then"
   },
   "restored": {
     "path": ".harness/CorpusCapture.fs",
-    "line": 50
+    "line": 60
   }
 }
