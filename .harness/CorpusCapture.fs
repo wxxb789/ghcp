@@ -374,7 +374,7 @@ module CorpusCapture =
             info.Environment.[name] <- value
 
         if prompt.AttachedImage.IsSome then
-            for argument in [ "-p"; "--input-format"; "stream-json"; "--output-format"; "stream-json" ] do
+            for argument in [ "-p"; "--verbose"; "--input-format"; "stream-json"; "--output-format"; "stream-json" ] do
                 info.ArgumentList.Add argument
         else
             info.ArgumentList.Add "-p"
@@ -473,7 +473,13 @@ module CorpusCapture =
             writer.WriteEndObject()
             writer.Flush())
 
+        let directory = Path.GetDirectoryName path
+
+        if not (String.IsNullOrEmpty directory) then
+            Directory.CreateDirectory directory |> ignore
+
         File.WriteAllBytes(path, buffer.ToArray())
+        printfn "corpus-capture: enforcement=%s" (Encoding.UTF8.GetString(buffer.ToArray()))
 
     let private writeCaptureRecord (outputDirectory: string) (scratchDeleted: bool) (rawFilesWritten: int) : unit =
         let files =
