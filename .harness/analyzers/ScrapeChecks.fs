@@ -283,11 +283,7 @@ module ScrapeChecks =
         // Goal 0007b plans its evidence-harness text primitives before the code that uses them lands: the planned
         // entries arrive on main, the applied entries and their mustFail cases arrive on the goal branch. The
         // exemption is valid only against the registry this plan was reviewed against.
-        let goal0007bMigration =
-            plan.ScrapeBase.TryFind (Path.GetFileName primitivePath)
-            |> Option.exists (fun original ->
-                let digest = original |> Encoding.UTF8.GetBytes |> SHA256.HashData |> Convert.ToHexStringLower
-                digest = "d56a37a8452c5410345558f30ed8b895f450e7ecf9ac4b9acf1e138fe1dcba4e")
+        let goal0007bMigration = plan.Goal0007bPrimitives
         let docs = readRuleDocs root plan.FixtureMode findings
         let caseNames = Set.ofList plan.SelfTestCases
         let isPlannedGoal goal = goal = "0002e" || goal = "0002f" || goal = "0007b"
@@ -358,12 +354,9 @@ module ScrapeChecks =
                     else allowedCallers
                 let changedDelimiters = entry.Delimiters <> old.Delimiters
                 let allowedDelimiters = authorized |> List.exists (fun x -> x.Delimiters = Some entry.Delimiters)
-                // Goal 0007b's reviewed plan authorizes caller growth for the listed bindings only; the call sites
-                // themselves are checked against the listed files in ScrapeBody.
-                let callersAuthorized =
-                    Set.isSubset addedCallers allowedCallers
-                    || (goal0007bMigration && not addedCallers.IsEmpty
-                        && goal0007bPrimitiveBindings.Contains binding)
+                // Registry callers grow only through reviewed planned entries. Goal 0007b's own growth is authorized
+                // at the call site, where the file and binding sets are checked under the same digest gate.
+                let callersAuthorized = Set.isSubset addedCallers allowedCallers
                 if not callersAuthorized || (changedDelimiters && not allowedDelimiters)
                    || entry.Signature <> old.Signature || entry.Kind <> old.Kind then
                     emit "SCRAPE.primitive-widened" primitivePath (sprintf "primitive %s widened beyond its reviewed base entry" binding)

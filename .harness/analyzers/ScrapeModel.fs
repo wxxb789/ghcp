@@ -51,7 +51,8 @@ module ScrapeModel =
           CurrentBinding: string
           Parameters: FSharpMemberOrFunctionOrValue list
           CompilerGenerated: bool
-          LineComments: range list }
+          LineComments: range list
+          Goal0007bPrimitives: bool }
 
     let primitivePath = ".harness/parser-primitives.json"
     let plannedPath = ".harness/parser-primitives-planned.json"
@@ -376,7 +377,7 @@ module ScrapeModel =
     /// primitives may be called from these files. Both lists are the reviewed unit; changing either needs a new plan.
     let goal0007bPrimitiveBindings =
         set [ "ParsedText.tokens"; "ParsedText.trimmed"; "ParsedText.parts"; "ParsedText.scannedTokens"
-              "ParsedText.containsNeedle"; "ParsedText.replacedNeedle"; "ParsedText.ofJsonString"; "ParsedText.contains"
+              "ParsedText.containsNeedle"; "ParsedText.replacedNeedles"; "ParsedText.ofJsonString"; "ParsedText.contains"
               "ParsedText.startsWith"; "ParsedText.containsIgnoreCase"; "ParsedText.equals"; "PathText.relative"
               "PathText.segments" ]
 

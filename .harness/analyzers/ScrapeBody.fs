@@ -713,7 +713,9 @@ module ScrapeBody =
         if m.InHarness then
             match context.Primitives.TryFind binding with
             | Some entry when caller = "" || not (List.contains caller entry.Callers) ->
-                if goal0007bPrimitiveFiles.Contains context.FilePath && goal0007bPrimitiveBindings.Contains binding then
+                if context.Goal0007bPrimitives
+                   && goal0007bPrimitiveFiles.Contains context.FilePath
+                   && goal0007bPrimitiveBindings.Contains binding then
                     ()
                 else
                     addFinding context "SCRAPE.primitive-caller" at.StartLine (sprintf "primitive %s called from unlisted caller %s" binding (if caller = "" then context.CurrentBinding else caller))
