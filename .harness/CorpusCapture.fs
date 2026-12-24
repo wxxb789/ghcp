@@ -34,17 +34,27 @@ module CorpusCapture =
         if not (Directory.Exists captureDirectory) then
             []
         else
+            // A capture file is a stream of top-level JSON values, so read it with Utf8JsonReader instead of
+            // splitting raw lines: no line reader, no text splitting, and the same elements the mock wrote.
             Directory.EnumerateFiles(captureDirectory, "*.jsonl")
             |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
-            |> Seq.collect (fun path -> File.ReadAllLines path |> Array.filter (fun line -> line.Length > 0) |> Array.map JsonElement.Parse)
+            |> Seq.collect (fun path ->
+                let bytes = File.ReadAllBytes path
+                let mutable reader = Utf8JsonReader(ReadOnlySpan bytes)
+                let elements = ResizeArray<JsonElement>()
+
+                while reader.Read() do
+                    if reader.TokenType = JsonTokenType.StartObject then
+                        use document = JsonDocument.ParseValue(&reader)
+                        elements.Add(document.RootElement.Clone())
+
+                elements |> List.ofSeq)
             |> List.ofSeq
 
-    /// The driver's JSONL rule: every line with `served: false` aborts the run and is listed by method and path.
-    let unlistedFromLines (lines: string list) : (string * string) list =
-        lines
-        |> List.filter (fun line -> line.Length > 0)
-        |> List.choose (fun line ->
-            let parsed = JsonElement.Parse line
+    /// The driver's rule over parsed elements: every value with `served: false` aborts the run.
+    let unlistedFromElements (elements: JsonElement list) : (string * string) list =
+        elements
+        |> List.choose (fun parsed ->
             let served = parsed.GetProperty("served").GetBoolean()
 
             if served then
@@ -54,6 +64,13 @@ module CorpusCapture =
                     parsed.GetProperty("method").GetString() |> Option.ofObj |> Option.defaultValue "",
                     parsed.GetProperty("path").GetString() |> Option.ofObj |> Option.defaultValue ""
                 ))
+
+    /// The driver's JSONL rule: every line with `served: false` aborts the run and is listed by method and path.
+    let unlistedFromLines (lines: string list) : (string * string) list =
+        lines
+        |> List.filter (fun line -> line.Length > 0)
+        |> List.map JsonElement.Parse
+        |> unlistedFromElements
 
     let sha256 (bytes: byte[]) : string = Convert.ToHexStringLower(Security.Cryptography.SHA256.HashData bytes)
 
@@ -207,7 +224,7 @@ module CorpusCapture =
                 let temporary = Path.Combine(scratchRoot, "tmp")
                 let captureDirectory = Path.Combine(scratchRoot, "capture")
                 let outputDirectory = settings.OutDirectory
-                let mutable mock: Process option = None
+                let mutable mock: Proc.ChildProcess option = None
                 let mutable exitCode = 1
 
                 try
@@ -344,20 +361,12 @@ module CorpusCapture =
                                             line.GetProperty("body").GetString() |> Option.ofObj |> Option.defaultValue ""
                                         ) }
 
-                        mock |> Option.iter (fun child ->
-                            try
-                                child.Kill true
-                            with _ ->
-                                ())
-
+                        mock |> Option.iter Proc.stopChild
                         mock <- None
 
                         let unlisted =
-                            Directory.EnumerateFiles(captureDirectory, "*.jsonl")
-                            |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
-                            |> Seq.collect File.ReadAllLines
-                            |> List.ofSeq
-                            |> unlistedFromLines
+                            readCaptureLines captureDirectory
+                            |> unlistedFromElements
                             |> List.map (fun (method, path) -> method + " " + path)
 
                         if not unlisted.IsEmpty then
@@ -449,13 +458,7 @@ module CorpusCapture =
                     error ex.Message
 
                 match mock with
-                | Some child ->
-                    try
-                        child.Kill true
-                    with _ ->
-                        ()
-
-                    child.Dispose()
+                | Some child -> Proc.stopChild child
                 | None -> ()
 
                 exitCode

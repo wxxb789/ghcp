@@ -100,7 +100,7 @@ module CorpusCaptureInputs =
 
     // ------------------------------------------------------------------- mock
 
-    let startMock (root: string) (project: string) (port: int) (script: string) (capture: string) : Process =
+    let startMock (root: string) (project: string) (port: int) (script: string) (capture: string) : Proc.ChildProcess =
         let candidate =
             Directory.EnumerateFiles(Path.Combine(root, "tools", "Ghcp.MockUpstream", "bin", "Release"), "ghcp-mock.dll", SearchOption.AllDirectories)
             |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
@@ -111,21 +111,18 @@ module CorpusCaptureInputs =
             | [] -> failwith "the capture mock has not been built: tools/Ghcp.MockUpstream/bin/Release/*/ghcp-mock.dll is missing"
             | first :: _ -> first
 
-        let info = ProcessStartInfo "dotnet"
-        info.UseShellExecute <- false
-        info.WorkingDirectory <- root
-        for argument in
+        Proc.startBackgroundObserved
+            root
+            "corpus-mock"
+            [ "GHCP_MOCK_PROJECT_ROOT", Some project ]
+            "dotnet"
             [ mockLibrary
               "--port"; string port
               "--messages-script"; script
               "--capture"; capture
-              "--scenarios"; Path.Combine(root, "bench", "scenarios") ] do
-            info.ArgumentList.Add argument
-        info.Environment.["GHCP_MOCK_PROJECT_ROOT"] <- project
-        let child = new Process()
-        child.StartInfo <- info
-        if not (child.Start()) then failwith "failed to start the capture mock"
-        child
+              "--scenarios"; Path.Combine(root, "bench", "scenarios") ]
+            false
+            (fun _ _ -> ())
 
     let freePort () : int =
         let listener = new TcpListener(IPAddress.Loopback, 0)

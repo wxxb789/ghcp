@@ -20,17 +20,7 @@ module CorpusCapturePrompts =
     open CorpusCaptureModel
 
     let git (workingDirectory: string) (arguments: string list) : string =
-        let info = ProcessStartInfo "git"
-        info.UseShellExecute <- false
-        info.WorkingDirectory <- workingDirectory
-        info.RedirectStandardOutput <- true
-        info.RedirectStandardError <- true
-        for argument in arguments do
-            info.ArgumentList.Add argument
-        use child = Process.Start info
-        let stdout = child.StandardOutput.ReadToEnd()
-        child.WaitForExit()
-        stdout
+        (Proc.runCaptureIn workingDirectory "git" arguments).Stdout
 
     let scratchShas (project: string) : string list =
         git project [ "init"; "-q" ] |> ignore
