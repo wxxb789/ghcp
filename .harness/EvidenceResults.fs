@@ -422,10 +422,10 @@ module EvidenceResults =
 
     let harnessSignature (cases: HarnessCase list) : string =
         cases
-        |> List.map (fun item -> item.Name, item.Passed, item.Rule, String.Join(",", item.Rules), item.Detail)
+        |> List.map (fun item -> item.Name, item.Passed, item.NotRun, item.Rule, String.Join(",", item.Rules), item.Detail)
         |> List.sortWith compare
-        |> List.map (fun (name, passed, rule, rules, detail) ->
-            String.Join("\u001f", [| name; string passed; rule; rules; detail |]))
+        |> List.map (fun (name, passed, notRun, rule, rules, detail) ->
+            String.Join("\u001f", [| name; string passed; string notRun; rule; rules; detail |]))
         |> fun parts -> String.Join("\u001e", parts)
 
     // ---- v1 freeze manifest ----

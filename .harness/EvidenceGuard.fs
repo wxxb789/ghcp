@@ -191,14 +191,13 @@ module EvidenceGuard =
     let private logSize (path: string) : int64 =
         if File.Exists path then FileInfo(path).Length else 0L
 
-    let private checkSize (relativePath: string) (fullPath: string) (add: string -> int -> string -> unit) =
+    let private checkSize (fullPath: string) (add: string -> int -> string -> unit) =
         let size = logSize fullPath
 
         if size > 262144L then
             add "MUT.size" 0 (sprintf "log is %d bytes (limit 262144)" size)
 
     let private resolveLogCell
-        (root: string)
         (row: Row)
         (kind: string)
         (color: string)
@@ -504,8 +503,8 @@ module EvidenceGuard =
                         else
                             Error "mutation id must be a safe file name"
 
-                    let redResolved = resolveLogCell root row kind "red" row.RedCell add cited
-                    let greenResolved = resolveLogCell root row kind "green" row.GreenCell add cited
+                    let redResolved = resolveLogCell row kind "red" row.RedCell add cited
+                    let greenResolved = resolveLogCell row kind "green" row.GreenCell add cited
 
                     let redPath = redResolved |> Option.map (fun value -> Path.Combine(root, value))
                     let greenPath = greenResolved |> Option.map (fun value -> Path.Combine(root, value))
@@ -515,15 +514,15 @@ module EvidenceGuard =
                             add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
 
                     match redResolved with
-                    | Some resolved -> checkSize resolved (Path.Combine(root, resolved)) (fun rule line message -> add rule resolved line message)
+                    | Some resolved -> checkSize (Path.Combine(root, resolved)) (fun rule line message -> add rule resolved line message)
                     | None -> ()
 
                     match greenResolved with
-                    | Some resolved -> checkSize resolved (Path.Combine(root, resolved)) (fun rule line message -> add rule resolved line message)
+                    | Some resolved -> checkSize (Path.Combine(root, resolved)) (fun rule line message -> add rule resolved line message)
                     | None -> ()
 
                     if File.Exists descriptorFull then
-                        checkSize descriptorRelative descriptorFull (fun rule line message -> add rule descriptorRelative line message)
+                        checkSize descriptorFull (fun rule line message -> add rule descriptorRelative line message)
 
                     match descriptor with
                     | Ok value ->
