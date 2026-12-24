@@ -280,9 +280,17 @@ module ScrapeChecks =
             |> Option.exists (fun original ->
                 let digest = original |> Encoding.UTF8.GetBytes |> SHA256.HashData |> Convert.ToHexStringLower
                 digest = "71a22d09fb88a35811e73448a0964d9b64a37e09eaf5e8c2af579aab26992a2a")
+        // Goal 0007b plans its evidence-harness text primitives before the code that uses them lands: the planned
+        // entries arrive on main, the applied entries and their mustFail cases arrive on the goal branch. The
+        // exemption is valid only against the registry this plan was reviewed against.
+        let goal0007bMigration =
+            plan.ScrapeBase.TryFind (Path.GetFileName primitivePath)
+            |> Option.exists (fun original ->
+                let digest = original |> Encoding.UTF8.GetBytes |> SHA256.HashData |> Convert.ToHexStringLower
+                digest = "d56a37a8452c5410345558f30ed8b895f450e7ecf9ac4b9acf1e138fe1dcba4e")
         let docs = readRuleDocs root plan.FixtureMode findings
         let caseNames = Set.ofList plan.SelfTestCases
-        let isPlannedGoal goal = goal = "0002e" || goal = "0002f"
+        let isPlannedGoal goal = goal = "0002e" || goal = "0002f" || goal = "0007b"
         let goalStatuses = Dictionary<string, Result<string, string>>(StringComparer.Ordinal)
         let headStatus goal =
             match goalStatuses.TryGetValue goal with
@@ -291,6 +299,25 @@ module ScrapeChecks =
                 let status = goalStatus root goal
                 goalStatuses.Add(goal, status)
                 status
+        // Goal 0007b's evidence harness is reviewed as a unit: while the goal is in flight and its plan matches the
+        // registry it was reviewed against, the shared text primitives may gain callers from these files only.
+        let goal0007bCallerFiles =
+            set [ ".harness/CorpusGuard.Content.fs"; ".harness/CorpusGuard.Manifest.fs"; ".harness/CorpusGuard.Prose.fs"
+                  ".harness/CorpusGuardModel.fs"; ".harness/CorpusJson.fs"; ".harness/CorpusManifest.fs"
+                  ".harness/CorpusRedaction.fs"; ".harness/CorpusRedact.fs"; ".harness/CorpusArtifacts.fs"
+                  ".harness/SelfTestCorpus.fs"; ".harness/CorpusCapture.fs"; ".harness/CorpusCaptureModel.fs"
+                  ".harness/CorpusCaptureInputs.fs"; ".harness/CorpusCapturePrompts.fs" ]
+        let goal0007bCallerAuthorized (addedCallers: Set<string>) =
+            goal0007bMigration
+            && not addedCallers.IsEmpty
+            && (match headStatus "0007b" with
+                | Ok "Done" -> false
+                | _ -> true)
+            && addedCallers
+               |> Set.forall (fun caller ->
+                   match caller.IndexOf(':') with
+                   | -1 -> false
+                   | index -> goal0007bCallerFiles.Contains(caller.Substring(0, index)))
 
         let anchors = docs |> Option.map (fun doc -> doc.Anchors)
         let validReason reason decision =
@@ -351,7 +378,9 @@ module ScrapeChecks =
                     else allowedCallers
                 let changedDelimiters = entry.Delimiters <> old.Delimiters
                 let allowedDelimiters = authorized |> List.exists (fun x -> x.Delimiters = Some entry.Delimiters)
-                if not (Set.isSubset addedCallers allowedCallers) || (changedDelimiters && not allowedDelimiters)
+                let callersAuthorized =
+                    Set.isSubset addedCallers allowedCallers || goal0007bCallerAuthorized addedCallers
+                if not callersAuthorized || (changedDelimiters && not allowedDelimiters)
                    || entry.Signature <> old.Signature || entry.Kind <> old.Kind then
                     emit "SCRAPE.primitive-widened" primitivePath (sprintf "primitive %s widened beyond its reviewed base entry" binding)
                 else requireRemoved (fun p -> (changedDelimiters && p.Delimiters = Some entry.Delimiters)
@@ -373,6 +402,7 @@ module ScrapeChecks =
         | None -> ()
 
         for entry in planned do
+            let plannedByThisGoalMigration = goal0007bMigration && entry.Goal = "0007b"
             if not (isPlannedGoal entry.Goal) then
                 emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned primitive %s names an unapproved goal %s" entry.Binding entry.Goal)
             else
@@ -381,7 +411,8 @@ module ScrapeChecks =
                 | Ok _ -> ()
                 | Error message -> emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned primitive %s has invalid goal %s: %s" entry.Binding entry.Goal message)
             if (basePrimitives.IsSome || basePlanned.IsSome) && not (basePlanned |> Option.exists (List.contains entry)) then
-                emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned entry for %s grows beyond the reviewed base" entry.Binding)
+                if not plannedByThisGoalMigration then
+                    emit "SCRAPE.primitive-planned" plannedPath (sprintf "planned entry for %s grows beyond the reviewed base" entry.Binding)
 
         for waiver in waivers do
             let label =

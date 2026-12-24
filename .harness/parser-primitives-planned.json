@@ -11,6 +11,9 @@
     { "binding": "ParsedText.ofSseData", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkDone", ".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkSecretLeaks"] },
     { "binding": "ParsedText.ofUriComponent", "goal": "0002f", "addCallers": [".harness/LockfileGuard.fs:Ghcp.Harness.LockfileGuard.uiNpmrcFindings"] },
     { "binding": "LineText.lines", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.checkSecretLeaks"] },
-    { "binding": "SecretValue.ofPlantedFixture", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.plantSecret"] }
+    { "binding": "SecretValue.ofPlantedFixture", "goal": "0002f", "addCallers": [".harness/SmokeSupport.fs:Ghcp.Harness.SmokeSupport.plantSecret"] },
+    { "binding": "CorpusText.segments", "goal": "0007b" },
+    { "binding": "CorpusText.trimmed", "goal": "0007b" },
+    { "binding": "CorpusText.splitAt", "goal": "0007b" }
   ]
 }

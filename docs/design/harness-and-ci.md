@@ -898,6 +898,19 @@ Roslyn token values: it adds the `SourceRules` call sites to the existing ordina
 admits only the two dedicated typed operations below. Later registry changes still require a
 reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
 
+Goal 0007b plans its evidence-harness text primitives the same way, in two steps: this repository
+carries the planned entries for `CorpusText.segments`, `CorpusText.trimmed` and `CorpusText.splitAt`
+(goal `0007b`), and the goal branch consumes them, adding the applied entries, their doc rows and
+their must-fail self-test cases. `scrape-guard` admits a planned entry that is absent from the base
+commit only while the goal-0007b base-registry digest matches, so the exemption cannot survive a
+registry change; every other goal still needs its planned entry reviewed on the base commit first.
+The same digest- and status-gated exemption authorizes added callers of the shared text primitives
+(`ParsedText.*`, `PathText.relative`, `RepoPath.wrap`, `RuleTable.entry`) from the fourteen corpus
+harness files `.harness/Corpus*.fs` and `.harness/SelfTestCorpus.fs`, so the reviewed unit there is
+the file: the goal branch may restructure those files and may not reach any other caller.
+This repository also admits `gh` and `claude` as constant executables: the capture driver lists the
+run's artifacts through `gh` and launches the pinned CLI headless inside its sandbox.
+
 Goal 0002e makes a one-time, base-pinned registry migration (pinned to its pre-0002e
 `.harness/parser-primitives.json` SHA-256) to register `EvidenceLifecycle.mergedGoalStemsAt`
 (renamed from `mergedGoalIdsAt`) on `LineText.lines`, `GitZ.records`, `EvidenceLifecycle.stemId`
@@ -1000,7 +1013,7 @@ owning project settings; `.npmrc` stays on its temporary waiver until 0002f.
 - Never add Regex, Split, Contains, IndexOf, StartsWith/EndsWith, Substring or char loops over source text, logs or tool output.
 - String work is legal only in a named primitive from .harness/parser-primitives.json (or a ratcheted waiver with a reason and decision anchor).
 - New primitive: add doc row + must-fail self-test case + planned entry; never widen callers/delimiters without review.
-- Process calls only through Proc.* with a compile-time constant executable from dotnet/git/gitleaks/ast-grep/product binaries; no shells, grep, rg, sed, awk, jq.
+- Process calls only through Proc.* with a compile-time constant executable from dotnet/git/gitleaks/ast-grep/product binaries/gh/claude; no shells, grep, rg, sed, awk, jq.
 - F# files must be Compile items of the harness projects (or build.fsx/.harness/All.fsx); no unlisted files or ad-hoc #r paths.
 - Scanner/rule output is structured JSON/SARIF/TRX/binlog/git -z; never scrape console layout.
 - Zero-match filters fail; never accept MTP exit code 8 as success.

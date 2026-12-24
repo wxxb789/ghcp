@@ -366,7 +366,9 @@ module ScrapeBody =
         elif isPieces result && not (Set.contains entry.Binding (set ["PathText.segments"; "MsBuildList.items"; "HarnessList.read"; "Identifier.words"; "Cli.splitList"])) then
             fail body "body returns a raw split array outside an approved list primitive"
 
-    let private executables = set [ "dotnet"; "git"; "gitleaks"; "ast-grep"; "ghcp"; "ghcp.exe"; "Ghcp.CodecTests"; "Ghcp.CodecTests.exe" ]
+    // `gh` runs the artifact listing of Goal 0007b's capture run; `claude` is the pinned CLI the capture driver
+    // launches headless inside the sandbox.
+    let private executables = set [ "dotnet"; "git"; "gitleaks"; "ast-grep"; "ghcp"; "ghcp.exe"; "Ghcp.CodecTests"; "Ghcp.CodecTests.exe"; "gh"; "claude" ]
 
     let private gitForwarders =
         Map.ofList [ "Repo.gitLines", ".harness/Repo.fs"
