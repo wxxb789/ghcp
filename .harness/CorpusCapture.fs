@@ -2,7 +2,8 @@ namespace Ghcp.Harness
 
 /// The recorded-corpus driver: it refuses to run outside the enforced sandbox, drives the mock with
 /// scripted `claude -p` prompts, redacts every recorded body inside the sandbox, and publishes only the
-/// redacted tree plus `capture-record.json`.
+/// redacted tree plus `capture-record.json`. Settings live in `CorpusCaptureModel.fs`, the inputs and mock
+/// in `CorpusCaptureInputs.fs`, and the scripted runs in `CorpusCapturePrompts.fs`.
 module CorpusCapture =
 
     open System
@@ -19,407 +20,9 @@ module CorpusCapture =
     open System.Threading.Tasks
     open CorpusJson
     open CorpusRedaction
-
-    [<DllImport("libc", EntryPoint = "getuid")>]
-    extern uint32 private getuid()
-
-    [<Literal>]
-    let EgressTarget = "192.0.2.1:9"
-
-    [<Literal>]
-    let FillerUnit = "ghcp-filler "
-
-    type Enforcement =
-        { Method: string
-          Uid: uint32
-          InterfacesUp: string list
-          EgressResult: string
-          EgressElapsedMs: int }
-
-    type Prompt =
-        { Name: string
-          Text: string
-          Args: string list
-          Env: (string * string) list
-          AttachedImage: string option }
-
-    type Settings =
-        { CliPrefix: string
-          InstallPath: string
-          OutDirectory: string
-          Method: string
-          Fixtures: string
-          PromptTimeout: TimeSpan }
-
-    let private error (message: string) =
-        Console.Error.WriteLine("corpus-capture: " + message)
-
-    // ---------------------------------------------------------------- options
-
-    let private optionValue (name: string) (values: Map<string, string>) = Map.tryFind name values
-
-    let private parseArguments (arguments: string list) : Result<Settings, string> =
-        let rec loop values = function
-            | [] -> Ok values
-            | "--cli" :: value :: tail -> loop (Map.add "--cli" value values) tail
-            | "--install" :: value :: tail -> loop (Map.add "--install" value values) tail
-            | "--out" :: value :: tail -> loop (Map.add "--out" value values) tail
-            | "--method" :: value :: tail -> loop (Map.add "--method" value values) tail
-            | "--fixtures" :: value :: tail -> loop (Map.add "--fixtures" value values) tail
-            | "--prompt-timeout" :: value :: tail -> loop (Map.add "--prompt-timeout" value values) tail
-            | name :: _ when name.StartsWith("--", StringComparison.Ordinal) -> Error("unknown or incomplete option: " + name)
-            | value :: _ -> Error("unexpected argument: " + value)
-
-        match loop Map.empty arguments with
-        | Error message -> Error message
-        | Ok values ->
-            match
-                optionValue "--cli" values,
-                optionValue "--install" values,
-                optionValue "--out" values,
-                optionValue "--method" values
-            with
-            | Some cli, Some install, Some outputDirectory, Some method ->
-                let timeout =
-                    match optionValue "--prompt-timeout" values with
-                    | Some text ->
-                        match Int32.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture) with
-                        | true, seconds when seconds > 0 -> TimeSpan.FromSeconds(float seconds)
-                        | _ -> TimeSpan.FromSeconds 180.0
-                    | None -> TimeSpan.FromSeconds 180.0
-
-                Ok
-                    { CliPrefix = Path.GetFullPath cli
-                      InstallPath = Path.GetFullPath install
-                      OutDirectory = Path.GetFullPath outputDirectory
-                      Method = method
-                      Fixtures =
-                        Path.GetFullPath(
-                            defaultArg (optionValue "--fixtures" values) "tests/Ghcp.CodecTests/Fixtures/Corpus"
-                        )
-                      PromptTimeout = timeout }
-            | _ -> Error "corpus-capture requires --cli <prefix> --install <cli-install.json> --out <dir> --method <m>"
-
-    // ---------------------------------------------------------- preconditions
-
-    let private egressProbe () : string * int64 =
-        let watch = Stopwatch.StartNew()
-        use client = new TcpClient()
-        let target = IPAddress.Parse "192.0.2.1"
-
-        try
-            let connection = client.ConnectAsync(target, 9)
-
-            if connection.Wait 500 then
-                watch.Stop()
-                if connection.Status = TaskStatus.RanToCompletion then
-                    "connected", watch.ElapsedMilliseconds
-                else
-                    "refused", watch.ElapsedMilliseconds
-            else
-                watch.Stop()
-                "timeout", watch.ElapsedMilliseconds
-        with
-        | :? AggregateException ->
-            watch.Stop()
-            "refused", watch.ElapsedMilliseconds
-        | :? SocketException ->
-            watch.Stop()
-            "refused", watch.ElapsedMilliseconds
-
-    /// Every precondition is checked through an API, never by parsing command output.
-    let private preconditions (method: string) : Result<Enforcement, string list> =
-        let findings = ResizeArray<string>()
-
-        if not (OperatingSystem.IsLinux()) then
-            findings.Add "corpus-capture must run on Linux"
-
-        if Environment.IsPrivilegedProcess then
-            findings.Add "corpus-capture must run as a non-root user"
-
-        let up =
-            NetworkInterface.GetAllNetworkInterfaces()
-            |> Seq.filter (fun candidate -> candidate.OperationalStatus = OperationalStatus.Up)
-            |> Seq.toList
-
-        if up |> List.exists (fun candidate -> candidate.NetworkInterfaceType <> NetworkInterfaceType.Loopback) then
-            findings.Add(sprintf "only loopback interfaces may be up; found %s" (String.Join(", ", up |> List.map _.Name)))
-
-        let result, elapsed = egressProbe ()
-
-        if result = "connected" then
-            findings.Add "a TCP connect to 192.0.2.1:9 succeeded, so egress is not denied"
-
-        if findings.Count > 0 then
-            Error(List.ofSeq findings)
-        else
-            Ok
-                { Method = method
-                  Uid = getuid ()
-                  InterfacesUp = up |> List.map _.Name |> List.sortWith (fun left right -> String.CompareOrdinal(left, right))
-                  EgressResult = result
-                  EgressElapsedMs = int elapsed }
-
-    // ------------------------------------------------------------------ files
-
-    let private readJson (path: string) : JsonDocument = JsonDocument.Parse(File.ReadAllBytes path)
-
-    let private stringList (element: JsonElement) (name: string) : string list =
-        match element.TryGetProperty name with
-        | true, values when values.ValueKind = JsonValueKind.Array ->
-            values.EnumerateArray()
-            |> Seq.map _.GetString()
-            |> Seq.filter (fun item -> not (isNull item))
-            |> List.ofSeq
-        | _ -> []
-
-    let private requiredString (element: JsonElement) (name: string) (path: string) : string =
-        match element.TryGetProperty name with
-        | true, value when value.ValueKind = JsonValueKind.String ->
-            value.GetString() |> Option.ofObj |> Option.defaultValue ""
-        | _ -> failwithf "%s: missing string member %s" path name
-
-    let private prompts (fixtures: string) : Prompt list =
-        let path = Path.Combine(fixtures, "capture", "prompts.json")
-        use document = readJson path
-        let root = document.RootElement
-
-        root.GetProperty("prompts").EnumerateArray()
-        |> Seq.map (fun entry ->
-            let env =
-                match entry.TryGetProperty "env" with
-                | true, memberEnv when memberEnv.ValueKind = JsonValueKind.Object ->
-                    memberEnv.EnumerateObject() |> Seq.map (fun pair -> pair.Name, pair.Value.GetString() |> Option.ofObj |> Option.defaultValue "")
-                    |> List.ofSeq
-                | _ -> []
-
-            { Name = requiredString entry "name" path
-              Text = requiredString entry "text" path
-              Args = stringList entry "args"
-              Env = env
-              AttachedImage =
-                match entry.TryGetProperty "attachedImage" with
-                | true, image when image.ValueKind = JsonValueKind.String -> image.GetString() |> Option.ofObj
-                | _ -> None })
-        |> List.ofSeq
-
-    let private vocabulary (fixtures: string) : Set<string> * string * JsonElement =
-        let path = Path.Combine(fixtures, "capture", "scratch-vocabulary.json")
-        use document = readJson path
-        let root = document.RootElement
-        let words = stringList root "words" |> Set.ofList
-        let image = root.GetProperty "image"
-        words, requiredString image "base64" path, root.Clone()
-
-    /// Writes the scratch project: synthetic text files, the large file, and the 1x1 PNG.
-    let private writeScratch (project: string) (root: JsonElement) : unit =
-
-        for file in root.GetProperty("files").EnumerateArray() do
-            let relative = requiredString file "path" "scratch-vocabulary.json"
-            let target = Path.Combine(project, relative.Replace('/', Path.DirectorySeparatorChar))
-            Directory.CreateDirectory(Path.GetDirectoryName target) |> ignore
-            File.WriteAllText(target, String.Join("\n", stringList file "lines") + "\n", UTF8Encoding(false))
-
-        let large = root.GetProperty("largeFile")
-        let largePath = requiredString large "path" "scratch-vocabulary.json"
-        let lines = large.GetProperty("lines").GetInt32()
-        let wordsPerLine = large.GetProperty("wordsPerLine").GetInt32()
-        let largeTarget = Path.Combine(project, largePath.Replace('/', Path.DirectorySeparatorChar))
-        Directory.CreateDirectory(Path.GetDirectoryName largeTarget) |> ignore
-
-        let builder = StringBuilder()
-        for index in 1..lines do
-            for word in 1..wordsPerLine do
-                builder.Append("line").Append(' ').Append(index).Append(' ').Append('w').Append(word).Append(' ') |> ignore
-            builder.Append('\n') |> ignore
-
-        File.WriteAllText(largeTarget, builder.ToString(), UTF8Encoding(false))
-
-        let image = root.GetProperty("image")
-        let imagePath = requiredString image "path" "scratch-vocabulary.json"
-        let imageTarget = Path.Combine(project, imagePath.Replace('/', Path.DirectorySeparatorChar))
-        Directory.CreateDirectory(Path.GetDirectoryName imageTarget) |> ignore
-        File.WriteAllBytes(imageTarget, Convert.FromBase64String(requiredString image "base64" "scratch-vocabulary.json"))
-
-    // ------------------------------------------------------------------- mock
-
-    let private startMock (root: string) (project: string) (port: int) (script: string) (capture: string) : Process =
-        let candidate =
-            Directory.EnumerateFiles(Path.Combine(root, "tools", "Ghcp.MockUpstream", "bin", "Release"), "ghcp-mock.dll", SearchOption.AllDirectories)
-            |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
-            |> Seq.toList
-
-        let mockLibrary =
-            match candidate with
-            | [] -> failwith "the capture mock has not been built: tools/Ghcp.MockUpstream/bin/Release/*/ghcp-mock.dll is missing"
-            | first :: _ -> first
-
-        let info = ProcessStartInfo "dotnet"
-        info.UseShellExecute <- false
-        info.WorkingDirectory <- root
-        for argument in
-            [ mockLibrary
-              "--port"; string port
-              "--messages-script"; script
-              "--capture"; capture
-              "--scenarios"; Path.Combine(root, "bench", "scenarios") ] do
-            info.ArgumentList.Add argument
-        info.Environment.["GHCP_MOCK_PROJECT_ROOT"] <- project
-        let child = new Process()
-        child.StartInfo <- info
-        if not (child.Start()) then failwith "failed to start the capture mock"
-        child
-
-    let private freePort () : int =
-        let listener = new TcpListener(IPAddress.Loopback, 0)
-        listener.Start()
-        let port = (listener.LocalEndpoint :?> IPEndPoint).Port
-        listener.Stop()
-        port
-
-    let private waitForPort (port: int) : bool =
-        let watch = Stopwatch.StartNew()
-        let mutable connected = false
-
-        while not connected && watch.Elapsed < TimeSpan.FromSeconds 30.0 do
-            use client = new TcpClient()
-
-            try
-                client.Connect(IPAddress.Loopback, port)
-                connected <- client.Connected
-            with :? SocketException ->
-                Threading.Thread.Sleep 100
-
-        connected
-
-    // ---------------------------------------------------------------- prompts
-
-    let private git (workingDirectory: string) (arguments: string list) : string =
-        let info = ProcessStartInfo "git"
-        info.UseShellExecute <- false
-        info.WorkingDirectory <- workingDirectory
-        info.RedirectStandardOutput <- true
-        info.RedirectStandardError <- true
-        for argument in arguments do
-            info.ArgumentList.Add argument
-        use child = Process.Start info
-        let stdout = child.StandardOutput.ReadToEnd()
-        child.WaitForExit()
-        stdout
-
-    let private scratchShas (project: string) : string list =
-        git project [ "init"; "-q" ] |> ignore
-        git project [ "config"; "user.name"; UserName ] |> ignore
-        git project [ "config"; "user.email"; "user@example.invalid" ] |> ignore
-        git project [ "add"; "--all" ] |> ignore
-        git project [ "commit"; "-q"; "--allow-empty"; "-m"; "scratch" ] |> ignore
-
-        git project [ "rev-list"; "--all" ]
-        |> fun text -> text.Split('\n', StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
-        |> Array.filter (fun line ->
-            try
-                (Convert.FromHexString line).Length = 20
-            with :? FormatException ->
-                false)
-        |> List.ofArray
-
-    type private PromptOutcome =
-        { ExitCode: int
-          Stdout: string
-          Stderr: string
-          TimedOut: bool }
-
-    let private runPrompt
-        (settings: Settings)
-        (project: string)
-        (home: string)
-        (config: string)
-        (temporary: string)
-        (baseUrl: string)
-        (apiKey: string)
-        (prompt: Prompt)
-        : PromptOutcome =
-        let info = ProcessStartInfo(Path.Combine(settings.CliPrefix, "bin", "claude"))
-        info.UseShellExecute <- false
-        info.WorkingDirectory <- project
-        info.RedirectStandardOutput <- true
-        info.RedirectStandardError <- true
-        info.RedirectStandardInput <- prompt.AttachedImage.IsSome
-        info.Environment.Clear()
-
-        let inherited (name: string) (fallback: string) =
-            match Environment.GetEnvironmentVariable name with
-            | null -> fallback
-            | value -> value
-
-        let environment =
-            [ "PATH", inherited "PATH" "/usr/local/bin:/usr/bin:/bin"
-              "HOME", home
-              "USER", UserName
-              "LOGNAME", UserName
-              "TMPDIR", temporary
-              "LANG", "C.UTF-8"
-              "TERM", "dumb"
-              "ANTHROPIC_BASE_URL", baseUrl
-              "ANTHROPIC_API_KEY", apiKey
-              "CLAUDE_CONFIG_DIR", config
-              "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1"
-              "DISABLE_TELEMETRY", "1"
-              "DISABLE_AUTOUPDATER", "1"
-              "DISABLE_ERROR_REPORTING", "1"
-              "DISABLE_BUG_COMMAND", "1" ]
-            @ prompt.Env
-
-        for name, value in environment do
-            info.Environment.[name] <- value
-
-        if prompt.AttachedImage.IsSome then
-            for argument in [ "-p"; "--verbose"; "--input-format"; "stream-json"; "--output-format"; "stream-json" ] do
-                info.ArgumentList.Add argument
-        else
-            info.ArgumentList.Add "-p"
-            info.ArgumentList.Add prompt.Text
-            info.ArgumentList.Add "--output-format"
-            info.ArgumentList.Add "json"
-
-        info.ArgumentList.Add "--dangerously-skip-permissions"
-
-        for argument in prompt.Args do
-            info.ArgumentList.Add argument
-
-        use child = new Process()
-        child.StartInfo <- info
-        if not (child.Start()) then failwithf "failed to start claude for prompt %s" prompt.Name
-
-        if prompt.AttachedImage.IsSome then
-            let imagePath = Path.Combine(project, prompt.AttachedImage.Value.Replace('/', Path.DirectorySeparatorChar))
-            let image = Convert.ToBase64String(File.ReadAllBytes imagePath)
-
-            let message =
-                sprintf
-                    """{"type":"user","message":{"role":"user","content":[{"type":"text","text":%s},{"type":"image","source":{"type":"base64","media_type":"image/png","data":%s}}]}}"""
-                    (JsonSerializer.Serialize prompt.Text)
-                    (JsonSerializer.Serialize image)
-
-            child.StandardInput.WriteLine message
-            child.StandardInput.Close()
-
-        let stdoutTask = child.StandardOutput.ReadToEndAsync()
-        let stderrTask = child.StandardError.ReadToEndAsync()
-        let exited = child.WaitForExit(int settings.PromptTimeout.TotalMilliseconds)
-
-        if not exited then
-            try
-                child.Kill true
-            with _ ->
-                ()
-
-        { ExitCode = (if exited then child.ExitCode else -1)
-          Stdout = stdoutTask.GetAwaiter().GetResult()
-          Stderr = stderrTask.GetAwaiter().GetResult()
-          TimedOut = not exited }
-
-    // --------------------------------------------------------------- capturing
+    open CorpusCaptureModel
+    open CorpusCaptureInputs
+    open CorpusCapturePrompts
 
     type private CapturedBody =
         { Prompt: string
@@ -427,7 +30,7 @@ module CorpusCapture =
           Path: string
           Body: byte[] }
 
-    let private readCaptureLines (captureDirectory: string) : JsonElement list =
+    let readCaptureLines (captureDirectory: string) : JsonElement list =
         if not (Directory.Exists captureDirectory) then
             []
         else
@@ -452,9 +55,9 @@ module CorpusCapture =
                     parsed.GetProperty("path").GetString() |> Option.ofObj |> Option.defaultValue ""
                 ))
 
-    let private sha256 (bytes: byte[]) : string = Convert.ToHexStringLower(Security.Cryptography.SHA256.HashData bytes)
+    let sha256 (bytes: byte[]) : string = Convert.ToHexStringLower(Security.Cryptography.SHA256.HashData bytes)
 
-    let private writeEnforcement (path: string) (enforcement: Enforcement) : unit =
+    let writeEnforcement (path: string) (enforcement: Enforcement) : unit =
         let buffer = new MemoryStream()
 
         using (new Utf8JsonWriter(buffer, writerOptions)) (fun writer ->
@@ -481,7 +84,7 @@ module CorpusCapture =
         File.WriteAllBytes(path, buffer.ToArray())
         printfn "corpus-capture: enforcement=%s" (Encoding.UTF8.GetString(buffer.ToArray()))
 
-    let private writeCaptureRecord
+    let writeCaptureRecord
         (outputDirectory: string)
         (enforcement: Enforcement)
         (prose: ProseEntry list)
@@ -541,13 +144,13 @@ module CorpusCapture =
 
         File.WriteAllBytes(Path.Combine(outputDirectory, "capture-record.json"), buffer.ToArray())
 
-    let private copyFile (source: string) (destination: string) =
+    let copyFile (source: string) (destination: string) =
         Directory.CreateDirectory(Path.GetDirectoryName destination) |> ignore
         File.Copy(source, destination, overwrite = true)
 
     // -------------------------------------------------------------------- run
 
-    let private installFacts (path: string) : Map<string, JsonElement> =
+    let installFacts (path: string) : Map<string, JsonElement> =
         use document = readJson path
         let root = document.RootElement
 
@@ -558,7 +161,7 @@ module CorpusCapture =
             | _ -> None)
         |> Map.ofList
 
-    let private claudeVersionLine (settings: Settings) (project: string) (environment: (string * string) list) : string =
+    let claudeVersionLine (settings: Settings) (project: string) (environment: (string * string) list) : string =
         let info = ProcessStartInfo(Path.Combine(settings.CliPrefix, "bin", "claude"))
         info.UseShellExecute <- false
         info.WorkingDirectory <- project
@@ -576,13 +179,13 @@ module CorpusCapture =
         child.WaitForExit()
         stdout.Trim()
 
-    let private longestFirst (values: (string * string) list) : (string * string) list =
+    let longestFirst (values: (string * string) list) : (string * string) list =
         values
         |> List.filter (fun (search, _) -> search.Length > 0)
         |> List.distinctBy fst
         |> List.sortWith (fun (left, _) (right, _) -> right.Length.CompareTo left.Length)
 
-    let private runCapture (root: string) (arguments: string list) : int =
+    let runCapture (root: string) (arguments: string list) : int =
         match parseArguments arguments with
         | Error message ->
             error message

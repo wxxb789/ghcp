@@ -10,6 +10,7 @@ module SelfTestCorpus =
     open System.Text.Json
     open CorpusJson
     open CorpusGuard
+    open CorpusGuardModel
 
     let private promptText = "plain prompt"
 
