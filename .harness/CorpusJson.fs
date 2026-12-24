@@ -72,16 +72,22 @@ module CorpusJson =
         | _ -> "/" + String.Join("/", segments)
 
     let escapeSegment (segment: string) : string =
-        segment.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal)
+        let text = ParsedText.Unsafe.wrap segment
+        let tildes = ParsedText.parts (text, RuleTable.tilde) |> String.concat "~0"
+        ParsedText.parts (ParsedText.Unsafe.wrap tildes, RuleTable.forwardSlash) |> String.concat "~1"
 
     let unescapeSegment (segment: string) : string =
-        segment.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal)
+        let text = ParsedText.Unsafe.wrap segment
+        let slashes = ParsedText.parts (text, RuleTable.hashedSlash) |> String.concat "/"
+        ParsedText.parts (ParsedText.Unsafe.wrap slashes, RuleTable.hashedTilde) |> String.concat "~"
 
     let segments (pointer: string) : string list =
         if pointer = "" then
             []
         else
-            pointer.Split('/') |> Array.skip 1 |> Array.map unescapeSegment |> Array.toList
+            ParsedText.parts (ParsedText.Unsafe.wrap pointer, RuleTable.forwardSlash)
+            |> List.skip 1
+            |> List.map unescapeSegment
 
     /// Every string leaf reachable from the node, with its pointer segments.
     let rec strings (prefix: string list) (node: Node) : (string list * string) list =
@@ -152,24 +158,17 @@ module CorpusJson =
         else
             // The unit is ASCII, so a character count is a byte count.
             let unit = "ghcp-filler "
-            let count = byteLength / unit.Length + 1
-            (String.replicate count unit).Substring(0, byteLength)
+            let builder = StringBuilder(byteLength)
+
+            while builder.Length < byteLength do
+                builder.Append unit |> ignore
+
+            builder.Length <- byteLength
+            builder.ToString()
 
     let isFiller (value: string) : bool =
         // A leaf shorter than one unit is a truncated unit, so a prefix of the unit counts as filler too.
-        let unit = "ghcp-filler "
-        let mutable index = 0
-        let mutable filler = value.Length > 0
-
-        while filler && index < value.Length do
-            let take = min (value.Length - index) unit.Length
-
-            if String.CompareOrdinal(value, index, unit, 0, take) <> 0 then
-                filler <- false
-            else
-                index <- index + take
-
-        filler
+        value.Length > 0 && String.Equals(value, filler value.Length, StringComparison.Ordinal)
 
     let sha256 (bytes: byte[]) : string = Convert.ToHexStringLower(Security.Cryptography.SHA256.HashData bytes)
 

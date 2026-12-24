@@ -111,6 +111,8 @@ module RuleTable =
     let equalsSign = entry "="
     let arrow = entry "\u2192"
     let hyphenArrow = entry "->"
+    let hashedTilde = entry "~0"
+    let hashedSlash = entry "~1"
 
     let trustBannedNames =
         [ "X509Store"; "SslStreamCertificateContext"; "X509VerificationFlags"
