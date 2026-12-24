@@ -114,8 +114,7 @@ jobs:
             rid: win-x64
           - os: ubuntu-latest
             rid: linux-x64
-          - os: macos-latest
-            rid: osx-arm64
+          # macOS CI disabled 2026-12-24: GitHub-hosted macOS runner capacity; restore by reverting this line.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

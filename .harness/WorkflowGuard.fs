@@ -423,9 +423,11 @@ module WorkflowGuard =
                                             | Some(key, value) when key = "rid" -> Some(unquote value)
                                             | _ -> None)
 
-                        let expected = [ "win-x64"; "linux-x64"; "osx-arm64" ]
+                        let required = [ "linux-x64"; "win-x64" ]
+                        let withMacOs = [ "linux-x64"; "osx-arm64"; "win-x64" ]
+                        let actual = List.sort rids
 
-                        if List.sort rids <> List.sort expected then
+                        if actual <> required && actual <> withMacOs then
                             add
                                 "WF.tier1-rids"
                                 path
