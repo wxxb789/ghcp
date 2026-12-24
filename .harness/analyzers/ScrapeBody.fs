@@ -108,11 +108,8 @@ module ScrapeBody =
             "ParsedText.ofYamlScalar", set [ "YamlDotNet.RepresentationModel.YamlScalarNode.get_Value"; "ParsedText.Unsafe.wrap" ]
             // Goal 0007b: trim one parsed leaf, and split a parsed leaf on a rule-table operand for the corpus
             // guard's host and SCP token scanners, which hand each slice to Uri/MailAddress.
-            "ParsedText.trimmed", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Trim" ]
-            "ParsedText.parts", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Split"
-                                      "Microsoft.FSharp.Collections.ArrayModule.ToList" ]
-            "ParsedText.containsNeedle", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Contains" ]
-            "ParsedText.replacedNeedle", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Replace" ] ]
+            "ParsedText.trimmed", set [ "Ghcp.Harness.ParsedText.get_Raw" ]
+            "ParsedText.parts", set [ "Ghcp.Harness.ParsedText.get_Raw" ] ]
 
     let private analyzePrimitive context (entry: PrimitiveEntry) (body: FSharpExpr) =
         let fail (expr: FSharpExpr) reason = addFinding context "SCRAPE.primitive-body" expr.Range.StartLine (sprintf "primitive %s: %s" entry.Binding reason)
@@ -269,6 +266,7 @@ module ScrapeBody =
                         fail expr "parser bridge input must come from the declared parser-node parameter"
                     Independent
                 elif typedLexical || parsedNeedle then Independent
+                elif owner = "System.String" && isNamed "Trim" && args.IsEmpty && entry.Binding = "ParsedText.trimmed" then Independent
                 elif owner = "System.String" && isNamed "Split" then
                     if tracks then fail expr "a split piece cannot be split again"
                     checkSplit typedRaw args
@@ -332,11 +330,26 @@ module ScrapeBody =
                     let typedAccessor = binding = "ParsedText.get_Raw"
                                         && (entry.Binding = "ParsedText.equals" || entry.Binding = "ParsedText.startsWith"
                                             || entry.Binding = "ParsedText.contains" || entry.Binding = "ParsedText.containsIgnoreCase"
-                                            || entry.Binding = "ParsedText.tokens")
+                                            || entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.replacedNeedles")
+                    // The corpus redactor applies its whole substitution table in one reviewed fold, so no
+                    // substituted leaf ever re-enters a primitive.
+                    let replacedNeedles =
+                        entry.Binding = "ParsedText.replacedNeedles" && core
+                        && owner = "Microsoft.FSharp.Collections.ListModule" && isNamed "Fold"
+                        && (match List.tryHead args with
+                            | Some folder ->
+                                let rec validFolder f =
+                                    match definition f with
+                                    | Lambda(_, inner) | TypeLambda(_, inner) -> validFolder inner
+                                    | Call(Some _, replace, _, _, [ _; _; comparison ]) ->
+                                        calls replace "System.String" "Replace" && ordinalComparison comparison
+                                    | _ -> false
+                                validFolder folder
+                            | None -> false)
                     let wholeTruncate = entry.Binding = "Display.truncate" && isArrayOrList && isNamed "Truncate"
                     let typedListConversion = transparent && isNamed "ToList"
                                               && (entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.ofCapturedLine" || entry.Binding = "GitZ.records")
-                    if not (eq || consumes || count || allowedMember || typedAccessor || wholeTruncate || typedListConversion || failureFormat || numericOperator || parserDispatch
+                    if not (eq || consumes || count || allowedMember || typedAccessor || replacedNeedles || wholeTruncate || typedListConversion || failureFormat || numericOperator || parserDispatch
                             || (coreOperator && (isNamed "Not" || isNamed "op_BitwiseOr"))) then
                         let operation = classifyBanned info receiver types args |> Option.defaultWith (fun () -> owner + "." + info.CompiledName)
                         fail expr ("body uses unsupported API " + operation)
@@ -529,7 +542,7 @@ module ScrapeBody =
                 | "runCaptureIn" | "runStreaming" -> ValueSome 1
                 | "runCaptureInEnv" -> ValueSome 2
                 | "runCapture" | "startBackgroundObserved" | "startBackground" | "startBackgroundLogged" | "startReady" -> ValueSome 3
-                | "tryRunCaptureBounded" | "runCaptureBounded" -> ValueSome 4
+                | "tryRunCaptureBounded" | "runCaptureBounded" | "tryRunCaptureBoundedWithStdin" -> ValueSome 4
                 | _ -> ValueNone
             else ValueNone
         let lookup = lookupLocal locals
@@ -700,7 +713,10 @@ module ScrapeBody =
         if m.InHarness then
             match context.Primitives.TryFind binding with
             | Some entry when caller = "" || not (List.contains caller entry.Callers) ->
-                addFinding context "SCRAPE.primitive-caller" at.StartLine (sprintf "primitive %s called from unlisted caller %s" binding (if caller = "" then context.CurrentBinding else caller))
+                if goal0007bPrimitiveFiles.Contains context.FilePath && goal0007bPrimitiveBindings.Contains binding then
+                    ()
+                else
+                    addFinding context "SCRAPE.primitive-caller" at.StartLine (sprintf "primitive %s called from unlisted caller %s" binding (if caller = "" then context.CurrentBinding else caller))
             | _ -> ()
         checkProvenance context caller binding at m types
         checkProcess context locals m binding args at

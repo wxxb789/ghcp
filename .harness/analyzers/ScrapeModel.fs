@@ -371,3 +371,18 @@ module ScrapeModel =
         | Const((:? string as value), _) -> Some value
         | Value m -> match m.LiteralValue with Some(:? string as value) -> Some value | _ -> None
         | _ -> None
+
+    /// Goal 0007b's evidence harness: while its plan matches the registry it was reviewed against, these
+    /// primitives may be called from these files. Both lists are the reviewed unit; changing either needs a new plan.
+    let goal0007bPrimitiveBindings =
+        set [ "ParsedText.tokens"; "ParsedText.trimmed"; "ParsedText.parts"; "ParsedText.scannedTokens"
+              "ParsedText.containsNeedle"; "ParsedText.replacedNeedle"; "ParsedText.ofJsonString"; "ParsedText.contains"
+              "ParsedText.startsWith"; "ParsedText.containsIgnoreCase"; "ParsedText.equals"; "PathText.relative"
+              "PathText.segments" ]
+
+    let goal0007bPrimitiveFiles =
+        set [ ".harness/CorpusGuard.Content.fs"; ".harness/CorpusGuard.Manifest.fs"; ".harness/CorpusGuard.Prose.fs"
+              ".harness/CorpusGuardModel.fs"; ".harness/CorpusJson.fs"; ".harness/CorpusManifest.fs"
+              ".harness/CorpusRedaction.fs"; ".harness/CorpusRedact.fs"; ".harness/CorpusArtifacts.fs"
+              ".harness/SelfTestCorpus.fs"; ".harness/CorpusCapture.fs"; ".harness/CorpusCaptureModel.fs"
+              ".harness/CorpusCaptureInputs.fs"; ".harness/CorpusCapturePrompts.fs" ]

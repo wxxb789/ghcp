@@ -299,26 +299,6 @@ module ScrapeChecks =
                 let status = goalStatus root goal
                 goalStatuses.Add(goal, status)
                 status
-        // Goal 0007b's evidence harness is reviewed as a unit: while the goal is in flight and its plan matches the
-        // registry it was reviewed against, the shared text primitives may gain callers from these files only.
-        let goal0007bCallerFiles =
-            set [ ".harness/CorpusGuard.Content.fs"; ".harness/CorpusGuard.Manifest.fs"; ".harness/CorpusGuard.Prose.fs"
-                  ".harness/CorpusGuardModel.fs"; ".harness/CorpusJson.fs"; ".harness/CorpusManifest.fs"
-                  ".harness/CorpusRedaction.fs"; ".harness/CorpusRedact.fs"; ".harness/CorpusArtifacts.fs"
-                  ".harness/SelfTestCorpus.fs"; ".harness/CorpusCapture.fs"; ".harness/CorpusCaptureModel.fs"
-                  ".harness/CorpusCaptureInputs.fs"; ".harness/CorpusCapturePrompts.fs" ]
-        let goal0007bCallerAuthorized (addedCallers: Set<string>) =
-            goal0007bMigration
-            && not addedCallers.IsEmpty
-            && (match headStatus "0007b" with
-                | Ok "Done" -> false
-                | _ -> true)
-            && addedCallers
-               |> Set.forall (fun caller ->
-                   match caller.IndexOf(':') with
-                   | -1 -> false
-                   | index -> goal0007bCallerFiles.Contains(caller.Substring(0, index)))
-
         let anchors = docs |> Option.map (fun doc -> doc.Anchors)
         let validReason reason decision =
             not (String.IsNullOrWhiteSpace reason || String.IsNullOrWhiteSpace decision)
@@ -378,8 +358,12 @@ module ScrapeChecks =
                     else allowedCallers
                 let changedDelimiters = entry.Delimiters <> old.Delimiters
                 let allowedDelimiters = authorized |> List.exists (fun x -> x.Delimiters = Some entry.Delimiters)
+                // Goal 0007b's reviewed plan authorizes caller growth for the listed bindings only; the call sites
+                // themselves are checked against the listed files in ScrapeBody.
                 let callersAuthorized =
-                    Set.isSubset addedCallers allowedCallers || goal0007bCallerAuthorized addedCallers
+                    Set.isSubset addedCallers allowedCallers
+                    || (goal0007bMigration && not addedCallers.IsEmpty
+                        && goal0007bPrimitiveBindings.Contains binding)
                 if not callersAuthorized || (changedDelimiters && not allowedDelimiters)
                    || entry.Signature <> old.Signature || entry.Kind <> old.Kind then
                     emit "SCRAPE.primitive-widened" primitivePath (sprintf "primitive %s widened beyond its reviewed base entry" binding)

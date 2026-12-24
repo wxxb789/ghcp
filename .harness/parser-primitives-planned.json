@@ -16,6 +16,6 @@
     { "binding": "ParsedText.parts", "goal": "0007b" },
     { "binding": "ParsedText.scannedTokens", "goal": "0007b" },
     { "binding": "ParsedText.containsNeedle", "goal": "0007b" },
-    { "binding": "ParsedText.replacedNeedle", "goal": "0007b" }
+    { "binding": "ParsedText.replacedNeedles", "goal": "0007b" }
   ]
 }
