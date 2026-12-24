@@ -114,6 +114,9 @@ module CorpusRedaction =
         | [ "system"; _; "text" ] -> true
         | [ "tools"; _; "description" ] -> true
         | "tools" :: _ :: "input_schema" :: rest when not rest.IsEmpty -> List.last rest = "description"
+        // Client-injected identifiers: the CLI stamps them per host, so they are filled like other client text.
+        | [ "metadata"; "user_id" ] -> true
+        | [ "metadata"; "session_id" ] -> true
         | _ -> false
 
     /// Classifies every string leaf that the rules treat specially. The guard mirrors this.
@@ -162,13 +165,6 @@ module CorpusRedaction =
         let prose = ResizeArray<ProseEntry>()
         let mutable blocks = 0
 
-        let keep (value: string) =
-            let substituted = substitute rules value
-            if not (String.Equals(substituted, value, StringComparison.Ordinal)) then
-                Some substituted
-            else
-                None
-
         let rec walk (segments: string list) (node: Node) : Node =
             match node with
             | Object properties -> Object(properties |> List.map (fun (name, value) -> name, walk (segments @ [ escapeSegment name ]) value))
@@ -194,7 +190,16 @@ module CorpusRedaction =
                     elif classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary value) then
                         fill ()
                     else
-                        keep value
+                        // The token rule is judged on the value that will be committed, so the guard can mirror it
+                        // without ever seeing the raw text: substitute first, then decide.
+                        let substituted = substitute rules value
+
+                        if classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary substituted) then
+                            fill ()
+                        elif not (String.Equals(substituted, value, StringComparison.Ordinal)) then
+                            Some substituted
+                        else
+                            None
                 match replacement with
                 | Some replaced -> String replaced
                 | None -> String value

@@ -388,48 +388,65 @@ module CorpusGuard =
             | Some root ->
                 let classification = classify root
 
+                let entryFor (pointer: string) =
+                    prose |> List.tryFind (fun entry -> entry.File = path && entry.Pointer = pointer)
+
                 for segments, value in strings [] root do
                     let pointer = pointer segments
-                    let entry = prose |> List.tryFind (fun entry -> entry.Pointer = pointer)
+                    let entry = entryFor pointer
+
+                    let fillerEntry = if isFiller value then entry else None
+
+                    let requireFillerEntry (rule: string) (message: string) =
+                        match entry with
+                        | None -> findings.Add(finding "corpus-guard.prose-unlisted" path pointer message)
+                        | Some listed ->
+                            if byteLength value <> listed.OriginalBytes then
+                                findings.Add(
+                                    finding
+                                        rule
+                                        path
+                                        pointer
+                                        (sprintf "the filler is %d bytes but originalBytes is %d" (byteLength value) listed.OriginalBytes)
+                                )
 
                     if classification.Prose.ContainsKey pointer then
                         if not (isFiller value) then
                             findings.Add(finding "corpus-guard.prose" path pointer "a prose leaf is not filler")
                         else
-                            match prose |> List.tryFind (fun entry -> entry.Pointer = pointer) with
-                            | None -> findings.Add(finding "corpus-guard.prose-unlisted" path pointer "a prose leaf has no prose entry")
-                            | Some listed ->
-                                if byteLength value <> listed.OriginalBytes then
-                                    findings.Add(
-                                        finding
-                                            "corpus-guard.prose"
-                                            path
-                                            pointer
-                                            (sprintf "the filler is %d bytes but originalBytes is %d" (byteLength value) listed.OriginalBytes)
-                                    )
+                            requireFillerEntry "corpus-guard.prose" "a prose leaf has no prose entry"
+                    elif classification.UserText.Contains pointer then
+                        if not (List.exists ((=) value) rules.Prompts) then
+                            if isFiller value then
+                                requireFillerEntry "corpus-guard.prose" "a user-turn filler leaf has no prose entry"
+                            else
+                                findings.Add(
+                                    finding
+                                        "corpus-guard.prose-user-text"
+                                        path
+                                        pointer
+                                        "a user-turn text leaf is neither a scripted prompt nor filler"
+                                )
+                        elif fillerEntry.IsSome then
+                            findings.Add(finding "corpus-guard.prose" path pointer "a scripted prompt leaf has a prose entry")
+                    elif classification.ToolResult.Contains pointer then
+                        if not (leafPasses rules.Vocabulary value) then
+                            if isFiller value then
+                                requireFillerEntry "corpus-guard.prose" "a tool_result filler leaf has no prose entry"
+                            else
+                                findings.Add(
+                                    finding
+                                        "corpus-guard.prose-tool-result"
+                                        path
+                                        pointer
+                                        "a tool_result text leaf fails the token rule and is not filler"
+                                )
                     else
                         match entry with
-                        | Some _ -> findings.Add(finding "corpus-guard.prose" path pointer "a prose entry points at a leaf that is not prose")
+                        | Some _ ->
+                            findings.Add(finding "corpus-guard.prose" path pointer "a prose entry points at a leaf that is not prose")
                         | None ->
-                            if classification.UserText.Contains pointer then
-                                if not (List.exists ((=) value) rules.Prompts) && not (isFiller value) then
-                                    findings.Add(
-                                        finding
-                                            "corpus-guard.prose-user-text"
-                                            path
-                                            pointer
-                                            "a user-turn text leaf is neither a scripted prompt nor filler"
-                                    )
-                            elif classification.ToolResult.Contains pointer then
-                                if not (leafPasses rules.Vocabulary value) && not (isFiller value) then
-                                    findings.Add(
-                                        finding
-                                            "corpus-guard.prose-tool-result"
-                                            path
-                                            pointer
-                                            "a tool_result text leaf fails the token rule and is not filler"
-                                    )
-                            elif byteLength value > 200 && not (allowed.Contains value) then
+                            if byteLength value > 200 && not (allowed.Contains value) then
                                 findings.Add(
                                     finding
                                         "corpus-guard.prose-unlisted"
@@ -442,9 +459,10 @@ module CorpusGuard =
                     if not (paths |> List.contains entry.File) then
                         findings.Add(finding "corpus-guard.prose" entry.File entry.Pointer "a prose entry names a file that is not committed")
                     elif
-                        match tryStringAt (segments entry.Pointer) root with
-                        | Some _ -> false
-                        | None -> true
+                        entry.File = path
+                        && ((match tryStringAt (segments entry.Pointer) root with
+                             | Some _ -> false
+                             | None -> true))
                     then
                         findings.Add(finding "corpus-guard.prose" entry.File entry.Pointer "a prose entry points at no existing leaf")
 
@@ -467,6 +485,12 @@ module CorpusGuard =
     let private allowedHosts =
         set [ "localhost"; "host.invalid"; "example.com"; "example.org"; "example.net"; "example.invalid" ]
 
+    /// A bare token is treated as a host only when its last dot-segment is a plausible top-level domain; this
+    /// keeps identifiers such as `output_config.format` or `readme.md` out of the host class.
+    let private topLevelDomains =
+        set [ "com"; "org"; "net"; "invalid"; "io"; "dev"; "ai"; "sh"; "co"; "uk"; "de"; "fr"; "jp"; "cn"
+              "test"; "example"; "local"; "internal" ]
+
     let private isLoopbackLiteral (host: string) =
         match IPAddress.TryParse host with
         | true, address -> IPAddress.IsLoopback address
@@ -488,7 +512,13 @@ module CorpusGuard =
                || token.Contains('\\', StringComparison.Ordinal) then
                 None
             else
-                Some("http://" + token)
+                let last = token.Split('.') |> Array.last
+                let hostPart = last.Split(':').[0]
+
+                if topLevelDomains.Contains(hostPart.ToLowerInvariant()) then
+                    Some("http://" + token)
+                else
+                    None
 
         let candidates =
             [ yield token
@@ -589,13 +619,21 @@ module CorpusGuard =
             | String value ->
                 let pointer = pointer prefix
 
+                // A manifest's `file`/`pointer` members are corpus paths, not data: they carry no token class.
+                let manifestPathMember =
+                    (path.EndsWith("corpus-manifest.json", StringComparison.Ordinal)
+                     || path.EndsWith("capture-record.json", StringComparison.Ordinal))
+                    && (pointer.EndsWith("/file", StringComparison.Ordinal)
+                        || pointer.EndsWith("/pointer", StringComparison.Ordinal)
+                        || pointer.EndsWith("/path", StringComparison.Ordinal))
+
                 if
                     Environment.MachineName.Length > 2
                     && value.Contains(Environment.MachineName, StringComparison.Ordinal)
                 then
                     findings.Add(finding "corpus-guard.machine-name" path pointer "a leaf carries the host machine name")
 
-                for token in tokens value do
+                for token in (if manifestPathMember then [] else tokens value) do
                     // An escaped leaf is checked both as written and after unescaping once.
                     let variants =
                         match unescape value with
@@ -604,7 +642,15 @@ module CorpusGuard =
 
                     for token in variants |> List.collect tokens |> List.distinct do
                         for part in token.Split([| '@'; ':' |], StringSplitOptions.RemoveEmptyEntries) do
-                            for item in hostFindings path pointer part @ jwtFindings path pointer part do
+                            // `$schema` is the structural JSON Schema identifier the tools declare, not a host
+                            // the client contacts.
+                            let hostClass =
+                                if pointer.EndsWith("/$schema", StringComparison.Ordinal) then
+                                    []
+                                else
+                                    hostFindings path pointer part
+
+                            for item in hostClass @ jwtFindings path pointer part do
                                 findings.Add item
 
                             match MailAddress.TryCreate token with
