@@ -28,11 +28,18 @@ module CorpusArtifacts =
         | Ok _ -> Error(sprintf "gh %s wrote no file" (String.Join(" ", arguments)))
 
     let private repository (root: string) : Result<string, string> =
-        match runGh root [ "repo"; "view"; "--json"; "nameWithOwner"; "--jq"; ".nameWithOwner" ] with
+        // The slug is a key for the api paths, so it comes out of `gh`'s JSON rather than a scanned token.
+        match runGh root [ "repo"; "view"; "--json"; "nameWithOwner" ] with
         | Error message -> Error message
         | Ok capture ->
             let name =
-                ParsedText.parts (ParsedText.trimmed (LineText.single capture), RuleTable.space) |> String.concat " "
+                try
+                    use document = JsonDocument.Parse(ParsedText.toParserInput (LineText.single capture))
+                    document.RootElement.GetProperty("nameWithOwner").GetString()
+                    |> Option.ofObj
+                    |> Option.defaultValue ""
+                with _ ->
+                    ""
 
             if String.IsNullOrEmpty name then
                 Error "gh repo view returned no repository"

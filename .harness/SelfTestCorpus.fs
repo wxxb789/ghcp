@@ -440,6 +440,21 @@ module SelfTestCorpus =
               "ignoredRequestsMethod"
               "corpus-guard.manifest.ignoredRequests"
           cleanCase "corpus-guard.manifest.root-probes" (fun () -> build (List.init 40 body) 10 (Some "ignoredRequestsRootProbes") [] ignore)
+          "corpus-json.pointer-escapes",
+          lazy (
+              // RFC 6901: a `~` in a key becomes `~0` and a `/` becomes `~1`, and the tree still round-trips byte
+              // for byte, so the pointers a prose entry names stay valid for keys that are paths.
+              let bytes = Encoding.UTF8.GetBytes """{"a~b/c":1,"deep":{"x/y~z":"v"}}"""
+              let parsed = parse bytes
+              let pointers = strings [] parsed |> List.map (fun (segments, _) -> pointer segments)
+              let expected = [ "/a~0b~1c"; "/deep/x~1y~0z" ]
+              let missing = expected |> List.filter (fun pointer -> not (List.contains pointer pointers))
+
+              missing.IsEmpty && structurallyEqual parsed (parse (encode parsed)) && encode parsed = bytes,
+              if missing.IsEmpty then
+                  "escaped pointers and a byte-identical round trip"
+              else
+                  sprintf "pointers missing %s" (String.Join(", ", missing)))
           guardCase "corpus-guard.manifest.files" "corpus-guard.manifest.files" (fun () ->
               build (List.init 40 body) 10 None [] (fun corpus ->
                   let target = Path.Combine(corpus, "messages", "claude-code", "case-01.json")

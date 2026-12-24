@@ -118,6 +118,9 @@ module RuleTable =
     let workspaceProjectRoot = entry "/workspace/project"
     let dataImagePrefix = entry "data:image/"
     let linuxPrefix = entry "linux-"
+    let usersSegment = entry "Users"
+    let homeSegment = entry "home"
+    let rootSegment = entry "root"
 
     let trustBannedNames =
         [ "X509Store"; "SslStreamCertificateContext"; "X509VerificationFlags"
@@ -215,6 +218,9 @@ type ParsedText =
     /// Ordinal substring test with a needle the rule table cannot name (the machine name, a scanned key prefix).
     static member containsNeedle (value: ParsedText, needle: string) : bool =
         value.Raw.Contains(needle, StringComparison.Ordinal)
+
+    /// How many characters the leaf holds. A count only: it says nothing about the content, so it is not a view.
+    static member length (value: ParsedText) : int = value.Raw.Length
 
     /// Ordinal in-leaf replacement for the redactor's run-time values. Returns the realized text, because a
     /// substituted leaf is written back verbatim and any re-wrap would need a lossy unwrap to leave this file.

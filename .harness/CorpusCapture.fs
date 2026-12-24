@@ -178,15 +178,22 @@ module CorpusCapture =
             | _ -> None)
         |> Map.ofList
 
-    let claudeVersionLine (settings: Settings) (project: string) (environment: (string * string) list) : string =
+    /// The first token of `claude --version`, parsed as a version so the comparison is typed and no token is a key.
+    let claudeVersionLine (settings: Settings) (project: string) (environment: (string * string) list) : Version option =
         let cliBin = Path.Combine(settings.CliPrefix, "bin")
         let inheritedPath = environment |> List.tryFind (fun (name, _) -> name = "PATH") |> Option.map snd |> Option.defaultValue ""
         let childEnvironment =
             ("PATH", Some(cliBin + string Path.PathSeparator + inheritedPath))
             :: (environment |> List.filter (fun (name, _) -> name <> "PATH") |> List.map (fun (name, value) -> name, Some value))
         let result = Proc.runCaptureInEnv project childEnvironment "claude" [ "--version" ]
-        let trimmed = ParsedText.trimmed (LineText.single result)
-        ParsedText.parts (trimmed, RuleTable.space) |> String.concat " "
+
+        ParsedText.ofCapturedLine result
+        |> List.tryHead
+        |> Option.bind (fun line -> ParsedText.tokens (ParsedText.trimmed line, RuleTable.space) |> List.tryHead)
+        |> Option.bind (fun first ->
+            match Version.TryParse(ParsedText.toParserInput first) with
+            | true, version -> Some version
+            | _ -> None)
 
     let longestFirst (values: (string * string) list) : (string * string) list =
         values
@@ -277,9 +284,18 @@ module CorpusCapture =
                           "DISABLE_AUTOUPDATER", "1" ]
 
                     let reportedVersion = claudeVersionLine settings project baseEnvironment
+                    let recordedVersion =
+                        match Version.TryParse versionLine with
+                        | true, version -> Some version
+                        | _ -> None
 
-                    if reportedVersion <> versionLine then
-                        fail(sprintf "claude --version reported %s but the install job recorded %s" reportedVersion versionLine)
+                    if reportedVersion <> recordedVersion then
+                        fail(
+                            sprintf
+                                "claude --version reported %s but the install job recorded %s"
+                                (Option.map string reportedVersion |> Option.defaultValue "no version")
+                                versionLine
+                        )
 
                     let words, pngBase64, scratchRootElement = vocabulary settings.Fixtures
                     writeScratch project scratchRootElement

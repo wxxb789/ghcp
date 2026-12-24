@@ -45,17 +45,14 @@ module CorpusGuardContent =
         | _ -> false
 
     /// True when the last JSON-pointer segment names the given member.
-    let private pointerMember (pointer: string) (name: string) : bool =
-        match ParsedText.parts (ParsedText.Unsafe.wrap pointer, RuleTable.forwardSlash) |> List.tryLast with
+    let private pointerMember (segments: string list) (name: string) : bool =
+        match List.tryLast segments with
         | Some last -> String.Equals(last, name, StringComparison.Ordinal)
         | None -> false
 
     /// True when the pointer ends with the given segment tail, in order.
-    let private pointerAfter (pointer: string) (tail: string list) : bool =
-        let segments =
-            ParsedText.parts (ParsedText.Unsafe.wrap pointer, RuleTable.forwardSlash)
-            |> List.filter (fun segment -> segment.Length > 0)
-            |> List.rev
+    let private pointerAfter (segments: string list) (tail: string list) : bool =
+        let segments = segments |> List.filter (fun segment -> segment.Length > 0) |> List.rev
 
         if segments.Length < tail.Length then
             false
@@ -65,51 +62,50 @@ module CorpusGuardContent =
     let private fileNamed (path: string) (name: string) : bool =
         String.Equals(Path.GetFileName path, name, StringComparison.Ordinal)
 
-    let hostFindings (path: string) (pointer: string) (token: string) : Finding list =
+    let hostFindings (path: string) (pointer: string) (token: ParsedText) : Finding list =
         let findings = ResizeArray<Finding>()
-        let text = ParsedText.Unsafe.wrap token
 
         let scpCandidate =
-            match ParsedText.parts (text, RuleTable.colon) with
-            | [ host; target ] when host.Length > 0 && target.Length > 0 -> Some("ssh://" + host + "/" + target)
+            match ParsedText.tokens (token, RuleTable.colon) with
+            | [ host; target ] when ParsedText.length host > 0 && ParsedText.length target > 0 ->
+                Some(
+                    String.Concat(
+                        [ "ssh://"
+                          ParsedText.toParserInput host
+                          "/"
+                          ParsedText.toParserInput target ]
+                    )
+                )
             | _ -> None
 
-        // A bare host, `host:port` and `host/path` are host-shaped too; a version number is not.
+        // A bare host and `host:port` are host-shaped too; a version number is rejected by the parser itself.
         let bareCandidate =
-            let hasLetter = Enumerable.Any(token, Func<char, bool>(fun character -> Char.IsAsciiLetter character))
-
-            if not (ParsedText.contains (text, RuleTable.dot))
-               || not hasLetter
-               || ParsedText.contains (text, RuleTable.forwardSlash)
-               || ParsedText.contains (text, RuleTable.backslash) then
+            if not (ParsedText.contains (token, RuleTable.dot))
+               || ParsedText.contains (token, RuleTable.forwardSlash)
+               || ParsedText.contains (token, RuleTable.backslash) then
                 None
             else
-                let hostPart =
-                    ParsedText.tokens (text, RuleTable.dot)
-                    |> List.tryLast
-                    |> Option.map (fun piece -> ParsedText.parts (piece, RuleTable.colon) |> List.tryHead)
-                    |> Option.flatten
-                    |> Option.defaultValue ""
+                Some("http://" + ParsedText.toParserInput token)
 
-                if topLevelDomains |> Set.exists (fun domain -> String.Equals(hostPart, domain, StringComparison.OrdinalIgnoreCase)) then
-                    Some("http://" + token)
-                else
-                    None
+        // The bare candidate only counts when the parsed host really ends in a known top-level domain.
+        let endsInTopLevelDomain (uri: Uri) =
+            topLevelDomains |> Set.exists (fun domain -> uri.Host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase))
 
         let candidates =
-            [ yield token
+            [ yield ParsedText.toParserInput token, false
               match scpCandidate with
-              | Some value -> yield value
+              | Some value -> yield value, false
               | None -> ()
               match bareCandidate with
-              | Some value -> yield value
+              | Some value -> yield value, true
               | None -> () ]
 
         let parsed =
             candidates
-            |> List.tryPick (fun candidate ->
+            |> List.tryPick (fun (candidate, requiresTopLevelDomain) ->
                 match Uri.TryCreate(candidate, UriKind.Absolute) with
-                | true, uri when uri.Host.Length > 0 -> Some uri
+                | true, uri when uri.Host.Length > 0 && (not requiresTopLevelDomain || endsInTopLevelDomain uri) ->
+                    Some uri
                 | _ -> None)
 
         match parsed with
@@ -135,8 +131,8 @@ module CorpusGuardContent =
         with _ ->
             false
 
-    let jwtFindings (path: string) (pointer: string) (token: string) : Finding list =
-        let pieces = ParsedText.tokens (ParsedText.Unsafe.wrap token, RuleTable.dot)
+    let jwtFindings (path: string) (pointer: string) (token: ParsedText) : Finding list =
+        let pieces = ParsedText.tokens (token, RuleTable.dot)
 
         if pieces.Length <> 3 then
             []
@@ -159,13 +155,14 @@ module CorpusGuardContent =
         let files = allCorpusFiles corpus
 
         /// Reads a leaf that was escaped once more: its characters are re-read as a JSON string body.
-        let unescape (value: string) : string option =
-            if not (ParsedText.contains (ParsedText.Unsafe.wrap value, RuleTable.backslash)) then
+        let unescape (value: ParsedText) : ParsedText option =
+            if not (ParsedText.contains (value, RuleTable.backslash)) then
                 None
             else
                 try
-                    use document = JsonDocument.Parse("\"" + value + "\"")
-                    document.RootElement.GetString() |> Option.ofObj
+                    let body = "\"" + ParsedText.toParserInput value + "\""
+                    use document = JsonDocument.Parse body
+                    Some(ParsedText.ofJsonString document.RootElement)
                 with _ ->
                     None
 
@@ -192,9 +189,7 @@ module CorpusGuardContent =
                 // A manifest's `file`/`pointer` members are corpus paths, not data: they carry no token class.
                 let manifestPathMember =
                     (fileNamed path "corpus-manifest.json" || fileNamed path "capture-record.json")
-                    && (pointerMember pointer "file"
-                        || pointerMember pointer "pointer"
-                        || pointerMember pointer "path")
+                    && (pointerMember prefix "file" || pointerMember prefix "pointer" || pointerMember prefix "path")
 
                 if
                     Environment.MachineName.Length > 2
@@ -202,24 +197,24 @@ module CorpusGuardContent =
                 then
                     findings.Add(finding "corpus-guard.machine-name" path pointer "a leaf carries the host machine name")
 
-                for token in (if manifestPathMember then [] else tokens value.Raw) do
+                for token in (if manifestPathMember then [] else ParsedText.scannedTokens value.Text) do
                     // An escaped leaf is checked both as written and after unescaping once.
                     let variants =
-                        match unescape value.Raw with
-                        | Some decoded when decoded <> value.Raw -> [ token; decoded ]
+                        match unescape value.Text with
+                        | Some decoded -> [ token; decoded ]
                         | _ -> [ token ]
 
-                    for token in variants |> List.collect tokens |> List.distinct do
+                    for token in variants |> List.collect ParsedText.scannedTokens |> List.distinct do
                         let addresses =
-                            ParsedText.parts (ParsedText.Unsafe.wrap token, RuleTable.at)
-                            |> List.collect (fun piece -> ParsedText.parts (ParsedText.Unsafe.wrap piece, RuleTable.colon))
-                            |> List.filter (fun piece -> piece.Length > 0)
+                            ParsedText.tokens (token, RuleTable.at)
+                            |> List.collect (fun piece -> ParsedText.tokens (piece, RuleTable.colon))
+                            |> List.filter (fun piece -> ParsedText.length piece > 0)
 
                         for part in addresses do
                             // `$schema` is the structural JSON Schema identifier the tools declare, not a host
                             // the client contacts.
                             let hostClass =
-                                if pointerMember pointer "$schema" then
+                                if pointerMember prefix "$schema" then
                                     []
                                 else
                                     hostFindings path pointer part
@@ -227,62 +222,75 @@ module CorpusGuardContent =
                             for item in hostClass @ jwtFindings path pointer part do
                                 findings.Add item
 
-                            match MailAddress.TryCreate token with
+                            match MailAddress.TryCreate(ParsedText.toParserInput token) with
                             | true, address ->
                                 if address.Address <> "user@example.invalid" then
                                     findings.Add(finding "corpus-guard.email" path pointer (sprintf "email %s is not user@example.invalid" address.Address))
                             | _ -> ()
 
-                            if keyPrefixes |> List.exists (fun prefix -> ParsedText.containsNeedle (ParsedText.Unsafe.wrap part, prefix)) then
+                            if keyPrefixes |> List.exists (fun prefix -> ParsedText.containsNeedle (part, prefix)) then
                                 findings.Add(finding "corpus-guard.key-prefix" path pointer "a credential prefix was found")
 
                             let segments =
-                                ParsedText.parts (ParsedText.Unsafe.wrap part, RuleTable.forwardSlash)
-                                |> List.collect (fun piece -> ParsedText.parts (ParsedText.Unsafe.wrap piece, RuleTable.backslash))
-                                |> List.filter (fun piece -> piece.Length > 0)
+                                ParsedText.tokens (part, RuleTable.forwardSlash)
+                                |> List.collect (fun piece -> ParsedText.tokens (piece, RuleTable.backslash))
+                                |> List.filter (fun piece -> ParsedText.length piece > 0)
 
                             let homePath =
                                 match segments with
-                                | _ :: "Users" :: _ -> true
-                                | "Users" :: _ :: _ -> true
-                                | "home" :: user :: _ -> not (String.Equals(user, UserName, StringComparison.Ordinal))
-                                | "root" :: _ -> true
+                                | _ :: second :: _ when ParsedText.equals (second, RuleTable.usersSegment) -> true
+                                | first :: _ :: _ when ParsedText.equals (first, RuleTable.usersSegment) -> true
+                                | first :: user :: _ when ParsedText.equals (first, RuleTable.homeSegment) ->
+                                    not (ParsedText.containsNeedle (user, UserName))
+                                | first :: _ when ParsedText.equals (first, RuleTable.rootSegment) -> true
                                 | _ -> false
 
                             if homePath then
-                                findings.Add(finding "corpus-guard.home-path" path pointer (sprintf "home path %s was found" part))
+                                findings.Add(
+                                    finding
+                                        "corpus-guard.home-path"
+                                        path
+                                        pointer
+                                        (sprintf "home path %s was found" (ParsedText.display part))
+                                )
 
                             let isHex =
-                                part.Length >= 32
-                                && Enumerable.All(part, Func<char, bool>(fun character -> Uri.IsHexDigit character))
+                                ParsedText.length part >= 32
+                                && (try
+                                        Convert.FromHexString(ParsedText.toParserInput part) |> ignore
+                                        true
+                                    with :? FormatException ->
+                                        false)
 
                             let isBase64 =
-                                part.Length >= 32
-                                && Enumerable.All(
-                                    part,
-                                    Func<char, bool>(fun character ->
-                                        Char.IsAsciiLetterOrDigit character
-                                        || character = '+'
-                                        || character = '/'
-                                        || character = '=')
-                                )
+                                let buffer = Array.zeroCreate<byte> (ParsedText.length part)
+                                let mutable written = 0
+
+                                ParsedText.length part >= 32
+                                && Convert.TryFromBase64String(ParsedText.toParserInput part, Span<byte> buffer, &written)
 
                             // The fixed 1x1 PNG is public: it is the redaction target and it is not a credential.
                             let pngExempt =
-                                pointerAfter pointer [ "source"; "data" ]
+                                pointerAfter prefix [ "source"; "data" ]
                                 || ParsedText.startsWith (value.Text, RuleTable.dataImagePrefix)
-                                || (pointerAfter pointer [ "image"; "base64" ] && fileNamed path "scratch-vocabulary.json")
+                                || (pointerAfter prefix [ "image"; "base64" ] && fileNamed path "scratch-vocabulary.json")
 
                             // A committed digest is a sha256 of redacted bytes, not a credential.
                             let digestExempt =
                                 (fileNamed path "corpus-manifest.json" || fileNamed path "capture-record.json")
-                                && (pointerMember pointer "sha256"
-                                    || pointerMember pointer "originalSha256"
-                                    || pointerMember pointer "promptsSha256"
-                                    || pointerMember pointer "integrity")
+                                && (pointerMember prefix "sha256"
+                                    || pointerMember prefix "originalSha256"
+                                    || pointerMember prefix "promptsSha256"
+                                    || pointerMember prefix "integrity")
 
                             if (isHex || isBase64) && not (pngExempt || digestExempt) then
-                                findings.Add(finding "corpus-guard.blob" path pointer (sprintf "a %d-character blob was found" part.Length))
+                                findings.Add(
+                                    finding
+                                        "corpus-guard.blob"
+                                        path
+                                        pointer
+                                        (sprintf "a %d-character blob was found" (ParsedText.length part))
+                                )
             | _ -> ()
 
         for path in files do
