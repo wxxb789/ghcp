@@ -164,7 +164,8 @@ module HostMain =
         writer.WriteStartArray("files")
 
         for path in paths do
-            let document = Markdown.Parse(File.ReadAllText path, markdownPipeline)
+            let sourceText = File.ReadAllText path
+            let document = Markdown.Parse(sourceText, markdownPipeline)
             let headings = ResizeArray<HeadingBlock>()
             let paragraphs = ResizeArray<ParagraphBlock>()
             let tables = ResizeArray<Table>()
@@ -218,7 +219,7 @@ module HostMain =
 
             let tableStatusWords =
                 if isDesignFile then
-                    let _, _, rows = ScrapeChecks.readGoalStatus path (Some document)
+                    let _, _, rows = ScrapeChecks.readGoalStatus path (Some(sourceText, document))
                     Map.ofList rows
                 else Map.empty
 

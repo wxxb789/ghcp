@@ -72,16 +72,17 @@ module EvidenceGuard =
     let private collectTables
         (evidenceDocs: (string * MdFile) list)
         (legacy: Set<string>)
-        : EvidenceFinding list * Row list * int * HashSet<int> =
+        : EvidenceFinding list * Row list * int =
         let findings = ResizeArray<EvidenceFinding>()
         let rows = ResizeArray<Row>()
-        let allowedRows = HashSet<int>()
         let mutable canonicalTables = 0
 
         for relativePath, file in evidenceDocs do
             let isLegacy = legacy.Contains(Path.GetFileName relativePath)
             let add line message = findings.Add(finding "MUT.noncanonical-table" relativePath line message)
             let canonicalSections = HashSet<int>()
+            // Row lines are per file: a canonical row in one file never admits a log link in another.
+            let allowedRows = HashSet<int>()
 
             for table in file.Tables do
                 let canonical = table.Header = canonicalHeader
@@ -145,7 +146,7 @@ module EvidenceGuard =
                         if not allowed then
                             add link.Line (sprintf "log link '%s' is outside canonical log cells" link.Url)
 
-        List.ofSeq findings, List.ofSeq rows, canonicalTables, allowedRows
+        List.ofSeq findings, List.ofSeq rows, canonicalTables
 
     /// The log kind follows the cell's own link extension: `.json` is a harness case log, `.trx` a TUnit log.
     /// When the red link carries a trailing `#anchor` or non-log extension, fall back to the green link so a bad
@@ -237,8 +238,10 @@ module EvidenceGuard =
     /// Scratch fixtures are not git repositories; compare the physical line via `SequenceReader<byte>`.
     let private stripTrailingCr (bytes: ReadOnlySpan<byte>) : ReadOnlySpan<byte> =
         let mutable lineReader = System.Buffers.SequenceReader<byte>(System.Buffers.ReadOnlySequence<byte>(bytes.ToArray()))
-        let mutable body = ReadOnlySpan<byte>()
-        if lineReader.TryReadTo(&body, 13uy, false) && lineReader.Remaining = 1L then body
+        if lineReader.Length > 0L then
+            lineReader.Advance(lineReader.Length - 1L)
+            if lineReader.IsNext(13uy, false) then bytes.Slice(0, bytes.Length - 1)
+            else bytes
         else bytes
 
     let private workingLineIs (root: string) (path: string) (line: int) (expected: string) : bool =
@@ -282,9 +285,9 @@ module EvidenceGuard =
 
     /// HEAD bytes of every manifested path, read as raw bytes through one `git cat-file --batch` process, so an
     /// invalid or truncated UTF-8 encoding can never change the digest the manifest pins.
-    let private headBlobDigests (root: string) (paths: string list) : (string * string) list =
-        if paths.IsEmpty || not (isRepoRoot root) then []
-        else Proc.gitBlobSha256 root (paths |> List.map (fun path -> "HEAD:" + path))
+    let private headBlobDigests (root: string) (paths: string list) : IDictionary<string, string> =
+        if paths.IsEmpty || not (isRepoRoot root) then dict []
+        else Proc.gitBlobSha256 root (paths |> List.map (fun path -> "HEAD:" + path)) |> dict
 
     let rec private manifestFindings
         (root: string)
@@ -331,9 +334,9 @@ module EvidenceGuard =
                     let headOk =
                         if not (isRepoRoot root) then true
                         else
-                            match headDigests |> List.tryFind (fun (revision, _) -> String.Equals(revision, "HEAD:" + path, StringComparison.Ordinal)) with
-                            | Some(_, digest) -> shaMatches (Some digest) expected
-                            | None -> false
+                            match headDigests.TryGetValue("HEAD:" + path) with
+                            | true, digest -> shaMatches (Some digest) expected
+                            | _ -> false
 
                     if not workingOk || not headOk then
                         findings.Add(
@@ -400,7 +403,7 @@ module EvidenceGuard =
                 | Some file -> Some(relative, file)
                 | None -> None)
 
-        let tableFindings, rows, canonicalTables, _ = collectTables evidenceDocs legacy
+        let tableFindings, rows, canonicalTables = collectTables evidenceDocs legacy
         let ids = rows |> List.map (fun row -> row.Id) |> Set.ofList
         let redRows = rows |> List.filter (fun row -> isRedResult ids row.Result) |> List.length
         findings.AddRange legacyFindings
@@ -449,10 +452,10 @@ module EvidenceGuard =
                 let frozen = frozenSet.Contains row.GoalStem
                 let kind = citeKind row
 
-                if frozen then
-                    if not (isLogIdValid row.Id) then
-                        add "MUT.log-name" row.EvidencePath row.Line "mutation id must be a safe file name"
-
+                // An unsafe id never becomes part of a path, frozen or not.
+                if frozen && not (isLogIdValid row.Id) then
+                    add "MUT.log-name" row.EvidencePath row.Line "mutation id must be a safe file name"
+                elif frozen then
                     // Fail closed: a frozen row whose two `.txt` logs are manifested is a v1 row; every other
                     // frozen row is v2 and must carry its descriptor plus the v2 log names for its log kind.
                     let v1Relative color = row.GoalStem + "/mutations/" + row.Id + "." + color + ".txt"
@@ -613,10 +616,8 @@ module EvidenceGuard =
                                 add "MUT.red-not-failed" (redResolved |> Option.defaultValue "") 0
                                     (sprintf "red TRX has no failed result for '%s'" row.Test)
                         | HarnessData cases ->
-                            let failsAllCases =
-                                cases |> List.exists (fun item -> not item.Passed)
-
-                            let citedFails = cases |> List.exists (fun item -> citeMatches "harness" row.Test item.Name && not item.Passed)
+                            let failsAllCases = cases |> List.exists harnessFailed
+                            let citedFails = cases |> List.exists (fun item -> citeMatches "harness" row.Test item.Name && harnessFailed item)
 
                             if not failsAllCases || not citedFails then
                                 add "MUT.red-not-failed" (redResolved |> Option.defaultValue "") 0
@@ -627,13 +628,12 @@ module EvidenceGuard =
                     | Some(Ok data) ->
                         match data with
                         | TrxData summary ->
-                            if summary.Failed <> 0 || not (TestTrx.hasPassed summary row.Test) then
+                            if not (TestTrx.completedClean summary) || not (TestTrx.hasPassed summary row.Test) then
                                 add "MUT.green-not-passed" (greenResolved |> Option.defaultValue "") 0
-                                    (sprintf "green TRX has no passed result for '%s'" row.Test)
+                                    (sprintf "green TRX is not a completed clean run with a passed result for '%s'" row.Test)
                         | HarnessData cases ->
-                            let allPass = cases |> List.forall (fun item -> item.Passed)
-
-                            let citedPass = cases |> List.exists (fun item -> citeMatches "harness" row.Test item.Name && item.Passed)
+                            let allPass = cases |> List.forall harnessPassed
+                            let citedPass = cases |> List.exists (fun item -> citeMatches "harness" row.Test item.Name && harnessPassed item)
 
                             if not allPass || not citedPass then
                                 add "MUT.green-not-passed" (greenResolved |> Option.defaultValue "") 0
@@ -675,7 +675,7 @@ module EvidenceGuard =
             | HarnessData cases ->
                 let failed =
                     cases
-                    |> List.filter (fun item -> not item.Passed)
+                    |> List.filter harnessFailed
                     |> List.map (fun item -> "harness:" + item.Name)
 
                 failed = [ row.Test ]

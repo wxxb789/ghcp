@@ -87,16 +87,20 @@ module AotTests =
                     let jitCounters = TrxCounters.readCompleted rid jitReport
                     let aotCounters = TrxCounters.readCompleted rid aotReport
 
-                    let failedNames report (counters: Result<TrxCounters.Completion, string>) exitCode =
+                    // Failed names come from the TRX; the first failures also carry their `ErrorInfo/Message`, so the
+                    // CI log keeps the assertion text even when no TRX artifact is uploaded.
+                    let failedTests report (counters: Result<TrxCounters.Completion, string>) exitCode =
                         match counters with
-                        | Ok _ when exitCode = 0 -> []
+                        | Ok _ when exitCode = 0 -> [], []
                         | _ ->
                             match TrxCounters.failedTestNames report with
-                            | Ok names -> names
-                            | Error message -> [ "unreadable TRX failed test names: " + message ]
+                            | Ok failed ->
+                                failed |> List.map fst,
+                                failed |> List.truncate 3 |> List.map (fun (name, message) -> name + ": " + message)
+                            | Error message -> [ "unreadable TRX failed test names: " + message ], []
 
-                    let jitFailedNames = failedNames jitReport jitCounters jit.ExitCode
-                    let aotFailedNames = failedNames aotReport aotCounters aot.ExitCode
+                    let jitFailedNames, jitMessages = failedTests jitReport jitCounters jit.ExitCode
+                    let aotFailedNames, aotMessages = failedTests aotReport aotCounters aot.ExitCode
 
                     let failedNamesDetail =
                         [ if not jitFailedNames.IsEmpty then
@@ -106,7 +110,11 @@ module AotTests =
                         |> String.concat ""
 
                     let failureLines () =
-                        [ for testName in jitFailedNames do
+                        [ for message in jitMessages do
+                              yield "JIT failure: " + message
+                          for message in aotMessages do
+                              yield "AOT failure: " + message
+                          for testName in jitFailedNames do
                               yield "JIT failed test: " + testName
                           for testName in aotFailedNames do
                               yield "AOT failed test: " + testName

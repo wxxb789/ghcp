@@ -50,7 +50,7 @@ module SelfTestTrx =
             let nonInteger = write "non-integer.trx" (summary "<Counters total=\"5\" passed=\"many\" failed=\"0\" />")
             let failedNamesPath =
                 write "failed-result.trx"
-                    """<?xml version="1.0" encoding="utf-8"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><Results><UnitTestResult testId="1" executionId="1" outcome="Failed" testName="Sample.FailedTest" /></Results></TestRun>"""
+                    """<?xml version="1.0" encoding="utf-8"?><TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010"><Results><UnitTestResult testId="1" executionId="1" outcome="Failed" testName="Sample.FailedTest"><Output><ErrorInfo><Message>boom</Message></ErrorInfo></Output></UnitTestResult></Results></TestRun>"""
             let completed = write "completed.trx" (report "Passed" """<Counters total="1" executed="1" passed="1" failed="0" />""")
             let truncated = write "truncated.trx" (report "Passed" """<Counters total="2" executed="1" passed="1" failed="0" />""")
             let inflated = write "inflated.trx" (report "Passed" """<Counters total="2" executed="2" passed="2" failed="0" />""")
@@ -110,12 +110,12 @@ module SelfTestTrx =
             let failedNamesResult = TrxCounters.failedTestNames failedNamesPath
             let failedNamesOk =
                 match failedNamesResult with
-                | Ok [ "Sample.FailedTest" ] -> true
+                | Ok [ "Sample.FailedTest", "boom" ] -> true
                 | _ -> false
 
-            let namesDetail (result: Result<string list, string>) =
+            let namesDetail (result: Result<(string * string) list, string>) =
                 match result with
-                | Ok names -> "ok: " + String.concat ", " names
+                | Ok names -> "ok: " + (names |> List.map (fun (name, message) -> name + " " + message) |> String.concat ", ")
                 | Error message -> "error: " + message
 
             [ ("trx-counters.pass", passOk, detail passResult)

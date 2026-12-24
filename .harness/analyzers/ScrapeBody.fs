@@ -552,10 +552,6 @@ module ScrapeBody =
                       ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.headFrozenStems"
                       ".harness/analyzers/ScrapeChecks.fs:Ghcp.Harness.ScrapeChecks.checkListFormat" ] ]
 
-    let private privateLeaves =
-        set [ "Ghcp.Harness.ParsedText"; "Ghcp.Harness.RuleTableEntry"; "Ghcp.Harness.RuleText"; "Ghcp.Harness.SecretValue"
-              "Ghcp.Harness.ProcCapture"; "Ghcp.Harness.GitZOutput" ]
-
     let private producerNodeTypes =
         set [ "System.Text.Json.JsonElement"; "System.Text.Json.JsonProperty"
               "System.Xml.Linq.XAttribute"; "System.Xml.Linq.XElement"; "Microsoft.CodeAnalysis.SyntaxToken"

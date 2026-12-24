@@ -96,9 +96,8 @@ module EvidenceLifecycle =
             | None -> Error "goal metadata is missing a Status: field"
             | Some _ when status = "" -> Error "goal metadata is missing a Status: field"
             | Some(line, _) ->
-                match status with
-                | "Done" | "Ready" | "Blocked" | "Provisional" -> Ok(line, status)
-                | _ -> Error(sprintf "unrecognized goal status '%s'" status)
+                if GoalStatus.isKnown status then Ok(line, status)
+                else Error(sprintf "unrecognized goal status '%s'" status)
 
     /// Goal-file entries for `lifecycleFindings`, taken from the analyzer child's Markdown parse.
     let goalEntriesFrom
@@ -491,11 +490,6 @@ module EvidenceLifecycle =
                 | Ok(_, status) -> status
                 | Error _ -> ""
 
-            let goalLine =
-                match fileEntry with
-                | Ok(line, _) -> line
-                | Error _ -> 0
-
             match tableEntry with
             | Some(word, rowLine) when not (GoalStatus.isKnown word) ->
                 findings.Add(
@@ -503,12 +497,6 @@ module EvidenceLifecycle =
                         (sprintf "goal %s has unrecognized goal-table status '%s'" stem word)
                 )
             | _ -> ()
-
-            if fileWord = "done" then
-                findings.Add(
-                    EvidenceResults.finding "MUT.lifecycle" goalPath goalLine
-                        (sprintf "goal %s goal-file status word '%s' is not exactly 'Done'" stem fileWord)
-                )
 
             match fileEntry with
             | Error message -> findings.Add(EvidenceResults.finding "MUT.lifecycle" goalPath 0 message)

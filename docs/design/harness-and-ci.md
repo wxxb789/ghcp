@@ -214,7 +214,9 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
 - `test --aot` and Goal 0012 filtered-count evidence require a completed, nonempty TRX run in
   which every test passed and `ResultSummary/Counters` agrees with the individual test results.
   A missing, malformed, or incomplete report fails rather than falling back to console output.
-  `DotNet.summaryTotals` and `DotNet.failedTestNames` remain for `Gate.fs` and `TestEgress.fs`.
+  `Gate.fs` and `TestEgress.fs` read the same TRX reports; the console-text readers are deleted.
+  A failing `test-aot` prints the TRX `ErrorInfo/Message` of its first failed tests, and CI
+  uploads the TRX directories unless the run was cancelled.
 - Goal 0012 builds with `Microsoft.CodeAnalysis.BannedApiAnalyzers` (`RS0030` is an error), enforcing
   `TimeProvider`-based deadlines, clocks and waits in the product and explicit clock selection in
   CodecTests and HostTests. Retry waits use fake time. The published smoke exercises a replayed
@@ -546,6 +548,11 @@ Design:
   the red TRX/JSON and one passed result in the green TRX/JSON. A shared signature requires
   explicit annotations on distinct, otherwise valid single-failure proofs in the same file; it is
   never admissible for a group run.
+  - A harness case needs a nonempty unique `name` and a boolean `passed` (`MUT.format`); a case
+    with `notRun: true` is neither a failure nor a pass. A green TRX must also be a completed
+    clean run (`ResultSummary outcome="Completed"`, `failed=0`, `executed=passed`).
+  - Log links are admitted per file: a canonical row's line number never admits a link in another
+    evidence file.
 - Frozen goals, listed in `.harness/evidence-frozen.txt` and read at `git merge-base HEAD <base>`,
   keep v1 logs and skip only their per-row descriptor checks; links and hashes are still checked.
   A frozen row is v1 exactly when both `.txt` logs are in `docs/evidence/v1-manifest.json`; every
@@ -886,11 +893,12 @@ admits only the two dedicated typed operations below. Later registry changes sti
 reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
 
 Goal 0002e makes a one-time, base-pinned registry migration (pinned to its pre-0002e
-`.harness/parser-primitives.json` SHA-256) to read `git log --first-parent --format=%s` through
-`LineText.lines` (replacing the `-z` subject path after `mergedGoalIdsAt` was renamed to
-`mergedGoalStemsAt`) and to register `SourceLiteralGuard.baselineAdditions` on `GitZ.records`
-(reusing NUL-delimited `git log --format=%H -z` output instead of a `TextFieldParser` reader).
-Later registry changes still require a reviewed plan.
+`.harness/parser-primitives.json` SHA-256) to register `EvidenceLifecycle.mergedGoalStemsAt`
+(renamed from `mergedGoalIdsAt`) on `LineText.lines`, `GitZ.records`, `EvidenceLifecycle.stemId`
+and `SquashTitle.parse` (reading `git log --first-parent --format=%s` through `LineText.lines`
+instead of the planned `-z` subject path) and to register `SourceLiteralGuard.baselineAdditions`
+on `GitZ.records` (reading NUL-delimited `git log --format=%H -z` output instead of a
+`TextFieldParser` reader). Later registry changes still require a reviewed plan.
 
 | Primitive | Kind | Why it is trivially complete |
 |---|---|---|

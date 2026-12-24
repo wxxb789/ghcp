@@ -361,10 +361,20 @@ module EvidenceResults =
     type HarnessCase =
         { Name: string
           Passed: bool
+          NotRun: bool
           Rule: string
           Rules: string list
           Detail: string }
 
+    let private boolProperty (root: JsonElement) (name: string) (missing: Result<bool, string>) : Result<bool, string> =
+        match root.TryGetProperty name with
+        | true, value when value.ValueKind = JsonValueKind.True -> Ok true
+        | true, value when value.ValueKind = JsonValueKind.False -> Ok false
+        | true, _ -> Error(sprintf "%s must be a boolean" name)
+        | _ -> missing
+
+    /// `name` and `passed` are required and `notRun` defaults to false, as `CaseResults.verifySelfTests` reads
+    /// `self-test --json`; a case without them, or two cases with one name, cannot prove which case ran how.
     let readHarnessLog (path: string) : Result<HarnessCase list, string> =
         try
             use document = JsonDocument.Parse(File.ReadAllText path)
@@ -376,24 +386,39 @@ module EvidenceResults =
                 match root.TryGetProperty "cases" with
                 | true, cases when cases.ValueKind = JsonValueKind.Array ->
                     let parsed =
-                        [ for item in cases.EnumerateArray() do
-                              let passed =
-                                  match item.TryGetProperty "passed" with
-                                  | true, value when value.ValueKind = JsonValueKind.True -> true
-                                  | true, value when value.ValueKind = JsonValueKind.False -> false
-                                  | _ -> false
+                        [ for item in cases.EnumerateArray() ->
+                              let passed = boolProperty item "passed" (Error "passed must be a boolean")
 
-                              yield
-                                  { Name = jsonString item "name"
-                                    Passed = passed
-                                    Rule = jsonString item "rule"
-                                    Rules = jsonStrings item "rules"
-                                    Detail = jsonString item "detail" } ]
+                              match requiredString item "name", passed, boolProperty item "notRun" (Ok false) with
+                              | Ok name, Ok passed, Ok notRun when name <> "" ->
+                                  Ok
+                                      { Name = name
+                                        Passed = passed
+                                        NotRun = notRun
+                                        Rule = jsonString item "rule"
+                                        Rules = jsonStrings item "rules"
+                                        Detail = jsonString item "detail" }
+                              | Error message, _, _
+                              | _, Error message, _
+                              | _, _, Error message -> Error(sprintf "self-test case %s" message)
+                              | _ -> Error "self-test case name must be nonempty" ]
 
-                    if parsed.IsEmpty then Error "self-test log has no cases"
-                    else Ok parsed
+                    match parsed |> List.tryPick (function Error message -> Some message | Ok _ -> None) with
+                    | Some message -> Error message
+                    | None ->
+                        let valid = parsed |> List.choose (function Ok item -> Some item | Error _ -> None)
+
+                        if valid.IsEmpty then Error "self-test log has no cases"
+                        elif (valid |> List.distinctBy (fun item -> item.Name) |> List.length) <> valid.Length then
+                            Error "self-test log has duplicate case names"
+                        else Ok valid
                 | _ -> Error "self-test log is missing the cases array"
         with ex -> Error(sprintf "self-test log JSON failed: %s" ex.Message)
+
+    /// A not-run case is neither a failure nor a pass.
+    let harnessFailed (item: HarnessCase) : bool = not item.Passed && not item.NotRun
+
+    let harnessPassed (item: HarnessCase) : bool = item.Passed && not item.NotRun
 
     let harnessSignature (cases: HarnessCase list) : string =
         cases

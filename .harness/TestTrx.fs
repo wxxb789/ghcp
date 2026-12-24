@@ -17,6 +17,7 @@ module TestTrx =
           Executed: int
           Passed: int
           Failed: int
+          Outcome: string
           Results: TrxResult list }
 
     let read (path: string) : Result<TrxSummary, string> =
@@ -26,6 +27,7 @@ module TestTrx =
               Executed = report.Executed
               Passed = report.Counters.Passed
               Failed = report.Counters.Failed
+              Outcome = report.SummaryOutcome
               Results =
                 [ for result in report.Results ->
                       { ClassName = result.ClassName.FullName
@@ -44,11 +46,6 @@ module TestTrx =
               if String.Equals(result.Outcome, "Failed", StringComparison.Ordinal) then
                   yield fullName result ]
 
-    let passedNames (summary: TrxSummary) : string list =
-        [ for result in summary.Results do
-              if String.Equals(result.Outcome, "Passed", StringComparison.Ordinal) then
-                  yield fullName result ]
-
     let hasFailed (summary: TrxSummary) (name: string) : bool =
         summary.Results
         |> List.exists (fun result ->
@@ -61,9 +58,11 @@ module TestTrx =
             String.Equals(result.Outcome, "Passed", StringComparison.Ordinal)
             && String.Equals(fullName result, name, StringComparison.Ordinal))
 
-    let hasName (summary: TrxSummary) (name: string) : bool =
-        summary.Results
-        |> List.exists (fun result -> String.Equals(fullName result, name, StringComparison.Ordinal))
+    /// A green run proves a pass only when the runner completed and executed every result as a pass.
+    let completedClean (summary: TrxSummary) : bool =
+        String.Equals(summary.Outcome, "Completed", StringComparison.Ordinal)
+        && summary.Failed = 0
+        && summary.Executed = summary.Passed
 
     /// Per-result signature inputs sorted as required for duplicate-output comparison.
     let signature (summary: TrxSummary) : string =

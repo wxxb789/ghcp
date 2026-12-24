@@ -46,7 +46,8 @@ module SourceRules =
         let goalExists (goalId: string) =
             not (String.IsNullOrWhiteSpace goalId)
             && SyntaxFacts.IsValidIdentifier("Goal" + goalId)
-            && (Directory.EnumerateFiles(Path.Combine(root, "goals"), goalId + "-*.md") |> Seq.isEmpty |> not)
+            && (let options = EnumerationOptions(MatchCasing = MatchCasing.CaseSensitive, IgnoreInaccessible = false, AttributesToSkip = enum<FileAttributes> 0)
+                Directory.EnumerateFiles(Path.Combine(root, "goals"), goalId + "-*.md", options) |> Seq.isEmpty |> not)
         let parse rule =
             let id = text "id" rule
             let values = rule.GetProperty("value")

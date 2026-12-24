@@ -126,17 +126,18 @@ module SelfTestEvidence =
     let private trxDefinition id className =
         sprintf "<UnitTest id=\"%s\"><Execution id=\"%s\" /><TestMethod className=\"%s\" name=\"Method\" codeBase=\"Fixture.dll\" /></UnitTest>" id id className
 
-    let private trx results =
+    let private trxWith (summaryOutcome: string option) results =
         let total = List.length results
         let passed = results |> List.filter (fun (_, _, _, outcome, _) -> outcome = "Passed") |> List.length
         let failed = results |> List.filter (fun (_, _, _, outcome, _) -> outcome = "Failed") |> List.length
-        let outcome = if failed = 0 then "Completed" else "Failed"
+        let outcome = defaultArg summaryOutcome (if failed = 0 then "Completed" else "Failed")
         let resultXml = results |> List.map (fun (id, _, testName, itemOutcome, message) -> trxResult id testName itemOutcome message) |> String.concat "\n"
         let definitionXml = results |> List.map (fun (id, className, _, _, _) -> trxDefinition id className) |> String.concat "\n"
         sprintf
             "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<TestRun xmlns=\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\">\n<Results>\n%s\n</Results>\n<TestDefinitions>\n%s\n</TestDefinitions>\n<ResultSummary outcome=\"%s\"><Counters total=\"%d\" executed=\"%d\" passed=\"%d\" failed=\"%d\" /></ResultSummary>\n</TestRun>\n"
             resultXml definitionXml outcome total total passed failed
 
+    let private trx results = trxWith None results
     let private trxOne className testName outcome message =
         trx [ ("id1", className, testName, outcome, message) ]
 
@@ -144,8 +145,6 @@ module SelfTestEvidence =
         sprintf
             "{\n  \"schema\": 2,\n  \"commit\": \"%s\",\n  \"command\": \"%s\",\n  \"mutation\": {\"path\": \"%s\", \"line\": %d, \"old\": \"%s\", \"new\": \"%s\"},\n  \"restored\": {\"path\": \"%s\", \"line\": %d}\n}\n"
             commit command mutationPath line oldLine newLine restoredPath restoredLine
-
-    let private mutationPath Id = sprintf "docs/evidence/sample/mutations/%s" Id
 
     let private logFile id color extension = sprintf "docs/evidence/sample/mutations/%s.%s.%s" id color extension
     let private descriptorFile id = sprintf "docs/evidence/sample/mutations/%s.json" id
@@ -174,15 +173,6 @@ module SelfTestEvidence =
             setupHarness root document
             redText |> Option.iter (fun text -> write root (logFile "one" "red" "json") text)
             greenText |> Option.iter (fun text -> write root (logFile "one" "green" "json") text)
-            scanRules root)
-
-    let private descriptorAfter edit document redText greenText =
-        evidenceName edit [ "MUT.format" ] (fun root ->
-            setup root document
-            let original = descriptorContent sha path 1 "let one = 1" "let one = 9" path 1
-            write root (descriptorFile "one") (edit original)
-            write root (logFile "one" "red" "json") (match redText with Some value -> value | None -> harnessFail "fixture.case")
-            write root (logFile "one" "green" "json") (match greenText with Some value -> value | None -> harnessPass "fixture.case")
             scanRules root)
 
     let private rowCases () =
@@ -252,6 +242,15 @@ module SelfTestEvidence =
               write root (logFile "one" "red" "json") (harnessFail "fixture.case")
               write root (logFile "one" "green" "json") (harnessPass "fixture.case")
               scanRules root)
+          // `zzz.md` sorts after `sample.md`; its log-cell link shares the line number of sample.md's canonical row.
+          evidenceName "evidence-guard.fail-noncanonical-cross-file-row" [ "MUT.noncanonical-table" ] (fun root ->
+              setupHarness root defaultMarkdown
+              write root (logFile "one" "red" "json") (harnessFail "fixture.case")
+              write root (logFile "one" "green" "json") (harnessPass "fixture.case")
+              write root "docs/evidence/zzz.md"
+                  ("# Notes\n\n| A | B | C | D | E |\n|---|---|---|---|---|\n| a | b | c | "
+                   + harnessLink "one" "red" "json" + " | e |\n")
+              scanRules root)
           evidenceName "evidence-guard.fail-noncanonical-reference-link" [ "MUT.noncanonical-table"; "MUT.noncanonical-table" ] (fun root ->
               setupHarness root (defaultMarkdown + "\nSee [record].\n\n[record]: sample/mutations/note.red.json\n")
               write root (logFile "one" "red" "json") (harnessFail "fixture.case")
@@ -270,16 +269,7 @@ module SelfTestEvidence =
               scanRules root) ]
 
     let private logCases () =
-        let changeDescriptor name edit =
-            evidenceName name [ "MUT.format" ] (fun root ->
-                setup root defaultMarkdown
-                let content = descriptorContent sha path 1 "let one = 1" "let one = 9" path 1
-                write root (descriptorFile "one") (edit content)
-                write root (logFile "one" "red" "json") (harnessFail "fixture.case")
-                write root (logFile "one" "green" "json") (harnessPass "fixture.case")
-                scanRules root)
-
-        let single name (mutationPath, line, oldLine, newLine, restoredPath, restoredLine, cellText) =
+        let single name (mutationPath, line, oldLine, newLine, restoredPath, restoredLine) =
             evidenceName name [ "MUT.single-change" ] (fun root ->
                 write root path source
                 write root sampleDoc
@@ -289,7 +279,6 @@ module SelfTestEvidence =
                 writeSampleDescriptor root "one" sha mutationPath line oldLine newLine restoredPath restoredLine
                 write root (logFile "one" "red" "json") (harnessFail "fixture.case")
                 write root (logFile "one" "green" "json") (harnessPass "fixture.case")
-                let _ = cellText
                 scanRules root)
 
         let header name restoredPath restoredLine =
@@ -317,8 +306,6 @@ module SelfTestEvidence =
                 write root (logFile "one" "green" "trx") greenTrx
                 scanRules root)
 
-        let trxDefault testName = trxOne "Ns.Class" "Method" "Passed" ""
-
         let descriptorRaw name content =
             evidenceName name [ "MUT.format" ] (fun root ->
                 setup root defaultMarkdown
@@ -337,21 +324,34 @@ module SelfTestEvidence =
               "{\"schema\":1,\"commit\":\"1111111111111111111111111111111111111111\",\"command\":\"dotnet fsi build.fsx self-test\",\"mutation\":{\"path\":\".harness/Fixture.fs\",\"line\":1,\"old\":\"let one = 1\",\"new\":\"let one = 9\"},\"restored\":{\"path\":\".harness/Fixture.fs\",\"line\":1}}"
           descriptorRaw "evidence-guard.fail-format-missing-old"
               "{\"schema\":2,\"commit\":\"1111111111111111111111111111111111111111\",\"command\":\"dotnet fsi build.fsx self-test\",\"mutation\":{\"path\":\".harness/Fixture.fs\",\"line\":1,\"new\":\"let one = 9\"},\"restored\":{\"path\":\".harness/Fixture.fs\",\"line\":1}}"
-          single "evidence-guard.fail-single-change-same" (path, 1, "let one = 1", "let one = 1", path, 1, spec)
-          single "evidence-guard.fail-single-change-absolute" ("/.harness/Fixture.fs", 1, "let one = 1", "let one = 9", "/.harness/Fixture.fs", 1, "/.harness/Fixture.fs:1")
-          single "evidence-guard.fail-single-change-parent" (".harness/../Fixture.fs", 1, "let one = 1", "let one = 9", ".harness/../Fixture.fs", 1, ".harness/../Fixture.fs:1")
+          single "evidence-guard.fail-single-change-same" (path, 1, "let one = 1", "let one = 1", path, 1)
+          single "evidence-guard.fail-single-change-absolute" ("/.harness/Fixture.fs", 1, "let one = 1", "let one = 9", "/.harness/Fixture.fs", 1)
+          single "evidence-guard.fail-single-change-parent" (".harness/../Fixture.fs", 1, "let one = 1", "let one = 9", ".harness/../Fixture.fs", 1)
           header "evidence-guard.fail-header-mismatch-restored-path" path 2
           header "evidence-guard.fail-header-mismatch-restored-line" (path + ".other") 1
           harnessOutcome "evidence-guard.fail-red-not-failed-harness" [ "MUT.red-not-failed" ] "harness:fixture.case"
               (Some(harnessCase "fixture.case" true)) (Some(harnessPass "fixture.case"))
           harnessOutcome "evidence-guard.fail-green-not-passed-harness" [ "MUT.green-not-passed" ] "harness:fixture.case"
               (Some(harnessFail "fixture.case")) (Some(harnessCase "fixture.case" false))
+          // `self-test` writes a skipped case as passed=false, notRun=true: it proves neither outcome.
+          harnessOutcome "evidence-guard.fail-red-not-run-harness" [ "MUT.red-not-failed" ] "harness:fixture.case"
+              (Some(harnessJson [ "{\"name\":\"fixture.case\",\"passed\":false,\"notRun\":true,\"rule\":\"\",\"rules\":[],\"detail\":\"not run (no cache)\"}" ]))
+              (Some(harnessPass "fixture.case"))
+          harnessOutcome "evidence-guard.fail-harness-json-case" [ "MUT.format" ] "harness:fixture.case"
+              (Some(harnessJson [ "{\"name\":\"fixture.case\",\"rule\":\"\",\"rules\":[],\"detail\":\"expected\"}" ]))
+              (Some(harnessPass "fixture.case"))
+          harnessOutcome "evidence-guard.fail-harness-json-duplicate-case" [ "MUT.format" ] "harness:fixture.case"
+              (Some(harnessJson [ harnessCaseJson "fixture.case" false "" [] "one"; harnessCaseJson "fixture.case" true "" [] "" ]))
+              (Some(harnessPass "fixture.case"))
           harnessOutcome "evidence-guard.fail-test-name-harness"
               [ "MUT.green-not-passed"; "MUT.red-not-failed"; "MUT.test-name" ] "harness:fixture.other"
               (Some(harnessFail "fixture.case")) (Some(harnessPass "fixture.case"))
           trxRow "evidence-guard.fail-green-not-passed-trx" [ "MUT.green-not-passed" ] "Ns.Class.Method"
               (trxOne "Ns.Class" "Method" "Failed" "boom")
               (trx [ ("id1", "Ns.Class", "Method", "Passed", ""); ("id2", "Ns.Class", "Other", "Failed", "boom") ])
+          trxRow "evidence-guard.fail-green-not-passed-trx-aborted" [ "MUT.green-not-passed" ] "Ns.Class.Method"
+              (trxOne "Ns.Class" "Method" "Failed" "boom")
+              (trxWith (Some "Aborted") [ ("id1", "Ns.Class", "Method", "Passed", "") ])
           trxRow "evidence-guard.fail-red-not-failed-trx" [ "MUT.red-not-failed" ] "Ns.Class.Method"
               (trx [ ("id1", "Ns.Class", "Method", "Passed", "") ])
               (trxOne "Ns.Class" "Method" "Passed" "")

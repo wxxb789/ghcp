@@ -248,20 +248,6 @@ module TrxCounters =
     let passed (path: string) : Result<int, string> =
         read path |> Result.map (fun counters -> counters.Passed)
 
-    /// Reads the testName values of UnitTestResult elements whose outcome is Failed.
-    let failedTestNames (path: string) : Result<string list, string> =
-        readFile path (fun path root ->
-            let results = requireChild path root "Results"
-            [ for result in results.Elements(ns + "UnitTestResult") do
-                  if attribute path result "outcome" = "Failed" then
-                      yield attribute path result "testName" ])
-
-    let private parseClassName path (value: string) =
-        let mutable name = Unchecked.defaultof<TypeName>
-        if not (TypeName.TryParse(value.AsSpan(), &name)) || not name.IsSimple || not (isNull name.AssemblyName) then
-            invalid "%s: invalid TRX test class name %s" path value
-        name
-
     let private errorMessage (result: XElement) =
         let output = result.Element(ns + "Output")
         if isNull output then ""
@@ -271,6 +257,21 @@ module TrxCounters =
             else
                 let message = info.Element(ns + "Message")
                 if isNull message then "" else message.Value
+
+    /// Reads the testName and `ErrorInfo/Message` of UnitTestResult elements whose outcome is Failed. Only
+    /// `Results` is required, so a report whose summary is inconsistent still names its failures.
+    let failedTestNames (path: string) : Result<(string * string) list, string> =
+        readFile path (fun path root ->
+            let results = requireChild path root "Results"
+            [ for result in results.Elements(ns + "UnitTestResult") do
+                  if attribute path result "outcome" = "Failed" then
+                      yield attribute path result "testName", errorMessage result ])
+
+    let private parseClassName path (value: string) =
+        let mutable name = Unchecked.defaultof<TypeName>
+        if not (TypeName.TryParse(value.AsSpan(), &name)) || not name.IsSimple || not (isNull name.AssemblyName) then
+            invalid "%s: invalid TRX test class name %s" path value
+        name
 
     let private parseReport path root : Report =
         let summaryElement, countersElement, counters = readCounterSummary path root

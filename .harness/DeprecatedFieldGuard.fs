@@ -499,6 +499,15 @@ module DeprecatedFieldGuard =
           Detail = detail
           Scope = sprintf "%d capture files, %d upstream requests (%s)" scan.Files scan.Requests detail }
 
+    /// Drops one trailing CR (a CRLF line ending), even when the line also holds an earlier CR.
+    let private stripTrailingCr (bytes: ReadOnlySpan<byte>) : ReadOnlySpan<byte> =
+        let mutable lineReader = SequenceReader<byte>(ReadOnlySequence<byte>(bytes.ToArray()))
+        if lineReader.Length > 0L then
+            lineReader.Advance(lineReader.Length - 1L)
+            if lineReader.IsNext(13uy, false) then bytes.Slice(0, bytes.Length - 1)
+            else bytes
+        else bytes
+
     /// Split a UTF-8 JSONL capture file into physical lines via `SequenceReader<byte>` (the same BCL
     /// tokenizer used for `parseRulePath` and `decodeEscapedProperty`), stripping an optional UTF-8 BOM
     /// on line 1 so a malformed JSON record cannot swallow the next record.
@@ -511,21 +520,10 @@ module DeprecatedFieldGuard =
         let mutable span = ReadOnlySpan<byte>()
 
         while reader.TryReadTo(&span, 10uy, true) do
-            let trimmed =
-                let mutable lineReader = SequenceReader<byte>(ReadOnlySequence<byte>(span.ToArray()))
-                let mutable body = ReadOnlySpan<byte>()
-                if lineReader.TryReadTo(&body, 13uy, false) && lineReader.Remaining = 1L then body
-                else span
-            lines.Add(Encoding.UTF8.GetString trimmed)
+            lines.Add(Encoding.UTF8.GetString(stripTrailingCr span))
 
         if not reader.End then
-            let tail = reader.UnreadSpan
-            let trimmed =
-                let mutable lineReader = SequenceReader<byte>(ReadOnlySequence<byte>(tail.ToArray()))
-                let mutable body = ReadOnlySpan<byte>()
-                if lineReader.TryReadTo(&body, 13uy, false) && lineReader.Remaining = 1L then body
-                else tail
-            lines.Add(Encoding.UTF8.GetString trimmed)
+            lines.Add(Encoding.UTF8.GetString(stripTrailingCr reader.UnreadSpan))
 
         List.ofSeq lines
 

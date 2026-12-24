@@ -73,7 +73,7 @@ module ScrapeChecks =
     /// design.md tables read each `Status` cell's exact Markdig `SourceSpan` (`StringSlice`) from the source text
     /// and feed `"Status: " + raw` through the inline-free `goalPipeline` so Markdown punctuation/entities cannot
     /// split or strip characters while keeping `GoalStatus.firstWord` strict on the `Status:` label.
-    let readGoalStatus (path: string) (tableDoc: MarkdownDocument option) : Result<string, string> * string * (int * string) list =
+    let readGoalStatus (path: string) (tableDoc: (string * MarkdownDocument) option) : Result<string, string> * string * (int * string) list =
         let statusResult, rawWord =
             match tableDoc with
             | Some _ -> Ok "", ""
@@ -95,8 +95,7 @@ module ScrapeChecks =
         let tableWords =
             match tableDoc with
             | None -> []
-            | Some document ->
-                let sourceText = File.ReadAllText path
+            | Some(sourceText, document) ->
                 let cellLiteral (cell: MarkdownObject) =
                     descendants<LeafBlock> cell
                     |> Seq.tryPick (fun leaf ->
