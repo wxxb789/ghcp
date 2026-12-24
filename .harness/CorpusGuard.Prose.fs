@@ -65,7 +65,10 @@ module CorpusGuardProse =
                 let entryFor (pointer: string) =
                     prose |> List.tryFind (fun entry -> entry.File = path && entry.Pointer = pointer)
 
-                for segments, value in strings [] root do
+                let committed = strings [] root
+                let committedPointers = committed |> List.map (fun (segments, _) -> pointer segments) |> Set.ofList
+
+                for segments, value in committed do
                     let pointer = pointer segments
                     let entry = entryFor pointer
 
@@ -132,12 +135,7 @@ module CorpusGuardProse =
                 for entry in prose do
                     if not (paths |> List.contains entry.File) then
                         findings.Add(finding "corpus-guard.prose" entry.File entry.Pointer "a prose entry names a file that is not committed")
-                    elif
-                        entry.File = path
-                        && ((match tryStringAt (segments entry.Pointer) root with
-                             | Some _ -> false
-                             | None -> true))
-                    then
+                    elif entry.File = path && not (committedPointers.Contains entry.Pointer) then
                         findings.Add(finding "corpus-guard.prose" entry.File entry.Pointer "a prose entry points at no existing leaf")
 
         List.ofSeq findings

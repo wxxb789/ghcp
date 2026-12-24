@@ -76,19 +76,6 @@ module CorpusJson =
         let tildes = ParsedText.parts (text, RuleTable.tilde) |> String.concat "~0"
         ParsedText.parts (ParsedText.Unsafe.wrap tildes, RuleTable.forwardSlash) |> String.concat "~1"
 
-    let unescapeSegment (segment: string) : string =
-        let text = ParsedText.Unsafe.wrap segment
-        let slashes = ParsedText.parts (text, RuleTable.hashedSlash) |> String.concat "/"
-        ParsedText.parts (ParsedText.Unsafe.wrap slashes, RuleTable.hashedTilde) |> String.concat "~"
-
-    let segments (pointer: string) : string list =
-        if pointer = "" then
-            []
-        else
-            ParsedText.parts (ParsedText.Unsafe.wrap pointer, RuleTable.forwardSlash)
-            |> List.skip 1
-            |> List.map unescapeSegment
-
     /// Every string leaf reachable from the node, with its pointer segments.
     let rec strings (prefix: string list) (node: Node) : (string list * string) list =
         match node with
