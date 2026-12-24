@@ -1,6 +1,6 @@
 # 0007d - Count tokens, tokenizer, and Chat SSE field rule
 
-Status: Ready (2026-12-24, contract lane).
+Status: Ready (2026-12-24, contract lane; review r2 applied).
 
 **Prerequisites, stated as they are today.**
 
@@ -11,25 +11,33 @@ Status: Ready (2026-12-24, contract lane).
   `Kernel/Conversation/RequestBufferLease`, the JS serializer (`Kernel/JsJson/JsJsonWriter`, `JsJsonTree`,
   `JsNumberText`), `Kernel/Sse/SseFrameReader` with `SseFieldRule`, `trx-counts`, `self-test --json`,
   `source-literal-guard`, `evidence-guard` and the CI steps this goal extends.
-- **0007c is in review at `2f4eb468`, not merged.** 0007d needs four things from it and nothing else:
-  1. the J.3 issue-path fix in `AnthropicMessagesRequestValidator.ValidateOptionalBoolean`
-     (`.Fields.cs:387-393`) and the two `OpenAiChatRequestValidator` helpers, so a count-mode issue path is built
-     from the caller's path and `source-literal-guard` rule `issue-path-root` reports 0 findings on the head;
-  2. the J.5 no-early-return behavior in `AnthropicMessagesRequestValidator.ValidateInteger`
-     (`.Fields.cs:130-195`), so the count-mode boundary oracle needs no second fix and `-9007199254740992` emits
-     `too_small >=-9007199254740991` then `too_small >=0`;
-  3. its 13-input boundary input set (section D there) as the shared *input list*; 0007d takes the input names only,
-     never its fixtures, its suites or its thresholds;
-  4. a green base for the branch. 0007d edits none of its suites, none of its allowlist entries and none of its
-     constants.
-  If 0007c is not merged when 0007d starts, 0007d waits; it does not re-implement J.3/J.5.
+- **0007c's implementation is not merged.** What exists is its reviewed contract at `2f4eb468` ("docs: fix goal 0007c
+  contract after review r1") — a documentation-only commit on top of `0065cfdc` that is **not an ancestor of `main`**
+  and contains no implementation; `git merge-base --is-ancestor 2f4eb468 HEAD` exits 1 on this branch. 0007d needs
+  three things from 0007c and nothing else:
+  1. the 13-input boundary input set of its section D as a shared *input list*: 0007d copies the input names into its
+     own fixtures, and the copy is text-to-text today, so it depends on no commit in the tree;
+  2. its `ValidatorBoundaryMessages` / `ValidatorBoundaryChat` / `ValidatorBoundaryResponses` suites merged on `main`,
+     so this goal's count-mode class keeps a distinct prefix instead of colliding with them. 0007d edits none of its
+     suites, none of its allowlist entries and none of its constants;
+  3. a green base. 0007c's J.5 no-early-return behavior is already on `main`
+     (`AnthropicMessagesRequestValidator.Fields.cs:183-190` continues after the unsafe `too_small` for positive and
+     nonnegative fields), which is the behavior the count-mode boundary oracle pins. 0007c's J.3 issue-path work
+     (`AnthropicMessagesRequestValidator.Fields.cs:387-393` still roots the `stream` path at `[property]`) is not a
+     dependency: this goal adds no `[name]` site — the count-mode error `param` is a constant, not an interpolation —
+     so `source-literal-guard` rule `issue-path-root` is unchanged by this goal with or without that fix.
+  **Dispatch rule:** 0007d is dispatched once 0007c's implementation PR has merged on `main`; until then 0007d waits
+  and never re-implements J.3 or J.5. No pass condition below names 0007c's head or any other commit that is not an
+  ancestor of `main`: every base-side condition uses this PR's merge-base.
 - **0007b is Ready and in implementation.** 0007d needs only one optional artifact,
   `tests/Ghcp.CodecTests/Fixtures/Corpus/count_tokens/claude-code/<case>.json`. **The absent-corpus clause is
   binding and cannot block activation:** if that directory does not exist when implementation starts, 0007d ships
-  without it, the count oracle comes from section B's generated cases, the `MessagesCountTokens` threshold stays
+  without it, the count oracle comes from section B's generated cases, the `MessagesCountTokensTests` threshold stays
   **30**, and the evidence records `0 recorded corpus inputs`. If the directory does exist, every `<case>.json`
   under it is added as one more oracle case through the same generator and the threshold is raised to
-  30 + the case count. 0007d never edits `Fixtures/Corpus/corpus-manifest.json`, `CorpusTests` or `corpus-guard`.
+  30 + the case count. A corpus-derived case also states the `anthropic-beta` header and the catalog row it is run
+  with (0007b records bodies only). 0007d never edits `Fixtures/Corpus/corpus-manifest.json`, `CorpusTests` or
+  `corpus-guard`.
 
 Base is `main` `5bba917d` ("chore: add corpus capture workflow (#26)"); 0002e (`0065cfdc`), 0012 (`28eb2963`),
 0008 (`a82f62aa`) and `c126f7fd` (macOS CI paused, PR #25) are merged. Worktree
@@ -56,48 +64,82 @@ Three things 0007a deferred, and one product gap they close.
    `data` line, and data-less `retry`/`id` frames all diverge. The 0006 follow-up that 0007a records (the external
    note `briefs/follow-ups.md:4`) stays open until one rule covers both tiers.
 
+**Pinned reference.** ghc-proxy at `ee0b3d56` (`src/lib/tokenizer.ts`, `src/routes/messages/count-tokens-handler.ts`,
+`src/lib/error-dialect.ts`) and `gpt-tokenizer@3.4.0` (`bun.lock:632` at that commit; a local checkout's
+`node_modules` holds 4.1.2 and is not the oracle).
+
 ## Starting point (`main` `5bba917d`, verified)
 
-- **No count route.** `MessagesEndpoint.Map` maps `/v1/messages` only (`src/Ghcp/Features/Messages/MessagesEndpoint.cs:7`);
+- **No count route.** `MessagesEndpoint.Map` maps `/v1/messages` only (`src/Ghcp/Features/Messages/MessagesEndpoint.cs:7-9`);
   no `count_tokens` handler exists and `src/Ghcp/Features/` has no `MessagesCountTokens/` folder, although
   `slice-map.md:111` lists it and `.harness/slice-dependencies.txt` has no row for it. No test class starts with
-  `MessagesCountTokens`, `Tokenizer`, `ChatSseFieldRule` or `CountTokensRoute`.
-- **Dialect is already right.** `ErrorDialect.ForPath` maps `/v1/messages/count_tokens` (and its trailing slash) to
-  the Anthropic dialect (`src/Ghcp/Kernel/ErrorDialect/ErrorDialect.cs:11-16`), so the route's 404 and 400 bodies are
-  the Anthropic envelope `{"type":"error","error":{…}}` through `AnthropicErrorEncoder`
-  (`Fixtures/ErrorDialect/unknown-route-get-v1-messages.expected.json` pins that shape).
+  `MessagesCountTokens`, `TokenizerTests`, `ChatSseFieldRuleTests` or `CountTokensRouteTests`.
+- **Router dialects are already decided by path.** `ErrorDialect.ForPath` strips one trailing slash and returns
+  `Anthropic` only for the exact `/v1/messages` and `/v1/messages/count_tokens` (`ErrorDialect.cs:11-16`), case
+  sensitively; `ErrorDialectTests.cs:49` pins `/V1/MESSAGES` → OpenAi. The fixtures show both envelopes:
+  `unknown-route-get-v1-messages.expected.json` is the Anthropic one for a `GET` on the exact path,
+  `unknown-route-v1-nope.expected.json` the OpenAI one `{"error":{"message":"Unknown endpoint. Check the request
+  path.","type":"not_found_error"}}`. `MessagesTerminalProofTests.NonOrdinalMessagesPathsReturnOpenAi404` (`:38-53`)
+  asserts `/V1/MESSAGES` and `/v1/messages//` have no top-level `type`.
 - **Ordinal generative path list.** `GhcpApplication.IsNonCanonicalGenerativePath` (`:198-218`) intercepts
   case variants of `/v1/messages`, `/chat/completions`, `/v1/chat/completions` and the Responses paths and answers the
   OpenAI 404; `count_tokens` is not in that list (`:203,207`), and `IsCanonicalGenerativeRawPath` (`:216-218`) does
   not name it either. ASP.NET matches routes case-insensitively, so a mapped count route would answer a
   `/V1/MESSAGES/COUNT_TOKENS` request until the list covers it. (0007a cites `:131-142`; the list moved.)
+- **Guard exists and is unused here.** `IRequestGuard.AcquireAsync(ErrorDialectKind, CancellationToken)`
+  (`Kernel/InboundGuard/IRequestGuard.cs:5-8`) with `RequestGuardChain` (`Features/RequestGuard/RequestGuardChain.cs:6`)
+  registered at `Hosting/GhcpApplication.cs:170`; `ModelsListHandler` (`:12-14`) shows the optional-injection pattern
+  for a non-runner handler; the runner's order is syntax parse, then `AcquireAsync`, then schema validation
+  (`GenerativePipelineRunner.cs:137-155`). 0012 already lists `count_tokens` among the guarded routes
+  (`goals/0012-upstream-queue-recovery.md:219`) and hands it to this goal (`:436`).
 - **Validator has one mode.** `AnthropicMessagesRequestValidator.Context` is the constant
   `"anthropic.messages"` (`:13`) and becomes the error `param` (`:83`, `:108`); `max_tokens` is
-  `required: true` (`AnthropicMessagesRequestValidator.Fields.cs:490`). No count mode exists, and nothing reads
-  `service_tier` for a 400 at validator level: the 400 comes from `CopilotChatRequestEncoder.RequireExpressible`
-  (`:200-202`), thrown as `ConversationTranslationException(ServiceTier)` and mapped by
-  `AnthropicMessagesAdapter.MapTranslationFailure` (`:27`).
+  `required: true` (`AnthropicMessagesRequestValidator.Fields.cs:490`). ghc-proxy's count schema is the Messages base
+  plus `max_tokens: z.number().int().nonnegative().optional()` with `param:"anthropic.messages.count_tokens"`
+  (`ingest/validation/anthropic-messages.ts:323-335`). Nothing reads `service_tier` for a 400 at validator level: the
+  400 comes from `CopilotChatRequestEncoder.RequireExpressible` (`:200-202`), thrown as
+  `ConversationTranslationException(ServiceTier)` and mapped by `AnthropicMessagesAdapter.MapTranslationFailure`
+  (`:27-33`).
 - **Chat encoder writes the two shaping keys itself.** `CopilotChatRequestEncoder.Encode` writes `stream_options`
-  (`:84-86`) and `copilot_cache_control` (`:122`, `.Messages.cs:192`) through
+  (`:84-86`) and `copilot_cache_control` for messages and the last tool (`:122`, `.Messages.cs:192`) through
   `CopilotChatRequestShaping.StreamOptionsKey`/`CacheControlKey` (`:10,13`). There is no token-count mode.
+  `RequireExpressible` (`:193-230`) rejects `OutputFormat`, `ServiceTier`, any `BuiltinTool` and any
+  `ToolAdditionPart` with a definition; the decoder turns an Anthropic tool with a non-`custom` `type` into
+  `ConversationToolDeclaration.BuiltinTool` (`AnthropicMessagesRequestDecoder.cs:265-268`).
+- **The catalog has no `tokenizer` field.** `CopilotModelCapabilities` (`Features/ModelCatalog/CopilotModelCapabilities.cs:5-12`)
+  declares `supports` and `limits` only, and `CopilotModelsJsonContext` is source-generated, so
+  `capabilities.tokenizer` is dropped today. `ModelResolutionResult.Model` is the `CopilotModel`
+  (`ModelResolutionResult.cs:23`), so the count slice names the catalog types.
 - **No tokenizer package.** `Directory.Packages.props` has none of `Microsoft.ML.Tokenizers*`; the ids already
   appear in the dependency table (`aot-and-dependencies.md:29`) and therefore in 0007a's generated
-  `probes/aot-rows.json`, so `HarnessBaselineTests.AddedPackagesAreAllowedAndDocumented` needs an allowlist file but
-  no aot-table row.
+  `probes/aot-rows.json`. `HarnessBaselineTests.AddedPackagesAreAllowedAndDocumented` reads that file only for
+  packages the PR *adds* (`:40-62`).
 - **SSE rules split.** `SseFrameReader(rule = SseFieldRule.Spec)` defaults to Spec (`SseFrameReader.cs:32`); the
   passthrough reader is created with the default (`CopilotChatResponseShaper.cs:104`, 0007a cites `:58`), the
   translated decoder uses `FetchEventStream` (`CopilotChatSseDecoder.Stream.cs:33`), as do the Messages and Responses
   paths (`GenerativePipelineRunner.Streams.cs:250`, `.Responses.cs:22`). `CopilotChatFrameProjectionTests.StreamUsesSpecFieldRuleForChat`
   (`:179`, 0007a cites `:190`) pins Spec on Chat.
 - **Capture is CI-only.** `TrxCounters.capture` requires `GITHUB_JOB=tier1` and a RID in
-  `tier1Rids = [win-x64; linux-x64; osx-arm64]` (`TrxCounters.fs:488-492`) and runs each filter itself; a local
-  `trx-counts --capture` cannot pass. `parseThresholds` already rejects a non-positive threshold and a duplicate
-  `(project, class)` row (`:414-427`), and `classPattern` appends `*` to every threshold class except `CorpusTests`
-  (`:449-452`).
+  `tier1Rids = [win-x64; linux-x64; osx-arm64]` (`TrxCounters.fs:28,492`) and runs each filter itself; a local
+  `trx-counts --capture` cannot pass. `parseThresholds` rejects a non-positive threshold and a duplicate
+  `(project, class)` row *before* the output-existence and ancestor checks (`:414-427`, `:589`, `:616`), and
+  `classPattern` appends `*` to every threshold class except `CorpusTests` (`:449-452`).
+- **`TrxCounters.fs` has no room.** 797 newlines (798 lines by `Repo.lineCount`), `LocGuard.RatchetThreshold = 800`
+  (`LocGuard.fs:15`), and `HarnessBaselineTests.RatchetAddsNoPath` (`:11`) forbids a new ratchet row, so a two-plant
+  case cannot live in `TrxCounters.proofs`. `SelfTestTrx.fs` (152 lines) is folded into the same case list at
+  `SelfTest.fs:682` and compiles after `TrxCounters.fs`, so it can call the public `TrxCounters.run root dir
+  thresholds out` (`TrxCounters.fs:659`) directly.
+- **Mutation targets are filtered.** `EvidenceResults.mutationPathAllowed` (`:60-67`) admits only paths under
+  `src/`, `tools/`, `tests/`, `.harness/` and `bench/`; a row that mutates `docs/evidence/**` is `not run` by
+  construction and is never planned here.
+- **Fixture roots must mirror a slice.** `naming-guard` rule `R7.fixture-mirror` requires every
+  `tests/<project>/Fixtures/<name>` to be a `src/Ghcp/{Features,Kernel}` folder name unless listed in
+  `.harness/NamingGuard.fs:245-248`. A root named after this goal's own slice needs no guard edit.
 - **CI today.** `ci.yml` jobs: `guards`, `tier1` (win-x64, linux-x64), `egress-deny`, `tier2` (linux-arm64,
   win-arm64, `continue-on-error: true`). `trx-counts --capture` steps exist for 0007a (`artifacts/counts`) and 0012
-  (`artifacts/counts/0012`); the `filtered-counts-*` upload takes all of `artifacts/counts/`. `corpus-capture.yml`
-  is `workflow_dispatch` only and is not a PR job.
+  (`artifacts/counts/0012`); the `filtered-counts-*` upload takes all of `artifacts/counts/`. Each tier-1 leg
+  uploads `ghcp-<rid>` from `artifacts/publish/<rid>/ghcp*` with 7-day retention (`:181-188`), and `guards` uploads
+  `artifacts/selftest.ci-run.json` (`:99`). `corpus-capture.yml` is `workflow_dispatch` only and is not a PR job.
 - **Internals.** `[assembly: InternalsVisibleTo("Ghcp.CodecTests")]` (`src/Ghcp/AssemblyInfo.cs:3`) lets the codec
   tests observe an internal tokenizer counter.
 
@@ -109,26 +151,51 @@ Three things 0007a deferred, and one product gap they close.
   `MessagesCountTokensHandler` and the counting types named in section B. The endpoint maps
   `/v1/messages/count_tokens`; ASP.NET's route matching already tolerates the trailing slash, and the contract pins
   `/v1/messages/count_tokens/` as a passing case rather than adding a second route string.
-- The handler: read the body through `Kernel/Conversation/RequestBufferLease` (`RequestBufferLease.ReadAsync`), run
-  **the 0006 validator in count mode** (section A.1), resolve the model in the **Messages scope** with
-  `ModelResolver.Resolve(requestedModel, ModelResolutionScope.Messages)` (`ModelResolver.cs:23-24`), decode the
-  body with `AnthropicMessagesRequestDecoder.Decode`, build the token-count payload (section B), count (sections B and
-  C) and write `{"input_tokens":N}` as `application/json;charset=utf-8` with status 200. **No upstream call**: no
-  dispatcher, no bearer, no retry, no dispatch path, and the mock upstream records zero requests.
-- Errors are the Anthropic envelope through `AnthropicErrorEncoder`: validation failures carry
-  `param:"anthropic.messages.count_tokens"`; an unresolved model carries `param:"model"` and
-  `The selected model could not be resolved.`; `service_tier` carries the translation 400 exactly as the translated
-  Messages path does (same throw site, same mapped error).
-- `/v1/messages/count_tokens` joins the ordinal generative path list: it is added to both the shape list
-  (`GhcpApplication.cs:203,207`) and the canonical list (`:217`), so `/V1/MESSAGES/COUNT_TOKENS` and
-  `/v1/messages/count_tokens//` answer 404 `{"type":"error","error":{"message":"Unknown endpoint. Check the request
-  path.","type":"not_found_error"}}`, while the exact path and its single trailing slash reach the handler.
-  `/messages/count_tokens` stays the OpenAI-dialect 404 (it is not an Anthropic path).
+- **Handler order, pinned.**
+  1. read the body through `Kernel/Conversation/RequestBufferLease` (`RequestBufferLease.ReadAsync`);
+  2. syntax phase: malformed JSON, an empty body, invalid UTF-8 or duplicate keys answer **400 `Bad Request`**
+     before the guard, so they consume no slot and trigger no prompt (0012's rule, `GenerativePipelineRunner.cs:137-145`);
+     the handler calls the validator's own `ParseSyntax` (`AnthropicMessagesRequestValidator.cs:43`) and hands the
+     result to `ValidateSchema`, so the body is parsed once and both phases share one parser;
+  3. `IRequestGuard? guard` injected as `ModelsListHandler` does (`:12-14`, registered at `GhcpApplication.cs:170`);
+     `await guard.AcquireAsync(ErrorDialectKind.Anthropic, ct)`, so the rate limit (429 `rate_limit_error`
+     `Rate limit exceeded`, no `Retry-After`) and the manual reject (403 `forbidden` `Request rejected`) answer the
+     Anthropic envelope and a rejected request is never prompted; a schema-invalid body spends the slot first
+     (0012:219);
+  4. the 0006 validator in **count mode** (`ValidateSchema(body, contentType, parsed, acceptToolReference: false,
+     mode)`; section A.1);
+  5. decode with `AnthropicMessagesRequestDecoder.Decode` into `ConversationRequest`;
+  6. **translation precheck before resolution:** `InlineToolDefinition` and `ServiceTier` throw the same 400 the
+     translated Messages path throws (same sites, `AnthropicMessagesAdapter.MapTranslationFailure`), because
+     ghc-proxy's `toTokenCountPayload` runs inside `withTranslationErrors` *before* `resolveModelOrThrow`
+     (`count-tokens-handler.ts:80-81`);
+  7. `ModelResolver.Resolve(requestedModel, ModelResolutionScope.Messages)`; `Model == null` answers the 400
+     `invalid_request_error` "The selected model could not be resolved." with `param:"model"` (ghc-proxy
+     `error.ts:142-148`; this route requires a catalog row, unlike the lenient `/v1/messages` dispatch);
+  8. strip and encode (section B), count (sections B and C), write `{"input_tokens":N}` with status 200 and the same
+     JSON content type the other JSON handlers set (`context.Response.ContentType = "application/json"`, as
+     `CopilotChatResponseShaper.cs:30`); the route case asserts the body bytes and that the media type starts with
+     `application/json`, not an unprobed charset. **No upstream call**: no dispatcher, no bearer, no retry, and the
+     mock upstream records zero requests.
+- Errors are the Anthropic envelope through `AnthropicErrorEncoder`; validation failures carry
+  `param:"anthropic.messages.count_tokens"`.
+- **404s, as ghc-proxy decides them by normalized path.** `/v1/messages/count_tokens` joins the ordinal generative
+  path list — both the shape list (`GhcpApplication.cs:203,207`) and the canonical list (`:217`) — so
+  `/V1/MESSAGES/COUNT_TOKENS` answers the **OpenAI** envelope
+  `{"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}`. The double-slash
+  `/v1/messages/count_tokens//` needs no list entry: `ErrorDialect.ForPath` strips one slash and the remainder is not
+  a Messages path, so the fallback also answers the **OpenAI** envelope; `ErrorDialect` is not edited. The Anthropic
+  envelope is kept only for the exact path reached by a wrong method: `GET /v1/messages/count_tokens` answers 404
+  `{"type":"error","error":{…}}` today and after this goal. `/messages/count_tokens` stays the OpenAI-dialect 404.
+  These three 404s are asserted inline in `CountTokensRouteTests`, the way
+  `MessagesTerminalProofTests.NonOrdinalMessagesPathsReturnOpenAi404` asserts its own paths; no `ErrorDialect`
+  fixture row is added, so 0006's table stays as it is.
 - Slice edges: `MessagesCountTokens -> AnthropicMessagesProtocol` (validator, decoder, error encoder),
-  `-> CopilotChatWire` (token-count payload), `-> ModelResolution` (Messages-scope resolution). **No**
-  `-> GenerativePipeline` edge: `RequestBufferLease` is `Kernel/Conversation/RequestBufferLease.cs:7`, not the
-  runner's, and this route never enters the runner. `Any -> CopilotRequestHeaders` already covers reading
-  `anthropic-beta`.
+  `-> CopilotChatWire` (token-count payload), `-> ModelCatalog` (the `capabilities.tokenizer` field the handler
+  reads through `ModelResolutionResult.Model`), `-> ModelResolution` (Messages-scope resolution). **No**
+  `-> GenerativePipeline` edge (`RequestBufferLease` is `Kernel/Conversation/RequestBufferLease.cs:7`) and **no**
+  `-> RequestGuard` edge (`IRequestGuard` is a `Kernel/InboundGuard` type; the chain is reached through DI at
+  `GhcpApplication.cs:170`). `Any -> CopilotRequestHeaders` already covers reading `anthropic-beta`.
 
 #### A.1 Count mode in the 0006 validator
 
@@ -142,43 +209,84 @@ Three things 0007a deferred, and one product gap they close.
      too, with the same issue list and order.
 - `acceptToolReference` keeps its existing meaning and default (`false`): a `tool_reference` block is rejected in
   count mode as it is today, which the oracle pins.
-- A `format`/`output_config` on a count request is **counted, not rejected**: no `messages-responses-pending`-style
-  400 exists on this route, and no wire selection happens, so a `/responses`-capable model counts normally.
+- A `format`/`output_config` on a count request is **accepted and contributes nothing**: ghc-proxy never maps
+  `output_config.format` into the counted Chat payload, so the case asserts a `200` whose number equals the same body
+  without `output_config` and matches the generated oracle. No `messages-responses-pending`-style 400 exists on this
+  route and no wire selection happens, so a `/responses`-capable model counts normally.
 
 ### B. Counting over `ConversationRequest`
 
-- The count payload is **the Chat request encoder in token-count mode**: `CopilotChatRequestEncoder` gains a mode
-  that suppresses exactly the three shaping writes of `stream_options` (`:84-86`) and `copilot_cache_control`
-  (`:122`, `.Messages.cs:192`) and writes nothing else differently; the default mode is byte-identical to today.
-  There is no second Anthropic counting path and no separate payload builder.
-- The counter walks the **encoded Chat body** (a `JsJsonTree` over the token-count bytes) plus the model, and applies
-  the pinned formula:
+- **Types, named once (naming-guard clean).** `MessagesCountTokensEndpoint` and `MessagesCountTokensHandler` in the
+  slice, `TokenCounter` (walks the encoded body and returns a `TokenCountResult` carrying input, output, calibrated
+  built-ins, encoding, family and effects), `TokenCountFamily` with `TokenCountFamilyTable` (the dash/dot rewrite and
+  the `inferModelFamily` port), `TokenizerBackend` (the constructible encoder exposing `LoadCount`/`Backend`, with
+  `TiktokenRanks` as the fallback reader), and `CopilotChatEncoderMode` in `CopilotChatWire`. All are new names, so
+  `R2.duplicate-type` has nothing to report, and every test class is `<Subject>Tests` (R7).
+- **The handler strips before it encodes.** Mirroring `count-tokens-handler.ts:54-77`, the handler splits
+  `request.Tools` into function tools and `BuiltinTool`s (by `WireTag.Decode()` membership in the calibrated table)
+  and builds the counted request as `request with { Tools = functionTools, OutputFormat = null }`. Therefore
+  `RequireExpressible` needs no count-mode branch: on the stripped request it throws only for `ServiceTier` and
+  `InlineToolDefinition`, which is exactly the precedence step 6 of section A needs, and `OutputFormat`/`BuiltinTool`
+  can no longer reach it. The handler therefore makes `RequireExpressible` internal and calls it on the stripped
+  request **before** resolution; `Encode` keeps calling it in both modes (idempotent, one implementation). A `format`
+  reaches the encoder as `null` and contributes nothing.
+- **The count payload is the Chat request encoder in token-count mode.** `CopilotChatRequestEncoder` gains a mode
+  (`CopilotChatEncoderMode.Normal | CountTokens`) whose only difference is that it suppresses the shaper's transport
+  writes: no `stream_options` (`:84-86`) and no `copilot_cache_control` on messages or tools (`:122`,
+  `.Messages.cs:192`) — the same fields ghc-proxy's `stripTransportFields` removes (`plan-builder.ts:287-296`). The
+  default mode stays byte-identical. Every generation field (`model`, `messages`, `max_completion_tokens`, `stop`,
+  `stream`, `temperature`, `top_p`, `top_k`, `user`, `tools`, `tool_choice`, `reasoning_effort`,
+  `thinking_budget`) is written exactly as today; the counter reads only `messages` and `tools`.
+- The counter walks the **encoded Chat body** (a `JsJsonTree` over the token-count bytes) and applies
+  `src/lib/tokenizer.ts` at `ee0b3d56` exactly:
   - encoding: the resolved catalog model's `capabilities.tokenizer`, `o200k_base` when absent or unknown (section C);
-  - `init` = 10 for model id `gpt-3.5-turbo` or `gpt-4`, otherwise 7; the id is the resolved id written into the
-    payload (the only model id in it);
-  - per message: 3, plus the tokens of every string value anywhere in that message object (including `role`,
-    `tool_call_id` and string content), plus 1 when `name` is present, plus per tool call `init` + enc(JS
-    `JSON.stringify` of the call) + 12, plus per content part: a data-URL image is 1000, an image part with
-    `detail:"low"` is 85, any other image part is enc(url) + 85, a text part is its string value above;
-  - priming: +3;
-  - tools: per tool `init` + enc(`name:description` with one trailing `.` removed) + parameter rules (properties +3;
-    each property +3 + enc(`key:type:desc`); each `enum` value −3 then +3 + enc(value); any other key enc(`k:v`) where
-    a non-string `v` is JS-stringified), and +12 once for the tools list;
-  - input vs output: non-assistant messages add to input, assistant messages add to output;
-  - built-in tools are split off before counting: `browser_toolset_20260801` → 7550 and
-    `computer_toolset_20260801` → 4590 calibrated (added **after** the multiplier); every other built-in adds
-    enc(JS `JSON.stringify` of it);
-  - overhead: when function tools are present **and not** (`anthropic-beta` starts with `claude-code` and some tool
-    name starts with `mcp__`), add by family of `requestedModel`: claude 346, gpt 346, grok 480, other 0;
-  - total: `Math.round((input + output) * factor) + calibratedBuiltins`, factor claude 1.15, grok 1.03, gpt 1.10,
-    other 1, `Math.round` = half away from zero (JavaScript), never banker's rounding.
-- **Family and model scopes.** The family for the factor and the overhead is computed from `requestedModel` — the
-  model id after the dash/dot rewrite and **before** family mapping — so a family id and its mapped id can differ.
-  The encoding, the catalog membership check and `init` use the Messages-scope **resolved** model.
-- **Every `JSON.stringify` input of the formula goes through the JS serializer** (`Kernel/JsJson`): the tool-call
-  object, an uncalibrated built-in tool, a non-string parameter value, and the `k:v` pair text. `JsonSerializer`,
-  `ToString`/`Format` and hand-built JSON are forbidden at those four sites, because `1E-07` vs `1e-7`, integer-like
-  key hoisting and `2^53-1` rounding all change token ids and therefore the count.
+  - constants (`:30-48`): 3 tokens per message, 1 for a `name`, 3 for reply priming, per-parameter 3 for the
+    properties object and 3 for each property key, −3 once for an enum-bearing parameter, 3 per enum item, 12 at the
+    end of the tools list, and `functionInitOverhead` 10 when the resolved id is `gpt-3.5-turbo` or `gpt-4` (else 7),
+    taken from the resolved id written into the payload (the only model id in it);
+  - per message (`:92-116`): 3, plus the tokens of each **top-level** entry's string value (nested strings enter only
+    through a content part or a tool call), plus 1 when a `name` key exists, plus per tool call
+    `functionInitOverhead` + enc(JS `JSON.stringify` of the call), plus 12 once at the end of that message's tool
+    calls, plus per content part: a `data:` image is 1000 (85 when `detail:"low"`), any other image part is
+    enc(url) + 85 whatever its `detail`, and a text part is its string;
+  - input/output split (`:303-328`): non-assistant messages are one partition, assistant messages the other, each
+    primed with +3 **only when it is non-empty** (`:121-131`), so a request with assistant turns is primed twice and
+    a request with none is primed once;
+  - tools (`:266-298`): per tool `functionInitOverhead` + enc(`name:description` with one trailing `.` removed) +
+    parameters, and +12 once for the list. Parameters (`:235-264`): if `properties` is present and non-empty, +3 then
+    per property +3 + the property rules; every other key of the parameters object adds enc(`key:value`) where a
+    non-string value is JS-stringified. Property rules (`:172-230`): +3 for an object property, and for a
+    non-object/non-null value only those 3; `type` defaults to `'string'`; the description has one trailing `.`
+    removed; an enum subtracts 3 **once** and then adds per item 3 + enc(`String(item)`); the encoded line is
+    `${key}:${type}:${description}`; every other key of the property adds enc(`key:value`) with a non-string value
+    JS-stringified;
+  - built-ins (`count-tokens-handler.ts:54-77,83-85`): `browser_toolset_20260801` 7550 and
+    `computer_toolset_20260801` 4590 are summed calibrated and added **after** the multiplier; every other built-in
+    is collected into one array whose JS `JSON.stringify` is encoded **once** and added to input;
+  - overhead (`:87-100`): when at least one function tool is present and not (`anthropic-beta` starts with
+    `claude-code` and some function tool name starts with `mcp__`), add by family of `requestedModel`: claude 346,
+    gpt 346, grok 480, other 0;
+  - total (`:102-107`): `Math.round((input + output) * factor) + calibrated`, factor claude 1.15, grok 1.03,
+    gpt 1.10, other 1, computed in **double** arithmetic with JavaScript `Math.round` (ties away from zero, not
+    banker's). The arithmetic is double, not decimal: `50 * 1.15` is `57.49999999999999` and rounds to 57 where a
+    decimal factor rounds to 58. The tie case is a body whose raw `input + output` is exactly 15 under the gpt
+    factor — `15 * 1.10` is exactly `16.5`, so `Math.round` gives 17 and banker's rounding gives 16.
+- **Family.** The family for the factor and the overhead is computed from `requestedModel` after the dash/dot
+  rewrite and **before** family mapping, by `TokenCountFamilyTable`, which ports `inferModelFamily`
+  (`core/capi/profile.ts:43-54`): `claude*`, `gpt*`/`o1*`/`o3*`/`o4*` → gpt, `grok*`, else other. The encoding, the
+  catalog membership check and the constants use the Messages-scope **resolved** model.
+- **Every JS coercion site of the formula goes through `Kernel/JsJson`** — four `JSON.stringify` sites and two
+  string coercions, because `1E-07` vs `1e-7`, integer-like key hoisting and `2^53-1` rounding all change token ids:
+  1. the tool-call object (`tokenizer.ts:59`) — `JsJsonWriter.Stringify` over the payload's raw slice;
+  2. a non-string extra property value (`:223`) — same;
+  3. a non-`properties` value of the parameters object (`:258`) — same;
+  4. the uncalibrated built-in array (`count-tokens-handler.ts:85`) — same over the decoded `BuiltinTool.Raw` slices,
+     which are re-serialized, not copied as bytes;
+  5. an enum item (`tokenizer.ts:201`) — `String(item)`: numbers through `JsNumberText.Format`, objects as
+     `[object Object]`, arrays as the comma join;
+  6. `${paramType}` (`:211`) — a non-string `type` is a JS array join, so `["string","null"]` becomes
+     `string,null`.
+  `JsonSerializer`, `ToString()` and `CultureInfo` formatting are forbidden at all six.
 - **Authority.** The pinned probe values in 0007a `p6-count` are the acceptance numbers: `gpt-4.1` "hello" 9;
   `gpt-4` (cl100k) 15; Claude system + enum tool 480; `claude-code` beta + one `mcp__` tool 77; the same body without
   the beta 475; image + text 1110; assistant turns 81; browser toolset 7559; `web_search` built-in 35; function +
@@ -201,27 +309,40 @@ Three things 0007a deferred, and one product gap they close.
   1. `publish` and `test --aot` produce **zero IL2xxx/IL3xxx warnings**, with no added `NoWarn`, `SuppressMessage`,
      `TrimmerRootAssembly`, `DynamicDependency`, `UnconditionalSuppressMessage` or descriptor file anywhere in the
      diff;
-  2. token ids equal `gpt-tokenizer` **exactly** (element for element, no tolerance) for o200k and cl100k on the
+  2. token ids equal `gpt-tokenizer@3.4.0` **exactly** (element for element, no tolerance) for o200k and cl100k on the
      generated oracle of section E.
   If either fails, the implementation switches to the in-repo **`TiktokenRanks`** reader over embedded rank files
-  (data, LOC-exempt) **in the same PR**, generated from the same oracle pins; the `Tokenizer` suite and every
-  threshold stay as written; the three package rows are deleted from `aot-and-dependencies.md` and 0007a's
-  `probes/aot-rows.json` is regenerated with the existing `parse-aot-rows.ts` (no code change, `oracle-regen --check`
-  green); `allowed-packages.json` then lists nothing. **The goal is not blocked and no Done-when row changes**; the
-  evidence records which route shipped and why.
-- **Lazy load.** One process-wide instance, created on the first count, never at startup. An internal counter
-  (`LoadCount`, `Backend`) observable to `Ghcp.CodecTests` proves construction loads nothing and the first `Count`
-  loads exactly once.
-- **Encoding selection.** Catalog `capabilities.tokenizer` `o200k_base` → O200k, `cl100k_base` → Cl100k, anything
-  else including absent → o200k **with the existing `tokenizer` effect** (`parity-matrix.md:222`, delta id
-  `tokenizer`, already in `DeltaIds.All`) and the requested/used encoding recorded on the count result. The effect has
-  no client-visible carrier on this route, so it is asserted on the slice's outcome object, and the parity-matrix row
-  is not edited.
-- **Binary size.** `publish --rid <rid>` on the base `5bba917d` and on the head, per matrix RID; the executable
-  length before/after goes into `docs/evidence/0007d-count-tokens-tokenizer/binary-size.json`
-  (`[{rid, base, head, baseCommit, headCommit}]`), and the outcome sentence plus the deltas go into the
-  `aot-and-dependencies.md` tokenizer row (its prose cell only, so the package-id column and `aot-rows.json` stay
-  byte-identical).
+  (data, LOC-exempt) **in the same PR**, generated from the same oracle pins; the `TokenizerTests` suite and every
+  threshold stay as written; `allowed-packages.json` then lists nothing, no package is added, and
+  `AddedPackagesAreAllowedAndDocumented` returns before it reads any table. On that route the only edit is the
+  **prose cell** of the `aot-and-dependencies.md` tokenizer row: the id cell and therefore 0007a's frozen
+  `probes/aot-rows.json`, `parse-aot-rows.manifest.json` and `regenerate.json` are left byte-identical, and no
+  frozen 0007a file is touched. **The goal is not blocked and no Done-when row changes**; the evidence records which
+  route shipped and why.
+- **Lazy load, proven without test-order coupling.** `TokenizerBackend` is a constructible type with an internal
+  `LoadCount`/`Backend` counter (`InternalsVisibleTo` for `Ghcp.CodecTests`); production holds one `static readonly`
+  instance created on first use, and `TokenizerTests` builds its **own** instance. Then "construction loads nothing,
+  the first `Count` loads once" is a property of that instance and cannot race a parallel `MessagesCountTokensTests`
+  load.
+- **Encoding selection and the `tokenizer` effect.** Catalog `capabilities.tokenizer` `o200k_base` → O200k,
+  `cl100k_base` → Cl100k. `p50k_base`, `p50k_edit` and `r50k_base` — the three encodings ghc-proxy bundles and ghcp
+  does not (`parity-matrix.md:222`) — count with o200k **and record the existing `tokenizer` effect** (delta id
+  `tokenizer`, already in `DeltaIds.All`); their numbers therefore differ from ghc-proxy by construction, so that
+  case asserts ghcp's own number with `{"deltas":[{"id":"tokenizer"}]}` in its `meta.json`. An absent or unknown
+  encoding selects o200k **without** any effect, because ghc-proxy maps both to `o200k_base` (`tokenizer.ts:142-159`)
+  and the numbers then agree. The requested and used encoding are recorded on the count result; the effect has no
+  client-visible carrier, so it is asserted there and the parity-matrix row is not edited.
+- **Special tokens are a recorded delta, not a crash.** `gpt-tokenizer` throws on text holding
+  `<|endoftext|>`-style markers (ghc-proxy's count route therefore fails), while `ML.Tokenizers` encodes such text
+  as ordinary input. ghcp answers a number: one counter-level case pins that number against the tokenizer oracle
+  with `{"deltas":[{"id":"count-tokens-special-tokens"}]}`, and the parity-matrix gains that one-row delta in this
+  PR (section "Design-doc edits").
+- **Binary size, from CI artifacts.** NativeAOT cannot cross-publish linux-x64 from the Windows agent host, so the
+  numbers come from the `ghcp-<rid>` artifacts (`ci.yml:181-188`): the last green `main` run at this PR's merge-base
+  and the head run, downloaded with `gh run download <run> -n ghcp-<rid>`. The executable length of each
+  `artifacts/publish/<rid>/ghcp*` goes into `docs/evidence/0007d-count-tokens-tokenizer/binary-size.json` as
+  `[{rid, base, head, baseCommit, baseRunId, headCommit, headRunId}]`, and the outcome sentence plus the deltas go
+  into the `aot-and-dependencies.md` tokenizer row (its prose cell only).
 
 ### D. Chat SSE field rule
 
@@ -234,8 +355,10 @@ Three things 0007a deferred, and one product gap they close.
   the new `ChatSseFieldRuleTests` class under the renamed `PassthroughUsesFetchEventStreamRule`, the input stays the
   same, and the assertion changes from "first frame only, `unprojectable`" to the generated ghc-proxy output for the
   same bytes. The other cases of `CopilotChatFrameProjectionTests` are untouched.
-- Eight pinned cases, each on the passthrough and where applicable on the translated path, with oracles generated from
-  ghc-proxy (section E):
+- Eight pinned cases, each on the passthrough and where applicable on the translated path, with oracles generated
+  from ghc-proxy (section E). The translated-path expectations come from ghc-proxy's own
+  `AnthropicStreamTranslator` (`adapters/anthropic-messages-adapter.ts:330-332`, `createStreamSerializer`) fed by the
+  same Chat chunks, so the generator names both ends:
   1. `data:  {"…"}` (a whole whitespace run after the colon) projects as one JSON payload;
   2. `data:\u00A0[DONE]` is the done marker (the NBSP is part of the stripped run), not a JSON parse failure;
   3. a bare `data` line is ignored;
@@ -244,44 +367,50 @@ Three things 0007a deferred, and one product gap they close.
      event on the translated path;
   6. a data-less `retry: 5` frame dispatches under Fetch and is dropped by both tiers (0006 r1 P3-1);
   7. a data-less `id: 7` frame behaves the same;
-  8. the moved passthrough pin under the Fetch rule.
+  8. the relocated passthrough pin (`PassthroughUsesFetchEventStreamRule`) over its own upstream bytes: a plain
+     `data: {"id":"x","choices":[{"index":0,"delta":{"content":"a"}}]}` frame followed by `data: [DONE]`.
 - Each case asserts the passthrough bytes and, for cases 2, 5, 6 and 7, the translated tier's events in the same
   case, so the class has exactly the eight cases this table counts.
 
 ### E. Evidence tooling (0012 precedent; no harness migration)
 
 - No harness migration and no `evidence-clauses` requirement: `CaseResults.fs`, `EvidenceClauses.fs`,
-  `OracleRegen.fs` and `SourceLiteralGuard.fs` keep their logic. The only F# edits are one new proof entry in
-  `TrxCounters.proofs` (section E.1) and the one smoke case of section F.
+  `OracleRegen.fs` and `SourceLiteralGuard.fs` keep their logic. The only F# edits are one new case in
+  `SelfTestTrx.fs` (section E.1) and the one smoke case of section F.
 - `ci.yml` gains one `trx-counts --capture` step for this goal writing `artifacts/counts/0007d`, after the 0012 step,
   with `GHCP_CI_CODE_COMMIT` set like its neighbours. Nothing else in CI changes; the `filtered-counts-*` upload
   already takes `artifacts/counts/`.
 - This goal's probes live under `docs/evidence/0007d-count-tokens-tokenizer/probes/` (TypeScript, run by Bun, each
   with a manifest, following 0007a's `probes/`): `generate-count-oracle.ts` (drives ghc-proxy's
   `handleCountTokensCore`/`getTokenCount` against the pinned reference checkout with a stubbed catalog that carries
-  `capabilities.tokenizer` values, writes `Fixtures/CountTokens/**` oracles and the manifest),
-  `generate-tokenizer-oracle.ts` (`gpt-tokenizer` ids per encoding and string), `generate-sse-oracle.ts` (the eight
-  field-rule cases through `fetch-event-stream` + the Chat client shaper), `parse-count-thresholds.ts`,
-  `parse-mutation-plan.ts`, and `check-generators.ts` (TypeScript compiler API import-closure check). The C# tests own
-  a private `EvidenceRoot` constant for this directory, as `OracleProvenanceTests.ProbeRoot` does for 0012; they never
-  read 0007a's `TranslationOracleFiles` constants and never write outside this goal's evidence tree.
-- Layout of the new fixtures, all under `tests/Ghcp.CodecTests/Fixtures/CountTokens/`:
+  `capabilities.tokenizer` values, writes the count oracles and the manifest), `generate-tokenizer-oracle.ts`
+  (`gpt-tokenizer@3.4.0` ids per encoding and string), `generate-sse-oracle.ts` (the eight field-rule cases through
+  `fetch-event-stream` for the passthrough and `AnthropicStreamTranslator` for the translated tier, plus the Chat
+  client shaper), `parse-count-thresholds.ts`, `parse-mutation-plan.ts`, and `check-generators.ts` (TypeScript
+  compiler API import-closure check). The C# tests own a private `EvidenceRoot` constant for this directory, as
+  `OracleProvenanceTests.ProbeRoot` does for 0012; they never read 0007a's `TranslationOracleFiles` constants and
+  never write outside this goal's evidence tree.
+- Layout of the new fixtures, all under `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/` (the root mirrors the
+  slice folder, so `naming-guard` rule `R7.fixture-mirror` needs no `crossSliceFixtures` entry):
   - `<case>.in.json`, `<case>.oracle.json` (`{"input_tokens":N}`), `<case>.meta.json` (model, catalog entry with
-    `capabilities.tokenizer`, `anthropic-beta`, expected effects, source lines);
+    `capabilities.tokenizer`, `anthropic-beta`, expected effects and deltas, source lines);
   - `boundary/<field>-<input>.{in,oracle,error,meta}.json` (39 cells);
   - `tokenizer/<encoding>.oracle.json` (`[{text, ids:[…]}]`);
   - `sse/<case>.upstream.sse`, `<case>.oracle.sse`, `<case>.meta.json`;
   - `manifest.json` with a sha256 per file and the pinned ghc-proxy commit, re-verified by
     `CountTokensProvenanceTests`.
 
-#### E.1 One new self-test case
+#### E.1 One new self-test case, in `SelfTestTrx.fs`
 
-`TrxCounters.proofs` gains **one** entry, `trx-counts.threshold-shape`, with two non-vacuous plants: a thresholds file
-that repeats a `(project, class)` row, and one with `threshold: 0`. Each must make the local run exit 1 without
-writing its output file. The gap is real — a duplicate row silently lets a later row win in `thresholdProjects`
-(`TrxCounters.fs:484`) and would weaken this goal's nine-row gate — and it is the only plant this goal can add without
-harness work owned by 0002f/0002g. No `SelfTestTrx.fs` change is needed: `SelfTest.fs:683` already folds
-`TrxCounters.proofs` into the case list.
+`SelfTestTrx.fs` gains **one** case, `trx-counts.threshold-shape`, with two non-vacuous plants driven through the
+public entry point `TrxCounters.run root dir thresholds out` (`TrxCounters.fs:659`): a thresholds file that repeats
+a `(project, class)` row, and one with `threshold: 0`. Each must exit 1 with the "invalid or duplicate threshold"
+diagnostic, write no output file, and never reach the git ancestor check — `runWithBeforePublish` reads the
+thresholds at `:589` before `requireAncestor` at `:616`, which is exactly what the case pins. The case proves an
+existing check (`parseThresholds`, `:414-427`); it closes no gap, and its two plants are what makes it non-vacuous.
+It lives in `SelfTestTrx.fs` (152 lines) rather than `TrxCounters.proofs` because `TrxCounters.fs` is at 798 lines,
+`LocGuard.RatchetThreshold` is 800 and `HarnessBaselineTests.RatchetAddsNoPath` forbids a ratchet row; `SelfTest.fs:682`
+already folds `SelfTestTrx.cases ()` into the case list, so no `SelfTest.fs` edit is needed either.
 
 ### F. Smoke case
 
@@ -320,29 +449,36 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
 >   unless exactly one matches, and fails on an empty table.
 >   `CountTokensThresholdsTests` (CodecTests, STJ, its own `EvidenceRoot`) asserts that the committed
 >   `docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json` — the file the CI step reads — equals that
->   oracle entry for entry. A lowered threshold is a mutation row.
+>   oracle entry for entry, so a lowered threshold in the committed file fails that check; the harness check behind
+>   it is what the test-quality table mutates. A row that targets `docs/evidence/**` is never planned, because
+>   `EvidenceResults.mutationPathAllowed` rejects that root and the row could only be `not run`.
 
 > **Self-test results (R-SELFTEST).** `dotnet fsi build.fsx self-test --json <path>` writes the canonical 0002d
-> `{schema:1, cases:[{name, passed, …}]}`.
-> - Each named case is checked by parsing that JSON with STJ: the case exists and `passed = true`.
+> `{schema:1, cases:[{name, passed, …}]}`. The guards job records the SHA-256 of those exact bytes in
+> `selftest.ci-run.json` with the code commit, workflow run and attempt (`ci.yml:99`, `CaseResults.fs:15`), and this
+> goal's evidence copy carries that artifact.
+> - Each named case is checked by parsing the digest-verified JSON with STJ: the case exists and `passed = true`.
+>   The consumer is `CountTokensSelfTestExpectedTests`, which compares the results with this goal's own
+>   `selftest-expected.json` literal list and never reads 0007a's.
 > - `self-test --filter <case>` that matches zero cases exits 1 (proved by `cli.zero-match-filter`).
 > - Console text is never parsed.
 
-> **Behavior must-fail.** Against 0007c's head `2f4eb468`, as commands:
+> **Behavior must-fail.** Against **this PR's merge-base with `main`** (`5bba917d` today; recompute with
+> `git merge-base HEAD origin/main` before recording), as commands:
 > - `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter "/*/*/MessagesCountTokens*/*"`
 >   exits 8 (0 tests) there and passes at least 30 cases on 0007d's head, so the capture step cannot pass on that
 >   tree.
 > - `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter "/*/*/ChatSseFieldRule*/*"`
->   exits 8 there; the same holds for `/*/*/Tokenizer*/*` and `/*/*/ValidatorBoundaryCountTokens*/*`.
+>   exits 8 there and passes at least 8 on the head; `/*/*/Tokenizer*/*`, `/*/*/CountTokens*/*` and
+>   `/*/*/ValidatorBoundaryCountTokens*/*` behave the same way, reaching at least 6, 7 and 39 cases on the head.
 > - `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -- --treenode-filter "/*/*/CountTokensRoute*/*"`
->   exits 8 there and passes at least 8 cases on the head.
+>   exits 8 there and passes at least 12 cases on the head.
 > - `dotnet fsi build.fsx self-test --filter trx-counts.threshold-shape --json artifacts/selftest.base.json` exits 1
->   there (zero matching cases) and 0 on the head.
-> - The 404 behind the first command is a fact about that tree, not a test there: no `count_tokens` route is mapped,
->   so ASP.NET's fallback answers 404 in the Anthropic envelope (`ErrorDialect.cs:11-16`), and the recorded
->   delta is `messages-count-tokens-pending` (`parity-matrix.md:198`). The head replaces both with the
->   `CountTokensRoute` cases that assert 200 and the two 404s; there is no predecessor test to flip, which is why the
->   command form is the zero-match filter.
+>   there (zero matching cases, the fully prefixed case name included) and 0 on the head.
+> - `POST /v1/messages/count_tokens` answers 404 in the **Anthropic** envelope on the merge-base — no route is
+>   mapped, so the fallback resolves the exact path to `ErrorDialectKind.Anthropic` (`ErrorDialect.cs:11-16`) — and
+>   the head answers 200 with the oracle number. No test asserts it at the base, so the command form of that red is
+>   the zero-match filter above and the recorded delta `messages-count-tokens-pending` (`parity-matrix.md:198`).
 
 1. **Gate and CI.**
    - `dotnet fsi build.fsx gate --json` exits 0 and every check in its JSON has `status` `pass`; `guards` includes
@@ -350,10 +486,12 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
      `deprecated-field-guard` and `evidence-guard` all pass. Hand-written files stay <= 1,000 lines and
      `.harness/loc-ratchet.txt` gains no path.
    - `source-literal-guard`'s head artifact (`artifacts/source-literal-guard.json`, read as JSON) reports
-     `issue-path-root` `Matches` 0 and `Allowed` 0 (0007c's state), `number-format` unchanged from 0007c's head,
-     `unbound` 0, `empty-scope` 0 and generator diagnostics 0; this goal adds no finding and no allowlist entry.
-   - Zero IL2xxx/IL3xxx warnings; `dependency-guard --binaries` passes on every published RID; the three added
-     packages appear in `allowed-packages.json` (or none, on the fallback route) and in the dependency table.
+     `issue-path-root` and `number-format` counts no worse than this PR's merge-base (`Matches` and `Allowed` each
+     at most the base value), `unbound` 0, `empty-scope` 0 and generator diagnostics 0; this goal adds no finding
+     and no allowlist entry.
+   - Zero IL2xxx/IL3xxx warnings; `dependency-guard --binaries` passes on every published RID; on the package route
+     the three added packages appear in `allowed-packages.json` and in the dependency table, on the rank-reader
+     route no package is added and `allowed-packages.json` lists nothing.
    - Every job `ci.yml` defines on the final head is `conclusion` `success`: `guards`, `tier1` win-x64 and linux-x64
      (`gate --group build`, `scan-host`, `publish`, `dependency-guard --binaries`, `gate --group tests --no-publish`,
      the 0007a/0012/0007d capture steps, the two `self-test --filter` steps, `bench micro --job dry`, smoke) and
@@ -364,63 +502,74 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
    - the one new case `trx-counts.threshold-shape` (section E.1);
    - the existing cases this goal's pass conditions consume: `trx-counts.provenance`, `trx-counts.incomplete`,
      `trx-counts.zero-match`, `trx-counts.class-scope`, `cli.zero-match-filter`, `source-literal-guard.clean`.
+   The list is compared with the digest-verified `selftest.json` by `CountTokensSelfTestExpectedTests` (R-COUNTS
+   threshold 1), which fails when a named case is absent or not `passed`.
 3. **Filtered counts (R-COUNTS; each at least)** — the table `probes/parse-count-thresholds.ts` parses:
 
    | Class | Project | Threshold | Composition |
    |---|---|---|---|
-   | `MessagesCountTokens` | `Ghcp.CodecTests` | 30 | the 11 pinned probe values plus at least 19 named cases: system blocks, `tool_result` arrays, `search_result`, `document`, `tool_reference` rejected, message `name`, cl100k model, unknown-encoding fallback, `service_tier` 400, format counted, unknown model 400, family id on the family default, dash id, assistant turns as output, `messages: []` 400 details, enum and non-string parameter values, tool without description, multiple tool calls, image data URL, `detail: low` image, `/responses`-capable model counted |
-   | `Tokenizer` | `Ghcp.CodecTests` | 6 | o200k ids, cl100k ids, encoding selection, unknown-encoding fallback effect, lazy load, non-BMP and UTF-8-boundary strings tokenized as the oracle |
-   | `ChatSseFieldRule` | `Ghcp.CodecTests` | 8 | the eight cases of section D |
-   | `ValidatorBoundaryCountTokens` | `Ghcp.CodecTests` | 39 | 13 inputs x 3 fields (`max_tokens` optional, `top_k`, `thinking.budget_tokens`) in count mode |
-   | `CountTokensProvenance` | `Ghcp.CodecTests` | 3 | fixture manifest, tokenizer-oracle manifest, probes manifest |
-   | `CountTokensThresholds` | `Ghcp.CodecTests` | 1 | thresholds equal the parsed contract |
-   | `CountTokensMutationPlan` | `Ghcp.CodecTests` | 1 | every planned mutation has an id and a disposition |
-   | `CountTokensSmokeExpected` | `Ghcp.CodecTests` | 1 | the smoke case at `pass` |
-   | `CountTokensRoute` | `Ghcp.HostTests` | 8 | 200 with the oracle number, trailing slash, `/V1/MESSAGES/COUNT_TOKENS` 404, `/v1/messages/count_tokens//` 404, `GET` 404, `/messages/count_tokens` OpenAI 404, zero upstream requests, `service_tier` 400, unknown model 400, validation 400 with the count `param` |
+   | `MessagesCountTokensTests` | `Ghcp.CodecTests` | 30 | the 11 pinned probe values plus at least 19 named cases: system blocks, `tool_result` arrays, `search_result`, `document`, `tool_reference` rejected, cl100k model, non-o200k fallback with the `tokenizer` delta, `service_tier` 400, `format` accepted with an unchanged count, unknown model 400, family id on the family default, a claude family id whose fallback resolves to a non-claude model, dash id, assistant turns as output, `messages: []` 400 details, enum and non-string parameter values, tool without description, multiple tool calls, image data URL, counter-level `name` and `detail:"low"` cases, `/responses`-capable model counted, array `type`, numeric enum item, object enum item, o-series family, the exactly-15 tie total, special-token text with the `count-tokens-special-tokens` delta |
+   | `TokenizerTests` | `Ghcp.CodecTests` | 6 | o200k ids, cl100k ids, encoding selection, the three-name `tokenizer` effect, a constructible instance that loads nothing until its first count, non-BMP and UTF-8-boundary strings tokenized as the oracle |
+   | `ChatSseFieldRuleTests` | `Ghcp.CodecTests` | 8 | the eight cases of section D |
+   | `ValidatorBoundaryCountTokensTests` | `Ghcp.CodecTests` | 39 | 13 inputs x 3 fields (`max_tokens` optional, `top_k`, `thinking.budget_tokens`) in count mode |
+   | `CountTokensProvenanceTests` | `Ghcp.CodecTests` | 3 | fixture manifest, tokenizer-oracle manifest, probes manifest |
+   | `CountTokensThresholdsTests` | `Ghcp.CodecTests` | 1 | thresholds equal the parsed contract |
+   | `CountTokensMutationPlanTests` | `Ghcp.CodecTests` | 1 | every planned mutation has an id and a disposition |
+   | `CountTokensSmokeExpectedTests` | `Ghcp.CodecTests` | 1 | the smoke case at `pass` |
+   | `CountTokensSelfTestExpectedTests` | `Ghcp.CodecTests` | 1 | every R-SELFTEST case at `pass` |
+   | `CountTokensRouteTests` | `Ghcp.HostTests` | 12 | 200 with the oracle number, trailing slash, `/V1/MESSAGES/COUNT_TOKENS` OpenAI 404, `/v1/messages/count_tokens//` OpenAI 404, `GET` Anthropic 404, `/messages/count_tokens` OpenAI 404, zero upstream requests, `service_tier` 400, unknown model 400, validation 400 with the count `param`, 429 without `Retry-After`, 403 manual reject, 400 malformed JSON with no prompt, translation 400 winning over unknown model 400 |
 
    **AOT parity.** The token counter lives in `src/Ghcp`, so the CodecTests `@total` and `@passed` in the JIT TRX
    equal those of the TRX the AOT executable writes under `test --aot`, on every tier-1 RID the matrix runs, and the
    counts are equal because the tokenizer is deterministic and platform-independent. Every suite above is
-   CodecTests except `CountTokensRoute`.
+   CodecTests except `CountTokensRouteTests`.
 4. **Behavior checks behind the counts.**
-   - The count suites assert `input_tokens` against the committed ghc-proxy oracle for every case, including the 11
-     pinned probe values, and that the token-count payload carries no `stream_options` and no
-     `copilot_cache_control` while carrying the marker-stripped messages, the tools and the generation fields.
+   - The count suites assert `input_tokens` against the committed ghc-proxy oracle for every case except the two
+     declared-delta cases (`tokenizer` for the three legacy encodings, `count-tokens-special-tokens`), which assert
+     ghcp's own number and carry the delta in `meta.json`; the payload-shape cases also assert that the token-count
+     body carries no `stream_options` and no `copilot_cache_control` while carrying the marker-stripped messages, the
+     tools and the generation fields.
    - The count-mode boundary suite asserts `param:"anthropic.messages.count_tokens"`, the issue count and order
      against a zod oracle generated in count mode, and that `max_tokens` absent is accepted while `max_tokens: null`
      and the unsafe-integer set behave as Messages mode does.
-   - The five `JSON.stringify` sites are exercised by a case whose count changes under .NET number formatting
-     (`1E-07` versus `1e-7`, `2^53-1`, integer-like keys) and by a case with a non-string parameter value.
-   - `TokenizerTests` asserts the token ids element for element, that construction loads nothing, that the first
-     count loads once, that an unknown encoding selects o200k and records the `tokenizer` effect, and that a string
-     holding a surrogate pair or a multi-byte character split across the encoder's buffer yields the oracle ids (a
-     broken UTF-8 slice would change them).
+   - The six JS coercion sites are exercised by cases whose count changes under .NET formatting (`1E-07` versus
+     `1e-7`, `2^53-1`, integer-like keys, an array `type`, a numeric enum item, an object enum item) and by a case
+     with a non-string parameter value.
+   - `TokenizerTests` asserts the token ids element for element, that a freshly constructed instance has load count 0
+     and its first `Count` makes it 1, that each of `p50k_base`/`p50k_edit`/`r50k_base` selects o200k with the
+     `tokenizer` effect while an absent encoding selects o200k without it, and that a string holding a surrogate pair
+     or a multi-byte character split across the encoder's buffer yields the oracle ids (a broken UTF-8 slice would
+     change them).
    - `ChatSseFieldRuleTests` asserts the generated oracle bytes/events for the eight cases on both tiers, including
      `unprojectable` on the passthrough and one error event on the translated path for `data: [DONE] `.
-   - `CountTokensRouteTests` asserts the exact 404 body
-     `{"type":"error","error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}` and
-     that the mock upstream received zero requests.
-   - `CountTokensProvenanceTests` walks `Fixtures/CountTokens/` and asserts every file is claimed by exactly one
-     `manifest.json` entry with a matching sha256, that each probe manifest lists its inputs (this goal file and the
-     evidence file) and its outputs, that `check-generators.ts` shows every probe's import closure reaching the pinned
-     ghc-proxy checkout or `gpt-tokenizer`, and that `binary-size.json` has one entry per matrix RID with 40-hex
-     commits and `head > base`.
-5. **Test quality (binding).** One mutation id per right-hand-column entry below, each `caught`.
+   - `CountTokensRouteTests` asserts the Anthropic envelope for the exact-path `GET` and the OpenAI envelope
+     `{"error":{"message":"Unknown endpoint. Check the request path.","type":"not_found_error"}}` for the case variant
+     and the double slash, the guard cases (429 with no `Retry-After` header, 403 with no prompt recorded, 400
+     `Bad Request` for malformed JSON with no prompt and no slot spent), the `service_tier`-beats-unknown-model
+     precedence, and that the mock upstream received zero requests.
+   - `CountTokensProvenanceTests` walks `Fixtures/MessagesCountTokens/` and asserts every file is claimed by exactly
+     one `manifest.json` entry with a matching sha256, that each probe manifest lists its inputs (this goal file and
+     the evidence file) and its outputs, that `check-generators.ts` shows every probe's import closure reaching the
+     pinned ghc-proxy checkout or `gpt-tokenizer`, and that `binary-size.json` has one entry per matrix RID with
+     40-hex commits, 40-hex-or-numeric run ids and `head > base`.
+5. **Test quality (binding).** One mutation id per right-hand-column entry below, 22 in total.
 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
-   | Route and count mode (A) | `CountTokensRoute` 404/400/200 cases; `ValidatorBoundaryCountTokens` absent-`max_tokens` cell | `max_tokens` required again in count mode; count mode reports `param:"anthropic.messages"`; `count_tokens` removed from the ordinal generative path list |
-   | Count formula (B) | the probe values; factor/overhead/family cases; tool and parameter cases; payload-shape cases | factor by resolved instead of requested model; overhead added with `claude-code` + `mcp__`; `Math.round` replaced by banker's rounding; priming dropped; builtin calibrated before rounding; parameter value stringified with .NET format; one `JSON.stringify` input re-serialized with `JsonSerializer`; token-count payload keeps `copilot_cache_control` |
-   | Tokenizer (C) | token-id equality for both encodings; encoding selection; lazy load; fallback effect | wrong encoding selected; eager load; unknown encoding falls back without the `tokenizer` effect |
+   | Route, guard and count mode (A) | `CountTokensRouteTests` 404/400/200/429/403/precedence cases; `ValidatorBoundaryCountTokensTests` absent-`max_tokens` cell | `max_tokens` required again in count mode; count mode reports `param:"anthropic.messages"`; `count_tokens` removed from the ordinal generative path list; the `AcquireAsync` call removed from the handler (the 429 and 403 cases answer 200 instead) |
+   | Count formula (B) | the probe values; factor/overhead/family cases, including a claude family id whose configured fallback resolves to a non-claude model; the exactly-15 raw total under the gpt factor; tool and parameter cases; payload-shape cases | factor by resolved instead of requested model; overhead added with `claude-code` + `mcp__`; `Math.round` replaced by banker's rounding; priming dropped; calibrated builtin added before rounding; parameter value stringified with .NET format; one `JSON.stringify` input re-serialized with `JsonSerializer`; token-count payload keeps `copilot_cache_control`; the handler leaves `OutputFormat` set (the format case turns 400) |
+   | Tokenizer (C) | token-id equality for both encodings; encoding selection; instance load count; the three-name effect | wrong encoding selected; eager load at construction; `p50k_base` falls back without the `tokenizer` effect; the effect recorded for an absent encoding (the selection case's effect assertion flips) |
    | Chat SSE rule (D) | the eight pinned edges on both tiers | `Spec` rule kept on the Chat passthrough |
-   | Harness clauses | threshold literals; mutation plan; threshold shape | a threshold lowered in `count-thresholds.json`; the plan parser emits no ids; the duplicate/non-positive threshold check removed in `TrxCounters.parseThresholds` |
-   | Oracle provenance | fixture manifests; tokenizer oracle; SSE oracle | one token id edited by hand in the committed oracle; a count fixture not named in the manifest |
+   | Harness clauses | threshold literals; mutation plan; threshold shape | the duplicate/non-positive check removed in `TrxCounters.parseThresholds`; `TrxCounters.classPattern` loses its `*` (the `Sample`/`SampleTests` row stops matching) |
+   | Oracle provenance | fixture manifests; tokenizer oracle; SSE oracle | one token id edited by hand in the committed `Fixtures/MessagesCountTokens/tokenizer/` oracle; a count fixture not named in the manifest |
 
    **How the table is judged.** This goal's `probes/parse-mutation-plan.ts` parses this table and the evidence
    mutation table with mdast + GFM and writes `probes/mutation-plan.json` as `[{area, entry, id, result}]`.
    `CountTokensMutationPlanTests` (STJ, own `EvidenceRoot`) asserts every entry has an id and every `result` is
-   `caught`; `not run` is allowed only with a stated reason and fails above 10% of the table. There are 20 mutation
-   ids across the 6 rows.
+   `caught`. There is **no** `not run` row: every target sits under `src/`, `tests/` or `.harness/`, the only roots
+   `EvidenceResults.mutationPathAllowed` admits, and a `docs/evidence/**` target is never planned because the guard
+   marks it `not run` by construction. If a future row cannot run, it needs a stated reason and may not exceed 10% of
+   the table.
 6. **Evidence (0002e v2 layout).** `docs/evidence/0007d-count-tokens-tokenizer.md` plus its directory;
    `evidence-guard` passes over it. No `evidence-clauses` receipt is used by this goal, and 0007a's and 0007c's
    evidence trees are not edited.
@@ -429,10 +578,10 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
      `<id>.{red,green}.{trx,json}` logs; recorded only on committed SHAs that are ancestors of `HEAD`
      (`git merge-base --is-ancestor`, exit code only), one mutation per run, the mutated line restored before the
      green run. The `Mutation` cell carries the exact `<path>:<line>` code span; the `Test` cell is the TRX class and
-     display name, or `harness:<case>` for a self-test case. Mutate the copy production executes
-     (`CopilotChatRequestEncoder`'s mode branch, the counter's own members, `CopilotChatResponseShaper`'s reader
-     construction, `TrxCounters.parseThresholds`).
-   - Judging artifacts: `gate.json`, `selftest.json`, `selftest-expected.json`,
+     display name, or `harness:<case>` with the fully prefixed case name for a self-test case. Mutate the copy
+     production executes (`CopilotChatRequestEncoder`'s mode branch, the counter's own members,
+     `CopilotChatResponseShaper`'s reader construction, `TrxCounters.parseThresholds`/`classPattern`).
+   - Judging artifacts: `gate.json`, `selftest.json` with `selftest.ci-run.json`, `selftest-expected.json`,
      `count-thresholds.json`, the `filtered-counts-*` contents under `artifacts/counts/0007d/<project>/<rid>/`,
      `smoke-expected.json`, `binary-size.json`, `mutations/`, and `probes/` with its manifests and extracted JSON.
    - Design edits of this PR (below) are committed before the evidence-only commits.
@@ -440,27 +589,32 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
      the first word of `Status:` and of the `docs/design.md` goal-table cell for 0007d;
      `0007d-count-tokens-tokenizer` is appended to `.harness/evidence-frozen.txt`.
 7. **Constraints that must hold.** `/v1/messages` behavior, every 0005/0006/0008/0012 suite, every existing smoke
-   case and every existing fixture byte stay green except the one relocated-and-updated Chat SSE pin; no second
-   counting path; the Chat request encoder's default mode stays byte-identical; no new guard, no new slice beyond
-   `MessagesCountTokens`, and no edits to 0007a's or 0007c's evidence, constants, suites or allowlist entries.
+   case and every existing fixture byte stay green, or a fixture that legitimately flips under `FetchEventStream`
+   ships with a regenerated oracle from the same generator and a one-line note in the evidence (the 0007a G rule);
+   the one relocated-and-updated Chat SSE pin is the only deleted test name; 0007a's frozen `clauses.json` still
+   names that pin in `Done.7.cut-line`, which stays as frozen evidence because this goal does not use an
+   `evidence-clauses` receipt. No second counting path; the Chat
+   request encoder's default mode stays byte-identical; no new guard implementation, no new slice beyond
+   `MessagesCountTokens`, no edit to `ErrorDialect`, and no edits to 0007a's or 0007c's evidence, constants, suites
+   or allowlist entries.
 8. **Failure control.**
-   - Stop and report before code if 0007c is not merged, if the count-mode formula's oracle cannot be generated (no
-     reachable pinned ghc-proxy checkout or no `gpt-tokenizer`), or if a pinned probe value cannot be reproduced by
-     the port without changing product code owned by another goal. There is no "loosen the assertion" escape hatch.
+   - Stop and report before code if 0007c's implementation is not merged, if the count-mode formula's oracle cannot
+     be generated (no reachable pinned ghc-proxy checkout or no `gpt-tokenizer@3.4.0`), or if a pinned probe value
+     cannot be reproduced by the port without changing product code owned by another goal. There is no "loosen the
+     assertion" escape hatch.
    - Tokenizer: the package-versus-rank-reader switch of section C is a **recorded decision, never a blocked goal**,
      and it changes no threshold.
    - macOS leg: the pass conditions name the tier-1 RIDs the matrix runs. A restore after merge is Goal 0024's
      concern, not a failure of this goal.
    - Rows are never thinned to fit the window. If the goal overruns, stop and report what is done and what is left.
-9. **Size.** About 11.5 h for one agent run:
-   - route, handler, slice wiring, ordinal list, `CountTokensRouteTests` (>= 8) 2.0 h;
-   - count-mode validator, 39 boundary cells, fixtures and provenance 1.75 h;
-   - counter, token-count encoder mode, >= 30 oracle cases, oracle generator and manifest 2.5 h;
-   - tokenizer (package or rank reader), lazy load, selection and fallback, 6 tests, AOT and size measurement 1.5 h;
-   - Chat SSE rule switch, `ChatSseFieldRuleTests` (8) and the relocated pin 0.75 h;
-   - probes (thresholds, mutation plan, generator closure), three evidence tests, one self-test case 0.75 h;
-   - 20 mutation ids 1.5 h;
-   - design edits, smoke case, `ci.yml` step, evidence assembly, `evidence-guard` and a green gate 0.75 h.
+9. **Size.** About 12.5-13 h for one agent run: route, guard wiring, handler, slice edges, ordinal list,
+   `CountTokensRouteTests` (>= 12) 2.5 h; count-mode validator, 39 boundary cells, fixtures and provenance 1.75 h;
+   counter, token-count encoder mode, >= 30 oracle cases, oracle generator and manifest 2.5 h; catalog `tokenizer`
+   field 0.25 h; tokenizer (package or rank reader), constructible instance, selection and effect, 6 tests, AOT gate
+   and CI-artifact size measurement 1.75 h; Chat SSE rule switch, `ChatSseFieldRuleTests` (8) and the relocated pin
+   0.75 h; probes (thresholds, mutation plan, generator closure), five evidence tests, one self-test case 1 h;
+   22 mutation ids 1.75 h; design edits (including the one new delta row), smoke case, `ci.yml` step, evidence
+   assembly, `evidence-guard` and a green gate 0.75 h.
 
 ## Out of scope
 
@@ -468,59 +622,103 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
   them.
 - 0007b's corpus capture, `corpus-guard`, the redactor and the corpus manifest.
 - Any harness migration: 0002f/0002g own parser migrations, analyzer-host work, `evidence-clauses` requirements and
-  any `--goal` parameter for the evidence commands. This goal adds no ratchet row.
+  any `--goal` parameter for the evidence commands. This goal adds no ratchet row and moves no harness file.
 - 0009's Messages <-> Responses translations and 0010's Responses <-> Chat bridge; `modelRewrites` and D5 (0011);
   queue and retries (0012); `RequestActivity` (0016); every Responses resource route (0008).
-- Any change to the `tokenizer` delta row, to the `Spec` branch of `SseFrameReader`, or to a client-facing SSE
-  encoder.
+- Any change to the existing `tokenizer` delta row's text, to the `Spec` branch of `SseFrameReader`, to
+  `ErrorDialect`, or to a client-facing SSE encoder.
 - Editing `docs/design.md`'s goal-table cell in the activation commit.
 
 ## Design-doc edits this goal makes (same PR)
 
 - **aot-and-dependencies.md, the tokenizer row (`:29`).** The outcome (package kept, or rank reader), the measured
-  binary-size delta per matrix RID, and the effect name. Only the prose cells change: the package-id cell is edited
-  only if the fallback route ships (then those rows are deleted and 0007a's `probes/aot-rows.json` is regenerated),
-  so `oracle-regen --check` stays green.
+  binary-size delta per matrix RID with its CI run ids, and the effect name. Only prose cells change on the rank-reader
+  route: no package is added there, `AddedPackagesAreAllowedAndDocumented` returns before reading the table, and
+  0007a's frozen `probes/aot-rows.json`, its manifest and `regenerate.json` stay byte-identical.
 - **design.md, decision D3 (`:100`).** Resolved, naming which backend shipped and pointing at the row and the size
   deltas. The 0007d goal-table cell stays `Provisional (no Done-when yet)` in the activation commit so the lifecycle
   check sees a non-`Done` file and a non-`Done` cell; the implementation PR sets it to `Done` at merge, together with
   `Status:`.
 - **parity-matrix.md.** The `POST /v1/messages/count_tokens` row (`:16`) drops `(pending)` and reads `0007d`; the
-  `messages-count-tokens-pending` delta row (`:198`) is deleted. No bench file exists yet, so no
-  `known-deltas.json` edit is due; `DeltaIds` never carried the id, so no test changes.
+  `messages-count-tokens-pending` delta row (`:198`) is deleted; one new delta row `count-tokens-special-tokens`
+  records that ghcp counts text holding a `<|endoftext|>`-style marker where `gpt-tokenizer` throws. No bench file
+  exists yet, so no `known-deltas.json` edit is due; `DeltaIds` is unchanged, because the new id is not
+  fixture-relevant and the removed one was never listed.
 - **canonical-ir.md, section 6 (Stream pipeline).** The sentence "Chat passthrough keeps its existing `Spec` framing
   until 0007d adds cross-tier field-rule parity" is replaced: both Chat tiers parse the upstream stream with
   `SseFieldRule.FetchEventStream`, the rule is a property of the wire, and the eight pinned edges are named. (0007a's
   deferred text says "section 5"; the sentence lives in section 6.)
 - **slice-map.md and `.harness/slice-dependencies.txt`.** `MessagesCountTokens` with edges
-  `-> AnthropicMessagesProtocol`, `-> CopilotChatWire`, `-> ModelResolution`, and the note that the pooled request
-  buffer is `Kernel/Conversation/RequestBufferLease`, which is not a slice edge.
+  `-> AnthropicMessagesProtocol`, `-> CopilotChatWire`, `-> ModelCatalog`, `-> ModelResolution`, and the note that the
+  pooled request buffer (`Kernel/Conversation/RequestBufferLease`) and the guard interface
+  (`Kernel/InboundGuard/IRequestGuard`) are Kernel types, not slice edges.
 
 ## Change log
 
 - **r1 (2026-12-24, contract lane).** First activation: replaces the Provisional stub with self-contained scope
   sections A-F, R-COUNTS, R-SELFTEST and a behavior must-fail in the 0007c shape, a 20-id test-quality table and the
-  0002c/0002e evidence layout. Deviations from the 0007a "Deferred contract text", each decided here:
-  1. **404 envelope.** The deferred text pinned `{"error":{…}}`; `/v1/messages/count_tokens` is an Anthropic path
-     (`ErrorDialect.cs:11-16`), so both 404s are `{"type":"error","error":{…}}`, as the existing
-     `unknown-route-get-v1-messages.expected.json` fixture shows. The Anthropic envelope is pinned.
-  2. **Citations re-anchored at `5bba917d`.** The ordinal list is `GhcpApplication.cs:198-218` (not `:131-142`); the
-     passthrough reader is `CopilotChatResponseShaper.cs:104` (not `:58`); the pin is
-     `CopilotChatFrameProjectionTests.cs:179` (not `:190`).
-  3. **Design-doc section.** The Chat passthrough SSE sentence is canonical-ir.md **section 6**, not section 5 as the
-     deferred text says.
-  4. **Probe values.** `p6-count` names 11 distinct numbers, not "13 probe values"; the threshold of 30 is met with
-     at least 19 further named cases.
-  5. **`init` scope.** The deferred text does not say whether `init` uses the requested or resolved id; the contract
-     uses the resolved id written into the count payload, the only id in it.
-  6. **Slice edge.** The request lease is `Kernel/Conversation/RequestBufferLease`, so there is no
-     `-> GenerativePipeline` edge; the deferred text's conditional resolves to "no".
-  7. **AOT gate scope.** "All three RIDs" becomes every tier-1 RID the matrix runs, so PR #25's macOS pause cannot
-     block the goal.
-  8. **Fallback observability.** The `tokenizer` effect has no client-visible carrier on this route; it is recorded on
-     the count result and asserted by `TokenizerTests`, and the parity-matrix delta row is unchanged.
-  9. **Self-test.** One new case (`trx-counts.threshold-shape`) instead of a Part-B plant list: every other candidate
-     plant is either already covered (class-prefix matching is proven by `trx-counts.below-threshold`, whose
-     `Sample` threshold matches the `SampleTests` class) or harness work owned by 0002f/0002g.
-  10. **Evidence.** No `evidence-clauses` requirement (0012 precedent); this goal's own CI capture step, its own
-      probes root and its own evidence tests carry the proof.
+  0002c/0002e evidence layout. Superseded in part by r2 as listed there.
+- **r2 (2026-12-24, contract lane).** Review r1 findings applied; several r1 claims were wrong and are corrected here
+  rather than defended.
+  1. **404 envelopes (P1-1).** r1 pinned the Anthropic envelope for the case variant and the double slash. Both are
+     OpenAI: `error-dialect.ts:12-22` is a case-sensitive set lookup after one trailing slash, `ErrorDialect.cs:11-16`
+     behaves the same, and `MessagesTerminalProofTests:38-53` pins it. r1's citation,
+     `unknown-route-get-v1-messages.expected.json`, is a `GET` on the exact path and never supported the change. The
+     contract now pins the OpenAI envelope for both variants, keeps the Anthropic one for the exact-path `GET`, and
+     `ErrorDialect` is untouched. r1's change-log deviation 1 is deleted.
+  2. **Request guard (P1-2).** r1 omitted the guard 0012 delegated to this route (`:219`, `:436`). The handler now
+     calls `IRequestGuard.AcquireAsync(ErrorDialectKind.Anthropic)` after the syntax phase and before schema
+     validation, with `CountTokensRouteTests` cases for 429 (no `Retry-After`), 403 and malformed JSON (no prompt),
+     and one mutation row.
+  3. **Self-test placement (P1-3).** r1 put `trx-counts.threshold-shape` in `TrxCounters.proofs`, which is 798 lines
+     with no room under `LocGuard.RatchetThreshold` 800 and no new ratchet row allowed. It moves to `SelfTestTrx.fs`
+     and drives the public `TrxCounters.run`, whose threshold parse precedes the ancestor check. r1 also called the
+     duplicate-row gap "real"; `parseThresholds` already rejects it, so the case proves an existing check.
+  4. **Prerequisite and base (P2-1).** `2f4eb468` is a docs-only commit that is not an ancestor of `main`, so it can
+     be a contract reference but never a pass condition. The must-fail now runs against this PR's merge-base, the
+     dependency is stated as "0007c's implementation merged on `main`", and 0007c's J.5 item is recorded as already
+     on `main`.
+  5. **Count mode cannot reject what it must count (P2-2).** `RequireExpressible` throws for `OutputFormat` and every
+     `BuiltinTool`, and three of the 11 probe values (browser toolset, `web_search`, computer toolset) plus every
+     `format` request need those inputs counted or accepted. The handler now strips first — function tools only,
+     `OutputFormat = null` — exactly as `count-tokens-handler.ts:54-77` does, so no count-mode *rejection* branch is
+     needed (the mode exists only for the shaping writes) and `format` is accepted with an unchanged count.
+  6. **Formula prose (P2-3).** Six corrections: top-level message entries only; +3 priming per non-empty partition;
+     −3 once per enum-bearing parameter; one encoded built-in array, not one per tool; `detail:"low"` 85 only for
+     `data:` URLs; a non-object property adds 3 only, with `type` defaulting to `'string'` and the trailing `.`
+     trimmed from the description. The JS coercion sites are now named and counted (four `JSON.stringify`, plus
+     `String(item)` and `${paramType}`), and r1's "four"/"five" disagreement is gone.
+  7. **`tokenizer` effect trigger (P2-4).** Only `p50k_base`, `p50k_edit` and `r50k_base` record it; absent and
+     unknown encodings map to o200k on both sides and record nothing. That one case asserts ghcp's own number with
+     the delta in `meta.json`.
+  8. **Catalog field (P2-5).** `CopilotModelCapabilities` gains `tokenizer` (`:5-12` drops it today under source
+     generation), named in Scope and added to the slice edges as `MessagesCountTokens -> ModelCatalog`.
+  9. **Precedence (P2-6).** Translation 400s (inline definition, `service_tier`) now run before model resolution,
+     matching `count-tokens-handler.ts:80-81`, with a case holding both conditions.
+  10. **R-SELFTEST consumer (P2-7).** `CountTokensSelfTestExpectedTests` (threshold 1) is the mechanical consumer of
+     the literal list, and the digest-verified `selftest.ci-run.json` clause is restored from 0007c.
+  11. **Mutation rows (P2-8).** The two `docs/evidence/**` rows are replaced by runnable targets
+     (`parseThresholds`' duplicate check and `classPattern`'s `*`), so there is no `not run` row at all; the table
+     now has 22 ids and the judging text says so.
+  12. **Binary size (P2-9).** Sizes come from the `ghcp-<rid>` CI artifacts of a base run and the head run, with both
+     run ids recorded; the Windows agent host cannot cross-publish linux-x64.
+  13. **Lazy load (P2-10).** The load counter sits on a constructible instance that `TokenizerTests` owns, with
+     production holding one static instance, so the proof does not depend on test order.
+  14. **Fallback route (P2-11).** On the rank-reader route only the prose cell changes: no package is added, so
+     `AddedPackagesAreAllowedAndDocumented` returns early and 0007a's frozen `aot-rows.json` and its manifests are
+     never regenerated. r1's regeneration clause is deleted.
+  15. **Review round 2 lessons applied.** The fixture root is `Fixtures/MessagesCountTokens/`, which mirrors the new
+     slice folder, so no `crossSliceFixtures` entry is needed; no mutation row targets `docs/evidence/**`; every
+     self-test must-fail names the fully prefixed case (`trx-counts.threshold-shape`); and no pass condition names a
+     commit that is not an ancestor of `main`.
+  16. **Review notes (P3) taken.** SSE case 8 gets its own upstream bytes instead of repeating case 2, and the
+     translated-path oracle names `AnthropicStreamTranslator`; the constraint now allows a fixture that legitimately
+     flips under Fetch to ship with a regenerated oracle; the pinned reference names `ee0b3d56` and
+     `gpt-tokenizer@3.4.0`; special-token text is a recorded delta instead of a crash; `Math.round` requires double
+     arithmetic with a named exact-tie case (gpt factor on a raw total of 15, 35 or 75); the factor-by-resolved
+     mutation names its kill scenario (a claude family id mapped through a configured fallback to a non-claude
+     model); message `name` and `detail:"low"` are counter-level cases, since neither is reachable from Anthropic
+     input; an o-series case pins the family table; corpus cases state their `anthropic-beta` header and catalog row;
+     the response media type is asserted as `application/json` by the route case rather than pinned to an unprobed
+     charset; 0007a's frozen `clauses.json` still names the pre-rename pin in `Done.7.cut-line`, which is noted in
+     item 7 and left as frozen evidence; and the size estimate rises to 12.5-13 h.
