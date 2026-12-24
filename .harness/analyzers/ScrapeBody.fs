@@ -500,6 +500,13 @@ module ScrapeBody =
             | [Literal "update-ref"; Literal "refs/remotes/origin/main"; revision] -> fixtureGit && operand revision
             | [Literal "-c"; Literal "user.name=fixture"; Literal "-c"; Literal "user.email=fixture@example.invalid"; Literal "commit"; Literal "-qm"; message]
             | [Literal "-c"; Literal "user.name=fixture"; Literal "-c"; Literal "user.email=fixture@example.invalid"; Literal "commit"; Literal "-q"; Literal "-m"; message] -> fixtureGit && operand message
+            // Goal 0007b's capture driver builds its synthetic scratch repository with fixed vectors only.
+            | [Literal "init"; Literal "-q"]
+            | [Literal "config"; Literal "user.name"; Literal "user"]
+            | [Literal "config"; Literal "user.email"; Literal "user@example.invalid"]
+            | [Literal "add"; Literal "--all"]
+            | [Literal "commit"; Literal "-q"; Literal "--allow-empty"; Literal "-m"; Literal "scratch"]
+            | [Literal "rev-list"; Literal "--all"] -> context.FilePath = ".harness/CorpusCapturePrompts.fs"
             | _ -> false
         argumentVectors lookup args |> List.forall approved
 
@@ -572,6 +579,7 @@ module ScrapeBody =
         Map.ofList [
             "ProcCapture.create",
                 set [ ".harness/Proc.fs:Ghcp.Harness.Proc.tryRunCaptureBounded"
+                      ".harness/Proc.fs:Ghcp.Harness.Proc.tryRunCaptureBoundedWithStdin"
                       ".harness/DotNet.fs:Ghcp.Harness.DotNet.rejected"
                       ".harness/RestoreSdkWorker.fs:Ghcp.Harness.RestoreSdkWorker.run"
                       ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase"
@@ -595,6 +603,9 @@ module ScrapeBody =
                       ".harness/RestorePolicy.fs:Ghcp.Harness.RestorePolicy.relative"
                       ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.parseFile"
                       ".harness/analyzers/ScrapeRules.fs:Ghcp.Harness.ScrapeRules.filesAndUses"
+                      // Goal 0007b's corpus guard and manifest resolve corpus paths from parsed leaves.
+                      ".harness/CorpusGuardModel.fs:Ghcp.Harness.CorpusGuardModel.relative"
+                      ".harness/CorpusManifest.fs:Ghcp.Harness.CorpusManifest.run"
                       ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.cases" ]
             "HarnessListFile.wrap", Set.singleton ".harness/HarnessList.fs:Ghcp.Harness.HarnessList.file"
             "HarnessList.file",
