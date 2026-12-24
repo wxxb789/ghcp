@@ -122,7 +122,9 @@ module SelfTestCorpus =
             writer.WriteEndObject()
             writer.WriteStartArray("files")
 
-            for path, bytes in recorded do
+            // Index loop: no collection module and no enumerator may touch a byte-bearing element.
+            for index in 0 .. recorded.Length - 1 do
+                let path, bytes = recorded.[index]
                 writer.WriteStartObject()
                 writer.WriteString("path", path)
                 writer.WriteString("sha256", sha256 bytes)
