@@ -14,5 +14,6 @@
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
     <PackageVersion Include="TUnit" Version="1.94.1" />
     <PackageVersion Include="TUnit.Core" Version="1.94.1" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
   </ItemGroup>
 </Project>
