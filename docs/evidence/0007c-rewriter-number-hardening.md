@@ -115,9 +115,9 @@ Local gate on Windows x64, `NuGetAudit=false`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`,
   `msalruntime-fetch` cache. That is the known host-only gap; CI runs the fetch step.
 - `gate --group tests --json`: `smoke` 44 checks `PASS`, `test-egress` 30 cases `PASS`,
   `deprecated-field-guard-captures` 0 findings over 489 test and 3 smoke capture files. The CodecTests
-  JIT TRX reports 5205 tests with 0 goal failures: the 44 failures are the same host-only
-  `msalruntime-fetch` tests. `test-aot` cannot compare counters while the JIT run reports those host
-  failures.
+  JIT TRX reports 5210 tests with 0 goal failures: the 44 failures are the same host-only
+  `msalruntime-fetch` tests, and the host suite reports 1009 tests with 3 failures of the same kind.
+  `test-aot` cannot compare counters while the JIT run reports those host failures.
 
 The CI run ids for the head are recorded in the PR; the workflow's tier-1 jobs run
 `gate --group guards --json` and `gate --group tests` after `msalruntime-fetch`, plus the 0007c
