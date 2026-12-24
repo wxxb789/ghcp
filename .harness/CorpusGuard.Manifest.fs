@@ -23,7 +23,7 @@ module CorpusGuardManifest =
 
         let text (segments: string list) =
             match tryStringAt segments manifest with
-            | Some value -> value
+            | Some value -> value.Raw
             | None -> ""
 
         let number (segments: string list) = tryNumberAt segments manifest
@@ -41,7 +41,7 @@ module CorpusGuardManifest =
                 match manifest with
                 | Object properties ->
                     properties
-                    |> List.tryFind (fun (property, _) -> property = "scratchDeleted")
+                    |> List.tryFind (fun (property, _) -> property.Raw = "scratchDeleted")
                     |> Option.map (fun (_, value) ->
                         match value with
                         | Bool flag -> flag
@@ -87,7 +87,7 @@ module CorpusGuardManifest =
             | Some first ->
                 let rec collect index =
                     match tryStringAt [ "enforcement"; "interfacesUp"; string index ] manifest with
-                    | Some value -> value :: collect (index + 1)
+                    | Some value -> value.Raw :: collect (index + 1)
                     | None -> []
 
                 collect 0
@@ -110,26 +110,26 @@ module CorpusGuardManifest =
 
         match manifest with
         | Object properties ->
-            match properties |> List.tryFind (fun (property, _) -> property = "ignoredRequests") with
+            match properties |> List.tryFind (fun (property, _) -> property.Raw = "ignoredRequests") with
             | Some(_, Array entries) ->
                 for entry in entries do
                     let entryMethod =
                         match entry with
                         | Object members ->
-                            members |> List.tryFind (fun (property, _) -> property = "method")
+                            members |> List.tryFind (fun (property, _) -> property.Raw = "method")
                             |> Option.bind (fun (_, value) ->
                                 match value with
-                                | String text -> Some text
+                                | String text -> Some text.Raw
                                 | _ -> None)
                         | _ -> None
 
                     let entryPath =
                         match entry with
                         | Object members ->
-                            members |> List.tryFind (fun (property, _) -> property = "path")
+                            members |> List.tryFind (fun (property, _) -> property.Raw = "path")
                             |> Option.bind (fun (_, value) ->
                                 match value with
-                                | String text -> Some text
+                                | String text -> Some text.Raw
                                 | _ -> None)
                         | _ -> None
 
@@ -149,7 +149,7 @@ module CorpusGuardManifest =
                         match entry with
                         | Object members ->
                             members
-                            |> List.tryFind (fun (property, _) -> property = "count")
+                            |> List.tryFind (fun (property, _) -> property.Raw = "count")
                             |> Option.bind (fun (_, value) ->
                                 match value with
                                 | Number raw ->
@@ -179,9 +179,9 @@ module CorpusGuardManifest =
                                 | Object members ->
                                     members
                                     |> List.exists (fun (property, value) ->
-                                        property = "method"
+                                        property.Raw = "method"
                                         && (match value with
-                                            | String text -> String.Equals(text, method, StringComparison.Ordinal)
+                                            | String text -> String.Equals(text.Raw, method, StringComparison.Ordinal)
                                             | _ -> false))
                                 | _ -> false)
                             |> List.length
@@ -192,8 +192,8 @@ module CorpusGuardManifest =
             | _ -> add "ignoredRequests" "ignoredRequests is not an array"
 
             let promptsSha =
-                match properties |> List.tryFind (fun (property, _) -> property = "promptsSha256") with
-                | Some(_, String value) -> Some value
+                match properties |> List.tryFind (fun (property, _) -> property.Raw = "promptsSha256") with
+                | Some(_, String value) -> Some value.Raw
                 | _ -> None
 
             let promptsPath = Path.Combine(corpus, "capture", "prompts.json")
@@ -211,24 +211,24 @@ module CorpusGuardManifest =
         let listed =
             match manifest with
             | Object properties ->
-                match properties |> List.tryFind (fun (property, _) -> property = "files") with
+                match properties |> List.tryFind (fun (property, _) -> property.Raw = "files") with
                 | Some(_, Array entries) ->
                     entries
                     |> List.choose (fun entry ->
                         match entry with
                         | Object members ->
                             let file =
-                                members |> List.tryFind (fun (property, _) -> property = "path")
+                                members |> List.tryFind (fun (property, _) -> property.Raw = "path")
                                 |> Option.bind (fun (_, value) ->
                                     match value with
-                                    | String text -> Some text
+                                    | String text -> Some text.Raw
                                     | _ -> None)
 
                             let digest =
-                                members |> List.tryFind (fun (property, _) -> property = "sha256")
+                                members |> List.tryFind (fun (property, _) -> property.Raw = "sha256")
                                 |> Option.bind (fun (_, value) ->
                                     match value with
-                                    | String text -> Some text
+                                    | String text -> Some text.Raw
                                     | _ -> None)
 
                             match file, digest with
@@ -263,10 +263,10 @@ module CorpusGuardManifest =
         // counts equal the per-folder request-file counts (sidecars are never counted)
         match manifest with
         | Object properties ->
-            match properties |> List.tryFind (fun (property, _) -> property = "counts") with
+            match properties |> List.tryFind (fun (property, _) -> property.Raw = "counts") with
             | Some(_, Object counts) ->
                 for folder, value in counts do
-                    let actual = requestFiles (Path.Combine(corpus, folder)) |> List.length
+                    let actual = requestFiles (Path.Combine(corpus, folder.Raw)) |> List.length
 
                     let expected =
                         match value with
@@ -277,7 +277,7 @@ module CorpusGuardManifest =
                         | _ -> -1
 
                     if actual <> expected then
-                        add "counts" (sprintf "counts.%s is %d but %d request files are committed" folder expected actual)
+                        add "counts" (sprintf "counts.%s is %d but %d request files are committed" folder.Raw expected actual)
             | _ -> add "counts" "counts is not an object"
         | _ -> ()
 
@@ -295,7 +295,7 @@ module CorpusGuardManifest =
                 | Some(Object properties) ->
                     properties
                     |> List.exists (fun (property, value) ->
-                        match property, value with
+                        match property.Raw, value with
                         | "system", Null -> false
                         | "system", _ -> true
                         | "tools", Array [] -> false
@@ -306,7 +306,7 @@ module CorpusGuardManifest =
         let proseCount =
             match manifest with
             | Object properties ->
-                match properties |> List.tryFind (fun (property, _) -> property = "prose") with
+                match properties |> List.tryFind (fun (property, _) -> property.Raw = "prose") with
                 | Some(_, Array entries) -> List.length entries
                 | _ -> 0
             | _ -> 0

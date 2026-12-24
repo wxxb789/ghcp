@@ -55,17 +55,17 @@ module CorpusRedact =
             let cachePlacement =
                 match redacted with
                 | Object properties ->
-                    match properties |> List.tryFind (fun (name, _) -> name = "system") with
+                    match properties |> List.tryFind (fun (name, _) -> name.Raw = "system") with
                     | Some(_, Array items) ->
                         match List.tryItem 1 items with
-                        | Some(Object members) -> members |> List.exists (fun (name, _) -> name = "cache_control")
+                        | Some(Object members) -> members |> List.exists (fun (name, _) -> name.Raw = "cache_control")
                         | _ -> false
                     | _ -> false
                 | _ -> false
 
             let filled =
                 match tryStringAt [ "tools"; "0"; "description" ] redacted with
-                | Some value -> byteLength value = 200
+                | Some value -> byteLength value.Raw = 200
                 | None -> false
 
             let passed = structurallyEqual raw redacted && cachePlacement && filled && redaction.ProseBlocks >= 3

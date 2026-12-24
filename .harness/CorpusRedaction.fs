@@ -90,11 +90,15 @@ module CorpusRedaction =
 
     let private blockTypeAt (root: Node) (segments: string list) =
         match tryStringAt (segments @ [ "type" ]) root with
-        | Some value -> value
+        | Some value -> value.Raw
         | None -> ""
 
     let private isUserRole (root: Node) (segments: string list) =
-        String.Equals(tryStringAt (segments @ [ "role" ]) root |> Option.defaultValue "", "user", StringComparison.Ordinal)
+        String.Equals(
+            tryStringAt (segments @ [ "role" ]) root |> Option.map (fun leaf -> leaf.Raw) |> Option.defaultValue "",
+            "user",
+            StringComparison.Ordinal
+        )
 
     let private isImageData (root: Node) (segments: string list) =
         match List.rev segments with
@@ -143,9 +147,9 @@ module CorpusRedaction =
           ToolResult = Set.ofSeq toolResult
           Images = Set.ofSeq images }
 
-    let substitute (rules: Rules) (value: string) : string =
+    let substitute (rules: Rules) (value: ParsedText) : string =
         let substitutions = rules.Substitutions |> List.filter (fun (search, _) -> search.Length > 0)
-        ParsedText.replacedNeedles (ParsedText.Unsafe.wrap value, substitutions)
+        ParsedText.replacedNeedles (value, substitutions)
 
     /// Redacts one recorded body. `file` is the corpus-relative path the prose entries name.
     let redact (rules: Rules) (file: string) (raw: byte[]) : Result<Redaction, string list> =
@@ -160,13 +164,14 @@ module CorpusRedaction =
             | Array items -> Array(items |> List.mapi (fun index item -> walk (segments @ [ string index ]) item))
             | String value ->
                 let pointer = pointer segments
+                let raw = value.Raw
                 let fill () =
-                    let filled = filler (byteLength value)
+                    let filled = filler (byteLength raw)
                     prose.Add
                         { File = file
                           Pointer = pointer
-                          OriginalSha256 = sha256OfString value
-                          OriginalBytes = byteLength value }
+                          OriginalSha256 = sha256OfString raw
+                          OriginalBytes = byteLength raw }
                     blocks <- blocks + 1
                     Some filled
                 let replacement =
@@ -174,23 +179,24 @@ module CorpusRedaction =
                         Some rules.PngBase64
                     elif classification.Prose.ContainsKey pointer then
                         fill ()
-                    elif classification.UserText.Contains pointer && not (List.contains value rules.Prompts) then
+                    elif classification.UserText.Contains pointer && not (List.contains raw rules.Prompts) then
                         fill ()
-                    elif classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary value) then
+                    elif classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary raw) then
                         fill ()
                     else
                         // The token rule is judged on the value that will be committed, so the guard can mirror it
                         // without ever seeing the raw text: substitute first, then decide.
-                        let substituted = substitute rules value
+                        let substituted = substitute rules value.Text
 
                         if classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary substituted) then
                             fill ()
-                        elif not (String.Equals(substituted, value, StringComparison.Ordinal)) then
+                        elif not (String.Equals(substituted, raw, StringComparison.Ordinal)) then
                             Some substituted
                         else
                             None
                 match replacement with
-                | Some replaced -> String replaced
+                // A substituted leaf keeps the text it was classified by; only the realized bytes are written back.
+                | Some replaced -> String { value with Raw = replaced }
                 | None -> String value
             | other -> other
 
@@ -214,7 +220,7 @@ module CorpusRedaction =
                 [ for search, _ in rules.Substitutions do
                       if search.Length > 0 then
                           for leaf in substitutedLeaves do
-                              if ParsedText.containsNeedle (ParsedText.Unsafe.wrap leaf, search) then
+                              if ParsedText.containsNeedle (leaf.Text, search) then
                                   yield sprintf "%s: a leaf still contains a run-time value" file ]
                 |> List.distinct
 

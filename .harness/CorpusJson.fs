@@ -10,10 +10,16 @@ module CorpusJson =
     open System.Text
     open System.Text.Json
 
+    /// A leaf the parser read: the typed text every rule consumes, plus the exact source text the encoder writes
+    /// back, so a redacted body keeps its bytes.
+    type Leaf =
+        { Text: ParsedText
+          Raw: string }
+
     type Node =
-        | Object of properties: (string * Node) list
+        | Object of properties: (Leaf * Node) list
         | Array of items: Node list
-        | String of value: string
+        | String of value: Leaf
         | Number of raw: string
         | Bool of value: bool
         | Null
@@ -23,11 +29,14 @@ module CorpusJson =
         | JsonValueKind.Object ->
             Object(
                 element.EnumerateObject()
-                |> Seq.map (fun property -> property.Name, parseElement property.Value)
+                |> Seq.map (fun property ->
+                    { Text = ParsedText.ofJsonLeaf property.Name; Raw = property.Name }, parseElement property.Value)
                 |> List.ofSeq
             )
         | JsonValueKind.Array -> Array(element.EnumerateArray() |> Seq.map parseElement |> List.ofSeq)
-        | JsonValueKind.String -> String(element.GetString() |> Option.ofObj |> Option.defaultValue "")
+        | JsonValueKind.String ->
+            let value = element.GetString() |> Option.ofObj |> Option.defaultValue ""
+            String { Text = ParsedText.ofJsonLeaf value; Raw = value }
         | JsonValueKind.Number -> Number(element.GetRawText())
         | JsonValueKind.True -> Bool true
         | JsonValueKind.False -> Bool false
@@ -45,7 +54,7 @@ module CorpusJson =
         | Object properties ->
             writer.WriteStartObject()
             for name, value in properties do
-                writer.WritePropertyName name
+                writer.WritePropertyName name.Raw
                 write writer value
             writer.WriteEndObject()
         | Array items ->
@@ -53,7 +62,7 @@ module CorpusJson =
             for item in items do
                 write writer item
             writer.WriteEndArray()
-        | String value -> writer.WriteStringValue value
+        | String value -> writer.WriteStringValue value.Raw
         | Number raw -> writer.WriteRawValue(raw, skipInputValidation = false)
         | Bool value -> writer.WriteBooleanValue value
         | Null -> writer.WriteNullValue()
@@ -71,13 +80,12 @@ module CorpusJson =
         | [] -> ""
         | _ -> "/" + String.Join("/", segments)
 
-    let escapeSegment (segment: string) : string =
-        let text = ParsedText.Unsafe.wrap segment
-        let tildes = ParsedText.parts (text, RuleTable.tilde) |> String.concat "~0"
-        ParsedText.parts (ParsedText.Unsafe.wrap tildes, RuleTable.forwardSlash) |> String.concat "~1"
+    /// RFC 6901 escaping of one pointer segment: the tilde first, so the `~0` it introduces is not escaped again.
+    let escapeSegment (segment: Leaf) : string =
+        ParsedText.replacedNeedles (segment.Text, [ "~", "~0"; "/", "~1" ])
 
     /// Every string leaf reachable from the node, with its pointer segments.
-    let rec strings (prefix: string list) (node: Node) : (string list * string) list =
+    let rec strings (prefix: string list) (node: Node) : (string list * Leaf) list =
         match node with
         | Object properties ->
             properties |> List.collect (fun (name, value) -> strings (prefix @ [ escapeSegment name ]) value)
@@ -91,7 +99,8 @@ module CorpusJson =
         | Object leftProperties, Object rightProperties ->
             List.length leftProperties = List.length rightProperties
             && List.forall2 (fun (leftName, leftValue) (rightName, rightValue) ->
-                String.Equals(leftName, rightName, StringComparison.Ordinal) && structurallyEqual leftValue rightValue)
+                String.Equals(leftName.Raw, rightName.Raw, StringComparison.Ordinal)
+                && structurallyEqual leftValue rightValue)
                 leftProperties
                 rightProperties
         | Array leftItems, Array rightItems ->
@@ -104,11 +113,12 @@ module CorpusJson =
         | _ -> false
 
     /// Decoded value of a string leaf, if the node at the pointer is a string.
-    let rec tryStringAt (segments: string list) (node: Node) : string option =
+    let rec tryStringAt (segments: string list) (node: Node) : Leaf option =
         match segments, node with
         | [], String value -> Some value
         | name :: rest, Object properties ->
-            properties |> List.tryFind (fun (candidate, _) -> String.Equals(candidate, name, StringComparison.Ordinal))
+            properties
+            |> List.tryFind (fun (candidate, _) -> String.Equals(candidate.Raw, name, StringComparison.Ordinal))
             |> Option.bind (fun (_, value) -> tryStringAt rest value)
         | index :: rest, Array items ->
             match Int32.TryParse(index, NumberStyles.None, CultureInfo.InvariantCulture) with
@@ -125,7 +135,7 @@ module CorpusJson =
             | _ -> None
         | name :: rest, Object properties ->
             properties
-            |> List.tryFind (fun (candidate, _) -> String.Equals(candidate, name, StringComparison.Ordinal))
+            |> List.tryFind (fun (candidate, _) -> String.Equals(candidate.Raw, name, StringComparison.Ordinal))
             |> Option.bind (fun (_, value) -> tryNumberSegments rest value)
         | index :: rest, Array items ->
             match Int32.TryParse(index, NumberStyles.None, CultureInfo.InvariantCulture) with

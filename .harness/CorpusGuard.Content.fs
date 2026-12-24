@@ -193,10 +193,10 @@ module CorpusGuardContent =
                     let pointer = pointer (prefix @ [ escapeSegment name ])
 
                     if
-                        (String.Equals(name, "authorization", StringComparison.OrdinalIgnoreCase)
-                         || String.Equals(name, "x-api-key", StringComparison.OrdinalIgnoreCase))
+                        (String.Equals(name.Raw, "authorization", StringComparison.OrdinalIgnoreCase)
+                         || String.Equals(name.Raw, "x-api-key", StringComparison.OrdinalIgnoreCase))
                         && (match value with
-                            | String text -> text <> Redacted
+                            | String text -> text.Raw <> Redacted
                             | _ -> false)
                     then
                         findings.Add(finding "corpus-guard.auth-header" path pointer "an auth header carries a value other than REDACTED")
@@ -215,15 +215,15 @@ module CorpusGuardContent =
 
                 if
                     Environment.MachineName.Length > 2
-                    && ParsedText.containsNeedle (ParsedText.Unsafe.wrap value, Environment.MachineName)
+                    && ParsedText.containsNeedle (value.Text, Environment.MachineName)
                 then
                     findings.Add(finding "corpus-guard.machine-name" path pointer "a leaf carries the host machine name")
 
-                for token in (if manifestPathMember then [] else tokens value) do
+                for token in (if manifestPathMember then [] else tokens value.Raw) do
                     // An escaped leaf is checked both as written and after unescaping once.
                     let variants =
-                        match unescape value with
-                        | Some decoded when decoded <> value -> [ token; decoded ]
+                        match unescape value.Raw with
+                        | Some decoded when decoded <> value.Raw -> [ token; decoded ]
                         | _ -> [ token ]
 
                     for token in variants |> List.collect tokens |> List.distinct do
@@ -287,7 +287,7 @@ module CorpusGuardContent =
                             // The fixed 1x1 PNG is public: it is the redaction target and it is not a credential.
                             let pngExempt =
                                 pointerAfter pointer [ "source"; "data" ]
-                                || ParsedText.startsWith (ParsedText.Unsafe.wrap value, RuleTable.dataImagePrefix)
+                                || ParsedText.startsWith (value.Text, RuleTable.dataImagePrefix)
                                 || (pointerAfter pointer [ "image"; "base64" ] && fileNamed path "scratch-vocabulary.json")
 
                             // A committed digest is a sha256 of redacted bytes, not a credential.

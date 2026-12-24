@@ -46,21 +46,21 @@ module CorpusGuard =
 
                     match manifest with
                     | Object properties ->
-                        match properties |> List.tryFind (fun (property, _) -> property = "prose") with
+                        match properties |> List.tryFind (fun (property, _) -> property.Raw = "prose") with
                         | Some(_, Array entries) ->
                             entries
                             |> List.choose (fun entry ->
                                 match entry with
                                 | Object members ->
                                     let field name =
-                                        members |> List.tryFind (fun (property, _) -> property = name)
+                                        members |> List.tryFind (fun (property, _) -> property.Raw = name)
                                         |> Option.bind (fun (_, value) ->
                                             match value with
-                                            | String text -> Some text
+                                            | String text -> Some text.Raw
                                             | _ -> None)
 
                                     let originalBytes =
-                                        members |> List.tryFind (fun (property, _) -> property = "originalBytes")
+                                        members |> List.tryFind (fun (property, _) -> property.Raw = "originalBytes")
                                         |> Option.bind (fun (_, value) ->
                                             match value with
                                             | Number raw ->
@@ -91,12 +91,12 @@ module CorpusGuard =
 
                     match parseElement document.RootElement with
                     | Object properties ->
-                        match properties |> List.tryFind (fun (property, _) -> property = "words") with
+                        match properties |> List.tryFind (fun (property, _) -> property.Raw = "words") with
                         | Some(_, Array words) ->
                             words
                             |> List.choose (fun word ->
                                 match word with
-                                | String value -> Some value
+                                | String value -> Some value.Raw
                                 | _ -> None)
                             |> Set.ofList
                         | _ -> Set.empty
@@ -123,10 +123,10 @@ module CorpusGuard =
 
                     match parseElement document.RootElement with
                     | Object properties ->
-                        match properties |> List.tryFind (fun (property, _) -> property = "image") with
+                        match properties |> List.tryFind (fun (property, _) -> property.Raw = "image") with
                         | Some(_, inner) ->
                             (match tryStringAt [ "base64" ] inner with
-                             | Some value -> value
+                             | Some value -> value.Raw
                              | None -> "")
                         | _ -> ""
                     | _ -> ""

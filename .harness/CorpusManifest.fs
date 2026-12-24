@@ -61,7 +61,7 @@ module CorpusManifest =
                 Error
                     "corpus-manifest requires --capture-record <file> --install <cli-install.json> --from <artifact dir> --run-id <n> --capture-date <yyyy-MM-dd>"
     let private text (node: Node) (segments: string list) =
-        tryStringAt segments node |> Option.defaultValue ""
+        tryStringAt segments node |> Option.map (fun leaf -> leaf.Raw) |> Option.defaultValue ""
 
     let run (root: string) (arguments: string list) : int =
         match parseSettings arguments with
@@ -80,17 +80,17 @@ module CorpusManifest =
                 let outFiles =
                     match record with
                     | Object properties ->
-                        match properties |> List.tryFind (fun (property, _) -> property = "outFiles") with
+                        match properties |> List.tryFind (fun (property, _) -> property.Raw = "outFiles") with
                         | Some(_, Array entries) ->
                             entries
                             |> List.choose (fun entry ->
                                 match entry with
                                 | Object members ->
                                     let field name =
-                                        members |> List.tryFind (fun (property, _) -> property = name)
+                                        members |> List.tryFind (fun (property, _) -> property.Raw = name)
                                         |> Option.bind (fun (_, value) ->
                                             match value with
-                                            | String item -> Some item
+                                            | String item -> Some item.Raw
                                             | _ -> None)
 
                                     match field "path", field "sha256" with
@@ -151,17 +151,17 @@ module CorpusManifest =
                         if File.Exists path then
                             match parse (File.ReadAllBytes path) with
                             | Object properties ->
-                                match properties |> List.tryFind (fun (property, _) -> property = "ignored") with
+                                match properties |> List.tryFind (fun (property, _) -> property.Raw = "ignored") with
                                 | Some(_, Array entries) ->
                                     entries
                                     |> List.choose (fun entry ->
                                         match entry with
                                         | Object members ->
                                             let field name =
-                                                members |> List.tryFind (fun (property, _) -> property = name)
+                                                members |> List.tryFind (fun (property, _) -> property.Raw = name)
                                                 |> Option.bind (fun (_, value) ->
                                                     match value with
-                                                    | String item -> Some item
+                                                    | String item -> Some item.Raw
                                                     | _ -> None)
 
                                             match field "method", field "path" with
@@ -169,7 +169,7 @@ module CorpusManifest =
                                                 // The manifest copies the run's counters; a constant would be a lie.
                                                 let count =
                                                     members
-                                                    |> List.tryFind (fun (property, _) -> property = "count")
+                                                    |> List.tryFind (fun (property, _) -> property.Raw = "count")
                                                     |> Option.bind (fun (_, value) ->
                                                         match value with
                                                         | Number raw ->
@@ -192,7 +192,7 @@ module CorpusManifest =
                     let proseEntries =
                         match record with
                         | Object properties ->
-                            match properties |> List.tryFind (fun (property, _) -> property = "prose") with
+                            match properties |> List.tryFind (fun (property, _) -> property.Raw = "prose") with
                             | Some(_, Array entries) -> entries
                             | _ -> []
                         | _ -> []
@@ -200,7 +200,7 @@ module CorpusManifest =
                     let proseBlocks =
                         match record with
                         | Object properties ->
-                            match properties |> List.tryFind (fun (property, _) -> property = "proseBlocksReplaced") with
+                            match properties |> List.tryFind (fun (property, _) -> property.Raw = "proseBlocksReplaced") with
                             | Some(_, Object members) ->
                                 members
                                 |> List.choose (fun (file, value) ->
@@ -242,7 +242,7 @@ module CorpusManifest =
                         writer.WriteRawValue(
                             match record with
                             | Object properties ->
-                                match properties |> List.tryFind (fun (property, _) -> property = "enforcement") with
+                                match properties |> List.tryFind (fun (property, _) -> property.Raw = "enforcement") with
                                 | Some(_, value) -> (encode value |> Encoding.UTF8.GetString)
                                 | None -> "{}"
                             | _ -> "{}"
@@ -267,7 +267,7 @@ module CorpusManifest =
                         writer.WriteEndArray()
                         writer.WriteStartObject("proseBlocksReplaced")
                         for file, count in proseBlocks do
-                            writer.WriteNumber(file, count)
+                            writer.WriteNumber(file.Raw, count)
                         writer.WriteEndObject()
                         writer.WriteStartArray("ignoredRequests")
                         for method, path, count in ignoredRequests do
@@ -294,7 +294,7 @@ module CorpusManifest =
                             | Object properties ->
                                 properties
                                 |> List.exists (fun (property, value) ->
-                                    property = "scratchDeleted"
+                                    property.Raw = "scratchDeleted"
                                     && (match value with
                                         | Bool flag -> flag
                                         | _ -> false))

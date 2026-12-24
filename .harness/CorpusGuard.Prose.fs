@@ -24,7 +24,7 @@ module CorpusGuardProse =
             let text = File.ReadAllText path
 
             try
-                strings [] (parse (Encoding.UTF8.GetBytes text)) |> List.map snd
+                strings [] (parse (Encoding.UTF8.GetBytes text)) |> List.map (fun (_, leaf) -> leaf.Raw)
             with _ ->
                 []
 
@@ -72,29 +72,29 @@ module CorpusGuardProse =
                     let pointer = pointer segments
                     let entry = entryFor pointer
 
-                    let fillerEntry = if isFiller value then entry else None
+                    let fillerEntry = if isFiller value.Raw then entry else None
 
                     let requireFillerEntry (rule: string) (message: string) =
                         match entry with
                         | None -> findings.Add(finding "corpus-guard.prose-unlisted" path pointer message)
                         | Some listed ->
-                            if byteLength value <> listed.OriginalBytes then
+                            if byteLength value.Raw <> listed.OriginalBytes then
                                 findings.Add(
                                     finding
                                         rule
                                         path
                                         pointer
-                                        (sprintf "the filler is %d bytes but originalBytes is %d" (byteLength value) listed.OriginalBytes)
+                                        (sprintf "the filler is %d bytes but originalBytes is %d" (byteLength value.Raw) listed.OriginalBytes)
                                 )
 
                     if classification.Prose.ContainsKey pointer then
-                        if not (isFiller value) then
+                        if not (isFiller value.Raw) then
                             findings.Add(finding "corpus-guard.prose" path pointer "a prose leaf is not filler")
                         else
                             requireFillerEntry "corpus-guard.prose" "a prose leaf has no prose entry"
                     elif classification.UserText.Contains pointer then
-                        if not (List.exists ((=) value) rules.Prompts) then
-                            if isFiller value then
+                        if not (List.exists ((=) value.Raw) rules.Prompts) then
+                            if isFiller value.Raw then
                                 requireFillerEntry "corpus-guard.prose" "a user-turn filler leaf has no prose entry"
                             else
                                 findings.Add(
@@ -107,8 +107,8 @@ module CorpusGuardProse =
                         elif fillerEntry.IsSome then
                             findings.Add(finding "corpus-guard.prose" path pointer "a scripted prompt leaf has a prose entry")
                     elif classification.ToolResult.Contains pointer then
-                        if not (leafPasses rules.Vocabulary value) then
-                            if isFiller value then
+                        if not (leafPasses rules.Vocabulary value.Raw) then
+                            if isFiller value.Raw then
                                 requireFillerEntry "corpus-guard.prose" "a tool_result filler leaf has no prose entry"
                             else
                                 findings.Add(
@@ -123,13 +123,13 @@ module CorpusGuardProse =
                         | Some _ ->
                             findings.Add(finding "corpus-guard.prose" path pointer "a prose entry points at a leaf that is not prose")
                         | None ->
-                            if byteLength value > 200 && not (isFiller value) && not (allowed.Contains value) then
+                            if byteLength value.Raw > 200 && not (isFiller value.Raw) && not (allowed.Contains value.Raw) then
                                 findings.Add(
                                     finding
                                         "corpus-guard.prose-unlisted"
                                         path
                                         pointer
-                                        (sprintf "a %d-byte string leaf is neither filler nor a committed text" (byteLength value))
+                                        (sprintf "a %d-byte string leaf is neither filler nor a committed text" (byteLength value.Raw))
                                 )
 
                 for entry in prose do
