@@ -156,7 +156,20 @@ module CorpusJson =
             (String.replicate count unit).Substring(0, byteLength)
 
     let isFiller (value: string) : bool =
-        value.Length > 0 && value.StartsWith("ghcp-filler ", StringComparison.Ordinal)
+        // A leaf shorter than one unit is a truncated unit, so a prefix of the unit counts as filler too.
+        let unit = "ghcp-filler "
+        let mutable index = 0
+        let mutable filler = value.Length > 0
+
+        while filler && index < value.Length do
+            let take = min (value.Length - index) unit.Length
+
+            if String.CompareOrdinal(value, index, unit, 0, take) <> 0 then
+                filler <- false
+            else
+                index <- index + take
+
+        filler
 
     let sha256 (bytes: byte[]) : string = Convert.ToHexStringLower(Security.Cryptography.SHA256.HashData bytes)
 

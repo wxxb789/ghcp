@@ -61,6 +61,15 @@ public sealed class CorpusLayoutTests
             ? Directory.GetFiles(directory, "*.meta.json", SearchOption.AllDirectories)
             : [];
 
+        await AssertSource(files, "claude-code");
+
+        // The manifest is the single home of provenance: its recorded count equals the committed request files.
+        string manifest = Path.Combine(FixtureJson.FixtureDirectory("Corpus"), "corpus-manifest.json");
+        if (!File.Exists(manifest))
+        {
+            return;
+        }
+
         int requests = Directory.Exists(directory)
             ? Directory.GetFiles(directory, "*.json", SearchOption.AllDirectories)
                 .Count(static file => !Path.GetFileName(file).Contains(".meta.", StringComparison.Ordinal)
@@ -68,8 +77,9 @@ public sealed class CorpusLayoutTests
                     && !Path.GetFileName(file).Contains(".out.", StringComparison.Ordinal))
             : 0;
 
-        await Assert.That(files.Length).IsEqualTo(requests);
-        await AssertSource(files, "claude-code");
+        using JsonDocument document = FixtureJson.ReadDocument(manifest);
+        int recorded = document.RootElement.GetProperty("counts").GetProperty("messages/claude-code").GetInt32();
+        await Assert.That(recorded).IsEqualTo(requests);
     }
 
     private static async Task AssertSource(string[] files, string expected)

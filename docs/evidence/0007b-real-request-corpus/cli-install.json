@@ -1,0 +1,9 @@
+{
+  "requestedVersion": "2.1.100",
+  "name": "@anthropic-ai/claude-code",
+  "version": "2.1.100",
+  "integrity": "sha512-bt6unBToiPZqDfMLIKCk8i3CHJqKYnGNHQ2iYt0VKX0Zxoa0g6WOdLM9mw8XGpYSMUaaovUIzdLbJ9XKeng4cQ==",
+  "versionLine": "2.1.100 (Claude Code)",
+  "installExit": 0,
+  "versionExit": 0
+}
