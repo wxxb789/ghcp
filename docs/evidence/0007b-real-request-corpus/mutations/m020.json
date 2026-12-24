@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "62327c6ff83f4d1bc914f3e643700eab5f26e3d7",
+  "command": "dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/CaptureMockExceptionTests/*\" --report-trx --report-trx-filename m020.red.trx --output detailed --progress off",
+  "mutation": {
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 51,
+    "old": "        ((string.Equals(method, \"GET\", StringComparison.Ordinal) || string.Equals(method, \"HEAD\", StringComparison.Ordinal))",
+    "new": "        ((string.Equals(method, \"GET\", StringComparison.Ordinal) && string.Equals(method, \"HEAD\", StringComparison.Ordinal))"
+  },
+  "restored": {
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 51
+  }
+}

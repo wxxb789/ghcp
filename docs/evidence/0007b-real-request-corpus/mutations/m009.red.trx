@@ -1,0 +1,208 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="bd29f8cc-cfe1-48da-8865-b269838e03dd" name="lhan@CPC-lhan-AWGGLB 2026-12-24 14:15:33.1018182" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T14:15:09.8668896Z" queuing="2026-12-24T14:15:09.8668896Z" start="2026-12-24T14:15:09.8668896Z" finish="2026-12-24T14:15:33.1027618Z" />
+  <TestSettings name="default" id="252ab5bb-2453-47a3-b4fd-86ccfd48173a">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_14_15_33.1018182" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="dffdf232-93e3-4e49-9a84-f2b7175e0e59" testId="527b03b2-9c5f-d958-7cec-3bfbb0478cea" testName="CleanBodyRedactsToIdenticalBytes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0000000" startTime="0001-01-01T00:00:00.0000000+00:00" endTime="0001-01-01T00:00:00.0000000+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dffdf232-93e3-4e49-9a84-f2b7175e0e59">
+      <Output>
+        <ErrorInfo>
+          <Message>BeforeClassException: BeforeClass hook failed: corpus-redact exited 1: 
+
+.harness\SelfTestCorpus.fs(303,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(449,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(473,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(474,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(475,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(476,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(477,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(478,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(479,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+</Message>
+          <StackTrace>   at TUnit.Engine.Services.HookExecutor.ExecuteBeforeClassHooksAsync(Type testClass, CancellationToken cancellationToken)
+   at TUnit.Engine.TestExecutor.EnsureClassAndAssemblyHooksExecutedAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+   at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+--- Inner exception stack trace (System.InvalidOperationException) ---
+   at Ghcp.CodecTests.RedactorStructureTests.RunProofs() in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:line 83
+   at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+   at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+   at System.Lazy`1.CreateValue()
+   at Ghcp.CodecTests.RedactorStructureTests.RunTheHarnessOnce() in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:line 21
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c6f9f93c-5fb3-4921-b7b8-75bc222383af" testId="fffe46f4-f227-d79a-792f-78cc12ec2739" testName="ProseFillKeepsStructureBlockOrderAndCacheControl" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0000000" startTime="0001-01-01T00:00:00.0000000+00:00" endTime="0001-01-01T00:00:00.0000000+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c6f9f93c-5fb3-4921-b7b8-75bc222383af">
+      <Output>
+        <ErrorInfo>
+          <Message>BeforeClassException: BeforeClass hook failed: corpus-redact exited 1: 
+
+.harness\SelfTestCorpus.fs(303,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(449,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(473,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(474,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(475,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(476,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(477,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(478,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(479,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+</Message>
+          <StackTrace>   at TUnit.Engine.Services.HookExecutor.ExecuteBeforeClassHooksAsync(Type testClass, CancellationToken cancellationToken)
+   at TUnit.Engine.TestExecutor.EnsureClassAndAssemblyHooksExecutedAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+   at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+--- Inner exception stack trace (System.InvalidOperationException) ---
+   at Ghcp.CodecTests.RedactorStructureTests.RunProofs() in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:line 83
+   at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+   at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+   at System.Lazy`1.CreateValue()
+   at Ghcp.CodecTests.RedactorStructureTests.RunTheHarnessOnce() in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:line 21
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7b9411ea-c169-46a9-aca7-5652ac98d79a" testId="e72d1ce7-79fa-1a39-7429-4797323f0651" testName="RunTimeValuesAreSubstitutedAndNeverLeak" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0000000" startTime="0001-01-01T00:00:00.0000000+00:00" endTime="0001-01-01T00:00:00.0000000+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7b9411ea-c169-46a9-aca7-5652ac98d79a">
+      <Output>
+        <ErrorInfo>
+          <Message>BeforeClassException: BeforeClass hook failed: corpus-redact exited 1: 
+
+.harness\SelfTestCorpus.fs(303,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(449,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(473,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(474,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(475,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(476,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(477,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(478,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(479,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+</Message>
+          <StackTrace>   at TUnit.Engine.Services.HookExecutor.ExecuteBeforeClassHooksAsync(Type testClass, CancellationToken cancellationToken)
+   at TUnit.Engine.TestExecutor.EnsureClassAndAssemblyHooksExecutedAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+   at TUnit.Engine.Services.TestExecution.TestCoordinator.ExecuteTestCoreAsync(AbstractExecutableTest test, CancellationToken cancellationToken)
+--- Inner exception stack trace (System.InvalidOperationException) ---
+   at Ghcp.CodecTests.RedactorStructureTests.RunProofs() in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:line 83
+   at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+   at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+   at System.Lazy`1.CreateValue()
+   at Ghcp.CodecTests.RedactorStructureTests.RunTheHarnessOnce() in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:line 21
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="CleanBodyRedactsToIdenticalBytes" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="527b03b2-9c5f-d958-7cec-3bfbb0478cea">
+      <Execution id="dffdf232-93e3-4e49-9a84-f2b7175e0e59" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="CleanBodyRedactsToIdenticalBytes" />
+    </UnitTest>
+    <UnitTest name="ProseFillKeepsStructureBlockOrderAndCacheControl" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fffe46f4-f227-d79a-792f-78cc12ec2739">
+      <Execution id="c6f9f93c-5fb3-4921-b7b8-75bc222383af" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="ProseFillKeepsStructureBlockOrderAndCacheControl" />
+    </UnitTest>
+    <UnitTest name="RunTimeValuesAreSubstitutedAndNeverLeak" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e72d1ce7-79fa-1a39-7429-4797323f0651">
+      <Execution id="7b9411ea-c169-46a9-aca7-5652ac98d79a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="RunTimeValuesAreSubstitutedAndNeverLeak" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="527b03b2-9c5f-d958-7cec-3bfbb0478cea" executionId="dffdf232-93e3-4e49-9a84-f2b7175e0e59" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fffe46f4-f227-d79a-792f-78cc12ec2739" executionId="c6f9f93c-5fb3-4921-b7b8-75bc222383af" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e72d1ce7-79fa-1a39-7429-4797323f0651" executionId="7b9411ea-c169-46a9-aca7-5652ac98d79a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="3" executed="3" passed="0" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-24T14:15:33.1192552">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

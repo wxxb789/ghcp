@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "62327c6ff83f4d1bc914f3e643700eab5f26e3d7",
+  "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/CorpusTests/*\" --report-trx --report-trx-filename m012.red.trx --output detailed --progress off",
+  "mutation": {
+    "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.out.chat.json",
+    "line": 42,
+    "old": "  \"stream\": true,",
+    "new": "  \"stream\": false,"
+  },
+  "restored": {
+    "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.out.chat.json",
+    "line": 42
+  }
+}

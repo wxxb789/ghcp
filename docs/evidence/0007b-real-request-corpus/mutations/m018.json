@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "62327c6ff83f4d1bc914f3e643700eab5f26e3d7",
+  "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.manifest.ignoredRequests-count --json docs/evidence/0007b-real-request-corpus/mutations/m018.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 163,
+    "old": "                    | Some parsed when parsed > 0 -> ()",
+    "new": "                    | Some _ -> ()"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 163
+  }
+}

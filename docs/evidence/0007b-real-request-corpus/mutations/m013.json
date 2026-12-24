@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "62327c6ff83f4d1bc914f3e643700eab5f26e3d7",
+  "command": "dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/CaptureMockExceptionTests/*\" --report-trx --report-trx-filename m013.red.trx --output detailed --progress off",
+  "mutation": {
+    "path": "tools/Ghcp.MockUpstream/MockIgnoredWriter.cs",
+    "line": 54,
+    "old": "            _counts[method] = (_counts.TryGetValue(method, out int current) ? current : 0) + 1;",
+    "new": "            _counts[\"GET\"] = (_counts.TryGetValue(\"GET\", out int current) ? current : 0) + 1;"
+  },
+  "restored": {
+    "path": "tools/Ghcp.MockUpstream/MockIgnoredWriter.cs",
+    "line": 54
+  }
+}
