@@ -505,6 +505,24 @@
       "reason": "Fixed whitespace and delimiter-class tokenizer with trailing . : ! ? trimmed and empty pieces dropped; the corpus guard, prose check and redactor tokenize through it.",
       "decision": "primitive-ParsedText.scannedTokens",
       "mustFail": "scrape.primitive-corpus-tokens"
+    },
+    {
+      "binding": "ParsedText.containsNeedle",
+      "signature": "ParsedText * string -> bool",
+      "callers": [],
+      "kind": "exact",
+      "reason": "Ordinal substring test with a needle the closed rule table cannot name: the machine name and the scanned credential prefixes.",
+      "decision": "primitive-ParsedText.containsNeedle",
+      "mustFail": "scrape.primitive-corpus-contains-needle"
+    },
+    {
+      "binding": "ParsedText.replacedNeedle",
+      "signature": "ParsedText * string * string -> string",
+      "callers": [],
+      "kind": "exact",
+      "reason": "Ordinal in-leaf replacement for the redactor's run-time values, returning the realized text so a substituted leaf is written back verbatim.",
+      "decision": "primitive-ParsedText.replacedNeedle",
+      "mustFail": "scrape.primitive-corpus-replaced-needle"
     }
   ]
 }
