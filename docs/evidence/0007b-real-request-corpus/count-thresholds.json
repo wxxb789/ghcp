@@ -1,0 +1,11 @@
+[
+  {"class":"CaptureMockException","project":"Ghcp.HostTests","threshold":13},
+  {"class":"CaptureWorkflow","project":"Ghcp.HostTests","threshold":1},
+  {"class":"CorpusLayout","project":"Ghcp.CodecTests","threshold":3},
+  {"class":"CorpusProvenance","project":"Ghcp.CodecTests","threshold":3},
+  {"class":"CorpusTests","project":"Ghcp.CodecTests","threshold":68},
+  {"class":"CountThresholds","project":"Ghcp.CodecTests","threshold":1},
+  {"class":"FidelityLists","project":"Ghcp.CodecTests","threshold":6},
+  {"class":"RedactorStructure","project":"Ghcp.CodecTests","threshold":3},
+  {"class":"TranslationOracleProvenance","project":"Ghcp.CodecTests","threshold":3}
+]

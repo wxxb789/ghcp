@@ -1,0 +1,139 @@
+namespace Ghcp.Harness
+
+/// `corpus-redact --json <path>`: the redactor's own structural proofs, so the codec tests can assert the
+/// production rules without a second redactor implementation.
+module CorpusRedact =
+
+    open System
+    open System.IO
+    open System.Text
+    open System.Text.Json
+    open CorpusJson
+    open CorpusRedaction
+
+    let private proofRoot = "/tmp/ghcp-redact-proof"
+
+    let private proofRules () =
+        { Substitutions =
+            [ proofRoot + "/project", ProjectRoot
+              proofRoot, HomeRoot
+              "proof-key-1234", Redacted ]
+          Vocabulary = set [ "plain"; "prompt"; "filler" ]
+          Prompts = [ "plain prompt" ]
+          PngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" }
+
+    let private bytes (text: string) = Encoding.UTF8.GetBytes text
+
+    let private identity () =
+        let body =
+            """{"model":"claude-sonnet-5","max_tokens":8,"messages":[{"role":"user","content":[{"type":"text","text":"plain prompt"}]}]}"""
+
+        match redact (proofRules ()) "probe.json" (bytes body) with
+        | Error findings -> false, String.Join("; ", findings)
+        | Ok redaction ->
+            let same = sha256 redaction.Body = sha256 (bytes body)
+            same, sprintf "%d bytes in, %d bytes out, %d prose entries" (bytes body).Length redaction.Body.Length (List.length redaction.Prose)
+
+    let private structure () =
+        let fillerText = filler 300
+        let description = filler 200
+        let nested = filler 120
+
+        let body =
+            sprintf
+                """{"model":"claude-sonnet-5","system":[{"type":"text","text":"%s"},{"type":"text","text":"cache","cache_control":{"type":"ephemeral"}}],"tools":[{"name":"Read","description":"%s","input_schema":{"type":"object","properties":{"p":{"type":"string","description":"%s"}}}}],"messages":[{"role":"user","content":[{"type":"text","text":"plain prompt"},{"type":"text","text":"other text"}]}]}"""
+                fillerText
+                description
+                nested
+
+        match redact (proofRules ()) "probe.json" (bytes body) with
+        | Error findings -> false, String.Join("; ", findings)
+        | Ok redaction ->
+            let raw = parse (bytes body)
+            let redacted = parse redaction.Body
+
+            let cachePlacement =
+                match redacted with
+                | Object properties ->
+                    match properties |> List.tryFind (fun (name, _) -> name = "system") with
+                    | Some(_, Array items) ->
+                        match List.tryItem 1 items with
+                        | Some(Object members) -> members |> List.exists (fun (name, _) -> name = "cache_control")
+                        | _ -> false
+                    | _ -> false
+                | _ -> false
+
+            let filled =
+                match tryStringAt [ "tools"; "0"; "description" ] redacted with
+                | Some value -> byteLength value = 200
+                | None -> false
+
+            let passed = structurallyEqual raw redacted && cachePlacement && filled && redaction.ProseBlocks >= 3
+
+            passed,
+            sprintf "%d prose blocks, cache_control kept=%b, description 200 bytes=%b" redaction.ProseBlocks cachePlacement filled
+
+    let private substitution () =
+        let body =
+            sprintf
+                """{"model":"claude-sonnet-5","max_tokens":8,"messages":[{"role":"user","content":[{"type":"text","text":"plain prompt"}]},{"role":"assistant","content":[{"type":"tool_use","id":"toolu_1","name":"Read","input":{"file_path":"%s/project/src/main.cs"}}]}],"system":"%s/system-prompt.md"}"""
+                proofRoot
+                proofRoot
+
+        match redact (proofRules ()) "probe.json" (bytes body) with
+        | Error findings -> false, String.Join("; ", findings)
+        | Ok redaction ->
+            let text = Encoding.UTF8.GetString redaction.Body
+            let substituted = text.Contains(ProjectRoot + "/src/main.cs", StringComparison.Ordinal)
+            let leaked = text.Contains(proofRoot, StringComparison.Ordinal)
+            substituted && not leaked, sprintf "substituted=%b leaked-run-time-value=%b" substituted leaked
+
+    let run (root: string) (arguments: string list) : int =
+        let jsonPath =
+            match arguments with
+            | [ "--json"; path ] -> Some(Path.GetFullPath(path, root))
+            | [] -> None
+            | _ ->
+                Console.Error.WriteLine "corpus-redact: usage: corpus-redact [--json <path>]"
+                None
+
+        let cases =
+            let ofProof name proof =
+                let passed, detail = proof
+                name, passed, detail
+
+            [ ofProof "identity" (identity ())
+              ofProof "structure" (structure ())
+              ofProof "substitution" (substitution ()) ]
+
+        let failed = cases |> List.filter (fun (_, passed, _) -> not passed)
+
+        match jsonPath with
+        | Some path ->
+            let buffer = new MemoryStream()
+
+            using (new Utf8JsonWriter(buffer)) (fun writer ->
+                writer.WriteStartObject()
+                writer.WriteNumber("schema", 1)
+                writer.WriteStartArray("cases")
+                for name, passed, detail in cases do
+                    writer.WriteStartObject()
+                    writer.WriteString("name", name)
+                    writer.WriteBoolean("passed", passed)
+                    writer.WriteString("detail", detail)
+                    writer.WriteEndObject()
+                writer.WriteEndArray()
+                writer.WriteEndObject()
+                writer.Flush())
+
+            let directory = Path.GetDirectoryName path
+
+            if not (String.IsNullOrEmpty directory) then
+                Directory.CreateDirectory directory |> ignore
+
+            File.WriteAllBytes(path, buffer.ToArray())
+        | None ->
+            for name, passed, detail in cases do
+                printfn "%s %s (%s)" (if passed then "PASS" else "FAIL") name detail
+
+        if failed.IsEmpty then 0 else 1

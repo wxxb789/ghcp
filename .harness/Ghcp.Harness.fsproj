@@ -33,6 +33,7 @@
     <Compile Include="CorpusCapture.fs" />
     <Compile Include="CorpusGuard.fs" />
     <Compile Include="CorpusManifest.fs" />
+    <Compile Include="CorpusRedact.fs" />
     <Compile Include="SelfTestCorpus.fs" />
     <Compile Include="Host.fs" />
     <Compile Include="TrxCounters.fs" />
