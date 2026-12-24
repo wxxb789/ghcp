@@ -226,6 +226,10 @@ type ParsedText =
     /// a base64 blob or a JSON document. Anything else stays typed.
     static member toParserInput (value: ParsedText) : string = value.Raw
 
+    /// The realized text of a leaf, for a guard message and nothing else: never a comparison, key, receiver or
+    /// condition. `toParserInput` is the unwrap for parsers.
+    static member display (value: ParsedText) : string = value.Raw
+
     static member ofJsonString (element: JsonElement) : ParsedText =
         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
 

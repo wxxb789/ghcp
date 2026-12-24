@@ -947,6 +947,7 @@ on `GitZ.records` (reading NUL-delimited `git log --format=%H -z` output instead
 | `ParsedText.replacedNeedles` <a id="primitive-ParsedText.replacedNeedles"></a> | exact | ordinal in-leaf replacement for the redactor's run-time values, returning the realized text. |
 | `ParsedText.trimmed` <a id="primitive-ParsedText.trimmed"></a> | producer | typed parser leaf without its surrounding whitespace; the corpus driver and guard. |
 | `ParsedText.parts` <a id="primitive-ParsedText.parts"></a> | producer | realized string pieces of a typed parser leaf around a rule separator, empties kept; the reviewed raw-slice escape hatch for `Uri`, `MailAddress` and finding messages. |
+| `ParsedText.display` <a id="primitive-ParsedText.display"></a> | exact | realized text for a guard message only, as the argument of `sprintf`/`String.Format`/`StringBuilder.Append` or the guard's finding constructor; never a comparison, key, receiver, condition or primitive argument. |
 | `ParsedText.toParserInput` <a id="primitive-ParsedText.toParserInput"></a> | exact | the guard's one unwrap; only as the direct argument of `Uri.TryCreate`, `MailAddress.TryCreate`, the base64url decoder or `JsonDocument.Parse`. |
 | `ParsedText.ofJsonLeaf` <a id="primitive-ParsedText.ofJsonLeaf"></a> | producer | leaf the corpus parser read from the document; callable only from `CorpusJson.parseElement` with the parser's own result. |
 | `ParsedText.ofJsonString` <a id="primitive-ParsedText.ofJsonString"></a> | producer | STJ string-value or property-name leaf producer. |

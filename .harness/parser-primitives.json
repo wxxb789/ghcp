@@ -544,6 +544,17 @@
       "kind": "exact",
       "reason": "The single unwrap the corpus guard makes, accepted only as the direct argument of Uri.TryCreate, MailAddress.TryCreate, the base64url decoder or JsonDocument.Parse.",
       "decision": "primitive-ParsedText.toParserInput"
+    },
+    {
+      "binding": "ParsedText.display",
+      "signature": "ParsedText -> string",
+      "callers": [
+        ".harness/CorpusGuard.Content.fs:Ghcp.Harness.CorpusGuardContent.hostFindings"
+      ],
+      "kind": "exact",
+      "reason": "Realized text for a guard message only: accepted as the argument of sprintf/PrintfModule, String.Format or StringBuilder.Append/AppendLine, or of the guard's one finding constructor; never a comparison, dictionary key, receiver, condition or another primitive argument.",
+      "decision": "primitive-ParsedText.display",
+      "mustFail": "scrape.primitive-corpus-display"
     }
   ]
 }
