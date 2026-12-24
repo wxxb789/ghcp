@@ -3,6 +3,11 @@
 Status: Provisional
 Activation: refine against accepted earlier goals first.
 Prerequisite: 0023 accepted and every P0/P1 goal (0001-0021, including 0019a and 0019b) accepted
+Tracking note (2026-12-24, owner decision): PR #25 paused the tier-1 `osx-arm64` leg because GitHub-hosted
+macOS runner capacity is insufficient. The owner keeps `docs/design.md` decision 2 as the target, so this
+goal's macOS coverage is currently unproven. Before this goal claims a verified macOS artifact, revert the
+`ci.yml` tier-1 matrix line and the matching `WorkflowGuard` RID relaxation, and re-run this report on a head
+that includes the restored leg; until then the report says macOS is not covered.
 Design: [performance](../docs/design/performance.md), [parity-matrix](../docs/design/parity-matrix.md)
 
 ## Intended advance

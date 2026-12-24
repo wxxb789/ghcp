@@ -1,0 +1,108 @@
+name: corpus-capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      cli-version:
+        description: Published @anthropic-ai/claude-code version to install and capture with
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+
+jobs:
+  install:
+    name: install
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install the pinned CLI with install scripts disabled, then read its metadata
+        env:
+          CLI_VERSION: ${{ inputs['cli-version'] }}
+        run: |
+          set +e
+          set -uo pipefail
+          prefix="${RUNNER_TEMP}/cli"
+          rm -rf "${prefix}"
+          npm install --global --ignore-scripts --prefix "${prefix}" "@anthropic-ai/claude-code@${CLI_VERSION}"
+          install_exit=$?
+          "${prefix}/bin/claude" --version > "${RUNNER_TEMP}/version-line.txt" 2>&1
+          version_exit=$?
+          set -e
+          package="${prefix}/lib/node_modules/@anthropic-ai/claude-code/package.json"
+          if [ ! -f "${package}" ]; then
+            printf 'null\n' > "${RUNNER_TEMP}/package-missing.json"
+            package="${RUNNER_TEMP}/package-missing.json"
+          fi
+          jq -n --slurpfile package "${package}" \
+            --rawfile versionLine "${RUNNER_TEMP}/version-line.txt" \
+            --arg requestedVersion "${CLI_VERSION}" \
+            --argjson installExit "${install_exit}" --argjson versionExit "${version_exit}" \
+            '{requestedVersion: $requestedVersion, name: $package[0].name, version: $package[0].version,
+              versionLine: ($versionLine | rtrimstr("\n")),
+              installExit: $installExit, versionExit: $versionExit}' \
+            > "${RUNNER_TEMP}/cli-install.json"
+          cat "${RUNNER_TEMP}/cli-install.json"
+          exit "${install_exit}"
+      - name: Pack the CLI prefix
+        if: always()
+        run: |
+          set -euo pipefail
+          tar -cf "${RUNNER_TEMP}/cli.tar" -C "${RUNNER_TEMP}" cli
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: corpus-capture-cli
+          path: |
+            ${{ runner.temp }}/cli.tar
+            ${{ runner.temp }}/cli-install.json
+          retention-days: 7
+
+  capture:
+    name: capture
+    needs: install
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: corpus-capture-cli
+          path: ${{ runner.temp }}/artifact
+      - name: Restore the CLI prefix and build the capture mock with network on
+        run: |
+          set -euo pipefail
+          tar -xf "${RUNNER_TEMP}/artifact/cli.tar" -C "${RUNNER_TEMP}"
+          test -x "${RUNNER_TEMP}/cli/bin/claude"
+          mkdir -p "${RUNNER_TEMP}/home" "${RUNNER_TEMP}/out" "${RUNNER_TEMP}/log"
+          dotnet build tools/Ghcp.MockUpstream -c Release
+      - name: Capture inside a network namespace as a non-root user
+        run: |
+          set -euo pipefail
+          runner_uid="$(id -u)"
+          runner_gid="$(id -g)"
+          sudo unshare --net -- sh -ec "ip link set lo up; exec setpriv --reuid=${runner_uid} --regid=${runner_gid} --init-groups -- env -i PATH=${PATH} HOME=${RUNNER_TEMP}/home USER=user LOGNAME=user DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 dotnet fsi build.fsx corpus-capture --cli ${RUNNER_TEMP}/cli --install ${RUNNER_TEMP}/artifact/cli-install.json --out ${RUNNER_TEMP}/out --method unshare-net" \
+            > "${RUNNER_TEMP}/log/corpus-capture.log" 2>&1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: corpus-capture-redacted
+          path: ${{ runner.temp }}/out
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: corpus-capture-log
+          path: ${{ runner.temp }}/log
+          retention-days: 7
