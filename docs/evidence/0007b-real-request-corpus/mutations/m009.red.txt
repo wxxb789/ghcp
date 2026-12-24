@@ -1,0 +1,268 @@
+commit: cb61d6c305f7fc39dc241fe0fead8cd6b378501b
+command: dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter /*/*/RedactorStructureTests/* --output detailed --progress off
+mutation: .harness/CorpusRedaction.fs:171
+-             | Object properties -> Object(properties |> List.map (fun (name, value) -> name, walk (segments @ [ escapeSegment name ]) value))
++             | Object properties -> Object(properties |> List.filter (fun (name, _) -> name <> "cache_control") |> List.map (fun (name, value) -> name, walk (segments @ [ escapeSegment name ]) value))
+Running tests from Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed CleanBodyRedactsToIdenticalBytes (20s 549ms)
+  [Test Failure] InvalidOperationException: corpus-redact exited 1: 
+
+.harness\SelfTestCorpus.fs(299,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(418,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(442,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(443,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(444,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(445,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(446,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(447,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(448,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+  from Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: corpus-redact exited 1: 
+  
+  .harness\SelfTestCorpus.fs(299,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(418,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(442,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(443,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(444,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(445,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(446,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(447,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(448,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+    at Ghcp.CodecTests.RedactorStructureTests.RunProofs() in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:73
+    at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+    --- End of stack trace from previous location ---
+    at System.Lazy`1.CreateValue()
+    at Ghcp.CodecTests.RedactorStructureTests.Proof(String name, CancellationToken ct) in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:38
+    at Ghcp.CodecTests.RedactorStructureTests.CleanBodyRedactsToIdenticalBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:17
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RunTimeValuesAreSubstitutedAndNeverLeak (20s 549ms)
+  [Test Failure] InvalidOperationException: corpus-redact exited 1: 
+
+.harness\SelfTestCorpus.fs(299,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(418,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(442,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(443,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(444,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(445,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(446,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(447,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(448,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+  from Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: corpus-redact exited 1: 
+  
+  .harness\SelfTestCorpus.fs(299,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(418,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(442,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(443,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(444,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(445,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(446,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(447,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(448,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+    at Ghcp.CodecTests.RedactorStructureTests.RunProofs() in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:73
+    at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+    --- End of stack trace from previous location ---
+    at System.Lazy`1.CreateValue()
+    at Ghcp.CodecTests.RedactorStructureTests.Proof(String name, CancellationToken ct) in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:38
+    at Ghcp.CodecTests.RedactorStructureTests.CleanBodyRedactsToIdenticalBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:17
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ProseFillKeepsStructureBlockOrderAndCacheControl (20s 549ms)
+  [Test Failure] InvalidOperationException: corpus-redact exited 1: 
+
+.harness\SelfTestCorpus.fs(299,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(418,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(442,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(443,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(444,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(445,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(446,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(447,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(448,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+  from Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: corpus-redact exited 1: 
+  
+  .harness\SelfTestCorpus.fs(299,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(418,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(442,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(443,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(444,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(445,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(446,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(447,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+  
+  .harness\SelfTestCorpus.fs(448,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+  
+  
+    at Ghcp.CodecTests.RedactorStructureTests.RunProofs() in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:73
+    at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+    --- End of stack trace from previous location ---
+    at System.Lazy`1.CreateValue()
+    at Ghcp.CodecTests.RedactorStructureTests.Proof(String name, CancellationToken ct) in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:38
+    at Ghcp.CodecTests.RedactorStructureTests.CleanBodyRedactsToIdenticalBytes(CancellationToken ct) in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:17
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 3 error(s) [+0/x3/?0] (21s 384ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0007b\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 3
+  failed: 3
+  succeeded: 0
+  skipped: 0
+  duration: 21s 797ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

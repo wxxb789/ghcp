@@ -1,0 +1,41 @@
+commit: cb61d6c305f7fc39dc241fe0fead8cd6b378501b
+command: dotnet fsi build.fsx self-test --filter corpus-guard.manifest.workflowRunId
+restored: .harness/CorpusGuard.fs:157
+PASS corpus-guard.manifest.workflowRunId (corpus-guard.manifest.workflowRunId, corpus-guard.manifest.files, corpus-guard.manifest.counts (real 41, all 51) ok)
+SELF-TEST: PASS (1 cases)
+
+
+.harness\SelfTestCorpus.fs(299,17): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(418,83): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(442,97): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(443,99): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(444,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(445,92): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(446,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(447,94): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+
+
+
+.harness\SelfTestCorpus.fs(448,102): info FS3886: This list expression contains a single tuple element. Did you mean to use ';' instead of ',' to separate list elements?
+

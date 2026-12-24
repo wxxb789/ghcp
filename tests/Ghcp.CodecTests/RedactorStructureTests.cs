@@ -11,6 +11,16 @@ public sealed class RedactorStructureTests
 {
     private static readonly Lazy<Dictionary<string, (bool Passed, string Detail)>> Proofs = new(RunProofs);
 
+    /// <summary>
+    /// The proof run starts a `dotnet fsi` child, which costs far more than the 10 s per-test bound that
+    /// `test-timeout` enforces: force it once here so each test only asserts on the parsed result.
+    /// </summary>
+    [Before(Class)]
+    public static void RunTheHarnessOnce()
+    {
+        _ = Proofs.Value;
+    }
+
     [Test, Timeout(10_000)]
     public async Task CleanBodyRedactsToIdenticalBytes(CancellationToken ct)
     {

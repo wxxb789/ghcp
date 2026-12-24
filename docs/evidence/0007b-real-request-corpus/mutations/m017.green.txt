@@ -1,0 +1,15 @@
+commit: 118b8984713eb6e14646e0f26f9c4d7fd3868b32
+command: dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/*/CaptureMockExceptionTests/*" --output detailed --progress off
+restored: tools/Ghcp.MockUpstream/MockMessagesScript.cs:53
+Running tests from Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll (net11.0|x64) passed [+15/x0/?0] (896ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0007b\TestResults\Ghcp.HostTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 15
+  failed: 0
+  succeeded: 15
+  skipped: 0
+  duration: 1s 278ms
