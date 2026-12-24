@@ -27,6 +27,7 @@ jobs:
         env:
           CLI_VERSION: ${{ inputs['cli-version'] }}
         run: |
+          set +e
           set -uo pipefail
           prefix="${RUNNER_TEMP}/cli"
           rm -rf "${prefix}"
@@ -34,11 +35,18 @@ jobs:
           install_exit=$?
           "${prefix}/bin/claude" --version > "${RUNNER_TEMP}/version-line.txt" 2>&1
           version_exit=$?
+          set -e
           package="${prefix}/lib/node_modules/@anthropic-ai/claude-code/package.json"
+          if [ ! -f "${package}" ]; then
+            printf 'null\n' > "${RUNNER_TEMP}/package-missing.json"
+            package="${RUNNER_TEMP}/package-missing.json"
+          fi
           jq -n --slurpfile package "${package}" \
             --rawfile versionLine "${RUNNER_TEMP}/version-line.txt" \
+            --arg requestedVersion "${CLI_VERSION}" \
             --argjson installExit "${install_exit}" --argjson versionExit "${version_exit}" \
-            '{name: $package[0].name, version: $package[0].version, versionLine: ($versionLine | rtrimstr("\n")),
+            '{requestedVersion: $requestedVersion, name: $package[0].name, version: $package[0].version,
+              versionLine: ($versionLine | rtrimstr("\n")),
               installExit: $installExit, versionExit: $versionExit}' \
             > "${RUNNER_TEMP}/cli-install.json"
           cat "${RUNNER_TEMP}/cli-install.json"
@@ -76,6 +84,7 @@ jobs:
         run: |
           set -euo pipefail
           tar -xf "${RUNNER_TEMP}/artifact/cli.tar" -C "${RUNNER_TEMP}"
+          test -x "${RUNNER_TEMP}/cli/bin/claude"
           mkdir -p "${RUNNER_TEMP}/home" "${RUNNER_TEMP}/out" "${RUNNER_TEMP}/log"
           dotnet build tools/Ghcp.MockUpstream -c Release
       - name: Capture inside a network namespace as a non-root user
@@ -83,7 +92,7 @@ jobs:
           set -euo pipefail
           runner_uid="$(id -u)"
           runner_gid="$(id -g)"
-          sudo unshare --net -- sh -ec "ip link set lo up; exec setpriv --reuid=${runner_uid} --regid=${runner_gid} --init-groups -- env -i PATH=${PATH} HOME=${RUNNER_TEMP}/home USER=user LOGNAME=user DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 dotnet fsi build.fsx corpus-capture --cli ${RUNNER_TEMP}/artifact/cli --install ${RUNNER_TEMP}/artifact/cli-install.json --out ${RUNNER_TEMP}/out --method unshare-net" \
+          sudo unshare --net -- sh -ec "ip link set lo up; exec setpriv --reuid=${runner_uid} --regid=${runner_gid} --init-groups -- env -i PATH=${PATH} HOME=${RUNNER_TEMP}/home USER=user LOGNAME=user DOTNET_CLI_TELEMETRY_OPTOUT=1 TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 dotnet fsi build.fsx corpus-capture --cli ${RUNNER_TEMP}/cli --install ${RUNNER_TEMP}/artifact/cli-install.json --out ${RUNNER_TEMP}/out --method unshare-net" \
             > "${RUNNER_TEMP}/log/corpus-capture.log" 2>&1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
