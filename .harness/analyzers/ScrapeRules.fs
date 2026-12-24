@@ -190,7 +190,8 @@ module ScrapeRules =
                         let context =
                             { Findings = findings; Uses = uses; Primitives = primitiveMap; SeenPrimitives = seenPrimitives
                               FilePath = file.RelativePath; CurrentBinding = "<initialization>"; Parameters = []
-                              CompilerGenerated = false; LineComments = comments }
+                              CompilerGenerated = false; LineComments = comments
+                              Goal0007bPrimitives = plan.Goal0007bPrimitives }
                         ScrapeBody.walkDeclarations context content.Declarations
                     | _ -> report findings "SCRAPE.unchecked-file" relative 0 (sprintf "FCS returned an unclassified typed implementation: %s" full)
                 for full in commentsByPath.Keys do

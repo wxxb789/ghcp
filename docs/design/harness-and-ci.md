@@ -898,6 +898,30 @@ Roslyn token values: it adds the `SourceRules` call sites to the existing ordina
 admits only the two dedicated typed operations below. Later registry changes still require a
 reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
 
+Goal 0007b plans its evidence-harness text primitives the same way, in two steps: this repository
+carries the planned entries for `ParsedText.trimmed` (`ParsedText -> ParsedText`), `ParsedText.parts`
+(`ParsedText * RuleText -> string list`, the reviewed raw-slice escape hatch for the host and SCP
+tokens the corpus guard then hands to `Uri` and `MailAddress`), `ParsedText.scannedTokens`
+(`ParsedText -> ParsedText list`, one fixed Unicode-whitespace-and-delimiter-set tokenizer with the
+trailing `.`, `:`, `!` and `?` trimmed and empty pieces dropped, shared by the corpus guard, the prose
+check and the redactor), `ParsedText.containsNeedle` (`ParsedText * string -> bool`, one run-time
+substring test such as the machine name) and `ParsedText.replacedNeedles`
+(`ParsedText * (string * string) list -> string`, the redactor's whole substitution table in one
+ordinal fold, so no substituted leaf re-enters a primitive); segment splitting reuses the existing
+`ParsedText.tokens`, whose signature is identical. The goal branch consumes the planned entries,
+adding the applied entries, their doc rows and
+their must-fail self-test cases. `scrape-guard` admits a planned entry that is absent from the base
+commit only while the goal-0007b base-registry digest matches, so the exemption cannot survive a
+registry change; every other goal still needs its planned entry reviewed on the base commit first.
+The same digest-gated exemption authorizes added callers of an explicit binding list
+(`ParsedText.tokens/trimmed/parts/scannedTokens/containsNeedle/replacedNeedles/ofJsonString/contains/
+startsWith/containsIgnoreCase/equals`, `PathText.relative`, `PathText.segments`) from the fourteen
+corpus harness files `.harness/Corpus*.fs` and `.harness/SelfTestCorpus.fs`. It never covers
+`ParsedText.Unsafe.wrap`, `SecretValue.*` or a producer: the corpus files reach parsed text only
+through real producers, so the reviewed unit is the file and the parser provenance stays closed.
+This repository also admits `gh` and `claude` as constant executables: the capture driver lists the
+run's artifacts through `gh` and launches the pinned CLI headless inside its sandbox.
+
 Goal 0002e makes a one-time, base-pinned registry migration (pinned to its pre-0002e
 `.harness/parser-primitives.json` SHA-256) to register `EvidenceLifecycle.mergedGoalStemsAt`
 (renamed from `mergedGoalIdsAt`) on `LineText.lines`, `GitZ.records`, `EvidenceLifecycle.stemId`
@@ -1000,7 +1024,7 @@ owning project settings; `.npmrc` stays on its temporary waiver until 0002f.
 - Never add Regex, Split, Contains, IndexOf, StartsWith/EndsWith, Substring or char loops over source text, logs or tool output.
 - String work is legal only in a named primitive from .harness/parser-primitives.json (or a ratcheted waiver with a reason and decision anchor).
 - New primitive: add doc row + must-fail self-test case + planned entry; never widen callers/delimiters without review.
-- Process calls only through Proc.* with a compile-time constant executable from dotnet/git/gitleaks/ast-grep/product binaries; no shells, grep, rg, sed, awk, jq.
+- Process calls only through Proc.* with a compile-time constant executable from dotnet/git/gitleaks/ast-grep/product binaries/gh/claude; no shells, grep, rg, sed, awk, jq.
 - F# files must be Compile items of the harness projects (or build.fsx/.harness/All.fsx); no unlisted files or ad-hoc #r paths.
 - Scanner/rule output is structured JSON/SARIF/TRX/binlog/git -z; never scrape console layout.
 - Zero-match filters fail; never accept MTP exit code 8 as success.
