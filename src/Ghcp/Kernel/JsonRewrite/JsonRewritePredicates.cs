@@ -91,16 +91,13 @@ internal static class JsonRewritePredicates
         List<JsonPathSegment> path,
         JsonRewriteNode? parent = null)
     {
-        if (predicate == JsonPatchPredicate.MessagesPlaceholderThinking)
-        {
-            return JsonRewriteMessagesPredicates.IsPlaceholderThinking(element);
-        }
-
         if (predicate != JsonPatchPredicate.SubagentMarkerEmptied)
         {
-            throw Unsupported(predicate);
+            return ShouldRemoveElement(element, predicate);
         }
 
+        // The array arm is path-aware: it also covers the Responses `input`/`content` shapes and the
+        // Messages `content`/`system`/`messages` shapes, which ShouldRemoveElement does not see.
         if (path.Count == 0 || path[^1].IsArray)
         {
             return false;

@@ -39,11 +39,7 @@
     "kind": "issue-path-root",
     "value": [],
     "scope": "protocols",
-    "allowed": [
-      { "member": "Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.ValidateOptionalBoolean(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, string, System.Collections.Generic.List<Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.Issue>)", "reason": "0007c: append the optional boolean field to the caller's path." },
-      { "member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidateMaxTokens(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.List<Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue>, string)", "reason": "0007c: append the max-token field to the caller's path." },
-      { "member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidatePenalty(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.List<Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue>, string)", "reason": "0007c: append the penalty field to the caller's path." }
-    ]
+    "allowed": []
   },
   {
     "id": "number-format",
@@ -56,10 +52,7 @@
       { "member": "Ghcp.Hosting.ShutdownDrainTracker.ShutdownDrainTracker(System.TimeSpan, System.TimeProvider, System.IO.TextWriter)", "reason": "Log-only seconds display." },
       { "member": "Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.ValidateNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteNode?, System.Collections.Generic.IReadOnlyList<object>, bool, double?, double?, System.Collections.Generic.List<Ghcp.Features.AnthropicMessagesProtocol.AnthropicMessagesRequestValidator.Issue>)", "reason": "Zod validator diagnostic display; pinned by validator oracles." },
       { "member": "Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.ValidateNumberValue(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, System.Collections.Generic.IReadOnlyList<object>, double?, double?, System.Collections.Generic.List<Ghcp.Features.OpenAiChatProtocol.OpenAiChatRequestValidator.OpenAiIssue>)", "reason": "Zod validator diagnostic display; pinned by validator oracles." },
-      { "member": "Ghcp.Features.CopilotTokenExchange.CopilotTokenExchanger.ClampExpiresAt(System.DateTimeOffset, long?, int, System.Action<string>?)", "reason": "Clamp warning display." },
-      { "member": "Ghcp.Kernel.JsonRewrite.SubagentMarkerValue.JsNumber(double)", "reason": "0007c migrates the existing marker scalar formatting." },
-      { "member": "Ghcp.Kernel.JsonRewrite.JsonRewriteProducers.ClampNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteNode, double?, double?)", "reason": "0007c migrates the existing DOM clamp formatting." },
-      { "member": "Ghcp.Kernel.JsonRewrite.JsonRewriteStream.TryClampNumber(Ghcp.Kernel.JsonRewrite.JsonRewriteOp, System.ReadOnlyMemory<byte>, out System.ReadOnlyMemory<byte>)", "reason": "0007c migrates the existing stream clamp formatting." }
+      { "member": "Ghcp.Features.CopilotTokenExchange.CopilotTokenExchanger.ClampExpiresAt(System.DateTimeOffset, long?, int, System.Action<string>?)", "reason": "Clamp warning display." }
     ]
   },
   {

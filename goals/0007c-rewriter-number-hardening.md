@@ -151,14 +151,20 @@ One generated suite: one `[Test]` with a `MethodDataSource`, one case per (depth
   - **effect**: DOM's returned node is `Modified` or the header map changed, and stream's `BodyChanged` is true or its
     `Headers` differ from the input map. Headers are part of "effect" because `HeaderSet` and `HeaderRemove` never
     change a body;
-  - **depth**: the input the builder produced reaches the case's depth, measured as the maximum
-    `Utf8JsonReader.CurrentDepth` over its serialized bytes, so a shape that flattens the document by one level turns
-    the case red instead of passing on both executors;
+  - **depth**: the frame the builder starts from nests exactly the case's number of containers — the
+    `Utf8JsonReader.CurrentDepth` of its innermost placeholder token equals the case depth — so a shape that flattens
+    the document by one level turns the case red instead of passing on both executors. The measured document needs
+    `MaxDepth` 66 for the depth-65 cases, because the leaf context sits one level below the wrapper; the depth
+    measurement itself reads the wrapper's placeholder at `MaxDepth = 66`, as `JsonStreamRewriterTests.ApplyStreamAndDom`
+    parses its bodies with `MaxDepth = 256`;
   - **or** both executors throw `NotSupportedException`.
   One executor implementing a member the other throws on is a failure, and so is a member that is silently skipped.
 - A second test in its own class, `RewriteVocabularyMatrixCoverageTests`, asserts the generated case count equals
   `9 * 4 * (sum of the four Enum.GetValues lengths)` using the literal factors 9 and 4, so removing a depth or a shape
   from a data source turns it red. On this base the count is 1404.
+- A third test in its own class, `RewriteVocabularyMatrixFramesTests`, asserts for every (shape, depth) that the frame's
+  measured `CurrentDepth` equals the depth, which is what makes the "shape flattened by one level" mutation observable
+  in a small TRX.
 - Every test carries `[Timeout(10_000)]`. TUnit applies `[Timeout]` per invocation, and each data row is its own
   invocation, so no exemption is needed and no `test-timeout` allowlist entry is added.
 - Predicate split: `JsonRewritePredicates.EvaluateArrayPredicate` keeps both of its arms — the path-aware
@@ -371,8 +377,8 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
    writes under `test --aot`, on every tier-1 RID the matrix runs. Every suite above is CodecTests.
 4. **Behavior checks behind the counts.**
    - The matrix asserts, per case, canonical stream-vs-DOM equality and either the effect defined in section A (body or
-     headers) or a two-executor throw, with members, depths and shapes taken from code, and that the built input's
-     maximum `Utf8JsonReader.CurrentDepth` equals the case depth.
+     headers) or a two-executor throw, with members, depths and shapes taken from code, and that the frame's innermost
+     placeholder token sits at `Utf8JsonReader.CurrentDepth` equal to the case depth.
    - `JsNumberSitesTests` asserts the 15 cases of section B, including `2^53-1`, `2^53`, `12345678901234567`
      (`12345678901234568`), `1e-7` from an `1E-07` input, `1e+21` and `1.5e+300`.
    - The boundary suites assert `details` count and order against the zod oracle, including two issues on
@@ -390,8 +396,8 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
    |---|---|---|
    | Vocabulary matrix (A) | every member x 9 depths x 4 shapes; effect over body and headers; measured depth; two-executor throws | one `EnsurePathCapacity` call removed for the array frame; one depth removed from the depth source; the array-of-arrays shape flattened by one level; the streaming arm made silent for an unimplemented member |
    | Executor split (A) | `None`, `Null`, `Falsy`, `ChatDeltaRoleDropped` on an array element, both executors | `EvaluateArrayPredicate` throws for `ChatDeltaRoleDropped` again (DOM arm deleted) |
-   | Legacy JS numbers (B) | the three migrated sites over the 15 assertions of section B | one legacy site reverted to `ToString("0")`; one legacy site reverted to `ToString("R")` |
-   | Issue paths (C) | the 3 fixed members; rule report 0; nested `thinking.budget_tokens` path; the appended-path plant | `ValidateOptionalBoolean` builds `[property]` again; `ValidateMaxTokens` builds `[name]` again; `issue-path-root` accepts a parameter element (analyzer mutation in `SourceRules.fs`) |
+   | Legacy JS numbers (B) | the three migrated sites over the 15 assertions of section B | the marker site reverted to `number.ToString()`; the stream clamp reverted to `clamped.ToString()` |
+   | Issue paths (C) | the 3 fixed members; rule report 0; nested `thinking.budget_tokens` path; the appended-path plant | `ValidateMaxTokens` drops the caller path (`path` -> `[]`); `ValidatePenalty` drops the caller path; `issue-path-root` accepts a parameter element (analyzer mutation in `SourceRules.fs`) |
    | Boundary parity (D) | 143 generated cells, zod-equal details and order | early return after the unsafe `too_small` in the Chat helper; `value != Math.Truncate(value)` replaced by `false` in the Chat helper (`OpenAiChatRequestValidator.Fields.cs:144`); `max_completion_tokens` removed from the Chat field list |
    | Responses sweep (D) | 39 cells, nested `compact_threshold` path | early return after the unsafe `too_small` in `ValidateNonNegativeInteger`; `compact_threshold` loses its parent path segment |
    | Oracle provenance | boundary manifests; plan parser manifest | one generated fixture byte edited by hand |
@@ -473,13 +479,29 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
   `9 * 4 * (sum of the four member counts)` (1404 at `0065cfdc`), and members are never listed by hand.
 - **parity-matrix.md.** No row changes: `chat-validation-current-fields` already covers the Chat `max_completion_tokens`
   delta, and the migrated number sites are byte-level parity with ghc-proxy, not a delta.
-- **aot-and-dependencies.md.** No package row (no new dependency). No slice-map change.
+- **slice-map.md, R7.** Add `Ghcp.CodecTests/Fixtures/ValidatorBoundaries` to the exact cross-slice fixture roots, next
+  to `AnthropicToChat` and `Corpus`; the root spans three protocol validators.
+- **aot-and-dependencies.md.** No package row (no new dependency).
 - **design.md.** The 0007c goal-table cell is **not** edited by the activation commit: it stays
   `Provisional (no Done-when yet)` so the lifecycle check sees a non-`Done` file and a non-`Done` cell, and the
   implementation PR sets it to `Done` at merge, together with `Status:`.
 
 ## Change log
 
+- **r4 (2026-12-24, implementation lane).** Corrections the code forced while implementing r3.
+  - The depth assertion is measurable: section A and Done-when 4 now pin the `Utf8JsonReader.CurrentDepth` of the
+    frame's innermost placeholder token (the wrapper, before leaf context) and record the `MaxDepth = 66` the depth-65
+    cases need. `RewriteVocabularyMatrixFramesTests` (36 cases, absent from the counts list because it is not a
+    threshold) makes the flattened-shape mutation observable in a small TRX.
+  - `slice-map.md` R7 is edited with the rest of the design docs: it gains
+    `Ghcp.CodecTests/Fixtures/ValidatorBoundaries` as a cross-slice fixture root, so the old "No slice-map change" line
+    is gone.
+  - The issue-path mutation row names mutations that are observable: after the fix, `Append(path, property)` and
+    `[property]` produce the same path for a root caller, so "builds `[property]` again" could never turn a test red;
+    the row now drops the caller path at the two Chat helpers. The legacy-number row names the .NET `ToString()` forms
+    actually used by the mutations.
+  - The Chat `max_completion_tokens` cells record their delta the way the existing fixtures do: the oracle is the
+    reference's accepted payload (200) and the delta patch moves it to the 400 envelope ghcp returns.
 - **r3 (2026-12-24, contract lane).** Applies contract review r2 (`0007c-contract-review-r2.md`, FIX REQUIRED on
   `2f4eb468`).
   - P1-1 applied: `Fixtures/ValidatorBoundaries` is declared a cross-slice root, with the one-line `crossSliceFixtures`

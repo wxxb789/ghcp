@@ -328,7 +328,8 @@ module SourceLiteralGuard =
     let private plantNames =
         [ for name in [ "sdk-mismatch"; "roslyn-behind"; "generator-failed"; "parse"; "adapter-count"; "test-timeout"
                         "chatwire-max-tokens"; "chat-extension-literal"; "gpt5-literal"; "gpt5-identifier"; "pending-text"
-                        "removed-symbol"; "issue-path-root"; "issue-path-root.array"; "issue-path-root.constant"; "comment"
+                        "removed-symbol"; "issue-path-root"; "issue-path-root.array"; "issue-path-root.constant"
+                        "issue-path-root.appended-path"; "comment"
                         "identifier"; "empty-scope"; "empty-witness"; "unbound"; "number-format" ] do yield prefix + name
           yield "adapter-count.second-adapter"
           for form in [ "append"; "interpolation"; "concatenation"; "format"; "convert"; "receiver"; "nullable"; "boxing" ] do
