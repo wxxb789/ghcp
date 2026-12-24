@@ -141,27 +141,10 @@ module CorpusGuardContent =
         if pieces.Length <> 3 then
             []
         else
-            let realized (piece: ParsedText) =
-                match ParsedText.parts (piece, RuleTable.space) with
-                | [ value ] -> value
-                | _ -> ""
-
             let decode (piece: ParsedText) =
-                let part = realized piece
-                let padded =
-                    match part.Length % 4 with
-                    | 0 -> part
-                    | 2 -> part + "=="
-                    | 3 -> part + "="
-                    | _ -> part
-
-                let normalized =
-                    ParsedText.parts (ParsedText.Unsafe.wrap padded, RuleTable.minus) |> String.concat "+"
-                    |> ParsedText.Unsafe.wrap
-                    |> fun text -> ParsedText.parts (text, RuleTable.underscore) |> String.concat "/"
-
                 try
-                    let bytes = Convert.FromBase64String normalized
+                    // Base64url decodes the JWT alphabet directly: no `-`/`_` substitution and no padding.
+                    let bytes = System.Buffers.Text.Base64Url.DecodeFromChars(ParsedText.toParserInput piece)
                     Some(Encoding.UTF8.GetString bytes)
                 with _ ->
                     None
