@@ -4,15 +4,18 @@ using System.Text.Json;
 namespace Ghcp.MockUpstream;
 
 /// <summary>
-/// Counts the `GET /` reachability probes the capture mock answers and keeps `ignored.json` current.
-/// The file is rewritten atomically (temp file + <see cref="File.Move(string, string, bool)"/>) on every
-/// probe and never on shutdown, so its content does not depend on how the process ends.
+/// Counts the `GET /` and `HEAD /` reachability probes the capture mock answers and keeps `ignored.json`
+/// current. Each listed root method has its own counter. The file is rewritten atomically (temp file +
+/// <see cref="File.Move(string, string, bool)"/>) on every probe and never on shutdown, so its content does
+/// not depend on how the process ends.
 /// </summary>
 public sealed class MockIgnoredWriter
 {
+    private static readonly string[] RootMethods = ["GET", "HEAD"];
+
     private readonly object _gate = new();
     private readonly string? _path;
-    private int _count;
+    private readonly Dictionary<string, int> _counts = new(StringComparer.Ordinal);
 
     public MockIgnoredWriter(string? captureDirectory)
     {
@@ -24,19 +27,16 @@ public sealed class MockIgnoredWriter
         }
     }
 
-    public int Count
+    public int Count(string method)
     {
-        get
+        lock (_gate)
         {
-            lock (_gate)
-            {
-                return _count;
-            }
+            return _counts.TryGetValue(method, out int count) ? count : 0;
         }
     }
 
-    /// <summary>Counts one served `GET /` and rewrites <c>ignored.json</c>.</summary>
-    public void Record()
+    /// <summary>Counts one served root probe for the method and rewrites <c>ignored.json</c>.</summary>
+    public void Record(string method)
     {
         if (_path is null)
         {
@@ -45,26 +45,36 @@ public sealed class MockIgnoredWriter
 
         lock (_gate)
         {
-            _count++;
+            _counts[method] = (_counts.TryGetValue(method, out int current) ? current : 0) + 1;
             string temporary = _path + ".tmp";
-            File.WriteAllBytes(temporary, Encode(_count));
+            File.WriteAllBytes(temporary, Encode());
             File.Move(temporary, _path, overwrite: true);
         }
     }
 
-    private static byte[] Encode(int count)
+    private byte[] Encode()
     {
-        var buffer = new ArrayBufferWriter<byte>(128);
+        var buffer = new ArrayBufferWriter<byte>(256);
         using (var writer = new Utf8JsonWriter(buffer))
         {
             writer.WriteStartObject();
             writer.WriteNumber("schema", 1);
             writer.WriteStartArray("ignored");
-            writer.WriteStartObject();
-            writer.WriteString("method", "GET");
-            writer.WriteString("path", MockMessagesScript.RootPath);
-            writer.WriteNumber("count", count);
-            writer.WriteEndObject();
+
+            foreach (string method in RootMethods)
+            {
+                if (!_counts.TryGetValue(method, out int count))
+                {
+                    continue;
+                }
+
+                writer.WriteStartObject();
+                writer.WriteString("method", method);
+                writer.WriteString("path", MockMessagesScript.RootPath);
+                writer.WriteNumber("count", count);
+                writer.WriteEndObject();
+            }
+
             writer.WriteEndArray();
             writer.WriteEndObject();
         }

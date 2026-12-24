@@ -100,10 +100,18 @@ module SelfTestCorpus =
             writer.WriteEndObject()
             writer.WriteStartArray("ignoredRequests")
             writer.WriteStartObject()
-            writer.WriteString("method", (planted "ignoredRequests" "HEAD" "GET"))
-            writer.WriteString("path", "/")
+            writer.WriteString("method", (planted "ignoredRequests" "HEAD" (planted "ignoredRequestsRootProbes" "HEAD" "GET")))
+            writer.WriteString("path", (planted "ignoredRequests" "/x" "/"))
             writer.WriteNumber("count", 3)
             writer.WriteEndObject()
+            // A second member proves the root-probe class is a set: another listed method is allowed, a
+            // duplicate of the same method is not.
+            if defect = Some "ignoredRequestsDuplicate" then
+                writer.WriteStartObject()
+                writer.WriteString("method", "GET")
+                writer.WriteString("path", "/")
+                writer.WriteNumber("count", 1)
+                writer.WriteEndObject()
             writer.WriteEndArray()
             writer.WriteStartObject("counts")
             writer.WriteNumber("messages/claude-code", List.length recorded)
@@ -331,6 +339,8 @@ module SelfTestCorpus =
           "corpus-guard.manifest.scratchDeleted"
           "corpus-guard.manifest.workflowRunId"
           "corpus-guard.manifest.ignoredRequests"
+          "corpus-guard.manifest.ignoredRequests-duplicate"
+          "corpus-guard.manifest.root-probes"
           "corpus-guard.manifest.files"
           "corpus-guard.scratch-deleted"
           "corpus-guard.machine-name"
@@ -340,14 +350,18 @@ module SelfTestCorpus =
           "corpus-guard.prose-tool-result"
           "corpus-guard.prose-user-text-40"
           "corpus-guard.prose-tool-result-40"
-          "corpus-capture.unlisted.head-root"
+          "corpus-capture.unlisted.head-subpath"
+          "corpus-capture.unlisted.get-subpath"
           "corpus-capture.unlisted.post-root"
           "corpus-capture.unlisted.get-root-query"
+          "corpus-capture.unlisted.head-root-query"
           "corpus-capture.unlisted.double-slash"
           "corpus-capture.unlisted.lowercase-get"
+          "corpus-capture.unlisted.lowercase-head"
           "corpus-capture.unlisted.models"
           "corpus-capture.unlisted.put-messages"
-          "corpus-capture.only-get-root" ]
+          "corpus-capture.only-get-root"
+          "corpus-capture.only-root-probes" ]
 
     let cases (root: string) : (string * Lazy<bool * string>) list =
         let _ = root
@@ -388,6 +402,11 @@ module SelfTestCorpus =
           manifestPlant "corpus-guard.manifest.scratchDeleted" "scratchDeleted" "corpus-guard.manifest.scratchDeleted"
           manifestPlant "corpus-guard.manifest.workflowRunId" "workflowRunId" "corpus-guard.manifest.workflowRunId"
           manifestPlant "corpus-guard.manifest.ignoredRequests" "ignoredRequests" "corpus-guard.manifest.ignoredRequests"
+          manifestPlant
+              "corpus-guard.manifest.ignoredRequests-duplicate"
+              "ignoredRequestsDuplicate"
+              "corpus-guard.manifest.ignoredRequests"
+          cleanCase "corpus-guard.manifest.root-probes" (fun () -> build (List.init 40 body) 10 (Some "ignoredRequestsRootProbes") [] ignore)
           guardCase "corpus-guard.manifest.files" "corpus-guard.manifest.files" (fun () ->
               build (List.init 40 body) 10 None [] (fun corpus ->
                   let target = Path.Combine(corpus, "messages", "claude-code", "case-01.json")
@@ -417,11 +436,15 @@ module SelfTestCorpus =
                   None
                   []
                   ignore)
-          captureCase "corpus-capture.unlisted.head-root" [ (unlistedLine "HEAD" "/") ] [ ("HEAD", "/") ]
+          captureCase "corpus-capture.unlisted.head-subpath" [ (unlistedLine "HEAD" "/x") ] [ ("HEAD", "/x") ]
+          captureCase "corpus-capture.unlisted.get-subpath" [ (unlistedLine "GET" "/x") ] [ ("GET", "/x") ]
           captureCase "corpus-capture.unlisted.post-root" [ (unlistedLine "POST" "/") ] [ ("POST", "/") ]
           captureCase "corpus-capture.unlisted.get-root-query" [ (unlistedLine "GET" "/?x=1") ] [ "GET", "/?x=1" ]
+          captureCase "corpus-capture.unlisted.head-root-query" [ (unlistedLine "HEAD" "/?x=1") ] [ "HEAD", "/?x=1" ]
           captureCase "corpus-capture.unlisted.double-slash" [ (unlistedLine "GET" "//") ] [ "GET", "//" ]
           captureCase "corpus-capture.unlisted.lowercase-get" [ (unlistedLine "get" "/") ] [ "get", "/" ]
+          captureCase "corpus-capture.unlisted.lowercase-head" [ (unlistedLine "head" "/") ] [ "head", "/" ]
           captureCase "corpus-capture.unlisted.models" [ (unlistedLine "GET" "/v1/models") ] [ "GET", "/v1/models" ]
           captureCase "corpus-capture.unlisted.put-messages" [ (unlistedLine "PUT" "/v1/messages") ] [ "PUT", "/v1/messages" ]
-          captureCase "corpus-capture.only-get-root" [ servedLine; servedLine ] [] ]
+          captureCase "corpus-capture.only-get-root" [ servedLine; servedLine ] []
+          captureCase "corpus-capture.only-root-probes" [ servedLine; servedLine ] [] ]

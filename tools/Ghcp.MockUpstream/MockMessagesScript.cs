@@ -40,12 +40,13 @@ public sealed class MockMessagesScript
     }
 
     /// <summary>
-    /// The listed requests: `GET /` with no query string (blocker decision (a)), and `POST` to the two
+    /// The listed requests: `GET /` or `HEAD /` with no query string (blocker decision (a), extended by the
+    /// 2026-12-24 operator decision for the CLI's `HEAD /` reachability probe), and `POST` to the two
     /// Messages paths. The comparison is ordinal and case-sensitive by design; an unlisted request aborts
     /// the capture.
     /// </summary>
     public static bool Serves(string method, string path, bool hasQuery) =>
-        (string.Equals(method, "GET", StringComparison.Ordinal)
+        ((string.Equals(method, "GET", StringComparison.Ordinal) || string.Equals(method, "HEAD", StringComparison.Ordinal))
             && string.Equals(path, RootPath, StringComparison.Ordinal)
             && !hasQuery)
         || (string.Equals(method, "POST", StringComparison.Ordinal)
@@ -104,7 +105,7 @@ public sealed class MockMessagesScript
 
         if (!string.Equals(method, "POST", StringComparison.Ordinal))
         {
-            ignored.Record();
+            ignored.Record(method);
             context.Response.StatusCode = StatusCodes.Status200OK;
             context.Response.ContentType = "text/plain; charset=utf-8";
             return;

@@ -182,13 +182,36 @@ module CorpusGuard =
                                 | _ -> None)
                         | _ -> None
 
-                    if entryMethod <> Some "GET" || entryPath <> Some "/" then
+                    // Only the two listed root probes may appear, each at most once (2026-12-24 operator decision).
+                    let listedRootProbe = (entryMethod = Some "GET" || entryMethod = Some "HEAD") && entryPath = Some "/"
+
+                    if not listedRootProbe then
                         add
                             "ignoredRequests"
                             (sprintf
-                                "ignoredRequests lists %s %s; only GET / is allowed"
+                                "ignoredRequests lists %s %s; only GET / and HEAD / are allowed"
                                 (defaultArg entryMethod "")
                                 (defaultArg entryPath ""))
+
+                    match entryMethod with
+                    | Some method ->
+                        let occurrences =
+                            entries
+                            |> List.filter (fun candidate ->
+                                match candidate with
+                                | Object members ->
+                                    members
+                                    |> List.exists (fun (property, value) ->
+                                        property = "method"
+                                        && (match value with
+                                            | String text -> String.Equals(text, method, StringComparison.Ordinal)
+                                            | _ -> false))
+                                | _ -> false)
+                            |> List.length
+
+                        if occurrences > 1 then
+                            add "ignoredRequests" (sprintf "ignoredRequests lists %s more than once" method)
+                    | None -> ()
             | _ -> add "ignoredRequests" "ignoredRequests is not an array"
 
             let promptsSha =

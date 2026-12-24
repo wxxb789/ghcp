@@ -12,8 +12,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Ghcp.HostTests;
 
 /// <summary>
-/// The capture mock's listed/unlisted rule: `GET /` with no query string is the single exception; every
-/// other non-Messages request is answered 404 and recorded with `served: false`, which aborts the capture.
+/// The capture mock's listed/unlisted rule: `GET /` and `HEAD /` with no query string are the listed root
+/// probes (2026-12-24 operator decision); every other non-Messages request is answered 404 and recorded with
+/// `served: false`, which aborts the capture.
 /// </summary>
 public sealed class CaptureMockExceptionTests
 {
@@ -21,11 +22,14 @@ public sealed class CaptureMockExceptionTests
 
     public static IEnumerable<(string Method, string Path, string Recorded)> UnlistedCases() =>
     [
-        ("HEAD", "/", "/"),
+        ("HEAD", "/x", "/x"),
+        ("GET", "/x", "/x"),
         ("POST", "/", "/"),
         ("GET", "/?x=1", "/?x=1"),
+        ("HEAD", "/?x=1", "/?x=1"),
         ("GET", "//", "//"),
         ("get", "/", "/"),
+        ("head", "/", "/"),
         ("GET", "/v1/models", "/v1/models"),
         ("PUT", "/v1/messages", "/v1/messages"),
     ];
@@ -47,6 +51,24 @@ public sealed class CaptureMockExceptionTests
         await Assert.That(entry.GetProperty("method").GetString()).IsEqualTo("GET");
         await Assert.That(entry.GetProperty("path").GetString()).IsEqualTo("/");
         await Assert.That(entry.GetProperty("count").GetInt32()).IsEqualTo(1);
+    }
+
+    [Test, Timeout(30_000)]
+    public async Task HeadRootIsServedAndCountedSeparatelyButNotRecorded(CancellationToken ct)
+    {
+        await using CaptureMockRun run = await CaptureMockRun.StartAsync(ct);
+        await Assert.That(await run.SendAsync("GET", "/", ct)).IsEqualTo(200);
+        await Assert.That(await run.SendAsync("HEAD", "/", ct)).IsEqualTo(200);
+        await Assert.That(await run.SendAsync("HEAD", "/", ct)).IsEqualTo(200);
+        await Assert.That(run.CaptureLines()).IsEmpty();
+
+        using JsonDocument ignored = run.ReadIgnored();
+        JsonElement entries = ignored.RootElement.GetProperty("ignored");
+        await Assert.That(entries.GetArrayLength()).IsEqualTo(2);
+        await Assert.That(entries[0].GetProperty("method").GetString()).IsEqualTo("GET");
+        await Assert.That(entries[0].GetProperty("count").GetInt32()).IsEqualTo(1);
+        await Assert.That(entries[1].GetProperty("method").GetString()).IsEqualTo("HEAD");
+        await Assert.That(entries[1].GetProperty("count").GetInt32()).IsEqualTo(2);
     }
 
     [Test, MethodDataSource(nameof(UnlistedCases)), Timeout(30_000)]
