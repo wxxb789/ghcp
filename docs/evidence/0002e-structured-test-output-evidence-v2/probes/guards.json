@@ -1,0 +1,114 @@
+{
+  "commit": "a6bbfe0c23b0690843c9fdf3646e42e42ea71ce2",
+  "base": "c126f7fd2515e6405b469f5fc3a675e19512c215",
+  "command": "dotnet fsi build.fsx gate --group build --json; GHCP_EVIDENCE_BASE=c126f7fd2515e6405b469f5fc3a675e19512c215 dotnet fsi build.fsx gate --group guards --json",
+  "ok": true,
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "summary": "Release, warnaserror, locked restore"
+    },
+    {
+      "name": "format",
+      "status": "PASS",
+      "summary": "no formatting changes"
+    },
+    {
+      "name": "harness-compile",
+      "status": "PASS",
+      "summary": "net10.0 harness and net11.0 analyzer harness compiled with no net10.0 targeting-pack download (SDK 11.0.101 (pinned .NET 10 SDK 10.0.405 is not installed on this host); ref pack 10.0.16)"
+    },
+    {
+      "name": "loc-guard",
+      "status": "PASS",
+      "summary": "0 findings, 927 source files"
+    },
+    {
+      "name": "naming-guard",
+      "status": "PASS",
+      "summary": "0 findings, 759 C# files"
+    },
+    {
+      "name": "platform-guard",
+      "status": "PASS",
+      "summary": "0 findings, 759 C# files"
+    },
+    {
+      "name": "slice-deps-guard",
+      "status": "PASS",
+      "summary": "0 findings"
+    },
+    {
+      "name": "workflow-guard",
+      "status": "PASS",
+      "summary": "0 findings"
+    },
+    {
+      "name": "filetype-guard",
+      "status": "PASS",
+      "summary": "0 findings"
+    },
+    {
+      "name": "lockfile-guard",
+      "status": "PASS",
+      "summary": "0 findings"
+    },
+    {
+      "name": "dependency-guard",
+      "status": "PASS",
+      "summary": "0 findings, source half: C#, XML and lock files"
+    },
+    {
+      "name": "secret-log-guard",
+      "status": "PASS",
+      "summary": "0 findings, 759 C# files"
+    },
+    {
+      "name": "trust-guard",
+      "status": "PASS",
+      "summary": "0 findings, 755 C# files"
+    },
+    {
+      "name": "egress-guard",
+      "status": "PASS",
+      "summary": "0 findings, 4 files under tests/"
+    },
+    {
+      "name": "scrape-guard",
+      "status": "PASS",
+      "summary": "0 findings, F# harness sources"
+    },
+    {
+      "name": "banned-api",
+      "status": "PASS",
+      "summary": "0 findings, banned API suppressions and symbols"
+    },
+    {
+      "name": "evidence-guard",
+      "status": "PASS",
+      "summary": "0 findings, evidence base c126f7fd2515e6405b469f5fc3a675e19512c215 (source env); 13 canonical table(s); 855 red row(s); INFO 0 rows accepted via HEAD-line fallback; WARN squash title does not mark goal 0002e-structured-test-output-evidence-v2 merged"
+    },
+    {
+      "name": "deprecated-field-guard",
+      "status": "PASS",
+      "summary": "0 findings, 382 expected-upstream files"
+    },
+    {
+      "name": "source-literal-guard",
+      "status": "PASS",
+      "summary": "0 findings, 432 scoped files (sha256 d5f8c639cef1d2a8329bab47ed8a8a17dbb7ac1e31409b73c4154d78834575fd), 435 Compile, 310 references, 29 analyzers, 15 generators, 17 generated trees, 0 generator diagnostics; Roslyn 5.12.0.0 (C:\\Program Files\\dotnet\\sdk\\11.0.101\\Roslyn\\bincore\\Microsoft.CodeAnalysis.dll); RoslynCSharp 5.12.0.0 (C:\\Program Files\\dotnet\\sdk\\11.0.101\\Roslyn\\bincore\\Microsoft.CodeAnalysis.CSharp.dll); Fcs 43.14.102.0 (C:\\Program Files\\dotnet\\sdk\\11.0.101\\FSharp\\FSharp.Compiler.Service.dll); C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\11.0.1\\; chatwire-max-tokens=0 (0 allowed; 10 witnesses); chat-extension-literal=0 (0 allowed; 5 witnesses); gpt5-literal=0 (0 allowed; 1 witnesses); pending-text=0 (0 allowed; 0 witnesses); removed-symbol=0 (0 allowed; 0 witnesses); issue-path-root=3 (3 allowed; 0 witnesses); number-format=15 (15 allowed; 0 witnesses); adapter-count=0 (0 allowed; 0 witnesses); test-timeout=176 (176 allowed; 0 witnesses)"
+    },
+    {
+      "name": "secrets",
+      "status": "PASS",
+      "summary": "no leaks"
+    },
+    {
+      "name": "self-test",
+      "status": "PASS",
+      "summary": "752 guard cases passed, 0 not run"
+    }
+  ],
+  "evidenceGuardAtHead": "EVIDENCE-GUARD: PASS with GHCP_EVIDENCE_BASE=HEAD (evidence base a6bbfe0c23b0690843c9fdf3646e42e42ea71ce2)"
+}

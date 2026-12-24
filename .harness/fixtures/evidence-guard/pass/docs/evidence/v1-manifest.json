@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "files": {
+    "docs/evidence/0007-frozen-fixture/mutations/arrow.green.txt": "848906b61d476d09aa2ab1faf5123f272580579a61e74dbf466a59fa620fff53",
+    "docs/evidence/0007-frozen-fixture/mutations/arrow.red.txt": "a1d9eb6b4eab95160639b4dadf7186715f4baada7d5755414e4913084845de03",
+    "docs/evidence/0007-frozen-fixture/mutations/stale.green.txt": "96e7ad1a4886aed73a1aafc9ff8a3b99ff0dcd3827e4d820b784dd2ecd301a02",
+    "docs/evidence/0007-frozen-fixture/mutations/stale.red.txt": "db9ae37c299df830a415f801fdb0aa09d300b959c7257ce356ab07edb267573b"
+  }
+}

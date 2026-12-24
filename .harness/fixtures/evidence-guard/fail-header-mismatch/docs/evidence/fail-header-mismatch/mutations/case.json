@@ -1,0 +1,1 @@
+{"schema":2,"commit":"1111111111111111111111111111111111111111","command":"dotnet fsi build.fsx self-test","mutation":{"path":".harness/Fixture.fs","line":1,"old":"let value = 1","new":"let value = 2"},"restored":{"path":".harness/Fixture.fs","line":2}}

@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-lifecycle","passed":true,"notRun":false,"rule":"MUT.lifecycle","ms":53530,"rules":["MUT.lifecycle"],"detail":"MUT.lifecycle"}]}

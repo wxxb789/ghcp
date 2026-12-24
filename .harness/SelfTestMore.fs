@@ -172,29 +172,61 @@ module SelfTestMore =
               let wrongId = parse 0 (SquashTitle.parse [ "0002d" ])
               let rightId = parse 1 (SquashTitle.parse [ "0002d" ])
               wrongId.IsNone && rightId = Some "0002d", sprintf "wrong=%A right=%A" wrongId rightId)) ]
+        @ [ "squash-title.rejects-hyphen-suffix", lazy (
+                let wrongId = parse 0 (SquashTitle.parse [ "0002d" ])
+                wrongId.IsNone, sprintf "parsed=%A" wrongId)
+            "squash-title.accepts-letter-suffix", lazy (
+                let goalIds = [ "0002d"; "0019a" ]
+                use document = JsonDocument.Parse("[\"feat: Goal 0019a M365 broker (#13)\"]")
+                let parsed = SquashTitle.parse goalIds (ParsedText.ofJsonString document.RootElement.[0])
+                parsed = Some "0019a", sprintf "parsed=%A" parsed) ]
 
     let private evidenceStatusPunctuation () =
         let directory = Directory.CreateTempSubdirectory("ghcp-self-test-goal-status-")
         let stem = "0041-status"
         let goal = "goals/" + stem + ".md"
+        let design = "docs/design.md"
         try
             Directory.CreateDirectory(Path.Combine(directory.FullName, "goals")) |> ignore
+            Directory.CreateDirectory(Path.Combine(directory.FullName, "docs")) |> ignore
             let check fileStatus tableStatus frozen =
                 File.WriteAllText(Path.Combine(directory.FullName, goal), "# Status\n\nStatus: " + fileStatus + "\n")
-                EvidenceLifecycle.lifecycleFindings directory.FullName [ (stem, tableStatus, 1) ] frozen []
+                File.WriteAllText(
+                    Path.Combine(directory.FullName, design),
+                    sprintf "| Goal | Status |\n|---|---|\n| [%s](../%s) | %s |\n" stem goal tableStatus
+                )
+                let tableRows, entries =
+                    match EvidenceResults.readMarkdown directory.FullName [ goal; design ] with
+                    | Ok files ->
+                        let rows =
+                            match files.TryFind design with
+                            | Some file -> EvidenceLifecycle.goalTableRowsFromMarkdown file
+                            | None -> []
+                        rows, EvidenceLifecycle.goalEntriesFrom files [ goal ]
+                    | Error _ -> [], []
+                EvidenceLifecycle.lifecycleFindings directory.FullName tableRows entries frozen []
                 |> List.map (fun f -> f.Rule, f.Path, f.Message)
             let doneWithNotes = check "Done (file note)" "Done (table note)" [ stem ]
             let badFile = check "Done, file note" "Done" [ stem ]
             let badTable = check "Done" "Done, table note" [ stem ]
             let onlyBadStatus = check "Ready" "Done, table note" []
-            let invalidTable = "MUT.lifecycle", "docs/design.md", "goal 0041-status has unrecognized goal-table status 'Done,'"
+            let markdownInline = check "Ready" "Done*" []
+            let markdownEntity = check "Ready" "Done&amp;" []
+            let markdownCode = check "Ready" "Done`x`" []
+            let markdownEscape = check "Ready" "Done\\!" []
+            let invalidTable word = "MUT.lifecycle", "docs/design.md", sprintf "goal 0041-status has unrecognized goal-table status '%s'" word
             let mismatch tableDone fileDone =
                 "MUT.lifecycle", "docs/design.md", sprintf "goal 0041-status disagrees: goal-table Done=%b, goal-file Done=%b, frozen=true" tableDone fileDone
             (doneWithNotes.IsEmpty
              && badFile = [ ("MUT.lifecycle", goal, "unrecognized goal status 'Done,'"); mismatch true false ]
-             && badTable = [ invalidTable; mismatch false true ]
-             && onlyBadStatus = [ invalidTable ]),
-            sprintf "valid=%A, file=%A, table=%A, non-frozen=%A" doneWithNotes badFile badTable onlyBadStatus
+             && badTable = [ invalidTable "Done,"; mismatch false true ]
+             && onlyBadStatus = [ invalidTable "Done," ]
+             && markdownInline = [ invalidTable "Done*" ]
+             && markdownEntity = [ invalidTable "Done&amp;" ]
+             && markdownCode = [ invalidTable "Done`x`" ]
+             && markdownEscape = [ invalidTable "Done\\!" ]),
+            sprintf "valid=%A, file=%A, table=%A, non-frozen=%A, inline=%A, entity=%A, code=%A, escape=%A"
+                doneWithNotes badFile badTable onlyBadStatus markdownInline markdownEntity markdownCode markdownEscape
         finally
             directory.Delete(true)
 

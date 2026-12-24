@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.pass-trx-display-name --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/trx-display-name.red.json",
+  "mutation": {
+    "path": ".harness/TestTrx.fs",
+    "line": 40,
+    "old": "        else result.ClassName + \".\" + result.TestName",
+    "new": "        else result.TestName"
+  },
+  "restored": {
+    "path": ".harness/TestTrx.fs",
+    "line": 40
+  }
+}

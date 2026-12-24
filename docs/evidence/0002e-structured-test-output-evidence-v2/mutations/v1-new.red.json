@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-v1-new","passed":false,"notRun":false,"rule":"MUT.v1-new","ms":53091,"rules":["MUT.v1-new"],"detail":"expected [\u0022MUT.v1-new\u0022]; got []; findings "}]}

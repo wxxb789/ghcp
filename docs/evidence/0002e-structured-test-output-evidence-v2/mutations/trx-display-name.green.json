@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.pass-trx-display-name","passed":true,"notRun":false,"rule":"","ms":54072,"rules":[],"detail":"expected []; got []; findings "}]}

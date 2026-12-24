@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-v1-manifest --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/v1-manifest.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 294,
+    "old": "            | Some text when not (String.Equals(text, baseText, StringComparison.Ordinal)) ->",
+    "new": "            | Some text when false ->"
+  },
+  "restored": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 294
+  }
+}

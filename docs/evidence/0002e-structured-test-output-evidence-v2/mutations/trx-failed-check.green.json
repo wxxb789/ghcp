@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"trx-counters.failed","passed":true,"notRun":false,"rule":"","ms":0,"rules":[],"detail":"error: TRX reports 1 failed test(s): Q:\\.tools\\.temp\\ghcp-selftest-trx-81502663fcd44144b3dbf85fc89faa6e\\failed.trx"}]}

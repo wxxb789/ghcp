@@ -652,6 +652,36 @@ module AnalyzerHost =
 
     let readLoaderLoads root = readLoadOrder root (fun server -> server.LoaderPath)
 
+    /// Parses Markdown files through the analyzer child, which references Markdig. The scanner tree
+    /// may be a fixture root; the host resolves the repository from the owning harness files.
+    let parseMarkdown (scanRoot: string) (files: string list) : Result<string, string> =
+        if files.IsEmpty then
+            Ok """{"schema":1,"files":[]}"""
+        else
+            try
+                let scan = Path.GetFullPath scanRoot
+                let repoRoot = owningRepo scan
+
+                match analyzerSdk repoRoot with
+                | Error message -> Error message
+                | Ok(roslynPath, sdkVersion, assets, framework) ->
+                    match sdkDirectory roslynPath sdkVersion with
+                    | Error message -> Error message
+                    | Ok sdk ->
+                        withServer repoRoot sdk assets framework (fun server ->
+                            let outPath, status =
+                                request server (fun writer ->
+                                    writer.Write 5
+                                    writer.Write files.Length
+
+                                    for file in files do
+                                        writer.Write file)
+
+                            if status <> 0 then Error(serverOutput server.Child)
+                            elif not (File.Exists outPath) then Error "analyzer Markdown parse wrote no output"
+                            else Ok(File.ReadAllText outPath))
+            with ex -> Error ex.Message
+
     let scrapeBaseline (root: string) : int =
         let findings, host = runScanWithIdentity root "scrape-guard-baseline"
         let relative = ".harness/scrape-waivers.json"

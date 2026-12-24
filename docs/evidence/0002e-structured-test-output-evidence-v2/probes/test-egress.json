@@ -1,0 +1,8 @@
+{
+  "commit": "373efce0bbdfa2aaaadd5a9c75966aca9293cbca",
+  "command": "dotnet fsi build.fsx test-egress",
+  "exitCode": 0,
+  "cases": 30,
+  "failed": 0,
+  "summary": "TEST-EGRESS: PASS (30 cases, 0 failed (default mode))"
+}

@@ -214,7 +214,9 @@ check, the standalone `<guard>` command and the self-test fixture run share one 
 - `test --aot` and Goal 0012 filtered-count evidence require a completed, nonempty TRX run in
   which every test passed and `ResultSummary/Counters` agrees with the individual test results.
   A missing, malformed, or incomplete report fails rather than falling back to console output.
-  `DotNet.summaryTotals` and `DotNet.failedTestNames` remain for `Gate.fs` and `TestEgress.fs`.
+  `Gate.fs` and `TestEgress.fs` read the same TRX reports; the console-text readers are deleted.
+  A failing `test-aot` prints the TRX `ErrorInfo/Message` of its first failed tests, and CI
+  uploads the TRX directories unless the run was cancelled.
 - Goal 0012 builds with `Microsoft.CodeAnalysis.BannedApiAnalyzers` (`RS0030` is an error), enforcing
   `TimeProvider`-based deadlines, clocks and waits in the product and explicit clock selection in
   CodecTests and HostTests. Retry waits use fake time. The published smoke exercises a replayed
@@ -430,9 +432,13 @@ Design:
 - Canary tests catch their expected connect exception and pass without a detector, so only the
   `[AfterEvery(Test)]` hook can fail them, and the failure reason contains the `EGRESS` line.
 - Report: `$GHCP_TEST_EGRESS_DIR/<assembly>-<pid>.json` (`schema_version: 1`, including
-  `pending_connects`), written before the session hook throws. `test` and `test --aot` require
-  exactly one report per suite, with `self_check: passed` and no violations, so enforcement does not
-  depend on how TUnit treats a throwing hook. The written report is the pre-guard snapshot, so the
+  `pending_connects`, `blind`, `sealViolations` and `printed`), written before the session hook
+  throws. `blind` is true only when the blindness path itself is taken (never derived from
+  `self_check`), and `printed` records only the lines the detector actually wrote to
+  `Console.Error`, at the write site. The canary compares `printed` to the case's expected lines by
+  exact equality and checks a captured stderr line by whole-line equality. `test` and `test --aot`
+  require exactly one report per suite, with `self_check: passed` and no violations, so enforcement
+  does not depend on how TUnit treats a throwing hook. The written report is the pre-guard snapshot, so the
   exit code is the authority for anything after the seal: a non-loopback stop, and a post-seal start
   that is still running at exit, kill the process (fail-fast), while a loopback or unix peer is
   allowed.
@@ -502,50 +508,57 @@ Design:
 
 ## 0002c delivery notes: Mutation evidence guard
 
-- Layout: the table is in `docs/evidence/<goal>.md`, the logs in
-  `docs/evidence/<goal>/mutations/<id>.red.txt` and `<id>.green.txt`.
-- Header lines:
-  - `commit: <sha>`;
-  - `command: <exact command>`;
-  - red: `mutation: <path>:<line>`, then `- <old line>` and `+ <new line>`;
-  - green: `restored: <path>:<line>`.
-
-  Raw output follows the header, with ANSI stripped. TUnit runs use `--output detailed` and a
-  class-scoped `--treenode-filter` (or `--filter-uid` to select one parameterized row when a
-  class or method filter would exceed the cap).
-- Size: at most 64 KiB and 600 lines. Logs are complete raw output with no trimming: a
-  `[... <n> lines trimmed ...]`-like marker anywhere (headers, output, ANSI-wrapped or indented
-  included) is `MUT.size`. If a run's output exceeds the cap, narrow the filter and update the
-  command.
-- Run summary: every red and green log must contain one complete run summary per runner
-  invocation in `command:`; a missing, partial, duplicated or mismatched summary fails closed as
-  `MUT.red-not-failed` (red) or `MUT.green-not-passed` (green), never treated as zero or
-  last-wins. TUnit logs need one `Test run summary: Passed!`/`Failed!` block per `dotnet test`
-  invocation, each with integer `total:`, `failed:`, `succeeded:`/`passed:` and `skipped:`
-  fields, each field at most once, and every block's `failed:` must be above 0 (red) or 0
-  (green). Harness logs need one harness verdict line
-  (`^[A-Z][A-Z0-9-]*: (PASS|FAIL)( \(\d+ cases\))?$`) per `build.fsx` invocation, `FAIL` on red
-  and `PASS` on green.
+- Layout (0002e): the table is in `docs/evidence/<goal>.md`, parsed with Markdig
+  (`UsePipeTables`, `UsePreciseSourceLocation`) by the analyzer child, as are `docs/design.md` and
+  the goal files (`Table`/`TableCell`, `LinkInline`, `AutolinkInline`, `LinkReferenceDefinition`,
+  `HeadingBlock`).
+  - Per mutation id under `docs/evidence/<goal>/mutations/`:
+    `<id>.json` (`{schema:2, commit, command, mutation:{path,line,old,new}, restored:{path,line}}`),
+    `<id>.red.trx`/`<id>.green.trx` for TUnit, and `<id>.red.json`/`<id>.green.json` for harness
+    self-test cases (`self-test --filter <case> --json <path>`).
+  - Test runners pass `--report-trx --report-trx-filename <suite>.trx --results-directory
+    artifacts/test-results/<check>/<suite>`; totals and per-test outcomes come from TRX via
+    `XDocument`. JIT/AOT equality compares TRX `total`. A missing or unparsable TRX is a failure.
+  - `v1` logs (`<id>.red.txt`/`<id>.green.txt`) are frozen by `docs/evidence/v1-manifest.json`
+    (`{schema:1, files:{"<repo path>": "<sha256>"}}`). `MUT.v1-tampered` checks working-tree bytes
+    and the HEAD blob, the latter as the exact blob bytes read from one `git cat-file --batch`
+    session (never a UTF-8 decode and re-encode); `MUT.v1-new` rejects unlisted v1 logs;
+    `MUT.v1-manifest` rejects a manifest that differs from its copy at the evidence base.
+- Size: at most 256 KiB per file (`MUT.size`).
 - Table: `## Mutation proofs` with `| Id | Mutation | Test | Red log | Green log | Result |`.
-  - The log cells link to `<goal>/mutations/<Id>.{red,green}.txt` relative to the evidence file.
-    Only these two columns may link mutation logs in non-legacy evidence.
-  - `Test` holds `<Namespace>.<Class>.<Method>`, or `...<Method>(<args>)` exactly as TUnit displays
-    a parameterized case, or `harness:<case>`. In both the citation and the `PASS`/`FAIL` result
-    line, a harness case consists of one or more `/`-separated segments. Each segment starts with
-    an ASCII letter or digit; the remaining characters may also include `_`, `.`, and `-`.
+  - The log cells link to `<goal>/mutations/<id>.{red,green}.{trx,json}` relative to the evidence
+    file. Only these two columns may link mutation logs in non-legacy evidence.
+  - `Test` holds `className + "." + testName` from TRX (the TUnit display name, including
+    parameterized arguments), or `harness:<case>` for `self-test --json` logs, where `<case>` is the
+    exact `name` of a case in that report; a case name may contain `/` segments. The log kind is the
+    cell's own link extension (`.json` harness, `.trx` TUnit), so no cite text is split.
+  - The `Mutation` cell carries the descriptor coordinate as one code span, `` `<path>:<line>` ``;
+    `MUT.mutation-cell` requires that exact span, and no cell text is split into tokens.
+  - `Result` is exactly `red`, `not run`, or `red; shared-signature: <id>` for one of the table's own
+    mutation ids, compared whole; anything else is `MUT.not-run`.
   - A row without logs says `not run`.
-- Rules: `MUT.log-missing`, `MUT.log-name`, `MUT.not-run`, `MUT.orphan-log`, `MUT.format`,
-  `MUT.single-change`, `MUT.mutation-cell`, `MUT.commit-unknown`, `MUT.old-text` (line `<line>` of
-  `git show <commit>:<path>` equals `<old>`), `MUT.header-mismatch`, `MUT.test-name`,
-  `MUT.red-not-failed`, `MUT.green-not-passed`, `MUT.duplicate-output`, `MUT.size`,
-  `MUT.noncanonical-table`, `MUT.legacy-entry`, `MUT.lifecycle`, `MUT.base-unresolved`. Goal 0002c
-  holds the definition table. Each cite needs exactly one column-0 result in each run. Red
-  signatures sort normalized result entries (including failure assertions) before appending the
-  summary. A shared signature requires explicit annotations on distinct, otherwise valid
-  single-failure proofs in the same file with complete summaries; it is never admissible for a
-  group run.
+- Rules: `MUT.log-missing`, `MUT.log-name`, `MUT.not-run`, `MUT.orphan-log`, `MUT.format` (schema),
+  `MUT.single-change`, `MUT.mutation-cell`, `MUT.commit-unknown`, `MUT.old-text` (`git blame
+  --porcelain -L <line>,<line> <commit> -- <path>` prints line `<line>` as data and it must equal
+  `<old>` whole), `MUT.header-mismatch`, `MUT.test-name`,
+  `MUT.red-not-failed`, `MUT.green-not-passed`, `MUT.duplicate-output` (sorted `(className,
+  testName, outcome, ErrorInfo/Message)` signatures), `MUT.size`,
+  `MUT.noncanonical-table`, `MUT.legacy-entry`, `MUT.lifecycle`, `MUT.base-unresolved`,
+  `MUT.v1-tampered`, `MUT.v1-new`, `MUT.v1-manifest`. Each cite needs exactly one failed result in
+  the red TRX/JSON and one passed result in the green TRX/JSON. A shared signature requires
+  explicit annotations on distinct, otherwise valid single-failure proofs in the same file; it is
+  never admissible for a group run.
+  - A harness case needs a nonempty unique `name` and a boolean `passed` (`MUT.format`); a case
+    with `notRun: true` is neither a failure nor a pass. A green TRX must also be a completed
+    clean run (`ResultSummary outcome="Completed"`, `failed=0`, `executed=passed`).
+  - Log links are admitted per file: a canonical row's line number never admits a link in another
+    evidence file.
 - Frozen goals, listed in `.harness/evidence-frozen.txt` and read at `git merge-base HEAD <base>`,
-  skip only the `git show` rules.
+  keep v1 logs and skip only their per-row descriptor checks; links and hashes are still checked.
+  A frozen row is v1 exactly when both `.txt` logs are in `docs/evidence/v1-manifest.json`; every
+  other frozen row is v2 and must cite `<id>.json` plus `<id>.{red,green}.{json,trx}` exactly, with
+  the descriptor and both logs present (`MUT.log-name`/`MUT.log-missing`). This keeps a frozen v2
+  goal (including 0002e itself, read at `HEAD` on push) free of v1-name errors.
   - The base is `GHCP_EVIDENCE_BASE`, else `origin/main`, else `main`. CI sets it to the PR base SHA
     on `pull_request`, to `HEAD` (the squash commit) on push or dispatch on `main`, and to
     `origin/main` for other refs.
@@ -555,18 +568,24 @@ Design:
     that are merged at the base count as frozen.
   - A set but unresolvable `GHCP_EVIDENCE_BASE` is `MUT.base-unresolved`. An unset one with no `main`
     freezes nothing and prints `WARN`.
-- Legacy: pre-format evidence files are listed per file in `.harness/evidence-legacy.txt` and must
-  not contain a canonical table. They are 0001, 0002, 0003, 0019 (non-canonical
+- Legacy: pre-format evidence files are listed per file in `.harness/evidence-legacy.json`
+  (`{schema:1, entries:[{name, reason, rejected:[<rule id>]}]}`, read with STJ; 0002e migrated it from
+  the two-field text list, whose reader needed `Microsoft.VisualBasic.FileIO.TextFieldParser`) and
+  must not contain a canonical table. They are 0001, 0002, 0003, 0019 (non-canonical
   `| Mutation (log) | Run | ...` table), the m365 spike, and 0002b. 0002b's canonical table was
   rejected under `MUT.format` (short/dirty commit headers) and `MUT.commit-unknown` (pre-rebase SHAs
   with changed lines at HEAD), so its header was renamed to the legacy form
   `| Id | Mutation | Test | Red log | Green log | Result (pre-0002c) |` and its mutations were not
   re-run. Legacy mutation directories are excluded from the orphan and duplicate-output scans.
   Every legacy entry needs a reason and an already-merged file at the merge base. After bootstrap
-  the list may shrink but cannot gain entries.
-- Implementation: `EvidenceGuard.fs` reads tables and checks rows, `EvidenceLog.fs` parses logs and
-  computes signatures, and `EvidenceLifecycle.fs` resolves history and legacy admission. `git`
-  runs only when `.git` exists at the scanned root. `self-test` materializes history fixtures in the OS temp dir (`pass`,
+  the list may shrink but cannot gain entries. At a base without the JSON list the closed baseline
+  is the six-name bootstrap set; the `0004` admission exception reads the entry's `rejected` rule
+  ids, never its reason text.
+- Implementation: `EvidenceGuard.fs` reads tables and checks rows, `EvidenceResults.fs` holds the
+  Markdown model, mutation descriptors, harness JSON results and v1 manifest readers,
+  `TestTrx.fs` reads TRX with `XDocument`, and `EvidenceLifecycle.fs` resolves history, goal ids,
+  status words and legacy admission. `git` runs only when `.git` exists at the scanned root.
+  `self-test` materializes history fixtures in the OS temp dir (`pass`,
   `fail-old-text`, `fail-frozen-at-head-only`, `squash-history`, `bootstrap`, `evidence-base.*`)
   and deletes them afterwards. `workflow-guard` adds `WF.guards-full-history`: the `guards` job
   checks out with `fetch-depth: 0`, sets `GHCP_EVIDENCE_BASE` from
@@ -664,19 +683,24 @@ The PR that merges a goal must, in the same squash commit:
 3. append its stem to `.harness/evidence-frozen.txt`.
 
 Every goal PR's squash title is `<type>: Goal NNNN <title> (#N)`; `evidence-guard` derives merged goals from it.
-Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`). The push run prints `WARN` when the head adds a stem to the frozen list and `HEAD`'s subject does
-not match the regex for that stem.
+Only the PR that delivers goal NNNN uses `Goal NNNN` after the type; other PRs refer to goals in lower case (`docs: revise goal 0004 ...`). `NNNN` includes a letter suffix (`0002b`, `0019a`). The push run prints `WARN` when the head adds a stem to the frozen list and no first-parent subject names it.
 
 The canonical goal file starts with an H1 title, a blank line and a top-level paragraph beginning
-with `Status:`. `scrape-guard` recognizes ATX and Setext H1 headings. The status word in the file
-and the table must be exactly `Done`, `Ready`, `Blocked` or `Provisional`. A note may follow the
-word, separated by whitespace; punctuation attached to a status word is invalid. `MUT.lifecycle`
-also fails when the goal file, goal table and frozen list disagree about `Done`, or when a merged
-goal is not `Done` in all three.
-A goal is merged when
-`git log --first-parent $(git merge-base HEAD <base>)` (the same merge base as the frozen list) has a squash subject `<type>: Goal NNNN... (#N)`. 0002c backfills
-every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once it lands; the
-0002c merging PR also flips 0002c itself to `Done` and appends its stem.
+with `Status:`. `scrape-guard` recognizes ATX and Setext H1 headings. The status word is read from
+the Markdig parse the analyzer child returns: `ScrapeChecks.readGoalStatus` is the one binding that
+applies `GoalStatus.firstWord` to the paragraph's literal, and `EvidenceLifecycle` consumes the
+resulting `statusWord` field. A note may follow the word, separated by whitespace; punctuation
+attached to a status word is invalid. Each goal-table `Status` cell's first word is extracted the
+same way through `ScrapeChecks.readGoalStatus` (`GoalStatus.firstWord` on the cell literal), so a
+trailing note after whitespace (such as `Done (PR #17)`) is allowed while attached punctuation or
+wrong case (`done`) fails `MUT.lifecycle`. `MUT.lifecycle` also fails when the goal file, goal table
+and frozen list disagree about `Done`, or when a merged goal is not `Done` in all three.
+A goal is merged when the first-parent history of the merge base (the same merge base as the frozen
+list) has a squash subject parsed by `SquashTitle.parse` (`git log --first-parent --format=%s` read
+through `LineText.lines`) whose `<type>:` is in the closed conventional set and whose `<id>` matches
+a goal id present at the merge base (`EvidenceLifecycle.stemId` on `git ls-tree -r -z --name-only`).
+0002c backfills every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once it
+lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its stem.
 
 ## `.harness/` modules
 
@@ -699,9 +723,10 @@ every merged goal at its base: `0001`, `0002`, `0003`, `0019`, plus `0002b` once
 | `SmokeChat.fs` | Goal 0005/0006 smoke helpers: captured upstream chat/Messages request readback, canonical JSON comparison and S1/S3/S4 upstream-shape assertions |
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
 | `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
-| `EvidenceGuard.fs` | mutation evidence table and row checks (0002c) |
-| `EvidenceLifecycle.fs` | evidence merge base, frozen goals, legacy admission and lifecycle (0002c) |
-| `EvidenceLog.fs` | log format, results, assertion blocks and duplicate signatures (0002c) |
+| `EvidenceGuard.fs` | mutation evidence table and row checks over Markdig, TRX/JSON and descriptor data, plus the v1 hash freeze (0002c, 0002e) |
+| `EvidenceLifecycle.fs` | evidence merge base, merged-goal selection, frozen goals, legacy JSON admission, goal-id stems and lifecycle (0002c, 0002e) |
+| `EvidenceResults.fs` | TRX endpoints through `TestTrx.fs`, harness JSON results, mutation descriptors, Markdown model (cells carry their code spans and status word) and v1 manifest readers (0002e) |
+| `TestTrx.fs` | XDocument TRX reader: counters, per-test outcomes and duplicate-output signatures (0002e) |
 | `Gate.fs` | check registry, groups, statuses `PASS/FAIL/SKIP` |
 | `HostTypes.fs` | shared `HostFinding` / `HostIdentity` / JSON reader types |
 | `AnalyzerHostSupport.fs` | MSBuild query, project graph, file plans, evaluated properties/items and restore cache |
@@ -867,6 +892,14 @@ Roslyn token values: it adds the `SourceRules` call sites to the existing ordina
 admits only the two dedicated typed operations below. Later registry changes still require a
 reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
 
+Goal 0002e makes a one-time, base-pinned registry migration (pinned to its pre-0002e
+`.harness/parser-primitives.json` SHA-256) to register `EvidenceLifecycle.mergedGoalStemsAt`
+(renamed from `mergedGoalIdsAt`) on `LineText.lines`, `GitZ.records`, `EvidenceLifecycle.stemId`
+and `SquashTitle.parse` (reading `git log --first-parent --format=%s` through `LineText.lines`
+instead of the planned `-z` subject path) and to register `SourceLiteralGuard.baselineAdditions`
+on `GitZ.records` (reading NUL-delimited `git log --format=%H -z` output instead of a
+`TextFieldParser` reader). Later registry changes still require a reviewed plan.
+
 | Primitive | Kind | Why it is trivially complete |
 |---|---|---|
 | `PathText.isUnder` <a id="primitive-PathText.isUnder"></a> | path | `Path.GetRelativePath` + first-segment `..` test; no string interpretation. |
@@ -876,6 +909,7 @@ reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
 | `LineText.single` <a id="primitive-LineText.single"></a> | exact | requires exactly one captured line. |
 | `HarnessList.read` <a id="primitive-HarnessList.read"></a> | exact | one exact list entry per non-empty CRLF/LF line. |
 | `GitZ.records` <a id="primitive-GitZ.records"></a> | exact | NUL-delimited `git ls-files -z` records. |
+| `EvidenceLifecycle.stemId` <a id="primitive-EvidenceLifecycle.stemId"></a> | exact | piece 0 of a goal stem split on the single `-` delimiter; the goal id grammar. |
 | `MsBuildList.items` <a id="primitive-MsBuildList.items"></a> | exact | MSBuild item-list separators `;`, `,`, space, tab, CR, LF. |
 | `GoalStatus.firstWord` <a id="primitive-GoalStatus.firstWord"></a> | exact | split the parsed Markdown status line on spaces or tabs, require the exact `Status:` label, and return its first value word without stripping punctuation. |
 | `SquashTitle.parse` <a id="primitive-SquashTitle.parse"></a> | exact | space-separated conventional commit title pieces against closed sets. |
@@ -935,12 +969,13 @@ contains only comment trivia. Unmatched old findings or invalid reconciliations 
 
 **Temporary waiver schedule and ratchet.** `.harness/scrape-waivers.json` holds per-scope per-API use
 counts with `until` goals; `scrape-guard` compares counts to the base (`SCRAPE.waiver-grew`,
-`-new`, `-until`, `-expired`, `-stale`, `-slack`). Schedule: `EvidenceGuard`, `EvidenceLog`,
-`EvidenceLifecycle`, `DotNet`, `TestEgress`, `AotTests`, `SelfTestEvidence` until `0002e`; `NamingGuard`,
+`-new`, `-until`, `-expired`, `-stale`, `-slack`). Goal 0002e removed the `EvidenceGuard`,
+`EvidenceLifecycle`, `DotNet`, `TestEgress`, `AotTests` and `SelfTestEvidence` waivers (and the
+retired `EvidenceLog` module). The remaining schedule until `0002f`: `NamingGuard`,
 `SliceDepsGuard`, `CSharpDeclarations`, `WorkflowGuard`, `HarnessCompile`, `Publish`, `Smoke`,
 `SmokeSupport`, `SmokeChat`, `LocGuard`, `Repo`, `Output`, `SelfTest`, `FileTypeGuard`, `Cli`,
 `BenchReport`, `BenchMacro`, `BenchMicro`, `MsBuild`, `Proc`, `LockfileGuard.uiNpmrcFindings`, the
-three `list-format` entries (`loc-ratchet.txt`, `slice-dependencies.txt`, `evidence-legacy.txt`) and
+two `list-format` entries (`loc-ratchet.txt`, `slice-dependencies.txt`) and
 the one RS0030 entry (`Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop`) until `0002f`. Zero
 waivers remain after 0002f. Rule ids: `SCAN.host`, `SCAN.restore`, `SCAN.sdk-mismatch`,
 `SCAN.compilation-error`, `SCAN.inactive-code`, `SCAN.roslyn-behind`, `SCAN.fixture-owner`; `SCRAPE.use`,

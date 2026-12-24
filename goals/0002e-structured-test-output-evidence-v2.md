@@ -1,6 +1,6 @@
 # 0002e - Structured test output and evidence v2 (TRX, harness JSON, Markdig)
 
-Status: Blocked on 0002d (contract r7 approved 2026-12-19; becomes Ready when 0002d is Done)
+Status: Done
 Prerequisites: 0002d Done (analyzer host with Markdig, self-test --json, scrape-guard). Independent of 0002f.
 
 This file is self-contained. "Shared part" below is identical in goals 0002d, 0002e and 0002f; the goal's own
@@ -251,7 +251,9 @@ section follows it. Line numbers refer to `a2763737`.
      `{schema:1, files:{"<path>": <lines>}}`; `slice-dependencies.txt` (`A -> B`, `*` patterns) ->
      `.harness/slice-dependencies.json` `{schema:1, edges:[{consumer, dependency, match:"exact"|"prefix"|"suffix"}]}`;
      `evidence-legacy.txt` (`<file> # note`) -> `.harness/evidence-legacy.json`; `ast-grep.txt` is born as
-     `.harness/ast-grep.json`. Comment lines and historical bases:
+     `.harness/ast-grep.json`. 0002e performs the `evidence-legacy.json` migration itself: its reader was
+     `Microsoft.VisualBasic.FileIO.TextFieldParser`, 0002e removes and bans that API, and the JSON schema
+     carries each entry's `rejected` rule ids so no reason text is parsed. Comment lines and historical bases:
      - `.harness/*.txt` lists hold no comment lines. 0002d deletes the header line of `evidence-frozen.txt` (and of
        the fixture `fixtures/evidence-guard/fail-lifecycle-0001-missing/.harness/evidence-frozen.txt`); its text
        moves to the `HarnessList.read` design row.
@@ -340,7 +342,8 @@ All temporary waivers with `until:"0002e"` reach zero.
 - **Markdown** via Markdig (`UsePipeTables`, `UsePreciseSourceLocation`): evidence tables, log links,
   `## Mutation proofs`, the design.md goal table and goal `Status:` (`Table`/`TableCell`, `LinkInline`,
   `AutolinkInline`, `LinkReferenceDefinition`, `HeadingBlock`); the first status word through `GoalStatus.firstWord`.
-- **Git and ids.** `git log --first-parent -z --format=%s` with `GitZ.records`; titles through `SquashTitle.parse`
+- **Git and ids.** `git log --first-parent --format=%s` with `LineText.lines` (subjects contain no LF; avoids
+  `GitZ.records` removing empty subjects and keeps `SquashTitle.parse` on `ParsedText` leaves); titles through `SquashTitle.parse`
   (decision 4: piece 2 must be an exact goal id of a `goals/*.md` at the base, so `0002d-1` is rejected); `stemId`
   = piece 0 of the stem split on `'-'`, and a stem whose piece 0 is not a goal id is a lifecycle finding.
 - **v1 freeze (operator Q5).**

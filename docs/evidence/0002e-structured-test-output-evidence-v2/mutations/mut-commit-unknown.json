@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-commit-unknown --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-commit-unknown.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 530,
+    "old": "                            if isAncestor root value.Commit then",
+    "new": "                            if true then"
+  },
+  "restored": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 530
+  }
+}

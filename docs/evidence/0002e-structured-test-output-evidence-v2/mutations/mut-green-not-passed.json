@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-green-not-passed-harness --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-green-not-passed.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 616,
+    "old": "                            if not allPass || not citedPass then",
+    "new": "                            if false then"
+  },
+  "restored": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 616
+  }
+}

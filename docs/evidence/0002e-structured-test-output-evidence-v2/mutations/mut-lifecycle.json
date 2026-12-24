@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-lifecycle --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-lifecycle.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceLifecycle.fs",
+    "line": 513,
+    "old": "            if not (tableDone = fileDone && fileDone = frozen) then",
+    "new": "            if false then"
+  },
+  "restored": {
+    "path": ".harness/EvidenceLifecycle.fs",
+    "line": 513
+  }
+}

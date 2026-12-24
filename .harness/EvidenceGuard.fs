@@ -5,9 +5,8 @@ module EvidenceGuard =
     open System
     open System.Collections.Generic
     open System.IO
-    open System.Text.RegularExpressions
 
-    open EvidenceLog
+    open EvidenceResults
     open EvidenceLifecycle
 
     type EvidenceState =
@@ -18,506 +17,756 @@ module EvidenceGuard =
           RedRows: int
           Findings: EvidenceFinding list }
 
-    // ---- Markdown tables and rows ----
-    type private MarkdownTable =
-        { HeaderLine: int; Section: string; SectionLine: int; Header: string list; Rows: (int * string list) list }
     type private Row =
-        { GoalStem: string; EvidencePath: string; Line: int; Id: string; Mutation: string
-          Test: string; RedCell: string; GreenCell: string; Result: string }
-    let private splitCells (line: string) : string list =
-        let trimmed = line.Trim()
-        let trimmed = if trimmed.StartsWith("|", ord) then trimmed.Substring(1) else trimmed
-        let trimmed = if trimmed.EndsWith("|", ord) then trimmed.Substring(0, trimmed.Length - 1) else trimmed
-        Regex.Split(trimmed, @"(?<!\\)\|") |> Array.map (fun cell -> cell.Trim()) |> Array.toList
-    let private isSeparatorCells (cells: string list) : bool =
-        not cells.IsEmpty && cells |> List.forall (fun cell -> regex @"^:?-{3,}:?$" (cell.Trim()))
-    let private isTableStart (line: string) (next: string) : bool =
-        line.Contains("|") && next.Contains("|") && line.Trim().Length > 0
-        && not (isSeparatorCells (splitCells line)) && isSeparatorCells (splitCells next)
-        && (splitCells line).Length = (splitCells next).Length
-    let private parseTables (lines: string[]) : MarkdownTable list =
-        let tables = ResizeArray<MarkdownTable>()
-        let mutable section = ""
-        let mutable sectionLine = 0
-        let mutable index = 0
-        while index < lines.Length do
-            let line = lines.[index]
-            let trimmed = line.Trim()
-            if trimmed.StartsWith("#", ord) then
-                section <- trimmed
-                sectionLine <- index + 1
-                index <- index + 1
-            elif index + 1 < lines.Length && isTableStart line lines.[index + 1] then
-                let header = splitCells line
-                let rows = ResizeArray<int * string list>()
-                let mutable cursor = index + 2
-                let mutable keep = true
-                while cursor < lines.Length && keep do
-                    let row = lines.[cursor]
-                    let rowTrimmed = row.Trim()
-                    if rowTrimmed.Length = 0 || not (row.Contains("|")) || rowTrimmed.StartsWith("#", ord) then
-                        keep <- false
-                    elif isSeparatorCells (splitCells row) then cursor <- cursor + 1
-                    else
-                        rows.Add(cursor + 1, splitCells row)
-                        cursor <- cursor + 1
-                tables.Add { HeaderLine = index + 1; Section = section; SectionLine = sectionLine; Header = header; Rows = List.ofSeq rows }
-                index <- cursor
-            else index <- index + 1
-        List.ofSeq tables
-    let private goalTableRows (root: string) : (string * string * int) list =
-        let path = Path.Combine(root, "docs", "design.md")
-        if not (File.Exists path) then []
-        else
-            let rows = ResizeArray<string * string * int>()
-            for table in parseTables (File.ReadAllLines path) do
-                let goalIndex = table.Header |> List.tryFindIndex (fun cell -> cell = "Goal")
-                let statusIndex = table.Header |> List.tryFindIndex (fun cell -> cell = "Status")
-                match goalIndex, statusIndex with
-                | Some goalColumn, Some statusColumn ->
-                    for lineNumber, cells in table.Rows do
-                        if cells.Length > goalColumn && cells.Length > statusColumn then
-                            let matched = Regex.Match(cells.[goalColumn], @"\(([^)]*\.md)\)")
-                            if matched.Success then
-                                rows.Add(Path.GetFileNameWithoutExtension(matched.Groups.[1].Value), cells.[statusColumn], lineNumber)
-                | _ -> ()
-            List.ofSeq rows
+        { GoalStem: string
+          EvidencePath: string
+          Line: int
+          Id: string
+          Mutation: string
+          MutationCodes: string list
+          Test: string
+          RedCell: MdCell
+          GreenCell: MdCell
+          Result: string }
 
-    let private markdownFiles (root: string) : string list =
-        let directory = Path.Combine(root, EvidenceDirectory.Replace('/', Path.DirectorySeparatorChar))
-        if not (Directory.Exists directory) then []
-        else
-            Directory.EnumerateFiles(directory, "*.md", SearchOption.AllDirectories)
-            |> Seq.map (fun path -> Path.GetRelativePath(root, path).Replace('\\', '/'))
-            |> Seq.sort
-            |> Seq.toList
-    let private evidenceKey (relativePath: string) : string =
-        let prefix = EvidenceDirectory + "/"
-        if relativePath.StartsWith(prefix, ord) then relativePath.Substring(prefix.Length) else relativePath
+    type private LogData =
+        | TrxData of TestTrx.TrxSummary
+        | HarnessData of HarnessCase list
+
     let private canonicalHeader = [ "Id"; "Mutation"; "Test"; "Red log"; "Green log"; "Result" ]
-    let private goalStemOfEvidence (relativePath: string) : string = Path.GetFileNameWithoutExtension relativePath
-    let private logLink = Regex(@"!?\[[^\]]*\]\(\s*<?(?<target>[^)>\s]+)>?(?:\s+[""'][^)]*[""'])?\s*\)")
-    let private sharedResult = Regex(@"^red; shared-signature: ([A-Za-z0-9][A-Za-z0-9._-]{0,39})$")
-    let private isRed result = result = "red" || sharedResult.IsMatch result
-    let private checkStrayLinks add line text =
-        let targets =
-            seq {
-                for m in logLink.Matches text do yield m.Groups.["target"].Value
-                for m in Regex.Matches(text, @"<((?:https?://)[^<>\s]+)>|^\s*\[[^\]]+\]:\s*<?([^<>\s]+)>?") do
-                    yield (if m.Groups.[1].Success then m.Groups.[1].Value else m.Groups.[2].Value)
-            }
-        for target in targets do
-            if target.EndsWith(".red.txt", ord) || target.EndsWith(".green.txt", ord)
-               || target.Contains("/mutations/", ord) then
-                add line (sprintf "log link '%s' is outside canonical log cells" target)
 
-    let private collectTables (root: string) (legacy: Set<string>) =
+    let private sharedPrefix = "red; shared-signature: "
+
+    /// A `shared-signature` result cell names one of the table's own mutation ids exactly; the cell is compared
+    /// whole for each known id, so nothing is split out of it.
+    let private sharedTarget (ids: Set<string>) (result: string) : string option =
+        if String.Equals(result, "red", StringComparison.Ordinal) then None
+        else ids |> Set.toList |> List.tryFind (fun id -> String.Equals(result, sharedPrefix + id, StringComparison.Ordinal))
+
+    let private isRedResult (ids: Set<string>) (result: string) : bool =
+        String.Equals(result, "red", StringComparison.Ordinal)
+        || (sharedTarget ids result).IsSome
+
+    let private hasPathSegment (segment: string) (url: string) : bool =
+        let rec climb (current: string) =
+            if String.IsNullOrEmpty current then false
+            else
+                let name = Path.GetFileName current
+                if String.Equals(name, segment, StringComparison.Ordinal) then true
+                else
+                    let parent = Path.GetDirectoryName current
+                    if String.IsNullOrEmpty parent || String.Equals(parent, current, StringComparison.Ordinal) then false
+                    else climb parent
+        climb url
+
+    let private isMutationLogTarget (url: string) : bool =
+        let fileName = Path.GetFileName url
+        let stemExtension = Path.GetExtension(Path.GetFileNameWithoutExtension fileName)
+        hasPathSegment "mutations" url
+        || String.Equals(stemExtension, ".red", StringComparison.Ordinal)
+        || String.Equals(stemExtension, ".green", StringComparison.Ordinal)
+
+    let private tableSectionIsMutationProofs (table: MdTable) : bool =
+        table.SectionLevel = 2 && table.Section = "Mutation proofs"
+
+    let private collectTables
+        (evidenceDocs: (string * MdFile) list)
+        (legacy: Set<string>)
+        : EvidenceFinding list * Row list * int =
         let findings = ResizeArray<EvidenceFinding>()
         let rows = ResizeArray<Row>()
         let mutable canonicalTables = 0
-        let mutable redRows = 0
-        for relativePath in markdownFiles root do
-            let fullPath = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar))
-            let isLegacy = legacy.Contains(evidenceKey relativePath)
-            let lines = File.ReadAllLines fullPath
-            let allowedRows = Dictionary<int, string list>()
-            let canonicalSections = HashSet<int>()
+
+        for relativePath, file in evidenceDocs do
+            let isLegacy = legacy.Contains(Path.GetFileName relativePath)
             let add line message = findings.Add(finding "MUT.noncanonical-table" relativePath line message)
-            for table in parseTables lines do
+            let canonicalSections = HashSet<int>()
+            // Row lines are per file: a canonical row in one file never admits a log link in another.
+            let allowedRows = HashSet<int>()
+
+            for table in file.Tables do
                 let canonical = table.Header = canonicalHeader
-                let hasMutationHeader = table.Header |> List.exists (fun cell -> cell.Contains("Mutation", ord))
+                let hasMutationHeader =
+                    table.Header |> List.exists (fun cell -> cell = "Mutation" || cell = "Mutation (log)")
+
                 if canonical then
                     canonicalTables <- canonicalTables + 1
+
                     if isLegacy then
-                        findings.Add(finding "MUT.noncanonical-table" relativePath table.HeaderLine "listed legacy evidence file contains a canonical mutation table")
+                        findings.Add(finding "MUT.noncanonical-table" relativePath table.HeaderLine
+                            "listed legacy evidence file contains a canonical mutation table")
                     else
-                        if table.Section <> "## Mutation proofs" then
-                            findings.Add(finding "MUT.noncanonical-table" relativePath table.HeaderLine "canonical mutation table must sit under '## Mutation proofs'")
-                        else canonicalSections.Add table.SectionLine |> ignore
-                        let stem = goalStemOfEvidence relativePath
-                        for lineNumber, cells in table.Rows do
-                            if cells.Length <> 6 then
-                                findings.Add(finding "MUT.format" relativePath lineNumber "mutation table row must have 6 cells")
+                        if not (tableSectionIsMutationProofs table) then
+                            findings.Add(finding "MUT.noncanonical-table" relativePath table.HeaderLine
+                                "canonical mutation table must sit under '## Mutation proofs'")
+                        else
+                            canonicalSections.Add table.SectionLine |> ignore
+
+                        for row in table.Rows do
+                            if row.Cells.Length <> 6 then
+                                findings.Add(finding "MUT.format" relativePath row.Line
+                                    "mutation table row must have 6 cells")
                             else
-                                if table.Section = "## Mutation proofs" then allowedRows.[lineNumber] <- cells
-                                let row =
-                                    { GoalStem = stem; EvidencePath = relativePath; Line = lineNumber; Id = stripTicks cells.[0]
-                                      Mutation = cells.[1]; Test = cells.[2]; RedCell = cells.[3]; GreenCell = cells.[4]
-                                      Result = stripTicks cells.[5] }
-                                if isRed row.Result then redRows <- redRows + 1
-                                rows.Add row
+                                if tableSectionIsMutationProofs table then
+                                    allowedRows.Add row.Line |> ignore
+
+                                let cells = row.Cells |> List.map (fun cell -> cell.Text)
+                                let cellArray = List.toArray row.Cells
+
+                                let rowRecord =
+                                    { GoalStem = Path.GetFileNameWithoutExtension relativePath
+                                      EvidencePath = relativePath
+                                      Line = row.Line
+                                      Id = cells.[0]
+                                      Mutation = cells.[1]
+                                      MutationCodes = cellArray.[1].Codes
+                                      Test = cells.[2]
+                                      RedCell = cellArray.[3]
+                                      GreenCell = cellArray.[4]
+                                      Result = cells.[5] }
+
+                                rows.Add rowRecord
+
                 elif hasMutationHeader && not isLegacy then
                     findings.Add(finding "MUT.noncanonical-table" relativePath table.HeaderLine
                         (sprintf "mutation table header is not canonical: %s" (String.concat " | " table.Header)))
+
             if not isLegacy then
-                for index in 0 .. lines.Length - 1 do
-                    let line = index + 1
-                    let raw = lines.[index]
-                    if raw.Trim() = "## Mutation proofs" && not (canonicalSections.Contains line) then
-                        add line "Mutation proofs heading has no canonical table"
-                    match allowedRows.TryGetValue line with
-                    | true, cells ->
-                        for column in [ 0; 1; 2; 5 ] do checkStrayLinks add line cells.[column]
-                    | _ -> checkStrayLinks add line raw
-        List.ofSeq findings, List.ofSeq rows, canonicalTables, redRows
-    let private isNotRunCell (cell: string) : bool = String.Equals(stripTicks cell, "not run", ord)
-    let private linkTarget cell =
-        let matched = logLink.Match cell
-        if matched.Success && matched.Index = 0 && matched.Length = cell.Length && not (cell.StartsWith("!", ord)) then
-            Some matched.Groups.["target"].Value
-        else None
-    let private expectedLogPath (row: Row) (kind: LogKind) : string =
-        let suffix = if kind = Red then ".red.txt" else ".green.txt"
-        row.GoalStem + "/mutations/" + row.Id + suffix
-    let private logIdValid (id: string) : bool = regex @"^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$" id
-    let private containsToken (cell: string) (token: string) : bool =
-        if token.Length = 0 then false
+                for heading in file.Headings do
+                    if heading.Level = 2 && heading.Text = "Mutation proofs" && not (canonicalSections.Contains heading.Line) then
+                        add heading.Line "Mutation proofs heading has no canonical table"
+
+                for link in file.Links do
+                    if isMutationLogTarget link.Url then
+                        let allowed =
+                            (link.Column = 3 || link.Column = 4)
+                            && link.RowLine > 0
+                            && allowedRows.Contains link.RowLine
+
+                        if not allowed then
+                            add link.Line (sprintf "log link '%s' is outside canonical log cells" link.Url)
+
+        List.ofSeq findings, List.ofSeq rows, canonicalTables
+
+    /// The log kind follows the cell's own link extension: `.json` is a harness case log, `.trx` a TUnit log.
+    /// When the red link carries a trailing `#anchor` or non-log extension, fall back to the green link so a bad
+    /// red link still reports `MUT.log-name` against the row's log kind without splitting `Test`.
+    let private citeKind (row: Row) : string =
+        let isJson (link: string) = String.Equals(Path.GetExtension link, ".json", StringComparison.Ordinal)
+
+        if List.exists isJson row.RedCell.Links || List.exists isJson row.GreenCell.Links then
+            "harness"
         else
-            let mutable index = cell.IndexOf(token, ord)
-            let mutable found = false
-            while index >= 0 && not found do
-                let after = index + token.Length
-                if after >= cell.Length || not (Char.IsDigit cell.[after]) then found <- true
-                else index <- cell.IndexOf(token, index + 1, ord)
-            found
+            "trx"
+
+    /// One cite matches one log entry exactly: `harness:<case>` for harness JSON, the TRX full name otherwise.
+    let private citeMatches (kind: string) (cite: string) (name: string) : bool =
+        if kind = "harness" then String.Equals(cite, "harness:" + name, StringComparison.Ordinal)
+        else String.Equals(cite, name, StringComparison.Ordinal)
+
+    let private logSuffix (kind: string) (color: string) =
+        if kind = "harness" then "." + color + ".json" else "." + color + ".trx"
+
+    let private expectedLogRelative (row: Row) (kind: string) (color: string) =
+        row.GoalStem + "/mutations/" + row.Id + logSuffix kind color
+
+    let private isLogIdValid (id: string) : bool =
+        not (String.IsNullOrWhiteSpace id)
+        && id.Length <= 40
+        && String.Equals(Path.GetFileName id, id, StringComparison.Ordinal)
+        && id <> "."
+        && id <> ".."
+
+    let private loadLog (path: string) (kind: string) : Result<LogData, string> =
+        if kind = "harness" then
+            readHarnessLog path |> Result.map HarnessData
+        else
+            TestTrx.read path |> Result.map TrxData
+
+    let private logSignature (data: LogData) : string =
+        match data with
+        | TrxData summary -> TestTrx.signature summary
+        | HarnessData cases -> harnessSignature cases
+
+    let private logSize (path: string) : int64 =
+        if File.Exists path then FileInfo(path).Length else 0L
+
+    let private checkSize (fullPath: string) (add: string -> int -> string -> unit) =
+        let size = logSize fullPath
+
+        if size > 262144L then
+            add "MUT.size" 0 (sprintf "log is %d bytes (limit 262144)" size)
+
+    let private resolveLogCell
+        (row: Row)
+        (kind: string)
+        (color: string)
+        (cell: MdCell)
+        (add: string -> string -> int -> string -> unit)
+        (cited: HashSet<string>)
+        : string option =
+        let expected = expectedLogRelative row kind color
+
+        match cell.Links with
+        | [ target ] when target = expected && isLogIdValid row.Id && row.EvidencePath = EvidenceDirectory + "/" + row.GoalStem + ".md" ->
+            let resolved = EvidenceDirectory + "/" + target
+            cited.Add resolved |> ignore
+            Some resolved
+        | _ ->
+            add "MUT.log-name" row.EvidencePath row.Line
+                (sprintf "log link must be '%s' relative to docs/evidence" expected)
+            None
+
+    let private isAncestor (root: string) (commit: string) : bool =
+        if not (isRepoRoot root) then false
+        else
+            let code, _, _ = gitRaw root [ "merge-base"; "--is-ancestor"; "--end-of-options"; commit; "HEAD" ]
+            code = 0
+
+    /// True when line `line` of `path` at `commit` is exactly `expected`. `git blame --porcelain -L n,n` prints
+    /// the one line as data (a TAB-prefixed content line), so the whole line is compared instead of split out.
+    let private blameLineIs (root: string) (commit: string) (path: string) (line: int) (expected: string) : bool =
+        if line < 1 then false
+        else
+            let result =
+                Proc.runCaptureIn root "git" [ "blame"; "--porcelain"; "-L"; sprintf "%d,%d" line line; commit; "--"; path ]
+
+            result.ExitCode = 0
+            && (Output.nonEmptyLines result.Stdout |> Array.contains ("\t" + expected))
+
+    /// Scratch fixtures are not git repositories; compare the physical line via `SequenceReader<byte>`.
+    let private stripTrailingCr (bytes: ReadOnlySpan<byte>) : ReadOnlySpan<byte> =
+        let mutable lineReader = System.Buffers.SequenceReader<byte>(System.Buffers.ReadOnlySequence<byte>(bytes.ToArray()))
+        if lineReader.Length > 0L then
+            lineReader.Advance(lineReader.Length - 1L)
+            if lineReader.IsNext(13uy, false) then bytes.Slice(0, bytes.Length - 1)
+            else bytes
+        else bytes
+
+    let private workingLineIs (root: string) (path: string) (line: int) (expected: string) : bool =
+        let fullPath = Path.Combine(root, path)
+
+        if line < 1 || not (File.Exists fullPath) then false
+        else
+            let raw = File.ReadAllBytes fullPath
+            let mutable reader = System.Buffers.SequenceReader<byte>(System.Buffers.ReadOnlySequence<byte>(raw))
+            let mutable current = 1
+            let mutable span = ReadOnlySpan<byte>()
+            let mutable matched = false
+
+            while current <= line && reader.TryReadTo(&span, 10uy, true) do
+                if current = line then
+                    matched <- String.Equals(System.Text.Encoding.UTF8.GetString(stripTrailingCr span), expected, StringComparison.Ordinal)
+                current <- current + 1
+
+            if not matched && current = line && not reader.End then
+                matched <- String.Equals(System.Text.Encoding.UTF8.GetString(stripTrailingCr reader.UnreadSpan), expected, StringComparison.Ordinal)
+
+            matched
+
+    let private shaMatches (actual: string option) (expected: string) : bool =
+        match actual with
+        | Some value -> String.Equals(value, expected, StringComparison.OrdinalIgnoreCase)
+        | None -> false
+
+    /// The v1 manifest is read once per scan: the row checks also need it to tell a frozen v1 row (`.txt` logs)
+    /// from a frozen v2 row (descriptor plus `.json`/`.trx` logs).
+    let private readManifestState (root: string) : Map<string, string> * string option * string option =
+        let manifestFull = Path.Combine(root, manifestPath)
+
+        if not (File.Exists manifestFull) then Map.empty, None, None
+        else
+            let text = File.ReadAllText manifestFull
+
+            match readManifest manifestFull with
+            | Ok value -> value, None, Some text
+            | Error message -> Map.empty, Some message, Some text
+
+    /// HEAD bytes of every manifested path, read as raw bytes through one `git cat-file --batch` process, so an
+    /// invalid or truncated UTF-8 encoding can never change the digest the manifest pins.
+    let private headBlobDigests (root: string) (paths: string list) : IDictionary<string, string> =
+        if paths.IsEmpty || not (isRepoRoot root) then dict []
+        else Proc.gitBlobSha256 root (paths |> List.map (fun path -> "HEAD:" + path)) |> dict
+
+    let rec private manifestFindings
+        (root: string)
+        (baseInfo: BaseInfo)
+        (evidenceFiles: string list)
+        (manifest: Map<string, string>)
+        (manifestError: string option)
+        (manifestText: string option)
+        : EvidenceFinding list =
+        let findings = ResizeArray<EvidenceFinding>()
+
+        let baseManifest =
+            match baseInfo.MergeBase with
+            | Some merge ->
+                let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; merge + ":" + manifestPath ]
+                if code = 0 then Some stdout else None
+            | None -> None
+
+        let add line message = findings.Add(finding "MUT.v1-manifest" manifestPath line message)
+
+        match manifestError with
+        | Some message -> add 0 (sprintf "v1 manifest is invalid: %s" message)
+        | None -> ()
+
+        match baseManifest with
+        | Some baseText ->
+            match manifestText with
+            | None -> add 0 "v1 manifest is missing but exists at the evidence base"
+            | Some text when not (String.Equals(text, baseText, StringComparison.Ordinal)) ->
+                add 0 "v1 manifest differs from its copy at the evidence base"
+            | Some _ -> ()
+        | None -> ()
+
+        match manifestError with
+        | Some _ -> ()
+        | None ->
+            if not manifest.IsEmpty then
+                let headDigests = headBlobDigests root (manifest |> Map.toList |> List.map fst)
+
+                for KeyValue(path, expected) in manifest do
+                    let full = Path.Combine(root, path)
+                    let workingOk = shaMatches (fileSha256 full) expected
+
+                    let headOk =
+                        if not (isRepoRoot root) then true
+                        else
+                            match headDigests.TryGetValue("HEAD:" + path) with
+                            | true, digest -> shaMatches (Some digest) expected
+                            | _ -> false
+
+                    if not workingOk || not headOk then
+                        findings.Add(
+                            finding "MUT.v1-tampered" path 0
+                                "file bytes differ from docs/evidence/v1-manifest.json or the file is missing"
+                        )
+
+                for relative in evidenceFiles do
+                    if isV1LogPath relative && isMutationFile relative && not (manifest.ContainsKey relative) then
+                        findings.Add(
+                            finding "MUT.v1-new" relative 0
+                                "unlisted v1 mutation log appears after the v1 freeze"
+                        )
+            else
+                for relative in evidenceFiles do
+                    if isV1LogPath relative && isMutationFile relative then
+                        findings.Add(
+                            finding "MUT.v1-new" relative 0
+                                "v1 mutation log is not listed in docs/evidence/v1-manifest.json"
+                        )
+
+        List.ofSeq findings
+
+    and private isMutationFile (relativePath: string) : bool =
+        let directory = Path.GetDirectoryName relativePath
+        String.Equals(Path.GetFileName directory, "mutations", StringComparison.Ordinal)
+
+    let private mutationGoalDirectory (relativePath: string) : string =
+        let mutations = Path.GetDirectoryName relativePath
+        let goalDirectory = Path.GetDirectoryName mutations
+        Path.GetFileName goalDirectory
+
     let private scanCore (root: string) : EvidenceState =
         let findings = ResizeArray<EvidenceFinding>()
         let baseInfo = resolveBase root
         let frozenList, _ = frozenFor root baseInfo
         let frozenSet = Set.ofList frozenList
         let headStems = headFrozenStems root
-        let mergedIds = mergeBaseIds root baseInfo
-        let legacy, legacyFindings = legacyFor root baseInfo mergedIds
-        let tableFindings, rows, canonicalTables, redRows = collectTables root legacy
+        let mergedStems = mergeBaseIds root baseInfo
+        let legacy, legacyFindings = legacyFor root baseInfo mergedStems
+
+        let evidenceMarkdown = Repo.enumerateSourceFiles root [ EvidenceDirectory ] [ ".md" ]
+        let evidenceFiles = Repo.enumerateSourceFiles root [ EvidenceDirectory ] [ ".trx"; ".json"; ".txt" ]
+        let goalMarkdown = Repo.enumerateSourceFiles root [ "goals" ] [ ".md" ]
+
+        let markdownPaths =
+            [ yield! evidenceMarkdown
+              if File.Exists(Path.Combine(root, "docs", "design.md")) then
+                  yield "docs/design.md"
+              yield! goalMarkdown ]
+            |> List.distinct
+
+        let markdown =
+            match readMarkdown root markdownPaths with
+            | Ok value -> value
+            | Error message ->
+                findings.Add(finding "MUT.format" EvidenceDirectory 0 (sprintf "Markdown parse failed: %s" message))
+                Map.empty
+
+        let evidenceDocs =
+            evidenceMarkdown
+            |> List.choose (fun relative ->
+                match markdown.TryFind relative with
+                | Some file -> Some(relative, file)
+                | None -> None)
+
+        let tableFindings, rows, canonicalTables = collectTables evidenceDocs legacy
+        let ids = rows |> List.map (fun row -> row.Id) |> Set.ofList
+        let redRows = rows |> List.filter (fun row -> isRedResult ids row.Result) |> List.length
         findings.AddRange legacyFindings
         findings.AddRange tableFindings
+
+        let designRows =
+            match markdown.TryFind "docs/design.md" with
+            | Some file -> goalTableRowsFromMarkdown file
+            | None -> []
+
+        let goalEntries = goalEntriesFrom markdown goalMarkdown
+
         match baseInfo.EnvError with
         | Some message -> findings.Add(finding "MUT.base-unresolved" FrozenRelative 0 message)
         | None -> ()
 
+        let manifest, manifestError, manifestText = readManifestState root
+        findings.AddRange(manifestFindings root baseInfo evidenceFiles manifest manifestError manifestText)
+
         let cited = HashSet<string>(StringComparer.Ordinal)
-        let logCache = Dictionary<string * LogKind, ParsedLog option>()
-        let showCache = Dictionary<string * string, string[] option>()
         let notes = ResizeArray<string>()
         let mutable fallbackRows = 0
         let cleanRows = Dictionary<string, ResizeArray<Row>>()
-
-        let loadLog (relativePath: string) (kind: LogKind) : ParsedLog option =
-            match logCache.TryGetValue((relativePath, kind)) with
-            | true, value -> value
-            | _ ->
-                let value = parseLog root relativePath kind
-                logCache.[(relativePath, kind)] <- value
-                value
-
-        let gitShowLines (commit: string) (path: string) : string[] option =
-            match showCache.TryGetValue((commit, path)) with
-            | true, value -> value
-            | _ ->
-                let code, stdout, _ = gitRaw root [ "show"; "--end-of-options"; commit + ":" + path ]
-                let value = if code = 0 then Some(splitLines stdout) else None
-                showCache.[(commit, path)] <- value
-                value
-
-        let isAncestor (commit: string) : bool =
-            if not (isRepoRoot root) then false
-            else
-                let code, _, _ = gitRaw root [ "merge-base"; "--is-ancestor"; "--end-of-options"; commit; "HEAD" ]
-                code = 0
-
-        let workingLine (path: string) (line: int) : string option =
-            let fullPath = Path.Combine(root, path.Replace('/', Path.DirectorySeparatorChar))
-            if not (File.Exists fullPath) then None
-            else
-                let lines = splitLines (File.ReadAllText fullPath)
-                if line >= 1 && line <= lines.Length then Some lines.[line - 1] else None
-
-        let add rule (path: string) (line: int) (message: string) =
-            findings.Add(finding rule path line message)
+        let redInfos = ResizeArray<Row * string * LogData>()
 
         for row in rows do
-            let result = stripTicks row.Result
-            let redNotRun = isNotRunCell row.RedCell
-            let greenNotRun = isNotRunCell row.GreenCell
-            let resultRed = isRed result
-            let before = findings.Count
+            let result = row.Result
+            let redNotRun = row.RedCell.Text = "not run"
+            let greenNotRun = row.GreenCell.Text = "not run"
+            let resultRed = isRedResult ids result
             let resultNotRun = result = "not run"
+            let before = findings.Count
+
+            let add rule path line message = findings.Add(finding rule path line message)
 
             if resultNotRun then
                 if not (redNotRun && greenNotRun) then
                     add "MUT.not-run" row.EvidencePath row.Line "not run row must say 'not run' in both log cells"
             elif resultRed then
-                if redNotRun || greenNotRun || row.RedCell = "" || row.GreenCell = "" then
+                if redNotRun || greenNotRun || row.RedCell.Text = "" || row.GreenCell.Text = "" then
                     add "MUT.not-run" row.EvidencePath row.Line "red row must cite both logs, not 'not run'"
             else
                 add "MUT.not-run" row.EvidencePath row.Line "Result must be 'red' or 'not run'"
+
             if resultRed && not redNotRun && not greenNotRun then
-                let idValid = logIdValid row.Id
-                let resolveLogCell (kind: LogKind) (cell: string) : ParsedLog option =
-                    match linkTarget cell with
-                    | None ->
-                        add "MUT.log-name" row.EvidencePath row.Line "log cell is empty or not a relative link"
-                        None
-                    | Some target ->
-                        let expected = expectedLogPath row kind
-                        if not idValid || target <> expected || row.EvidencePath <> EvidenceDirectory + "/" + row.GoalStem + ".md" then
-                            add "MUT.log-name" row.EvidencePath row.Line (sprintf "log link '%s' must be '%s' relative to docs/evidence" target expected)
-                            None
-                        else
-                            let resolved = EvidenceDirectory + "/" + target
-                            cited.Add resolved |> ignore
-                            match loadLog resolved kind with
-                            | Some log -> Some log
-                            | None ->
-                                add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
-                                None
-                let redLog = resolveLogCell Red row.RedCell
-                let greenLog = resolveLogCell Green row.GreenCell
-                let checkFormat (log: ParsedLog option) =
-                    match log with
-                    | Some parsed when not parsed.FormatErrors.IsEmpty ->
-                        add "MUT.format" parsed.RelativePath 1 (String.Join("; ", parsed.FormatErrors))
-                    | _ -> ()
-                checkFormat redLog
-                checkFormat greenLog
-                for parsed in [ redLog; greenLog ] |> List.choose id do
-                    match sizeProblem parsed with
-                    | Some message -> add "MUT.size" parsed.RelativePath 0 message
-                    | None -> ()
+                let frozen = frozenSet.Contains row.GoalStem
+                let kind = citeKind row
 
-                match redLog with
-                | Some parsed ->
-                    match parsed.Spec with
-                    | Some spec ->
-                        let trimmed = spec.Trim()
-                        let matches = Regex.Matches(trimmed, @"([^\s:]+):(\d+)")
-                        let single = matches.Count = 1 && matches.[0].Value = trimmed
-                        if not single then
-                            add "MUT.single-change" parsed.RelativePath 3 "line 3 must name exactly one path:line"
-                        match parsePathLineSpec trimmed with
-                        | Some(path, line) ->
-                            let segments = path.Split([| '/'; '\\' |])
-                            let hasParent = segments |> Array.exists (fun segment -> segment = "..")
-                            let prefixes = [ "src/"; "tools/"; "tests/"; ".harness/"; "bench/" ]
-                            let allowedPrefix = prefixes |> List.exists (fun prefix -> path.StartsWith(prefix, ord))
-                            let unsafePath =
-                                path.Length = 0 || path.StartsWith("/", ord) || path.StartsWith("\\", ord)
-                                || Path.IsPathRooted path || regex @"^[A-Za-z]:" path || hasParent || not allowedPrefix
-                            if unsafePath then
-                                add "MUT.single-change" parsed.RelativePath 3
-                                    (sprintf "mutation path '%s' must be repo-relative under src/, tools/, tests/, .harness/ or bench/" path)
-                            if single && not unsafePath then
-                                match parsed.Old, parsed.New with
-                                | Some oldLine, Some newLine when oldLine = newLine ->
-                                    add "MUT.single-change" parsed.RelativePath 4 "mutation replaces a line with itself (old == new)"
-                                | _ -> ()
-                            if parsed.Output.Length >= 2 && parsed.Output.[0].StartsWith("- ", ord)
-                               && parsed.Output.[1].StartsWith("+ ", ord) then
-                                add "MUT.single-change" parsed.RelativePath 6 "only one -/+ line pair is allowed"
-                            if not (containsToken row.Mutation (sprintf "%s:%d" path line)) then
-                                add "MUT.mutation-cell" row.EvidencePath row.Line
-                                    (sprintf "Mutation cell must contain '%s:%d'" path line)
-                            if not unsafePath && not (frozenSet.Contains row.GoalStem) then
-                                match parsed.Commit, parsed.Old with
-                                | Some commit, Some oldLine ->
-                                    if isAncestor commit then
-                                        match gitShowLines commit path with
-                                        | None ->
-                                            add "MUT.old-text" parsed.RelativePath 1 (sprintf "git show %s:%s failed" commit path)
-                                        | Some lines ->
-                                            let actual = if line >= 1 && line <= lines.Length then Some lines.[line - 1] else None
-                                            match actual with
-                                            | Some value when value = oldLine -> ()
-                                            | Some value ->
-                                                add "MUT.old-text" parsed.RelativePath 4
-                                                    (sprintf "line %d of %s at %s is '%s', not the logged old line" line path commit value)
-                                            | None ->
-                                                add "MUT.old-text" parsed.RelativePath 4
-                                                    (sprintf "line %d does not exist in %s at %s" line path commit)
-                                    else
-                                        let headLine =
-                                            if isRepoRoot root then
-                                                gitShowLines "HEAD" path
-                                                |> Option.bind (fun lines -> Array.tryItem (line - 1) lines)
-                                            else workingLine path line
-                                        match headLine with
-                                        | Some value when value = oldLine -> fallbackRows <- fallbackRows + 1
-                                        | Some value ->
-                                            add "MUT.commit-unknown" parsed.RelativePath 1
-                                                (sprintf "commit %s is not an ancestor of HEAD and HEAD line %d is '%s', not the logged old line" commit line value)
-                                        | None ->
-                                            add "MUT.commit-unknown" parsed.RelativePath 1
-                                                (sprintf "commit %s is not an ancestor of HEAD and %s:%d does not exist at HEAD" commit path line)
-                                | _ -> ()
-                        | None ->
-                            if single then
-                                add "MUT.single-change" parsed.RelativePath 3 "line 3 does not name path:line"
-                    | None -> ()
-                | None -> ()
+                // An unsafe id never becomes part of a path, frozen or not.
+                if frozen && not (isLogIdValid row.Id) then
+                    add "MUT.log-name" row.EvidencePath row.Line "mutation id must be a safe file name"
+                elif frozen then
+                    // Fail closed: a frozen row whose two `.txt` logs are manifested is a v1 row; every other
+                    // frozen row is v2 and must carry its descriptor plus the v2 log names for its log kind.
+                    let v1Relative color = row.GoalStem + "/mutations/" + row.Id + "." + color + ".txt"
 
-                match redLog, greenLog with
-                | Some red, Some green ->
-                    let commitMismatch =
-                        match red.Commit, green.Commit with Some left, Some right -> left <> right | _ -> false
-                    let commandMismatch =
-                        match red.Command, green.Command with Some left, Some right -> left <> right | _ -> false
-                    let specMismatch =
-                        match red.Spec, green.Spec with Some left, Some right -> left.Trim() <> right.Trim() | _ -> false
-                    if commitMismatch || commandMismatch || specMismatch then
-                        add "MUT.header-mismatch" green.RelativePath 1 "green commit/command/restored must match the red log"
-                | _ -> ()
+                    let isV1Row =
+                        manifest.ContainsKey(EvidenceDirectory + "/" + v1Relative "red")
+                        && manifest.ContainsKey(EvidenceDirectory + "/" + v1Relative "green")
 
-                let cites = splitCites row.Test |> List.map parseCite
-                for cite in cites do
-                    if not cite.Valid then
-                        add "MUT.test-name" row.EvidencePath row.Line (sprintf "cite '%s' does not match the test name grammar" cite.Raw)
+                    if isV1Row then
+                        for color, cell in [ "red", row.RedCell; "green", row.GreenCell ] do
+                            let expected = v1Relative color
+
+                            match cell.Links with
+                            | [ target ] when target = expected ->
+                                let resolved = EvidenceDirectory + "/" + target
+                                cited.Add resolved |> ignore
+                                if not (File.Exists(Path.Combine(root, resolved))) then
+                                    add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
+                            | _ ->
+                                add "MUT.log-name" row.EvidencePath row.Line
+                                    (sprintf "log link must be '%s' relative to docs/evidence" expected)
                     else
-                        match cite.Harness with
-                        | Some caseName ->
-                            match redLog with
-                            | Some red ->
-                                let failed = harnessResults red.Output |> hasOnlyStatus "FAIL" caseName
-                                if not failed then
-                                    add "MUT.red-not-failed" red.RelativePath 0 (sprintf "no 'FAIL %s' line in the red log" caseName)
-                            | None -> ()
-                            match greenLog with
-                            | Some green ->
-                                let passed = harnessResults green.Output |> hasOnlyStatus "PASS" caseName
-                                if not passed then
-                                    add "MUT.green-not-passed" green.RelativePath 0 (sprintf "no 'PASS %s' line in the green log" caseName)
-                            | None -> ()
-                        | None ->
-                            let namespaceName = Option.defaultValue "" cite.NamespaceName
-                            let className = Option.defaultValue "" cite.ClassName
-                            let methodName = Option.defaultValue "" cite.MethodName
-                            let display = Option.defaultValue methodName cite.Display
-                            match redLog with
-                            | Some red ->
-                                let results = tunitResults red.Output
-                                if cite.Args.IsNone then
-                                    let parameterized = results |> List.exists (fun (_, name) -> name.StartsWith(methodName + "(", ord))
-                                    if parameterized then
-                                        add "MUT.test-name" row.EvidencePath row.Line (sprintf "cite '%s' omits args for a parameterized test" cite.Raw)
-                                match cite.Args with
-                                | Some _ ->
-                                    if not (results |> List.exists (fun (_, name) -> name = display)) then
-                                        add "MUT.test-name" row.EvidencePath row.Line
-                                            (sprintf "cite args '%s' do not match any display name in the red log" display)
-                                | None -> ()
-                                let confirmed =
-                                    (match red.Command with
-                                     | Some command ->
-                                         match filterValue command with
-                                         | Some filter -> filterConfirmsClass filter namespaceName className
-                                         | None -> false
-                                     | None -> false)
-                                    || stackFrameConfirms red.Output namespaceName className methodName display
-                                if not confirmed then
-                                    add "MUT.test-name" row.EvidencePath row.Line
-                                        (sprintf "class %s.%s is not confirmed by the filter or a stack frame" namespaceName className)
-                                let failed = hasOnlyStatus "failed" display results
-                                if not failed then
-                                    add "MUT.red-not-failed" red.RelativePath 0 (sprintf "no 'failed %s' line in the red log" display)
-                            | None -> ()
-                            match greenLog with
-                            | Some green ->
-                                let passed = tunitResults green.Output |> hasOnlyStatus "passed" display
-                                if not passed then
-                                    add "MUT.green-not-passed" green.RelativePath 0 (sprintf "no 'passed %s' line in the green log" display)
-                            | None -> ()
+                        let descriptorRelative = EvidenceDirectory + "/" + row.GoalStem + "/mutations/" + row.Id + ".json"
+                        let required = ResizeArray<string>([ descriptorRelative ])
 
-                match redLog with
-                | Some red when red.FormatErrors.IsEmpty ->
-                    match summaryProblem red.Output (Option.defaultValue "" red.Command) Red with
-                    | Some message -> add "MUT.red-not-failed" red.RelativePath 0 message
-                    | _ -> ()
-                | _ -> ()
-                match greenLog with
-                | Some green when green.FormatErrors.IsEmpty ->
-                    match summaryProblem green.Output (Option.defaultValue "" green.Command) Green with
-                    | Some message -> add "MUT.green-not-passed" green.RelativePath 0 message
-                    | _ -> ()
-                | _ -> ()
+                        for color, cell in [ "red", row.RedCell; "green", row.GreenCell ] do
+                            let expected = row.GoalStem + "/mutations/" + row.Id + logSuffix kind color
 
-                match redLog, greenLog with
-                | Some red, Some green when findings.Count = before &&
-                    not (tableFindings |> List.exists (fun item ->
-                        item.Path = row.EvidencePath || item.Path = red.RelativePath || item.Path = green.RelativePath)) ->
-                    match cleanRows.TryGetValue red.RelativePath with
-                    | true, owners -> owners.Add row
-                    | false, _ -> cleanRows.[red.RelativePath] <- ResizeArray([ row ])
-                | _ -> ()
+                            match cell.Links with
+                            | [ target ] when target = expected -> required.Add(EvidenceDirectory + "/" + target)
+                            | _ ->
+                                add "MUT.log-name" row.EvidencePath row.Line
+                                    (sprintf "log link must be '%s' relative to docs/evidence" expected)
 
-        // Orphan logs under docs/evidence/*/mutations/.
-        let evidenceRoot = Path.Combine(root, EvidenceDirectory.Replace('/', Path.DirectorySeparatorChar))
-        if Directory.Exists evidenceRoot then
-            for file in Directory.EnumerateFiles(evidenceRoot, "*", SearchOption.AllDirectories) |> Seq.sort do
-                let relative = Path.GetRelativePath(root, file).Replace('\\', '/')
-                let parts = relative.Split('/')
-                if parts.Length >= 4 && parts.[parts.Length - 2] = "mutations" then
-                    let goalDirectory = parts.[2]
-                    let legacyKey = goalDirectory + ".md"
-                    if not (legacy.Contains legacyKey) && not (cited.Contains relative) then
-                        add "MUT.orphan-log" relative 0 "log file is not cited by any mutation-proof row"
-
-        let redLogs =
-            if not (Directory.Exists evidenceRoot) then []
-            else
-                Directory.EnumerateFiles(evidenceRoot, "*.red.txt", SearchOption.AllDirectories)
-                |> Seq.map (fun path -> Path.GetRelativePath(root, path).Replace('\\', '/'))
-                |> Seq.filter (fun path ->
-                    let parts = path.Split('/')
-                    parts.Length < 4 || not (legacy.Contains(parts.[2] + ".md")))
-                |> Seq.sort
-                |> Seq.choose (fun path -> loadLog path Red)
-                |> Seq.toList
-        let logId (log: ParsedLog) =
-            let name = Path.GetFileName log.RelativePath
-            name.Substring(0, name.Length - ".red.txt".Length)
-        let distinct values = Set.count (Set.ofList values) = List.length values
-        let owner (log: ParsedLog) =
-            match cleanRows.TryGetValue log.RelativePath with
-            | true, rows when rows.Count = 1 -> Some rows.[0]
-            | _ -> None
-        let admissible logs ids =
-            let owners = logs |> List.map owner
-            let rows = owners |> List.choose id
-            rows.Length = logs.Length
-            && (rows |> List.map (fun row -> row.EvidencePath) |> Set.ofList |> Set.count) = 1
-            && distinct (logs |> List.map (fun log -> Option.bind parsePathLineSpec log.Spec))
-            && distinct (logs |> List.map (fun log -> log.Old, log.New))
-            && List.forall2 (fun (log: ParsedLog) row ->
-                let annotation = sharedResult.Match row.Result
-                annotation.Success && annotation.Groups.[1].Value <> row.Id
-                && List.contains annotation.Groups.[1].Value ids
-                && (match splitCites row.Test |> List.map parseCite, failedResults log.Output with
-                    | [ cite ], [ ("FAIL", name) ] -> cite.Harness = Some name
-                    | [ cite ], [ ("failed", name) ] -> cite.Display = Some name && summaryFailed log.Output = Some 1
-                    | _ -> false)) logs rows
-        for _, logs in redLogs |> List.groupBy (fun log -> resultSignature log.Output) do
-            let ids = logs |> List.map logId |> List.distinct
-            if ids.Length > 1 then
-                if admissible logs ids then notes.Add(sprintf "INFO shared-signature %s" (String.concat ", " ids))
+                        for relative in required do
+                            cited.Add relative |> ignore
+                            if not (File.Exists(Path.Combine(root, relative))) then
+                                add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" relative)
                 else
-                    for log in logs do
-                        add "MUT.duplicate-output" log.RelativePath 0
-                            (sprintf "same red signature as another id in [%s]" (String.concat ", " ids))
-            else
-                for log in logs do
-                    match owner log with
-                    | Some row when sharedResult.IsMatch row.Result ->
-                        add "MUT.duplicate-output" log.RelativePath 0 "shared-signature does not name a colliding log"
+                    let descriptorRelative = EvidenceDirectory + "/" + row.GoalStem + "/mutations/" + row.Id + ".json"
+                    let descriptorFull = Path.Combine(root, descriptorRelative)
+                    let descriptor =
+                        if isLogIdValid row.Id then
+                            cited.Add descriptorRelative |> ignore
+                            readDescriptor descriptorFull
+                        else
+                            Error "mutation id must be a safe file name"
+
+                    let redResolved = resolveLogCell row kind "red" row.RedCell add cited
+                    let greenResolved = resolveLogCell row kind "green" row.GreenCell add cited
+
+                    let redPath = redResolved |> Option.map (fun value -> Path.Combine(root, value))
+                    let greenPath = greenResolved |> Option.map (fun value -> Path.Combine(root, value))
+
+                    for resolved in [ redResolved; greenResolved ] |> List.choose id do
+                        if not (File.Exists(Path.Combine(root, resolved))) then
+                            add "MUT.log-missing" row.EvidencePath row.Line (sprintf "cited log '%s' does not exist" resolved)
+
+                    match redResolved with
+                    | Some resolved -> checkSize (Path.Combine(root, resolved)) (fun rule line message -> add rule resolved line message)
+                    | None -> ()
+
+                    match greenResolved with
+                    | Some resolved -> checkSize (Path.Combine(root, resolved)) (fun rule line message -> add rule resolved line message)
+                    | None -> ()
+
+                    if File.Exists descriptorFull then
+                        checkSize descriptorFull (fun rule line message -> add rule descriptorRelative line message)
+
+                    match descriptor with
+                    | Ok value ->
+                        let expected = sprintf "%s:%d" value.Mutation.Path value.Mutation.Line
+
+                        if not (List.contains expected row.MutationCodes) then
+                            add "MUT.mutation-cell" row.EvidencePath row.Line
+                                (sprintf "Mutation cell must carry the code span '%s'" expected)
+                    | Error _ -> ()
+
+                    match descriptor with
+                    | Error message -> add "MUT.format" descriptorRelative 0 message
+                    | Ok value ->
+                        if not (mutationPathAllowed root value.Mutation.Path) then
+                            add "MUT.single-change" descriptorRelative 0
+                                (sprintf "mutation path '%s' must be repo-relative under src/, tools/, tests/, .harness/ or bench/" value.Mutation.Path)
+
+                        if value.Mutation.Old = value.Mutation.New then
+                            add "MUT.single-change" descriptorRelative 0 "mutation replaces a line with itself (old == new)"
+
+                        if value.Restored.Path <> value.Mutation.Path || value.Restored.Line <> value.Mutation.Line then
+                            add "MUT.header-mismatch" descriptorRelative 0 "restored path/line must match the mutation path/line"
+
+                        if mutationPathAllowed root value.Mutation.Path then
+                            let path = value.Mutation.Path
+                            let line = value.Mutation.Line
+                            let oldLine = value.Mutation.Old
+
+                            if isAncestor root value.Commit then
+                                if not (blameLineIs root value.Commit path line oldLine) then
+                                    add "MUT.old-text" descriptorRelative 0
+                                        (sprintf "line %d of %s at %s is not the logged old line" line path value.Commit)
+                            else
+                                let headMatches =
+                                    if isRepoRoot root then blameLineIs root "HEAD" path line oldLine
+                                    else workingLineIs root path line oldLine
+
+                                if headMatches then fallbackRows <- fallbackRows + 1
+                                else
+                                    add "MUT.commit-unknown" descriptorRelative 0
+                                        (sprintf "commit %s is not an ancestor of HEAD and %s:%d does not hold the logged old line at HEAD" value.Commit path line)
+
+                    let redData =
+                        match redPath with
+                        | Some path when File.Exists path ->
+                            match loadLog path kind with
+                            | Ok data ->
+                                let relative = redResolved |> Option.defaultValue ""
+                                redInfos.Add(row, relative, data)
+                                Some(Ok data)
+                            | Error message ->
+                                add "MUT.format" (redResolved |> Option.defaultValue "") 0 message
+                                Some(Error message)
+                        | _ -> None
+
+                    let greenData =
+                        match greenPath with
+                        | Some path when File.Exists path ->
+                            match loadLog path kind with
+                            | Ok data -> Some(Ok data)
+                            | Error message ->
+                                add "MUT.format" (greenResolved |> Option.defaultValue "") 0 message
+                                Some(Error message)
+                        | _ -> None
+
+                    let citePresent (cite: string) (data: LogData) : bool =
+                        match data with
+                        | TrxData summary ->
+                            summary.Results |> List.exists (fun item -> citeMatches "trx" cite (TestTrx.fullName item))
+                        | HarnessData cases ->
+                            cases |> List.exists (fun item -> citeMatches "harness" cite item.Name)
+
+                    let testData = redData |> Option.bind (function Ok data -> Some data | Error _ -> None)
+                    let testData =
+                        match testData with
+                        | Some data -> Some data
+                        | None -> greenData |> Option.bind (function Ok data -> Some data | Error _ -> None)
+
+                    match testData with
+                    | Some data when not (citePresent row.Test data) ->
+                        add "MUT.test-name" row.EvidencePath row.Line
+                            (sprintf "cite '%s' does not match any test in the log" row.Test)
                     | _ -> ()
-        findings.AddRange(lifecycleFindings root (goalTableRows root) headStems mergedIds)
-        let sorted = findings |> Seq.sortBy (fun item -> item.Path, item.Line, item.Rule) |> Seq.toList
-        { Base = baseInfo; Notes = List.ofSeq notes @ warningsFor root baseInfo headStems
-          FallbackRows = fallbackRows; CanonicalTables = canonicalTables; RedRows = redRows; Findings = sorted }
+
+                    match redData with
+                    | Some(Ok data) ->
+                        match data with
+                        | TrxData summary ->
+                            if summary.Failed <= 0 || not (TestTrx.hasFailed summary row.Test) then
+                                add "MUT.red-not-failed" (redResolved |> Option.defaultValue "") 0
+                                    (sprintf "red TRX has no failed result for '%s'" row.Test)
+                        | HarnessData cases ->
+                            let failsAllCases = cases |> List.exists harnessFailed
+                            let citedFails = cases |> List.exists (fun item -> citeMatches "harness" row.Test item.Name && harnessFailed item)
+
+                            if not failsAllCases || not citedFails then
+                                add "MUT.red-not-failed" (redResolved |> Option.defaultValue "") 0
+                                    (sprintf "red self-test log has no failed case for '%s'" row.Test)
+                    | _ -> ()
+
+                    match greenData with
+                    | Some(Ok data) ->
+                        match data with
+                        | TrxData summary ->
+                            if not (TestTrx.completedClean summary) || not (TestTrx.hasPassed summary row.Test) then
+                                add "MUT.green-not-passed" (greenResolved |> Option.defaultValue "") 0
+                                    (sprintf "green TRX is not a completed clean run with a passed result for '%s'" row.Test)
+                        | HarnessData cases ->
+                            let allPass = cases |> List.forall harnessPassed
+                            let citedPass = cases |> List.exists (fun item -> citeMatches "harness" row.Test item.Name && harnessPassed item)
+
+                            if not allPass || not citedPass then
+                                add "MUT.green-not-passed" (greenResolved |> Option.defaultValue "") 0
+                                    (sprintf "green self-test log has no passed case for '%s'" row.Test)
+                    | _ -> ()
+
+                    if findings.Count = before then
+                        match redResolved with
+                        | Some resolved ->
+                            let hasTableFinding =
+                                tableFindings
+                                |> List.exists (fun item ->
+                                    item.Path = row.EvidencePath
+                                    || item.Path = resolved
+                                    || match greenResolved with
+                                       | Some green -> green = item.Path
+                                       | None -> false)
+
+                            if not hasTableFinding then
+                                match cleanRows.TryGetValue resolved with
+                                | true, owners -> owners.Add row
+                                | _ -> cleanRows.[resolved] <- ResizeArray([ row ])
+                        | None -> ()
+
+        let ownerOf (relative: string) : Row option =
+            match cleanRows.TryGetValue relative with
+            | true, owners when owners.Count = 1 -> Some owners.[0]
+            | _ -> None
+
+        let singleFailedCite (row: Row) (data: LogData) : bool =
+            match data with
+            | TrxData summary ->
+                let failed =
+                    summary.Results
+                    |> List.filter (fun item -> String.Equals(item.Outcome, "Failed", StringComparison.Ordinal))
+                    |> List.map TestTrx.fullName
+
+                summary.Failed = 1 && failed = [ row.Test ]
+            | HarnessData cases ->
+                let failed =
+                    cases
+                    |> List.filter harnessFailed
+                    |> List.map (fun item -> "harness:" + item.Name)
+
+                failed = [ row.Test ]
+
+        let distinctDescriptors (rows: Row list) : bool =
+            let read row =
+                let descriptorRelative = EvidenceDirectory + "/" + row.GoalStem + "/mutations/" + row.Id + ".json"
+
+                match readDescriptor (Path.Combine(root, descriptorRelative)) with
+                | Ok value -> Some(value.Mutation.Path, value.Mutation.Line, value.Mutation.Old, value.Mutation.New)
+                | Error _ -> None
+
+            let values = rows |> List.choose read
+            values.Length = rows.Length
+            && (values |> List.map (fun (path, line, _, _) -> path, line) |> List.distinct |> List.length) = rows.Length
+            && (values |> List.map (fun (_, _, oldLine, newLine) -> oldLine, newLine) |> List.distinct |> List.length) = rows.Length
+
+        let admissible (entries: (Row * string * LogData) list) : bool =
+            let rows = entries |> List.map (fun (row, _, _) -> row)
+            let groupIds = rows |> List.map (fun row -> row.Id) |> Set.ofList
+
+            rows.Length = entries.Length
+            && entries
+               |> List.forall (fun (row, relative, _) ->
+                   match ownerOf relative with
+                   | Some owner -> owner.Id = row.Id && owner.EvidencePath = row.EvidencePath
+                   | None -> false)
+            && (rows |> List.map (fun row -> row.EvidencePath) |> List.distinct |> List.length) = 1
+            && distinctDescriptors rows
+            && entries
+               |> List.forall (fun (row, _, _) ->
+                   match sharedTarget groupIds row.Result with
+                   | Some target -> not (String.Equals(target, row.Id, StringComparison.Ordinal))
+                   | None -> false)
+            && entries |> List.forall (fun (row, _, data) -> singleFailedCite row data)
+
+        for group in redInfos |> Seq.groupBy (fun (_, _, data) -> logSignature data) do
+            let _, entries = group
+            let entryList = List.ofSeq entries
+            let rows = entryList |> List.map (fun (row, _, _) -> row)
+            let groupIds = rows |> List.map (fun row -> row.Id) |> List.distinct
+
+            if groupIds.Length > 1 then
+                if admissible entryList then
+                    notes.Add(sprintf "INFO shared-signature %s" (String.concat ", " groupIds))
+                else
+                    for row, relative, _ in entryList do
+                        findings.Add(
+                            finding "MUT.duplicate-output" relative 0
+                                (sprintf "same red signature as another id in [%s]" (String.concat ", " groupIds))
+                        )
+            else
+                for row, relative, _ in entryList do
+                    if (sharedTarget ids row.Result).IsSome then
+                        findings.Add(
+                            finding "MUT.duplicate-output" relative 0
+                                "shared-signature does not name a colliding log"
+                        )
+
+        // Orphan logs and descriptors under docs/evidence/*/mutations/.
+        for relative in evidenceFiles do
+            if isMutationFile relative then
+                let goalDirectory = mutationGoalDirectory relative
+                let legacyKey = goalDirectory + ".md"
+
+                if not (legacy.Contains legacyKey) && not (cited.Contains relative) then
+                    findings.Add(finding "MUT.orphan-log" relative 0 "file is not cited by any mutation-proof row")
+
+        findings.AddRange(lifecycleFindings root designRows goalEntries headStems mergedStems)
+
+        let sorted =
+            findings
+            |> Seq.distinctBy (fun item -> item.Rule, item.Path, item.Line, item.Message)
+            |> Seq.sortBy (fun item -> item.Path, item.Line, item.Rule)
+            |> Seq.toList
+
+        { Base = baseInfo
+          Notes = List.ofSeq notes @ warningsFor root baseInfo headStems
+          FallbackRows = fallbackRows
+          CanonicalTables = canonicalTables
+          RedRows = redRows
+          Findings = sorted }
 
     let scan (root: string) : EvidenceFinding list = (scanCore root).Findings
+
+    /// The `INFO`/`WARN` notes the scan derived (a self-test reads one by exact equality).
+    let notes (root: string) : string list = (scanCore root).Notes
 
     let summary (root: string) : string =
         let state = scanCore root
         let baseInfo = state.Base
+
         let basePart =
             match baseInfo.MergeBase with
             | Some merge ->
@@ -530,7 +779,12 @@ module EvidenceGuard =
                 match baseInfo.EnvError with
                 | Some message -> sprintf "evidence base unresolved: %s" message
                 | None -> "WARN evidence base unresolved; nothing frozen"
+
         let parts =
-            [ basePart; sprintf "%d canonical table(s)" state.CanonicalTables; sprintf "%d red row(s)" state.RedRows
-              sprintf "INFO %d rows accepted via HEAD-line fallback" state.FallbackRows ] @ state.Notes
+            [ basePart
+              sprintf "%d canonical table(s)" state.CanonicalTables
+              sprintf "%d red row(s)" state.RedRows
+              sprintf "INFO %d rows accepted via HEAD-line fallback" state.FallbackRows ]
+            @ state.Notes
+
         String.Join("; ", parts)

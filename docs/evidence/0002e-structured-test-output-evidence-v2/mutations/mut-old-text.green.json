@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-old-text","passed":true,"notRun":false,"rule":"MUT.old-text","ms":54122,"rules":["MUT.old-text"],"detail":"MUT.old-text"}]}

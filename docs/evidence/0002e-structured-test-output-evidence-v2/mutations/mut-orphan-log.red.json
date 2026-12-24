@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-orphan-log","passed":false,"notRun":false,"rule":"MUT.orphan-log","ms":55533,"rules":["MUT.orphan-log"],"detail":"0 findings"}]}

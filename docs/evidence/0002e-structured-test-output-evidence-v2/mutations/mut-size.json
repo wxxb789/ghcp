@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-size --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-size.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 193,
+    "old": "        if size > 262144L then",
+    "new": "        if size > 2621440L then"
+  },
+  "restored": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 193
+  }
+}

@@ -27,6 +27,7 @@ public static class TestEgressReportWriter
             writer.WriteString("assembly", report.Assembly);
             writer.WriteString("detector", report.Detector);
             writer.WriteString("self_check", report.SelfCheck);
+            writer.WriteBoolean("blind", report.Blind);
             writer.WriteNumber("connects_total", report.ConnectsTotal);
             writer.WriteNumber("loopback_connects", report.LoopbackConnects);
             writer.WriteNumber("dns_lookups", report.DnsLookups);
@@ -45,6 +46,26 @@ public static class TestEgressReportWriter
                 WriteNullableString(writer, "error", violation.Error);
                 writer.WriteNumber("elapsed_ms", violation.ElapsedMs);
                 writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteStartArray("sealViolations");
+
+            foreach (var violation in report.SealViolations)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("test", violation.Test);
+                writer.WriteString("address", violation.Address);
+                writer.WriteBoolean("completed", violation.Completed);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteStartArray("printed");
+
+            foreach (var line in report.Printed)
+            {
+                writer.WriteStringValue(line);
             }
 
             writer.WriteEndArray();

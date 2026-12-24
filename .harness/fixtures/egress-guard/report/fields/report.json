@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "assembly": "Ghcp.CodecTests",
+  "detector": "activity",
+  "self_check": "passed",
+  "blind": true,
+  "connects_total": 2,
+  "loopback_connects": 1,
+  "dns_lookups": 0,
+  "pending_connects": 0,
+  "violations": [],
+  "sealViolations": [
+    {
+      "test": "Ghcp.CodecTests.ExampleTests.Case",
+      "address": "192.0.2.1:9",
+      "completed": true
+    }
+  ],
+  "printed": [
+    "EGRESS one"
+  ]
+}

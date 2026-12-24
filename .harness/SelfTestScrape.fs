@@ -186,6 +186,13 @@ module WrapperFunction =
 module ToLower =
     let f (value: string) = value.ToLowerInvariant()
 """
+                  "visualbasic.fs", """namespace ScrapeUse
+module VisualBasic =
+    let f (text: string) =
+        use reader = new System.IO.StringReader(text)
+        use parser = new Microsoft.VisualBasic.FileIO.TextFieldParser(reader)
+        parser.EndOfData
+"""
                 ]
 
             for name, content in files do
@@ -211,7 +218,8 @@ module ToLower =
               "readline-override", "reader_override.fs"
               "bytes-indexof", "bytes_indexof.fs"
               "type-gettype", "type_gettype.fs"
-              "wrapper-function", "wrapper_function.fs" ]
+              "wrapper-function", "wrapper_function.fs"
+              "visualbasic", "visualbasic.fs" ]
 
         [ for caseName, fileName in cases do
               yield "scrape.use." + caseName, [ "SCRAPE.use" ], lazy (cleanCheck findings.Value && anyRuleFile findings.Value fileName "SCRAPE.use", fileName)

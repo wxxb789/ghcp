@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter trx-counters.failed --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/trx-failed-check.red.json",
+  "mutation": {
+    "path": ".harness/TrxCounters.fs",
+    "line": 243,
+    "old": "            if counters.Failed > 0 then",
+    "new": "            if counters.Failed > 1 then"
+  },
+  "restored": {
+    "path": ".harness/TrxCounters.fs",
+    "line": 243
+  }
+}

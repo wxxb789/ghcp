@@ -14,7 +14,6 @@ module DeprecatedFieldGuard =
     open System.IO
     open System.Text
     open System.Text.Json
-    open Microsoft.VisualBasic.FileIO
 
     type DeprecatedFinding =
         { Rule: string
@@ -500,6 +499,34 @@ module DeprecatedFieldGuard =
           Detail = detail
           Scope = sprintf "%d capture files, %d upstream requests (%s)" scan.Files scan.Requests detail }
 
+    /// Drops one trailing CR (a CRLF line ending), even when the line also holds an earlier CR.
+    let private stripTrailingCr (bytes: ReadOnlySpan<byte>) : ReadOnlySpan<byte> =
+        let mutable lineReader = SequenceReader<byte>(ReadOnlySequence<byte>(bytes.ToArray()))
+        if lineReader.Length > 0L then
+            lineReader.Advance(lineReader.Length - 1L)
+            if lineReader.IsNext(13uy, false) then bytes.Slice(0, bytes.Length - 1)
+            else bytes
+        else bytes
+
+    /// Split a UTF-8 JSONL capture file into physical lines via `SequenceReader<byte>` (the same BCL
+    /// tokenizer used for `parseRulePath` and `decodeEscapedProperty`), stripping an optional UTF-8 BOM
+    /// on line 1 so a malformed JSON record cannot swallow the next record.
+    let private readUtf8PhysicalLines (filePath: string) : string list =
+        let raw = File.ReadAllBytes filePath
+        let lines = ResizeArray<string>()
+        let mutable reader = SequenceReader<byte>(ReadOnlySequence<byte>(raw))
+        let bom = ReadOnlySpan<byte>([| 0xEFuy; 0xBBuy; 0xBFuy |])
+        reader.IsNext(bom, true) |> ignore
+        let mutable span = ReadOnlySpan<byte>()
+
+        while reader.TryReadTo(&span, 10uy, true) do
+            lines.Add(Encoding.UTF8.GetString(stripTrailingCr span))
+
+        if not reader.End then
+            lines.Add(Encoding.UTF8.GetString(stripTrailingCr reader.UnreadSpan))
+
+        List.ofSeq lines
+
     let private scanCaptureScopesFrom
         (rulesResult: Result<(DeprecatedRule * string list) list, DeprecatedFinding>)
         (baseDirectory: string)
@@ -537,11 +564,9 @@ module DeprecatedFieldGuard =
                         Path.GetRelativePath(baseFullPath, Path.GetFullPath file) |> MockCaptures.displayPath
 
                     // Use physical lines so a malformed JSON record cannot swallow the next record.
-                    use records = new TextFieldParser(file)
-                    let mutable line = records.ReadLine()
                     let mutable lineNumber = 0
 
-                    while not (isNull line) do
+                    for line in readUtf8PhysicalLines file do
                         lineNumber <- lineNumber + 1
 
                         if not (String.IsNullOrWhiteSpace line) then
@@ -634,8 +659,6 @@ module DeprecatedFieldGuard =
                                           Path = relativeName
                                           Line = lineNumber
                                           Message = "a captured request record has a string that is not valid UTF-16" }
-
-                        line <- records.ReadLine()
 
                 totalRequests <- totalRequests + requests
                 sourceResults.Add { Name = name; Files = files.Length; Requests = requests }

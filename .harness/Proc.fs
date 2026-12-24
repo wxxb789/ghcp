@@ -3,11 +3,13 @@ namespace Ghcp.Harness
 module Proc =
 
     open System
+    open System.Buffers
     open System.Diagnostics
     open System.IO
     open System.Net
     open System.Net.Sockets
     open System.Runtime.InteropServices
+    open System.Security.Cryptography
     open System.Text
     open System.Threading
     open System.Threading.Tasks
@@ -173,8 +175,12 @@ module Proc =
         let isExpected expected = String.Equals(path, expected, comparison)
         let valid =
             not (isNull parent)
-            && (if shippedRids.Contains parent.Name then
+            && (if shippedRids.Contains parent.Name && not (isNull parent.Parent) && parent.Parent.Name = "publish" then
                     isExpected (Path.Combine(root, "artifacts", "publish", parent.Name, "ghcp" + suffix))
+                elif not (isNull parent.Parent) && parent.Parent.Name = "aot-tests" && shippedRids.Contains parent.Name then
+                    isExpected (Path.Combine(root, "artifacts", "aot-tests", parent.Name, "Ghcp.CodecTests" + suffix))
+                elif not (isNull parent.Parent) && parent.Parent.Name = "test-egress-canary" && shippedRids.Contains parent.Name then
+                    isExpected (Path.Combine(root, "artifacts", "test-egress-canary", parent.Name, "Ghcp.TestEgress.Canary" + suffix))
                 elif not (isNull parent.Parent) && shippedRids.Contains parent.Parent.Name then
                     [ "ghcp-mock"; "ghcp-load" ]
                     |> List.exists (fun name ->
@@ -371,6 +377,98 @@ module Proc =
         (arguments: string list)
         : ProcessResult =
         runCapture workingDirectory environment (Some defaultCaptureTimeout) executable arguments
+
+    /// SHA-256 of each `git cat-file --batch` blob, read as raw bytes: the reply header `<oid> <type> <size>` is
+    /// parsed as bytes and exactly the blob's `<size>` bytes are hashed, so an invalid or truncated UTF-8 encoding
+    /// can never change a digest. A missing object maps to "". The git arguments are constant; only the revspecs
+    /// travel on stdin.
+    let gitBlobSha256 (workingDirectory: string) (revspecs: string list) : (string * string) list =
+        if revspecs.IsEmpty then []
+        else
+            let info = startInfo "git" [ "cat-file"; "--batch" ] workingDirectory true []
+            info.RedirectStandardInput <- true
+            use proc = new Process()
+            proc.StartInfo <- info
+            if not (proc.Start()) then failwith "failed to start git cat-file --batch"
+
+            let writer = new StreamWriter(proc.StandardInput.BaseStream, utf8, 1024, true)
+
+            try
+                let stream = proc.StandardOutput.BaseStream
+
+                let readHeader () =
+                    // Header ends at LF: `<oid> <type> <size>` or `<revspec> missing`. Parse from the end
+                    // after the last space so a revspec containing spaces cannot shift fields, and match
+                    // `missing` on the exact token bytes rather than a single byte.
+                    let tail = ResizeArray<byte>(16)
+                    let mutable ended = false
+                    let mutable b = stream.ReadByte()
+
+                    while not ended && b >= 0 do
+                        if b = 10 then ended <- true
+                        elif b = 32 then tail.Clear()
+                        else
+                            tail.Add(byte b)
+
+                        if not ended then
+                            b <- stream.ReadByte()
+
+                    if not ended then None
+                    else
+                        let token = Encoding.ASCII.GetString(tail.ToArray())
+                        if String.Equals(token, "missing", StringComparison.Ordinal) then
+                            Some(true, 0)
+                        else
+                            match Int32.TryParse(token, Globalization.NumberStyles.None, Globalization.CultureInfo.InvariantCulture) with
+                            | true, size when size >= 0 && size <= 16 * 1024 * 1024 -> Some(false, size)
+                            | _ -> failwithf "git cat-file header tail '%s' is invalid" token
+
+                let readBlobDigest size =
+                    // Hash while reading: no full-blob buffer, so the exact bytes are consumed once.
+                    use hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256)
+                    let buffer = ArrayPool<byte>.Shared.Rent 65536
+
+                    try
+                        let mutable remaining = size
+
+                        while remaining > 0 do
+                            let count = stream.Read(buffer, 0, Math.Min(buffer.Length, remaining))
+                            if count <= 0 then failwith "git cat-file truncated a blob"
+                            hash.AppendData(buffer, 0, count)
+                            remaining <- remaining - count
+
+                        stream.ReadByte() |> ignore
+                        hash.GetHashAndReset() |> Convert.ToHexString
+                    finally
+                        ArrayPool<byte>.Shared.Return buffer
+
+                let answers = ResizeArray<string * string>()
+
+                for request in revspecs do
+                    writer.WriteLine request
+                    writer.Flush()
+
+                    match readHeader () with
+                    | Some(true, _) -> answers.Add(request, "")
+                    | Some(false, size) -> answers.Add(request, readBlobDigest size)
+                    | None -> failwithf "git cat-file ended before answering %s" request
+
+                List.ofSeq answers
+            finally
+                try
+                    writer.Dispose()
+                with _ ->
+                    ()
+
+                try
+                    proc.Kill true
+                with _ ->
+                    ()
+
+                try
+                    proc.WaitForExit 5000 |> ignore
+                with _ ->
+                    ()
 
     let requireSuccess (label: string) (result: ProcessResult) : unit =
         if result.ExitCode <> 0 then

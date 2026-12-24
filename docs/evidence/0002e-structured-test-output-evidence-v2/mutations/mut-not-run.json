@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-not-run-cites-log --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-not-run.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 418,
+    "old": "                if not (redNotRun && greenNotRun) then",
+    "new": "                if false then"
+  },
+  "restored": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 418
+  }
+}

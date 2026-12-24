@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"test-egress.report-fields","passed":false,"notRun":false,"rule":"","ms":10,"rules":[],"detail":"blind=true seals=[] printed=[\u0022EGRESS one\u0022] connects=2"}]}

@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-header-mismatch-restored-path --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-header-mismatch.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 522,
+    "old": "                        if value.Restored.Path <> value.Mutation.Path || value.Restored.Line <> value.Mutation.Line then",
+    "new": "                        if false then"
+  },
+  "restored": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 522
+  }
+}

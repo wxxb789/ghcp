@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-single-change-same","passed":false,"notRun":false,"rule":"MUT.single-change","ms":53999,"rules":["MUT.single-change"],"detail":"expected [\u0022MUT.single-change\u0022]; got []; findings "}]}

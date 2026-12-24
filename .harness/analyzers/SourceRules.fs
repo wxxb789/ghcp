@@ -8,7 +8,6 @@ module SourceRules =
     open System.Security.Cryptography
     open System.Text
     open System.Text.Json
-    open Microsoft.VisualBasic.FileIO
     open Microsoft.CodeAnalysis
     open Microsoft.CodeAnalysis.CSharp
     open Microsoft.CodeAnalysis.CSharp.Syntax
@@ -41,24 +40,14 @@ module SourceRules =
           Allowed: Set<string>
           Witness: Witness option }
 
-    let private firstField (delimiter: string) (text: string) =
-        use reader = new StringReader(text)
-        use parser = new TextFieldParser(reader)
-        parser.TrimWhiteSpace <- false
-        parser.HasFieldsEnclosedInQuotes <- false
-        parser.SetDelimiters delimiter
-        if parser.EndOfData then None
-        else
-            let fields = parser.ReadFields()
-            if fields.Length > 1 then Some fields[0] else None
-
     let read root =
         use stream = File.OpenRead(Path.Combine(root, ".harness", "source-literal-rules.json"))
         use document = JsonDocument.Parse stream
-        let goalIds = lazy (
-            Directory.EnumerateFiles(Path.Combine(root, "goals"), "*.md")
-            |> Seq.choose (Path.GetFileNameWithoutExtension >> firstField "-")
-            |> Set.ofSeq)
+        let goalExists (goalId: string) =
+            not (String.IsNullOrWhiteSpace goalId)
+            && SyntaxFacts.IsValidIdentifier("Goal" + goalId)
+            && (let options = EnumerationOptions(MatchCasing = MatchCasing.CaseSensitive, IgnoreInaccessible = false, AttributesToSkip = enum<FileAttributes> 0)
+                Directory.EnumerateFiles(Path.Combine(root, "goals"), goalId + "-*.md", options) |> Seq.isEmpty |> not)
         let parse rule =
             let id = text "id" rule
             let values = rule.GetProperty("value")
@@ -95,8 +84,13 @@ module SourceRules =
                 |> Seq.map (fun entry ->
                     let reason = text "reason" entry
                     if String.IsNullOrWhiteSpace reason then invalidOp (id + ": missing allowlist reason")
-                    if kind = TestTimeout && not (firstField ":" reason |> Option.exists (fun goal -> goalIds.Value.Contains goal)) then
-                        invalidOp (id + ": the allowlist reason must start with an existing goal ID, not pre-0007a")
+                    if kind = TestTimeout then
+                        let goal =
+                            match entry.TryGetProperty "goal" with
+                            | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
+                            | _ -> ""
+                        if not (goalExists goal) then
+                            invalidOp (id + ": the allowlist entry must name an existing goal ID in 'goal', not pre-0007a")
                     text "member" entry)
                 |> Set.ofSeq
             let symbolNames =

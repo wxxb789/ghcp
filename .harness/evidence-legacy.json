@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "name": "0001-walking-skeleton.md",
+      "reason": "pre-format, merged",
+      "rejected": []
+    },
+    {
+      "name": "0002-harness-completion.md",
+      "reason": "pre-format, merged",
+      "rejected": []
+    },
+    {
+      "name": "0003-github-auth-token-lifecycle.md",
+      "reason": "pre-format, merged (#6)",
+      "rejected": []
+    },
+    {
+      "name": "0019-m365-broker-chain-winrt.md",
+      "reason": "pre-format mutation table, merged (#8)",
+      "rejected": []
+    },
+    {
+      "name": "m365-auth-aot-spike.md",
+      "reason": "pre-format spike notes, merged",
+      "rejected": []
+    },
+    {
+      "name": "0002b-test-egress-guard.md",
+      "reason": "merged (#11); rejected under 0002c: MUT.format, MUT.commit-unknown",
+      "rejected": [
+        "MUT.format",
+        "MUT.commit-unknown"
+      ]
+    }
+  ]
+}

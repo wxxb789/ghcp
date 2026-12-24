@@ -248,10 +248,11 @@ module MsBuildList =
         |> Array.toList
 
 module GoalStatus =
-    /// The first word after the exact field label, without punctuation stripping.
+    /// The first word after the exact `Status:` field label, without punctuation stripping.
     let firstWord (ParsedText field) : string =
         let words = field.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries ||| StringSplitOptions.TrimEntries)
-        if words.Length >= 2 && words.[0] = "Status:" then words.[1] else ""
+        if words.Length >= 2 && words.[0] = "Status:" then words.[1]
+        else ""
 
     let isKnown = function
         | "Done" | "Ready" | "Blocked" | "Provisional" -> true

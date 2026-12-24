@@ -6,7 +6,6 @@ module SourceLiteralGuard =
     open System.IO
     open System.Text.Json
     open System.Text.Json.Nodes
-    open Microsoft.VisualBasic.FileIO
 
     type Finding = { Rule: string; Path: string; Line: int; Message: string }
     type Report = { Findings: Finding array; Summary: string }
@@ -149,36 +148,23 @@ module SourceLiteralGuard =
                for entry in Set.difference candidate previous do yield "entry removed before the merge base: " + format entry
            | None -> () |]
 
-    let private readFields (delimiter: string) (text: string) =
-        use reader = new StringReader(text)
-        use fields = new TextFieldParser(reader)
-        fields.HasFieldsEnclosedInQuotes <- false
-        fields.TrimWhiteSpace <- false
-        fields.SetDelimiters delimiter
-        let result = if fields.EndOfData then [||] else fields.ReadFields()
-        if not fields.EndOfData then invalidOp "expected a single git history record"
-        result
+    [<Literal>]
+    let private goal0007aMergeCommit = "2846d5561b0d0947c30fb27cb76f8397d0c09e64"
 
-    let private firstAddition (additions: (string * string * bool) seq) =
-        additions |> Seq.tryHead |> Option.bind (fun (sha, subject, ancestor) ->
-            match readFields " " subject |> Array.toList with
-            | "feat:" :: "Goal" :: "0007a" :: _ :: _ when ancestor -> Some sha
-            | _ -> None)
+    let private firstAddition (additions: string seq) =
+        additions
+        |> Seq.tryHead
+        |> Option.filter (fun sha -> String.Equals(sha, goal0007aMergeCommit, StringComparison.OrdinalIgnoreCase))
 
     let private baselineBlob root revision =
         AnalyzerHost.readRevisionFile root revision baselinePath |> Option.map readTimeoutBaseline
 
     let private baselineAdditions root =
         let result = Proc.runCaptureIn root "git" [ "log"; "--full-history"; "--topo-order"; "--reverse"; "--diff-filter=A"
-                                                    "--format=%H%x00%s"; "-z"; "HEAD"; "--"; baselinePath ]
+                                                    "--format=%H"; "-z"; "HEAD"; "--"; baselinePath ]
         requireSuccess "read timeout baseline history" result
-        let records = readFields "\000" result.Stdout
-        if records.Length = 0 then [||]
-        elif records.Length % 2 = 0 || records[records.Length - 1] <> "" then
-            invalidOp "expected NUL-terminated Git commit and subject pairs"
-        else
-            // `git log HEAD` walks only ancestors of HEAD, including HEAD itself.
-            [| for i = 0 to records.Length / 2 - 1 do yield records[i * 2], records[i * 2 + 1], true |]
+        // `git log HEAD` walks only ancestors of HEAD, including HEAD itself.
+        GitZ.records (GitZOutput.fromCapture result) |> List.map RepoPath.value |> List.toArray
 
     let private validateTimeoutBaseline root =
         let working = File.ReadAllText(Path.Combine(root, baselinePath)) |> readTimeoutBaseline
@@ -218,9 +204,7 @@ module SourceLiteralGuard =
         let valid = timeoutBounds None frozen (Some previous) (baselineCommit, previous) |> Array.isEmpty
         let rejects exact original baseSet commit entries =
             not (timeoutBounds exact original baseSet (commit, entries) |> Array.isEmpty)
-        let canonical = "original", "feat: Goal 0007a canonical IR (#42)", true
-        let readdition = "latest", "test: restore previous file", true
-        let history = [ canonical; readdition ] // additions ordered oldest first, as in the actual Git query
+        let history = [ goal0007aMergeCommit; "latest" ] // additions ordered oldest first, as in the actual Git query
         let grown = Set.add added frozen
         [ "test-timeout.allowlist-grow", valid && rejects None frozen (Some grown) baselineCommit grown,
              "an extra entry does not belong to the independently frozen set"
@@ -231,7 +215,7 @@ module SourceLiteralGuard =
              && rejects (Some frozen) frozen None baselineCommit previous,
              "bootstrap requires the pinned commit and exact independent set"
           "test-timeout.baseline-readded",
-             firstAddition history = Some "original" && firstAddition [ readdition ] = None
+             firstAddition history = Some goal0007aMergeCommit && firstAddition [ "latest" ] = None
              && rejects None frozen (Some grown) baselineCommit grown
              && rejects None frozen (Some previous) baselineCommit frozen,
              "oldest eligible addition remains authoritative; the merge base also prevents reintroducing removed entries" ]
@@ -265,7 +249,7 @@ module SourceLiteralGuard =
                 findings.AddRange(checkUnionFixture root result)
                 try Some(validateTimeoutBaseline root)
                 with
-                | :? IOException | :? JsonException | :? InvalidOperationException | :? KeyNotFoundException | :? MalformedLineException as ex ->
+                | :? IOException | :? JsonException | :? InvalidOperationException | :? KeyNotFoundException as ex ->
                     findings.Add(failure "test-timeout-baseline" baselinePath ex.Message)
                     None
         let allowances =

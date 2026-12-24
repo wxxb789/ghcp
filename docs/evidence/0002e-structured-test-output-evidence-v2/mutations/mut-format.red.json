@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-format-command","passed":false,"notRun":false,"rule":"MUT.format","ms":211792,"rules":["MUT.format"],"detail":"expected [\u0022MUT.format\u0022]; got []; findings "}]}

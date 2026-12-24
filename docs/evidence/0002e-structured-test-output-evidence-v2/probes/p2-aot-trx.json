@@ -1,0 +1,33 @@
+{
+  "commit": "373efce0bbdfa2aaaadd5a9c75966aca9293cbca",
+  "rid": "win-x64",
+  "jit": {
+    "total": 3602,
+    "executed": 3601,
+    "passed": 3601,
+    "failed": 0,
+    "notExecuted": 1,
+    "parameterizedCount": 2737,
+    "sampleParameterized": [
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"\\uD800\"}]}, the model catalog has an id that is not valid UTF-16)",
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":\"\\uDC00\"}]}, the model catalog has a name that is not valid UTF-16)",
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":[\"\\uDC00\"]}]}, the model catalog has a name that is not valid UTF-16)"
+    ]
+  },
+  "aot": {
+    "total": 3602,
+    "executed": 3601,
+    "passed": 3601,
+    "failed": 0,
+    "notExecuted": 1,
+    "parameterizedCount": 2737,
+    "sampleParameterized": [
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"\\uD800\"}]}, the model catalog has an id that is not valid UTF-16)",
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":\"\\uDC00\"}]}, the model catalog has a name that is not valid UTF-16)",
+      "ALoneSurrogateInACatalogStringIsAControlledCatalogError({\"data\":[{\"id\":\"m\",\"name\":[\"\\uDC00\"]}]}, the model catalog has a name that is not valid UTF-16)"
+    ]
+  },
+  "totalsEqual": true,
+  "samplesEqual": true,
+  "note": "1 Windows DACL ownership test skips identically in non-elevated local runs (CI runs elevated)."
+}

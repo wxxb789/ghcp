@@ -1,0 +1,1 @@
+{"schema":2,"commit":"1111111111111111111111111111111111111111","command":"dotnet fsi build.fsx self-test","mutation":{"path":"docs/Foo.md","line":1,"old":"let value = 1","new":"let value = 2"},"restored":{"path":"docs/Foo.md","line":1}}

@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"squash-title.accepts-letter-suffix","passed":true,"notRun":false,"rule":"","ms":6,"rules":[],"detail":"parsed=Some \u00220019a\u0022"}]}

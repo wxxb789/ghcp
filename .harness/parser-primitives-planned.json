@@ -1,11 +1,6 @@
 {
   "schema": 1,
   "planned": [
-    { "binding": "EvidenceLifecycle.stemId", "goal": "0002e", "delimiters": ["-"] },
-    { "binding": "GitZ.records", "goal": "0002e", "addCallers": [".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt", ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.warningsFor"] },
-    { "binding": "SquashTitle.parse", "goal": "0002e", "addCallers": [".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalIdsAt", ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.warningsFor"] },
-    { "binding": "ParsedText.ofMarkdigLiteral", "goal": "0002e", "addCallers": [".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.firstStatusWord"] },
-    { "binding": "HarnessList.read", "goal": "0002e", "addCallers": [".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.headFrozenStems"] },
     { "binding": "GitZ.records", "goal": "0002f", "addCallers": [".harness/Repo.fs:Ghcp.Harness.Repo.gitRecords", ".harness/Repo.fs:Ghcp.Harness.Repo.lsFiles"] },
     { "binding": "ParsedText.ofYamlScalar", "goal": "0002f" },
     { "binding": "ParsedText.Unsafe.wrap", "goal": "0002f", "addCallers": [".harness/analyzers/ParsedTextProducers.fs:Ghcp.Harness.ParsedTextProducers::Ghcp.Harness.ParsedText.ofYamlScalar"] },

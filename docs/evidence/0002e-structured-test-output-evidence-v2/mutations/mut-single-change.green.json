@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"evidence-guard.fail-single-change-same","passed":true,"notRun":false,"rule":"MUT.single-change","ms":53254,"rules":["MUT.single-change"],"detail":"expected [\u0022MUT.single-change\u0022]; got [\u0022MUT.single-change\u0022]; findings docs/evidence/sample/mutations/one.json:0:MUT.single-change:mutation replaces a line with itself (old == new)"}]}

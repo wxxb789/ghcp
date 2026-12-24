@@ -14,7 +14,7 @@ module AnalyzerHostBaseline =
         else HostJson.stringProperty "file" entry |> Option.map (fun file -> scope file (HostJson.stringProperty "binding" entry))
 
     let private schedule =
-        [ "EvidenceGuard", "0002e"; "EvidenceLog", "0002e"; "EvidenceLifecycle", "0002e"; "DotNet", "0002e"
+        [ "EvidenceGuard", "0002e"; "EvidenceLifecycle", "0002e"; "DotNet", "0002e"
           "TestEgress", "0002e"; "AotTests", "0002e"; "SelfTestEvidence", "0002e"
           "NamingGuard", "0002f"; "SliceDepsGuard", "0002f"; "CSharpDeclarations", "0002f"; "WorkflowGuard", "0002f"
           "HarnessCompile", "0002f"; "Publish", "0002f"; "Smoke", "0002f"; "SmokeSupport", "0002f"; "SmokeChat", "0002f"
@@ -111,7 +111,7 @@ module AnalyzerHostBaseline =
                         writer.WriteString("member", "Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop")
                         writeTemporary writer "0002f" "temporary parity waiver until WinRT interop header parsing moves to ast-grep"
                         writer.WriteEndObject()
-                        for file in [ ".harness/loc-ratchet.txt"; ".harness/slice-dependencies.txt"; ".harness/evidence-legacy.txt" ] do
+                        for file in [ ".harness/loc-ratchet.txt"; ".harness/slice-dependencies.txt" ] do
                             writer.WriteStartObject()
                             writer.WriteString("channel", "list-format")
                             writer.WriteString("file", file)

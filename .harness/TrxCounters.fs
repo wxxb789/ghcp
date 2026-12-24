@@ -86,7 +86,10 @@ module TrxCounters =
         { ClassName: TypeName
           CodeBase: string
           MethodName: string
-          Outcome: string }
+          Outcome: string
+          TestName: string
+          Message: string
+          TestId: string }
 
     type Report = { Counters: Counters; SummaryOutcome: string; Executed: int; Results: ResultRecord array }
 
@@ -111,6 +114,19 @@ module TrxCounters =
         let root = XDocument.Load(reader).Root
         if isNull root || root.Name <> ns + "TestRun" then invalid "TRX has no TestRun root element: %s" path
         root
+
+    let private readFile (path: string) parse =
+        if not (File.Exists path) then
+            Error(sprintf "TRX file not found: %s" path)
+        else
+            try
+                use reader = XmlReader.Create(path, xmlSettings ())
+                readTestRun path reader |> parse path |> Ok
+            with
+            | :? InvalidDataException as ex -> Error ex.Message
+            | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
+            | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
+            | :? UnauthorizedAccessException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
 
     let ciOriginFile = "ci-run.json"
 
@@ -216,17 +232,9 @@ module TrxCounters =
 
     /// Reads TestRun/ResultSummary/Counters. Invalid input is an Error; failed tests stay in the counters.
     let readSummary (path: string) : Result<Counters, string> =
-        if not (File.Exists path) then
-            Error(sprintf "TRX file not found: %s" path)
-        else
-            try
-                use reader = XmlReader.Create(path, xmlSettings ())
-                let _, _, counters = readTestRun path reader |> readCounterSummary path
-                Ok counters
-            with
-            | :? InvalidDataException as ex -> Error ex.Message
-            | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
-            | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
+        readFile path (fun path root ->
+            let _, _, counters = readCounterSummary path root
+            counters)
 
     /// Reads TestRun/ResultSummary/Counters. Invalid input or a failed test is an Error.
     let read (path: string) : Result<Counters, string> =
@@ -240,24 +248,24 @@ module TrxCounters =
     let passed (path: string) : Result<int, string> =
         read path |> Result.map (fun counters -> counters.Passed)
 
-    /// Reads the testName values of UnitTestResult elements whose outcome is Failed.
-    let failedTestNames (path: string) : Result<string list, string> =
-        if not (File.Exists path) then
-            Error(sprintf "TRX file not found: %s" path)
+    let private errorMessage (result: XElement) =
+        let output = result.Element(ns + "Output")
+        if isNull output then ""
         else
-            try
-                use reader = XmlReader.Create(path, xmlSettings ())
-                let root = readTestRun path reader
-                let results = requireChild path root "Results"
-                Ok
-                    [ for result in results.Elements(ns + "UnitTestResult") do
-                          let outcome = attribute path result "outcome"
-                          if outcome = "Failed" then
-                              yield attribute path result "testName" ]
-            with
-            | :? InvalidDataException as ex -> Error ex.Message
-            | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
-            | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
+            let info = output.Element(ns + "ErrorInfo")
+            if isNull info then ""
+            else
+                let message = info.Element(ns + "Message")
+                if isNull message then "" else message.Value
+
+    /// Reads the testName and `ErrorInfo/Message` of UnitTestResult elements whose outcome is Failed. Only
+    /// `Results` is required, so a report whose summary is inconsistent still names its failures.
+    let failedTestNames (path: string) : Result<(string * string) list, string> =
+        readFile path (fun path root ->
+            let results = requireChild path root "Results"
+            [ for result in results.Elements(ns + "UnitTestResult") do
+                  if attribute path result "outcome" = "Failed" then
+                      yield attribute path result "testName", errorMessage result ])
 
     let private parseClassName path (value: string) =
         let mutable name = Unchecked.defaultof<TypeName>
@@ -304,7 +312,11 @@ module TrxCounters =
                     | true, count -> count + 1
                     | _ -> 1
 
-                executed.Add({ ClassName = className; CodeBase = codeBase; MethodName = methodName; Outcome = outcome })
+                let testName = result.Attribute(XName.Get "testName")
+                executed.Add
+                    { ClassName = className; CodeBase = codeBase; MethodName = methodName; Outcome = outcome
+                      TestName = if isNull testName then "" else testName.Value
+                      Message = errorMessage result; TestId = testId }
             | _ -> invalid "%s has a result without a matching UnitTest definition: %s" path testId
 
         if executed.Count <> counters.Total then
@@ -328,9 +340,8 @@ module TrxCounters =
           Executed = requireCounter path countersElement "executed"
           Results = executed.ToArray() }
 
-    let private readReport (path: string) =
-        use reader = XmlReader.Create(path, xmlSettings ())
-        readTestRun path reader |> parseReport path
+    /// Reads and validates a report without requiring the run to pass or complete.
+    let readReport (path: string) : Result<Report, string> = readFile path parseReport
 
     /// The run-completeness rule every acceptance path shares: a report the runner aborted, or whose
     /// execution count disagrees with its pass count, cannot prove anything however the counters add up.
@@ -348,49 +359,36 @@ module TrxCounters =
     /// the given RID. The skipped method-count map is returned so a JIT and an AOT run must agree on
     /// both the passing count and the skipped count per method.
     let readCompleted (rid: string) (path: string) : Result<Completion, string> =
-        if not (File.Exists path) then
-            Error(sprintf "TRX file not found: %s" path)
-        else
-            try
-                let report = readReport path
-                let counters = report.Counters
-                let skipped = Dictionary<string, int>(StringComparer.Ordinal)
-                let mutable skippedTotal = 0
-                let mutable unexpected = completionError path report
+        readReport path
+        |> Result.bind (fun report ->
+            let counters = report.Counters
+            let skipped = Dictionary<string, int>(StringComparer.Ordinal)
+            let mutable skippedTotal = 0
+            let mutable unexpected = completionError path report
 
-                for result in report.Results do
+            for result in report.Results do
+                match result.Outcome with
+                | "Passed" -> ()
+                | "NotExecuted" when allowsSkip rid result.ClassName.FullName result.MethodName ->
                     let fqn = result.ClassName.FullName + "." + result.MethodName
+                    skippedTotal <- skippedTotal + 1
+                    skipped[fqn] <-
+                        match skipped.TryGetValue fqn with
+                        | true, count -> count + 1
+                        | _ -> 1
+                | outcome when unexpected.IsNone ->
+                    unexpected <- Some(sprintf "%s: %s.%s is %s" path result.ClassName.FullName result.MethodName outcome)
+                | _ -> ()
 
-                    match result.Outcome with
-                    | "Passed" -> ()
-                    | "NotExecuted" when allowsSkip rid result.ClassName.FullName result.MethodName ->
-                        skippedTotal <- skippedTotal + 1
-                        skipped[fqn] <-
-                            match skipped.TryGetValue fqn with
-                            | true, count -> count + 1
-                            | _ -> 1
-                    | outcome ->
-                        if unexpected.IsNone then
-                            unexpected <- Some(sprintf "%s: %s is %s" path fqn outcome)
-
-                match unexpected with
-                | Some message -> Error message
-                | None when counters.Total = 0 -> Error(sprintf "%s: no tests were executed" path)
-                | None when counters.Failed > 0 ->
-                    Printf.ksprintf Error "%s: %d tests failed" path counters.Failed
-                | None when counters.Passed = 0 -> Error(sprintf "%s: no tests were executed" path)
-                | None when counters.Passed + skippedTotal <> counters.Total ->
-                    Printf.ksprintf Error "%s: %d tests did not complete" path (counters.Total - counters.Passed - skippedTotal)
-                | None ->
-                    let skippedMap =
-                        skipped
-                        |> Seq.map (fun kv -> kv.Key, kv.Value)
-                        |> Map.ofSeq
-                    Ok { Counters = counters; Skipped = skippedMap }
-            with
-            | :? InvalidDataException as ex -> Error ex.Message
-            | :? XmlException as ex -> Error(sprintf "TRX is not valid XML: %s: %s" path ex.Message)
-            | :? IOException as ex -> Error(sprintf "TRX cannot be read: %s: %s" path ex.Message)
+            match unexpected with
+            | Some message -> Error message
+            | None when counters.Failed > 0 -> Error(sprintf "%s: %d tests failed" path counters.Failed)
+            | None when counters.Passed = 0 -> Error(sprintf "%s: no tests were executed" path)
+            | None when counters.Passed + skippedTotal <> counters.Total ->
+                Printf.ksprintf Error "%s: %d tests did not complete" path (counters.Total - counters.Passed - skippedTotal)
+            | None ->
+                let skippedMap = skipped |> Seq.map (fun kv -> kv.Key, kv.Value) |> Map.ofSeq
+                Ok { Counters = counters; Skipped = skippedMap })
 
     let readAttestedReport path digest =
         let bytes = File.ReadAllBytes path
@@ -519,7 +517,10 @@ module TrxCounters =
                       match checkEgress egressDirectory with
                       | Ok _ -> ()
                       | Error reason -> invalid "filtered count for %s/%s: %s" project name reason
-                      let parsed = readReport report
+                      let parsed =
+                          match readReport report with
+                          | Ok parsed -> parsed
+                          | Error reason -> invalid "filtered count for %s/%s: %s" project name reason
                       validateReport report project name parsed
                       match completionError report parsed with
                       | Some reason -> invalid "filtered count for %s/%s: %s" project name reason
@@ -705,10 +706,7 @@ module TrxCounters =
         let plant = execute windowsAssembly
         let rejects (text: string) =
             File.WriteAllText(report, text)
-            try
-                readReport report |> ignore
-                false
-            with :? InvalidDataException -> true
+            readReport report |> Result.isError
 
         let clean = plant sampleClass 2 2 0 = 0
         let mismatchedCounters = trx windowsAssembly sampleClass [ "Passed" ] 1 2 0 0

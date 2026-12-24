@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter evidence-guard.fail-noncanonical-wrong-section --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/mut-noncanonical-table.red.json",
+  "mutation": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 99,
+    "old": "                        if not (tableSectionIsMutationProofs table) then",
+    "new": "                        if false then"
+  },
+  "restored": {
+    "path": ".harness/EvidenceGuard.fs",
+    "line": 99
+  }
+}

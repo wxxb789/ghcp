@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter test-egress.report-fields --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/egress-seal.red.json",
+  "mutation": {
+    "path": ".harness/EgressReports.fs",
+    "line": 101,
+    "old": "            match root.TryGetProperty \"sealViolations\" with",
+    "new": "            match root.TryGetProperty \"seal_violations\" with"
+  },
+  "restored": {
+    "path": ".harness/EgressReports.fs",
+    "line": 101
+  }
+}

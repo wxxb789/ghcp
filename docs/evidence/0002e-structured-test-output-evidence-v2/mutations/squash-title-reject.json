@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a44d70e8e83b60b919a2887b7140008fe304186c",
+  "command": "dotnet fsi build.fsx self-test --filter squash-title.rejects-hyphen-suffix --json docs/evidence/0002e-structured-test-output-evidence-v2/mutations/squash-title-reject.red.json",
+  "mutation": {
+    "path": ".harness/ParsedText.fs",
+    "line": 270,
+    "old": "        if pieces.Length >= 4 && kinds.Contains pieces.[0] && pieces.[1] = \"Goal\" && List.contains pieces.[2] goalIds then",
+    "new": "        if true then"
+  },
+  "restored": {
+    "path": ".harness/ParsedText.fs",
+    "line": 270
+  }
+}
