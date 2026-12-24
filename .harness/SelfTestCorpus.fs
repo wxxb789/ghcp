@@ -417,11 +417,11 @@ module SelfTestCorpus =
                   None
                   []
                   ignore)
-          captureCase "corpus-capture.unlisted.head-root" [ unlistedLine "HEAD" "/" ] [ "HEAD", "/" ]
-          captureCase "corpus-capture.unlisted.post-root" [ unlistedLine "POST" "/" ] [ "POST", "/" ]
-          captureCase "corpus-capture.unlisted.get-root-query" [ unlistedLine "GET" "/?x=1" ] [ "GET", "/?x=1" ]
-          captureCase "corpus-capture.unlisted.double-slash" [ unlistedLine "GET" "//" ] [ "GET", "//" ]
-          captureCase "corpus-capture.unlisted.lowercase-get" [ unlistedLine "get" "/" ] [ "get", "/" ]
-          captureCase "corpus-capture.unlisted.models" [ unlistedLine "GET" "/v1/models" ] [ "GET", "/v1/models" ]
-          captureCase "corpus-capture.unlisted.put-messages" [ unlistedLine "PUT" "/v1/messages" ] [ "PUT", "/v1/messages" ]
+          captureCase "corpus-capture.unlisted.head-root" [ (unlistedLine "HEAD" "/") ] [ ("HEAD", "/") ]
+          captureCase "corpus-capture.unlisted.post-root" [ (unlistedLine "POST" "/") ] [ ("POST", "/") ]
+          captureCase "corpus-capture.unlisted.get-root-query" [ (unlistedLine "GET" "/?x=1") ] [ "GET", "/?x=1" ]
+          captureCase "corpus-capture.unlisted.double-slash" [ (unlistedLine "GET" "//") ] [ "GET", "//" ]
+          captureCase "corpus-capture.unlisted.lowercase-get" [ (unlistedLine "get" "/") ] [ "get", "/" ]
+          captureCase "corpus-capture.unlisted.models" [ (unlistedLine "GET" "/v1/models") ] [ "GET", "/v1/models" ]
+          captureCase "corpus-capture.unlisted.put-messages" [ (unlistedLine "PUT" "/v1/messages") ] [ "PUT", "/v1/messages" ]
           captureCase "corpus-capture.only-get-root" [ servedLine; servedLine ] [] ]

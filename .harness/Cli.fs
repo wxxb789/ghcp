@@ -515,7 +515,7 @@ module Cli =
                 | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand
                 | "corpus-capture" -> Ok(CorpusCaptureCommand rest)
                 | "corpus-guard" ->
-                    match parseOptions [ [ "--json" ], true ] rest with
+                    match parseOptions [ ([ "--json" ], true) ] rest with
                     | Error message -> Error message
                     | Ok values -> Ok(CorpusGuardCommand(find "--json" values))
                 | "evidence-clauses" ->

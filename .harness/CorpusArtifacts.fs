@@ -20,24 +20,24 @@ module CorpusArtifacts =
         for argument in arguments do
             info.ArgumentList.Add argument
 
-        use process = Process.Start info
+        use child = Process.Start info
 
         match captureTo with
         | None ->
             use buffer = new MemoryStream()
-            process.StandardOutput.BaseStream.CopyTo buffer
-            let stderr = process.StandardError.ReadToEnd()
-            process.WaitForExit()
+            child.StandardOutput.BaseStream.CopyTo buffer
+            let stderr = child.StandardError.ReadToEnd()
+            child.WaitForExit()
 
-            if process.ExitCode <> 0 then
+            if child.ExitCode <> 0 then
                 Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) stderr)
             else
                 Ok(buffer.ToArray())
         | Some path ->
-            let stderr = process.StandardError.ReadToEnd()
-            process.WaitForExit()
+            let stderr = child.StandardError.ReadToEnd()
+            child.WaitForExit()
 
-            if process.ExitCode <> 0 then
+            if child.ExitCode <> 0 then
                 Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) stderr)
             else
                 Ok(Array.empty<byte>)
@@ -51,14 +51,14 @@ module CorpusArtifacts =
         for argument in arguments do
             info.ArgumentList.Add argument
 
-        use process = Process.Start info
+        use child = Process.Start info
         use stream = File.Create path
-        process.StandardOutput.BaseStream.CopyTo stream
+        child.StandardOutput.BaseStream.CopyTo stream
         stream.Flush()
-        let stderr = process.StandardError.ReadToEnd()
-        process.WaitForExit()
+        let stderr = child.StandardError.ReadToEnd()
+        child.WaitForExit()
 
-        if process.ExitCode <> 0 then
+        if child.ExitCode <> 0 then
             Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) stderr)
         else
             Ok()
