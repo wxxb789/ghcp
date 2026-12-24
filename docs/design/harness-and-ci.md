@@ -898,29 +898,42 @@ Roslyn token values: it adds the `SourceRules` call sites to the existing ordina
 admits only the two dedicated typed operations below. Later registry changes still require a
 reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
 
-Goal 0007b plans its evidence-harness text primitives the same way, in two steps: this repository
-carries the planned entries for `ParsedText.trimmed` (`ParsedText -> ParsedText`), `ParsedText.parts`
-(`ParsedText * RuleText -> string list`, the reviewed raw-slice escape hatch for the host and SCP
-tokens the corpus guard then hands to `Uri` and `MailAddress`), `ParsedText.scannedTokens`
+Goal 0007b plans its evidence-harness text primitives the same way, in steps: this repository carries
+the planned entries for `ParsedText.trimmed` (`ParsedText -> ParsedText`), `ParsedText.scannedTokens`
 (`ParsedText -> ParsedText list`, one fixed Unicode-whitespace-and-delimiter-set tokenizer with the
 trailing `.`, `:`, `!` and `?` trimmed and empty pieces dropped, shared by the corpus guard, the prose
 check and the redactor), `ParsedText.containsNeedle` (`ParsedText * string -> bool`, one run-time
 substring test such as the machine name) and `ParsedText.replacedNeedles`
 (`ParsedText * (string * string) list -> string`, the redactor's whole substitution table in one
 ordinal fold, so no substituted leaf re-enters a primitive); segment splitting reuses the existing
-`ParsedText.tokens`, whose signature is identical. The goal branch consumes the planned entries,
-adding the applied entries, their doc rows and
-their must-fail self-test cases. `scrape-guard` admits a planned entry that is absent from the base
-commit only while the goal-0007b base-registry digest matches, so the exemption cannot survive a
+`ParsedText.tokens`, whose signature is identical, and the raw-slice splitter `ParsedText.parts` is
+retired in favour of it. The goal branch consumes those planned entries, adding the applied entries,
+their doc rows and their must-fail self-test cases. This precursor already applies the four bindings
+the corpus harness needs but no plan can name in advance: `ParsedText.ofJsonLeaf`
+(`string -> ParsedText`, callable only from `CorpusJson.parseElement` with the parser's own result),
+`ParsedText.toParserInput` (`ParsedText -> string`, the one unwrap), `ParsedText.display`
+(`ParsedText -> string`, guard messages only) and `ParsedText.length` (`ParsedText -> int`, corpus
+harness files only). Their addition is pinned to those exact signatures, callers, kinds and must-fail
+cases. `scrape-guard` admits a planned entry, or one of those four bindings, that is absent from the
+base commit only while the goal-0007b base-registry digest matches, so the exemption cannot survive a
 registry change; every other goal still needs its planned entry reviewed on the base commit first.
 The same digest-gated exemption authorizes added callers of an explicit binding list
-(`ParsedText.tokens/trimmed/parts/scannedTokens/containsNeedle/replacedNeedles/ofJsonString/contains/
-startsWith/containsIgnoreCase/equals`, `PathText.relative`, `PathText.segments`) from the fourteen
-corpus harness files `.harness/Corpus*.fs` and `.harness/SelfTestCorpus.fs`. It never covers
-`ParsedText.Unsafe.wrap`, `SecretValue.*` or a producer: the corpus files reach parsed text only
-through real producers, so the reviewed unit is the file and the parser provenance stays closed.
-This repository also admits `gh` and `claude` as constant executables: the capture driver lists the
-run's artifacts through `gh` and launches the pinned CLI headless inside its sandbox.
+(`ParsedText.tokens/trimmed/scannedTokens/containsNeedle/replacedNeedles/ofJsonString/ofCapturedLine/
+contains/startsWith/containsIgnoreCase/equals/toParserInput/display`, `PathText.relative`,
+`PathText.segments`) from the fourteen corpus harness files `.harness/Corpus*.fs` and
+`.harness/SelfTestCorpus.fs`. It never covers `ParsedText.Unsafe.wrap`, `SecretValue.*` or a package
+producer, and `ParsedText.ofJsonLeaf` stays outside it, so the corpus files reach parsed text only
+through real producers: `ofCapturedLine` included, since its `ProcCapture` comes only from an
+approved `Proc` factory. `ParsedText.toParserInput` additionally has to sit in its reviewed position:
+the text argument of `Uri.TryCreate`, `MailAddress.TryCreate`, `Convert.FromBase64String`,
+`Convert.FromHexString`, `Convert.TryFromHexString`, `Convert.TryFromBase64String`,
+`Base64Url.DecodeFromChars`, `Base64Url.TryDecodeFromChars`, `Base64Url.IsValid`, `Version.TryParse`,
+`Double.TryParse` or `JsonDocument.Parse`, directly or through a char-span conversion or a string
+concatenation inside that argument. `ParsedText.display` has to be an argument of
+`sprintf`/`PrintfModule`, `String.Format`, `StringBuilder.Append`/`AppendLine` or the guard's finding
+call, and `ParsedText.length` stays inside the corpus file set. This repository also admits `gh` and
+`claude` as constant executables: the capture driver lists the run's artifacts through `gh` and
+launches the pinned CLI headless inside its sandbox.
 
 Goal 0002e makes a one-time, base-pinned registry migration (pinned to its pre-0002e
 `.harness/parser-primitives.json` SHA-256) to register `EvidenceLifecycle.mergedGoalStemsAt`
@@ -961,6 +974,10 @@ on `GitZ.records` (reading NUL-delimited `git log --format=%H -z` output instead
 | `ParsedText.ofCapturedLine` <a id="primitive-ParsedText.ofCapturedLine"></a> | producer | captured process line producer. |
 | `ParsedText.ofSyntaxValueText` <a id="primitive-ParsedText.ofSyntaxValueText"></a> | producer | Roslyn token value-text or symbol-name leaf producer. |
 | `ParsedText.ofMarkdigLiteral` <a id="primitive-ParsedText.ofMarkdigLiteral"></a> | producer | Markdig literal content producer. |
+| `ParsedText.toParserInput` <a id="primitive-ParsedText.toParserInput"></a> | exact | the one unwrap, accepted only as the text argument of a gated parser (`Uri`/`MailAddress` creation, the Base64 and Base64Url decoders, `Version`/`Double.TryParse`, `JsonDocument.Parse`), directly or through a char-span conversion or a string concatenation inside that argument. |
+| `ParsedText.display` <a id="primitive-ParsedText.display"></a> | exact | realized text for a guard message only: an argument of `sprintf`/`PrintfModule`, `String.Format`, `StringBuilder.Append`/`AppendLine` or the guard's finding call; never a comparison, key, receiver, condition or primitive argument. |
+| `ParsedText.length` <a id="primitive-ParsedText.length"></a> | exact | character count of a parsed leaf, taken before a decoder runs; corpus harness files only. |
+| `ParsedText.ofJsonLeaf` <a id="primitive-ParsedText.ofJsonLeaf"></a> | producer | leaf the corpus parser read from the document; callable only from `CorpusJson.parseElement` with the parser's own result. |
 | `ParsedText.Unsafe.wrap` <a id="primitive-ParsedText.Unsafe.wrap"></a> | producer | private constructor bridge used only by package factories. |
 | `RuleText.ofRuleTable` <a id="primitive-RuleText.ofRuleTable"></a> | producer | typed rule-table constructor. |
 | `RuleText.ofSourceLiteral` <a id="primitive-RuleText.ofSourceLiteral"></a> | producer | JSON string leaf from the source-literal rule table, accepted only in the source-rule reader. |
@@ -1010,8 +1027,8 @@ the one RS0030 entry (`Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop`) unti
 waivers remain after 0002f. Rule ids: `SCAN.host`, `SCAN.restore`, `SCAN.sdk-mismatch`,
 `SCAN.compilation-error`, `SCAN.inactive-code`, `SCAN.roslyn-behind`, `SCAN.fixture-owner`; `SCRAPE.use`,
 `process`, `unchecked-file`, `hash-directive`, `primitive-signature`, `primitive-caller`,
-`primitive-body`, `primitive-new`, `primitive-planned`, `primitive-widened`, `primitive-removed-doc`,
-`primitive-doc`, `list-format`, `regex-comment`, `rule-doc`, `waiver-reason`, `waiver-grew`,
+`primitive-consumer`, `primitive-body`, `primitive-new`, `primitive-planned`, `primitive-widened`,
+`primitive-removed-doc`, `primitive-doc`, `list-format`, `regex-comment`, `rule-doc`, `waiver-reason`, `waiver-grew`,
 `waiver-new`, `waiver-until`, `waiver-expired`, `waiver-stale`, `waiver-slack`; `BANNED.suppression`,
 `BANNED.justification`, `BANNED.symbols`. Stated limits: a conditional element under a property
 indirection false in every queried configuration is not seen; fixture files must compile under the
