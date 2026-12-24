@@ -340,6 +340,51 @@ module Proc =
 
             ProcCapture.create proc.ExitCode stdout stderr false (outTrunc || errTrunc)
 
+    /// Bounded capture for a child that reads one stdin payload, e.g. the CLI's stream-json image prompt.
+    let tryRunCaptureBoundedWithStdin
+        (maxCaptureBytes: int)
+        (workingDirectory: string)
+        (environment: (string * string option) list)
+        (timeout: TimeSpan option)
+        (executable: string)
+        (arguments: string list)
+        (payload: string)
+        : ProcessResult =
+        let info = startInfo executable arguments workingDirectory true environment
+        info.RedirectStandardInput <- true
+        use proc = new Process()
+        proc.StartInfo <- info
+        if not (proc.Start()) then failwithf "failed to start %s" executable
+        use stdin = proc.StandardInput
+        stdin.Write payload
+        stdin.Flush()
+        stdin.Close()
+        let stdoutTask = readBoundedStreamAsync maxCaptureBytes proc.StandardOutput.BaseStream
+        let stderrTask = readBoundedStreamAsync maxCaptureBytes proc.StandardError.BaseStream
+        let exitedInTime = waitForExitResponsive proc timeout
+
+        if not exitedInTime then
+            try
+                proc.Kill true
+            with _ ->
+                ()
+
+        try
+            Task.WaitAll([| stdoutTask :> Task; stderrTask :> Task |], pipeDrainTimeout) |> ignore
+        with _ ->
+            ()
+
+        if not exitedInTime then
+            try
+                proc.WaitForExit 5000 |> ignore
+            with _ ->
+                ()
+
+        let stdout, outTrunc = drainCaptured stdoutTask
+        let stderr, errTrunc = drainCaptured stderrTask
+        let exitCode = if exitedInTime then proc.ExitCode else -1
+        ProcCapture.create exitCode stdout stderr (not exitedInTime) (outTrunc || errTrunc)
+
     let runCaptureBounded
         (maxCaptureBytes: int)
         (workingDirectory: string)

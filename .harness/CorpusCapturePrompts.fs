@@ -51,82 +51,56 @@ module CorpusCapturePrompts =
         (apiKey: string)
         (prompt: Prompt)
         : PromptOutcome =
-        let info = ProcessStartInfo(Path.Combine(settings.CliPrefix, "bin", "claude"))
-        info.UseShellExecute <- false
-        info.WorkingDirectory <- project
-        info.RedirectStandardOutput <- true
-        info.RedirectStandardError <- true
-        info.RedirectStandardInput <- prompt.AttachedImage.IsSome
-        info.Environment.Clear()
-
         let inherited (name: string) (fallback: string) =
             match Environment.GetEnvironmentVariable name with
             | null -> fallback
             | value -> value
 
         let environment =
-            [ "PATH", inherited "PATH" "/usr/local/bin:/usr/bin:/bin"
-              "HOME", home
-              "USER", UserName
-              "LOGNAME", UserName
-              "TMPDIR", temporary
-              "LANG", "C.UTF-8"
-              "TERM", "dumb"
-              "ANTHROPIC_BASE_URL", baseUrl
-              "ANTHROPIC_API_KEY", apiKey
-              "CLAUDE_CONFIG_DIR", config
-              "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1"
-              "DISABLE_TELEMETRY", "1"
-              "DISABLE_AUTOUPDATER", "1"
-              "DISABLE_ERROR_REPORTING", "1"
-              "DISABLE_BUG_COMMAND", "1" ]
-            @ prompt.Env
+            [ "PATH", Some(Path.Combine(settings.CliPrefix, "bin") + ":" + inherited "PATH" "/usr/local/bin:/usr/bin:/bin")
+              "HOME", Some home
+              "USER", Some UserName
+              "LOGNAME", Some UserName
+              "TMPDIR", Some temporary
+              "LANG", Some "C.UTF-8"
+              "TERM", Some "dumb"
+              "ANTHROPIC_BASE_URL", Some baseUrl
+              "ANTHROPIC_API_KEY", Some apiKey
+              "CLAUDE_CONFIG_DIR", Some config
+              "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", Some "1"
+              "DISABLE_TELEMETRY", Some "1"
+              "DISABLE_AUTOUPDATER", Some "1"
+              "DISABLE_ERROR_REPORTING", Some "1"
+              "DISABLE_BUG_COMMAND", Some "1" ]
+            @ (prompt.Env |> List.map (fun (name, value) -> name, Some value))
 
-        for name, value in environment do
-            info.Environment.[name] <- value
+        let arguments =
+            (if prompt.AttachedImage.IsSome then
+                 [ "-p"; "--verbose"; "--input-format"; "stream-json"; "--output-format"; "stream-json" ]
+             else
+                 [ "-p"; prompt.Text; "--output-format"; "json" ])
+            @ [ "--dangerously-skip-permissions" ]
+            @ prompt.Args
 
-        if prompt.AttachedImage.IsSome then
-            for argument in [ "-p"; "--verbose"; "--input-format"; "stream-json"; "--output-format"; "stream-json" ] do
-                info.ArgumentList.Add argument
-        else
-            info.ArgumentList.Add "-p"
-            info.ArgumentList.Add prompt.Text
-            info.ArgumentList.Add "--output-format"
-            info.ArgumentList.Add "json"
+        let payload =
+            match prompt.AttachedImage with
+            | Some image ->
+                let imagePath = Path.Combine(project, image)
+                let encoded = Convert.ToBase64String(File.ReadAllBytes imagePath)
 
-        info.ArgumentList.Add "--dangerously-skip-permissions"
-
-        for argument in prompt.Args do
-            info.ArgumentList.Add argument
-
-        use child = new Process()
-        child.StartInfo <- info
-        if not (child.Start()) then failwithf "failed to start claude for prompt %s" prompt.Name
-
-        if prompt.AttachedImage.IsSome then
-            let imagePath = Path.Combine(project, prompt.AttachedImage.Value)
-            let image = Convert.ToBase64String(File.ReadAllBytes imagePath)
-
-            let message =
                 sprintf
                     """{"type":"user","message":{"role":"user","content":[{"type":"text","text":%s},{"type":"image","source":{"type":"base64","media_type":"image/png","data":%s}}]}}"""
                     (JsonSerializer.Serialize prompt.Text)
-                    (JsonSerializer.Serialize image)
+                    (JsonSerializer.Serialize encoded)
+            | None -> ""
 
-            child.StandardInput.WriteLine message
-            child.StandardInput.Close()
+        let result =
+            if prompt.AttachedImage.IsSome then
+                Proc.tryRunCaptureBoundedWithStdin Proc.MaxCaptureBytes project environment (Some settings.PromptTimeout) "claude" arguments (payload + "\n")
+            else
+                Proc.tryRunCaptureBounded Proc.MaxCaptureBytes project environment (Some settings.PromptTimeout) "claude" arguments
 
-        let stdoutTask = child.StandardOutput.ReadToEndAsync()
-        let stderrTask = child.StandardError.ReadToEndAsync()
-        let exited = child.WaitForExit(int settings.PromptTimeout.TotalMilliseconds)
-
-        if not exited then
-            try
-                child.Kill true
-            with _ ->
-                ()
-
-        { ExitCode = (if exited then child.ExitCode else -1)
-          Stdout = stdoutTask.GetAwaiter().GetResult()
-          Stderr = stderrTask.GetAwaiter().GetResult()
-          TimedOut = not exited }
+        { ExitCode = result.ExitCode
+          Stdout = result.Stdout
+          Stderr = result.Stderr
+          TimedOut = result.TimedOut }

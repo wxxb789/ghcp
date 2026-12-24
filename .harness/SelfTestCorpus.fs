@@ -158,12 +158,12 @@ module SelfTestCorpus =
                 let messages = Path.Combine(corpus, "messages", "claude-code")
                 Directory.CreateDirectory messages |> ignore
 
-                recorded
-                |> List.iteri (fun index content ->
+                // A plain index loop: the bodies are byte arrays, and no F# collection module may touch them.
+                for index in 0 .. recorded.Length - 1 do
                     let name = sprintf "case-%02d.json" (index + 1)
-                    let bytes = Encoding.UTF8.GetBytes content
+                    let bytes = Encoding.UTF8.GetBytes recorded.[index]
                     File.WriteAllBytes(Path.Combine(messages, name), bytes)
-                    written.Add("messages/claude-code/" + name, bytes))
+                    written.Add("messages/claude-code/" + name, bytes)
 
             if synthetic > 0 then
                 let messages = Path.Combine(corpus, "messages", "synthetic")
