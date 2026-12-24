@@ -4,12 +4,12 @@
   "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.manifest.ignoredRequests-duplicate --json docs/evidence/0007b-real-request-corpus/mutations/m014.red.json",
   "mutation": {
     "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 194,
+    "line": 189,
     "old": "                        if occurrences > 1 then",
     "new": "                        if occurrences > 99 then"
   },
   "restored": {
     "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 194
+    "line": 189
   }
 }

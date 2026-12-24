@@ -4,12 +4,12 @@
   "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.manifest.ignoredRequests-method --json docs/evidence/0007b-real-request-corpus/mutations/m015.red.json",
   "mutation": {
     "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 142,
+    "line": 137,
     "old": "                    let listedRootProbe = (entryMethod = Some \"GET\" || entryMethod = Some \"HEAD\") && entryPath = Some \"/\"",
     "new": "                    let listedRootProbe = entryPath = Some \"/\""
   },
   "restored": {
     "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 142
+    "line": 137
   }
 }

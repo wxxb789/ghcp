@@ -4,12 +4,12 @@
   "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.manifest.workflowRunId --json docs/evidence/0007b-real-request-corpus/mutations/m005.red.json",
   "mutation": {
     "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 113,
+    "line": 108,
     "old": "        | Some runId when runId > 0 -> ()",
     "new": "        | _ -> ()"
   },
   "restored": {
     "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 113
+    "line": 108
   }
 }

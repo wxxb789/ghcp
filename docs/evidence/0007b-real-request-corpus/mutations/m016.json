@@ -4,12 +4,12 @@
   "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.filler-long --json docs/evidence/0007b-real-request-corpus/mutations/m016.red.json",
   "mutation": {
     "path": ".harness/CorpusGuard.Prose.fs",
-    "line": 126,
-    "old": "                            if byteLength value.Raw > 200 && not (isFiller value.Raw) && not (allowed.Contains value.Raw) then",
-    "new": "                            if byteLength value.Raw > 200 && not (allowed.Contains value.Raw) then"
+    "line": 123,
+    "old": "                            if byteLength value > 200 && not (isFiller value) && not (allowed.Contains value) then",
+    "new": "                            if byteLength value > 200 && not (allowed.Contains value) then"
   },
   "restored": {
     "path": ".harness/CorpusGuard.Prose.fs",
-    "line": 126
+    "line": 123
   }
 }
