@@ -105,7 +105,12 @@ module ScrapeBody =
             "ParsedText.ofSyntaxValueText", set [ "Microsoft.CodeAnalysis.SyntaxToken.get_ValueText"; "Microsoft.CodeAnalysis.ISymbol.get_Name"; "ParsedText.Unsafe.wrap" ]
             "ParsedText.ofMarkdigLiteral", set [ "ParsedText.Unsafe.wrap" ]
             "RuleText.ofSourceLiteral", set [ "System.Text.Json.JsonElement.GetString" ]
-            "ParsedText.ofYamlScalar", set [ "YamlDotNet.RepresentationModel.YamlScalarNode.get_Value"; "ParsedText.Unsafe.wrap" ] ]
+            "ParsedText.ofYamlScalar", set [ "YamlDotNet.RepresentationModel.YamlScalarNode.get_Value"; "ParsedText.Unsafe.wrap" ]
+            // Goal 0007b: trim one parsed leaf, and split a parsed leaf on a rule-table operand for the corpus
+            // guard's host and SCP token scanners, which hand each slice to Uri/MailAddress.
+            "ParsedText.trimmed", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Trim" ]
+            "ParsedText.parts", set [ "Ghcp.Harness.ParsedText.get_Raw"; "System.String.Split"
+                                      "Microsoft.FSharp.Collections.ArrayModule.ToList" ] ]
 
     let private analyzePrimitive context (entry: PrimitiveEntry) (body: FSharpExpr) =
         let fail (expr: FSharpExpr) reason = addFinding context "SCRAPE.primitive-body" expr.Range.StartLine (sprintf "primitive %s: %s" entry.Binding reason)
@@ -146,8 +151,13 @@ module ScrapeBody =
                 match args with
                 | NewArray(_, [item]) :: tail when entry.Binding = "ParsedText.tokens" && receiver
                                                        && isRuleOperand ruleOperands item && validOptions tail -> Pieces
+                | NewArray(_, [item]) :: tail when entry.Binding = "ParsedText.parts" && receiver
+                                                       && isRuleOperand ruleOperands item && validOptions tail -> Pieces
                 | _ when entry.Binding = "ParsedText.tokens" && not receiver ->
                     fail expr "tokens must split the typed ParsedText input"
+                    Pieces
+                | _ when entry.Binding = "ParsedText.parts" && not receiver ->
+                    fail expr "parts must split the typed ParsedText input"
                     Pieces
                 | NewArray(_, items) :: tail when entry.Kind = "path" && pathSeparators items && validOptions tail -> PathPieces
                 | delimiter :: tail when validOptions tail ->
@@ -363,7 +373,7 @@ module ScrapeBody =
         let result = visit body
         if result = Piece && entry.Binding <> "GoalStatus.firstWord" && entry.Binding <> "SquashTitle.parse" && entry.Binding <> "EvidenceLifecycle.stemId" then
             fail body "body returns an uninterpreted split piece instead of performing its declared operation"
-        elif isPieces result && not (Set.contains entry.Binding (set ["PathText.segments"; "MsBuildList.items"; "HarnessList.read"; "Identifier.words"; "Cli.splitList"])) then
+        elif isPieces result && not (Set.contains entry.Binding (set ["PathText.segments"; "MsBuildList.items"; "HarnessList.read"; "Identifier.words"; "Cli.splitList"; "ParsedText.parts"])) then
             fail body "body returns a raw split array outside an approved list primitive"
 
     // `gh` runs the artifact listing of Goal 0007b's capture run; `claude` is the pinned CLI the capture driver
