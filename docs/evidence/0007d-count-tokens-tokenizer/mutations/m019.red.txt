@@ -1,5 +1,0 @@
-FAIL trx-counts.threshold-shape (duplicate=Some
-  "Q:\.tools\.temp\ghcp-selftest-trx-1aeec62c332d4c1ab4bae560d8069e42\duplicate-thresholds.json: invalid or duplicate threshold for Ghcp.CodecTests/Sample" zero=None runs=(1, false)/(1, false))
-SELF-TEST: FAIL
-FAIL trx-counts: Q:\.tools\.temp\ghcp-selftest-trx-1aeec62c332d4c1ab4bae560d8069e42\duplicate-thresholds.json: invalid or duplicate threshold for Ghcp.CodecTests/Sample
-FAIL trx-counts: Could not find a part of the path 'Q:\.tools\.temp\ghcp-selftest-trx-1aeec62c332d4c1ab4bae560d8069e42\Ghcp.CodecTests\linux-x64\ci-run.json'.

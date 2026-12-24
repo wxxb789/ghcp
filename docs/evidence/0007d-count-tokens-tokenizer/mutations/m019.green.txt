@@ -1,6 +1,0 @@
-PASS trx-counts.threshold-shape (duplicate=Some
-  "Q:\.tools\.temp\ghcp-selftest-trx-21ea281cd22f4a05bdcde74cecaadf2b\duplicate-thresholds.json: invalid or duplicate threshold for Ghcp.CodecTests/Sample" zero=Some
-  "Q:\.tools\.temp\ghcp-selftest-trx-21ea281cd22f4a05bdcde74cecaadf2b\zero-thresholds.json: invalid or duplicate threshold for Ghcp.CodecTests/Sample" runs=(1, false)/(1, false))
-SELF-TEST: PASS (1 cases)
-FAIL trx-counts: Q:\.tools\.temp\ghcp-selftest-trx-21ea281cd22f4a05bdcde74cecaadf2b\duplicate-thresholds.json: invalid or duplicate threshold for Ghcp.CodecTests/Sample
-FAIL trx-counts: Q:\.tools\.temp\ghcp-selftest-trx-21ea281cd22f4a05bdcde74cecaadf2b\zero-thresholds.json: invalid or duplicate threshold for Ghcp.CodecTests/Sample
