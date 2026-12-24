@@ -10,11 +10,14 @@ Goal 0002e Structured test output and evidence v2 (TRX, harness JSON, Markdig) (
 Contract r2 applies contract review r1 (FIX REQUIRED on `1e553e86`). What changed, and why:
 - The harness-takeover section is gone. 0007c leaves `CaseResults.fs`, `EvidenceClauses.fs`, `OracleRegen.fs` and
   `TranslationOracleFiles.*` untouched and follows the 0012 precedent instead: its own CI capture step, its own probes
-  constant inside its own provenance test, no `evidence-clauses` requirement. The only F# harness edits are the
-  registration of this goal's one new self-test plant (`Plants.fs`, `SourceLiteralGuard.plantNames`).
+  constant inside its own provenance test, no `evidence-clauses` requirement. The only harness edits are this goal's
+  allowlist entries, its one plant (`Plants.fs`, `SourceLiteralGuard.plantNames`) and one fixture exemption in
+  `NamingGuard.fs`'s `crossSliceFixtures` set for `tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries`, which mirrors no
+  single slice.
 - The pass condition names the tier-1 RIDs the `ci.yml` matrix actually runs on the head: win-x64 and linux-x64 while
-  the macOS pause of PR #25 holds, osx-arm64 once the owner restores that leg (tracked on Goal 0024). Every requirement
-  that needed a three-RID `trx-counts --out` walk is dropped, including the `--out` receipt.
+  the macOS pause of PR #25 holds, osx-arm64 once the owner restores that leg (`.github/workflows/ci.yml:117` carries
+  the restore instruction). Every requirement that needed a three-RID `trx-counts --out` walk is dropped, including the
+  `--out` receipt.
 - The guard must-fails read `artifacts/source-literal-guard.json` with STJ, because `--json` prints only unallowed
   findings and every baseline finding is allowlisted on the base.
 - The 20 s matrix timeout and the `test-timeout` allowlist entry are gone: TUnit applies `[Timeout]` per invocation, so
@@ -22,9 +25,21 @@ Contract r2 applies contract review r1 (FIX REQUIRED on `1e553e86`). What change
 - The Responses boundary cells move out of `Fixtures/OpenAiResponsesProtocol/` so 0012's frozen provenance test keeps
   passing unchanged; the vacuous self-test plants are dropped; section C no longer contradicts itself; the matrix has no
   escape hatch; `JsNumberSites` arithmetic is enumerated; the two deferred 0007a mutation rows are restored; the size
-  estimate matches the 20 mutation ids it names.
+  estimate matches the mutation ids it names.
 - `docs/design.md`'s goal-table cell stays `Provisional (no Done-when yet)` in this activation commit: the goal table is
   updated at merge, not by activation, so the lifecycle check sees a non-`Done` file and a non-`Done` cell.
+Contract r3 applies contract review r2 (FIX REQUIRED on `2f4eb468`):
+- `Fixtures/ValidatorBoundaries` is declared as a `naming-guard` cross-slice fixture, and the four mutations that cannot
+  be recorded are dropped (three target `docs/evidence/`, one needs a new fixture file): `evidence-guard` records a
+  mutation only under `src/`, `tools/`, `tests/`, `.harness/` or `bench/`, so the positive tests of those clauses are
+  their check.
+- Two mutations that could not be observed are replaced by ones that can: the Chat non-integer guard becomes a one-line
+  `value != Math.Truncate(value)` -> `false` at `OpenAiChatRequestValidator.Fields.cs:144`, and section A now asserts the
+  built nesting depth with `Utf8JsonReader.CurrentDepth`, which makes "the shape flattened by one level" observable.
+- The matrix delegation keeps the path-aware `SubagentMarkerEmptied` and `MessagesPlaceholderThinking` arms; only the
+  `default` throw becomes `ShouldRemoveElement` plus the facts-marked arm.
+- Every R-SELFTEST name is run through `self-test --filter` and judged by its exit code, so no `selftest-expected.json`
+  is added for this goal, and the import-closure check covers generator probes only.
 History is in the change log. There are no open operator questions.
 
 ## Why
@@ -136,6 +151,9 @@ One generated suite: one `[Test]` with a `MethodDataSource`, one case per (depth
   - **effect**: DOM's returned node is `Modified` or the header map changed, and stream's `BodyChanged` is true or its
     `Headers` differ from the input map. Headers are part of "effect" because `HeaderSet` and `HeaderRemove` never
     change a body;
+  - **depth**: the input the builder produced reaches the case's depth, measured as the maximum
+    `Utf8JsonReader.CurrentDepth` over its serialized bytes, so a shape that flattens the document by one level turns
+    the case red instead of passing on both executors;
   - **or** both executors throw `NotSupportedException`.
   One executor implementing a member the other throws on is a failure, and so is a member that is silently skipped.
 - A second test in its own class, `RewriteVocabularyMatrixCoverageTests`, asserts the generated case count equals
@@ -143,10 +161,15 @@ One generated suite: one `[Test]` with a `MethodDataSource`, one case per (depth
   from a data source turns it red. On this base the count is 1404.
 - Every test carries `[Timeout(10_000)]`. TUnit applies `[Timeout]` per invocation, and each data row is its own
   invocation, so no exemption is needed and no `test-timeout` allowlist entry is added.
-- Predicate split: `JsonRewritePredicates.EvaluateArrayPredicate` delegates to the existing
-  `ShouldRemoveElement` decision plus the facts-marked arm instead of throwing, and the DOM engine's array path reaches
-  that decision. The streaming arm keeps evaluating raw bytes (it must not materialize a node per element); the matrix,
-  not textual sharing, is what proves the two arms equal.
+- Predicate split: `JsonRewritePredicates.EvaluateArrayPredicate` keeps both of its arms — the path-aware
+  `SubagentMarkerEmptied` one (`input`, `content` under `input`, `content`/`system`, `messages`) and
+  `MessagesPlaceholderThinking` — and only its `default` throw becomes the `ShouldRemoveElement` decision (`None`,
+  `Null`, `Falsy`, `ChatDeltaRoleDropped`) plus the facts-marked arm, and the DOM engine's array path reaches that
+  decision. The path-aware arm is not folded into `ShouldRemoveElement`: that method's `SubagentMarkerEmptied` case is
+  `IsMarkerEmptiedMessage` alone (`JsonRewritePredicates.cs:79-80`), while the array arm at `:104-137` also handles the
+  Responses `input`/`content` and the Messages `content`/`system`/`messages` shapes, and folding them together would
+  change behavior on both protocols. The streaming arm keeps evaluating raw bytes (it must not materialize a node per
+  element); the matrix, not textual sharing, is what proves the two arms equal.
 
 ### B. Legacy JS-number call sites (`JsNumberText`)
 
@@ -184,8 +207,9 @@ One generated suite: one `[Test]` with a `MethodDataSource`, one case per (depth
 - Self-test: the existing finding plants (`issue-path-root`, `issue-path-root.array`) and the constant plant
   (`issue-path-root.constant`) stay; one new plant `issue-path-root.appended-path` writes `Issue([.. path, name])` — a
   two-element collection built from a parameter — and expects no finding, pinning the shape the fixed call sites use.
-  The bare `path` argument is not planted: the rule only inspects one-element collections, so that plant would be
-  vacuous.
+  It registers as `source-literal-guard.issue-path-root.appended-path` (`Plants.fs` prefixes every case name with
+  `source-literal-guard.`), and `--filter` is an exact ordinal match, so the filter runs under that full name. The bare
+  `path` argument is not planted: the rule only inspects one-element collections, so that plant would be vacuous.
 
 ### D. Validator boundary parity (J.5, three validators)
 
@@ -205,6 +229,10 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
   recursively and requires every file there to be claimed by a manifest under 0012's probes root; a new
   `Fixtures/ValidatorBoundaries/` root is claimed by this goal's own manifest check (`NumberHardeningProvenanceTests`),
   and 0012's test is not edited.
+- `Fixtures/ValidatorBoundaries/` mirrors no single slice (three validators), and `naming-guard`'s `R7.fixture-mirror`
+  demands a `src/Ghcp/Features` or `src/Ghcp/Kernel` folder of that name, so `NamingGuard.fs`'s `crossSliceFixtures`
+  set gains exactly `tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries`. That set is the file's existing exemption
+  mechanism for `AnthropicToChat` and `Corpus`; this goal adds one entry and nothing else there.
 - `oracle.json` is ghc-proxy's validation result at the pinned reference for that body. Where ghcp deliberately differs
   (`max_completion_tokens`, accepted unvalidated there), `meta.json` carries the existing delta
   `chat-validation-current-fields` and `error.json` uses the non-custom `Invalid input` message form, exactly as
@@ -234,14 +262,18 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
 
 - No harness migration: `CaseResults.fs`, `EvidenceClauses.fs`, `OracleRegen.fs`, `TrxCounters.fs` and
   `SourceLiteralGuard.fs` keep their logic. The only edits are this goal's allowlist entries in
-  `.harness/source-literal-rules.json` and its one plant in `Plants.fs` plus `SourceLiteralGuard.plantNames`; the
-  `issue-path-root` analyzer mutation of the mutation table touches `SourceRules.fs` for one red run and is restored.
+  `.harness/source-literal-rules.json`, its one plant in `Plants.fs` plus `SourceLiteralGuard.plantNames`, the one
+  `crossSliceFixtures` entry in `NamingGuard.fs` (section D), and the `issue-path-root` analyzer mutation of the
+  mutation table, which touches `SourceRules.fs` for one red run and is restored.
 - `ci.yml` gains one `trx-counts --capture` step for this goal writing `artifacts/counts/0007c`, and nothing else in CI
   changes. The `filtered-counts-*` upload already takes `artifacts/counts/`.
 - This goal's evidence tooling lives under `docs/evidence/0007c-rewriter-number-hardening/probes/` (TypeScript, run by
   Bun): the boundary generator, the plan/threshold extractor, and a `check-generators.ts` import-closure check. Its tests
   own a private `ProbeRoot` constant, as `OracleProvenanceTests.ProbeRoot` does for 0012. No `--goal` parameter is
   added; if one is ever wanted it belongs to the 0002g harness goal.
+- The closure check covers generator probes only. The `parse-*` probes import `mdast-util-from-markdown` and
+  `mdast-util-gfm` and declare their inputs instead, exactly as 0007a's provenance test splits the two kinds
+  (`TranslationOracleProvenanceTests.cs:57-76`).
 - No byte-stable regeneration check: the manifests' sha256 claims plus `NumberHardeningProvenanceTests` are the
   provenance proof, as for 0012.
 
@@ -270,34 +302,38 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
 >   `probes/count-thresholds.oracle.json` as `[{class, project, threshold}]`, listed in its manifest.
 >   `NumberHardeningThresholdsTests` (CodecTests, STJ, its own `ProbeRoot` constant) asserts that the committed
 >   `docs/evidence/0007c-rewriter-number-hardening/count-thresholds.json` — the file the CI step reads — equals that
->   oracle entry for entry. A lowered threshold is a mutation row.
+>   oracle entry for entry. A lowered threshold is caught by that test, not by a mutation row: `evidence-guard` records
+>   a mutation only on a path under `src/`, `tools/`, `tests/`, `.harness/` or `bench/` (`EvidenceResults.fs:60-67`,
+>   `EvidenceGuard.fs:539-541`), and the file sits under `docs/evidence/`.
 
 > **Self-test results (R-SELFTEST).** `dotnet fsi build.fsx self-test --json <path>` writes the canonical 0002d
 > `{schema:1, cases:[{name, passed, ...}]}`. The guards job records the SHA-256 of those exact bytes in
 > `selftest.ci-run.json` with the code commit, workflow run and attempt.
-> - Each named case is checked by parsing the digest-verified JSON with STJ: the case exists and `passed = true`.
-> - `self-test --filter <case>` that matches zero cases exits 1 (proved by `cli.zero-match-filter`).
-> - Console text is never parsed.
+> - Each named case is run as `dotnet fsi build.fsx self-test --filter <name> --json <path>` and must exit 0.
+> - `--filter` is an exact ordinal match; a filter that matches zero cases exits 1 (proved by `cli.zero-match-filter`),
+>   and a selected case that fails exits 1.
+> - The exit code is the verdict; console text is never parsed.
 
 > **Behavior must-fail.** Against the base `0065cfdc`:
 > - `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter "/*/*/RewriteVocabularyMatrix*/*"`
->   exits 8 (0 tests) there, and passes 1404 cases here; the four new count classes below all match 0 tests there, so the
->   `trx-counts` threshold check cannot pass on that tree.
+>   exits 8 (0 tests) there, and passes 1405 here (the 1404 matrix cases plus the 1 coverage case); the nine new count
+>   classes below all match 0 tests there, so the `trx-counts` threshold check cannot pass on that tree.
 > - `artifacts/source-literal-guard.json` (the guard's artifact, read with STJ, not the `--json` findings file):
 >   `Rules[Id=issue-path-root].Matches` is 3 there and 0 here, with `Allowed` 3 and 0;
 >   `Rules[Id=number-format]` has `Matches` 15 and `Allowed` 15 there, and `Matches` 9 and `Allowed` 9 here; and on the
 >   head no `Findings[]` entry of rule `number-format` names `SubagentMarkerValue.JsNumber`, `ClampNumber` or
 >   `TryClampNumber` in its `Member` field.
-> - The new self-test case `issue-path-root.appended-path` matches nothing under `self-test --filter` there and is
->   `pass` here.
+> - The new self-test case matches nothing under `self-test --filter source-literal-guard.issue-path-root.appended-path`
+>   there (exit 1, `cli.zero-match-filter`) and exits 0 here.
 
 1. **Gate and CI.**
-   - `dotnet fsi build.fsx gate --json` exits 0 and every check in its JSON has `status` `pass`; `guards` includes
-     `source-literal-guard`, and `loc-guard`, `naming-guard`, `slice-deps-guard`, `platform-guard`,
-     `deprecated-field-guard` and `evidence-guard` all pass. Hand-written files stay <= 1,000 lines and
-     `.harness/loc-ratchet.txt` gains no path.
+   - On the head, CI's `gate --group guards --json` and `gate --group tests` both exit 0 and every check in the JSON has
+     `status` `PASS` (`Gate.fs:117-121` writes `PASS`/`FAIL`/`SKIP`); `guards` includes `source-literal-guard`, and
+     `loc-guard`, `naming-guard`, `slice-deps-guard`, `platform-guard`, `deprecated-field-guard` and `evidence-guard`
+     all pass. The local `gate --json` is not the citation: without gitleaks the `secrets` check is `SKIP`
+     (`Gate.fs:151`). Hand-written files stay <= 1,000 lines and `.harness/loc-ratchet.txt` gains no path.
    - `source-literal-guard`'s head artifact reports: `issue-path-root` `Matches` 0 and `Allowed` 0; `number-format`
-     `Matches` 9 and `Allowed` 9, all six inside the permanent allowlist members; `unbound` 0; `empty-scope` 0;
+     `Matches` 9 and `Allowed` 9, nine matches across the six permanent allowlist members; `unbound` 0; `empty-scope` 0;
      generator diagnostics 0; `test-timeout` findings only inside the frozen `a2763737` baseline, with no entry added by
      this goal. The numbers are read from `artifacts/source-literal-guard.json` as JSON.
    - Zero IL2xxx/IL3xxx warnings; no new NuGet package (`HarnessBaselineTests` with an empty `allowed-packages.json` for
@@ -306,7 +342,8 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
      `test --aot`, `smoke`, the 0007c capture step), `guards` and `egress-deny`; osx-arm64 is included if that leg is
      back on `main` at merge time. The run id is read with `gh run view <id> --json jobs,conclusion` and recorded.
      Egress violations 0.
-2. **R-SELFTEST cases at `pass`** (the self-contained literal list for `selftest-expected.json`):
+2. **R-SELFTEST names exit 0** (the self-contained literal list; each name is run with `--filter` as in the clause
+   above, and no `selftest-expected.json` is added because nothing would read it):
    - `source-literal-guard.issue-path-root`, `source-literal-guard.issue-path-root.array`,
      `source-literal-guard.issue-path-root.constant`, `source-literal-guard.issue-path-root.appended-path`,
      `source-literal-guard.number-format`, `source-literal-guard.clean`;
@@ -326,11 +363,16 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
    - `NumberHardeningThresholds*` **1**;
    - `NumberHardeningMutationPlan*` **1**.
 
+   Each item is a `trx-counts` class prefix (`TrxCounters.classPattern` appends `*`), so `RewriteVocabularyMatrix*`
+   also matches `RewriteVocabularyMatrixCoverageTests`: CI executes 1405 for that row against its floor of 1404, and 1
+   for the coverage row.
+
    **AOT parity.** The CodecTests `@total` and `@passed` from the JIT TRX equal those from the TRX the AOT executable
    writes under `test --aot`, on every tier-1 RID the matrix runs. Every suite above is CodecTests.
 4. **Behavior checks behind the counts.**
    - The matrix asserts, per case, canonical stream-vs-DOM equality and either the effect defined in section A (body or
-     headers) or a two-executor throw, with members, depths and shapes taken from code.
+     headers) or a two-executor throw, with members, depths and shapes taken from code, and that the built input's
+     maximum `Utf8JsonReader.CurrentDepth` equals the case depth.
    - `JsNumberSitesTests` asserts the 15 cases of section B, including `2^53-1`, `2^53`, `12345678901234567`
      (`12345678901234568`), `1e-7` from an `1E-07` input, `1e+21` and `1.5e+300`.
    - The boundary suites assert `details` count and order against the zod oracle, including two issues on
@@ -339,25 +381,29 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
      entry of `probes/generate-validator-boundaries.manifest.json` with a matching sha256, that
      `probes/parse-mutation-plan.ts`'s manifest lists its inputs (this goal file and the evidence file) and its two
      outputs, and that `probes/check-generators.ts` (TypeScript compiler API, run by Bun, the 0007a pattern) shows every
-     probe's import closure reaching the pinned ghc-proxy reference.
+     generator probe's import closure reaching the pinned ghc-proxy reference. The `parse-*` probes are exempt from that
+     closure: they import `mdast-util-from-markdown` and `mdast-util-gfm` and declare their inputs instead, as 0007a's
+     test splits the two kinds (`TranslationOracleProvenanceTests.cs:57-76`).
 5. **Test quality (binding).** One mutation id per right-hand-column entry below, each `caught`.
 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
-   | Vocabulary matrix (A) | every member x 9 depths x 4 shapes; effect over body and headers; two-executor throws | one `EnsurePathCapacity` call removed for the array frame; one depth removed from the depth source; the array-of-arrays shape flattened by one level; the streaming arm made silent for an unimplemented member |
+   | Vocabulary matrix (A) | every member x 9 depths x 4 shapes; effect over body and headers; measured depth; two-executor throws | one `EnsurePathCapacity` call removed for the array frame; one depth removed from the depth source; the array-of-arrays shape flattened by one level; the streaming arm made silent for an unimplemented member |
    | Executor split (A) | `None`, `Null`, `Falsy`, `ChatDeltaRoleDropped` on an array element, both executors | `EvaluateArrayPredicate` throws for `ChatDeltaRoleDropped` again (DOM arm deleted) |
    | Legacy JS numbers (B) | the three migrated sites over the 15 assertions of section B | one legacy site reverted to `ToString("0")`; one legacy site reverted to `ToString("R")` |
    | Issue paths (C) | the 3 fixed members; rule report 0; nested `thinking.budget_tokens` path; the appended-path plant | `ValidateOptionalBoolean` builds `[property]` again; `ValidateMaxTokens` builds `[name]` again; `issue-path-root` accepts a parameter element (analyzer mutation in `SourceRules.fs`) |
-   | Boundary parity (D) | 143 generated cells, zod-equal details and order | early return after the unsafe `too_small` in the Chat helper; the non-integer check moved after the safe-range check; `max_completion_tokens` removed from the Chat field list |
+   | Boundary parity (D) | 143 generated cells, zod-equal details and order | early return after the unsafe `too_small` in the Chat helper; `value != Math.Truncate(value)` replaced by `false` in the Chat helper (`OpenAiChatRequestValidator.Fields.cs:144`); `max_completion_tokens` removed from the Chat field list |
    | Responses sweep (D) | 39 cells, nested `compact_threshold` path | early return after the unsafe `too_small` in `ValidateNonNegativeInteger`; `compact_threshold` loses its parent path segment |
-   | Harness clauses | threshold literals; mutation plan | a threshold lowered in `count-thresholds.json`; the plan parser emits no ids |
-   | Oracle provenance | boundary manifests; plan parser manifest | one generated fixture byte edited by hand; a boundary fixture not named in the manifest; a generator whose ghc-proxy input is removed |
+   | Oracle provenance | boundary manifests; plan parser manifest | one generated fixture byte edited by hand |
 
    **How the table is judged.** This goal's `probes/parse-mutation-plan.ts` parses this table and the evidence mutation
    table with mdast + GFM and writes `probes/mutation-plan.json` as `[{area, entry, id, result}]`.
    `NumberHardeningMutationPlanTests` (STJ, `ProbeRoot` constant) asserts every entry has an id and every `result` is
    `caught`. `not run` is allowed only with a stated reason; the test counts those entries and fails above 10% of the
-   table. There are 20 mutation ids across the 8 rows.
+   table. There are 16 mutation ids across the 7 rows, and every one is recordable: `evidence-guard` records a mutation
+   only on a path under `src/`, `tools/`, `tests/`, `.harness/` or `bench/`, so the threshold, plan-parser and generator
+   checks keep their positive tests (`NumberHardeningThresholdsTests`, `NumberHardeningMutationPlanTests`,
+   `NumberHardeningProvenanceTests`) and carry no mutation row.
 6. **Evidence (0002e v2 layout).** `docs/evidence/0007c-rewriter-number-hardening.md` plus its directory;
    `evidence-guard` passes over it. No `evidence-clauses` receipt is used by this goal.
    - Mutations, one id per test-quality mutation: `<id>.json` (`{schema:2, commit, command, mutation:{path,line,old,new},
@@ -366,7 +412,7 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
      green run. The `Mutation` cell carries the exact `<path>:<line>` code span; the `Test` cell is the TRX class and
      display name, or `harness:<case>` for a self-test case. Mutate the copy production executes (`JsonRewriteEngine`'s
      DOM array dispatch, the streaming arm, the validator helper the runtime calls).
-   - Judging artifacts: `gate.json`, `selftest.json` + `selftest.ci-run.json`, `selftest-expected.json`,
+   - Judging artifacts: `gate.json`, `selftest.json` + `selftest.ci-run.json` (one filtered run per R-SELFTEST name),
      `count-thresholds.json`, `source-literal-guard.json` (the artifact, not the `--json` findings file), the
      `filtered-counts-*` contents under `artifacts/counts/0007c/<project>/<rid>/`, `mutations/`, and `probes/` with the
      three manifests and the two extracted JSON files.
@@ -386,8 +432,8 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
    - If a generated zod cell disagrees with ghcp in a way that is a deliberate delta, add a `deltas` entry with a delta
      id that already exists in `parity-matrix.md`; never invent a delta id and never loosen an assertion to fit.
    - macOS leg: the pass conditions name the tier-1 RIDs the matrix runs. If the osx-arm64 leg is restored on the head at
-     merge time, it must be included in the CI clause and in the capture step; a restore after merge is Goal 0024's
-     concern, not a failure of this goal.
+     merge time, it must be included in the CI clause and in the capture step; the restore instruction lives at
+     `.github/workflows/ci.yml:117`, and a restore after merge does not fail this goal.
    - Rows are never thinned to fit the window. If the goal overruns, stop and report what is done and what is left.
 9. **Size.** About 13 h for one agent run:
    - boundary fixture generator over 143 cells with the zod oracle, deltas and manifest 2.0 h;
@@ -397,7 +443,7 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
    - vocabulary matrix (39 builders with leaf contexts), the coverage test and the `EvaluateArrayPredicate` unification
      3.0 h;
    - this goal's probes (mutation plan, thresholds oracle, generator check) and its three evidence tests 1.5 h;
-   - 20 mutation ids 2.0 h;
+   - 16 mutation ids 1.5 h;
    - design edits, evidence assembly, `evidence-guard`, the `ci.yml` step and a green gate 1.25 h.
    If a tighter goal is wanted, sections A and E (matrix plus predicate unification) split cleanly from B, C and D.
 
@@ -405,8 +451,9 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
 
 - count_tokens, the tokenizer and the Chat SSE field rule (0007d).
 - The recorded corpus and `corpus-guard` (0007b).
-- Any harness migration beyond this goal's one plant registration and its allowlist entries: 0002f/0002g own parser
-  migrations, analyzer-host work and any `--goal` parameter for the evidence commands. This goal adds no ratchet row.
+- Any harness migration beyond this goal's one plant registration, its allowlist entries and its one
+  `crossSliceFixtures` entry: 0002f/0002g own parser migrations, analyzer-host work and any `--goal` parameter for the
+  evidence commands. This goal adds no ratchet row.
 - Messages -> Responses and every Responses IR member (0009); Responses <-> Chat and the round-trip property (0010).
 - New rewrite vocabulary members, new rewrites, and any change to what an existing op does.
 - Changing the six permanently-reasoned `number-format` members, or the zod/ghc-proxy diagnostic text the fixtures pin.
@@ -433,6 +480,26 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
 
 ## Change log
 
+- **r3 (2026-12-24, contract lane).** Applies contract review r2 (`0007c-contract-review-r2.md`, FIX REQUIRED on
+  `2f4eb468`).
+  - P1-1 applied: `Fixtures/ValidatorBoundaries` is declared a cross-slice root, with the one-line `crossSliceFixtures`
+    entry in `NamingGuard.fs` recorded in section F, because `R7.fixture-mirror` demands a slice-named folder. The cells
+    stay out of `Fixtures/JsJson` and `Fixtures/AnthropicToChat`.
+  - P1-2 applied: the four mutations whose targets are under `docs/evidence/` (threshold file, plan parser, generator
+    input, unnamed fixture) are dropped with the `Harness clauses` row; their positive tests stay. The recordable roots
+    (`src/`, `tools/`, `tests/`, `.harness/`, `bench/`) are cited, and the table is 16 ids across 7 rows.
+  - P1-3 applied: the Chat non-integer guard mutation is now `value != Math.Truncate(value)` -> `false` at
+    `Fields.cs:144`; section A and Done-when 4 assert the built `Utf8JsonReader.CurrentDepth`, which makes the
+    "shape flattened by one level" mutation observable instead of equivalent.
+  - P1-4 applied: the must-fail filters `source-literal-guard.issue-path-root.appended-path`, the registered name
+    `Plants.fs` produces, since `--filter` is an exact ordinal match.
+  - P2 applied: the path-aware `SubagentMarkerEmptied` and `MessagesPlaceholderThinking` arms stay and only the
+    `default` throw becomes `ShouldRemoveElement` plus the facts arm; R-SELFTEST is a per-name `--filter` exit-code
+    command and `selftest-expected.json` is dropped from the artifacts; the import-closure check covers generator probes
+    only, `parse-*` importing mdast + GFM as in 0007a.
+  - P3 applied: nine count classes and the 1405-versus-1404 prefix note, "nine matches across six members", CI's
+    `gate --group guards --json` plus `gate --group tests` with `PASS` statuses as the gate citation (local `secrets` is
+    `SKIP`), `.github/workflows/ci.yml:117` instead of Goal 0024, and the estimate stays 13 h.
 - **r2 (2026-12-24, contract lane).** Applies contract review r1 (`0007c-contract-review.md`, FIX REQUIRED on
   `1e553e86`).
   - P0-2 applied: section F is deleted and replaced by the 0012 precedent (own CI capture step under
