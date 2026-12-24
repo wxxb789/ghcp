@@ -454,7 +454,7 @@ The guard uses no regex and no gitleaks.
    - Mutation row: removing a class from `CorpusGuard.fs` makes `SelfTestCoverageTests` fail.
    - `corpus-guard.<class>` for `non-json`, `host`, `email`, `home-path`, `key-prefix`, `jwt`, `auth-header` and
      `blob`, plus 2 JSON-escaped variants (`\u0040`, `\\Users\\`).
-   - One `corpus-guard.manifest.<field>` per planted manifest field, at least 9:
+   - One `corpus-guard.manifest.<field>` per planted manifest field, at least 11:
      - `enforcement.method` = `env-flags`;
      - `os` = `windows`;
      - `uid` = 0;
@@ -462,13 +462,14 @@ The guard uses no regex and no gitleaks.
      - `producer` not equal to `name@version`;
      - `scratchDeleted` false;
      - `workflowRunId` null;
-     - `ignoredRequests` with `HEAD /x` (an unlisted path), and a second entry duplicating `GET /`
-       (`corpus-guard.manifest.ignoredRequests-duplicate`), on top of the clean case
+     - `ignoredRequests` with `HEAD /x` (an unlisted path), `corpus-guard.manifest.ignoredRequests-method`
+       (`POST /`), a `count` of 0 (`corpus-guard.manifest.ignoredRequests-count`), and a second entry duplicating
+       `GET /` (`corpus-guard.manifest.ignoredRequests-duplicate`), on top of the clean case
        `corpus-guard.manifest.root-probes` (`GET /` + `HEAD /`, no finding);
      - a capture byte edited.
    - `corpus-guard.clean`.
-   - `corpus-guard.filler-long`: a clean tree whose `plant.json` holds one >200-byte pure-filler leaf outside the
-     prose pointers, and no finding, so the 200-byte branch keeps its filler exemption.
+   - `corpus-guard.filler-long`: a clean 40-case tree whose every body carries one >200-byte pure-filler leaf outside
+     the prose pointers, and no finding, so the 200-byte branch keeps its filler exemption.
    - The five separator plants: a backtick-quoted home path, a `url=` host, an email followed by `.`, a
      `git@<host>:` form, and a doubly escaped email inside nested JSON.
    - The four prose plants: one filler character changed, a `prose` entry removed, a 201-byte unlisted leaf, and an

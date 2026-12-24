@@ -100,7 +100,10 @@ module SelfTestCorpus =
             writer.WriteEndObject()
             writer.WriteStartArray("ignoredRequests")
             writer.WriteStartObject()
-            writer.WriteString("method", (planted "ignoredRequests" "HEAD" (planted "ignoredRequestsRootProbes" "HEAD" "GET")))
+            writer.WriteString(
+                "method",
+                (planted "ignoredRequestsMethod" "POST" (planted "ignoredRequests" "HEAD" (planted "ignoredRequestsRootProbes" "HEAD" "GET")))
+            )
             writer.WriteString("path", (planted "ignoredRequests" "/x" "/"))
             writer.WriteNumber("count", (planted "ignoredRequestsCount" 0 3))
             writer.WriteEndObject()
@@ -342,6 +345,7 @@ module SelfTestCorpus =
           "corpus-guard.manifest.ignoredRequests"
           "corpus-guard.manifest.ignoredRequests-duplicate"
           "corpus-guard.manifest.ignoredRequests-count"
+          "corpus-guard.manifest.ignoredRequests-method"
           "corpus-guard.manifest.root-probes"
           "corpus-guard.manifest.files"
           "corpus-guard.scratch-deleted"
@@ -427,6 +431,10 @@ module SelfTestCorpus =
           manifestPlant
               "corpus-guard.manifest.ignoredRequests-count"
               "ignoredRequestsCount"
+              "corpus-guard.manifest.ignoredRequests"
+          manifestPlant
+              "corpus-guard.manifest.ignoredRequests-method"
+              "ignoredRequestsMethod"
               "corpus-guard.manifest.ignoredRequests"
           cleanCase "corpus-guard.manifest.root-probes" (fun () -> build (List.init 40 body) 10 (Some "ignoredRequestsRootProbes") [] ignore)
           guardCase "corpus-guard.manifest.files" "corpus-guard.manifest.files" (fun () ->
