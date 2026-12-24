@@ -1,0 +1,891 @@
+{
+  "model": "claude-sonnet-4-6",
+  "messages": [
+    {
+      "role": "system",
+      "content": [
+        {
+          "type": "text",
+          "text": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler g"
+        },
+        {
+          "type": "text",
+          "text": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh"
+        },
+        {
+          "type": "text",
+          "text": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh"
+        }
+      ],
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler"
+        },
+        {
+          "type": "text",
+          "text": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-f"
+        },
+        {
+          "type": "text",
+          "text": "Use Bash to list the files in src and report the count."
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "toolu_mock_000008",
+          "type": "function",
+          "function": {
+            "name": "Bash",
+            "arguments": "{\"command\":\"ls src\",\"description\":\"List the files under src\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "toolu_mock_000008",
+      "content": "ghcp-fi",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "stream": true,
+  "user": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-f",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "Agent",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler g",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "description": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-f",
+              "type": "string"
+            },
+            "prompt": {
+              "description": "ghcp-filler ghcp-filler ghcp-fill",
+              "type": "string"
+            },
+            "subagent_type": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+              "type": "string"
+            },
+            "model": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler",
+              "type": "string",
+              "enum": [
+                "sonnet",
+                "opus",
+                "haiku"
+              ]
+            },
+            "run_in_background": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp",
+              "type": "boolean"
+            },
+            "isolation": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghc",
+              "type": "string",
+              "enum": [
+                "worktree"
+              ]
+            }
+          },
+          "required": [
+            "description",
+            "prompt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "AskUserQuestion",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-f",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "questions": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-",
+              "minItems": 1,
+              "maxItems": 4,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "question": {
+                    "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fi",
+                    "type": "string"
+                  },
+                  "header": {
+                    "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fil",
+                    "type": "string"
+                  },
+                  "options": {
+                    "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fille",
+                          "type": "string"
+                        },
+                        "description": {
+                          "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler",
+                          "type": "string"
+                        },
+                        "preview": {
+                          "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghc",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "description"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "multiSelect": {
+                    "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "question",
+                  "header",
+                  "options",
+                  "multiSelect"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "answers": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "annotations": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "preview": {
+                    "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+                    "type": "string"
+                  },
+                  "notes": {
+                    "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "metadata": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-",
+              "type": "object",
+              "properties": {
+                "source": {
+                  "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "questions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Bash",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "command": {
+              "description": "ghcp-filler ghcp-fille",
+              "type": "string"
+            },
+            "timeout": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-fill",
+              "type": "number"
+            },
+            "description": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler g",
+              "type": "string"
+            },
+            "run_in_background": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler g",
+              "type": "boolean"
+            },
+            "dangerouslyDisableSandbox": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-f",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "command"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "CronCreate",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fil",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "cron": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fi",
+              "type": "string"
+            },
+            "prompt": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp",
+              "type": "string"
+            },
+            "recurring": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fil",
+              "type": "boolean"
+            },
+            "durable": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "cron",
+            "prompt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "CronDelete",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "ghcp-filler ghcp-filler ghcp-f",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "CronList",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fille",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Edit",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "file_path": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghc",
+              "type": "string"
+            },
+            "old_string": {
+              "description": "ghcp-filler ghcp-fi",
+              "type": "string"
+            },
+            "new_string": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghc",
+              "type": "string"
+            },
+            "replace_all": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-",
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "file_path",
+            "old_string",
+            "new_string"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "EnterPlanMode",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "EnterWorktree",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fi",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "name": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fi",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ExitPlanMode",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler g",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "allowedPrompts": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "description": "ghcp-filler ghcp-filler ghcp-fi",
+                    "type": "string",
+                    "enum": [
+                      "Bash"
+                    ]
+                  },
+                  "prompt": {
+                    "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tool",
+                  "prompt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": {}
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ExitWorktree",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fill",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "action": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fill",
+              "type": "string",
+              "enum": [
+                "keep",
+                "remove"
+              ]
+            },
+            "discard_changes": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Glob",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghc",
+              "type": "string"
+            },
+            "path": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp",
+              "type": "string"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Grep",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler gh",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "pattern": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler g",
+              "type": "string"
+            },
+            "path": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fil",
+              "type": "string"
+            },
+            "glob": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp",
+              "type": "string"
+            },
+            "output_mode": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-f",
+              "type": "string",
+              "enum": [
+                "content",
+                "files_with_matches",
+                "count"
+              ]
+            },
+            "-B": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-f",
+              "type": "number"
+            },
+            "-A": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-",
+              "type": "number"
+            },
+            "-C": {
+              "description": "ghcp-filler ghcp-f",
+              "type": "number"
+            },
+            "context": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp",
+              "type": "number"
+            },
+            "-n": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fille",
+              "type": "boolean"
+            },
+            "-i": {
+              "description": "ghcp-filler ghcp-filler ghcp-fi",
+              "type": "boolean"
+            },
+            "type": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fil",
+              "type": "string"
+            },
+            "head_limit": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-",
+              "type": "number"
+            },
+            "offset": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fil",
+              "type": "number"
+            },
+            "multiline": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fille",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "pattern"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "NotebookEdit",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fill",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "notebook_path": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghc",
+              "type": "string"
+            },
+            "cell_id": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fi",
+              "type": "string"
+            },
+            "new_source": {
+              "description": "ghcp-filler ghcp-filler ghc",
+              "type": "string"
+            },
+            "cell_type": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fill",
+              "type": "string",
+              "enum": [
+                "code",
+                "markdown"
+              ]
+            },
+            "edit_mode": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ",
+              "type": "string",
+              "enum": [
+                "replace",
+                "insert",
+                "delete"
+              ]
+            }
+          },
+          "required": [
+            "notebook_path",
+            "new_source"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Read",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "file_path": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler g",
+              "type": "string"
+            },
+            "offset": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fil",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "limit": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler",
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "pages": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-",
+              "type": "string"
+            }
+          },
+          "required": [
+            "file_path"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Skill",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "skill": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-",
+              "type": "string"
+            },
+            "args": {
+              "description": "ghcp-filler ghcp-filler ghcp-fil",
+              "type": "string"
+            }
+          },
+          "required": [
+            "skill"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "TaskOutput",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fi",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "description": "ghcp-filler ghcp-filler ghcp-f",
+              "type": "string"
+            },
+            "block": {
+              "description": "ghcp-filler ghcp-filler ghcp-f",
+              "default": true,
+              "type": "boolean"
+            },
+            "timeout": {
+              "description": "ghcp-filler ghcp-fi",
+              "default": 30000,
+              "type": "number",
+              "minimum": 0,
+              "maximum": 600000
+            }
+          },
+          "required": [
+            "task_id",
+            "block",
+            "timeout"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "TaskStop",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler g",
+              "type": "string"
+            },
+            "shell_id": {
+              "description": "ghcp-filler ghcp-filler ghcp-fi",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "TodoWrite",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-f",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "todos": {
+              "description": "ghcp-filler ghcp-fill",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "in_progress",
+                      "completed"
+                    ]
+                  },
+                  "activeForm": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "content",
+                  "status",
+                  "activeForm"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "todos"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "WebFetch",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghc",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "url": {
+              "description": "ghcp-filler ghcp-filler ghcp-",
+              "type": "string",
+              "format": "uri"
+            },
+            "prompt": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp",
+              "type": "string"
+            }
+          },
+          "required": [
+            "url",
+            "prompt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "WebSearch",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler g",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "query": {
+              "description": "ghcp-filler ghcp-filler",
+              "type": "string",
+              "minLength": 2
+            },
+            "allowed_domains": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-fille",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "blocked_domains": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Write",
+        "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-fil",
+        "parameters": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "file_path": {
+              "description": "ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler ghcp-filler",
+              "type": "string"
+            },
+            "content": {
+              "description": "ghcp-filler ghcp-filler ghcp-fil",
+              "type": "string"
+            }
+          },
+          "required": [
+            "file_path",
+            "content"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "reasoning_effort": "medium",
+  "thinking_budget": 24000,
+  "stream_options": {
+    "include_usage": true
+  },
+  "max_completion_tokens": 32000
+}
