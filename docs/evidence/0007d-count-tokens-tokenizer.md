@@ -51,6 +51,23 @@ Local iteration used the contract's `--treenode-filter` form with
 `dotnet test tests/<Project>/<Project>.csproj -c Release -- --treenode-filter "/*/*/<Class>*/*" --output detailed`;
 counts come from the tool's own summary, never from parsed console prose beyond it.
 
+`dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007d --thresholds
+docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json` exits 0 on win-x64 with those ten
+`<class>.trx` files (`total = passed`, threshold met) and `ci-run.json` recording commit
+`e753991e270b8e19ba8939d038791345589aabf1`, job `tier1`.
+
+## AOT
+
+- `dotnet fsi build.fsx publish --rid win-x64`: exit 0, **0 IL2xxx/IL3xxx warnings**, `ghcp.exe` 18.61 MB,
+  `ghcp --version` exit 0. No `NoWarn`, `SuppressMessage`, `DynamicDependency`, `TrimmerRootAssembly` or
+  descriptor file is added anywhere in the diff.
+- `dotnet fsi build.fsx test --aot`: 5308 tests, equal to the JIT run's 5308, and the count, tokenizer and
+  SSE suites pass natively, which exercises the tokenizer's rank-data path and the `CreateForEncoding`
+  rooting fallback under trimming.
+- The full codec suite is 5308 tests / 5264 passed / 43 failed on this host; all 43 are
+  `FileNotFoundException: Run msalruntime-fetch before the Windows tests.` in `Platform.*`, a host
+  prerequisite this goal does not touch.
+
 ## Oracle provenance
 
 - `probes/generate-count-oracle.ts` drives ghc-proxy's `handleCountTokensCore` with a stubbed catalog
@@ -113,6 +130,15 @@ committed. The plan (`probes/mutation-plan.json`) therefore reports these entrie
 No mutation was executed: the evidence commits for this PR carry no logs, so every row is honestly `not run`
 rather than claiming a red run that does not exist. The thresholds, oracles and fixtures they would exercise
 are committed and green locally, so a later run only has to record the two logs per id.
+
+### Items this PR does not carry
+
+- `probes/mutation-plan.json` is not committed, because every row of the table above is `not run`; the plan is
+  generated from this file once the logs exist, and `CountTokensMutationPlanTests` returns early only while it
+  is absent.
+- The `SelfTestTrx.fs` case `trx-counts.threshold-shape` and the smoke case `count_tokens fixed body` are named
+  by `selftest-expected.json` and `smoke-expected.json`, but neither case exists yet, so those two consumers
+  would fail in CI on this head. They are the remaining harness work of the contract's sections E.1 and F.
 
 ## Merger evidence
 
