@@ -144,13 +144,8 @@ module CorpusRedaction =
           Images = Set.ofSeq images }
 
     let substitute (rules: Rules) (value: string) : string =
-        rules.Substitutions
-        |> List.fold (fun (text: string) (search, replacement) ->
-            if search.Length = 0 then
-                text
-            else
-                ParsedText.replacedNeedle (ParsedText.Unsafe.wrap text, search, replacement))
-            value
+        let substitutions = rules.Substitutions |> List.filter (fun (search, _) -> search.Length > 0)
+        ParsedText.replacedNeedles (ParsedText.Unsafe.wrap value, substitutions)
 
     /// Redacts one recorded body. `file` is the corpus-relative path the prose entries name.
     let redact (rules: Rules) (file: string) (raw: byte[]) : Result<Redaction, string list> =

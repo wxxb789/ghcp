@@ -824,7 +824,7 @@ module UnlistedCorpusCaller =
                 primitiveCallerCase
                     root
                     "scrape.primitive-corpus-replaced-needle"
-                    "ParsedText.replacedNeedle"
-                    "ParsedText * string * string -> string"
-                    "static member replacedNeedle (value: ParsedText, search: string, replacement: string) : string = search"
-                    "ParsedText.replacedNeedle (leaf, needle, needle)") ]
+                    "ParsedText.replacedNeedles"
+                    "ParsedText * (string * string) list -> string"
+                    "static member replacedNeedles (value: ParsedText, replacements: (string * string) list) : string = replacements.Length |> string"
+                    "ParsedText.replacedNeedles (leaf, [ needle, needle ])") ]

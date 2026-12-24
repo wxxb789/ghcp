@@ -218,8 +218,9 @@ type ParsedText =
 
     /// Ordinal in-leaf replacement for the redactor's run-time values. Returns the realized text, because a
     /// substituted leaf is written back verbatim and any re-wrap would need a lossy unwrap to leave this file.
-    static member replacedNeedle (value: ParsedText, search: string, replacement: string) : string =
-        value.Raw.Replace(search, replacement, StringComparison.Ordinal)
+    static member replacedNeedles (value: ParsedText, replacements: (string * string) list) : string =
+        replacements
+        |> List.fold (fun text (search, replacement) -> text.Replace(search, replacement, StringComparison.Ordinal)) value.Raw
 
     static member ofJsonString (element: JsonElement) : ParsedText =
         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
