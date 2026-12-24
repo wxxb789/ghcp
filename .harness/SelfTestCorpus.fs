@@ -444,7 +444,7 @@ module SelfTestCorpus =
           lazy (
               // RFC 6901: a `~` in a key becomes `~0` and a `/` becomes `~1`, and the tree still round-trips byte
               // for byte, so the pointers a prose entry names stay valid for keys that are paths.
-              let bytes = Encoding.UTF8.GetBytes """{"a~b/c":1,"deep":{"x/y~z":"v"}}"""
+              let bytes = Encoding.UTF8.GetBytes """{"a~b/c":"v","deep":{"x/y~z":"w"}}"""
               let parsed = parse bytes
               let pointers = strings [] parsed |> List.map (fun (segments, _) -> pointer segments)
               let expected = [ "/a~0b~1c"; "/deep/x~1y~0z" ]
