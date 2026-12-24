@@ -36,9 +36,9 @@ module SelfTestCorpus =
             promptText
 
     let private temporaryRoot () =
-        Path.Combine(Path.GetTempPath(), "ghcp-selftest-corpus-" + Guid.NewGuid().ToString("N").Substring(0, 8))
+        Path.Combine(Path.GetTempPath(), "ghcp-selftest-corpus-" + Path.GetRandomFileName())
 
-    let private writeManifest (corpus: string) (recorded: (string * byte[]) list) (defect: string option) (prose: (string * string * int) list) =
+    let private writeManifest (corpus: string) (recorded: (string * byte[])[]) (defect: string option) (prose: (string * string * int) list) =
         let promptsDigest = sha256 (File.ReadAllBytes(Path.Combine(corpus, "capture", "prompts.json")))
         let buffer = new MemoryStream()
 
@@ -118,7 +118,7 @@ module SelfTestCorpus =
                 writer.WriteEndObject()
             writer.WriteEndArray()
             writer.WriteStartObject("counts")
-            writer.WriteNumber("messages/claude-code", List.length recorded)
+            writer.WriteNumber("messages/claude-code", recorded.Length)
             writer.WriteEndObject()
             writer.WriteStartArray("files")
 
@@ -177,7 +177,7 @@ module SelfTestCorpus =
                     )
 
             if defect <> Some "no-manifest" then
-                writeManifest corpus (List.ofSeq written) defect prose
+                writeManifest corpus (written.ToArray()) defect prose
 
             mutate corpus
             root
@@ -446,7 +446,7 @@ module SelfTestCorpus =
               build (List.init 40 body) 10 (Some "scratchDeleted") [] ignore)
           guardCase "corpus-guard.machine-name" "corpus-guard.machine-name" (classPlant(sprintf """{"note":"%s"}""" Environment.MachineName))
           guardCase "corpus-guard.prose" "corpus-guard.prose" (fun () ->
-              build [ proseBody ("x" + fillerText.Substring(1)); body 1 ] 10 None [ "messages/claude-code/case-01.json", "/system/0/text", 300 ] ignore)
+              build [ proseBody ("x" + filler 299); body 1 ] 10 None [ "messages/claude-code/case-01.json", "/system/0/text", 300 ] ignore)
           guardCase "corpus-guard.prose-unlisted" "corpus-guard.prose-unlisted" (fun () ->
               build [ proseBody fillerText; body 1 ] 10 None [] ignore)
           guardCase "corpus-guard.prose-user-text" "corpus-guard.prose-user-text" (fun () ->

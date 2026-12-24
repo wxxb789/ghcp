@@ -188,12 +188,14 @@ type ParsedText =
         |> Array.map ParsedText
         |> Array.toList
 
-    /// Splits a parsed leaf on a lexical delimiter. Empty pieces are kept so a caller that rejoins them cannot
-    /// change the text; a scanning caller drops them itself.
-    static member segments (value: ParsedText, separator: RuleText) : ParsedText list =
-        let (RuleText text) = separator
-        value.Raw.Split([| text |], StringSplitOptions.None)
-        |> Array.map ParsedText
+    /// The corpus tokenizer: a literal whitespace and delimiter class, trailing . : ! ? trimmed, empties dropped.
+    static member scannedTokens (value: ParsedText) : ParsedText list =
+        value.Raw.Split(
+            [| ' '; '\t'; '\n'; '\r'; '"'; '\''; '`'; '('; ')'; '<'; '>'; '['; ']'; '{'; '}'; ','; ';'; '='; '|' |],
+            StringSplitOptions.RemoveEmptyEntries
+        )
+        |> Array.map (fun piece -> ParsedText(piece.TrimEnd('.', ':', '!', '?')))
+        |> Array.filter (fun piece -> let (ParsedText text) = piece in text.Length > 0)
         |> Array.toList
 
     /// The leaf without its surrounding whitespace.

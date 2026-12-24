@@ -480,15 +480,6 @@
       "mustFail": "prim.secretvalue-of-planted-fixture"
     },
     {
-      "binding": "ParsedText.segments",
-      "signature": "ParsedText * RuleText -> ParsedText list",
-      "callers": [],
-      "kind": "producer",
-      "reason": "Fixed delimiter split of a typed parser leaf into typed pieces, empties kept; the corpus guard and redactor tokenize through it instead of splitting raw strings.",
-      "decision": "primitive-ParsedText.segments",
-      "mustFail": "scrape.primitive-corpus-segments"
-    },
-    {
       "binding": "ParsedText.trimmed",
       "signature": "ParsedText -> ParsedText",
       "callers": [],
@@ -505,6 +496,15 @@
       "reason": "Realized string pieces of a typed parser leaf around a rule separator, empties kept; the reviewed raw-slice escape hatch for Uri, MailAddress and finding messages.",
       "decision": "primitive-ParsedText.parts",
       "mustFail": "scrape.primitive-corpus-parts"
+    },
+    {
+      "binding": "ParsedText.scannedTokens",
+      "signature": "ParsedText -> ParsedText list",
+      "callers": [],
+      "kind": "producer",
+      "reason": "Fixed whitespace and delimiter-class tokenizer with trailing . : ! ? trimmed and empty pieces dropped; the corpus guard, prose check and redactor tokenize through it.",
+      "decision": "primitive-ParsedText.scannedTokens",
+      "mustFail": "scrape.primitive-corpus-tokens"
     }
   ]
 }

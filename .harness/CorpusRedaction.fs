@@ -49,28 +49,14 @@ module CorpusRedaction =
     /// A token that is pure filler carries no client content.
     let isFillerToken (token: string) = token = "ghcp-filler"
 
-    let private delimiters = set [ '"'; '\''; '`'; '('; ')'; '<'; '>'; '['; ']'; '{'; '}'; ','; ';'; '='; '|' ]
-
-    let private trimmedTrailing = set [ '.'; ':'; '!'; '?' ]
-
-    /// Splits a leaf into tokens at Unicode whitespace and the delimiter set, trimming trailing punctuation.
+    /// Splits a leaf into tokens through the typed tokenizer. A token cannot contain the space it was split on, so
+    /// `parts` returns exactly one piece and the caller gets the realized token back.
     let tokens (value: string) : string list =
-        let builder = StringBuilder()
-        let result = ResizeArray<string>()
-        let flush () =
-            let token = builder.ToString().TrimEnd('.', ':', '!', '?')
-            if token.Length > 0 then
-                result.Add token
-            builder.Clear() |> ignore
-
-        for rune in value.EnumerateRunes() do
-            if Rune.IsWhiteSpace rune || (rune.IsBmp && delimiters.Contains(char rune.Value)) then
-                flush ()
-            else
-                builder.Append(rune.ToString()) |> ignore
-
-        flush ()
-        List.ofSeq result
+        ParsedText.scannedTokens (ParsedText.Unsafe.wrap value)
+        |> List.map (fun token ->
+            match ParsedText.parts (token, RuleTable.space) with
+            | [ text ] -> text
+            | _ -> "")
 
     let private parsesAsNumber (text: string) =
         let mutable parsed = 0.0
