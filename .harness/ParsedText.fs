@@ -222,6 +222,10 @@ type ParsedText =
         replacements
         |> List.fold (fun text (search, replacement) -> text.Replace(search, replacement, StringComparison.Ordinal)) value.Raw
 
+    /// The one unwrap the corpus guard may make, and only as the direct argument of a parser: a URL, an address,
+    /// a base64 blob or a JSON document. Anything else stays typed.
+    static member toParserInput (value: ParsedText) : string = value.Raw
+
     static member ofJsonString (element: JsonElement) : ParsedText =
         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
 

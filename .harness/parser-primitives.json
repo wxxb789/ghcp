@@ -534,6 +534,16 @@
       "reason": "Leaf the corpus parser read straight out of the document (Utf8JsonReader/JsonElement GetString, JsonProperty name); only CorpusJson calls it so no corpus site wraps a string it built itself.",
       "decision": "primitive-ParsedText.ofJsonLeaf",
       "mustFail": "scrape.primitive-corpus-of-json-leaf"
+    },
+    {
+      "binding": "ParsedText.toParserInput",
+      "signature": "ParsedText -> string",
+      "callers": [
+        ".harness/CorpusGuard.Content.fs:Ghcp.Harness.CorpusGuardContent.hostFindings"
+      ],
+      "kind": "exact",
+      "reason": "The single unwrap the corpus guard makes, accepted only as the direct argument of Uri.TryCreate, MailAddress.TryCreate, the base64url decoder or JsonDocument.Parse.",
+      "decision": "primitive-ParsedText.toParserInput"
     }
   ]
 }

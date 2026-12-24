@@ -11,14 +11,15 @@ module CorpusArtifacts =
     open System.Text
     open System.Text.Json
 
-    /// `gh` runs through `Proc`; text output comes back on stdout and binary downloads use `--output`.
-    let private runGh (root: string) (arguments: string list) : Result<string, string> =
+    /// `gh` runs through `Proc`; text output comes back on stdout and binary downloads use `--output`. The
+    /// capture itself is returned so a caller that needs the text reads it through `LineText`, not a wrap.
+    let private runGh (root: string) (arguments: string list) : Result<ProcCapture, string> =
         let result = Proc.runCaptureIn root "gh" arguments
 
         if result.ExitCode <> 0 then
             Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) result.Stderr)
         else
-            Ok result.Stdout
+            Ok result
 
     let private runGhToFile (root: string) (arguments: string list) (path: string) : Result<unit, string> =
         match runGh root (arguments @ [ "--output"; path ]) with
@@ -29,8 +30,9 @@ module CorpusArtifacts =
     let private repository (root: string) : Result<string, string> =
         match runGh root [ "repo"; "view"; "--json"; "nameWithOwner"; "--jq"; ".nameWithOwner" ] with
         | Error message -> Error message
-        | Ok text ->
-            let name = ParsedText.parts (ParsedText.trimmed (ParsedText.Unsafe.wrap text), RuleTable.space) |> String.concat " "
+        | Ok capture ->
+            let name =
+                ParsedText.parts (ParsedText.trimmed (LineText.single capture), RuleTable.space) |> String.concat " "
 
             if String.IsNullOrEmpty name then
                 Error "gh repo view returned no repository"
@@ -53,8 +55,8 @@ module CorpusArtifacts =
         | Ok repo ->
             match runGh root [ "api"; sprintf "repos/%s/actions/runs/%s/artifacts" repo runId ] with
             | Error message -> Error message
-            | Ok text ->
-                use document = JsonDocument.Parse text
+            | Ok capture ->
+                use document = JsonDocument.Parse(Encoding.UTF8.GetBytes capture.Stdout)
                 let artifacts = document.RootElement.GetProperty "artifacts"
 
                 let staged =

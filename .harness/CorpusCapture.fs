@@ -185,7 +185,7 @@ module CorpusCapture =
             ("PATH", Some(cliBin + string Path.PathSeparator + inheritedPath))
             :: (environment |> List.filter (fun (name, _) -> name <> "PATH") |> List.map (fun (name, value) -> name, Some value))
         let result = Proc.runCaptureInEnv project childEnvironment "claude" [ "--version" ]
-        let trimmed = ParsedText.trimmed (ParsedText.Unsafe.wrap result.Stdout)
+        let trimmed = ParsedText.trimmed (LineText.single result)
         ParsedText.parts (trimmed, RuleTable.space) |> String.concat " "
 
     let longestFirst (values: (string * string) list) : (string * string) list =
