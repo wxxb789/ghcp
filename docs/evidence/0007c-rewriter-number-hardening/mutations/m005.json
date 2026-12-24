@@ -1,15 +1,15 @@
 {
  "schema": 2,
- "commit": "7f03d2d472aab07e3f13644352557dc10e4df5a2",
- "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/CopilotMessagesWireRequestTests/*\" --report-trx --report-trx-filename m005.red.trx --output detailed",
+ "commit": "670b50b261f8928893950df4c9c9ea8abd253556",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/RewriteVocabularyMatrixSpotTests/*\" --report-trx --report-trx-filename m005.red.trx --output detailed",
  "mutation": {
   "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs",
-  "line": 96,
+  "line": 107,
   "old": "            return ShouldRemoveElement(element, predicate);",
-  "new": "            return predicate == JsonPatchPredicate.MessagesPlaceholderThinking ? throw Unsupported(predicate) : ShouldRemoveElement(element, predicate);"
+  "new": "            return predicate == JsonPatchPredicate.ChatDeltaRoleDropped ? throw Unsupported(predicate) : ShouldRemoveElement(element, predicate);"
  },
  "restored": {
   "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs",
-  "line": 96
+  "line": 107
  }
 }

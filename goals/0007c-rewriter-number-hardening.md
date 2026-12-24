@@ -325,7 +325,8 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
 
 > **Behavior must-fail.** Against the base `0065cfdc`:
 > - `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter "/*/*/RewriteVocabularyMatrix*/*"`
->   exits 8 (0 tests) there, and passes 1443 here (the 1404 matrix cases, the 1 coverage case, the 36 frames cases and the 2 facts cases);
+>   exits 8 (0 tests) there, and passes 1446 here (the 1404 matrix cases, the 1 coverage case, the 36 frames cases,
+>   the 2 facts cases and the 3 spot cases);
 >   the nine new count classes below all match 0 tests there, so the `trx-counts` threshold check cannot pass on that
 >   tree.
 > - `artifacts/source-literal-guard.json` (the guard's artifact, read with STJ, not the `--json` findings file):
@@ -374,9 +375,9 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
    - `NumberHardeningMutationPlan*` **1**.
 
    Each item is a `trx-counts` class prefix (`TrxCounters.classPattern` appends `*`), so `RewriteVocabularyMatrix*`
-   also matches `RewriteVocabularyMatrixCoverageTests`, `RewriteVocabularyMatrixFramesTests` and
-   `RewriteVocabularyMatrixFactsTests`: CI executes 1443 for that row against its floor of 1404, and 1 for the coverage
-   row.
+   also matches `RewriteVocabularyMatrixCoverageTests`, `RewriteVocabularyMatrixFramesTests`,
+   `RewriteVocabularyMatrixFactsTests` and `RewriteVocabularyMatrixSpotTests`: CI executes 1446 for that row against
+   its floor of 1404, and 1 for the coverage row.
 
    **AOT parity.** The CodecTests `@total` and `@passed` from the JIT TRX equal those from the TRX the AOT executable
    writes under `test --aot`, on every tier-1 RID the matrix runs. Every suite above is CodecTests.
@@ -517,8 +518,8 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
   - P2-7: the Responses `meta.json` cells carry `inputTokens` and `applyPatch`, the fields the existing sets read.
   - P2-8: the executor rows cite the suite that can catch them: the matrix for the capacity and streaming-arm
     mutations, `ChatDeltaRoleDropped` for the DOM arm, and a new row (m017) for the facts fallback.
-  - P2-9: the evidence says 572 generated files (143 x 4) and 1443 cases for the `RewriteVocabularyMatrix*` row
-    (1404 + 1 + 36 + 2).
+  - P2-9: the evidence says 572 generated files (143 x 4) and 1446 cases for the `RewriteVocabularyMatrix*` row
+    (1404 + 1 + 36 + 2 + 3).
   - P2-10: the r4 mutation-row replacements are recorded: m001 and m004 cite the new matrix suites, m005 mutates
     `ChatDeltaRoleDropped` instead of `MessagesPlaceholderThinking`, and m007 uses `ToString("0", InvariantCulture)` so
     the truncation class is proven.

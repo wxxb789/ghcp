@@ -3,11 +3,11 @@
   "inputs": [
     {
       "path": "goals/0007c-rewriter-number-hardening.md",
-      "sha256": "5e38afe07d5d0b1df4af9bb7cef487a431055f9d90dfcbf2c72987a187fe6c99"
+      "sha256": "ef0a565501ef35684b8b492055940f38a3d5fe96cafd0bc29b22d1d5a6a74179"
     },
     {
       "path": "docs/evidence/0007c-rewriter-number-hardening.md",
-      "sha256": "04c599466169d7911bbfc7252eda01a4b40ce1a93c939a2ac624dd3f100966f8"
+      "sha256": "5bc5656213adea37686428158b6000d597f3f16d0423d5e84b3e045ab97e6ce6"
     }
   ],
   "outputs": [

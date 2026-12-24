@@ -51,11 +51,12 @@ files.
 | `NumberHardeningThresholds` | 1 | committed thresholds equal the R-COUNTS literals |
 | `NumberHardeningMutationPlan` | 1 | one id per planned mutation, at most 10% unproven |
 
-`RewriteVocabularyMatrixFramesTests` (36 cases) and `RewriteVocabularyMatrixFactsTests` (2 cases per facts-marked
-predicate) are not threshold rows: the frames class exists so the "shape flattened by one level" mutation has a small
-red log, and the facts class proves the marked and unmarked facts decisions agree across executors.
-`RewriteVocabularyMatrix*` is a `trx-counts` class prefix, so the CI run executes 1443 cases for that row against its
-1404 floor (1404 matrix + 1 coverage + 36 frames + 2 facts).
+`RewriteVocabularyMatrixFramesTests` (36 cases), `RewriteVocabularyMatrixFactsTests` (2 cases per facts-marked
+predicate) and `RewriteVocabularyMatrixSpotTests` (3 cases) are not threshold rows: the frames class exists so the
+"shape flattened by one level" mutation has a small red log, the facts class proves the marked and unmarked facts
+decisions agree across executors, and the spot class runs the three matrix cases the executor mutations turn red so
+each of those logs stays scoped. `RewriteVocabularyMatrix*` is a `trx-counts` class prefix, so the CI run executes
+1446 cases for that row against its 1404 floor (1404 matrix + 1 coverage + 36 frames + 2 facts + 3 spots).
 
 ## Validator parity
 
@@ -83,11 +84,11 @@ JSON verdict.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| m001 | object-frame path capacity `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Frames.cs:47` | `Ghcp.CodecTests.JsonStreamRewriterTests.StreamingRewriteMatchesDomAcrossObjectFrameDepthBoundaries(64)` | [red](0007c-rewriter-number-hardening/mutations/m001.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m001.green.trx) | red |
+| m001 | object-frame path capacity `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Frames.cs:47` | `Ghcp.CodecTests.RewriteVocabularyMatrixSpotTests.Spot(63, objects, JsonPatchPredicate·Null)` | [red](0007c-rewriter-number-hardening/mutations/m001.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m001.green.trx) | red |
 | m002 | depth source `tests/Ghcp.CodecTests/RewriteVocabularyMatrixTests.cs:17` | `Ghcp.CodecTests.RewriteVocabularyMatrixCoverageTests.GeneratedCasesMatchTheLiteralVocabularyFactors` | [red](0007c-rewriter-number-hardening/mutations/m002.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m002.green.trx) | red |
 | m003 | one container frame skipped `tests/Ghcp.CodecTests/VocabularyFrame.cs:27` | `Ghcp.CodecTests.RewriteVocabularyMatrixFramesTests.WrapperReachesTheCaseDepth(objects, 15)` | [red](0007c-rewriter-number-hardening/mutations/m003.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m003.green.trx) | red |
-| m004 | stream arm silent for placeholder thinking `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Arrays.cs:380` | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.RequestFixtureMatchesOracle(thinking-filter-drop-placeholder)` | [red](0007c-rewriter-number-hardening/mutations/m004.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m004.green.trx) | red |
-| m005 | array predicate throws for placeholder thinking `src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs:96` | `Ghcp.CodecTests.CopilotMessagesWireRequestTests.StreamingPathMatchesDomPathForEveryFixture` | [red](0007c-rewriter-number-hardening/mutations/m005.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m005.green.trx) | red |
+| m004 | stream arm silent for placeholder thinking `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.Arrays.cs:380` | `Ghcp.CodecTests.RewriteVocabularyMatrixSpotTests.Spot(32, alternating-array-first, JsonPatchPredicate·MessagesPlaceholderThinking)` | [red](0007c-rewriter-number-hardening/mutations/m004.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m004.green.trx) | red |
+| m005 | array predicate throws for chat-delta-role-dropped `src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs:107` | `Ghcp.CodecTests.RewriteVocabularyMatrixSpotTests.Spot(33, objects, JsonPatchPredicate·ChatDeltaRoleDropped)` | [red](0007c-rewriter-number-hardening/mutations/m005.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m005.green.trx) | red |
 | m006 | marker number text `src/Ghcp/Kernel/JsonRewrite/SubagentMarkerValue.cs:76` | `Ghcp.CodecTests.JsNumberSitesTests.MarkerScalarMatchesJavaScript(1E-07, 1e-7)` | [red](0007c-rewriter-number-hardening/mutations/m006.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m006.green.trx) | red |
 | m007 | stream clamp number text `src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs:302` | `Ghcp.CodecTests.JsNumberSitesTests.StreamClampReemitsJavaScriptBytes(0, 1e-7, null, 1e-7)` | [red](0007c-rewriter-number-hardening/mutations/m007.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m007.green.trx) | red |
 | m008 | max-token caller path `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestValidator.Fields.cs:186` | `Ghcp.CodecTests.ValidatorBoundaryChatTests.CellMatchesZodOracle(max-tokens-fraction)` | [red](0007c-rewriter-number-hardening/mutations/m008.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m008.green.trx) | red |
