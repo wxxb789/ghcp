@@ -25,7 +25,7 @@
   },
   {
     "area": "Executor split (A)",
-    "entry": "EvaluateArrayPredicate throws for MessagesPlaceholderThinking again (DOM arm deleted)",
+    "entry": "EvaluateArrayPredicate throws for ChatDeltaRoleDropped again (DOM arm deleted)",
     "id": "m005",
     "result": "caught"
   },
@@ -37,7 +37,7 @@
   },
   {
     "area": "Legacy JS numbers (B)",
-    "entry": "the stream clamp reverted to clamped.ToString()",
+    "entry": "the stream clamp reverted to clamped.ToString(\"0\", InvariantCulture)",
     "id": "m007",
     "result": "caught"
   },
@@ -93,6 +93,12 @@
     "area": "Oracle provenance",
     "entry": "one generated fixture byte edited by hand",
     "id": "m016",
+    "result": "caught"
+  },
+  {
+    "area": "Executor facts (A)",
+    "entry": "the DOM facts-marked array fallback removed, so an unmarked path throws again",
+    "id": "m017",
     "result": "caught"
   }
 ]

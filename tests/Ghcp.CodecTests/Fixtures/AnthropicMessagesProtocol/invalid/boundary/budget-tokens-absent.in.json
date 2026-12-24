@@ -1,1 +1,1 @@
-{"model":"m","messages":[{"role":"user","content":"x"}]}
+{"model":"m","messages":[{"role":"user","content":"x"}],"max_tokens":16,"thinking":{"type":"enabled"}}

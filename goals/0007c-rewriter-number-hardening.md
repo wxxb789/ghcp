@@ -1,6 +1,6 @@
 # 0007c - Rewrite vocabulary, validator boundaries and existing number-path hardening
 
-Status: Ready (2026-12-24, contract lane).
+Status: Done (2026-12-24, PR #27).
 Prerequisite: 0007a merged (PR #21, `2846d556`, "feat: Goal 0007a canonical IR, wire selection and Anthropic<->Chat
 translation (#21)"). That merge created `Kernel/JsJson/JsNumberText.cs`, `source-literal-guard`, `trx-counts`,
 `self-test --json` and the reason-`0007c` allowlist entries this goal consumes. Base is `main` `0065cfdc` ("feat:
@@ -171,7 +171,10 @@ One generated suite: one `[Test]` with a `MethodDataSource`, one case per (depth
   `SubagentMarkerEmptied` one (`input`, `content` under `input`, `content`/`system`, `messages`) and
   `MessagesPlaceholderThinking` — and only its `default` throw becomes the `ShouldRemoveElement` decision (`None`,
   `Null`, `Falsy`, `ChatDeltaRoleDropped`) plus the facts-marked arm, and the DOM engine's array path reaches that
-  decision. The path-aware arm is not folded into `ShouldRemoveElement`: that method's `SubagentMarkerEmptied` case is
+  decision. The facts-marked arm is one method, `JsonRewritePredicates.EvaluateFactsMarkedArrayElement`, called by both
+  executors, so a path without marks keeps every element instead of throwing; `RewriteVocabularyMatrixFactsTests` (a
+  data row per facts-marked member) runs the marked and unmarked decisions and asserts the same bytes and the same
+  `BodyChanged` flag from both executors. The path-aware arm is not folded into `ShouldRemoveElement`: that method's `SubagentMarkerEmptied` case is
   `IsMarkerEmptiedMessage` alone (`JsonRewritePredicates.cs:79-80`), while the array arm at `:104-137` also handles the
   Responses `input`/`content` and the Messages `content`/`system`/`messages` shapes, and folding them together would
   change behavior on both protocols. The streaming arm keeps evaluating raw bytes (it must not materialize a node per
@@ -322,8 +325,9 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
 
 > **Behavior must-fail.** Against the base `0065cfdc`:
 > - `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter "/*/*/RewriteVocabularyMatrix*/*"`
->   exits 8 (0 tests) there, and passes 1405 here (the 1404 matrix cases plus the 1 coverage case); the nine new count
->   classes below all match 0 tests there, so the `trx-counts` threshold check cannot pass on that tree.
+>   exits 8 (0 tests) there, and passes 1443 here (the 1404 matrix cases, the 1 coverage case, the 36 frames cases and the 2 facts cases);
+>   the nine new count classes below all match 0 tests there, so the `trx-counts` threshold check cannot pass on that
+>   tree.
 > - `artifacts/source-literal-guard.json` (the guard's artifact, read with STJ, not the `--json` findings file):
 >   `Rules[Id=issue-path-root].Matches` is 3 there and 0 here, with `Allowed` 3 and 0;
 >   `Rules[Id=number-format]` has `Matches` 15 and `Allowed` 15 there, and `Matches` 9 and `Allowed` 9 here; and on the
@@ -370,8 +374,9 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
    - `NumberHardeningMutationPlan*` **1**.
 
    Each item is a `trx-counts` class prefix (`TrxCounters.classPattern` appends `*`), so `RewriteVocabularyMatrix*`
-   also matches `RewriteVocabularyMatrixCoverageTests`: CI executes 1405 for that row against its floor of 1404, and 1
-   for the coverage row.
+   also matches `RewriteVocabularyMatrixCoverageTests`, `RewriteVocabularyMatrixFramesTests` and
+   `RewriteVocabularyMatrixFactsTests`: CI executes 1443 for that row against its floor of 1404, and 1 for the coverage
+   row.
 
    **AOT parity.** The CodecTests `@total` and `@passed` from the JIT TRX equal those from the TRX the AOT executable
    writes under `test --aot`, on every tier-1 RID the matrix runs. Every suite above is CodecTests.
@@ -395,18 +400,19 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
    | Vocabulary matrix (A) | every member x 9 depths x 4 shapes; effect over body and headers; measured depth; two-executor throws | one `EnsurePathCapacity` call removed for the object frame; one depth removed from the depth source; one container frame skipped in the shape builder (every shape flattened by one level); the streaming arm made silent for `MessagesPlaceholderThinking` |
-   | Executor split (A) | `None`, `Null`, `Falsy`, `ChatDeltaRoleDropped` on an array element, both executors | `EvaluateArrayPredicate` throws for `MessagesPlaceholderThinking` again (DOM arm deleted) |
-   | Legacy JS numbers (B) | the three migrated sites over the 15 assertions of section B | the marker site reverted to `number.ToString()`; the stream clamp reverted to `clamped.ToString()` |
+   | Executor split (A) | `None`, `Null`, `Falsy`, `ChatDeltaRoleDropped` on an array element, both executors | `EvaluateArrayPredicate` throws for `ChatDeltaRoleDropped` again (DOM arm deleted) |
+   | Legacy JS numbers (B) | the three migrated sites over the 15 assertions of section B | the marker site reverted to `number.ToString()`; the stream clamp reverted to `clamped.ToString("0", InvariantCulture)` |
    | Issue paths (C) | the 3 fixed members; rule report 0; nested `thinking.budget_tokens` path; the appended-path plant | `ValidateMaxTokens` drops the caller path (`path` -> `[]`); `ValidatePenalty` drops the caller path; `issue-path-root` stops flagging a parameter element (analyzer mutation in `SourceRules.fs`) |
    | Boundary parity (D) | 143 generated cells, zod-equal details and order | early return after the unsafe `too_small` in the Chat helper; the Chat non-integer guard inverted (`!=` -> `==` at `OpenAiChatRequestValidator.Fields.cs:144`); `max_completion_tokens` removed from the Chat field list |
    | Responses sweep (D) | 39 cells, nested `compact_threshold` path | the non-negative check after the unsafe `too_small` in `ValidateNonNegativeInteger` never fires; `compact_threshold` loses its parent path segment |
    | Oracle provenance | boundary manifests; plan parser manifest | one generated fixture byte edited by hand |
+   | Executor facts (A) | a facts-marked `RemoveArrayElementsWhere` with marks and without, both executors | the DOM facts-marked array fallback removed, so an unmarked path throws again |
 
    **How the table is judged.** This goal's `probes/parse-mutation-plan.ts` parses this table and the evidence mutation
    table with mdast + GFM and writes `probes/mutation-plan.json` as `[{area, entry, id, result}]`.
    `NumberHardeningMutationPlanTests` (STJ, `ProbeRoot` constant) asserts every entry has an id and every `result` is
    `caught`. `not run` is allowed only with a stated reason; the test counts those entries and fails above 10% of the
-   table. There are 16 mutation ids across the 7 rows, and every one is recordable: `evidence-guard` records a mutation
+   table. There are 17 mutation ids across the 8 rows, and every one is recordable: `evidence-guard` records a mutation
    only on a path under `src/`, `tools/`, `tests/`, `.harness/` or `bench/`, so the threshold, plan-parser and generator
    checks keep their positive tests (`NumberHardeningThresholdsTests`, `NumberHardeningMutationPlanTests`,
    `NumberHardeningProvenanceTests`) and carry no mutation row.
@@ -418,10 +424,12 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
      green run. The `Mutation` cell carries the exact `<path>:<line>` code span; the `Test` cell is the TRX class and
      display name, or `harness:<case>` for a self-test case. Mutate the copy production executes (`JsonRewriteEngine`'s
      DOM array dispatch, the streaming arm, the validator helper the runtime calls).
-   - Judging artifacts: `gate.json`, `selftest.json` + `selftest.ci-run.json` (one filtered run per R-SELFTEST name),
-     `count-thresholds.json`, `source-literal-guard.json` (the artifact, not the `--json` findings file), the
-     `filtered-counts-*` contents under `artifacts/counts/0007c/<project>/<rid>/`, `mutations/`, and `probes/` with the
-     three manifests and the two extracted JSON files.
+   - Judging artifacts, repository-persisted: `count-thresholds.json`, `mutations/`, and `probes/` with the three
+     manifests and the two extracted JSON files.
+   - Judging artifacts, CI-only (their artifact names and the otherwise-green run id are recorded in the PR body, not
+     committed, as in 0012): `gate.json`, `selftest.json` + `selftest.ci-run.json` (one filtered run per R-SELFTEST
+     name), `source-literal-guard.json` (the artifact, not the `--json` findings file), and the `filtered-counts-*`
+     contents under `artifacts/counts/0007c/<project>/<rid>/`.
    - Design edits of this PR (below) are committed before the evidence-only commits.
    - **Merge.** Squash title `feat: Goal 0007c <title> (#N)`; `Done` becomes the first word of `Status:` and of the
      `docs/design.md` goal-table cell for 0007c; `0007c-rewriter-number-hardening` is appended to
@@ -449,7 +457,7 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
    - vocabulary matrix (39 builders with leaf contexts), the coverage test and the `EvaluateArrayPredicate` unification
      3.0 h;
    - this goal's probes (mutation plan, thresholds oracle, generator check) and its three evidence tests 1.5 h;
-   - 16 mutation ids 1.5 h;
+   - 17 mutation ids 1.5 h;
    - design edits, evidence assembly, `evidence-guard`, the `ci.yml` step and a green gate 1.25 h.
    If a tighter goal is wanted, sections A and E (matrix plus predicate unification) split cleanly from B, C and D.
 
@@ -488,6 +496,33 @@ A generated fixture matrix, one cell per (field, input), with a zod oracle from 
 
 ## Change log
 
+- **r5 (2026-12-24, implementation lane, review round 1).** Applies the review of PR #27 head `54358e9f`.
+  - P0-1: the lifecycle closes in this PR: `Status:` and the `docs/design.md` goal-table cell become `Done`, and
+    `0007c-rewriter-number-hardening` joins `.harness/evidence-frozen.txt`. The plan manifest is regenerated in the same
+    commit because it locks this file's sha256.
+  - P0-2: the DOM array arm decides a facts-marked predicate through `JsonRewritePredicates.EvaluateFactsMarkedArrayElement`
+    in both the `RemoveArrayElementsWhere` and the `RemoveAtPath` array paths, so a path without marks keeps every
+    element like the streaming arm. `RewriteVocabularyMatrixFactsTests` proves the marked and unmarked decisions per
+    facts-marked member.
+  - P1-3: `budget-tokens-absent` and `compact-threshold-absent` now carry every required sibling, so only the target
+    field is missing; the generator, the cells and the manifest are regenerated.
+  - P1-4: `ResponsesToolNeedsNormalization` is implemented, so the matrix builds the real
+    `ReplaceSubtree(..., ResponsesToolNormalize, ResponsesToolNeedsNormalization)` with the scan bitmap set and the leaf
+    inside an array element, which makes `originalIndex` 0.
+  - P1-5: Done-when 6 splits the judging artifacts into repository-persisted files and CI-only artifacts of the head's
+    otherwise-green run, whose run id the PR body records (the 0012 precedent).
+  - P1-6 and P3-11: `parse-mutation-plan.ts` reads the pinned commit from mdast `inlineCode` nodes, records it as
+    `pinnedCommit`, validates each threshold literal without a regex, and `NumberHardeningProvenanceTests` checks every
+    `outputs` sha256 instead of scraping the evidence markdown.
+  - P2-7: the Responses `meta.json` cells carry `inputTokens` and `applyPatch`, the fields the existing sets read.
+  - P2-8: the executor rows cite the suite that can catch them: the matrix for the capacity and streaming-arm
+    mutations, `ChatDeltaRoleDropped` for the DOM arm, and a new row (m017) for the facts fallback.
+  - P2-9: the evidence says 572 generated files (143 x 4) and 1443 cases for the `RewriteVocabularyMatrix*` row
+    (1404 + 1 + 36 + 2).
+  - P2-10: the r4 mutation-row replacements are recorded: m001 and m004 cite the new matrix suites, m005 mutates
+    `ChatDeltaRoleDropped` instead of `MessagesPlaceholderThinking`, and m007 uses `ToString("0", InvariantCulture)` so
+    the truncation class is proven.
+  - P3-12: the PR body records linux-x64 as `@total` 5205 with `@passed` 5111 (JIT equal to AOT).
 - **r4 (2026-12-24, implementation lane).** Corrections the code forced while implementing r3.
   - The depth assertion is measurable: section A and Done-when 4 now pin the `Utf8JsonReader.CurrentDepth` of the
     frame's innermost placeholder token (the wrapper, before leaf context) and record the `MaxDepth = 66` the depth-65

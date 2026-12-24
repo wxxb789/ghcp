@@ -1,1 +1,1 @@
-{"contentType":"application/json","kind":"validation","oracleStatus":200,"expectedStatus":200,"sources":["src/ingest/validation/responses.ts:317","src/ingest/validation/shared.ts:10"],"deltas":[]}
+{"contentType":"application/json","kind":"validation","inputTokens":false,"applyPatch":true,"oracleStatus":400,"expectedStatus":400,"sources":["src/ingest/validation/responses.ts:317","src/ingest/validation/shared.ts:10"],"deltas":[]}

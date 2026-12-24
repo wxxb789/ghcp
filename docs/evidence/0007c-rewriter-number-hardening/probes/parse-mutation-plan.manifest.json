@@ -1,12 +1,13 @@
 {
+  "pinnedCommit": "ee0b3d5",
   "inputs": [
     {
       "path": "goals/0007c-rewriter-number-hardening.md",
-      "sha256": "3b98d9d0e56217a87c5b87d92f5888080060ce7396413f235b9a2369bfd48515"
+      "sha256": "5e38afe07d5d0b1df4af9bb7cef487a431055f9d90dfcbf2c72987a187fe6c99"
     },
     {
       "path": "docs/evidence/0007c-rewriter-number-hardening.md",
-      "sha256": "ad66cb3e99dd901d63537b3206df2471af44a03b6d6bfed778a00881b16bcb69"
+      "sha256": "04c599466169d7911bbfc7252eda01a4b40ce1a93c939a2ac624dd3f100966f8"
     }
   ],
   "outputs": [
@@ -16,7 +17,7 @@
     },
     {
       "path": "docs/evidence/0007c-rewriter-number-hardening/probes/mutation-plan.json",
-      "sha256": "600520c9d3086ac5ca2079427bf1db775285cce94237d1be8ef80554eb597bd7"
+      "sha256": "0950397030b13fd1ec2964b5782e4bc14b27baffe05cff5ceaf7ef498447e455"
     }
   ]
 }

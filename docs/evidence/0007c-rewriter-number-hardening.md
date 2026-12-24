@@ -32,7 +32,7 @@ GHCP_REPO_ROOT=<repo> NODE_PATH="<reference>/node_modules" \
 
 `<temp>/pin` holds `ghc-proxy` extracted from the pinned commit, so `ghc-proxy/src/...` resolves
 without touching the working reference checkout. `generate-validator-boundaries.manifest.json` lists
-all 576 generated files with their sha256. `generators.check.json` records every probe's import
+all 572 generated files with their sha256. `generators.check.json` records every probe's import
 closure: the generator imports `ghc-proxy/src/...`; `parse-mutation-plan.ts` imports
 `mdast-util-from-markdown`, `mdast-util-gfm` and `micromark-extension-gfm` and declares its two input
 files.
@@ -51,9 +51,11 @@ files.
 | `NumberHardeningThresholds` | 1 | committed thresholds equal the R-COUNTS literals |
 | `NumberHardeningMutationPlan` | 1 | one id per planned mutation, at most 10% unproven |
 
-`RewriteVocabularyMatrixFramesTests` (36 cases) is not a threshold row: it exists so the
-"shape flattened by one level" mutation has a small red log. `RewriteVocabularyMatrix*` is a
-`trx-counts` class prefix, so the CI run executes 1405 cases for that row against its 1404 floor.
+`RewriteVocabularyMatrixFramesTests` (36 cases) and `RewriteVocabularyMatrixFactsTests` (2 cases per facts-marked
+predicate) are not threshold rows: the frames class exists so the "shape flattened by one level" mutation has a small
+red log, and the facts class proves the marked and unmarked facts decisions agree across executors.
+`RewriteVocabularyMatrix*` is a `trx-counts` class prefix, so the CI run executes 1443 cases for that row against its
+1404 floor (1404 matrix + 1 coverage + 36 frames + 2 facts).
 
 ## Validator parity
 
@@ -97,6 +99,7 @@ JSON verdict.
 | m014 | Responses non-negative check never fires `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestValidator.Primitives.cs:192` | `Ghcp.CodecTests.ValidatorBoundaryResponsesTests.CellMatchesZodOracle(compact-threshold-neg-one)` | [red](0007c-rewriter-number-hardening/mutations/m014.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m014.green.trx) | red |
 | m015 | compact_threshold parent path `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestValidator.Root.cs:338` | `Ghcp.CodecTests.ValidatorBoundaryResponsesTests.CellMatchesZodOracle(compact-threshold-fraction)` | [red](0007c-rewriter-number-hardening/mutations/m015.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m015.green.trx) | red |
 | m016 | generated fixture byte `tests/Ghcp.CodecTests/Fixtures/ValidatorBoundaries/responses/compact-threshold-fraction.oracle.json:1` | `Ghcp.CodecTests.NumberHardeningProvenanceTests.BoundaryManifestsClaimEveryFile` | [red](0007c-rewriter-number-hardening/mutations/m016.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m016.green.trx) | red |
+| m017 | DOM facts-marked array fallback `src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs:291` | `Ghcp.CodecTests.RewriteVocabularyMatrixFactsTests.UnmarkedFactsKeepEveryElement(ResponsesMarkerString)` | [red](0007c-rewriter-number-hardening/mutations/m017.red.trx) | [green](0007c-rewriter-number-hardening/mutations/m017.green.trx) | red |
 
 ## Gate and CI
 
