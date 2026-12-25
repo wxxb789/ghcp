@@ -409,7 +409,10 @@ module SelfTestCorpus =
           guardCase "corpus-guard.email" "corpus-guard.email" (classPlant """{"note":"mail someone@elsewhere.com"}""")
           guardCase "corpus-guard.home-path" "corpus-guard.home-path" (classPlant """{"note":"/home/runner/notes.txt"}""")
           guardCase "corpus-guard.key-prefix" "corpus-guard.key-prefix" (classPlant(sprintf """{"note":"%s plant"}""" ("sk" + "-ant-api03-plant")))
-          guardCase "corpus-guard.jwt" "corpus-guard.jwt" (classPlant """{"note":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.c2lnbmF0dXJl"}""")
+          guardCase
+              "corpus-guard.jwt"
+              "corpus-guard.jwt"
+              (classPlant(sprintf """{"note":"%s"}""" ("eyJhbGciOiJIUzI1NiJ9" + "." + "eyJzdWIiOiIxMjM0NTY3ODkwIn0" + "." + "c2lnbmF0dXJl")))
           guardCase "corpus-guard.auth-header" "corpus-guard.auth-header" (classPlant """{"headers":{"authorization":"Bearer plant"}}""")
           guardCase "corpus-guard.blob" "corpus-guard.blob" (classPlant """{"note":"QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlq"}""")
           guardCase "corpus-guard.email-escaped" "corpus-guard.email" (classPlant """{"note":"mail escaped\u0040example.org"}""")

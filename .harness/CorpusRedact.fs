@@ -92,7 +92,7 @@ module CorpusRedact =
             let redactedTree = parse redaction.Body
 
             let substituted =
-                match tryStringAt [ "messages"; "0"; "content"; "1"; "input"; "file_path" ] redactedTree with
+                match tryStringAt [ "messages"; "1"; "content"; "0"; "input"; "file_path" ] redactedTree with
                 | Some leaf -> String.Equals(leaf.Raw, ProjectRoot + "/src/main.cs", StringComparison.Ordinal)
                 | None -> false
 

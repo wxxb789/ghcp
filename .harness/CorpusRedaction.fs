@@ -208,21 +208,13 @@ module CorpusRedaction =
         if not (structurallyEqual root redacted) then
             Error [ sprintf "%s: the redacted tree is not structurally identical to the raw tree" file ]
         else
-            let substitutedLeaves =
-                strings [] redacted
-                |> List.choose (fun (segments, value) ->
-                    if classification.Prose.ContainsKey(pointer segments)
-                       || classification.Images.Contains(pointer segments)
-                       || classification.UserText.Contains(pointer segments)
-                       || classification.ToolResult.Contains(pointer segments) then
-                        None
-                    else
-                        Some value)
-
+            // The check reads the bytes that will be written, not the tree that was walked: re-parsing the encoded
+            // body makes every leaf carry the text the corpus will hold.
+            let written = parse (encode redacted)
             let leaked =
                 [ for search, _ in rules.Substitutions do
                       if search.Length > 0 then
-                          for leaf in substitutedLeaves do
+                          for _, leaf in strings [] written do
                               if ParsedText.containsNeedle (leaf.Text, search) then
                                   yield sprintf "%s: a leaf still contains a run-time value" file ]
                 |> List.distinct
