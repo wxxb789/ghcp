@@ -63,7 +63,7 @@
     "area": "Count formula (B)",
     "entry": "one JSON.stringify input re-serialized with JsonSerializer",
     "id": "m011",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Count formula (B)",
@@ -102,6 +102,12 @@
     "result": "caught"
   },
   {
+    "area": "Tokenizer (C)",
+    "entry": "the category tests reading one UTF-16 unit again (the astral-letter and astral-digit samples' ids diverge)",
+    "id": "m023",
+    "result": "caught"
+  },
+  {
     "area": "Chat SSE rule (D)",
     "entry": "Spec rule kept on the Chat passthrough (cases 1, 2 and 8 flip)",
     "id": "m018",
@@ -129,6 +135,6 @@
     "area": "Oracle provenance",
     "entry": "a count fixture not named in the manifest",
     "id": "m022",
-    "result": "not run"
+    "result": "caught"
   }
 ]

@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "4354beecfca9b9a55b416c0cad369b3bb0942010",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -- --output detailed --treenode-filter '/*/*/MessagesCountTokensTests*/*' --report-trx --report-trx-filename m011.<color>.trx --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations",
+ "mutation": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
+  "line": 348,
+  "old": "    private static string Stringify(JsonRewriteNode node) => JsJsonWriter.Stringify(node.RawSpan().Span);",
+  "new": "    private static string Stringify(JsonRewriteNode node) => System.Text.Encoding.UTF8.GetString(node.RawSpan().Span);"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
+  "line": 348
+ }
+}

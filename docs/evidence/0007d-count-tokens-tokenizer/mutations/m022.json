@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "4354beecfca9b9a55b416c0cad369b3bb0942010",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -- --output detailed --treenode-filter '/*/*/CountTokensProvenanceTests/*' --report-trx --report-trx-filename m022.<color>.trx --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations",
+ "mutation": {
+  "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/manifest.json",
+  "line": 7,
+  "old": "      \"path\": \"tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-gpt41-hello.in.json\",",
+  "new": "      \"path\": \"tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-gpt41-hello.oracle.json\","
+ },
+ "restored": {
+  "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/manifest.json",
+  "line": 7
+ }
+}

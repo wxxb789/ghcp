@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "4354beecfca9b9a55b416c0cad369b3bb0942010",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -- --output detailed --treenode-filter '/*/*/TokenizerTests/*' --report-trx --report-trx-filename m023.<color>.trx --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations",
+ "mutation": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TiktokenPreTokenizer.cs",
+  "line": 403,
+  "old": "            return (Rune.GetUnicodeCategory(rune), consumed);",
+  "new": "            return (char.GetUnicodeCategory(text[index]), 1);"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TiktokenPreTokenizer.cs",
+  "line": 403
+ }
+}

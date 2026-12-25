@@ -128,31 +128,27 @@ the `trx-counts --capture` step is the command that owns that shape.
 | m021 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/o200k_base.oracle.json:5` one token id edited by hand in the committed `Fixtures/MessagesCountTokens/tokenizer/` oracle | `Ghcp.CodecTests.CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | [red](0007d-count-tokens-tokenizer/mutations/m021.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m021.green.trx) | red |
 | m007 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:106` `Math.round` replaced by banker's rounding | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(probe-web-search-builtin)` | [red](0007d-count-tokens-tokenizer/mutations/m007.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m007.green.trx) | red |
 | m010 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:305` parameter value stringified with .NET format | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(probe-claude-enum-tool)` | [red](0007d-count-tokens-tokenizer/mutations/m010.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m010.green.trx) | red |
-| m011 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:388` one `JSON.stringify` input re-serialized with `JsonSerializer` | `MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle` | not run | not run | not run |
+| m011 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:348` one `JSON.stringify` input re-serialized with `JsonSerializer` semantics (the raw bytes) instead of `JsJsonWriter` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(probe-claude-enum-tool)` | [red](0007d-count-tokens-tokenizer/mutations/m011.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m011.green.trx) | red |
 | m019 | `.harness/TrxCounters.fs:421` the duplicate/non-positive check removed in `TrxCounters.parseThresholds` | `harness:trx-counts.threshold-shape` | [red](0007d-count-tokens-tokenizer/mutations/m019.red.json) | [green](0007d-count-tokens-tokenizer/mutations/m019.green.json) | red |
 | m020 | `.harness/TrxCounters.fs:451` `TrxCounters.classPattern` loses its `*` (the `Sample`/`SampleTests` row stops matching) | `harness:trx-counts.class-scope` | [red](0007d-count-tokens-tokenizer/mutations/m020.red.json) | [green](0007d-count-tokens-tokenizer/mutations/m020.green.json) | red |
-| m022 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/stray.fixture.json:1` a count fixture not named in the manifest | `CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | not run | not run | not run |
+| m022 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/manifest.json:7` a count fixture not named in the manifest (one claim repointed at a sibling, leaving the original unclaimed) | `Ghcp.CodecTests.CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | [red](0007d-count-tokens-tokenizer/mutations/m022.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m022.green.trx) | red |
+| m023 | `src/Ghcp/Features/MessagesCountTokens/TiktokenPreTokenizer.cs:403` the category tests reading one UTF-16 unit again (the astral-letter and astral-digit samples' ids diverge) | `Ghcp.CodecTests.TokenizerTests.O200kIdsMatchTheGptTokenizerOracle` | [red](0007d-count-tokens-tokenizer/mutations/m023.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m023.green.trx) | red |
 
 ### Mutation proof limits
 
-20 of the 22 mutations are executed above, one mutation per run, each on a single physical line, with the line
-restored before the green re-run and every descriptor citing commit `f3654e7d5a95c7d9a91ea2773407c6bcf66aad0c`,
-the red and green logs in `0007d-count-tokens-tokenizer/mutations/`. Two remain `not run`, each with its reason
-rather than a claimed run:
+23 of the 23 mutations are executed above, one mutation per run, each on a single physical line, with the line
+restored before the green re-run, so there is **no** `not run` row. Descriptors citing `f3654e7d5a95c7d9a91ea2773407c6bcf66aad0c`
+name trees whose mutated line and product tree are byte-identical to the head (`git diff f3654e7d HEAD -- src` is
+empty); **m005**, **m011**, **m019**, **m022** and **m023** were re-run and cite
+`4354beecfca9b9a55b416c0cad369b3bb0942010`, the tree that produced their logs.
 
-- **m011** (a `JSON.stringify` input re-serialized with `JsonSerializer`) cannot build: the tree compiles with
-  IL2026/IL3050 as errors, because STJ reflection serialization is forbidden here. That is why the counting
-  path uses `JsJsonWriter`; the mutation is unrunnable on a Native-AOT tree by construction.
-- **m022** (a count fixture the manifest does not name) creates a file, and the descriptor's `line`/`old` shape
-  can only describe a replaced line; every one-line edit of `manifest.json` fails a different property
-  (a duplicate or a missing claim) rather than the unclaimed-fixture one. The provenance walk itself is green.
-
-`TokenCounter.cs:269` and `:305` are byte-identical, so **m010** names `:305` by line and the guard compares
-that line only.
+`TokenCounter.cs:269` and `:305` are byte-identical, so **m010** names `:305` by line and the guard compares that
+line only. **m022** repoints one `manifest.json` claim at a sibling, which leaves the original fixture unclaimed —
+the contract's property — and fails `EveryFixtureIsClaimedOnceWithItsSha256`.
 
 `probes/mutation-plan.json` is committed: `parse-mutation-plan.ts` derives it from the goal's test-quality table
-and this table, so a row is `caught` only when it carries `red` and both logs; **m011** and **m022** appear as
-`not run`, and `CountTokensMutationPlanTests` requires every `caught` row's two logs to exist.
+and this table, so a row is `caught` only when it carries `red` and both logs;
+`CountTokensMutationPlanTests` requires every row to be `caught` and both of its logs to exist.
 
 ## Self-test and smoke artifacts
 

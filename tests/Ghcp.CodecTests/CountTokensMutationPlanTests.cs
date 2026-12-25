@@ -17,7 +17,7 @@ public sealed class CountTokensMutationPlanTests
 
         using JsonDocument plan = JsonDocument.Parse(await File.ReadAllBytesAsync(path, ct));
         JsonElement entries = plan.RootElement;
-        await Assert.That(entries.GetArrayLength()).IsEqualTo(22);
+        await Assert.That(entries.GetArrayLength()).IsEqualTo(23);
 
         string mutations = Path.Combine(CountTokensEvidence.Root(), CountTokensEvidence.Mutations);
         var ids = new HashSet<string>(StringComparer.Ordinal);
