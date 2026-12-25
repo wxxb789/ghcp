@@ -27,11 +27,11 @@ module CorpusJson =
     let rec parseElement (element: JsonElement) : Node =
         match element.ValueKind with
         | JsonValueKind.Object ->
+            // A `for` loop over the parser's own enumeration binds each property to the declared element, so the
+            // leaf bridge wraps the property name the parser read instead of a name a lambda handed it.
             Object(
-                element.EnumerateObject()
-                |> Seq.map (fun property ->
-                    { Text = ParsedText.ofJsonLeaf property.Name; Raw = property.Name }, parseElement property.Value)
-                |> List.ofSeq
+                [ for property in element.EnumerateObject() do
+                      yield { Text = ParsedText.ofJsonLeaf property.Name; Raw = property.Name }, parseElement property.Value ]
             )
         | JsonValueKind.Array -> Array(element.EnumerateArray() |> Seq.map parseElement |> List.ofSeq)
         | JsonValueKind.String ->

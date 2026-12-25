@@ -33,13 +33,16 @@ module CorpusArtifacts =
         | Error message -> Error message
         | Ok capture ->
             let name =
-                try
-                    use document = JsonDocument.Parse(ParsedText.toParserInput (LineText.single capture))
-                    document.RootElement.GetProperty("nameWithOwner").GetString()
-                    |> Option.ofObj
-                    |> Option.defaultValue ""
-                with _ ->
-                    ""
+                match ParsedText.ofCapturedLine capture |> List.tryHead with
+                | None -> ""
+                | Some line ->
+                    try
+                        use document = JsonDocument.Parse(ParsedText.toParserInput line)
+                        document.RootElement.GetProperty("nameWithOwner").GetString()
+                        |> Option.ofObj
+                        |> Option.defaultValue ""
+                    with _ ->
+                        ""
 
             if String.IsNullOrEmpty name then
                 Error "gh repo view returned no repository"

@@ -237,6 +237,8 @@ module ScrapeModel =
             | "ParsedText.ofJsonString", "JsonElement -> ParsedText", "JsonProperty -> ParsedText"
             | "ParsedText.ofSyntaxValueText", "SyntaxToken -> ParsedText", "ISymbol -> ParsedText" -> true
             | "ParsedText.tokens", "ParsedText * RuleText -> ParsedText list", "ParsedText * MsBuildItemSeparators -> ParsedText list" -> true
+            // The renderer flattens a nested tuple, so the declared `(string * string) list` prints unparenthesised.
+            | "ParsedText.replacedNeedles", "ParsedText * (string * string) list -> string", "ParsedText * string * string list -> string" -> true
             | _ -> false)
 
     let primitiveTypes =

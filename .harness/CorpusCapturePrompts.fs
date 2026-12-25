@@ -19,7 +19,7 @@ module CorpusCapturePrompts =
     open CorpusRedaction
     open CorpusCaptureModel
 
-    let scratchShas (project: string) : string list =
+    let scratchShas (project: string) : CorpusRedaction.SubstitutionKey list =
         (Proc.runCaptureIn project "git" [ "init"; "-q" ]).Stdout |> ignore
         (Proc.runCaptureIn project "git" [ "config"; "user.name"; UserName ]).Stdout |> ignore
         (Proc.runCaptureIn project "git" [ "config"; "user.email"; "user@example.invalid" ]).Stdout |> ignore
@@ -28,11 +28,14 @@ module CorpusCapturePrompts =
 
         ParsedText.ofCapturedLine (Proc.runCaptureIn project "git" [ "rev-list"; "--all" ])
         |> List.filter (fun line ->
+            let leaf = ParsedText.trimmed line
+
             try
-                (Convert.FromHexString(ParsedText.toParserInput (ParsedText.trimmed line))).Length = 20
+                let text = ParsedText.toParserInput leaf
+                (Convert.FromHexString text).Length = 20
             with :? FormatException ->
                 false)
-        |> List.map ParsedText.toParserInput
+        |> List.map (fun line -> CorpusRedaction.substitutionKey (ParsedText.toParserInput (ParsedText.trimmed line)))
 
     type PromptOutcome =
         { ExitCode: int

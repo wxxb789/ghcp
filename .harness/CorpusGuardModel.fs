@@ -10,6 +10,9 @@ module CorpusGuardModel =
     open CorpusJson
     open CorpusRedaction
 
+    /// No generated equality or comparison: their synthesised members read every field back, and the guard's
+    /// message is written once and never read in corpus code.
+    [<NoEquality; NoComparison>]
     type Finding =
         { Rule: string
           Path: string

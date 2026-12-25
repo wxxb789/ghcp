@@ -29,6 +29,19 @@ module CorpusRedaction =
     /// The single substitution for every scratch-repo commit id.
     let FixedSha = System.String('0', 40)
 
+    /// A scratch-repo commit id on its way to the substitution table: the realized text of a captured line, wrapped
+    /// once by the reviewed key constructor and unwrapped only where the table is built.
+    [<Struct>]
+    type SubstitutionKey = private SubstitutionKey of string
+
+    /// The one reviewed consumer of the parsed-text unwrap besides a gated parser. The analyzer pins this module,
+    /// this member and this file, and allows the call only from the scratch-SHA collector.
+    let substitutionKey (text: string) : SubstitutionKey = SubstitutionKey text
+
+    /// The keys as the substitutions the redaction table expects: every scratch id becomes the fixed placeholder.
+    let keyedSubstitutions (keys: SubstitutionKey list) : (string * string) list =
+        keys |> List.map (fun (SubstitutionKey value) -> value, FixedSha)
+
     type Rules =
         { /// Ordinal replacements applied to every kept string leaf, longest search first.
           Substitutions: (string * string) list

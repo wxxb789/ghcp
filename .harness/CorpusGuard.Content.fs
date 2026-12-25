@@ -34,10 +34,32 @@ module CorpusGuardContent =
         set [ "localhost"; "host.invalid"; "example.com"; "example.org"; "example.net"; "example.invalid" ]
 
     /// A bare token is treated as a host only when its last dot-segment is a plausible top-level domain; this
-    /// keeps identifiers such as `output_config.format` or `readme.md` out of the host class.
+    /// keeps identifiers such as `output_config.format` or `readme.md` out of the host class. The domains are
+    /// rule-table entries, so the comparison stays a typed `ParsedText` equality.
     let topLevelDomains =
-        set [ "com"; "org"; "net"; "invalid"; "io"; "dev"; "ai"; "sh"; "co"; "uk"; "de"; "fr"; "jp"; "cn"
-              "test"; "example"; "local"; "internal" ]
+        [ RuleTable.tldCom
+          RuleTable.tldOrg
+          RuleTable.tldNet
+          RuleTable.tldInvalid
+          RuleTable.tldIo
+          RuleTable.tldDev
+          RuleTable.tldAi
+          RuleTable.tldSh
+          RuleTable.tldCo
+          RuleTable.tldUk
+          RuleTable.tldDe
+          RuleTable.tldFr
+          RuleTable.tldJp
+          RuleTable.tldCn
+          RuleTable.tldTest
+          RuleTable.tldExample
+          RuleTable.tldLocal
+          RuleTable.tldInternal ]
+
+    let endsInTopLevelDomain (token: ParsedText) : bool =
+        match ParsedText.tokens (token, RuleTable.dot) |> List.tryLast with
+        | Some last -> topLevelDomains |> List.exists (fun domain -> ParsedText.equals (last, domain))
+        | None -> false
 
     let isLoopbackLiteral (host: string) =
         match IPAddress.TryParse host with
@@ -65,48 +87,46 @@ module CorpusGuardContent =
     let hostFindings (path: string) (pointer: string) (token: ParsedText) : Finding list =
         let findings = ResizeArray<Finding>()
 
-        let scpCandidate =
-            match ParsedText.tokens (token, RuleTable.colon) with
-            | [ host; target ] when ParsedText.length host > 0 && ParsedText.length target > 0 ->
-                Some(
-                    String.Concat(
-                        [ "ssh://"
-                          ParsedText.toParserInput host
-                          "/"
-                          ParsedText.toParserInput target ]
-                    )
-                )
+        // Each candidate is assembled inside the gated parser's own text argument: the one unwrap a leaf gets is
+        // that argument, and the `+` assembly keeps the position on every leaf it concatenates.
+        let directParsed =
+            match Uri.TryCreate(ParsedText.toParserInput token, UriKind.Absolute) with
+            | true, uri when uri.Host.Length > 0 -> Some uri
             | _ -> None
 
-        // A bare host and `host:port` are host-shaped too; a version number is rejected by the parser itself.
-        let bareCandidate =
+        let scpParsed =
+            match ParsedText.tokens (token, RuleTable.colon) with
+            | [ host; target ] when ParsedText.length host > 0 && ParsedText.length target > 0 ->
+                match
+                    Uri.TryCreate(
+                        "ssh://" + ParsedText.toParserInput host + "/" + ParsedText.toParserInput target,
+                        UriKind.Absolute
+                    )
+                with
+                | true, uri when uri.Host.Length > 0 -> Some uri
+                | _ -> None
+            | _ -> None
+
+        // A bare host and `host:port` are host-shaped too; a version number is rejected by the parser itself, and
+        // the last dot-segment must name a known top-level domain.
+        let bareParsed =
             if not (ParsedText.contains (token, RuleTable.dot))
                || ParsedText.contains (token, RuleTable.forwardSlash)
-               || ParsedText.contains (token, RuleTable.backslash) then
+               || ParsedText.contains (token, RuleTable.backslash)
+               || not (endsInTopLevelDomain token) then
                 None
             else
-                Some("http://" + ParsedText.toParserInput token)
-
-        // The bare candidate only counts when the parsed host really ends in a known top-level domain.
-        let endsInTopLevelDomain (uri: Uri) =
-            topLevelDomains |> Set.exists (fun domain -> uri.Host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase))
-
-        let candidates =
-            [ yield ParsedText.toParserInput token, false
-              match scpCandidate with
-              | Some value -> yield value, false
-              | None -> ()
-              match bareCandidate with
-              | Some value -> yield value, true
-              | None -> () ]
+                match Uri.TryCreate("http://" + ParsedText.toParserInput token, UriKind.Absolute) with
+                | true, uri when uri.Host.Length > 0 -> Some uri
+                | _ -> None
 
         let parsed =
-            candidates
-            |> List.tryPick (fun (candidate, requiresTopLevelDomain) ->
-                match Uri.TryCreate(candidate, UriKind.Absolute) with
-                | true, uri when uri.Host.Length > 0 && (not requiresTopLevelDomain || endsInTopLevelDomain uri) ->
-                    Some uri
-                | _ -> None)
+            match directParsed with
+            | Some uri -> Some uri
+            | None ->
+                match scpParsed with
+                | Some uri -> Some uri
+                | None -> bareParsed
 
         match parsed with
         | None -> ()
@@ -263,11 +283,12 @@ module CorpusGuardContent =
                                         false)
 
                             let isBase64 =
-                                let buffer = Array.zeroCreate<byte> (ParsedText.length part)
-                                let mutable written = 0
-
                                 ParsedText.length part >= 32
-                                && Convert.TryFromBase64String(ParsedText.toParserInput part, Span<byte> buffer, &written)
+                                && (try
+                                        Convert.FromBase64String(ParsedText.toParserInput part) |> ignore
+                                        true
+                                    with :? FormatException ->
+                                        false)
 
                             // The fixed 1x1 PNG is public: it is the redaction target and it is not a credential.
                             let pngExempt =

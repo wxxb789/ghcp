@@ -321,8 +321,7 @@ module CorpusCapture =
                                    Environment.UserName, UserName
                                    Environment.MachineName, HostName
                                    apiKey, Redacted ]
-                                 @ [ for sha in scratchCommits do
-                                         sha, FixedSha ])
+                                  @ CorpusRedaction.keyedSubstitutions scratchCommits)
                           Vocabulary = words
                           Prompts = promptList |> List.map _.Text
                           PngBase64 = pngBase64 }

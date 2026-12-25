@@ -38,7 +38,9 @@ module SelfTestCorpus =
     let private temporaryRoot () =
         Path.Combine(Path.GetTempPath(), "ghcp-selftest-corpus-" + Path.GetRandomFileName())
 
-    let private writeManifest (corpus: string) (recorded: (string * byte[])[]) (defect: string option) (prose: (string * string * int) list) =
+    /// The digests are taken where the bytes are written, so the manifest never has to index a byte-bearing
+    /// collection back.
+    let private writeManifest (corpus: string) (recorded: (string * string)[]) (defect: string option) (prose: (string * string * int) list) =
         let promptsDigest = sha256 (File.ReadAllBytes(Path.Combine(corpus, "capture", "prompts.json")))
         let buffer = new MemoryStream()
 
@@ -122,12 +124,10 @@ module SelfTestCorpus =
             writer.WriteEndObject()
             writer.WriteStartArray("files")
 
-            // Index loop: no collection module and no enumerator may touch a byte-bearing element.
-            for index in 0 .. recorded.Length - 1 do
-                let path, bytes = recorded.[index]
+            for path, digest in recorded do
                 writer.WriteStartObject()
                 writer.WriteString("path", path)
-                writer.WriteString("sha256", sha256 bytes)
+                writer.WriteString("sha256", digest)
                 writer.WriteEndObject()
 
             writer.WriteEndArray()
@@ -154,7 +154,7 @@ module SelfTestCorpus =
             File.WriteAllText(Path.Combine(capture, "cli-pin.json"), pinJson)
             File.WriteAllText(Path.Combine(capture, "scratch-vocabulary.json"), vocabularyJson)
 
-            let written = ResizeArray<string * byte[]>()
+            let written = ResizeArray<string * string>()
 
             if not recorded.IsEmpty then
                 let messages = Path.Combine(corpus, "messages", "claude-code")
@@ -165,7 +165,7 @@ module SelfTestCorpus =
                     let name = sprintf "case-%02d.json" (index + 1)
                     let bytes = Encoding.UTF8.GetBytes recorded.[index]
                     File.WriteAllBytes(Path.Combine(messages, name), bytes)
-                    written.Add("messages/claude-code/" + name, bytes)
+                    written.Add("messages/claude-code/" + name, sha256 bytes)
 
             if synthetic > 0 then
                 let messages = Path.Combine(corpus, "messages", "synthetic")

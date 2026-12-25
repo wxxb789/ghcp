@@ -122,6 +122,24 @@ module RuleTable =
     let usersSegment = entry "Users"
     let homeSegment = entry "home"
     let rootSegment = entry "root"
+    let tldCom = entry "com"
+    let tldOrg = entry "org"
+    let tldNet = entry "net"
+    let tldInvalid = entry "invalid"
+    let tldIo = entry "io"
+    let tldDev = entry "dev"
+    let tldAi = entry "ai"
+    let tldSh = entry "sh"
+    let tldCo = entry "co"
+    let tldUk = entry "uk"
+    let tldDe = entry "de"
+    let tldFr = entry "fr"
+    let tldJp = entry "jp"
+    let tldCn = entry "cn"
+    let tldTest = entry "test"
+    let tldExample = entry "example"
+    let tldLocal = entry "local"
+    let tldInternal = entry "internal"
 
     let trustBannedNames =
         [ "X509Store"; "SslStreamCertificateContext"; "X509VerificationFlags"
@@ -214,7 +232,7 @@ type ParsedText =
             StringSplitOptions.RemoveEmptyEntries
         )
         |> Array.map (fun piece -> ParsedText(piece.TrimEnd('.', ':', '!', '?')))
-        |> Array.filter (fun piece -> let (ParsedText text) = piece in text.Length > 0)
+        |> Array.filter (fun piece -> piece <> ParsedText(""))
         |> Array.toList
 
     /// The leaf without its surrounding whitespace.
@@ -226,8 +244,7 @@ type ParsedText =
 
     /// The leaf with each needle replaced, for a JSON pointer segment and the substitution list only.
     static member replacedNeedles (value: ParsedText, replacements: (string * string) list) : string =
-        replacements
-        |> List.fold (fun text (search, replacement) -> text.Replace(search, replacement, StringComparison.Ordinal)) value.Raw
+        List.fold (fun text (search, replacement) -> text.Replace(search, replacement, StringComparison.Ordinal)) value.Raw replacements
 
     static member ofJsonString (element: JsonElement) : ParsedText =
         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
