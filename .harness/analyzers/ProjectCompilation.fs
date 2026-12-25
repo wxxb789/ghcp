@@ -362,7 +362,11 @@ module ProjectCompilation =
                     models.Add(tree, model)
                     model)
 
-        member _.Clear() = lock gate (fun () -> models.Clear())
+        member _.Clear() =
+            lock gate (fun () ->
+                let hadModels = models.Count > 0
+                models.Clear()
+                hadModels)
 
     type private CompiledProject =
         { Compilation: CSharpCompilation
@@ -574,7 +578,7 @@ module ProjectCompilation =
             | true, paths ->
                 for path in paths do
                     match compilationCache.TryGetValue(struct (path, fst cell, snd cell)) with
-                    | true, struct (_, built) when built.IsValueCreated -> built.Value.Models.Clear()
+                    | true, struct (_, built) when built.IsValueCreated -> built.Value.Models.Clear() |> ignore
                     | _ -> ()
             | false, _ -> ()
 
@@ -653,12 +657,12 @@ module ProjectCompilation =
                 let mutable cleared = false
                 for cell in List.ofSeq cellProjects.Keys do
                     if not (keep.Contains cell) then
-                        cleared <- true
                         match cellProjects.TryGetValue cell with
                         | true, paths ->
                             for path in paths do
                                 match compilationCache.TryGetValue(struct (path, fst cell, snd cell)) with
-                                | true, struct (_, built) when built.IsValueCreated -> built.Value.Models.Clear()
+                                | true, struct (_, built) when built.IsValueCreated ->
+                                    if built.Value.Models.Clear() then cleared <- true
                                 | _ -> ()
                         | false, _ -> ()
                 cleared)
@@ -767,7 +771,6 @@ module ProjectCompilation =
     /// consumes one cell's findings and sources before pulling the next, so only the current chunk's
     /// semantic models and generated inputs are in flight.
     let compileCells (plan: ScanPlan) (overrides: FixtureOverride list) : CompilationSet seq =
-        retainSemanticModels plan.Projects
         let reads =
             { FileTexts = ConcurrentDictionary<string, Lazy<string option>>(pathComparer)
               MetadataInputs = ConcurrentDictionary<string, Lazy<string>>() }
