@@ -1,0 +1,25 @@
+{
+  "error": {
+    "message": "Invalid request payload",
+    "type": "invalid_request_error",
+    "param": "anthropic.messages.count_tokens",
+    "details": [
+      {
+        "path": [
+          "thinking",
+          "budget_tokens"
+        ],
+        "message": "Too small: expected int to be >=-9007199254740991",
+        "code": "too_small"
+      },
+      {
+        "path": [
+          "thinking",
+          "budget_tokens"
+        ],
+        "message": "Too small: expected number to be >0",
+        "code": "too_small"
+      }
+    ]
+  }
+}

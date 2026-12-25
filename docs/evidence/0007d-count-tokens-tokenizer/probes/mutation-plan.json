@@ -1,0 +1,146 @@
+[
+  {
+    "area": "Route, guard and count mode (A)",
+    "entry": "max_tokens required again in count mode",
+    "id": "m001",
+    "result": "caught"
+  },
+  {
+    "area": "Route, guard and count mode (A)",
+    "entry": "count mode reports param:\"anthropic.messages\"",
+    "id": "m002",
+    "result": "caught"
+  },
+  {
+    "area": "Route, guard and count mode (A)",
+    "entry": "count_tokens removed from the ordinal generative path list",
+    "id": "m003",
+    "result": "caught"
+  },
+  {
+    "area": "Route, guard and count mode (A)",
+    "entry": "the AcquireAsync call removed from the handler (the 429 and 403 cases answer 200 instead)",
+    "id": "m004",
+    "result": "caught"
+  },
+  {
+    "area": "Count formula (B)",
+    "entry": "factor by resolved instead of requested model",
+    "id": "m005",
+    "result": "caught"
+  },
+  {
+    "area": "Count formula (B)",
+    "entry": "overhead added with claude-code + mcp__",
+    "id": "m006",
+    "result": "caught"
+  },
+  {
+    "area": "Count formula (B)",
+    "entry": "Math.round replaced by banker's rounding",
+    "id": "m007",
+    "result": "caught"
+  },
+  {
+    "area": "Count formula (B)",
+    "entry": "priming dropped",
+    "id": "m008",
+    "result": "caught"
+  },
+  {
+    "area": "Count formula (B)",
+    "entry": "calibrated builtin added before rounding",
+    "id": "m009",
+    "result": "caught"
+  },
+  {
+    "area": "Count formula (B)",
+    "entry": "the parameter value stringified with .NET format",
+    "id": "m010",
+    "result": "caught"
+  },
+  {
+    "area": "Count formula (B)",
+    "entry": "one JSON.stringify input re-serialized with JsonSerializer",
+    "id": "m011",
+    "result": "caught"
+  },
+  {
+    "area": "Count formula (B)",
+    "entry": "token-count payload keeps copilot_cache_control",
+    "id": "m012",
+    "result": "caught"
+  },
+  {
+    "area": "Count formula (B)",
+    "entry": "the handler leaves OutputFormat set (the format case turns 400)",
+    "id": "m013",
+    "result": "caught"
+  },
+  {
+    "area": "Tokenizer (C)",
+    "entry": "wrong encoding selected",
+    "id": "m014",
+    "result": "caught"
+  },
+  {
+    "area": "Tokenizer (C)",
+    "entry": "eager load at construction",
+    "id": "m015",
+    "result": "caught"
+  },
+  {
+    "area": "Tokenizer (C)",
+    "entry": "p50k_base falls back without the tokenizer effect",
+    "id": "m016",
+    "result": "caught"
+  },
+  {
+    "area": "Tokenizer (C)",
+    "entry": "the effect recorded for an absent encoding (the selection case's effect assertion flips)",
+    "id": "m017",
+    "result": "caught"
+  },
+  {
+    "area": "Tokenizer (C)",
+    "entry": "the category tests reading one UTF-16 unit again (the astral-letter and astral-digit samples' ids diverge)",
+    "id": "m023",
+    "result": "caught"
+  },
+  {
+    "area": "Tokenizer (C)",
+    "entry": "the U+FEFF rank filter disabled at load (the BOM samples' ids diverge)",
+    "id": "m024",
+    "result": "caught"
+  },
+  {
+    "area": "Chat SSE rule (D)",
+    "entry": "Spec rule kept on the Chat passthrough (cases 1, 2 and 8 flip)",
+    "id": "m018",
+    "result": "caught"
+  },
+  {
+    "area": "Harness clauses",
+    "entry": "the duplicate/non-positive check removed in TrxCounters.parseThresholds",
+    "id": "m019",
+    "result": "caught"
+  },
+  {
+    "area": "Harness clauses",
+    "entry": "TrxCounters.classPattern loses its * (the Sample/SampleTests row stops matching)",
+    "id": "m020",
+    "result": "caught"
+  },
+  {
+    "area": "Oracle provenance",
+    "entry": "one token id edited by hand in the committed Fixtures/MessagesCountTokens/tokenizer/ oracle",
+    "id": "m021",
+    "result": "caught"
+  },
+  {
+    "area": "Oracle provenance",
+    "entry": "a count fixture not named in the manifest",
+    "id": "m022",
+    "result": "caught"
+  }
+]

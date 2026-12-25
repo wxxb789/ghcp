@@ -1,6 +1,7 @@
 using Ghcp.Features.ChatCompletions;
 using Ghcp.Features.Health;
 using Ghcp.Features.Messages;
+using Ghcp.Features.MessagesCountTokens;
 using Ghcp.Features.ModelsList;
 using Ghcp.Features.Responses;
 using Ghcp.Features.ResponsesResources;
@@ -15,6 +16,7 @@ public static class GhcpEndpointMap
     {
         ChatCompletionsEndpoint.Map(app);
         MessagesEndpoint.Map(app);
+        MessagesCountTokensEndpoint.Map(app);
         ResponsesEndpoint.Map(app);
         ResponsesResourcesEndpoint.Map(app);
         ModelsListEndpoint.Map(app);

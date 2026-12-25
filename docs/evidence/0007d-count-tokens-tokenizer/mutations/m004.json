@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "838e17b713a8e924161bfc19fdb23ab07e761e17",
+ "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/CountTokensRouteTests/* --report-trx --report-trx-filename m004.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs",
+  "line": 98,
+  "old": "            await _guard.AcquireAsync(ErrorDialectKind.Anthropic, cancellationToken);",
+  "new": "            _ = _guard;"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs",
+  "line": 98
+ }
+}

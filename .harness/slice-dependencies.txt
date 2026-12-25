@@ -5,6 +5,10 @@ ChatCompletions -> GenerativePipeline
 ChatCompletions -> OpenAiChatProtocol
 Messages -> GenerativePipeline
 Messages -> AnthropicMessagesProtocol
+MessagesCountTokens -> AnthropicMessagesProtocol
+MessagesCountTokens -> CopilotChatWire
+MessagesCountTokens -> ModelCatalog
+MessagesCountTokens -> ModelResolution
 Responses -> GenerativePipeline
 ResponsesResources -> OpenAiResponsesProtocol
 ResponsesResources -> CopilotResponsesWire

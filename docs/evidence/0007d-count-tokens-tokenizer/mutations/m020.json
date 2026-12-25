@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "838e17b713a8e924161bfc19fdb23ab07e761e17",
+ "command": "dotnet fsi build.fsx self-test --filter trx-counts.class-scope --json docs/evidence/0007d-count-tokens-tokenizer/mutations/m020.red.json",
+ "mutation": {
+  "path": ".harness/TrxCounters.fs",
+  "line": 451,
+  "old": "        if name = \"CorpusTests\" then name else name + \"*\"",
+  "new": "        if name = \"CorpusTests\" then name else \"*\""
+ },
+ "restored": {
+  "path": ".harness/TrxCounters.fs",
+  "line": 451
+ }
+}

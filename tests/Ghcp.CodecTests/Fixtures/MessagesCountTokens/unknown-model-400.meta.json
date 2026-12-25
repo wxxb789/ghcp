@@ -1,0 +1,23 @@
+{
+  "model": "no-such-model-9",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 400,
+  "oracleStatus": 400,
+  "deltas": [],
+  "effects": [],
+  "note": "this route requires a catalog row: \"The selected model could not be resolved.\" with param model",
+  "sources": [
+    "error.ts:142-148"
+  ]
+}

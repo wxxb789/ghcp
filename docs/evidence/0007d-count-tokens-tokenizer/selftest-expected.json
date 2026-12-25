@@ -1,0 +1,8 @@
+[
+  "trx-counts.threshold-shape",
+  "trx-counts.provenance",
+  "trx-counts.incomplete",
+  "trx-counts.zero-match",
+  "trx-counts.class-scope",
+  "source-literal-guard.clean"
+]

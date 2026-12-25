@@ -1,0 +1,9 @@
+{
+  "model": "no-such-model-9",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

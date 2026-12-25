@@ -11,6 +11,7 @@ public sealed partial class AnthropicMessagesRequestValidator
 {
     public const int MaximumDetails = 200;
     public const string Context = "anthropic.messages";
+    public const string CountTokensContext = "anthropic.messages.count_tokens";
     public const string LegacyOutputFormatKey = "output_format";
 
     private static readonly string[] ImageMediaTypes =
@@ -37,8 +38,9 @@ public sealed partial class AnthropicMessagesRequestValidator
     public static AnthropicMessagesValidationResult Validate(
         ReadOnlyMemory<byte> body,
         string? contentType,
-        bool acceptToolReference = false) =>
-        ValidateSchema(body, contentType, ParseSyntax(body, contentType), acceptToolReference);
+        bool acceptToolReference = false,
+        AnthropicMessagesValidationMode mode = AnthropicMessagesValidationMode.Normal) =>
+        ValidateSchema(body, contentType, ParseSyntax(body, contentType), acceptToolReference, mode);
 
     internal static JsonRewriteParseResult? ParseSyntax(ReadOnlyMemory<byte> body, string? contentType) =>
         IsJsonContentType(contentType) ? JsonRewriteParser.Parse(body, rejectDuplicateKeys: true) : null;
@@ -47,8 +49,10 @@ public sealed partial class AnthropicMessagesRequestValidator
         ReadOnlyMemory<byte> body,
         string? contentType,
         JsonRewriteParseResult? parsed,
-        bool acceptToolReference = false)
+        bool acceptToolReference = false,
+        AnthropicMessagesValidationMode mode = AnthropicMessagesValidationMode.Normal)
     {
+        string param = mode == AnthropicMessagesValidationMode.CountTokens ? CountTokensContext : Context;
         if (parsed is null)
         {
             string received = contentType is null ? "undefined" : "string";
@@ -56,7 +60,8 @@ public sealed partial class AnthropicMessagesRequestValidator
                 [],
                 "invalid_type",
                 $"Invalid input: expected object, received {received}",
-                "object");
+                "object",
+                param);
         }
 
         if (!parsed.Success)
@@ -72,15 +77,16 @@ public sealed partial class AnthropicMessagesRequestValidator
                 [],
                 "invalid_type",
                 $"Invalid input: expected object, received {received}",
-                "object");
+                "object",
+                param);
         }
 
         var issues = new List<Issue>();
-        ValidateRoot(root, issues, acceptToolReference);
+        ValidateRoot(root, issues, acceptToolReference, mode);
         if (issues.Count > 0)
         {
             return AnthropicMessagesValidationResult.Failure(
-                ProxyError.Validation("Invalid request payload", Context, FormatIssues(issues)));
+                ProxyError.Validation("Invalid request payload", param, FormatIssues(issues)));
         }
 
         AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestFacts.Create(body, root, parsed.HadBom);
@@ -103,9 +109,13 @@ public sealed partial class AnthropicMessagesRequestValidator
         IReadOnlyList<object> path,
         string code,
         string message,
-        string? expected = null) =>
+        string? expected = null,
+        string? param = null) =>
         AnthropicMessagesValidationResult.Failure(
-            ProxyError.Validation("Invalid request payload", Context, FormatIssues([new Issue(path, code, message, expected)])));
+            ProxyError.Validation(
+                "Invalid request payload",
+                param ?? Context,
+                FormatIssues([new Issue(path, code, message, expected)])));
 
     private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<Issue> issues)
     {
@@ -195,7 +205,11 @@ public sealed partial class AnthropicMessagesRequestValidator
         string? expected = null) =>
         issues.Add(new Issue(path, code, message, expected));
 
-    private static void ValidateRoot(JsonRewriteNode root, List<Issue> issues, bool acceptToolReference)
+    private static void ValidateRoot(
+        JsonRewriteNode root,
+        List<Issue> issues,
+        bool acceptToolReference,
+        AnthropicMessagesValidationMode mode)
     {
         ValidateModel(root, issues);
         ValidateMessages(root, issues, acceptToolReference);
@@ -211,7 +225,7 @@ public sealed partial class AnthropicMessagesRequestValidator
         ValidateThinking(root, issues);
         ValidateOutputConfig(root, issues);
         ValidateServiceTier(root, issues);
-        ValidateMaxTokens(root, issues);
+        ValidateMaxTokens(root, issues, mode == AnthropicMessagesValidationMode.Normal);
         ValidateLegacyOutputFormat(root, issues);
 
         if (issues.Any(static issue => issue.Aborted))

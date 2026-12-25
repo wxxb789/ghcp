@@ -1,0 +1,11 @@
+{
+  "note": "a whole whitespace run after the colon projects as one JSON payload",
+  "frames": [
+    {
+      "data": "{\"id\":\"x\",\"model\":\"fixture-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"a\"},\"finish_reason\":null,\"logprobs\":null}]}"
+    }
+  ],
+  "unprojectable": false,
+  "translated": false,
+  "translatedEvents": []
+}

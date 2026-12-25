@@ -1,0 +1,23 @@
+{
+  "model": "claude-sonnet-5-5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "the dash/dot rewrite finds claude-sonnet-5.5 before model lookup",
+  "sources": [
+    "transform/model-rewrite.ts:20-49"
+  ]
+}

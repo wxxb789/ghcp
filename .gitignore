@@ -21,6 +21,10 @@ bench/.work/
 bench/results/*.local.*
 .tmp/
 
+# evidence: TUnit run by-products land next to the cited logs
+docs/evidence/**/mutations/**/*.html
+docs/evidence/**/mutations/**/*.tunit-report.json
+
 # local config / secrets
 *.local
 .env

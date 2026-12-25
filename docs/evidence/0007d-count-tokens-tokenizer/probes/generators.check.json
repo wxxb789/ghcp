@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "probes": [
+    {
+      "file": "check-binary-size.ts",
+      "imports": [
+        "./oracle-run",
+        "node:child_process",
+        "node:crypto",
+        "node:fs",
+        "node:module",
+        "node:os",
+        "node:path",
+        "node:url"
+      ],
+      "reachesReference": false,
+      "nodeOnly": true
+    },
+    {
+      "file": "generate-boundary-oracle.ts",
+      "imports": [
+        "./oracle-run",
+        "consola",
+        "node:crypto",
+        "node:fs",
+        "node:module",
+        "node:os",
+        "node:path",
+        "node:url",
+        "src/ingest/validation/anthropic-messages.ts",
+        "src/lib/error.ts"
+      ],
+      "reachesReference": true,
+      "nodeOnly": false
+    },
+    {
+      "file": "generate-count-oracle.ts",
+      "imports": [
+        "./count-cases",
+        "./oracle-run",
+        "consola",
+        "gpt-tokenizer/encoding/o200k_base",
+        "node:crypto",
+        "node:fs",
+        "node:module",
+        "node:os",
+        "node:path",
+        "node:url",
+        "src/core/capi/profile.ts",
+        "src/lib/error.ts",
+        "src/lib/tokenizer.ts",
+        "src/routes/messages/count-tokens-handler.ts",
+        "src/state/index.ts"
+      ],
+      "reachesReference": true,
+      "nodeOnly": false
+    },
+    {
+      "file": "generate-sse-oracle.ts",
+      "imports": [
+        "./oracle-run",
+        "consola",
+        "fetch-event-stream",
+        "node:crypto",
+        "node:fs",
+        "node:module",
+        "node:os",
+        "node:path",
+        "node:url",
+        "src/lib/sse-adapter.ts",
+        "src/translator/anthropic/anthropic-stream-transducer.ts"
+      ],
+      "reachesReference": true,
+      "nodeOnly": false
+    },
+    {
+      "file": "generate-tokenizer-oracle.ts",
+      "imports": [
+        "",
+        "./oracle-run",
+        "node:crypto",
+        "node:fs",
+        "node:module",
+        "node:os",
+        "node:path",
+        "node:url"
+      ],
+      "reachesReference": true,
+      "nodeOnly": false
+    },
+    {
+      "file": "parse-count-thresholds.ts",
+      "imports": [
+        "./oracle-run",
+        "mdast-util-from-markdown",
+        "mdast-util-gfm",
+        "micromark-extension-gfm",
+        "node:crypto",
+        "node:fs",
+        "node:module",
+        "node:os",
+        "node:path",
+        "node:url"
+      ],
+      "reachesReference": true,
+      "nodeOnly": false
+    },
+    {
+      "file": "parse-mutation-plan.ts",
+      "imports": [
+        "./oracle-run",
+        "mdast-util-from-markdown",
+        "mdast-util-gfm",
+        "micromark-extension-gfm",
+        "node:crypto",
+        "node:fs",
+        "node:module",
+        "node:os",
+        "node:path",
+        "node:url"
+      ],
+      "reachesReference": true,
+      "nodeOnly": false
+    }
+  ]
+}

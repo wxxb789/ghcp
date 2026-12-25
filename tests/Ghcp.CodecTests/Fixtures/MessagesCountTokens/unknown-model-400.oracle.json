@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "The selected model could not be resolved.",
+    "type": "invalid_request_error",
+    "param": "model"
+  }
+}
