@@ -302,7 +302,7 @@ module SelfTestCorpus =
                 [ proseBody systemText; body 1 ]
                 10
                 None
-                [ proseFile, "/system/0/text", originalBytes ]
+                [ (proseFile, "/system/0/text", originalBytes) ]
                 ignore
 
     let private classPlant (payload: string) =
@@ -463,7 +463,7 @@ module SelfTestCorpus =
               build (List.init 40 body) 10 (Some "scratchDeleted") [] ignore)
           guardCase "corpus-guard.machine-name" "corpus-guard.machine-name" (classPlant(sprintf """{"note":"%s"}""" Environment.MachineName))
           guardCase "corpus-guard.prose" "corpus-guard.prose" (fun () ->
-              build [ proseBody ("x" + filler 299); body 1 ] 10 None [ "messages/claude-code/case-01.json", "/system/0/text", 300 ] ignore)
+              build [ proseBody ("x" + filler 299); body 1 ] 10 None [ ("messages/claude-code/case-01.json", "/system/0/text", 300) ] ignore)
           guardCase "corpus-guard.prose-unlisted" "corpus-guard.prose-unlisted" (fun () ->
               build [ proseBody fillerText; body 1 ] 10 None [] ignore)
           guardCase "corpus-guard.prose-user-text" "corpus-guard.prose-user-text" (fun () ->
@@ -487,13 +487,13 @@ module SelfTestCorpus =
           captureCase "corpus-capture.unlisted.head-subpath" [ (unlistedLine "HEAD" "/x") ] [ ("HEAD", "/x") ]
           captureCase "corpus-capture.unlisted.get-subpath" [ (unlistedLine "GET" "/x") ] [ ("GET", "/x") ]
           captureCase "corpus-capture.unlisted.post-root" [ (unlistedLine "POST" "/") ] [ ("POST", "/") ]
-          captureCase "corpus-capture.unlisted.get-root-query" [ (unlistedLine "GET" "/?x=1") ] [ "GET", "/?x=1" ]
-          captureCase "corpus-capture.unlisted.head-root-query" [ (unlistedLine "HEAD" "/?x=1") ] [ "HEAD", "/?x=1" ]
-          captureCase "corpus-capture.unlisted.double-slash" [ (unlistedLine "GET" "//") ] [ "GET", "//" ]
-          captureCase "corpus-capture.unlisted.lowercase-get" [ (unlistedLine "get" "/") ] [ "get", "/" ]
-          captureCase "corpus-capture.unlisted.lowercase-head" [ (unlistedLine "head" "/") ] [ "head", "/" ]
-          captureCase "corpus-capture.unlisted.models" [ (unlistedLine "GET" "/v1/models") ] [ "GET", "/v1/models" ]
-          captureCase "corpus-capture.unlisted.put-messages" [ (unlistedLine "PUT" "/v1/messages") ] [ "PUT", "/v1/messages" ]
+          captureCase "corpus-capture.unlisted.get-root-query" [ (unlistedLine "GET" "/?x=1") ] [ ("GET", "/?x=1") ]
+          captureCase "corpus-capture.unlisted.head-root-query" [ (unlistedLine "HEAD" "/?x=1") ] [ ("HEAD", "/?x=1") ]
+          captureCase "corpus-capture.unlisted.double-slash" [ (unlistedLine "GET" "//") ] [ ("GET", "//") ]
+          captureCase "corpus-capture.unlisted.lowercase-get" [ (unlistedLine "get" "/") ] [ ("get", "/") ]
+          captureCase "corpus-capture.unlisted.lowercase-head" [ (unlistedLine "head" "/") ] [ ("head", "/") ]
+          captureCase "corpus-capture.unlisted.models" [ (unlistedLine "GET" "/v1/models") ] [ ("GET", "/v1/models") ]
+          captureCase "corpus-capture.unlisted.put-messages" [ (unlistedLine "PUT" "/v1/messages") ] [ ("PUT", "/v1/messages") ]
           captureCase "corpus-capture.unlisted.dot-segment" [ (unlistedLine "GET" "/./") ] [ ("GET", "/./") ]
           captureCase "corpus-capture.unlisted.dot-dot-segment" [ (unlistedLine "HEAD" "/x/..") ] [ ("HEAD", "/x/..") ]
           captureCase "corpus-capture.only-get-root" [ servedLine; servedLine ] [] ]

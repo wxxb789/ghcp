@@ -114,7 +114,7 @@ module CorpusCaptureInputs =
         Proc.startBackgroundObserved
             root
             "corpus-mock"
-            [ "GHCP_MOCK_PROJECT_ROOT", Some project ]
+            [ ("GHCP_MOCK_PROJECT_ROOT", Some project) ]
             "dotnet"
             [ mockLibrary
               "--port"; string port
