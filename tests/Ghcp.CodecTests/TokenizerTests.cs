@@ -124,4 +124,36 @@ public sealed class TokenizerTests
         await Assert.That(new TokenizerBackend(TokenizerEncoding.Cl100kBase).Count("😀")).IsEqualTo(2);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
+
+    [Test, Timeout(10_000)]
+    public async Task BomDeltaMatchesTheDeclaredDivergence(CancellationToken ct)
+    {
+        // `count-tokens-bom`: the pinned package loses a leading U+FEFF inside its rank lookup, so a token whose
+        // bytes start with the BOM is unreachable there and it emits two byte tokens instead of one. The shipped
+        // backend keeps the single token, so the fixture declares both sides: this asserts the declared ids, that
+        // they still differ exactly where the delta says, and that a BOM after other bytes still agrees.
+        using JsonDocument document = FixtureJson.ReadDocument(Path.Combine(Directory, "bom-delta.json"));
+        int deltas = 0;
+        foreach (JsonElement row in document.RootElement.EnumerateArray())
+        {
+            string encoding = row.GetProperty("encoding").GetString()!;
+            string text = row.GetProperty("text").GetString()!;
+            long[] reference = [.. row.GetProperty("reference").EnumerateArray().Select(static id => id.GetInt64())];
+            long[] declared = [.. row.GetProperty("declared").EnumerateArray().Select(static id => id.GetInt64())];
+            bool isDelta = row.GetProperty("delta").GetBoolean();
+            var backend = new TokenizerBackend(
+                encoding == "cl100k_base" ? TokenizerEncoding.Cl100kBase : TokenizerEncoding.O200kBase);
+            _ = backend.Count("load");
+            long[] actual = [.. backend.Backend!.EncodeToIds(text)];
+            await Assert.That(actual.SequenceEqual(declared)).IsTrue()
+                .Because($"{encoding} {text}: [{string.Join(",", actual)}] declared [{string.Join(",", declared)}]");
+            bool differs = !actual.SequenceEqual(reference);
+            await Assert.That(differs).IsEqualTo(isDelta)
+                .Because($"{encoding} {text}: the recorded delta must still describe this backend and this package");
+            deltas += differs ? 1 : 0;
+        }
+
+        await Assert.That(deltas).IsEqualTo(8).Because("a BOM that begins a piece diverges in both encodings, four texts each");
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
 }

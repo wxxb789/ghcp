@@ -7,7 +7,7 @@
   {
     "class": "TokenizerTests",
     "project": "Ghcp.CodecTests",
-    "threshold": 6
+    "threshold": 7
   },
   {
     "class": "ChatSseFieldRuleTests",

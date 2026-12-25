@@ -21,9 +21,20 @@ Reference: ghc-proxy `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f`, `gpt-tokenizer@
   `GeneratedRegex` (`BannedSymbols.txt:31-93`), so both tiktoken patterns are matched alternative by
   alternative with the reference's greedy-then-backtrack order. Both reference patterns carry the `u` flag,
   so every category test and every run consumes whole code points: a surrogate pair is the single letter or
-  digit it encodes. `TokenizerTests` pins the resulting ids element for element over 32 strings per encoding,
+  digit it encodes. `TokenizerTests` pins the resulting ids element for element over 33 strings per encoding,
   including astral letters (`U+1D453`), astral digits (`U+1D7CE`), `U+10400`, `U+20000`, non-BMP emoji and
   600-character buffer-boundary strings, and cl100k's `\s+$` tail (`"x\n  "`).
+- **U+FEFF is the one declared divergence** (`count-tokens-bom`): `gpt-tokenizer@3.4.0` keys its rank map by
+  `TextDecoder`-decoded strings, so a token whose bytes start with the BOM decodes to the BOM-less key and the
+  package emits two byte tokens where the shipped backend keeps one. Probed 2026-12-24 through
+  `TokenizerBackend.Backend.EncodeToIds` against the pinned package: `"\uFEFF"` is `[3305]`/`[5574]` here and
+  `[171,3299]`/`[5416,123]` there, `"\uFEFFimport os\n"` 4 tokens against 5, `"a\uFEFFb"` 3 against 4,
+  `"\uFEFF\uFEFF"` 2 against 4 (cl100k) and 1 against 4 (o200k); a BOM after other bytes stays inside the piece
+  and agrees (`" \uFEFF"` `[76880]`/`[71280]`, `"the \uFEFF BOM"` identical in both encodings).
+  `Fixtures/MessagesCountTokens/tokenizer/bom-delta.json` carries both sides for all twelve rows and
+  `TokenizerTests.BomDeltaMatchesTheDeclaredDivergence` asserts the declared ids, keeps the delta flag honest, and
+  would fail on a package that closes the gap. Matching instead of declaring would need a hand-written BPE over
+  the rank files, which D3 rejects.
 - The Chat passthrough now parses upstream with `SseFieldRule.FetchEventStream`, the same rule as the
   translated path. `CopilotChatFrameProjectionTests.StreamUsesSpecFieldRuleForChat` was renamed, not deleted:
   its input is preserved as `ChatSseFieldRuleTests` case `CaseFramesAsTheFetchEventStreamOracle(nbsp-done)`,
@@ -41,7 +52,7 @@ file's R-COUNTS table with mdast.
 | Class | Project | Threshold | Local result |
 |---|---|---|---|
 | `MessagesCountTokensTests` | `Ghcp.CodecTests` | 42 | 42 passed |
-| `TokenizerTests` | `Ghcp.CodecTests` | 6 | 6 passed |
+| `TokenizerTests` | `Ghcp.CodecTests` | 7 | 7 passed |
 | `ChatSseFieldRuleTests` | `Ghcp.CodecTests` | 8 | 8 passed |
 | `ValidatorBoundaryCountTokensTests` | `Ghcp.CodecTests` | 39 | 39 passed |
 | `CountTokensProvenanceTests` | `Ghcp.CodecTests` | 3 | 3 passed |
@@ -83,7 +94,8 @@ docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json` exits 0 on win
   `count-tokens-special-tokens` delta instead of claiming oracle agreement.
 - `probes/generate-boundary-oracle.ts` runs `parseAnthropicCountTokensPayload` over the 13-input set of
   0007c for `max_tokens`, `top_k` and `thinking.budget_tokens` and writes the 39 count-mode cells.
-- `probes/generate-tokenizer-oracle.ts` writes the `gpt-tokenizer@3.4.0` ids for 32 strings per encoding.
+- `probes/generate-tokenizer-oracle.ts` writes the `gpt-tokenizer@3.4.0` ids for 33 strings per encoding and
+  `tokenizer/bom-delta.json` (both sides of the `count-tokens-bom` divergence, 12 rows).
 - `probes/generate-sse-oracle.ts` writes the eight field-rule cases from `fetch-event-stream`; the translated
   tier's bytes come from ghc-proxy's own `AnthropicStreamTranslator` and `serializeAnthropicSSE`.
 - `probes/check-generators.ts` reports the import closure of every probe in `probes/generators.check.json`.
@@ -153,8 +165,9 @@ and this table, so a row is `caught` only when it carries `red` and both logs;
 ## Self-test and smoke artifacts
 
 `selftest.json` and its `selftest.ci-run.json` receipt (job `guards`, suite `self-test`, runId `51701779905`,
-attempt 1, linux-x64, SHA-256 over the bytes) are the **CI** pair downloaded from the guards job of the head run,
-not a local artifact; `CountTokensSelfTestExpectedTests` prefers `artifacts/selftest.json` plus
+attempt 1, linux-x64, SHA-256 over the bytes) are the **CI** pair downloaded from the guards job of run
+`51701779905` (commit `5c5bf71`, the head at the time), not a local artifact; the receipt names that commit, so it
+is not presented as the merged head's own run. `CountTokensSelfTestExpectedTests` prefers `artifacts/selftest.json` plus
 `artifacts/selftest.ci-run.json` (or `GHCP_SELFTEST_RESULTS` plus that receipt) and falls back to this committed
 pair only when no CI artifact is present, verifying the digest before it reads any case, so a substituted file
 fails rather than skips. The only failing cases in that artifact are

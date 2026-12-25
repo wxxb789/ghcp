@@ -97,7 +97,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 |---|---|---|
 | D1 | Daemon/background mode | Drop (absent in ghc-proxy); P2 candidate, no goal |
 | D2 | M365 `msc-auth` helper | Superseded by D15 (the earlier default kept the helper external) |
-| D3 | Tokenizer AOT | Resolved in 0007d: `Microsoft.ML.Tokenizers` plus its two rank-data packages shipped (zero IL warnings, ids equal to `gpt-tokenizer@3.4.0`), see the tokenizer row of `aot-and-dependencies.md` for the construction and the merge-time size delta |
+| D3 | Tokenizer AOT | Resolved in 0007d: `Microsoft.ML.Tokenizers` plus its two rank-data packages shipped (zero IL warnings, ids equal to `gpt-tokenizer@3.4.0` on every probed string except the declared `count-tokens-bom` delta for a U+FEFF that begins a piece), see the tokenizer row of `aot-and-dependencies.md` for the construction and the merge-time size delta |
 | D4 | `--manual` approval | P1, kept (Goal 0012); redirected input and EOF reject (Q3), and prompts are FIFO and abortable (Q4) |
 | D5 | Claude-family fallback | Unified across all generative paths; deliberate behavior delta (ghc-proxy applies it only where the chat adapter builds a plan) |
 | D6 | Chat clients -> Responses-only models | On by default; capability delta |

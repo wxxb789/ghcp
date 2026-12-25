@@ -37,9 +37,9 @@ Status: Done (2026-12-24, implementation lane; the committed oracles under
   `tests/Ghcp.CodecTests/Fixtures/Corpus/count_tokens/claude-code/<case>.json`. **The absent-corpus clause is
   binding and cannot block activation:** if that directory does not exist when implementation starts, 0007d ships
   without it, the count oracle comes from section B's generated cases, the `MessagesCountTokensTests` threshold stays
-  **39**, and the evidence records `0 recorded corpus inputs`. If the directory does exist, every `<case>.json`
+  **42**, and the evidence records `0 recorded corpus inputs`. If the directory does exist, every `<case>.json`
   under it is added as one more oracle case through the same generator and the threshold is raised to
-  39 + the case count in the R-COUNTS table cell and in the committed `count-thresholds.json` alike, so
+  42 + the case count in the R-COUNTS table cell and in the committed `count-thresholds.json` alike, so
   `CountTokensThresholdsTests` stays green. A corpus-derived case also states the `anthropic-beta` header and the
   catalog row it is run with (0007b records bodies only). 0007d never edits
   `Fixtures/Corpus/corpus-manifest.json`, `CorpusTests` or `corpus-guard`.
@@ -580,8 +580,8 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
 
    | Class | Project | Threshold | Composition |
    |---|---|---|---|
-   | `MessagesCountTokensTests` | `Ghcp.CodecTests` | 42 | the 11 pinned probe values of section B, each its own case, plus these 31 additional cases (42 total): system blocks, `tool_result` arrays, `search_result`, `document`, `tool_reference` rejected, non-`o200k` fallback with the `tokenizer` delta, `service_tier` 400, `format` accepted with an unchanged count, unknown model 400, family id on the family default, a claude family id whose fallback resolves to a non-claude model, dash id, `messages: []` 400 details, enum parameter values, a numeric enum item, an object enum item, the exactly-15 raw total under the gpt factor, non-string parameter values, tool without description, multiple tool calls, image `data:` URL, plain image URL with `detail:"low"`, counter-level `name`, counter-level `detail:"low"`, `/responses`-capable model counted, array `type`, numeric enum item, object enum item, o-series family, the exactly-15 tie total, special-token text with the `count-tokens-special-tokens` delta |
-   | `TokenizerTests` | `Ghcp.CodecTests` | 6 | o200k ids, cl100k ids, encoding selection, the three-name `tokenizer` effect, a constructible instance that loads nothing until its first count, non-BMP and UTF-8-boundary strings tokenized as the oracle |
+   | `MessagesCountTokensTests` | `Ghcp.CodecTests` | 42 | the 11 pinned probe values of section B, each its own case, plus these 31 additional cases (42 total), one per fixture stem: `counter-detail-low-data-url` (counter-level `detail:"low"` on a `data:` URL image), `counter-message-name`, `dash-id`, `document`, `empty-messages-400`, `enum-numeric-item`, `enum-object-item`, `enum-parameter-values`, `family-default`, `family-fallback-non-claude`, `format-accepted`, `gpt-raw-15-tie` (the exactly-15 raw total under the gpt factor), `image-data-url`, `image-detail-low`, `js-array-type` (array `type`), `js-integer-like-keys`, `js-max-safe-integer`, `js-number-exponent`, `multiple-tool-calls`, `non-o200k-fallback` (the `tokenizer` delta), `non-string-parameter-values`, `o-series-family`, `responses-capable-model`, `search-result`, `service-tier-400`, `special-tokens` (the `count-tokens-special-tokens` delta), `system-blocks`, `tool-reference-rejected`, `tool-result-array`, `tool-without-description`, `unknown-model-400` |
+   | `TokenizerTests` | `Ghcp.CodecTests` | 7 | o200k ids, cl100k ids, encoding selection, the three-name `tokenizer` effect, a constructible instance that loads nothing until its first count, non-BMP and UTF-8-boundary strings tokenized as the oracle, the declared U+FEFF divergence (`count-tokens-bom`) against the shipped backend |
    | `ChatSseFieldRuleTests` | `Ghcp.CodecTests` | 8 | the eight cases of section D |
    | `ValidatorBoundaryCountTokensTests` | `Ghcp.CodecTests` | 39 | 13 inputs x 3 fields (`max_tokens` optional, `top_k`, `thinking.budget_tokens`) in count mode |
    | `CountTokensProvenanceTests` | `Ghcp.CodecTests` | 3 | fixture manifest, tokenizer-oracle manifest, probes manifest |
@@ -595,9 +595,9 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
    equal those of the TRX the AOT executable writes under `test --aot`, on every tier-1 RID the matrix runs, and the
    counts are equal because the tokenizer is deterministic and platform-independent. Every suite above is
    CodecTests except `CountTokensRouteTests`.
-   **Every threshold equals the number of cases its row lists** — 39 = 11 + 28, 14, 6, 8, 39, and the four 1s — so a
+   **Every threshold equals the number of cases its row lists** — 42 = 11 + 31, 14, 7, 8, 39, and the four 1s — so a
    listed case cannot be dropped while the threshold still passes, and the only permitted growth is the corpus clause
-   of the prerequisites (39 + the corpus case count).
+   of the prerequisites (42 + the corpus case count).
 4. **Behavior checks behind the counts.**
    - The count suites assert `input_tokens` against the committed ghc-proxy oracle for every case except the two
      declared-delta cases (`tokenizer` for the three legacy encodings, `count-tokens-special-tokens`), which assert

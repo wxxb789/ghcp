@@ -1,3 +1,4 @@
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/o200k_base.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/cl100k_base.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/bom-delta.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/manifest.json

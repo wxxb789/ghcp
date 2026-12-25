@@ -1,0 +1,177 @@
+[
+  {
+    "encoding": "o200k_base",
+    "text": "﻿",
+    "reference": [
+      5416,
+      123
+    ],
+    "declared": [
+      5574
+    ],
+    "delta": true
+  },
+  {
+    "encoding": "o200k_base",
+    "text": "﻿import os\n",
+    "reference": [
+      5416,
+      123,
+      561,
+      1994,
+      198
+    ],
+    "declared": [
+      5574,
+      561,
+      1994,
+      198
+    ],
+    "delta": true
+  },
+  {
+    "encoding": "o200k_base",
+    "text": "a﻿b",
+    "reference": [
+      64,
+      5416,
+      123,
+      65
+    ],
+    "declared": [
+      64,
+      5574,
+      65
+    ],
+    "delta": true
+  },
+  {
+    "encoding": "o200k_base",
+    "text": "﻿﻿",
+    "reference": [
+      5416,
+      123,
+      5416,
+      123
+    ],
+    "declared": [
+      135153
+    ],
+    "delta": true
+  },
+  {
+    "encoding": "o200k_base",
+    "text": " ﻿",
+    "reference": [
+      71280
+    ],
+    "declared": [
+      71280
+    ],
+    "delta": false
+  },
+  {
+    "encoding": "o200k_base",
+    "text": "the ﻿ BOM",
+    "reference": [
+      3086,
+      71280,
+      167323
+    ],
+    "declared": [
+      3086,
+      71280,
+      167323
+    ],
+    "delta": false
+  },
+  {
+    "encoding": "cl100k_base",
+    "text": "﻿",
+    "reference": [
+      171,
+      3299
+    ],
+    "declared": [
+      3305
+    ],
+    "delta": true
+  },
+  {
+    "encoding": "cl100k_base",
+    "text": "﻿import os\n",
+    "reference": [
+      171,
+      3299,
+      475,
+      2709,
+      198
+    ],
+    "declared": [
+      3305,
+      475,
+      2709,
+      198
+    ],
+    "delta": true
+  },
+  {
+    "encoding": "cl100k_base",
+    "text": "a﻿b",
+    "reference": [
+      64,
+      171,
+      3299,
+      65
+    ],
+    "declared": [
+      64,
+      3305,
+      65
+    ],
+    "delta": true
+  },
+  {
+    "encoding": "cl100k_base",
+    "text": "﻿﻿",
+    "reference": [
+      171,
+      3299,
+      171,
+      3299
+    ],
+    "declared": [
+      3305,
+      3305
+    ],
+    "delta": true
+  },
+  {
+    "encoding": "cl100k_base",
+    "text": " ﻿",
+    "reference": [
+      76880
+    ],
+    "declared": [
+      76880
+    ],
+    "delta": false
+  },
+  {
+    "encoding": "cl100k_base",
+    "text": "the ﻿ BOM",
+    "reference": [
+      1820,
+      76880,
+      426,
+      1937
+    ],
+    "declared": [
+      1820,
+      76880,
+      426,
+      1937
+    ],
+    "delta": false
+  }
+]

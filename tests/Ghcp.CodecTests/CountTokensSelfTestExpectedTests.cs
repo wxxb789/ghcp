@@ -23,11 +23,16 @@ public sealed class CountTokensSelfTestExpectedTests
         string ciDirectory = Path.Combine(root, "artifacts");
         string evidenceDirectory = Path.Combine(root, "docs", "evidence", CountTokensEvidence.Goal);
         string? artifact = Environment.GetEnvironmentVariable("GHCP_SELFTEST_RESULTS");
+        string ciResults = Path.Combine(ciDirectory, "selftest.json");
+        string ciRecord = Path.Combine(ciDirectory, "selftest.ci-run.json");
+        // A CI artifact without its receipt is a broken upload, not a clean checkout: fail rather than fall back.
+        await Assert.That(File.Exists(ciResults)).IsEqualTo(File.Exists(ciRecord))
+            .Because($"{ciResults} and {ciRecord} must arrive together");
         (string SelfTest, string Record) chosen =
             artifact is not null && File.Exists(Path.Combine(ciDirectory, "selftest.ci-run.json"))
                 ? (artifact, Path.Combine(ciDirectory, "selftest.ci-run.json"))
-                : File.Exists(Path.Combine(ciDirectory, "selftest.json")) && File.Exists(Path.Combine(ciDirectory, "selftest.ci-run.json"))
-                    ? (Path.Combine(ciDirectory, "selftest.json"), Path.Combine(ciDirectory, "selftest.ci-run.json"))
+                : File.Exists(ciResults) && File.Exists(ciRecord)
+                    ? (ciResults, ciRecord)
                     : (Path.Combine(evidenceDirectory, "selftest.json"), Path.Combine(evidenceDirectory, "selftest.ci-run.json"));
         if (!File.Exists(chosen.SelfTest) || !File.Exists(chosen.Record))
         {
