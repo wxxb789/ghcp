@@ -65,3 +65,41 @@ One mutation per run, the mutated line restored before the green run, both logs 
 | m007 | `cached_tokens` no longer subtracted from `input_tokens` `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesResponseDecoder.cs:525` | `Ghcp.CodecTests.ResponsesUsageTests.CachedInputSplitsFromInputTokens` | [red](0009-messages-responses-translation/mutations/m007.red.trx) | [green](0009-messages-responses-translation/mutations/m007.green.trx) | red |
 | m008 | the EOF `StreamFailed` removed `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesSseDecoder.cs:132` | `Ghcp.CodecTests.MessagesToResponsesStreamTests.StreamCaseMatchesTheReference(eof)` | [red](0009-messages-responses-translation/mutations/m008.red.trx) | [green](0009-messages-responses-translation/mutations/m008.green.trx) | red |
 | m009 | the `CopilotResponsesWire` pair removed from the expected adapter table `.harness/analyzers/SourceRules.fs:347` | `harness:source-literal-guard.clean` | [red](0009-messages-responses-translation/mutations/m009.red.json) | [green](0009-messages-responses-translation/mutations/m009.green.json) | red |
+
+## Gate and CI
+
+`dotnet fsi build.fsx gate --json artifacts/gate.json` on head `9e73ab`-series: **22 of 26 checks PASS**,
+with `findings` empty. The four failures are host gaps, each named with its own evidence:
+
+| Check | Host reason |
+|---|---|
+| `harness-compile` | the pinned .NET 10 SDK `10.0.405` is not installed on this host; `CI=true` refuses a substitute |
+| `self-test` (`dependency-guard.CL-7.prefix`, `.unsigned`, `.native-fixture`) | the audit/feed probes reach `api.nuget.org`; this host cannot (`dotnet fsi build.fsx msalruntime-fetch` reports `The SSL connection could not be established`) |
+| `test` (CodecTests) | 45 of 5341 fail, every one under `Ghcp.CodecTests.Platform.*`: `MsalRuntimeTestSupport.CachedImage` throws `Run msalruntime-fetch before the Windows tests`. That folder, its support type and `Ghcp.HostTests.MsalRuntimeProvisionerTests` are byte-identical to `origin/main`; the Host suite's single failure is `RealPinnedPackageInstallsWithProductionPinsAndVerifier` from the same family |
+| `test-aot` | the same 45 msal cases fail in both JIT and AOT, so the gate cannot read a `Completed` summary. The counters themselves are identical: `total 5341 / passed 5296 / failed 45` in `artifacts/test-results/test-aot/jit/jit.trx` and `.../aot/aot.trx` |
+
+Everything this goal adds is green inside that run: `build`, `format`, `loc-guard`, `naming-guard`,
+`platform-guard`, `slice-deps-guard`, `workflow-guard`, `filetype-guard`, `lockfile-guard`,
+`dependency-guard`, `secret-log-guard`, `trust-guard`, `egress-guard`, `scrape-guard`, `banned-api`,
+`evidence-guard` (0 findings), `deprecated-field-guard`, `source-literal-guard` (adapter-count 0),
+`secrets`, `smoke` (44 checks) and `test-egress`.
+
+**Filtered counts.** `trx-counts --capture` (run locally with `GITHUB_ACTIONS=true GITHUB_JOB=tier1`,
+the CI step's own environment) exits 0 and writes `artifacts/counts/0009/<project>/win-x64/`:
+12 Codec classes totalling **131** passed and `Ghcp.HostTests.MessagesResponsesParity` **9** passed;
+`--capture` also fails on any executed class outside the requested filter, so these are the exact
+per-class counts of the contract table.
+
+**Publish.** `publish --rid win-x64`: `ghcp.exe` 15.98 MB, `ghcp-mock.exe` 10.99 MB,
+`ghcp-load.exe` 6.25 MB, **0 IL warnings** on each, `ghcp --version` exit 0.
+
+**Smoke.** `smoke --rid win-x64` passes 44/44, including
+`messages-responses-only-translated` and `messages-chat-responses-translated`
+(status 200, `text/event-stream`, the S6 client event list, and the translated `/responses` body).
+The mock keys S6 off both fixture models so the Chat-and-Responses model streams the same frames;
+the earlier failure was the assertion (it demanded the absence of `temperature`, which the translator
+always writes) plus that missing second model key, not the product cell.
+
+**AOT parity.** `test --aot` builds the NativeAOT test executable and runs it; the JIT and AOT TRX
+counter sets above are equal element for element. The only reason the check reports `FAIL` is the
+msal family failing in both runs on this host.
