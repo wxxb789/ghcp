@@ -56,8 +56,8 @@
   {
     "area": "Count formula (B)",
     "entry": "parameter value stringified with .NET format",
-    "id": "m010",
-    "result": "caught"
+    "id": "missing-10",
+    "result": "not run"
   },
   {
     "area": "Count formula (B)",
