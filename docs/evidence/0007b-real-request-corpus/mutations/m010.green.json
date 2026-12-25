@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"corpus-guard.manifest.scratchDeleted","passed":true,"notRun":false,"rule":"","ms":165,"rules":[],"detail":"corpus-guard.manifest.scratchDeleted, corpus-guard.manifest.files, corpus-guard.manifest.counts (real 41, all 51) ok"}]}
+{"schema":1,"cases":[{"name":"corpus-guard.manifest.scratchDeleted","passed":true,"notRun":false,"rule":"","ms":263,"rules":[],"detail":"corpus-guard.manifest.scratchDeleted, corpus-guard.manifest.files, corpus-guard.manifest.counts (real 41, all 51) ok"}]}

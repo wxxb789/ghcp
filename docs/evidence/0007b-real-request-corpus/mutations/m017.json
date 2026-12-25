@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "commit": "62327c6ff83f4d1bc914f3e643700eab5f26e3d7",
+  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
   "command": "dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/CaptureMockExceptionTests/*\" --report-trx --report-trx-filename m017.red.trx --output detailed --progress off",
   "mutation": {
     "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",

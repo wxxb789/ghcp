@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "5ec7ea3842af50b2eb6da44980dfded673b34e61",
+  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
   "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.email-escaped-nested --json docs/evidence/0007b-real-request-corpus/mutations/m007.red.json",
   "mutation": {
     "path": ".harness/CorpusGuard.Content.fs",
-    "line": 223,
+    "line": 231,
     "old": "                        match unescape value.Text with",
     "new": "                        match Some value.Text with"
   },
   "restored": {
     "path": ".harness/CorpusGuard.Content.fs",
-    "line": 223
+    "line": 231
   }
 }

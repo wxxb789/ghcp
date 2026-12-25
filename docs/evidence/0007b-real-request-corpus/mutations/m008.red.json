@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"corpus-guard.prose-user-text-40","passed":false,"notRun":false,"rule":"","ms":75,"rules":[],"detail":"corpus-guard.blob, corpus-guard.minimum (real 1, all 11) missing corpus-guard.prose-user-text"}]}
+{"schema":1,"cases":[{"name":"corpus-guard.prose-user-text-40","passed":false,"notRun":false,"rule":"","ms":242,"rules":[],"detail":"corpus-guard.blob, corpus-guard.minimum (real 1, all 11) missing corpus-guard.prose-user-text"}]}

@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "5ec7ea3842af50b2eb6da44980dfded673b34e61",
+  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
   "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/RedactorStructureTests/*\" --report-trx --report-trx-filename m009.red.trx --output detailed --progress off",
   "mutation": {
     "path": ".harness/CorpusRedaction.fs",
-    "line": 154,
+    "line": 155,
     "old": "        let substitutions = rules.Substitutions |> List.filter (fun (search, _) -> search.Length > 0)",
     "new": "        let substitutions: (string * string) list = []"
   },
   "restored": {
     "path": ".harness/CorpusRedaction.fs",
-    "line": 154
+    "line": 155
   }
 }

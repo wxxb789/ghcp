@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "commit": "62327c6ff83f4d1bc914f3e643700eab5f26e3d7",
+  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
   "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.minimum.39-real --json docs/evidence/0007b-real-request-corpus/mutations/m001.red.json",
   "mutation": {
     "path": ".harness/CorpusGuard.fs",

@@ -1,32 +1,32 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="a3813d8d-4e2f-48a9-a453-098cc57022e0" name="lhan@CPC-lhan-AWGGLB 2026-12-24 14:15:59.6859074" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-24T14:15:36.9951082Z" queuing="2026-12-24T14:15:36.9951082Z" start="2026-12-24T14:15:36.9951082Z" finish="2026-12-24T14:15:59.686563Z" />
-  <TestSettings name="default" id="7fcfbb95-745a-41c0-b1f1-01906a1a9c0d">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_14_15_59.6859074" />
+<TestRun id="d900f171-88e3-4383-9bc1-7ac54dd18790" name="lhan@CPC-lhan-AWGGLB 2026-12-25 14:52:13.0823964" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-25T14:51:37.1867467Z" queuing="2026-12-25T14:51:37.1867467Z" start="2026-12-25T14:51:37.1867467Z" finish="2026-12-25T14:52:13.0829876Z" />
+  <TestSettings name="default" id="e7b2da33-03cb-4a55-a0c6-7b4fb4d1e54f">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_14_52_13.0823964" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="dd4ab243-74c8-4cc2-a6ac-74a05dd04a11" testId="fffe46f4-f227-d79a-792f-78cc12ec2739" testName="ProseFillKeepsStructureBlockOrderAndCacheControl" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0134660" startTime="2026-12-24T14:15:59.2390322+00:00" endTime="2026-12-24T14:15:59.2524982+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dd4ab243-74c8-4cc2-a6ac-74a05dd04a11" />
-    <UnitTestResult executionId="9c916955-c02c-4f41-8aa4-a8abe023503b" testId="527b03b2-9c5f-d958-7cec-3bfbb0478cea" testName="CleanBodyRedactsToIdenticalBytes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0135094" startTime="2026-12-24T14:15:59.2390016+00:00" endTime="2026-12-24T14:15:59.2525110+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9c916955-c02c-4f41-8aa4-a8abe023503b" />
-    <UnitTestResult executionId="b10f00bd-c064-45f9-91ff-6c4f2340de6c" testId="e72d1ce7-79fa-1a39-7429-4797323f0651" testName="RunTimeValuesAreSubstitutedAndNeverLeak" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0134628" startTime="2026-12-24T14:15:59.2390133+00:00" endTime="2026-12-24T14:15:59.2524761+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b10f00bd-c064-45f9-91ff-6c4f2340de6c" />
+    <UnitTestResult executionId="f1da85ae-a2c9-4217-a6f7-ce815c1534ef" testId="527b03b2-9c5f-d958-7cec-3bfbb0478cea" testName="CleanBodyRedactsToIdenticalBytes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0219891" startTime="2026-12-25T14:52:12.5670563+00:00" endTime="2026-12-25T14:52:12.5890454+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f1da85ae-a2c9-4217-a6f7-ce815c1534ef" />
+    <UnitTestResult executionId="bffc2369-81fe-42bf-a5f7-c0640d0dc781" testId="e72d1ce7-79fa-1a39-7429-4797323f0651" testName="RunTimeValuesAreSubstitutedAndNeverLeak" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0220602" startTime="2026-12-25T14:52:12.5670145+00:00" endTime="2026-12-25T14:52:12.5890747+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bffc2369-81fe-42bf-a5f7-c0640d0dc781" />
+    <UnitTestResult executionId="6d99fb21-1f79-457a-b185-4aa6cdd4399a" testId="fffe46f4-f227-d79a-792f-78cc12ec2739" testName="ProseFillKeepsStructureBlockOrderAndCacheControl" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0220269" startTime="2026-12-25T14:52:12.5670371+00:00" endTime="2026-12-25T14:52:12.5890640+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6d99fb21-1f79-457a-b185-4aa6cdd4399a" />
   </Results>
   <TestDefinitions>
-    <UnitTest name="ProseFillKeepsStructureBlockOrderAndCacheControl" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fffe46f4-f227-d79a-792f-78cc12ec2739">
-      <Execution id="dd4ab243-74c8-4cc2-a6ac-74a05dd04a11" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="ProseFillKeepsStructureBlockOrderAndCacheControl" />
+    <UnitTest name="CleanBodyRedactsToIdenticalBytes" storage="q:\repos\ghcp-wt\0007b-w2\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="527b03b2-9c5f-d958-7cec-3bfbb0478cea">
+      <Execution id="f1da85ae-a2c9-4217-a6f7-ce815c1534ef" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\0007b-w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="CleanBodyRedactsToIdenticalBytes" />
     </UnitTest>
-    <UnitTest name="CleanBodyRedactsToIdenticalBytes" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="527b03b2-9c5f-d958-7cec-3bfbb0478cea">
-      <Execution id="9c916955-c02c-4f41-8aa4-a8abe023503b" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="CleanBodyRedactsToIdenticalBytes" />
+    <UnitTest name="RunTimeValuesAreSubstitutedAndNeverLeak" storage="q:\repos\ghcp-wt\0007b-w2\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e72d1ce7-79fa-1a39-7429-4797323f0651">
+      <Execution id="bffc2369-81fe-42bf-a5f7-c0640d0dc781" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\0007b-w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="RunTimeValuesAreSubstitutedAndNeverLeak" />
     </UnitTest>
-    <UnitTest name="RunTimeValuesAreSubstitutedAndNeverLeak" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e72d1ce7-79fa-1a39-7429-4797323f0651">
-      <Execution id="b10f00bd-c064-45f9-91ff-6c4f2340de6c" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="RunTimeValuesAreSubstitutedAndNeverLeak" />
+    <UnitTest name="ProseFillKeepsStructureBlockOrderAndCacheControl" storage="q:\repos\ghcp-wt\0007b-w2\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fffe46f4-f227-d79a-792f-78cc12ec2739">
+      <Execution id="6d99fb21-1f79-457a-b185-4aa6cdd4399a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\0007b-w2\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="ProseFillKeepsStructureBlockOrderAndCacheControl" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="fffe46f4-f227-d79a-792f-78cc12ec2739" executionId="dd4ab243-74c8-4cc2-a6ac-74a05dd04a11" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="527b03b2-9c5f-d958-7cec-3bfbb0478cea" executionId="9c916955-c02c-4f41-8aa4-a8abe023503b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="e72d1ce7-79fa-1a39-7429-4797323f0651" executionId="b10f00bd-c064-45f9-91ff-6c4f2340de6c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="527b03b2-9c5f-d958-7cec-3bfbb0478cea" executionId="f1da85ae-a2c9-4217-a6f7-ce815c1534ef" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e72d1ce7-79fa-1a39-7429-4797323f0651" executionId="bffc2369-81fe-42bf-a5f7-c0640d0dc781" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fffe46f4-f227-d79a-792f-78cc12ec2739" executionId="6d99fb21-1f79-457a-b185-4aa6cdd4399a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
