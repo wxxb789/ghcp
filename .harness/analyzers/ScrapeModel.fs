@@ -407,7 +407,7 @@ module ScrapeModel =
         set [ "ParsedText.tokens"; "ParsedText.trimmed"; "ParsedText.scannedTokens"; "ParsedText.containsNeedle"
               "ParsedText.replacedNeedles"; "ParsedText.ofJsonString"; "ParsedText.ofCapturedLine"; "ParsedText.contains"
               "ParsedText.startsWith"; "ParsedText.containsIgnoreCase"; "ParsedText.equals"; "ParsedText.toParserInput"
-              "ParsedText.display"; "PathText.relative"; "PathText.segments" ]
+              "ParsedText.display"; "ParsedText.isCredentialBlob"; "PathText.relative"; "PathText.segments" ]
 
     /// Narrower than the file set: goal 0007b's capture-line producer is called only where a CLI capture is read.
     let goal0007bBindingFiles =

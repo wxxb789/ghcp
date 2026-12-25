@@ -68,11 +68,12 @@ module CorpusRedaction =
         Double.TryParse(ParsedText.toParserInput text, NumberStyles.Float, CultureInfo.InvariantCulture, &parsed)
 
     /// A token passes the vocabulary rule: a scratch word, a number, a workspace path, or a filler word.
-    let tokenPasses (vocabulary: Set<ParsedText>) (token: ParsedText) : bool =
-        // `left -> right` and `left → right` count as a number when the left side parses.
+    let rec tokenPasses (vocabulary: Set<ParsedText>) (token: ParsedText) : bool =
+        // `left -> right` and `left → right` count as a number prefix when the left side parses; the remainder
+        // has to pass this same rule, exactly as the pre-migration scan required.
         let arrowNumber (marker: RuleText) =
             match ParsedText.tokens (token, marker) with
-            | [ left; right ] -> parsesAsNumber left && ParsedText.length right > 0
+            | [ left; right ] -> parsesAsNumber left && (ParsedText.length right = 0 || tokenPasses vocabulary right)
             | _ -> false
 
         isFillerToken token
@@ -191,7 +192,17 @@ module CorpusRedaction =
                         // without ever seeing the raw text: substitute first, then decide.
                         let substituted = substitute rules value.Text
 
-                        if classification.ToolResult.Contains pointer && not (leafPasses rules.Vocabulary (ParsedText.ofJsonString (JsonDocument.Parse("\"" + substituted + "\"").RootElement))) then
+                        // The rule is judged on the node that will be written, so a raw tab, quote or backslash
+                        // never has to survive JSON string encoding: the committed text is the parsed text.
+                        let judged =
+                            match parse (encode (String { value with Raw = substituted })) with
+                            | String leaf -> Some leaf.Text
+                            | _ -> None
+
+                        if classification.ToolResult.Contains pointer
+                           && (match judged with
+                               | Some text -> not (leafPasses rules.Vocabulary text)
+                               | None -> true) then
                             fill ()
                         elif not (String.Equals(substituted, raw, StringComparison.Ordinal)) then
                             Some substituted

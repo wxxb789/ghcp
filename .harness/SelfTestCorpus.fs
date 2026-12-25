@@ -16,6 +16,23 @@ module SelfTestCorpus =
 
     let private promptsJson = """{"schema":1,"prompts":[{"name":"plain","text":"plain prompt","args":[]}]}"""
 
+    /// The run's own counter file. The manifest copies its `ignored` array, so a fixture that plants one must plant
+    /// the other: a guard finding then means the planted rule fired, never a fixture mismatch.
+    let private ignoredJson (defect: string option) : string =
+        let entry method path count =
+            sprintf """{"method":"%s","path":"%s","count":%d}""" method path count
+
+        let entries =
+            match defect with
+            | Some "ignoredRequests" -> [ entry "HEAD" "/x" 3 ]
+            | Some "ignoredRequestsRootProbes" -> [ entry "HEAD" "/" 3 ]
+            | Some "ignoredRequestsMethod" -> [ entry "POST" "/" 3 ]
+            | Some "ignoredRequestsCount" -> [ entry "GET" "/" 0 ]
+            | Some "ignoredRequestsDuplicate" -> [ entry "GET" "/" 3; entry "GET" "/" 1 ]
+            | _ -> [ entry "GET" "/" 3 ]
+
+        """{"schema":1,"ignored":[""" + String.Join(",", entries) + "]}"
+
     let private pinJson = """{"name":"@anthropic-ai/claude-code","version":"2.1.100"}"""
 
     let private vocabularyJson =
@@ -121,6 +138,7 @@ module SelfTestCorpus =
             writer.WriteEndArray()
             writer.WriteStartObject("counts")
             writer.WriteNumber("messages/claude-code", recorded.Length)
+            writer.WriteNumber("count_tokens/claude-code", 0)
             writer.WriteEndObject()
             writer.WriteStartArray("files")
 
@@ -180,6 +198,7 @@ module SelfTestCorpus =
 
             if defect <> Some "no-manifest" then
                 writeManifest corpus (written.ToArray()) defect prose
+                File.WriteAllText(Path.Combine(corpus, "ignored.json"), ignoredJson defect, UTF8Encoding(false))
 
             mutate corpus
             root
@@ -333,6 +352,11 @@ module SelfTestCorpus =
           "corpus-guard.blob"
           "corpus-guard.email-escaped"
           "corpus-guard.home-path-escaped"
+          "corpus-guard.home-path.not-user"
+          "corpus-guard.home-path.nbsp"
+          "corpus-guard.blob.odd-hex"
+          "corpus-guard.blob.unpadded"
+          "corpus-guard.host.uppercase"
           "corpus-guard.host-separator"
           "corpus-guard.host-url-separator"
           "corpus-guard.email-separator"
@@ -351,6 +375,7 @@ module SelfTestCorpus =
           "corpus-guard.manifest.ignoredRequests-method"
           "corpus-guard.manifest.root-probes"
           "corpus-guard.manifest.files"
+          "corpus-guard.manifest.capture-byte"
           "corpus-guard.scratch-deleted"
           "corpus-guard.machine-name"
           "corpus-guard.prose"
@@ -371,7 +396,10 @@ module SelfTestCorpus =
           "corpus-capture.unlisted.put-messages"
           "corpus-capture.unlisted.dot-segment"
           "corpus-capture.unlisted.dot-dot-segment"
-          "corpus-capture.only-get-root" ]
+          "corpus-capture.only-get-root"
+          "corpus-capture.multi-object-file"
+          "corpus-capture.scratch-git-failure"
+          "corpus-manifest.missing-outfile" ]
 
     let cases (root: string) : (string * Lazy<bool * string>) list =
         let _ = root
@@ -417,6 +445,15 @@ module SelfTestCorpus =
           guardCase "corpus-guard.blob" "corpus-guard.blob" (classPlant """{"note":"QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWZnaGlq"}""")
           guardCase "corpus-guard.email-escaped" "corpus-guard.email" (classPlant """{"note":"mail escaped\u0040example.org"}""")
           guardCase "corpus-guard.home-path-escaped" "corpus-guard.home-path" (classPlant """{"note":"C:\\\\Users\\\\runner\\\\notes.txt"}""")
+          // The contract's `home <x>` is equality with `user`, not containment: a sibling account still names a
+          // home directory, and the tokenizer splits at Unicode whitespace exactly as the old scanner did.
+          guardCase "corpus-guard.home-path.not-user" "corpus-guard.home-path" (classPlant """{"note":"/home/user1/.ssh/id_rsa"}""")
+          guardCase "corpus-guard.home-path.nbsp" "corpus-guard.home-path" (classPlant """{"note":"see\u00A0/home/alice/notes.txt"}""")
+          // The blob class is lexical: an odd-length hex token and an unpadded base64 token still count.
+          guardCase "corpus-guard.blob.odd-hex" "corpus-guard.blob" (classPlant(sprintf """{"note":"%s"}""" (String.replicate 33 "a")))
+          guardCase "corpus-guard.blob.unpadded" "corpus-guard.blob" (classPlant(sprintf """{"note":"%s"}""" (String.replicate 41 "A")))
+          // A bare host is matched case-insensitively, as the top-level-domain table always was.
+          guardCase "corpus-guard.host.uppercase" "corpus-guard.host" (classPlant """{"note":"EVIL.COM"}""")
           guardCase "corpus-guard.host-separator" "corpus-guard.host" (classPlant """{"note":"`evil.example.org`"}""")
           guardCase "corpus-guard.host-url-separator" "corpus-guard.host" (classPlant """{"note":"url=https://evil.example.net/x"}""")
           guardCase "corpus-guard.email-separator" "corpus-guard.email" (classPlant """{"note":"someone@elsewhere.com."}""")
@@ -462,6 +499,11 @@ module SelfTestCorpus =
               build (List.init 40 body) 10 None [] (fun corpus ->
                   let target = Path.Combine(corpus, "messages", "claude-code", "case-01.json")
                   File.WriteAllText(target, body 400, UTF8Encoding(false))))
+          // A recorded request byte edited after the manifest was written, named as the goal names it.
+          guardCase "corpus-guard.manifest.capture-byte" "corpus-guard.manifest.files" (fun () ->
+              build (List.init 40 body) 10 None [] (fun corpus ->
+                  let target = Path.Combine(corpus, "messages", "claude-code", "case-02.json")
+                  File.WriteAllText(target, body 401, UTF8Encoding(false))))
           guardCase "corpus-guard.scratch-deleted" "corpus-guard.manifest.scratchDeleted" (fun () ->
               build (List.init 40 body) 10 (Some "scratchDeleted") [] ignore)
           guardCase "corpus-guard.machine-name" "corpus-guard.machine-name" (classPlant(sprintf """{"note":"%s"}""" Environment.MachineName))
@@ -500,3 +542,71 @@ module SelfTestCorpus =
           captureCase "corpus-capture.unlisted.dot-segment" [ (unlistedLine "GET" "/./") ] [ ("GET", "/./") ]
           captureCase "corpus-capture.unlisted.dot-dot-segment" [ (unlistedLine "HEAD" "/x/..") ] [ ("HEAD", "/x/..") ]
           captureCase "corpus-capture.only-get-root" [ servedLine; servedLine ] [] ]
+
+        @ [ "corpus-capture.multi-object-file",
+            lazy (
+                // One capture file is a stream of JSON values, one per request: the second object must not be an
+                // "invalid after a single JSON value" reader error.
+                let directory = temporaryRoot ()
+
+                try
+                    Directory.CreateDirectory directory |> ignore
+                    File.WriteAllText(Path.Combine(directory, "capture.jsonl"), servedLine + "\n" + unlistedLine "GET" "/x" + "\n")
+                    let lines = CorpusCapture.readCaptureLines directory
+                    let unlisted = CorpusCapture.unlistedFromElements lines
+                    lines.Length = 2 && unlisted = [ ("GET", "/x") ], sprintf "%d element(s), %A" lines.Length unlisted
+                finally
+                    try
+                        Directory.Delete(directory, recursive = true)
+                    with _ ->
+                        ());
+            "corpus-capture.scratch-git-failure",
+            lazy (
+                // A git step that fails is an error, not a scratch repository with no commits.
+                let missing = Path.Combine(Path.GetTempPath(), "ghcp-scratch-missing-" + Path.GetRandomFileName())
+
+                match CorpusCapturePrompts.scratchShas missing with
+                | Ok keys -> false, sprintf "%d key(s) from a missing directory" keys.Length
+                | Error message -> not (String.IsNullOrEmpty message), message);
+            "corpus-manifest.missing-outfile",
+            lazy (
+                // A file the capture record lists but the artifact tree lacks makes the import fail; the manifest may
+                // only describe bodies that were copied and verified.
+                let root = temporaryRoot ()
+
+                try
+                    let from = Path.Combine(root, "from")
+                    let corpus = Path.Combine(root, "corpus")
+                    let record = Path.Combine(root, "capture-record.json")
+                    Directory.CreateDirectory from |> ignore
+                    Directory.CreateDirectory corpus |> ignore
+                    let digest = sha256 (Encoding.UTF8.GetBytes "{}")
+
+                    File.WriteAllText(
+                        record,
+                        sprintf
+                            """{"outFiles":[{"path":"messages/claude-code/case-01.json","sha256":"%s"}]}"""
+                            digest,
+                        UTF8Encoding(false)
+                    )
+
+                    let install = Path.Combine(root, "cli-install.json")
+                    File.WriteAllText(install, """{"name":"@anthropic-ai/claude-code","version":"2.1.100","integrity":"sha512-x"}""", UTF8Encoding(false))
+
+                    let exitCode =
+                        CorpusManifest.run
+                            root
+                            [ "--capture-record"; record
+                              "--install"; install
+                              "--from"; from
+                              "--run-id"; "1"
+                              "--capture-date"; "2026-12-24"
+                              "--corpus"; corpus ]
+
+                    exitCode <> 0, sprintf "corpus-manifest exit %d" exitCode
+                finally
+                    try
+                        Directory.Delete(root, recursive = true)
+                    with _ ->
+                        ())
+          ]

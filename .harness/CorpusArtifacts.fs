@@ -11,8 +11,8 @@ module CorpusArtifacts =
     open System.Text
     open System.Text.Json
 
-    /// `gh` runs through `Proc`; text output comes back on stdout and binary downloads use `--output`. The
-    /// capture itself is returned so a caller that needs the text reads it through `LineText`, not a wrap.
+    /// `gh` runs through `Proc`; text output comes back on stdout. The capture itself is returned so a caller
+    /// that needs the text reads it through `LineText`, not a wrap.
     let private runGh (root: string) (arguments: string list) : Result<ProcCapture, string> =
         let result = Proc.runCaptureIn root "gh" arguments
 
@@ -21,11 +21,16 @@ module CorpusArtifacts =
         else
             Ok result
 
+    /// An artifact zip is binary: `gh api` writes it on stdout and `Proc` streams that straight into the file.
     let private runGhToFile (root: string) (arguments: string list) (path: string) : Result<unit, string> =
-        match runGh root (arguments @ [ "--output"; path ]) with
-        | Error message -> Error message
-        | Ok _ when File.Exists path -> Ok()
-        | Ok _ -> Error(sprintf "gh %s wrote no file" (String.Join(" ", arguments)))
+        let result = Proc.runCaptureToFile root "gh" arguments path
+
+        if result.ExitCode <> 0 then
+            Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) result.Stderr)
+        elif not (File.Exists path) then
+            Error(sprintf "gh %s wrote no file" (String.Join(" ", arguments)))
+        else
+            Ok()
 
     let private repository (root: string) : Result<string, string> =
         // The slug is a key for the api paths, so it comes out of `gh`'s JSON rather than a scanned token.
@@ -84,7 +89,7 @@ module CorpusArtifacts =
 
                               match runGhToFile root [ "api"; sprintf "repos/%s/actions/artifacts/%d/zip" repo id ] archive with
                               | Error message -> failure <- Some message
-                              | Ok() -> yield name, entries archive, int id ]
+                              | Ok() -> yield name, entries archive, id ]
                         |> List.sortWith (fun (left, _, _) (right, _, _) -> String.CompareOrdinal(left, right))
 
                     match failure with

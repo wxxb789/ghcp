@@ -1,5 +1,7 @@
 [
+  "corpus-capture.multi-object-file",
   "corpus-capture.only-get-root",
+  "corpus-capture.scratch-git-failure",
   "corpus-capture.unlisted.dot-dot-segment",
   "corpus-capture.unlisted.dot-segment",
   "corpus-capture.unlisted.double-slash",
@@ -14,6 +16,8 @@
   "corpus-capture.unlisted.put-messages",
   "corpus-guard.auth-header",
   "corpus-guard.blob",
+  "corpus-guard.blob.odd-hex",
+  "corpus-guard.blob.unpadded",
   "corpus-guard.clean",
   "corpus-guard.email",
   "corpus-guard.email-escaped",
@@ -22,12 +26,16 @@
   "corpus-guard.filler-long",
   "corpus-guard.home-path",
   "corpus-guard.home-path-escaped",
+  "corpus-guard.home-path.nbsp",
+  "corpus-guard.home-path.not-user",
   "corpus-guard.host",
   "corpus-guard.host-separator",
   "corpus-guard.host-url-separator",
+  "corpus-guard.host.uppercase",
   "corpus-guard.jwt",
   "corpus-guard.key-prefix",
   "corpus-guard.machine-name",
+  "corpus-guard.manifest.capture-byte",
   "corpus-guard.manifest.enforcement.method",
   "corpus-guard.manifest.files",
   "corpus-guard.manifest.ignoredRequests",
@@ -54,5 +62,7 @@
   "corpus-guard.prose-user-text",
   "corpus-guard.prose-user-text-40",
   "corpus-guard.scp-separator",
-  "corpus-guard.scratch-deleted"
+  "corpus-guard.scratch-deleted",
+  "corpus-manifest.missing-outfile",
+  "scrape.primitive-corpus-credential-blob"
 ]

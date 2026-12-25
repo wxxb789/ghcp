@@ -121,6 +121,7 @@ module RuleTable =
     let fillerToken = entry "ghcp-filler"
     let usersSegment = entry "Users"
     let homeSegment = entry "home"
+    let userSegment = entry "user"
     let rootSegment = entry "root"
     let tldCom = entry "com"
     let tldOrg = entry "org"
@@ -226,14 +227,27 @@ type ParsedText =
     static member display (value: ParsedText) : string = value.Raw
 
     /// The leaf cut at every separator a guard scans across, each piece trimmed of trailing sentence punctuation.
+    /// The whitespace half of the class is every Unicode whitespace character, exactly the set the pre-migration
+    /// `Rune.IsWhiteSpace` scanner split at (no whitespace rune lives above the BMP).
     static member scannedTokens (value: ParsedText) : ParsedText list =
         value.Raw.Split(
-            [| ' '; '\t'; '\n'; '\r'; '"'; '\''; '`'; '('; ')'; '<'; '>'; '['; ']'; '{'; '}'; ','; ';'; '='; '|' |],
+            [| '\t'; '\n'; '\v'; '\f'; '\r'; ' '; '\u0085'; '\u00A0'; '\u1680'; '\u2000'; '\u2001'; '\u2002'
+               '\u2003'; '\u2004'; '\u2005'; '\u2006'; '\u2007'; '\u2008'; '\u2009'; '\u200A'; '\u2028'; '\u2029'
+               '\u202F'; '\u205F'; '\u3000'
+               '"'; '\''; '`'; '('; ')'; '<'; '>'; '['; ']'; '{'; '}'; ','; ';'; '='; '|' |],
             StringSplitOptions.RemoveEmptyEntries
         )
         |> Array.map (fun piece -> ParsedText(piece.TrimEnd('.', ':', '!', '?')))
         |> Array.filter (fun piece -> piece <> ParsedText(""))
         |> Array.toList
+
+    /// True for a 32-character-or-longer token over the base64 alphabet (which contains every hex digit): the
+    /// contract's "base64 or hex token" class, judged as characters so an odd-length or unpadded token still counts.
+    static member isCredentialBlob (value: ParsedText) : bool =
+        value.Raw.Length >= 32
+        && value.Raw
+           |> Seq.forall (fun character ->
+               Char.IsAsciiLetterOrDigit character || character = '+' || character = '/' || character = '=')
 
     /// The leaf without its surrounding whitespace.
     static member trimmed (value: ParsedText) : ParsedText = ParsedText(value.Raw.Trim())

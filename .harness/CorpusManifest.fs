@@ -124,6 +124,8 @@ module CorpusManifest =
 
                 let mutable copied = 0
                 let mutable mismatched = 0
+                let mutable missing = 0
+                let verified = ResizeArray<string * string>()
 
                 for path, digest in outFiles do
                     let captured (folder: string) =
@@ -137,7 +139,11 @@ module CorpusManifest =
                         let source = Path.Combine(settings.From, path)
                         let destination = Path.Combine(settings.Corpus, path)
 
-                        if File.Exists source then
+                        // A file the capture record lists but the artifact tree lacks is a broken import, not an
+                        // empty corpus: the manifest may only describe bodies that were copied and checked.
+                        if not (File.Exists source) then
+                            missing <- missing + 1
+                        else
                             Directory.CreateDirectory(Path.GetDirectoryName destination) |> ignore
                             File.Copy(source, destination, overwrite = true)
 
@@ -145,27 +151,29 @@ module CorpusManifest =
                                 mismatched <- mismatched + 1
 
                             copied <- copied + 1
+                            verified.Add(destination, digest)
 
-                if mismatched > 0 then
+                if missing > 0 then
+                    fail (sprintf "%d file(s) listed in capture-record.json are missing from --from" missing)
+                elif mismatched > 0 then
                     fail (sprintf "%d imported file(s) do not match capture-record.json" mismatched)
                 else
                     let corpus = settings.Corpus
 
-                    let claudeCode =
-                        if Directory.Exists(Path.Combine(corpus, "messages", "claude-code")) then
-                            Directory.EnumerateFiles(Path.Combine(corpus, "messages", "claude-code"), "*.json")
-                            |> Seq.filter (fun path -> not (CorpusGuardModel.isSidecar path))
-                            |> List.ofSeq
-                        else
-                            []
+                    // Exactly the verified set, never whatever else already sits in the corpus folders.
+                    let verifiedIn (folder: string) =
+                        verified
+                        |> Seq.filter (fun (destination, _) ->
+                            match PathText.segments (RepoPath.wrap (CorpusGuardModel.relative corpus destination)) with
+                            | first :: second :: _ ->
+                                String.Equals(first, folder, StringComparison.Ordinal)
+                                && String.Equals(second, "claude-code", StringComparison.Ordinal)
+                            | _ -> false)
+                        |> Seq.map fst
+                        |> List.ofSeq
 
-                    let countTokens =
-                        if Directory.Exists(Path.Combine(corpus, "count_tokens", "claude-code")) then
-                            Directory.EnumerateFiles(Path.Combine(corpus, "count_tokens", "claude-code"), "*.json")
-                            |> Seq.filter (fun path -> not (CorpusGuardModel.isSidecar path))
-                            |> List.ofSeq
-                        else
-                            []
+                    let claudeCode = verifiedIn "messages"
+                    let countTokens = verifiedIn "count_tokens"
 
                     let ignoredRequests =
                         let path = Path.Combine(settings.From, "ignored.json")
@@ -239,10 +247,9 @@ module CorpusManifest =
                     let promptsDigest = sha256 (File.ReadAllBytes promptsPath)
 
                     let files =
-                        claudeCode
-                        |> List.append countTokens
-                        |> List.map (fun path ->
-                            CorpusGuardModel.relative corpus path, sha256 (File.ReadAllBytes path))
+                        verified
+                        |> Seq.map (fun (destination, digest) -> CorpusGuardModel.relative corpus destination, digest)
+                        |> List.ofSeq
                         |> List.sortWith (fun (left, _) (right, _) -> String.CompareOrdinal(left, right))
 
                     let target = Path.Combine(corpus, "corpus-manifest.json")

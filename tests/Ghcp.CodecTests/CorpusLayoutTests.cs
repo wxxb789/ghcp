@@ -27,7 +27,8 @@ public sealed class CorpusLayoutTests
         {
             string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
             bool layoutFile = LayoutPrefixes.Any(prefix => relative.StartsWith(prefix, StringComparison.Ordinal));
-            bool manifest = relative == "corpus-manifest.json";
+            // The manifest and the run's own counter file are the two root files the capture publishes.
+            bool manifest = relative is "corpus-manifest.json" or "ignored.json";
             await Assert.That(layoutFile || manifest).IsTrue().Because(relative);
 
             if (!layoutFile)

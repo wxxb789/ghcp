@@ -19,23 +19,57 @@ module CorpusCapturePrompts =
     open CorpusRedaction
     open CorpusCaptureModel
 
-    let scratchShas (project: string) : CorpusRedaction.SubstitutionKey list =
-        (Proc.runCaptureIn project "git" [ "init"; "-q" ]).Stdout |> ignore
-        (Proc.runCaptureIn project "git" [ "config"; "user.name"; UserName ]).Stdout |> ignore
-        (Proc.runCaptureIn project "git" [ "config"; "user.email"; "user@example.invalid" ]).Stdout |> ignore
-        (Proc.runCaptureIn project "git" [ "add"; "--all" ]).Stdout |> ignore
-        (Proc.runCaptureIn project "git" [ "commit"; "-q"; "--allow-empty"; "-m"; "scratch" ]).Stdout |> ignore
+    /// The synthetic scratch repository's commit ids. Every git step is checked: a failed commit is not a
+    /// repository with no commits, and reporting it as such would hide the failure.
+    let scratchShas (project: string) : Result<CorpusRedaction.SubstitutionKey list, string> =
+        // Each step is its own literal call: the executable and the fixed argument vectors are what the rule
+        // approves, so no call may forward a variable vector.
+        let steps =
+            [ lazy (Proc.runCaptureIn project "git" [ "init"; "-q" ])
+              lazy (Proc.runCaptureIn project "git" [ "config"; "user.name"; UserName ])
+              lazy (Proc.runCaptureIn project "git" [ "config"; "user.email"; "user@example.invalid" ])
+              lazy (Proc.runCaptureIn project "git" [ "add"; "--all" ])
+              lazy (Proc.runCaptureIn project "git" [ "commit"; "-q"; "--allow-empty"; "-m"; "scratch" ]) ]
 
-        ParsedText.ofCapturedLine (Proc.runCaptureIn project "git" [ "rev-list"; "--all" ])
-        |> List.filter (fun line ->
-            let leaf = ParsedText.trimmed line
+        let check (label: string) (result: Proc.ProcessResult) =
+            if result.ExitCode <> 0 then
+                Error(sprintf "git %s failed: %s" label result.Stderr)
+            else
+                Ok result
 
-            try
-                let text = ParsedText.toParserInput leaf
-                (Convert.FromHexString text).Length = 20
-            with :? FormatException ->
-                false)
-        |> List.map (fun line -> CorpusRedaction.substitutionKey (ParsedText.toParserInput (ParsedText.trimmed line)))
+        let rec perform (labels: string list) (remaining: Lazy<Proc.ProcessResult> list) =
+            match labels, remaining with
+            | label :: restLabels, step :: restSteps ->
+                match
+                    try
+                        check label step.Value
+                    with ex ->
+                        Error ex.Message
+                with
+                | Error message -> Error message
+                | Ok _ -> perform restLabels restSteps
+            | _ -> Ok()
+
+        let labels = [ "init"; "config user.name"; "config user.email"; "add"; "commit" ]
+
+        match perform labels steps with
+        | Error message -> Error message
+        | Ok() ->
+            match (try check "rev-list --all" (Proc.runCaptureIn project "git" [ "rev-list"; "--all" ]) with ex -> Error ex.Message) with
+            | Error message -> Error message
+            | Ok capture ->
+                ParsedText.ofCapturedLine capture
+                |> List.filter (fun line ->
+                    let leaf = ParsedText.trimmed line
+
+                    try
+                        let text = ParsedText.toParserInput leaf
+                        (Convert.FromHexString text).Length = 20
+                    with :? FormatException ->
+                        false)
+                |> List.map (fun line ->
+                    CorpusRedaction.substitutionKey (ParsedText.toParserInput (ParsedText.trimmed line)))
+                |> Ok
 
     type PromptOutcome =
         { ExitCode: int

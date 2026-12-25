@@ -545,6 +545,15 @@
       "mustFail": "scrape.primitive-corpus-contains-needle"
     },
     {
+      "binding": "ParsedText.isCredentialBlob",
+      "signature": "ParsedText -> bool",
+      "callers": [],
+      "kind": "exact",
+      "reason": "Lexical credential class: a 32-character-or-longer token over the base64 alphabet (which contains every hex digit), judged as characters so odd-length hex and unpadded base64 still count; accepted only in the corpus harness file set.",
+      "decision": "primitive-ParsedText.isCredentialBlob",
+      "mustFail": "scrape.primitive-corpus-credential-blob"
+    },
+    {
       "binding": "ParsedText.replacedNeedles",
       "signature": "ParsedText * (string * string) list -> string",
       "callers": [],

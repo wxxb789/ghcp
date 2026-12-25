@@ -95,6 +95,7 @@
     <Compile Include="SelfTestMore.fs" />
     <Compile Include="SelfTestScrapeFixture.fs" />
     <Compile Include="SelfTestScrapeConsumer.fs" />
+    <Compile Include="SelfTestScrapeProbe.fs" />
     <Compile Include="SelfTestScrape.fs" />
     <Compile Include="SelfTestHost.fs" />
     <Compile Include="SelfTestSecurity.fs" />

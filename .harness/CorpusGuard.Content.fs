@@ -57,8 +57,16 @@ module CorpusGuardContent =
           RuleTable.tldInternal ]
 
     let endsInTopLevelDomain (token: ParsedText) : bool =
+        // The last dot-segment is a top-level domain when it names one, ignoring case and any `:port` suffix.
         match ParsedText.tokens (token, RuleTable.dot) |> List.tryLast with
-        | Some last -> topLevelDomains |> List.exists (fun domain -> ParsedText.equals (last, domain))
+        | Some last ->
+            let hostPart =
+                match ParsedText.tokens (last, RuleTable.colon) with
+                | head :: _ -> head
+                | [] -> last
+
+            topLevelDomains
+            |> List.exists (fun domain -> ParsedText.equals (hostPart, domain, StringComparison.OrdinalIgnoreCase))
         | None -> false
 
     let isLoopbackLiteral (host: string) =
@@ -261,7 +269,7 @@ module CorpusGuardContent =
                                 | _ :: second :: _ when ParsedText.equals (second, RuleTable.usersSegment) -> true
                                 | first :: _ :: _ when ParsedText.equals (first, RuleTable.usersSegment) -> true
                                 | first :: user :: _ when ParsedText.equals (first, RuleTable.homeSegment) ->
-                                    not (ParsedText.containsNeedle (user, UserName))
+                                    not (ParsedText.equals (user, RuleTable.userSegment))
                                 | first :: _ when ParsedText.equals (first, RuleTable.rootSegment) -> true
                                 | _ -> false
 
@@ -274,21 +282,9 @@ module CorpusGuardContent =
                                         (sprintf "home path %s was found" (ParsedText.display part))
                                 )
 
-                            let isHex =
-                                ParsedText.length part >= 32
-                                && (try
-                                        Convert.FromHexString(ParsedText.toParserInput part) |> ignore
-                                        true
-                                    with :? FormatException ->
-                                        false)
-
-                            let isBase64 =
-                                ParsedText.length part >= 32
-                                && (try
-                                        Convert.FromBase64String(ParsedText.toParserInput part) |> ignore
-                                        true
-                                    with :? FormatException ->
-                                        false)
+                            // The contract's class is lexical: a 32-plus-character base64 or hex token, whatever its
+                            // length parity or padding. Decoding would reject exactly the credential shapes it names.
+                            let isBlob = ParsedText.isCredentialBlob part
 
                             // The fixed 1x1 PNG is public: it is the redaction target and it is not a credential.
                             let pngExempt =
@@ -304,7 +300,7 @@ module CorpusGuardContent =
                                     || pointerMember prefix "promptsSha256"
                                     || pointerMember prefix "integrity")
 
-                            if (isHex || isBase64) && not (pngExempt || digestExempt) then
+                            if isBlob && not (pngExempt || digestExempt) then
                                 findings.Add(
                                     finding
                                         "corpus-guard.blob"

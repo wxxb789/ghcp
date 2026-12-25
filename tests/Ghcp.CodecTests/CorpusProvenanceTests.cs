@@ -90,6 +90,8 @@ public sealed class CorpusProvenanceTests
         JsonElement listed = manifest.RootElement.GetProperty("files");
 
         int corpora = 0;
+        int messages = 0;
+        int countTokens = 0;
         foreach (JsonElement entry in root.GetProperty("outFiles").EnumerateArray())
         {
             string path = entry.GetProperty("path").GetString()!;
@@ -98,10 +100,21 @@ public sealed class CorpusProvenanceTests
             if (!path.StartsWith("messages/claude-code/", StringComparison.Ordinal)
                 && !path.StartsWith("count_tokens/claude-code/", StringComparison.Ordinal))
             {
+                // Any other out file is the run's counter file, and it is checked against the manifest below.
                 continue;
             }
 
             corpora++;
+
+            if (path.StartsWith("messages/claude-code/", StringComparison.Ordinal))
+            {
+                messages++;
+            }
+            else
+            {
+                countTokens++;
+            }
+
             string committed = Path.Combine(CorpusDirectory, path.Replace('/', Path.DirectorySeparatorChar));
             await Assert.That(File.Exists(committed)).IsTrue().Because(path);
             await Assert.That(TranslationOracleFiles.Sha256(committed)).IsEqualTo(digest).Because(path);
@@ -114,10 +127,46 @@ public sealed class CorpusProvenanceTests
             await Assert.That(manifestDigests[0]).IsEqualTo(digest).Because(path);
         }
 
-        int recorded = manifest.RootElement.GetProperty("counts").GetProperty("messages/claude-code").GetInt32();
-        await Assert.That(corpora).IsEqualTo(recorded);
+        JsonElement counts = manifest.RootElement.GetProperty("counts");
+        await Assert.That(counts.GetProperty("messages/claude-code").GetInt32()).IsEqualTo(messages);
+        await Assert.That(counts.GetProperty("count_tokens/claude-code").GetInt32()).IsEqualTo(countTokens);
+        await Assert.That(corpora).IsEqualTo(messages + countTokens);
         await Assert.That(manifest.RootElement.GetProperty("workflowRunId").GetInt64())
             .IsEqualTo(listing(CorpusDirectory).GetProperty("runId").GetInt64());
+
+        await AssertIgnoredJsonMatchesTheCaptureRecord();
+    }
+
+    /// <summary>
+    /// `ignored.json` is the run's own counter file: the capture record names it by sha256, the corpus commits it,
+    /// and the manifest's `ignoredRequests` must be exactly its `ignored` array. Without this, the root-probe counts
+    /// are a shape check on a hand-copied number.
+    /// </summary>
+    private static async Task AssertIgnoredJsonMatchesTheCaptureRecord()
+    {
+        using JsonDocument record = Read(Path.Combine(EvidenceDirectory, "capture-record.json"));
+        JsonElement recorded = record.RootElement.GetProperty("outFiles").EnumerateArray()
+            .Single(entry => entry.GetProperty("path").GetString() == "ignored.json");
+        string committed = Path.Combine(CorpusDirectory, "ignored.json");
+
+        await Assert.That(File.Exists(committed)).IsTrue();
+        await Assert.That(TranslationOracleFiles.Sha256(committed)).IsEqualTo(recorded.GetProperty("sha256").GetString());
+
+        using JsonDocument ignored = Read(committed);
+        string[] actual = ignored.RootElement.GetProperty("ignored").EnumerateArray()
+            .Select(static entry =>
+                $"{entry.GetProperty("method").GetString()} {entry.GetProperty("path").GetString()} {entry.GetProperty("count").GetInt32()}")
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        using JsonDocument manifest = Read(Path.Combine(CorpusDirectory, "corpus-manifest.json"));
+        string[] listed = manifest.RootElement.GetProperty("ignoredRequests").EnumerateArray()
+            .Select(static entry =>
+                $"{entry.GetProperty("method").GetString()} {entry.GetProperty("path").GetString()} {entry.GetProperty("count").GetInt32()}")
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        await Assert.That(string.Join(";", listed)).IsEqualTo(string.Join(";", actual));
     }
 
     private static JsonElement listing(string corpusDirectory)

@@ -30,6 +30,9 @@ module CorpusCapture =
           Path: string
           Body: byte[] }
 
+    /// A precondition failed: the driver reports it and publishes nothing.
+    exception private CaptureAborted of string
+
     let readCaptureLines (captureDirectory: string) : JsonElement list =
         if not (Directory.Exists captureDirectory) then
             []
@@ -40,7 +43,8 @@ module CorpusCapture =
             |> Seq.sortWith (fun left right -> String.CompareOrdinal(left, right))
             |> Seq.collect (fun path ->
                 let bytes = File.ReadAllBytes path
-                let mutable reader = Utf8JsonReader(ReadOnlySpan bytes)
+                // A capture file holds one JSON value per request, so the reader must accept a stream of them.
+                let mutable reader = Utf8JsonReader(ReadOnlySpan bytes, JsonReaderOptions(AllowMultipleValues = true))
                 let elements = ResizeArray<JsonElement>()
 
                 while reader.Read() do
@@ -178,8 +182,8 @@ module CorpusCapture =
             | _ -> None)
         |> Map.ofList
 
-    /// The first token of `claude --version`, parsed as a version so the comparison is typed and no token is a key.
-    let claudeVersionLine (settings: Settings) (project: string) (environment: (string * string) list) : Version option =
+    /// The first line of `claude --version`, trimmed: the contract compares it to `versionLine` as one line.
+    let claudeVersionLine (settings: Settings) (project: string) (environment: (string * string) list) : ParsedText option =
         let cliBin = Path.Combine(settings.CliPrefix, "bin")
         let inheritedPath = environment |> List.tryFind (fun (name, _) -> name = "PATH") |> Option.map snd |> Option.defaultValue ""
         let childEnvironment =
@@ -187,13 +191,13 @@ module CorpusCapture =
             :: (environment |> List.filter (fun (name, _) -> name <> "PATH") |> List.map (fun (name, value) -> name, Some value))
         let result = Proc.runCaptureInEnv project childEnvironment "claude" [ "--version" ]
 
-        ParsedText.ofCapturedLine result
-        |> List.tryHead
-        |> Option.bind (fun line -> ParsedText.tokens (ParsedText.trimmed line, RuleTable.space) |> List.tryHead)
-        |> Option.bind (fun first ->
-            match Version.TryParse(ParsedText.toParserInput first) with
-            | true, version -> Some version
-            | _ -> None)
+        // A failed `claude --version` is not a version: an empty stdout would otherwise match an empty record.
+        if result.ExitCode <> 0 then
+            None
+        else
+            ParsedText.ofCapturedLine result
+            |> List.tryHead
+            |> Option.map ParsedText.trimmed
 
     let longestFirst (values: (string * string) list) : (string * string) list =
         values
@@ -232,9 +236,11 @@ module CorpusCapture =
 
                     let facts = installFacts settings.InstallPath
 
+                    // Every precondition is fatal: a run that cannot prove its inputs publishes nothing.
                     let fail (message: string) =
                         error message
                         exitCode <- 1
+                        raise (CaptureAborted message)
 
                     let exitRecorded (name: string) =
                         match facts.TryFind name with
@@ -284,26 +290,32 @@ module CorpusCapture =
                           "DISABLE_AUTOUPDATER", "1" ]
 
                     let reportedVersion = claudeVersionLine settings project baseEnvironment
+
+                    // Both sides are the same trimmed line: the contract compares the strings, never tokenizes.
                     let recordedVersion =
-                        match Version.TryParse versionLine with
-                        | true, version -> Some version
+                        match facts.TryFind "versionLine" with
+                        | Some value when value.ValueKind = JsonValueKind.String ->
+                            Some(ParsedText.trimmed (ParsedText.ofJsonString value))
                         | _ -> None
 
                     if reportedVersion <> recordedVersion then
                         fail(
                             sprintf
-                                "claude --version reported %s but the install job recorded %s"
-                                (Option.map string reportedVersion |> Option.defaultValue "no version")
+                                "claude --version does not equal the install job's versionLine %s"
                                 versionLine
                         )
 
                     let words, pngBase64, scratchRootElement = vocabulary settings.Fixtures
                     writeScratch project scratchRootElement
 
-                    let scratchCommits = scratchShas project
+                    let scratchCommits =
+                        match scratchShas project with
+                        | Ok commits ->
+                            if commits.IsEmpty then
+                                fail "the scratch repository has no commits"
 
-                    if scratchCommits.IsEmpty then
-                        fail "the scratch repository has no commits"
+                            commits
+                        | Error message -> fail message
 
                     let promptList = prompts settings.Fixtures
                     let apiKey = "sk-ant-capture-" + Guid.NewGuid().ToString("N")
@@ -357,6 +369,17 @@ module CorpusCapture =
 
                             if outcome.ExitCode <> 0 then
                                 printfn "corpus-capture: prompt %s stderr=%s" prompt.Name outcome.Stderr
+
+                            // A prompt that failed, timed out or reached no request leaves a corpus that cannot
+                            // claim the listed cases were run.
+                            if outcome.ExitCode <> 0 || outcome.TimedOut || served.IsEmpty then
+                                fail(
+                                    sprintf
+                                        "prompt %s produced no served request (exit=%d timedOut=%b)"
+                                        prompt.Name
+                                        outcome.ExitCode
+                                        outcome.TimedOut
+                                )
 
                             for index, line in served |> List.indexed do
                                 captured.Add
@@ -461,7 +484,9 @@ module CorpusCapture =
                                 scratchDeleted
 
                             exitCode <- if findings = 0 && messages > 0 then 0 else 1
-                with ex ->
+                with
+                | CaptureAborted _ -> ()
+                | ex ->
                     error ex.Message
 
                 match mock with

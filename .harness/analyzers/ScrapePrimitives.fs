@@ -129,6 +129,10 @@ module ScrapePrimitives =
             "ParsedText.toParserInput", set [ "ParsedText.get_Raw" ]
             "ParsedText.display", set [ "ParsedText.get_Raw" ]
             "ParsedText.length", set [ "ParsedText.get_Raw" ]
+            // The credential class is a character-class test over the leaf, nothing else.
+            "ParsedText.isCredentialBlob",
+            set [ "ParsedText.get_Raw"; "System.String.get_Length"
+                  "Microsoft.FSharp.Collections.SeqModule.ForAll"; "System.Char.IsAsciiLetterOrDigit" ]
             // The corpus guard's scanner: one character-class split, the declared punctuation trimmed off each
             // piece, emptied pieces dropped, and the pieces handed on as typed leaves.
             "ParsedText.scannedTokens",

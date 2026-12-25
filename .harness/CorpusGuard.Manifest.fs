@@ -244,9 +244,12 @@ module CorpusGuardManifest =
             | _ -> []
 
         // Request files only: a `.meta.`/`.oracle.`/`.out.` sidecar is not a recorded request, exactly as
-        // `realUnique` already excludes it.
+        // `realUnique` already excludes it. Both corpora are checked; a zero count_tokens folder still has to be
+        // the folder the manifest names.
         let claudeCode =
-            requestFiles (Path.Combine(corpus, "messages", "claude-code")) |> List.map (relative corpus)
+            requestFiles (Path.Combine(corpus, "messages", "claude-code"))
+            @ requestFiles (Path.Combine(corpus, "count_tokens", "claude-code"))
+            |> List.map (relative corpus)
 
         let listedPaths = listed |> List.map fst
 
@@ -270,6 +273,13 @@ module CorpusGuardManifest =
         | Object properties ->
             match properties |> List.tryFind (fun (property, _) -> property.Raw = "counts") with
             | Some(_, Object counts) ->
+                // An empty object proves nothing: both corpora the capture driver writes must be named.
+                let names = counts |> List.map (fun (folder, _) -> folder.Raw)
+
+                for required in [ "messages/claude-code"; "count_tokens/claude-code" ] do
+                    if not (List.contains required names) then
+                        add "counts" (sprintf "counts has no %s entry" required)
+
                 for folder, value in counts do
                     let actual = requestFiles (Path.Combine(corpus, folder.Raw)) |> List.length
 
@@ -285,6 +295,71 @@ module CorpusGuardManifest =
                         add "counts" (sprintf "counts.%s is %d but %d request files are committed" folder.Raw expected actual)
             | _ -> add "counts" "counts is not an object"
         | _ -> ()
+
+        // ignoredRequests is the run's own counter file: it must equal the `ignored` array of the committed
+        // `ignored.json` the capture record lists.
+        let ignoredFile = Path.Combine(corpus, "ignored.json")
+
+        if not (File.Exists ignoredFile) then
+            add "ignoredRequests" "ignored.json is missing from the corpus"
+        else
+            let recorded =
+                try
+                    let node = parse (File.ReadAllBytes ignoredFile)
+
+                    match node with
+                    | Object properties ->
+                        match properties |> List.tryFind (fun (property, _) -> property.Raw = "ignored") with
+                        | Some(_, Array entries) ->
+                            entries
+                            |> List.choose (fun entry ->
+                                match entry with
+                                | Object members ->
+                                    let field name =
+                                        members
+                                        |> List.tryFind (fun (property, _) -> property.Raw = name)
+                                        |> Option.bind (fun (_, value) ->
+                                            match value with
+                                            | String text -> Some text.Raw
+                                            | Number raw -> Some raw
+                                            | _ -> None)
+
+                                    match field "method", field "path", field "count" with
+                                    | Some method, Some path, Some count -> Some(method, path, count)
+                                    | _ -> None
+                                | _ -> None)
+                        | _ -> []
+                    | _ -> []
+                with _ ->
+                    []
+
+            let listed =
+                match manifest with
+                | Object properties ->
+                    match properties |> List.tryFind (fun (property, _) -> property.Raw = "ignoredRequests") with
+                    | Some(_, Array entries) ->
+                        entries
+                        |> List.choose (fun entry ->
+                            match entry with
+                            | Object members ->
+                                let field name =
+                                    members
+                                    |> List.tryFind (fun (property, _) -> property.Raw = name)
+                                    |> Option.bind (fun (_, value) ->
+                                        match value with
+                                        | String text -> Some text.Raw
+                                        | Number raw -> Some raw
+                                        | _ -> None)
+
+                                match field "method", field "path", field "count" with
+                                | Some method, Some path, Some count -> Some(method, path, count)
+                                | _ -> None
+                            | _ -> None)
+                    | _ -> []
+                | _ -> []
+
+            if List.sort recorded <> List.sort listed then
+                add "ignoredRequests" "ignoredRequests does not equal the ignored array of ignored.json"
 
         // prose is non-empty when a claude-code file carries system or tools
         let carriesProse =

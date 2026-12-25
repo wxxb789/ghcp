@@ -82,6 +82,7 @@
 #load "SelfTestMore.fs"
 #load "SelfTestScrapeFixture.fs"
 #load "SelfTestScrapeConsumer.fs"
+#load "SelfTestScrapeProbe.fs"
 #load "SelfTestScrape.fs"
 #load "SelfTestHost.fs"
 #load "SelfTestSecurity.fs"

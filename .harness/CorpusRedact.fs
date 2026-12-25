@@ -45,7 +45,7 @@ module CorpusRedact =
 
         let body =
             sprintf
-                """{"model":"claude-sonnet-5","system":[{"type":"text","text":"%s"},{"type":"text","text":"cache","cache_control":{"type":"ephemeral"}}],"tools":[{"name":"Read","description":"%s","input_schema":{"type":"object","properties":{"p":{"type":"string","description":"%s"}}}}],"messages":[{"role":"user","content":[{"type":"text","text":"plain prompt"},{"type":"text","text":"other text"}]}]}"""
+                """{"model":"claude-sonnet-5","system":[{"type":"text","text":"%s"},{"type":"text","text":"cache","cache_control":{"type":"ephemeral"}}],"tools":[{"name":"Read","description":"%s","input_schema":{"type":"object","properties":{"p":{"type":"string","description":"%s"}}}}],"messages":[{"role":"user","content":[{"type":"text","text":"plain prompt"},{"type":"text","text":"other text"},{"type":"tool_result","tool_use_id":"toolu_1","content":[{"type":"text","text":"1\tsample project\n2\tgreeting line one\n3\tgreeting line two"}]}]}]}"""
                 fillerText
                 description
                 nested
@@ -72,10 +72,25 @@ module CorpusRedact =
                 | Some value -> byteLength value.Raw = 200
                 | None -> false
 
-            let passed = structurallyEqual raw redacted && cachePlacement && filled && redaction.ProseBlocks >= 3
+            // A real `Read` result is tab- and newline-bearing client text: the rule is judged on the node that
+            // will be written, so the proof fails if the redactor ever has to re-encode the leaf as a JSON string.
+            let toolResultFilled =
+                let pointer = [ "messages"; "0"; "content"; "2"; "content"; "0"; "text" ]
+
+                match tryStringAt pointer raw, tryStringAt pointer redacted with
+                | Some original, Some filled -> not (String.Equals(original.Raw, filled.Raw, StringComparison.Ordinal))
+                | _ -> false
+
+            let passed =
+                structurallyEqual raw redacted && cachePlacement && filled && toolResultFilled && redaction.ProseBlocks >= 3
 
             passed,
-            sprintf "%d prose blocks, cache_control kept=%b, description 200 bytes=%b" redaction.ProseBlocks cachePlacement filled
+            sprintf
+                "%d prose blocks, cache_control kept=%b, description 200 bytes=%b, tab-and-newline tool_result filled=%b"
+                redaction.ProseBlocks
+                cachePlacement
+                filled
+                toolResultFilled
 
     let private substitution () =
         let body =
