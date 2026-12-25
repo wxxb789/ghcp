@@ -486,16 +486,28 @@ public static class CopilotResponsesResponseDecoder
         return ConversationJson.FromOwned(buffer.WrittenMemory.ToArray());
     }
 
-    private static ConversationTokenUsage ReadUsage(ConversationJson body, ref Utf8JsonReader reader)
+    private static ConversationTokenUsage? ReadUsage(ConversationJson body, ref Utf8JsonReader reader)
     {
         ConversationJson usage = body.ReadValue(ref reader);
         if (usage.IsEmpty)
         {
-            return default;
+            return null;
         }
 
         var usageReader = new Utf8JsonReader(usage.Span, ReaderOptions);
-        Require(usageReader.Read() && usageReader.TokenType == JsonTokenType.StartObject);
+        if (!usageReader.Read())
+        {
+            return null;
+        }
+
+        // OpenAI documents `usage: null` for `response.created`, and the reference treats a null
+        // usage like an absent one (`responses-stream-translator.ts:95-118`, `responses-to-anthropic.ts:200-219`).
+        if (usageReader.TokenType == JsonTokenType.Null)
+        {
+            return null;
+        }
+
+        Require(usageReader.TokenType == JsonTokenType.StartObject);
         double? inputTokens = null;
         double? outputTokens = null;
         double? cached = null;
@@ -607,9 +619,18 @@ public static class CopilotResponsesResponseDecoder
         }
     }
 
-    /// <summary>A token count must be a JSON number; STJ's own cast reads strings as a cast error.</summary>
-    private static double ReadTokenCount(ref Utf8JsonReader reader) =>
-        reader.TokenType == JsonTokenType.Number ? reader.GetDouble() : throw ResponsesShapeException.Unexpected();
+    /// <summary>
+    /// A token count is a JSON number, or <c>null</c> for an absent count (0, as the reference's
+    /// <c>?? 0</c> does); any other token is a shape violation (parity delta
+    /// <c>messages-responses-stream-shape-error</c>).
+    /// </summary>
+    private static double? ReadTokenCount(ref Utf8JsonReader reader) =>
+        reader.TokenType switch
+        {
+            JsonTokenType.Number => reader.GetDouble(),
+            JsonTokenType.Null => null,
+            _ => throw ResponsesShapeException.Unexpected(),
+        };
 
     private readonly record struct ResponsesEnvelope(
         ConversationText Id,

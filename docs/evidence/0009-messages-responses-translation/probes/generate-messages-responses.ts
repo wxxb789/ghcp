@@ -329,6 +329,14 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
     expectation: { kind: 'body', matrixRow: null },
   },
   {
+    name: 'assistant-content-output-text',
+    payload: {
+      ...base,
+      messages: [userText('hello'), { role: 'assistant', content: [{ type: 'text', text: 'Fixture reply.' }] }, userText('again')],
+    },
+    expectation: { kind: 'body', matrixRow: null },
+  },
+  {
     name: 'tool-addition-definition',
     payload: {
       ...base,
@@ -357,17 +365,22 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
       ...base,
       container: 'fixture-container',
       metadata: { user_id: 'plain-fixture', fixture_extension: 'kept' },
-      system: [{ type: 'text', text: 'Fixture system.', cache_control: { type: 'ephemeral' } }],
+      system: [
+        { type: 'text', text: 'Fixture system.', cache_control: { type: 'ephemeral' } },
+        { type: 'text', text: 'Second fixture system.', cache_control: { type: 'ephemeral' } },
+      ],
       thinking: { type: 'disabled' },
       output_config: { effort: 'high' },
-      tools: [{ ...tool, strict: true }],
+      tools: [{ ...tool, strict: true }, { ...tool, name: 'lookup2', strict: true }],
       tool_choice: { type: 'auto', disable_parallel_tool_use: true },
       messages: [
         {
           role: 'user',
           content: [
             { type: 'document', title: 'Ignored title', source: { type: 'text', data: 'Fixture document text.' } },
+            { type: 'document', title: 'Second ignored title', source: { type: 'text', data: 'Second fixture document text.' } },
             { type: 'text', text: 'Fixture text.', cache_control: { type: 'ephemeral' }, citations: [{ type: 'citation', cited_text: 'Fixture.' }] },
+            { type: 'text', text: 'Second fixture text.', cache_control: { type: 'ephemeral' }, citations: [{ type: 'citation', cited_text: 'Second fixture.' }] },
           ],
         },
       ],
@@ -377,11 +390,11 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
       matrixRow: null,
       effects: {
         'lossy_field_ignored:container': 1,
-        'lossy_field_ignored:messages[*].content[*].title': 1,
-        'lossy_field_ignored:system[*].cache_control': 1,
-        'lossy_field_ignored:messages[*].content[*].cache_control': 1,
-        'lossy_field_ignored:messages[*].content[*].citations': 1,
-        'lossy_field_ignored:tools[*].strict': 1,
+        'lossy_field_ignored:messages[*].content[*].title': 2,
+        'lossy_field_ignored:system[*].cache_control': 2,
+        'lossy_field_ignored:messages[*].content[*].cache_control': 2,
+        'lossy_field_ignored:messages[*].content[*].citations': 2,
+        'lossy_field_ignored:tools[*].strict': 2,
         'lossy_field_ignored:tool_choice.disable_parallel_tool_use': 1,
         'lossy_field_ignored:output_config.effort': 1,
       },
@@ -499,6 +512,8 @@ const responses: [string, object][] = [
     }),
   ],
   ['usage-absent', { id: 'resp_fixture', object: 'response', model: fixtureModel, status: 'completed', output: [] }],
+  ['usage-null', responseBody({ usage: null })],
+  ['usage-null-tokens', responseBody({ usage: { input_tokens: null, output_tokens: null } })],
   ['output-text-fallback', responseBody({ output: [], output_text: 'Fallback.' })],
   ['function-call-without-id', responseBody({ output: [{ ...callItem, call_id: undefined }] })],
 ]
@@ -674,6 +689,13 @@ const streams: [string, string][] = [
     'usage-not-a-number',
     created({ usage: { input_tokens: 'ten', output_tokens: 0 } }) + completed(),
   ],
+  ['usage-null', created({ usage: null }) + textDelta(0, 0, 'Hello.') + terminal('response.completed', { id: 'resp_fixture', model: fixtureModel, status: 'completed', output: [], usage: null })],
+  ['usage-null-tokens', created({ usage: { input_tokens: null, output_tokens: 0 } }) + textDelta(0, 0, 'Hello.') + terminal('response.completed', { id: 'resp_fixture', model: fixtureModel, status: 'completed', output: [], usage: { input_tokens: 10, output_tokens: null } })],
+  ['malformed-frame-trailing-garbage', created() + 'event: response.output_text.delta\ndata: {"type":"response.output_text.delta","output_index":0,"content_index":0,"delta":"x" garbage}\n\n' + completed()],
+  [
+    'malformed-frame-null-root',
+    created() + 'event: response.completed\ndata: null\n\n',
+  ],
   [
     'reopen-completed-block',
     created() + itemAdded(0, streamCall) + itemDone(0, { ...streamCall, arguments: '{}' }) + argumentsDelta(0, '{}') + completed(),
@@ -703,6 +725,20 @@ const streamPins: Record<string, StreamPin> = {
     // cannot carry; the cell reports the frame instead of forwarding a silent null.
     deltas: [shapeDelta],
     client: `event: error\ndata: {"type":"error","error":{"type":"api_error","message":"${pinnedShapeMessage}"}}\n\n`,
+  },
+  'malformed-frame-trailing-garbage': {
+    deltas: [malformedJsonDelta],
+    transforms: [{
+      from: malformedJsonMessage,
+      to: pinnedMalformedJsonMessage,
+    }],
+  },
+  'malformed-frame-null-root': {
+    deltas: [shapeDelta],
+    transforms: [{
+      from: "null is not an object (evaluating 'event.type')",
+      to: pinnedShapeMessage,
+    }],
   },
 }
 for (const [name, wire] of streams) {

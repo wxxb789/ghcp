@@ -756,6 +756,22 @@
       "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
     },
     {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-content-output-text.in.json",
+      "sha256": "5814f9c775e09b321020de096fe48d071ed6822daac0526697903a2a635c059d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-content-output-text.oracle.json",
+      "sha256": "2060008f674187efbd04f3d299ce7c3a408822c3e7f10474a17e56588fbe57c1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-content-output-text.out.responses.json",
+      "sha256": "2060008f674187efbd04f3d299ce7c3a408822c3e7f10474a17e56588fbe57c1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-content-output-text.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-addition-definition.in.json",
       "sha256": "a8abaf26f553a20ba0ca45ebbf7b775860810df6aaeb9af4f3ceb6b08f377e04"
     },
@@ -785,19 +801,19 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.in.json",
-      "sha256": "7bfc9fcb6fe0f81bcfc217feccd8ae634184636c1762b625a649792f6a62eb06"
+      "sha256": "f2686b48c7c64fba757c7d6cb4e9cab8ec69a4b53ddc1fcfac1f8688de471b73"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.oracle.json",
-      "sha256": "5a1d60059f7998e3723f9584e2ebec9906c7751979a11d8b630d8a0be63266ae"
+      "sha256": "1bcdf5c2b4f86e0d4065680d2643e88ca965b059a67ff31a5f2c27a06a648ca9"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.out.responses.json",
-      "sha256": "5a1d60059f7998e3723f9584e2ebec9906c7751979a11d8b630d8a0be63266ae"
+      "sha256": "1bcdf5c2b4f86e0d4065680d2643e88ca965b059a67ff31a5f2c27a06a648ca9"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.effects.json",
-      "sha256": "d283030191d4a499f3ea2db3eff2a3d8b18dc6e394b950737918bd21fee0bee9"
+      "sha256": "8c28c9790bdada4de687d5ec7788e52fd143cf32ca7539571228c249602efc7e"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.meta.json",
@@ -1073,6 +1089,38 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/response/usage-absent.meta.json",
+      "sha256": "0f3e262fa8d58c89389e4e8154c93f3e6b171f49a39bf3b556da88ee5b986d97"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/response/usage-null.upstream.json",
+      "sha256": "4f0279dad6ab674181f0f8e2db9a502ae065d66af865a802f645ef2bf02d55aa"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/response/usage-null.oracle.json",
+      "sha256": "2efa3e705ed1d5a917b4eef140deb6e971d98b0ec2eba7aaaf71f0cb38608fe1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/response/usage-null.client.json",
+      "sha256": "2efa3e705ed1d5a917b4eef140deb6e971d98b0ec2eba7aaaf71f0cb38608fe1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/response/usage-null.meta.json",
+      "sha256": "0f3e262fa8d58c89389e4e8154c93f3e6b171f49a39bf3b556da88ee5b986d97"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/response/usage-null-tokens.upstream.json",
+      "sha256": "dcbe8b547c34e7922164a60f7b9e3312b27695c65e970ef9e263dabb153037d8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/response/usage-null-tokens.oracle.json",
+      "sha256": "2efa3e705ed1d5a917b4eef140deb6e971d98b0ec2eba7aaaf71f0cb38608fe1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/response/usage-null-tokens.client.json",
+      "sha256": "2efa3e705ed1d5a917b4eef140deb6e971d98b0ec2eba7aaaf71f0cb38608fe1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/response/usage-null-tokens.meta.json",
       "sha256": "0f3e262fa8d58c89389e4e8154c93f3e6b171f49a39bf3b556da88ee5b986d97"
     },
     {
@@ -1553,6 +1601,70 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/usage-not-a-number.meta.json",
+      "sha256": "1ae1aa1c6a728960ffbf83c0afd4654de642f50ba9423a4fc928fc980568ed8a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/usage-null.upstream.sse",
+      "sha256": "a8721227165c04948d40d025d193656f8bfe8c017673455487aba47a4d162662"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/usage-null.oracle.sse",
+      "sha256": "6bc59257f5de5f02ab3cfb3da5e7731be8a0d3b646cbdf55aec9c39077abff4c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/usage-null.client.sse",
+      "sha256": "6bc59257f5de5f02ab3cfb3da5e7731be8a0d3b646cbdf55aec9c39077abff4c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/usage-null.meta.json",
+      "sha256": "9d444cbc7289dbe4f06f4c4576a78b930074b07a74a9b55518c0f33fd1291f94"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/usage-null-tokens.upstream.sse",
+      "sha256": "4387b945202364b881e6453c6fa6ce47e3f0b68c925ddda16a9ac4c1e154147a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/usage-null-tokens.oracle.sse",
+      "sha256": "1d6aa206c504eb974165a2e204f8a3a4cff3981e9be02b6802da667994a92d0d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/usage-null-tokens.client.sse",
+      "sha256": "1d6aa206c504eb974165a2e204f8a3a4cff3981e9be02b6802da667994a92d0d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/usage-null-tokens.meta.json",
+      "sha256": "9d444cbc7289dbe4f06f4c4576a78b930074b07a74a9b55518c0f33fd1291f94"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/malformed-frame-trailing-garbage.upstream.sse",
+      "sha256": "b142d4b757d3b911d695dc510d6df5c21902fed01f28895ab4afe76bc186c269"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/malformed-frame-trailing-garbage.oracle.sse",
+      "sha256": "673951cae279226372d3e15161d9a2c73579d58558029b758e146c44c64032f0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/malformed-frame-trailing-garbage.client.sse",
+      "sha256": "1edca3b4a22300b5a7bdd14991b7550bdd211a0db53b06426518abd42db059d1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/malformed-frame-trailing-garbage.meta.json",
+      "sha256": "cbc589cf8e5f2595a943f8a1c10c7f7419e151e6de4c45638c00c18dfb3039c1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/malformed-frame-null-root.upstream.sse",
+      "sha256": "636ed9a9ad31678517b74fed4414a6cefd6eccf8631c8448e27f3d0a684bf771"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/malformed-frame-null-root.oracle.sse",
+      "sha256": "e9c3c2f51c6b678b51a8e46dfffb3c77e129cb24cde2fb94378127e6660e84b4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/malformed-frame-null-root.client.sse",
+      "sha256": "ba8d58cde72397d43e73e31f1de5ab1f62400d61cd2e8e06cb95b6673e800e43"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/malformed-frame-null-root.meta.json",
       "sha256": "1ae1aa1c6a728960ffbf83c0afd4654de642f50ba9423a4fc928fc980568ed8a"
     },
     {

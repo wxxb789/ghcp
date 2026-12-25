@@ -35,9 +35,9 @@ Committed in `count-thresholds.json`, parsed from the goal's contract table by
 
 | Class | Project | Threshold |
 |---|---|---|
-| `MessagesToResponsesRequest` | `Ghcp.CodecTests` | 49 |
-| `MessagesToResponsesResponse` | `Ghcp.CodecTests` | 19 |
-| `MessagesToResponsesStream` | `Ghcp.CodecTests` | 29 |
+| `MessagesToResponsesRequest` | `Ghcp.CodecTests` | 50 |
+| `MessagesToResponsesResponse` | `Ghcp.CodecTests` | 21 |
+| `MessagesToResponsesStream` | `Ghcp.CodecTests` | 33 |
 | `MessagesToResponsesGuard` | `Ghcp.CodecTests` | 11 |
 | `ResponsesCarrier` | `Ghcp.CodecTests` | 9 |
 | `ResponsesStructuredOutput` | `Ghcp.CodecTests` | 5 |
@@ -47,7 +47,7 @@ Committed in `count-thresholds.json`, parsed from the goal's contract table by
 | `MessagesToResponsesThresholds` | `Ghcp.CodecTests` | 1 |
 | `MessagesToResponsesMutationPlan` | `Ghcp.CodecTests` | 1 |
 | `MessagesToResponsesBench` | `Ghcp.CodecTests` | 2 |
-| `MessagesResponsesParity` | `Ghcp.HostTests` | 9 |
+| `MessagesResponsesParity` | `Ghcp.HostTests` | 10 |
 
 ## Base-red must-fail
 
@@ -74,7 +74,7 @@ CRLF checkout normalizes to.
 | Item | Finding | Resolution |
 |---|---|---|
 | P1-1 | an empty `function_call_arguments.delta` opened the lane and suppressed the real `done` payload | `CopilotResponsesSseDecoder` now skips an empty delta; stream case `arguments-empty-delta` (upstream empty delta + real `done`) asserts the `tool_use` input survives |
-| P1-2 | malformed frames aborted the connection instead of emitting one `error` frame | every handler plus the envelope and usage reads run inside `Guarded`; stream cases `malformed-frame-trailing-comma`, `malformed-frame-missing-envelope` and `usage-not-a-number` assert exactly one `error` frame with the pinned text |
+| P1-2 | malformed frames aborted the connection instead of emitting one `error` frame | the whole dispatch, envelope and usage reads included, runs inside one `try` in `CopilotResponsesSseDecoder.DecodeFrame`; stream cases `malformed-frame-trailing-comma`, `malformed-frame-missing-envelope` and `usage-not-a-number` assert exactly one `error` frame with the pinned text |
 | P1-3 | typed IR fields were dropped silently on the Responses cell | `tools[*].strict`, `tool_choice.disable_parallel_tool_use`, `cache_control`, `citations` and `output_config.effort` with `thinking:disabled` are counted as `lossy_field_ignored`, and `ignored-fields-counted` asserts the counters |
 | P1-4 | `MessagesResponsesParity` cases were partly vacuous | the guard case trips a real whitespace run, the overload case sends a 529 through the route with an `OverloadFallbackEligibility` assertion, `service_tier` goes through the validator, `X-Initiator` is asserted per 0008 and the captured body is compared to `upstream.responses.json` |
 | P1-5 | nothing proved the S6 upstream body | `smoke` asserts the captured `/responses` body equals `upstream.responses.json` for both S6 cases (46 checks), and `SmokeChat` sends `s6/request.json` |
@@ -82,7 +82,7 @@ CRLF checkout normalizes to.
 | P2-1 | no base-red evidence | the section above |
 | P2-2 | the claim that the reference emits an item for empty string content | falsified against the pinned reference *service*: its dispatched body for `[user "hi", assistant "", user ""]` has exactly one `input` item, which is why the committed `empty-string-content` fixture pins one item. Calling `translateAnthropicToResponsesPayload` directly keeps three, so the divergence the reviewer saw is one layer below the service, not a cell behavior |
 | P2-3 | `RewriteInto` ran with zero ops | the runner returns the encoded body unchanged when `Ops` is empty |
-| P2-4 | the matrix outcome check restated itself | each fixture's declared `outcome` is compared with the parsed row's (the probe now records the parsed `Lossy` for the ten policy rows), and the extras count is 25 |
+| P2-4 | the matrix outcome check restated itself | each fixture's declared `outcome` is compared with the parsed row's (the probe now records the parsed `Lossy` for the ten policy rows), and the extras count is pinned (26 after Round 3) |
 | P2-5 | no U4 fixture | `tool-addition-definition` sends an inline definition and asserts the 400 plus `unsupported_tool_addition_definition` |
 | P2-6 | PR title and body | title is the contract squash title; the body no longer claims the goal reads `Provisional`, no longer claims `OpenAiResponsesAdapter` gained IR entry points, and names the Host-fixture deviation |
 | P2-7 | non-ASCII ellipsis | replaced with `...` |
@@ -91,13 +91,37 @@ CRLF checkout normalizes to.
 
 The merge `fa101f9c` turned the guards job green and left two real failures:
 
-- `windows-latest` banned API: a `LoggerMessage.Define` call is banned by
-  `banned-api-guard`; every logging site now uses the source-generated `[LoggerMessage]` partial
-  method, with no analyzer suppression.
-- `ubuntu-latest` codec JIT/AOT: `TranslationOracleProvenanceTests.GeneratorsCallThePinnedReference`
-  compared a CRLF-hashed pin with the LF bytes a Linux checkout has. Fixed by hashing the
-  normalized text on both sides (see "Line endings of the probe pins").
+- `windows-latest` and `ubuntu-latest` codec: `TranslationOracleProvenanceTests.GeneratorsCallThePinnedReference`
+  compared a CRLF-hashed pin with the LF bytes a Linux checkout has; both jobs' gate summary named
+  exactly that one test. Fixed by hashing the normalized text on both sides (see "Line endings of
+  the probe pins").
 - `egress-deny` failed as a derivative of the same codec test.
+
+The `banned-api` lines in the windows log are the `banned-api` self-test fixture's deliberate
+failure output (`PASS banned-api.build-handwritten-generated-markers`); no logging code changed.
+
+## Round 3 (review of `285b4950`)
+
+| Item | Finding | Resolution |
+|---|---|---|
+| N-P1-1 | `usage: null` and null token counts failed the translated cell in both modes | `CopilotResponsesResponseDecoder.ReadUsage` treats a `null` `usage` like an absent one and `ReadTokenCount` maps `null` to absent (0); a non-`null` non-number count still fails with the pinned shape text (delta `messages-responses-stream-shape-error`). Stream cases `usage-null` (`created` and `completed`) and `usage-null-tokens`, response cases `usage-null` and `usage-null-tokens` |
+| N-P2-1 | `messages-responses-stream-shape-error` was missing from the parity matrix | the row is in `parity-matrix.md`; `DeltaRegistryTests` now parses the matrix's intentional-delta table and fails when `DeltaIds.All` carries an undocumented id |
+| N-P2-2 | a non-JSON frame was accepted when the bad bytes followed the fields read | `CopilotResponsesSseDecoder.ValidateFrame` parses the whole frame once before `Dispatch`; stream case `malformed-frame-trailing-garbage` puts garbage after `output_index`/`content_index`/`delta` and still yields one `error` frame; stream case `malformed-frame-null-root` pins a JSON `null` root as a shape failure |
+| N-P2-3 | false or stale evidence and design-doc claims | evidence CI section records only the pin failure; the Round 2 P1-2 row names the single `try`; `canonical-ir.md` names `ResponsesFunctionCallGuard`, writes `parallel_tool_calls: true` and lists the nine `CopilotResponsesTranslatedFacts` members; `performance.md` names `client.messages.sse` and the structural body compare; `slice-map.md`'s `GenerativePipeline` row records the translated Responses branch |
+| N-P2-4 | `lossy_field_ignored` effects were deduplicated on the Responses cell | `CopilotResponsesRequestEncoder.AddEffect` appends per occurrence, like Chat; `ignored-fields-counted` repeats `system[*].cache_control`, `messages[*].content[*].title`/`cache_control`/`citations` and `tools[*].strict` and pins count 2 for each |
+| N-P2-5 | stale PR body counts and wording | body refreshed on the pushed head (counts, Codec total, self-test count, canonical body comparison, Round 3) |
+| P3 | citation, catch width, undisclosed `output_text` fix, slice-map note | `empty-string-content` cites `core/capi/subagent-marker.ts:86-95` via `ingest/anthropic-messages.ts:11`; the reopen transition throws `ResponsesReopenException` so the decoder catches only its own type; request fixture `assistant-content-output-text` pins assistant content blocks as `output_text`; `slice-map.md` note above |
+
+Verification on the round-3 worktree: `dotnet build tests/Ghcp.CodecTests -c Release` and
+`dotnet build tests/Ghcp.HostTests -c Release` both 0 warnings / 0 errors; Codec filtered runs
+`MessagesToResponses*` **125/125**, `Responses*` 140/140, `AnthropicToChat*` 303/303,
+`TranslationOracle*` 3/3, `DeltaRegistry*` 2/2, `WireSelector*` 52/52, `*Provenance*` 13/13; Host
+`MessagesResponsesParity*` **10/10**, `Messages*Parity*` 73/73, `ErrorRoute*` 33/33,
+`OverloadFallback*` 46/46, `TranslationOracleProvenance*` 1/1. The probes were regenerated with
+Bun 1.4.5 at the pinned `ee0b3d5` worktree (generator, `parse-mapping-tables.ts`,
+`check-generators.ts`). `gate --group guards --json` reports all 17 guards PASS with `findings: []`;
+only `self-test` fails its three known host `dependency-guard.CL-7.*` cases (763 cases, 760 pass).
+`smoke --rid win-x64` passes 46/46, including both S6 `-upstream-body` checks.
 
 ## Mutation proofs
 
@@ -137,7 +161,7 @@ Everything this goal adds is green inside that run: `build`, `format`, `loc-guar
 
 **Filtered counts.** `trx-counts --capture` (run locally with `GITHUB_ACTIONS=true GITHUB_JOB=tier1`,
 the CI step's own environment) exits 0 and writes `artifacts/counts/0009/<project>/win-x64/`:
-12 Codec classes totalling **137** passed and `Ghcp.HostTests.MessagesResponsesParity` **10** passed;
+12 Codec classes totalling **144** passed and `Ghcp.HostTests.MessagesResponsesParity` **10** passed;
 `--capture` also fails on any executed class outside the requested filter, so these are the exact
 per-class counts of the contract table.
 

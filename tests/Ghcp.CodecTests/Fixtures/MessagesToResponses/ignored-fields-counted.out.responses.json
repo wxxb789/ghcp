@@ -11,17 +11,42 @@
         },
         {
           "type": "input_text",
+          "text": "Second fixture document text."
+        },
+        {
+          "type": "input_text",
           "text": "Fixture text."
+        },
+        {
+          "type": "input_text",
+          "text": "Second fixture text."
         }
       ]
     }
   ],
-  "instructions": "Fixture system.",
+  "instructions": "Fixture system. Second fixture system.",
   "max_output_tokens": 32,
   "tools": [
     {
       "type": "function",
       "name": "lookup",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A query."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "description": "Look a fixture up."
+    },
+    {
+      "type": "function",
+      "name": "lookup2",
       "parameters": {
         "type": "object",
         "properties": {

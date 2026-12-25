@@ -164,7 +164,7 @@ instead of omitting the key.
 `UsageUpdated{TokenUsage}`, `ResponseCompleted{StopReason, TokenUsage}`, `StreamFailed{ProxyError}`,
 `KeepAlive`. Builtin-tool items (`web_search_call`, `custom_tool_call`) travel as
 `OpaqueItem{WireTag, raw}` and are encodable only to the protocol they came from.
-The Responses wire's `ToolArgumentsWhitespaceGuard` (structural whitespace run > 20 bytes, in-string
+The Responses wire's `ResponsesFunctionCallGuard` (structural whitespace run > 20 bytes, in-string
 run > 256 bytes, as in ghc-proxy's `function-call-stream-guard.ts`) turns a runaway into
 `StreamFailed`; `CopilotResponsesSseDecoder` runs it per tool-argument fragment, and a trip emits
 exactly one `error` frame. The translated Chat wire preserves fragments as emitted by the reference.
@@ -785,14 +785,15 @@ an object `response`; `status:"failed"` or a truthy `error` -> `Upstream HTTP 20
 
 Translated tier (`CopilotResponsesAdapter.Encode` + `BuildTranslated`), Messages -> Responses. The
 encoder writes the pre-plan body (`input` items, `instructions`, `max_output_tokens`,
-`parallel_tool_calls: false`, `store: false`, `temperature`/`top_p` as `null`) and defines the request
+`parallel_tool_calls: true`, `store: false`, `temperature`/`top_p` as `null`) and defines the request
 facts; `BuildTranslated` then emits only ops 8-11 of the list above, in that order — phase strip,
 the reasoning-model `temperature`/`top_p` removal (key presence, because the encoder always writes
 both keys), the `max_output_tokens >= 16` floor and the `stream: null` removal. Ops 0-7 and 12 are
 not run on this cell: the encoder owns the legacy upgrade, the marker strip, the model write-back,
 tool normalization, `store`, unresolvable items, the remote-image decision, the model decision and
-the effort clamp. `CopilotResponsesTranslatedFacts` carries only the five inputs those ops needs
-(phase count, `temperature`/`top_p` presence, requested output tokens, `stream: null`).
+the effort clamp. `CopilotResponsesTranslatedFacts` carries the nine inputs those ops and the
+request headers read: `PhaseCount`, `MaxOutputTokens`, `StreamNull`, `StreamTrue`,
+`TemperaturePresent`, `TopPPresent`, `HasAgentInitiator`, `Vision` and `Marker`.
 
 Carriers on this cell: a `reasoning` item becomes an Anthropic `thinking` block whose `signature` is
 `<encrypted>@<id>`, a `compaction` item becomes a `thinking` block whose signature is
@@ -842,12 +843,14 @@ For the translated Responses cell the frame decoder is `CopilotResponsesSseDecod
 deltas, `response.function_call_arguments.delta`/`.done` (an empty delta is skipped, so `done` still
 carries the arguments) and the terminal `response.completed|incomplete|failed` onto
 `ConversationStreamEvent`. Upstream `ping` frames are forwarded to the client as Anthropic
-`event: ping`. A tool-argument fragment that trips `ToolArgumentsWhitespaceGuard` (a structural run
+`event: ping`. A tool-argument fragment that trips `ResponsesFunctionCallGuard` (a structural run
 > 20 bytes or an in-string run > 256 bytes) produces exactly one `StreamFailed`, which the Messages
 stream encoder writes as one `event: error` frame with the pinned text, then closes every open block;
-a malformed frame — a JSON syntax error, a non-object frame, a frame without `type`, or a
-non-numeric `usage.*_tokens` — takes the same one-`error`-frame path instead of aborting the
-connection.
+a malformed frame — a JSON syntax error anywhere in `data` (the whole frame is parsed once before
+dispatch), a JSON `null` frame, or a malformed shape (a terminal event with no `response` envelope,
+a non-numeric non-`null` `usage.*_tokens`) — takes the same one-`error`-frame path instead of
+aborting the connection. A `null` `usage` or a `null` token count is treated as absent (0), as the
+reference's `?? 0` does; an unknown event `type` or a non-object frame other than `null` is ignored.
 
 For translated Chat streams, tool lanes emit a start only after both id and name arrive. Earlier
 argument fragments are buffered and emitted in order. The client stream can close blocks out of

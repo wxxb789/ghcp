@@ -76,6 +76,7 @@ public sealed partial class CopilotResponsesSseDecoder
         ConversationJson frame = ConversationJson.BorrowFrame(data);
         try
         {
+            ValidateFrame(frame);
             return Dispatch(frame, emit);
         }
         catch (ResponsesShapeException)
@@ -86,10 +87,35 @@ public sealed partial class CopilotResponsesSseDecoder
         {
             return Fail(MalformedFrameMessage, emit);
         }
-        catch (InvalidOperationException exception)
+        catch (ResponsesReopenException exception)
         {
             // The guard's reopen transition: the reference's throw carries its own text.
             return Fail(exception.Message, emit);
+        }
+    }
+
+    /// <summary>
+    /// Parses the whole frame once before any handler reads a field, so a syntax error anywhere in
+    /// `data` fails regardless of key order (the reference's <c>JSON.parse</c> covers the chunk). A
+    /// JSON <c>null</c> root is the shape the reference rejects with a <c>TypeError</c>.
+    /// </summary>
+    private static void ValidateFrame(ConversationJson frame)
+    {
+        var reader = new Utf8JsonReader(frame.Span, ReaderOptions);
+        if (!reader.Read())
+        {
+            throw new JsonException("The frame carried no JSON value.");
+        }
+
+        if (reader.TokenType == JsonTokenType.Null)
+        {
+            throw ResponsesShapeException.Unexpected();
+        }
+
+        reader.Skip();
+        if (reader.Read())
+        {
+            throw new JsonException("The frame carried more than one JSON value.");
         }
     }
 
@@ -459,7 +485,7 @@ public sealed partial class CopilotResponsesSseDecoder
         }
         else if (lane.Closed)
         {
-            throw new InvalidOperationException(ReopenMessage);
+            throw new ResponsesReopenException(ReopenMessage);
         }
 
         if (!lane.Started)

@@ -4,7 +4,7 @@ namespace Ghcp.CodecTests;
 
 /// <summary>
 /// The 24 parsed mapping rows of the reference doc against the request fixtures: each table's rows,
-/// its fixture-to-row bijection and the outcome both sides declare, plus the 25 declared extras that
+/// its fixture-to-row bijection and the outcome both sides declare, plus the 26 declared extras that
 /// name no row.
 /// </summary>
 public sealed class MessagesToResponsesMatrixCoverageTests
@@ -75,10 +75,10 @@ public sealed class MessagesToResponsesMatrixCoverageTests
                 .Because($"{table}/{rowName}: the fixture declares {matches[0].Outcome}, the parsed row says {outcome}");
         }
 
-        // The 25 declared extras name no row, and every named fixture names a row of its own table.
+        // The 26 declared extras name no row, and every named fixture names a row of its own table.
         var extras = fixtures.FindAll(fixture => fixture.Table is null);
-        await Assert.That(extras.Count).IsEqualTo(25).Because(table);
-        await Assert.That(fixtures.Count).IsEqualTo(24 + 25).Because(table);
+        await Assert.That(extras.Count).IsEqualTo(26).Because(table);
+        await Assert.That(fixtures.Count).IsEqualTo(24 + 26).Because(table);
         foreach ((string? fixtureTable, string? fixtureRow, string? _, string name) in fixtures)
         {
             if (fixtureTable is not null && fixtureTable == table)

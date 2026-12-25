@@ -148,13 +148,8 @@ public static partial class CopilotResponsesRequestEncoder
         }
     }
 
-    private static void AddEffect(List<string> effects, string effect)
-    {
-        if (!effects.Contains(effect))
-        {
-            effects.Add(effect);
-        }
-    }
+    // Chat's rule (canonical-ir.md §4 rule 4): each occurrence increments its counter, unlike a set.
+    private static void AddEffect(List<string> effects, string effect) => effects.Add(effect);
 
     /// <summary>Counts the part-level fields the Responses wire cannot carry, one path per drop.</summary>
     private static void AddPartLosses(

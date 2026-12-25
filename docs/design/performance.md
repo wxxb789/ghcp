@@ -205,12 +205,12 @@ asserted passthrough-patched (upstream shaping, ids stabilized, mock-captured bo
 `upstream.responses.json`).
 
 Goal 0009 adds S6 under `bench/scenarios/s6/`: `request.json` is the S3 payload with reasoning
-carriers, `response.sse` carries the Copilot Responses events, `response.client.sse` is the
+carriers, `response.sse` carries the Copilot Responses events, `client.messages.sse` is the
 ghc-proxy expected Anthropic stream, and `upstream.responses.{json,oracle.json,meta.json}` pin the
 translated body. `smoke` asserts each of the two S6 cases twice — the client surface (status,
-`text/event-stream`, the ordered events) and that the captured `/responses` body is byte-identical
-to `upstream.responses.json` — so a shaping drift on the translated cell fails the smoke run, not
-only the codec fixtures.
+`text/event-stream`, the ordered events) and that the captured `/responses` body matches
+`upstream.responses.json` structurally (canonical JSON, ignoring only `model`) — so a shaping drift
+on the translated cell fails the smoke run, not only the codec fixtures.
 
 Mock settings: `ttfb=0ms, interEvent=0ms` for overhead; `interEvent=5ms` for M2(c). The mock stamps
 a monotonic send timestamp into a designated text field of each event for M2(c); the field is
