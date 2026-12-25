@@ -16,7 +16,7 @@
   "oracleStatus": 200,
   "deltas": [],
   "effects": [],
-  "note": "contract probe value: assistant turns prime both partitions and total 81",
+  "note": "contract probe value: assistant turns prime both partitions and total 26",
   "sources": [
     "tokenizer.ts:303-328"
   ]

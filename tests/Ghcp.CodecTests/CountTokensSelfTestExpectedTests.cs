@@ -4,8 +4,10 @@ using System.Text.Json;
 namespace Ghcp.CodecTests;
 
 /// <summary>
-/// The R-SELFTEST literal list, verified against the digest-verified `selftest.json` the guards job wrote:
-/// its bytes must hash to the sibling `selftest.ci-run.json` `sha256`, and every listed case must pass.
+/// The R-SELFTEST literal list, verified against the digest-verified self-test artifact: in CI the pair is
+/// `artifacts/selftest.json` plus `artifacts/selftest.ci-run.json` (or `GHCP_SELFTEST_RESULTS` plus that
+/// receipt), and this goal's committed evidence pair is the fallback for a local clean checkout. Every listed
+/// case must pass in the artifact whose bytes the receipt's SHA-256 describes.
 /// </summary>
 public sealed class CountTokensSelfTestExpectedTests
 {
@@ -18,18 +20,23 @@ public sealed class CountTokensSelfTestExpectedTests
             .RootElement.EnumerateArray().Select(static item => item.GetString()!)];
         await Assert.That(expected.Length).IsEqualTo(6);
 
+        string ciDirectory = Path.Combine(root, "artifacts");
+        string evidenceDirectory = Path.Combine(root, "docs", "evidence", CountTokensEvidence.Goal);
         string? artifact = Environment.GetEnvironmentVariable("GHCP_SELFTEST_RESULTS");
-        string directory = Path.Combine(root, "docs", "evidence", CountTokensEvidence.Goal);
-        string selftest = artifact ?? Path.Combine(directory, "selftest.json");
-        string record = Path.Combine(directory, "selftest.ci-run.json");
-        if (!File.Exists(selftest) || !File.Exists(record))
+        (string SelfTest, string Record) chosen =
+            artifact is not null && File.Exists(Path.Combine(ciDirectory, "selftest.ci-run.json"))
+                ? (artifact, Path.Combine(ciDirectory, "selftest.ci-run.json"))
+                : File.Exists(Path.Combine(ciDirectory, "selftest.json")) && File.Exists(Path.Combine(ciDirectory, "selftest.ci-run.json"))
+                    ? (Path.Combine(ciDirectory, "selftest.json"), Path.Combine(ciDirectory, "selftest.ci-run.json"))
+                    : (Path.Combine(evidenceDirectory, "selftest.json"), Path.Combine(evidenceDirectory, "selftest.ci-run.json"));
+        if (!File.Exists(chosen.SelfTest) || !File.Exists(chosen.Record))
         {
             // A clean local checkout has no generated self-test artifact; CI supplies artifacts/selftest.json.
             return;
         }
 
-        byte[] bytes = await File.ReadAllBytesAsync(selftest, ct);
-        using JsonDocument receipt = JsonDocument.Parse(await File.ReadAllBytesAsync(record, ct));
+        byte[] bytes = await File.ReadAllBytesAsync(chosen.SelfTest, ct);
+        using JsonDocument receipt = JsonDocument.Parse(await File.ReadAllBytesAsync(chosen.Record, ct));
         JsonElement receiptRoot = receipt.RootElement;
         await Assert.That(receiptRoot.GetProperty("job").GetString()).IsEqualTo("guards");
         await Assert.That(receiptRoot.GetProperty("suite").GetString()).IsEqualTo("self-test");

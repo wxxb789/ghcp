@@ -1,5 +1,5 @@
 /**
- * The 39 count cases of goal 0007d: the 11 pinned probe values of the contract's section B plus the 28
+ * The 42 count cases of goal 0007d: the 11 pinned probe values of the contract's section B plus the 31
  * additional cases its threshold row lists. Every body is a valid `/v1/messages/count_tokens` request;
  * a `chatBody` case is a counter-level body no Anthropic request can produce.
  */
@@ -97,7 +97,7 @@ export const cases: CountCase[] = [
     },
     catalog: [row('claude-sonnet-5.5', 'o200k_base', messages)],
     expectedStatus: 200,
-    note: 'contract probe value: Claude system plus an enum tool is 480 (claude factor and tool overhead)',
+    note: 'contract probe value: Claude system plus an enum tool is 478 (claude factor and tool overhead; the 0007a body is not reproducible byte for byte, so this is the generated oracle)',
     sources: ['count-tokens-handler.ts:11-27', 'tokenizer.ts:172-298'],
   },
   {
@@ -111,7 +111,7 @@ export const cases: CountCase[] = [
     catalog: [row('claude-sonnet-5.5', 'o200k_base', messages)],
     beta: 'claude-code/2.0.1',
     expectedStatus: 200,
-    note: 'contract probe value: claude-code beta plus one mcp__ tool is 77 (no family overhead)',
+    note: 'contract probe value: claude-code beta plus one mcp__ tool is 59 (no family overhead)',
     sources: ['count-tokens-handler.ts:87-100'],
   },
   {
@@ -124,7 +124,7 @@ export const cases: CountCase[] = [
     },
     catalog: [row('claude-3-5-sonnet-20241022', 'o200k_base', messages)],
     expectedStatus: 200,
-    note: 'contract probe value: the mcp__ body without the beta is 475 (346 overhead added)',
+    note: 'contract probe value: the mcp__ body without the beta is 457 (398 overhead added)',
     sources: ['count-tokens-handler.ts:87-100'],
   },
   {
@@ -144,7 +144,7 @@ export const cases: CountCase[] = [
     },
     catalog: [row('claude-sonnet-5.5', 'o200k_base', messages)],
     expectedStatus: 200,
-    note: 'contract probe value: a data-URL image plus text is 1110',
+    note: 'contract probe value: a data-URL image plus text is 1163',
     sources: ['tokenizer.ts:79-96'],
   },
   {
@@ -160,7 +160,7 @@ export const cases: CountCase[] = [
     },
     catalog: [row('claude-sonnet-5.5', 'o200k_base', messages)],
     expectedStatus: 200,
-    note: 'contract probe value: assistant turns prime both partitions and total 81',
+    note: 'contract probe value: assistant turns prime both partitions and total 26',
     sources: ['tokenizer.ts:303-328'],
   },
   {
@@ -202,7 +202,7 @@ export const cases: CountCase[] = [
     },
     catalog: [row('claude-sonnet-5.5', 'o200k_base', messages)],
     expectedStatus: 200,
-    note: 'contract probe value: one function tool plus the calibrated computer toolset is 5057',
+    note: 'contract probe value: one function tool plus the calibrated computer toolset is 5038',
     sources: ['count-tokens-handler.ts:54-100'],
   },
   {
@@ -403,6 +403,42 @@ export const cases: CountCase[] = [
     sources: ['tokenizer.ts:196-205'],
   },
   {
+    id: 'enum-numeric-item',
+    body: {
+      model: 'claude-sonnet-5.5',
+      max_tokens: 256,
+      messages: user('hello'),
+      tools: [functionTool('pick', 'Numeric enum.', {
+        type: 'object',
+        properties: {
+          level: { type: 'integer', description: 'Level.', enum: [1, 2] },
+        },
+      })],
+    },
+    catalog: [row('claude-sonnet-5.5', 'o200k_base', messages)],
+    expectedStatus: 200,
+    note: 'a numeric enum item costs the enum item constant plus String(item)',
+    sources: ['tokenizer.ts:196-205'],
+  },
+  {
+    id: 'enum-object-item',
+    body: {
+      model: 'claude-sonnet-5.5',
+      max_tokens: 256,
+      messages: user('hello'),
+      tools: [functionTool('pick', 'Object enum.', {
+        type: 'object',
+        properties: {
+          shape: { type: 'string', description: 'Shape.', enum: [{ kind: 'square' }, { kind: 'round' }] },
+        },
+      })],
+    },
+    catalog: [row('claude-sonnet-5.5', 'o200k_base', messages)],
+    expectedStatus: 200,
+    note: 'an object enum item is JSON.stringify-ed item by item',
+    sources: ['tokenizer.ts:196-205'],
+  },
+  {
     id: 'non-string-parameter-values',
     body: {
       model: 'claude-sonnet-5.5',
@@ -544,6 +580,14 @@ export const cases: CountCase[] = [
     expectedStatus: 200,
     note: 'a /responses-capable model counts normally: no wire selection happens on this route',
     sources: ['count-tokens-handler.ts:41-114'],
+  },
+  {
+    id: 'gpt-raw-15-tie',
+    body: { model: 'gpt-4.1', max_tokens: 256, messages: user('aa bb cc dd ee ff gg hh') },
+    catalog: [row('gpt-4.1', 'o200k_base', chat)],
+    expectedStatus: 200,
+    note: 'the exactly-15 raw total under the gpt factor: 16.5 rounds to 17, so banker rounding answers 16',
+    sources: ['tokenizer.ts:92-131'],
   },
   {
     id: 'o-series-family',

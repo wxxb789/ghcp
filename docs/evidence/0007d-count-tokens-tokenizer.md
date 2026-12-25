@@ -19,11 +19,15 @@ Reference: ghc-proxy `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f`, `gpt-tokenizer@
   assembly, which is the package's only public way to root it. `TiktokenRanks` did not ship.
 - **The pre-tokenizer is hand-written** (`TiktokenPreTokenizer`): the project bans `Regex` and
   `GeneratedRegex` (`BannedSymbols.txt:31-93`), so both tiktoken patterns are matched alternative by
-  alternative with the reference's greedy-then-backtrack order. `TokenizerTests` pins the resulting ids
-  element for element, including non-BMP text and 600-character buffer-boundary strings.
+  alternative with the reference's greedy-then-backtrack order. Both reference patterns carry the `u` flag,
+  so every category test and every run consumes whole code points: a surrogate pair is the single letter or
+  digit it encodes. `TokenizerTests` pins the resulting ids element for element over 32 strings per encoding,
+  including astral letters (`U+1D453`), astral digits (`U+1D7CE`), `U+10400`, `U+20000`, non-BMP emoji and
+  600-character buffer-boundary strings, and cl100k's `\s+$` tail (`"x\n  "`).
 - The Chat passthrough now parses upstream with `SseFieldRule.FetchEventStream`, the same rule as the
-  translated path. `CopilotChatFrameProjectionTests.StreamUsesSpecFieldRuleForChat` is deleted; its input
-  moved into `ChatSseFieldRuleTests` case `nbsp-done`, which asserts the done marker instead of `Spec`.
+  translated path. `CopilotChatFrameProjectionTests.StreamUsesSpecFieldRuleForChat` was renamed, not deleted:
+  its input is preserved as `ChatSseFieldRuleTests` case `CaseFramesAsTheFetchEventStreamOracle(nbsp-done)`,
+  which asserts the done marker instead of `Spec`.
 - The catalog gained `capabilities.tokenizer` (`CopilotModelCapabilities.Tokenizer`) and
   `TokenCountFamilyTable` ports `inferModelFamily`; the factor and the tool overhead come from the requested
   id, the encoding and the tool constants from the resolved catalog row.
@@ -36,7 +40,7 @@ file's R-COUNTS table with mdast.
 
 | Class | Project | Threshold | Local result |
 |---|---|---|---|
-| `MessagesCountTokensTests` | `Ghcp.CodecTests` | 39 | 39 passed |
+| `MessagesCountTokensTests` | `Ghcp.CodecTests` | 42 | 42 passed |
 | `TokenizerTests` | `Ghcp.CodecTests` | 6 | 6 passed |
 | `ChatSseFieldRuleTests` | `Ghcp.CodecTests` | 8 | 8 passed |
 | `ValidatorBoundaryCountTokensTests` | `Ghcp.CodecTests` | 39 | 39 passed |
@@ -72,14 +76,14 @@ docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json` exits 0 on win
 
 - `probes/generate-count-oracle.ts` drives ghc-proxy's `handleCountTokensCore` with a stubbed catalog
   (`modelCache.cacheModels`) and the case's `anthropic-beta`, and `getTokenCount` for the four counter-level
-  cases. 39 cases are written to `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/` with a SHA-256 per
+  cases. 42 cases are written to `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/` with a SHA-256 per
   file in `manifest.json`.
 - The `special-tokens` case is the one ghc-proxy refuses: its marker text is replaced by text with the same
   token count before the number is generated, and the case declares the
   `count-tokens-special-tokens` delta instead of claiming oracle agreement.
 - `probes/generate-boundary-oracle.ts` runs `parseAnthropicCountTokensPayload` over the 13-input set of
   0007c for `max_tokens`, `top_k` and `thinking.budget_tokens` and writes the 39 count-mode cells.
-- `probes/generate-tokenizer-oracle.ts` writes the `gpt-tokenizer@3.4.0` ids for 26 strings per encoding.
+- `probes/generate-tokenizer-oracle.ts` writes the `gpt-tokenizer@3.4.0` ids for 32 strings per encoding.
 - `probes/generate-sse-oracle.ts` writes the eight field-rule cases from `fetch-event-stream`; the translated
   tier's bytes come from ghc-proxy's own `AnthropicStreamTranslator` and `serializeAnthropicSSE`.
 - `probes/check-generators.ts` reports the import closure of every probe in `probes/generators.check.json`.
@@ -88,11 +92,11 @@ docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json` exits 0 on win
 
 The goal file's section B listed 11 probe values whose bodies the 0007a probes did not record. Four of them
 (`gpt-4.1 "hello"` 9, browser toolset 7559, `web_search` built-in 35, grok without endpoints 8) are
-reproduced; the remaining seven are generated for equivalent synthetic bodies and differ from the prose
-numbers (claude system + enum tool 478, `claude-code` + `mcp__` 59, the same body without the beta 457,
-image + text 1163, assistant turns 26, function + computer toolset 5038, `gpt-4` with tools n/a because the
-body was not the probe's). The committed oracles are the authority, as the contract requires; the goal file's
-authority sentence now points at them.
+reproduced unchanged; the other seven moved and the goal file's authority paragraph now carries the generated
+numbers (`gpt-4` `19`, claude system + enum tool `478`, `claude-code` + `mcp__` `59`, the same body without
+the beta `457`, image + text `1163`, assistant turns `26`, function + computer toolset `5038`), so prose,
+contract and oracle agree. The fixture metas' own "contract probe value" notes were regenerated from the same
+corrected source.
 
 ## Self-test case deviation
 
@@ -103,10 +107,6 @@ that requires an empty stderr for an unrelated filter, so the entry-point half c
 the `trx-counts --capture` step is the command that owns that shape.
 
 ## Mutation proofs
-
-Every row below is `not run`: the mutations were not executed in this PR, so no red/green log pair is
-committed. The plan (`probes/mutation-plan.json`) therefore reports these entries as `not run`, and
-`CountTokensMutationPlanTests` fails on a final head that still shows them that way.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
@@ -156,12 +156,15 @@ and this table, so a row is `caught` only when it carries `red` and both logs; *
 
 ## Self-test and smoke artifacts
 
-`selftest.json` and its `selftest.ci-run.json` receipt (job `guards`, suite `self-test`, SHA-256 over the bytes)
-record a headless run of the guards self-test suite on this head at commit `35d4897fb70f125e8dcd71a93371f3a51da2f4a6`,
-win-x64; `CountTokensSelfTestExpectedTests` verifies the digest before it reads any case, so a substituted file
-fails rather than skips. The only failing cases in that artifact are `dependency-guard.CL-7.{prefix,unsigned,native-fixture}`,
-the host's NuGet-audit limitation, and none of them is in `selftest-expected.json`. `CountTokensSmokeExpectedTests`
-reads `artifacts/smoke.json` from the same published win-x64 binary (`count_tokens fixed body`, 45 checks, `ok: true`).
+`selftest.json` and its `selftest.ci-run.json` receipt (job `guards`, suite `self-test`, runId `51701779905`,
+attempt 1, linux-x64, SHA-256 over the bytes) are the **CI** pair downloaded from the guards job of the head run,
+not a local artifact; `CountTokensSelfTestExpectedTests` prefers `artifacts/selftest.json` plus
+`artifacts/selftest.ci-run.json` (or `GHCP_SELFTEST_RESULTS` plus that receipt) and falls back to this committed
+pair only when no CI artifact is present, verifying the digest before it reads any case, so a substituted file
+fails rather than skips. The only failing cases in that artifact are
+`dependency-guard.CL-7.{prefix,unsigned,native-fixture}`, which none of the six expected names covers.
+`CountTokensSmokeExpectedTests` reads `artifacts/smoke.json` from the published win-x64 binary (`count_tokens
+fixed body`, 45 checks, `ok: true`).
 
 ## Merger evidence
 

@@ -34,7 +34,7 @@ public sealed class CountTokensProvenanceTests
             await File.ReadAllBytesAsync(Path.Combine(fixtures, "manifest.json"), ct));
         await Assert.That(oracleRoot.RootElement.GetProperty("ghcProxyCommit").GetString())
             .IsEqualTo(CountTokensEvidence.PinnedCommit);
-        await Assert.That(oracleRoot.RootElement.GetProperty("cases").GetInt32()).IsEqualTo(39);
+        await Assert.That(oracleRoot.RootElement.GetProperty("cases").GetInt32()).IsEqualTo(42);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

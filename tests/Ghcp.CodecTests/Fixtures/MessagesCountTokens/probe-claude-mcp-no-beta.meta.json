@@ -16,7 +16,7 @@
   "oracleStatus": 200,
   "deltas": [],
   "effects": [],
-  "note": "contract probe value: the mcp__ body without the beta is 475 (346 overhead added)",
+  "note": "contract probe value: the mcp__ body without the beta is 457 (398 overhead added)",
   "sources": [
     "count-tokens-handler.ts:87-100"
   ]

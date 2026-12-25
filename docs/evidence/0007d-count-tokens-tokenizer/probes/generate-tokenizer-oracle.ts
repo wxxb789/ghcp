@@ -30,6 +30,16 @@ export const samples: string[] = [
   '中文'.repeat(120),
   '😀'.repeat(40),
   `${'a'.repeat(300)} ${'中'.repeat(300)}`,
+  // Astral letters and digits: a `u`-flag regex classifies them as whole code points, so a per-code-unit
+  // scanner would split at the surrogate pair and the ids would diverge.
+  'def \u{1D453}(x)',
+  'ab\u{1D7CE}\u{1D7CF}9',
+  'hello\u{10400}world',
+  'a\u{20000}b',
+  '\u{1D44E}\'a\n1 \t',
+  '1.Z\u{1D44E}/Z\n',
+  // cl100k_base's `\s+$` branch: a newline followed by trailing spaces is one piece, not two.
+  'x\n  ',
 ]
 
 const manifestFiles: { path: string, sha256: string }[] = []

@@ -2,7 +2,7 @@
   {
     "class": "MessagesCountTokensTests",
     "project": "Ghcp.CodecTests",
-    "threshold": 39
+    "threshold": 42
   },
   {
     "class": "TokenizerTests",

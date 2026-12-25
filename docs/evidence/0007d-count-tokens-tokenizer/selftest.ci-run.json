@@ -1,8 +1,9 @@
 {
-  "commit": "35d4897fb70f125e8dcd71a93371f3a51da2f4a6",
-  "host": "win-x64",
+  "commit": "5c5bf710dfa30cb7939bbfe56b1c3d05de3eca3b",
   "job": "guards",
-  "sha256": "66ee74f40d39edd43339ba985a55ca01ead83fdb87f07e576b2eedff3ca68071",
-  "suite": "self-test",
-  "source": "local headless run of the guards self-test suite"
+  "rid": "linux-x64",
+  "runAttempt": 1,
+  "runId": 51701779905,
+  "sha256": "faafc395fb056600c1e656aafa3b8c4fb240569960b06da30ac19cb82dd4bb81",
+  "suite": "self-test"
 }

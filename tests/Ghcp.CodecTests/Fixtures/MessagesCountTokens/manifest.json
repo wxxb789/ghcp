@@ -1,7 +1,7 @@
 {
   "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
   "gptTokenizer": "3.4.0",
-  "cases": 39,
+  "cases": 42,
   "files": [
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-gpt41-hello.in.json",
@@ -37,7 +37,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-claude-enum-tool.meta.json",
-      "sha256": "96e325f54db1fae743a2659852d9862b5b7053e792f9cc44772387b3006b7e98"
+      "sha256": "b0c8b19cc26a14256401f9040ecdcfcba7aeacccf82d3b3808947bbed06ac50e"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-claude-code-mcp.in.json",
@@ -49,7 +49,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-claude-code-mcp.meta.json",
-      "sha256": "8b339c03bc96520a0aba223bd737cb73f75b3b034b0a168373f2a0ef93bbde6c"
+      "sha256": "dda88063eaae37252cdcea1b56a1edd6b35a9495a995c4b4964dbf2f45d4e6aa"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-claude-mcp-no-beta.in.json",
@@ -61,7 +61,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-claude-mcp-no-beta.meta.json",
-      "sha256": "d26c0c86434d1c9da1f628ab7a8fe6bde4f01aefa9474462b1f0f85b7f40a334"
+      "sha256": "dbf0659f284d4e97d2fb3f504c4bf68dc579f4ae8d5221fc273d3cbd57d60ae3"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-image-text.in.json",
@@ -73,7 +73,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-image-text.meta.json",
-      "sha256": "80e7e376590ecd4455b437edd7fd4ce26bbc3045b35566c7f5c51526b6498ab9"
+      "sha256": "ccff5a593959cfa412f62b34ab79963ce17c8d982e802fce854a8b5831de22df"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-assistant-turns.in.json",
@@ -85,7 +85,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-assistant-turns.meta.json",
-      "sha256": "a5dab24317b888017cb94644bc54e2423a84f519d2b32fad7f79e740f3bd8304"
+      "sha256": "e82e8d37023d75f39ac81a77d7f603a10f1381a4d40f97eae661345188e1ceab"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-browser-toolset.in.json",
@@ -121,7 +121,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-computer-toolset.meta.json",
-      "sha256": "a962a1febdf775e8f71080fe16b5f6bb3d3abcc98827a7120adcb1156eb0344a"
+      "sha256": "ae80b4800cc1799affb7926f7da1f795050b94a8b3c5d7031ee6347f685e74fb"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-grok-no-endpoints.in.json",
@@ -304,6 +304,30 @@
       "sha256": "0a9aae70bd74e771f9cf707771e9cf82fe0d8c149795736810bc2d7a04331728"
     },
     {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-numeric-item.in.json",
+      "sha256": "e998c572b2aaf3d51d52f466eb7382e5958d48a659715abb3e943e635dda1a09"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-numeric-item.oracle.json",
+      "sha256": "3a092f32ab7d54901210b6a8143f6b6f24d925ccc0d7f6139953235e4f4b7775"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-numeric-item.meta.json",
+      "sha256": "913b4a716e8e153e43c2f4071f80cad419972158b45c87cc2a99cbb5da8eea61"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-object-item.in.json",
+      "sha256": "0fd08889beee46438919c140c7d9e35415a1310803b9ebfcdcdd122a115cd8d9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-object-item.oracle.json",
+      "sha256": "89cc8992e48db15e4197cfaf09dc4d6d8afdda171b6ff3db53b130cc054f8584"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-object-item.meta.json",
+      "sha256": "ad6147af940d797422e940d603895511debc29b96201a641a55fa8ce2ec1bc16"
+    },
+    {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/non-string-parameter-values.in.json",
       "sha256": "9ebb5147094902422e23b6a7d72c11f4988a5a4260bc38c16c4bfb72e91f6cff"
     },
@@ -386,6 +410,18 @@
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/responses-capable-model.meta.json",
       "sha256": "72212769d1a41b3b674801216579d70177b4f710d44eff9a8c337b342044d959"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/gpt-raw-15-tie.in.json",
+      "sha256": "b457582d1773f8ff20ee9f4419271020031a1890142f07ccc64b889f15bb2802"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/gpt-raw-15-tie.oracle.json",
+      "sha256": "6859e9fc90306a09b80cbe0adefa93eedd4a05196e0e610d07f958fb22b27455"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/gpt-raw-15-tie.meta.json",
+      "sha256": "f42b88c1aa9814ae783d3b9ddc3779982a805628c54d3700a3715abc8ea3efd0"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/o-series-family.in.json",

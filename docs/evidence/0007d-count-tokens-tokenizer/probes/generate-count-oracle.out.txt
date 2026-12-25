@@ -73,6 +73,12 @@ wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/empty-messages-400.meta
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-parameter-values.in.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-parameter-values.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-parameter-values.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-numeric-item.in.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-numeric-item.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-numeric-item.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-object-item.in.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-object-item.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/enum-object-item.meta.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/non-string-parameter-values.in.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/non-string-parameter-values.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/non-string-parameter-values.meta.json
@@ -94,6 +100,9 @@ wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/counter-detail-low-data
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/responses-capable-model.in.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/responses-capable-model.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/responses-capable-model.meta.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/gpt-raw-15-tie.in.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/gpt-raw-15-tie.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/gpt-raw-15-tie.meta.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/o-series-family.in.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/o-series-family.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/o-series-family.meta.json

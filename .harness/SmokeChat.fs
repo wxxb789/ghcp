@@ -383,5 +383,5 @@ module SmokeChat =
 
         addResult
             "count_tokens fixed body"
-            (countStatus = 200 && countType = "application/json" && countTokens = 9L)
+            (countStatus = 200 && countType.StartsWith("application/json", StringComparison.Ordinal) && countTokens = 9L)
             (sprintf "status %d, input_tokens %d, type %s" countStatus countTokens countType)

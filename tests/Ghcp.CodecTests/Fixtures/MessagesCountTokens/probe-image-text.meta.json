@@ -16,7 +16,7 @@
   "oracleStatus": 200,
   "deltas": [],
   "effects": [],
-  "note": "contract probe value: a data-URL image plus text is 1110",
+  "note": "contract probe value: a data-URL image plus text is 1163",
   "sources": [
     "tokenizer.ts:79-96"
   ]

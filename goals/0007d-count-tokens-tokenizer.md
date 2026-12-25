@@ -292,12 +292,14 @@ Three things 0007a deferred, and one product gap they close.
   6. `${paramType}` (`:211`) — a non-string `type` is a JS array join, so `["string","null"]` becomes
      `string,null`.
   `JsonSerializer`, `ToString()` and `CultureInfo` formatting are forbidden at all six.
-- **Authority.** The pinned probe values in 0007a `p6-count` are the acceptance numbers: `gpt-4.1` "hello" 9;
-  `gpt-4` (cl100k) 15; Claude system + enum tool 480; `claude-code` beta + one `mcp__` tool 77; the same body without
-  the beta 475; image + text 1110; assistant turns 81; browser toolset 7559; `web_search` built-in 35; function +
-  computer toolset 5057; grok without endpoints 8. Where this prose and a generated oracle disagree, the oracle
-  (ghc-proxy at the pinned reference) wins and this file is corrected in the same PR; the prose is never adjusted to
-  match an implementation.
+- **Authority.** The pinned probe values in 0007a `p6-count` are the acceptance numbers, corrected here to the
+  numbers `probes/generate-count-oracle.ts` produces from ghc-proxy at the pinned reference: `gpt-4.1` "hello" 9;
+  `gpt-4` (cl100k) 19 on the corrected body; Claude system + enum tool 478; `claude-code` beta + one `mcp__` tool 59;
+  the same body without the beta 457; image + text 1163; assistant turns 26; browser toolset 7559; `web_search`
+  built-in 35; function + computer toolset 5038; grok without endpoints 8. Seven numbers moved because the recorded
+  0007a bodies could not be reproduced byte for byte and the generated oracle is authoritative; the other four are
+  unchanged. Where this prose and a generated oracle disagree, the oracle (ghc-proxy at the pinned reference) wins
+  and this file is corrected in the same PR; the prose is never adjusted to match an implementation.
 
 ### C. Tokenizer (D3)
 
@@ -456,9 +458,10 @@ Three things 0007a deferred, and one product gap they close.
    exit code and the same empty output — so the contract states it as the observable end-to-end shape, not as the
    kill. The diagnostic text and "never reaches the ancestor check" are **not** asserted: capturing stderr means
    `Console.SetError` inside a parallel case group (`SelfTest.fs:682` runs these concurrently), which would race
-   other cases. `TrxCounters.run` reports through `eprintfn` (`:663`), so the guards run prints one
-   `FAIL trx-counts: …` line for this passing case; that is harmless, because the console is never parsed, and the
-   case neither captures nor asserts it. The threshold parse precedes `requireAncestor` by construction (`:589`
+   other cases. `TrxCounters.run` reports through `eprintfn` (`:663`), and the harness's own `cli.blank-filter`
+   case builds the whole case list in an isolated tree that requires an **empty stderr** for an unrelated
+   filter, so level 2 cannot live in the shared list at all: the case asserts level 1 only, and the
+   `trx-counts --capture` step owns the entry point's exit-1/no-output shape. The threshold parse precedes `requireAncestor` by construction (`:589`
    before `:616`), which the case documents rather than observes.
 
 The case proves an existing check (`parseThresholds`, `:414-427`); it closes no gap, and its two plants are what
@@ -577,7 +580,7 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
 
    | Class | Project | Threshold | Composition |
    |---|---|---|---|
-   | `MessagesCountTokensTests` | `Ghcp.CodecTests` | 39 | the 11 pinned probe values of section B, each its own case, plus these 28 additional cases (39 total): system blocks, `tool_result` arrays, `search_result`, `document`, `tool_reference` rejected, non-`o200k` fallback with the `tokenizer` delta, `service_tier` 400, `format` accepted with an unchanged count, unknown model 400, family id on the family default, a claude family id whose fallback resolves to a non-claude model, dash id, `messages: []` 400 details, enum parameter values, non-string parameter values, tool without description, multiple tool calls, image `data:` URL, plain image URL with `detail:"low"`, counter-level `name`, counter-level `detail:"low"`, `/responses`-capable model counted, array `type`, numeric enum item, object enum item, o-series family, the exactly-15 tie total, special-token text with the `count-tokens-special-tokens` delta |
+   | `MessagesCountTokensTests` | `Ghcp.CodecTests` | 42 | the 11 pinned probe values of section B, each its own case, plus these 31 additional cases (42 total): system blocks, `tool_result` arrays, `search_result`, `document`, `tool_reference` rejected, non-`o200k` fallback with the `tokenizer` delta, `service_tier` 400, `format` accepted with an unchanged count, unknown model 400, family id on the family default, a claude family id whose fallback resolves to a non-claude model, dash id, `messages: []` 400 details, enum parameter values, a numeric enum item, an object enum item, the exactly-15 raw total under the gpt factor, non-string parameter values, tool without description, multiple tool calls, image `data:` URL, plain image URL with `detail:"low"`, counter-level `name`, counter-level `detail:"low"`, `/responses`-capable model counted, array `type`, numeric enum item, object enum item, o-series family, the exactly-15 tie total, special-token text with the `count-tokens-special-tokens` delta |
    | `TokenizerTests` | `Ghcp.CodecTests` | 6 | o200k ids, cl100k ids, encoding selection, the three-name `tokenizer` effect, a constructible instance that loads nothing until its first count, non-BMP and UTF-8-boundary strings tokenized as the oracle |
    | `ChatSseFieldRuleTests` | `Ghcp.CodecTests` | 8 | the eight cases of section D |
    | `ValidatorBoundaryCountTokensTests` | `Ghcp.CodecTests` | 39 | 13 inputs x 3 fields (`max_tokens` optional, `top_k`, `thinking.budget_tokens`) in count mode |
@@ -634,13 +637,13 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
      generated from the evidence mutation table and lands with the evidence commits, and
      `CountTokensSelfTestExpectedTests` returns early when neither `selftest.json` nor its `selftest.ci-run.json`
      sibling exists (`SelfTestCoverageTests.cs:29` precedent).
-5. **Test quality (binding).** One mutation id per right-hand-column entry below, 22 in total.
+5. **Test quality (binding).** One mutation id per right-hand-column entry below, 23 in total.
 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
    | Route, guard and count mode (A) | `CountTokensRouteTests` 404/400/200/429/403/precedence cases; `ValidatorBoundaryCountTokensTests` absent-`max_tokens` cell | `max_tokens` required again in count mode; count mode reports `param:"anthropic.messages"`; `count_tokens` removed from the ordinal generative path list; the `AcquireAsync` call removed from the handler (the 429 and 403 cases answer 200 instead) |
    | Count formula (B) | the probe values; factor/overhead/family cases, including a claude family id whose configured fallback resolves to a non-claude model; the exactly-15 raw total under the gpt factor; tool and parameter cases; payload-shape cases | factor by resolved instead of requested model; overhead added with `claude-code` + `mcp__`; `Math.round` replaced by banker's rounding; priming dropped; calibrated builtin added before rounding; parameter value stringified with .NET format; one `JSON.stringify` input re-serialized with `JsonSerializer`; token-count payload keeps `copilot_cache_control`; the handler leaves `OutputFormat` set (the format case turns 400) |
-   | Tokenizer (C) | token-id equality for both encodings; encoding selection; instance load count; the three-name effect | wrong encoding selected; eager load at construction; `p50k_base` falls back without the `tokenizer` effect; the effect recorded for an absent encoding (the selection case's effect assertion flips) |
+   | Tokenizer (C) | token-id equality for both encodings; encoding selection; instance load count; the three-name effect | wrong encoding selected; eager load at construction; `p50k_base` falls back without the `tokenizer` effect; the effect recorded for an absent encoding (the selection case's effect assertion flips); the category tests reading one UTF-16 unit again (the astral-letter and astral-digit samples' ids diverge) |
    | Chat SSE rule (D) | the eight pinned edges (translated tier for cases 2, 5, 6, 7; passthrough for case 8) | `Spec` rule kept on the Chat passthrough (cases 1, 2 and 8 flip) |
    | Harness clauses | threshold literals; mutation plan; threshold shape | the duplicate/non-positive check removed in `TrxCounters.parseThresholds`; `TrxCounters.classPattern` loses its `*` (the `Sample`/`SampleTests` row stops matching) |
    | Oracle provenance | fixture manifests; tokenizer oracle; SSE oracle | one token id edited by hand in the committed `Fixtures/MessagesCountTokens/tokenizer/` oracle; a count fixture not named in the manifest |
@@ -681,7 +684,7 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
      (`gh run download <baseRunId> -n ghcp-<rid>`, same for `headRunId`) and requires each recorded length to equal
      the downloaded executable's. The same numbers appear in the `aot-and-dependencies.md` tokenizer row. If the base
      artifacts expired, the `workflow_dispatch` run of section C supplies them and its id is recorded.
-   - `probes/mutation-plan.json` must also exist on the final head, with all 22 ids at `caught` (item 5); its absence
+   - `probes/mutation-plan.json` must also exist on the final head, with all 23 ids at `caught` (item 5); its absence
      is tolerated only on non-final commits, which is why `CountTokensMutationPlanTests` returns early there.
    - Design edits of this PR (below) are committed before the evidence-only commits.
    - **Merge.** Squash title `feat: Goal 0007d count tokens, tokenizer and Chat SSE field rule (#N)`; `Done` becomes
@@ -715,7 +718,7 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
    field 0.25 h; tokenizer (package or rank reader), constructible instance, selection and effect, 6 tests, AOT gate
    and CI-artifact size measurement 1.75 h; Chat SSE rule switch, `ChatSseFieldRuleTests` (8) and the relocated pin
    0.75 h; probes (thresholds, mutation plan, generator closure), five evidence tests, one self-test case 1 h;
-   22 mutation ids 1.75 h; design edits (including the one new delta row), smoke case, `ci.yml` step, evidence
+   23 mutation ids 1.75 h; design edits (including the one new delta row), smoke case, `ci.yml` step, evidence
    assembly, `evidence-guard` and a green gate 0.75 h.
 
 ## Out of scope
@@ -804,7 +807,7 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
      the literal list, and the digest-verified `selftest.ci-run.json` clause is restored from 0007c.
   11. **Mutation rows (P2-8).** The two `docs/evidence/**` rows are replaced by runnable targets
      (`parseThresholds`' duplicate check and `classPattern`'s `*`), so there is no `not run` row at all; the table
-     now has 22 ids and the judging text says so.
+     now has 23 ids and the judging text says so.
   12. **Binary size (P2-9).** Sizes come from the `ghcp-<rid>` CI artifacts of a base run and the head run, with both
      run ids recorded; the Windows agent host cannot cross-publish linux-x64.
   13. **Lazy load (P2-10).** The load counter sits on a constructible instance that `TokenizerTests` owns, with
@@ -841,7 +844,7 @@ STJ and requires the case at `status: pass`; it does not read 0007a's `smoke-exp
      first. The file is now a merge-evidence item judged at merge (item 6) by reading it with STJ and comparing the
      numbers with the re-downloaded artifacts; the provenance suite keeps its three cases and reads no size file.
      The expired-artifact fallback (a `workflow_dispatch` run at the merge-base) is stated.
-  3. **Thresholds equal their rows (P2-A).** `MessagesCountTokensTests` is 39 (the 11 probe values plus 28 enumerated
+  3. **Thresholds equal their rows (P2-A).** `MessagesCountTokensTests` is 42 (the 11 probe values plus 31 enumerated
      cases, with the duplicates `cl100k`/`assistant turns` left to the probe values) and `CountTokensRouteTests` is
      14; the must-fail, the absent-corpus clause and the size estimate follow. Every other row already equalled its
      listed cases.
