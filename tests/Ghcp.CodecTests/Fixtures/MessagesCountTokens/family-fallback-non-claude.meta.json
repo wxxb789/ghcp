@@ -1,0 +1,27 @@
+{
+  "model": "claude-opus-9-9",
+  "catalog": [
+    {
+      "id": "gpt-5.6-sol",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "tokenizer": "cl100k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "fallback": {
+    "opus": "gpt-5.6-sol"
+  },
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "the factor comes from the requested claude id while the encoding comes from the non-claude row",
+  "sources": [
+    "count-tokens-handler.ts:87-107",
+    "core/capi/profile.ts:43-54"
+  ]
+}

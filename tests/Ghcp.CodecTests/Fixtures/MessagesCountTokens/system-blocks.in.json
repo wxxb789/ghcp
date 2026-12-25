@@ -1,0 +1,20 @@
+{
+  "model": "claude-sonnet-5.5",
+  "max_tokens": 256,
+  "system": [
+    {
+      "type": "text",
+      "text": "First system block."
+    },
+    {
+      "type": "text",
+      "text": "Second system block."
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

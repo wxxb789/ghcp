@@ -1,0 +1,47 @@
+{
+  "model": "count-fixture-model",
+  "catalog": [
+    {
+      "id": "count-fixture-model",
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "chatBody": {
+    "model": "count-fixture-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hello"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "bounds",
+          "description": "Safe integer bound.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "number",
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "a JSON.stringify site keeps 2^53-1 exact",
+  "sources": [
+    "tokenizer.ts:223"
+  ]
+}

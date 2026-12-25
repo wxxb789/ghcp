@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"trx-counts.class-scope","passed":false,"notRun":false,"rule":"","ms":0,"rules":[],"detail":"the class (not its namespace) must match the filter"}]}

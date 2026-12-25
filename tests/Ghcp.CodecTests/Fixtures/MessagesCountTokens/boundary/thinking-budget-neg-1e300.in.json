@@ -1,0 +1,13 @@
+{
+  "model": "m",
+  "messages": [
+    {
+      "role": "user",
+      "content": "x"
+    }
+  ],
+  "thinking": {
+    "type": "enabled",
+    "budget_tokens": -1e+300
+  }
+}

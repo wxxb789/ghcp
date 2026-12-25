@@ -1,0 +1,20 @@
+{
+  "model": "grok-code-fast-1",
+  "catalog": [
+    {
+      "id": "grok-code-fast-1",
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "contract probe value: a catalog row without endpoints counts for grok and totals 8",
+  "sources": [
+    "core/capi/profile.ts:43-54"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "note": "a data-less id frame behaves the same",
+  "frames": [
+    {
+      "id": 7,
+      "data": ""
+    }
+  ],
+  "unprojectable": false,
+  "translated": true,
+  "translatedEvents": []
+}

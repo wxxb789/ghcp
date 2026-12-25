@@ -1,0 +1,23 @@
+{
+  "model": "claude-sonnet-5.5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 400,
+  "oracleStatus": 400,
+  "deltas": [],
+  "effects": [],
+  "note": "acceptToolReference keeps its false default, so a tool_reference block is rejected in count mode too",
+  "sources": [
+    "anthropic-messages.ts:300-321"
+  ]
+}
