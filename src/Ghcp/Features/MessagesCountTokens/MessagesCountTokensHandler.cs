@@ -10,6 +10,7 @@ using Ghcp.Kernel.ErrorDialect;
 using Ghcp.Kernel.InboundGuard;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
+using Ghcp.Kernel.Wire;
 
 namespace Ghcp.Features.MessagesCountTokens;
 
@@ -50,7 +51,7 @@ public sealed class MessagesCountTokensHandler
         }
         catch (ConversationTranslationException failure)
         {
-            await WriteFailureAsync(context, Adapter.MapTranslationFailure(failure));
+            await WriteFailureAsync(context, Adapter.MapTranslationFailure(failure, UpstreamWire.CopilotChat));
         }
         catch (Exception ex) when (cancellationToken.IsCancellationRequested
             && ex is IOException or HttpRequestException or SocketException or ObjectDisposedException)
