@@ -154,6 +154,15 @@ that line only.
 and this table, so a row is `caught` only when it carries `red` and both logs; **m011** and **m022** appear as
 `not run`, and `CountTokensMutationPlanTests` requires every `caught` row's two logs to exist.
 
+## Self-test and smoke artifacts
+
+`selftest.json` and its `selftest.ci-run.json` receipt (job `guards`, suite `self-test`, SHA-256 over the bytes)
+record a headless run of the guards self-test suite on this head at commit `35d4897fb70f125e8dcd71a93371f3a51da2f4a6`,
+win-x64; `CountTokensSelfTestExpectedTests` verifies the digest before it reads any case, so a substituted file
+fails rather than skips. The only failing cases in that artifact are `dependency-guard.CL-7.{prefix,unsigned,native-fixture}`,
+the host's NuGet-audit limitation, and none of them is in `selftest-expected.json`. `CountTokensSmokeExpectedTests`
+reads `artifacts/smoke.json` from the same published win-x64 binary (`count_tokens fixed body`, 45 checks, `ok: true`).
+
 ## Merger evidence
 
 `binary-size.json` is not committed: it can only be written after the tier-1 run of the measured code commit
