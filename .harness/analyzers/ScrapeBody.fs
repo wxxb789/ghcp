@@ -521,7 +521,7 @@ module ScrapeBody =
         | TypeTest(t, _) when not inPrimitive -> inspectRegexType context t expr.Range
         | _ -> ()
 
-    let private childInputs (position: InputPosition) (expr: FSharpExpr) : struct ((int -> InputPosition) * FSharpExpr list) =
+    let private childInputs caller (position: InputPosition) (expr: FSharpExpr) : struct ((int -> InputPosition) * FSharpExpr list) =
         let at (slot: InputPosition) (indexes: int list) (child: int) = if List.contains child indexes then slot else noPosition
         // These two static parsers take full text as span arguments. Scope the adapter to the
         // direct operand: a local, slice, or any transformation inside AsSpan remains audited.
@@ -536,8 +536,10 @@ module ScrapeBody =
         // inside the message argument of the finding constructor, and never its format string.
         | Call(None, m, _, _, (_ :: _ as args)) when isGatedParser (memberFacts m) ->
             struct (at gatedPosition [ 0 ], args)
-        // The one reviewed consumer of the realized text besides a gated parser: the redaction substitution key.
-        | Call(None, m, _, _, (_ :: _ as args)) when isSubstitutionKey (memberFacts m) ->
+        // The one reviewed consumer of the realized text besides a gated parser: the redaction substitution key,
+        // and only from the scratch-SHA substitution list. Any other binding leaves the argument unaudited, so the
+        // unwrap itself fails below.
+        | Call(None, m, _, _, (_ :: _ as args)) when isSubstitutionKey (memberFacts m) && caller = corpusSubstitutionKeyCaller ->
             struct (at gatedPosition [ 0 ], args)
         | Call(None, m, _, _, args) when isMessageSink (memberFacts m) ->
             struct (at displayPosition [ args.Length - 1 ], args)
@@ -617,7 +619,7 @@ module ScrapeBody =
                     inspectExpression context caller inPrimitive expr
                     struct (None, None)
             // Walk the FCS children, not just call arguments: coercions, witnesses and other wrappers carry byte origins too.
-            let struct (childPositionAt, children) = childInputs position expr
+            let struct (childPositionAt, children) = childInputs caller position expr
             // A span adapter or a string concatenation inside a gated text or format argument keeps the position:
             // the leaf is still headed for the same reviewed consumer.
             let carried, carriedSlot =

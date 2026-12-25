@@ -112,13 +112,39 @@ module CorpusRedaction =
     let substitutionKey (text: string) : SubstitutionKey = SubstitutionKey text
 """
 
+    // The same member as an identity: the pinned file and name alone would let the result be compared.
+    let private identityRedactionSource = """namespace Ghcp.Harness
+
+module CorpusRedaction =
+    let substitutionKey (text: string) : string = text
+"""
+
     let private capturePromptsSource = """namespace Ghcp.Harness
 
 module CorpusCapturePrompts =
-    let scratchKeys (line: ParsedText) : CorpusRedaction.SubstitutionKey list =
+    let scratchShas (line: ParsedText) : CorpusRedaction.SubstitutionKey list =
         [ CorpusRedaction.substitutionKey (ParsedText.toParserInput line) ]
 
     let leaked (line: ParsedText) : string = ParsedText.toParserInput line
+"""
+
+    /// The one reviewed caller, against the identity key: the accepted list stays clean and the read-back fails.
+    let private capturePromptsIdentitySource = """namespace Ghcp.Harness
+
+module CorpusCapturePrompts =
+    let scratchShas (line: ParsedText) : string list =
+        [ CorpusRedaction.substitutionKey (ParsedText.toParserInput line) ]
+
+    let compared (line: ParsedText) : bool =
+        CorpusRedaction.substitutionKey (ParsedText.toParserInput line) = "x"
+"""
+
+    /// A corpus file other than the reviewed caller: the key takes no realized text from it.
+    let private corpusLeakSource = """namespace Ghcp.Harness
+
+module CorpusLeak =
+    let stolen (line: ParsedText) : CorpusRedaction.SubstitutionKey =
+        CorpusRedaction.substitutionKey (ParsedText.toParserInput line)
 """
 
     let private corpusJsonSource = """namespace Ghcp.Harness
@@ -349,7 +375,16 @@ module OutsideProbe =
         let keyed =
             lazy (tree root (Some mainRegistry.Value) reviewedBridge
                       { plainTree with
-                          Extra = [ "CorpusRedaction.fs", redactionSource; "CorpusCapturePrompts.fs", capturePromptsSource ] })
+                          Extra =
+                              [ "0/CorpusRedaction.fs", redactionSource
+                                "CorpusCapturePrompts.fs", capturePromptsSource
+                                "CorpusLeak.fs", corpusLeakSource ] })
+        let identical =
+            lazy (tree root (Some mainRegistry.Value) reviewedBridge
+                      { plainTree with
+                          Extra =
+                              [ "0/CorpusRedaction.fs", identityRedactionSource
+                                "CorpusCapturePrompts.fs", capturePromptsIdentitySource ] })
         let documented = lazy (tree root (Some mainRegistry.Value) reviewedBridge { plainTree with Guard = documentSource })
         let identitySink =
             lazy (tree root (Some mainRegistry.Value) reviewedBridge
@@ -406,8 +441,10 @@ module OutsideProbe =
               sprintf "reassembled documents at %A with no unwrap finding in the document file %A (10 accepted)" found unwrap)
           substitutionKeyCase, [ consumer ], lazy (
               let found = lines keyed.Value "CorpusCapturePrompts.fs" consumer unwrapMessage
-              found = [ 7 ],
-              sprintf "unwrap findings at %A (5 accepted: the substitution key takes the realized text, 7 leaks it)" found)
+              let stolen = lines keyed.Value "CorpusLeak.fs" consumer unwrapMessage
+              let readBack = lines identical.Value "CorpusCapturePrompts.fs" consumer unwrapMessage
+              found = [ 7 ] && stolen = [ 5 ] && readBack = [ 8 ],
+              sprintf "unwrap findings at %A from the reviewed caller (5 accepted: the substitution key takes the realized text, 7 leaks it); another corpus file at %A and an identity key read back at %A" found stolen readBack)
           lengthCase, [ consumer ], lazy (
               let found = lines reviewed.Value "outside.fs" consumer lengthMessage
               found = [ 6 ] && callerIn reviewed.Value "outside.fs", sprintf "length consumer findings at %A" found)

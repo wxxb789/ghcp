@@ -937,7 +937,10 @@ approved `Proc` factory and its callers are narrowed further to the four capture
 char-span conversion or a string concatenation inside that argument, or through a local bound to that
 argument and used nowhere else; or the argument of the one reviewed redaction consumer,
 `CorpusRedaction.substitutionKey` (`string -> SubstitutionKey`, pinned by its declaring module, member
-and file), which types the scratch commit ids the capture driver substitutes. A string it reassembles
+and file), which types the scratch commit ids the capture driver substitutes. That consumer takes the
+realized text from one reviewed caller only, `CorpusCapturePrompts.scratchShas` (pinned by file, module
+and binding); a call from any other binding leaves its argument unreviewed and fails, and so does
+reading the key back. A string the unwrap reassembles
 for `JsonDocument.Parse` may only be re-read into a leaf by `ParsedText.ofJsonString
 document.RootElement`, and the document may reach nothing else: the `use` binding's disposal counts
 only as the compiler's null check on the variable plus the framework `Dispose` on it, so a read of the

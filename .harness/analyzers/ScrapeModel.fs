@@ -254,10 +254,12 @@ module ScrapeModel =
     let corpusMessageField = "Message"
 
     /// The one reviewed consumer of the parsed text unwrap besides the gated parsers: the redaction substitution key
-    /// constructor. The module is harness code declared once, so owner and member pin the file and the binding.
+    /// constructor. The module is harness code declared once, so owner and member pin the file and the binding, and
+    /// the realized text reaches it from one reviewed caller only, the scratch-SHA substitution list.
     let corpusSubstitutionKeyOwner = "Ghcp.Harness.CorpusRedaction"
     let corpusSubstitutionKeyMember = "substitutionKey"
     let corpusSubstitutionKeyFile = "CorpusRedaction.fs"
+    let corpusSubstitutionKeyCaller = ".harness/CorpusCapturePrompts.fs:Ghcp.Harness.CorpusCapturePrompts.scratchShas"
 
     let private rawStringParams (m: FSharpMemberOrFunctionOrValue) =
         m.CurriedParameterGroups
