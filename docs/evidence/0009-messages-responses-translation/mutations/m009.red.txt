@@ -1,8 +1,0 @@
-commit: 04ad9f58c282be203690417f69ede0bead814e5e
-command: NuGetAudit=false dotnet fsi build.fsx self-test --filter source-literal-guard.clean
-mutation: .harness/analyzers/SourceRules.fs:347
-- "IOutboundConversationWire", "CopilotResponsesWire" |]
-+ "IOutboundConversationWire", "CopilotChatWire" |]
-
-FAIL source-literal-guard.clean (source-literal-guard.adapter-count src/Ghcp/Features/CopilotResponsesWire:0 unexpected IOutboundConversationWire implementations: 1)
-SELF-TEST: FAIL

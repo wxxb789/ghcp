@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "commit": "04ad9f58c282be203690417f69ede0bead814e5e",
-  "command": "NuGetAudit=false dotnet fsi build.fsx self-test --filter source-literal-guard.clean",
+  "commit": "3c57b8823949f8f7e7c061dc4fb60fecde54cb53",
+  "command": "dotnet fsi build.fsx self-test --filter source-literal-guard.clean --json docs/evidence/0009-messages-responses-translation/mutations/m009.red.json",
   "mutation": {
     "path": ".harness/analyzers/SourceRules.fs",
     "line": 347,

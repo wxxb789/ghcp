@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "commit": "04ad9f58c282be203690417f69ede0bead814e5e",
-  "command": "NuGetAudit=false dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed --treenode-filter \"/*/*/ResponsesUsage*/*\"",
+  "commit": "3c57b8823949f8f7e7c061dc4fb60fecde54cb53",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed -- --treenode-filter \"/*/*/ResponsesUsage*/*\" --report-trx --report-trx-filename m007.red.trx --results-directory docs/evidence/0009-messages-responses-translation/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesResponseDecoder.cs",
     "line": 525,

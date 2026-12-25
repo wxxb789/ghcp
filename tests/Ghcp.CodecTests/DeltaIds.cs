@@ -17,6 +17,7 @@ internal static class DeltaIds
 
     public static FrozenSet<string> MessagesWire { get; } = Set(
         "legacy-upgrade", "messages-duplicate-keys", "messages-invalid-utf8", "messages-content-type",
+        "messages-response-bytes", "messages-sse-multiline", "messages-family-native",
         "diagnostic-headers", "runtime-error-message", "chat-response-no-choices");
 
     public static FrozenSet<string> ResponsesWire { get; } = Set(
@@ -26,6 +27,7 @@ internal static class DeltaIds
 
     public static FrozenSet<string> ErrorRoute { get; } = Set(
         "legacy-upgrade", "messages-duplicate-keys", "messages-invalid-utf8", "messages-content-type",
+        "messages-chat-no-choices", "messages-response-bytes", "messages-sse-multiline",
         "messages-family-native",
         "diagnostic-headers", "runtime-error-message", "chat-response-no-choices");
 
@@ -34,6 +36,7 @@ internal static class DeltaIds
 
     // Mirrors the fixture-relevant IDs in the parity matrix's delta table.
     public static FrozenSet<string> All { get; } = Set(
+        "chat-token-field", "legacy-upgrade", "deprecated-dropped",
         "messages-chat-no-choices",
         "messages-duplicate-keys", "messages-invalid-utf8", "messages-content-type", "messages-response-bytes",
         "messages-sse-multiline", "messages-family-native", "runtime-error-message", "chat-validation-current-fields",

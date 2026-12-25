@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "04ad9f58c282be203690417f69ede0bead814e5e",
-  "command": "NuGetAudit=false dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed --treenode-filter \"/*/*/ResponsesStructuredOutput*/*\"",
+  "commit": "3c57b8823949f8f7e7c061dc4fb60fecde54cb53",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed -- --treenode-filter \"/*/*/ResponsesStructuredOutput*/*\" --report-trx --report-trx-filename m005.red.trx --results-directory docs/evidence/0009-messages-responses-translation/mutations",
   "mutation": {
-    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs",
-    "line": 839,
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.OutputFormat.cs",
+    "line": 32,
     "old": "WriteText(writer, \"description\", description);",
     "new": "_ = description;"
   },
   "restored": {
-    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs",
-    "line": 839
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.OutputFormat.cs",
+    "line": 32
   }
 }

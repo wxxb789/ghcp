@@ -304,8 +304,12 @@ module SmokeChat =
                         use actual = JsonDocument.Parse capturedBody
                         let root = actual.RootElement
                         let mutable ignored = Unchecked.defaultof<JsonElement>
+                        // The translator's shape: an `input` item array, the requested model, a
+                        // boolean `stream`, and never the Messages body's `messages` array.
                         root.GetProperty("stream").GetBoolean()
-                        && not (root.TryGetProperty("temperature", &ignored))
+                        && root.GetProperty("input").GetArrayLength() > 0
+                        && root.GetProperty("model").GetString() = model
+                        && not (root.TryGetProperty("messages", &ignored))
                     with _ -> false
 
             let eventsMatch =

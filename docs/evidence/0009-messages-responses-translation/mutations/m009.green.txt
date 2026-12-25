@@ -1,6 +1,0 @@
-commit: 04ad9f58c282be203690417f69ede0bead814e5e
-command: NuGetAudit=false dotnet fsi build.fsx self-test --filter source-literal-guard.clean
-restored: .harness/analyzers/SourceRules.fs:347
-
-PASS source-literal-guard.clean (446 scoped files (sha256 88b9de7ca8ed3f92c92443b10905bd6a91aa82c1240a0b8081dfe3768b661f03), 449 Compile, 310 references, 29 analyzers, 15 generators, 17 generated trees, 0 generator diagnostics; Roslyn 5.12.0.0 (C:\Program Files\dotnet\sdk\11.0.101\Roslyn\bincore\Microsoft.CodeAnalysis.dll); RoslynCSharp 5.12.0.0 (C:\Program Files\dotnet\sdk\11.0.101\Roslyn\bincore\Microsoft.CodeAnalysis.CSharp.dll); Fcs 43.14.102.0 (C:\Program Files\dotnet\sdk\11.0.101\FSharp\FSharp.Compiler.Service.dll); C:\Program Files\dotnet\shared\Microsoft.NETCore.App\11.0.1\; chatwire-max-tokens=0 (0 allowed; 10 witnesses); chat-extension-literal=0 (0 allowed; 5 witnesses); gpt5-literal=0 (0 allowed; 1 witnesses); pending-text=0 (0 allowed; 0 witnesses); removed-symbol=0 (0 allowed; 0 witnesses); issue-path-root=0 (0 allowed; 0 witnesses); number-format=9 (9 allowed; 0 witnesses); adapter-count=0 (0 allowed; 0 witnesses); test-timeout=176 (176 allowed; 0 witnesses))
-SELF-TEST: PASS (1 cases)

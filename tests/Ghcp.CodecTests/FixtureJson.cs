@@ -14,6 +14,7 @@ public static class FixtureJson
     internal static readonly HashSet<string> AllowedTranslationDeltas =
     [
         "chat-token-field", "legacy-upgrade", "lossy-counted", "messages-chat-no-choices",
+        "messages-family-native", "messages-duplicate-keys", "messages-invalid-utf8",
         "messages-content-type", "diagnostic-headers", "runtime-error-message", "tokenizer",
         "messages-schema-precision",
         "messages-responses-stream-json-error",
