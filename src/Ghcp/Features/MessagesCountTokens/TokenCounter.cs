@@ -391,14 +391,20 @@ public static class TokenCounter
                 return "null";
             case JsonRewriteNodeKind.Array:
                 var parts = new System.Text.StringBuilder();
-                foreach (JsonRewriteNode element in node.Elements ?? [])
+                if (node.Elements is { } elements)
                 {
-                    if (parts.Length > 0)
+                    for (int index = 0; index < elements.Count; index++)
                     {
-                        parts.Append(',');
-                    }
+                        if (index > 0)
+                        {
+                            parts.Append(',');
+                        }
 
-                    parts.Append(JsToText(element));
+                        JsonRewriteNode? element = elements[index];
+                        parts.Append(element is null || element.Kind == JsonRewriteNodeKind.Null
+                            ? string.Empty
+                            : JsToText(element));
+                    }
                 }
 
                 return parts.ToString();
