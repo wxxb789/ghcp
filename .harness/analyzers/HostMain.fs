@@ -56,9 +56,15 @@ module HostMain =
             | "dependency-guard" -> DependencyRules.run compiled plan
             | "banned" | "banned-api" -> BannedRules.run compiled plan
             | _ -> []
-        compiled.Findings @ ProjectCompilation.roslynBehindFindings plan.Projects @ inactiveCodeFindings compiled @ ruleFindings
-        |> List.distinct
-        |> List.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule, finding.Message)
+        let findings =
+            compiled.Findings
+            @ ProjectCompilation.roslynBehindFindings plan.Projects
+            @ inactiveCodeFindings compiled
+            @ ruleFindings
+            |> List.distinct
+            |> List.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule, finding.Message)
+        if plan.FixtureMode then HostMemory.release ()
+        findings
 
     let private dispatch (plan: ScanPlan) =
         match plan.Guard with

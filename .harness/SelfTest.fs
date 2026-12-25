@@ -732,7 +732,8 @@ module SelfTest =
             // Evidence fixtures change GHCP_EVIDENCE_BASE. Keep the real-source scrape, the
             // checkout-mutating fixture, and product builds away from concurrent fixture work too.
             let isolatedNames =
-                [ "scrape.primitive-body-seed"; "scrape.unchecked-file"; "deprecated-field-guard.temp-tree-git-env-isolated" ]
+                [ "scrape.primitive-body-seed"; "scrape.unchecked-file"; "deprecated-field-guard.temp-tree-git-env-isolated"
+                  "scan.analyzer-memory" ]
                 @ evidencePrimaryNames @ SelfTestCli.productCaseNames
                 |> Set.ofList
             let serialGroup, parallelGroups =

@@ -349,7 +349,7 @@ module ProjectCompilation =
 
     type private CompiledProject =
         { Compilation: CSharpCompilation
-          OriginalTrees: (SyntaxTree * Lazy<SemanticModel>) list
+          OriginalTrees: SyntaxTree list
           AdditionalFiles: ImmutableArray<AdditionalText>
           Diagnostics: ImmutableArray<Diagnostic>
           GeneratorDiagnostics: ImmutableArray<Diagnostic>
@@ -383,7 +383,27 @@ module ProjectCompilation =
         | Some _ as snapshot -> snapshot
         | None -> readFile path
 
-    let private compilationCache = ConcurrentDictionary<CompilationInput, Lazy<CompiledProject>>()
+    type private CellKeyComparer() =
+        interface IEqualityComparer<struct (string * string * string)> with
+            member _.Equals(struct (pathA, configurationA, ridA), struct (pathB, configurationB, ridB)) =
+                pathComparer.Equals(pathA, pathB)
+                && String.Equals(configurationA, configurationB, StringComparison.Ordinal)
+                && String.Equals(ridA, ridB, StringComparison.Ordinal)
+
+            member _.GetHashCode(struct (path, configuration, rid)) =
+                HashCode.Combine(
+                    pathComparer.GetHashCode path,
+                    StringComparer.Ordinal.GetHashCode configuration,
+                    StringComparer.Ordinal.GetHashCode rid)
+
+    // One compilation per project and build cell, replaced when what Roslyn consumes changes. The
+    // server lives across scans, so the cache must be bounded by the evaluated matrix (a handful of
+    // cells), never by the number of distinct inputs a session sees: an edited file used to leave the
+    // previous full compilation of every dependent project behind.
+    let private compilationCache =
+        Dictionary<struct (string * string * string), struct (CompilationInput * Lazy<CompiledProject>)>(CellKeyComparer())
+
+    let private cacheGate = obj()
 
     let private compilationInput project (fixture: FixtureOverride list) readFile readMetadata (dependencies: Dictionary<string, CSharpCompilation>) =
         let read = readInput project readFile
@@ -498,8 +518,9 @@ module ProjectCompilation =
                 let analyzerOptions = AnalyzerOptions(additional, optionsProvider)
                 let withAnalyzers = CompilationWithAnalyzers(final, ImmutableArray.CreateRange suppressors, analyzerOptions)
                 withAnalyzers.GetAllDiagnosticsAsync().GetAwaiter().GetResult()
+        HostMemory.sample ()
         { Compilation = final
-          OriginalTrees = [ for tree in originalTrees -> tree, lazy (final.GetSemanticModel(tree, true)) ]
+          OriginalTrees = List.ofSeq originalTrees
           AdditionalFiles = additional
           Diagnostics = diagnostics
           GeneratorDiagnostics = generatorDiagnostics
@@ -508,11 +529,26 @@ module ProjectCompilation =
                       GeneratorDiagnostics = generatorDiagnostics.Length }
           Findings = List.ofSeq failures }
 
-    let private cachedProject project input =
-        // Resolve inputs and dependencies before entering this lazy. Its factory never waits
-        // on another cell or compilation cache entry.
-        let entry = compilationCache.GetOrAdd(input, fun key -> lazy (buildProject project key))
-        let evict () = compilationCache.TryRemove(KeyValuePair(input, entry)) |> ignore
+    let private cachedProject (project: ProjectPlan) input =
+        // Resolve inputs and dependencies before entering this lazy. Its factory never waits on
+        // another cell: the lock only guards the dictionary, and each cell keeps its own entry.
+        let key = struct (project.FullPath, project.Configuration, project.Rid)
+
+        let entry =
+            lock cacheGate (fun () ->
+                match compilationCache.TryGetValue key with
+                | true, struct (cachedInput, cached) when cachedInput = input -> cached
+                | _ ->
+                    let created = lazy (buildProject project input)
+                    compilationCache.[key] <- struct (input, created)
+                    created)
+
+        let evict () =
+            lock cacheGate (fun () ->
+                match compilationCache.TryGetValue key with
+                | true, struct (_, cached) when obj.ReferenceEquals(cached, entry) -> compilationCache.Remove key |> ignore
+                | _ -> ())
+
         try
             let built = entry.Value
             // An unresolved reference or missing input is not evidence for cross-cell reuse.
@@ -617,12 +653,12 @@ module ProjectCompilation =
                                     emit (rule "SCAN.unbound") project diagnostic
                             for diagnostic in generatorFailures built.GeneratorDiagnostics do
                                 emit (rule "SCAN.generator-failed") project diagnostic
-                            for tree, model in built.OriginalTrees do
+                            for tree in built.OriginalTrees do
                                 match files.TryGetValue tree.FilePath with
                                 | true, file ->
                                     sources.Add
                                         { File = file; Tree = tree; Compilation = built.Compilation
-                                          SemanticModel = model.Value }
+                                          SemanticModel = built.Compilation.GetSemanticModel(tree, true) }
                                 | _ -> ()
                     with ex -> findings.Add(hostFinding project ex)
 
