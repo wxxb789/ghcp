@@ -1,5 +1,5 @@
 import { oracle, requestFixtures } from './oracle-run'
-import { catalog, fixtureModel, row, serverHarness } from './reference-server'
+import { catalog, fixtureModel, row, serverHarness, sseType } from './reference-server'
 import type { MatrixRow } from './reference-server'
 
 const run = oracle(import.meta.url)
@@ -380,6 +380,237 @@ for (const entry of cases) {
 
   if (expectation.kind === 'body' && expectation.effects) run.json(`${path}.effects.json`, expectation.effects)
   run.json(`${path}.meta.json`, meta)
+}
+
+// ---- Response direction: one finite Responses result per case ------------------------------
+
+const responseBody = (over: object) => ({
+  id: 'resp_fixture',
+  object: 'response',
+  model: fixtureModel,
+  status: 'completed',
+  output: [],
+  usage: { input_tokens: 10, output_tokens: 5 },
+  ...over,
+})
+
+async function responseCase(name: string, body: object) {
+  const payload = { model: fixtureModel, max_tokens: 32, stream: false, messages: [userText('hello')] }
+  const outcome = await exchange(payload, {
+    upstream: () => Response.json(body, { headers: { 'content-type': 'application/json' } }),
+  })
+  if (outcome.status !== 200) throw new Error(`${name}: ${outcome.status} ${outcome.body}`)
+  const path = `${requestFixtures}/response/${name}`
+  const translated = JSON.parse(outcome.body)
+  run.json(`${path}.upstream.json`, body)
+  run.json(`${path}.oracle.json`, translated)
+  run.json(`${path}.client.json`, translated)
+  run.json(`${path}.meta.json`, { requestStream: false, upstreamStatus: 200 })
+}
+
+const callItem = { type: 'function_call', call_id: 'call_1', name: 'lookup', arguments: '{"q":"v"}' }
+const reasoningItem = { type: 'reasoning', id: 'rs_1', summary: [{ type: 'summary_text', text: 'Why.' }], encrypted_content: 'enc' }
+const compactionItem = { type: 'compaction', id: 'cmp_1', encrypted_content: 'cenc' }
+
+const responses: [string, object][] = [
+  ['reasoning-carrier', responseBody({ output: [reasoningItem, { type: 'message', content: [{ type: 'output_text', text: 'Reply.' }] }] })],
+  ['reasoning-without-summary', responseBody({ output: [{ type: 'reasoning', id: 'rs_2' }] })],
+  ['reasoning-empty-summary', responseBody({ output: [{ type: 'reasoning', id: 'rs_3', summary: [{ type: 'summary_text', text: '   ' }] }] })],
+  ['function-call', responseBody({ output: [callItem] })],
+  ['function-call-array-arguments', responseBody({ output: [{ ...callItem, arguments: '[1,2]' }] })],
+  ['function-call-invalid-arguments', responseBody({ output: [{ ...callItem, arguments: 'not json' }] })],
+  ['function-call-empty-arguments', responseBody({ output: [{ ...callItem, arguments: '' }] })],
+  [
+    'text-and-refusal',
+    responseBody({ output: [{ type: 'message', content: [{ type: 'output_text', text: 'A' }, { type: 'refusal', refusal: 'B' }] }] }),
+  ],
+  ['text-only', responseBody({ output: [{ type: 'message', content: [{ type: 'output_text', text: 'Only.' }] }] })],
+  ['compaction', responseBody({ output: [compactionItem] })],
+  ['completed-end-turn', responseBody({ output: [{ type: 'message', content: [{ type: 'output_text', text: 'Done.' }] }] })],
+  ['completed-tool-use', responseBody({ output: [callItem, { type: 'message', content: [{ type: 'output_text', text: 'Calling.' }] }] })],
+  [
+    'incomplete-max-output-tokens',
+    responseBody({
+      status: 'incomplete',
+      incomplete_details: { reason: 'max_output_tokens' },
+      output: [{ type: 'message', content: [{ type: 'output_text', text: 'Cut.' }] }],
+    }),
+  ],
+  [
+    'incomplete-content-filter',
+    responseBody({ status: 'incomplete', incomplete_details: { reason: 'content_filter' }, output: [] }),
+  ],
+  [
+    'incomplete-other',
+    responseBody({ status: 'incomplete', incomplete_details: { reason: 'other' }, output: [] }),
+  ],
+  [
+    'usage-cache-split',
+    responseBody({
+      usage: { input_tokens: 100, output_tokens: 7, input_tokens_details: { cached_tokens: 40, cache_write_tokens: 9 } },
+      output: [{ type: 'message', content: [{ type: 'output_text', text: 'Cached.' }] }],
+    }),
+  ],
+  ['usage-absent', { id: 'resp_fixture', object: 'response', model: fixtureModel, status: 'completed', output: [] }],
+  ['output-text-fallback', responseBody({ output: [], output_text: 'Fallback.' })],
+  ['function-call-without-id', responseBody({ output: [{ ...callItem, call_id: undefined }] })],
+]
+for (const [name, body] of responses) await responseCase(name, body)
+
+// ---- Stream direction: one Responses SSE stream per case -----------------------------------
+
+const frame = (event: string, data: object) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+const created = (over: object = {}) =>
+  frame('response.created', {
+    type: 'response.created',
+    response: { id: 'resp_fixture', model: fixtureModel, status: 'in_progress', usage: { input_tokens: 10, output_tokens: 0 }, ...over },
+  })
+const itemAdded = (outputIndex: number, item: object) =>
+  frame('response.output_item.added', { type: 'response.output_item.added', output_index: outputIndex, item })
+const itemDone = (outputIndex: number, item: object) =>
+  frame('response.output_item.done', { type: 'response.output_item.done', output_index: outputIndex, item })
+const textDelta = (outputIndex: number, contentIndex: number, delta: string) =>
+  frame('response.output_text.delta', { type: 'response.output_text.delta', output_index: outputIndex, content_index: contentIndex, delta })
+const textDone = (outputIndex: number, contentIndex: number, text: string) =>
+  frame('response.output_text.done', { type: 'response.output_text.done', output_index: outputIndex, content_index: contentIndex, text })
+const summaryDelta = (outputIndex: number, summaryIndex: number, delta: string) =>
+  frame('response.reasoning_summary_text.delta', {
+    type: 'response.reasoning_summary_text.delta',
+    output_index: outputIndex,
+    summary_index: summaryIndex,
+    delta,
+  })
+const summaryDone = (outputIndex: number, summaryIndex: number, text: string) =>
+  frame('response.reasoning_summary_text.done', {
+    type: 'response.reasoning_summary_text.done',
+    output_index: outputIndex,
+    summary_index: summaryIndex,
+    text,
+  })
+const argumentsDelta = (outputIndex: number, delta: string) =>
+  frame('response.function_call_arguments.delta', {
+    type: 'response.function_call_arguments.delta',
+    output_index: outputIndex,
+    delta,
+  })
+const argumentsDone = (outputIndex: number, args: string) =>
+  frame('response.function_call_arguments.done', {
+    type: 'response.function_call_arguments.done',
+    output_index: outputIndex,
+    arguments: args,
+  })
+const terminal = (type: string, response: object) => frame(type, { type, response })
+const completed = (output: object[] = [], usage: object = { input_tokens: 10, output_tokens: 5 }) =>
+  terminal('response.completed', { id: 'resp_fixture', model: fixtureModel, status: 'completed', output, usage })
+const streamCall = { type: 'function_call', call_id: 'call_1', name: 'lookup', arguments: '' }
+
+const malformedJsonDelta = 'messages-responses-stream-json-error'
+const malformedJsonMessage = "JSON Parse error: Expected '}'"
+const pinnedMalformedJsonMessage = 'Responses stream carried a frame whose data was not JSON.'
+
+async function streamCase(name: string, wire: string, transform?: { delta: string, from: string, to: string }) {
+  const payload = { model: fixtureModel, max_tokens: 32, stream: true, messages: [userText('hello')] }
+  const outcome = await exchange(payload, {
+    upstream: () => new Response(wire, { headers: { 'content-type': sseType } }),
+  })
+  if (outcome.status !== 200) throw new Error(`${name}: ${outcome.status} ${outcome.body}`)
+  let client = outcome.body
+  if (transform) {
+    if (!client.includes(transform.from)) throw new Error(`${name}: oracle did not carry ${transform.from}`)
+    client = client.replaceAll(transform.from, transform.to)
+  }
+  const path = `${requestFixtures}/stream/${name}`
+  run.write(`${path}.upstream.sse`, wire)
+  run.write(`${path}.oracle.sse`, outcome.body)
+  run.write(`${path}.client.sse`, client)
+  run.json(`${path}.meta.json`, {
+    requestStream: true,
+    upstreamStatus: 200,
+    deltas: transform ? [{ id: transform.delta }] : [],
+  })
+}
+
+const streams: [string, string][] = [
+  ['message-start', created() + completed()],
+  ['item-added-with-arguments', created() + itemAdded(0, { ...streamCall, arguments: '{"q":"v"}' }) + completed()],
+  ['item-added-without-arguments', created() + itemAdded(0, streamCall) + completed()],
+  ['argument-delta', created() + itemAdded(0, streamCall) + argumentsDelta(0, '{"q":') + completed()],
+  [
+    'arguments-done-with-delta',
+    created() + itemAdded(0, streamCall) + argumentsDelta(0, '{"q":1}') + argumentsDone(0, '{"q":1') + completed(),
+  ],
+  ['arguments-done-without-delta', created() + itemAdded(0, streamCall) + argumentsDone(0, '{"q":1}') + completed()],
+  ['text-delta', created() + textDelta(0, 0, 'Hello.') + completed()],
+  ['text-done-only', created() + textDone(0, 0, 'Hello.') + completed()],
+  ['summary-delta', created() + summaryDelta(0, 0, 'Thinking.') + completed()],
+  ['summary-done-only', created() + summaryDone(0, 0, 'Thinking.') + completed()],
+  [
+    'multi-part-summary',
+    created()
+      + summaryDelta(0, 0, 'First.')
+      + summaryDone(0, 1, 'Second.')
+      + itemDone(0, reasoningItem)
+      + completed([reasoningItem]),
+  ],
+  [
+    'reasoning-signature',
+    created() + summaryDelta(0, 0, 'Why.') + itemDone(0, reasoningItem) + completed([reasoningItem]),
+  ],
+  [
+    'reasoning-without-summary',
+    created() + itemDone(0, { type: 'reasoning', id: 'rs_2' }) + completed([reasoningItem]),
+  ],
+  [
+    'compaction',
+    created() + itemDone(0, compactionItem) + completed([compactionItem]),
+  ],
+  [
+    'function-call-close',
+    created()
+      + itemAdded(0, streamCall)
+      + argumentsDelta(0, '{"q":1}')
+      + itemDone(0, { ...streamCall, arguments: '{"q":1}' })
+      + completed([streamCall]),
+  ],
+  [
+    'completed-closes-all',
+    created() + textDelta(0, 0, 'Hello.') + itemAdded(1, streamCall) + argumentsDelta(1, '{"q":') + completed(),
+  ],
+  [
+    'incomplete',
+    created()
+      + textDelta(0, 0, 'Cut.')
+      + terminal('response.incomplete', {
+        id: 'resp_fixture',
+        model: fixtureModel,
+        status: 'incomplete',
+        incomplete_details: { reason: 'max_output_tokens' },
+        output: [],
+        usage: { input_tokens: 10, output_tokens: 5 },
+      }),
+  ],
+  [
+    'failed-closes-nothing',
+    created() + textDelta(0, 0, 'Hello.') + terminal('response.failed', { error: { message: 'Boom.' } }),
+  ],
+  ['error-closes-nothing', created() + textDelta(0, 0, 'Hello.') + frame('error', { type: 'error', message: 'Boom.' })],
+  ['eof', created() + textDelta(0, 0, 'Hello.')],
+  ['duplicate-terminal', created() + textDelta(0, 0, 'Hello.') + completed() + completed()],
+  ['ping', created() + 'event: ping\ndata: {"type":"ping"}\n\n' + completed()],
+  ['empty-data-skipped', created() + 'event: response.output_text.delta\n\n' + textDelta(0, 0, 'Hello.') + completed()],
+  [
+    'malformed-json',
+    created() + 'event: response.output_item.added\ndata: {not json}\n\n',
+  ],
+  [
+    'reopen-completed-block',
+    created() + itemAdded(0, streamCall) + itemDone(0, { ...streamCall, arguments: '{}' }) + argumentsDelta(0, '{}') + completed(),
+  ],
+]
+for (const [name, wire] of streams) {
+  await streamCase(name, wire, name === 'malformed-json'
+    ? { delta: malformedJsonDelta, from: malformedJsonMessage, to: pinnedMalformedJsonMessage }
+    : undefined)
 }
 
 run.finish()

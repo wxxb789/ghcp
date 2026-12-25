@@ -17,6 +17,7 @@ public static class FixtureJson
         "messages-responses-pending", "messages-family-native", "messages-duplicate-keys", "messages-invalid-utf8",
         "messages-content-type", "diagnostic-headers", "runtime-error-message", "tokenizer",
         "messages-schema-precision",
+        "messages-responses-stream-json-error",
     ];
 
     internal static string RequireTranslationDeltaId(string name, JsonElement delta)

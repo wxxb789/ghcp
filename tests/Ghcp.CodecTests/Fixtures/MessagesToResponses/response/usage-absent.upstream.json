@@ -1,0 +1,7 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "completed",
+  "output": []
+}
