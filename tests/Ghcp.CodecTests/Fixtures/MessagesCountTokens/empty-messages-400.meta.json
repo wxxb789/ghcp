@@ -1,0 +1,23 @@
+{
+  "model": "claude-sonnet-5.5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 400,
+  "oracleStatus": 400,
+  "deltas": [],
+  "effects": [],
+  "note": "an empty messages array is a validation 400 with the count param",
+  "sources": [
+    "anthropic-messages.ts:258-321"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "model": "claude-sonnet-5.5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "p50k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [
+    {
+      "id": "tokenizer"
+    }
+  ],
+  "effects": [
+    "tokenizer"
+  ],
+  "note": "a legacy encoding counts with o200k and records the tokenizer delta",
+  "sources": [
+    "tokenizer.ts:142-159",
+    "parity-matrix.md:222"
+  ]
+}

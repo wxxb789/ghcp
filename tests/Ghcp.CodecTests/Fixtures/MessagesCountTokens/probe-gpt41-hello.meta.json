@@ -1,0 +1,24 @@
+{
+  "model": "gpt-4.1",
+  "catalog": [
+    {
+      "id": "gpt-4.1",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "contract probe value: gpt-4.1 \"hello\" is 9",
+  "sources": [
+    "count-tokens-handler.ts:41-114",
+    "tokenizer.ts:92-131"
+  ]
+}

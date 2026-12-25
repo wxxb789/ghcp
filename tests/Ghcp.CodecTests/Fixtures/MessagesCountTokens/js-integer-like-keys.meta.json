@@ -1,0 +1,49 @@
+{
+  "model": "count-fixture-model",
+  "catalog": [
+    {
+      "id": "count-fixture-model",
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "chatBody": {
+    "model": "count-fixture-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hello"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "keys",
+          "description": "Integer-like keys.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "1": {
+                "type": "string"
+              },
+              "2": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "a JSON.stringify site hoists integer-like keys ahead of their insertion order",
+  "sources": [
+    "tokenizer.ts:258"
+  ]
+}

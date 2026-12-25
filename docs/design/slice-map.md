@@ -159,6 +159,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | Consumer | May use |
 |---|---|
 | `ChatCompletions`, `Messages` | `GenerativePipeline` (runner entry point only) |
+| `MessagesCountTokens` | `AnthropicMessagesProtocol` (validator, decoder, error encoder), `CopilotChatWire` (token-count payload), `ModelCatalog` (`capabilities.tokenizer`), `ModelResolution` (Messages-scope resolution). The pooled request buffer (`Kernel/Conversation/RequestBufferLease`) and the guard interface (`Kernel/InboundGuard/IRequestGuard`) are `Kernel` types, not slice edges |
 | `Responses` | `GenerativePipeline` (runner entry point only), `OpenAiChatProtocol` (`OpenAiErrorEncoder`) |
 | `ResponsesResources` | `OpenAiResponsesProtocol`, `CopilotResponsesWire`, `OpenAiChatProtocol` |
 | `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `UpstreamRecovery`, `RequestActivity` |

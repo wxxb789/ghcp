@@ -176,6 +176,10 @@ jobs:
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007c --thresholds docs/evidence/0007c-rewriter-number-hardening/count-thresholds.json
+      - name: Capture Goal 0007d filtered test counts
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007d --thresholds docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json
       - name: Capture Goal 0009 filtered test counts
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}

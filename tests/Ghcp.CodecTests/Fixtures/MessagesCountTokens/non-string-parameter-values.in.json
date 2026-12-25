@@ -1,0 +1,32 @@
+{
+  "model": "claude-sonnet-5.5",
+  "max_tokens": 256,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "name": "values",
+      "description": "Non-string values.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "description": "How many.",
+            "minimum": 1,
+            "exclusiveMaximum": 1e-7
+          },
+          "nested": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

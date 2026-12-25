@@ -1,0 +1,41 @@
+{
+  "model": "count-fixture-model",
+  "catalog": [
+    {
+      "id": "count-fixture-model",
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "chatBody": {
+    "model": "count-fixture-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "https://example.test/picture.png",
+              "detail": "low"
+            }
+          },
+          {
+            "type": "text",
+            "text": "describe"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "a plain URL image is enc(url) + 85 whatever its detail; no Anthropic input carries a URL image",
+  "sources": [
+    "tokenizer.ts:90-96"
+  ]
+}

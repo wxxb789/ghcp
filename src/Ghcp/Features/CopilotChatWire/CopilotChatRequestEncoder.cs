@@ -8,9 +8,12 @@ namespace Ghcp.Features.CopilotChatWire;
 /// <summary>Projects a borrowed conversation into an owned Chat request and upstream context.</summary>
 public static partial class CopilotChatRequestEncoder
 {
-    public static CopilotChatEncodedRequest Encode(ConversationRequest request)
+    public static CopilotChatEncodedRequest Encode(
+        ConversationRequest request,
+        CopilotChatEncoderMode mode = CopilotChatEncoderMode.Normal)
     {
         RequireExpressible(request);
+        bool shaped = mode == CopilotChatEncoderMode.Normal;
 
         var effects = new List<string>(request.Extensions.Fields.Length);
         foreach (ConversationExtension extension in request.Extensions.Fields)
@@ -45,7 +48,7 @@ public static partial class CopilotChatRequestEncoder
         bool hasImage = false;
         for (int index = 0; index < messages.Count; index++)
         {
-            hasImage |= WriteMessage(writer, messages[index], checkpoints.OnMessage(index), effects);
+            hasImage |= WriteMessage(writer, messages[index], shaped && checkpoints.OnMessage(index), effects);
         }
 
         writer.WriteEndArray();
@@ -72,7 +75,7 @@ public static partial class CopilotChatRequestEncoder
         WriteOptionalText(writer, "user", request.Metadata.User);
         if (request.Tools is { } declarations)
         {
-            WriteTools(writer, declarations, checkpoints, effects);
+            WriteTools(writer, declarations, checkpoints, shaped, effects);
         }
 
         if (request.ToolChoice is { } choice)
@@ -81,7 +84,7 @@ public static partial class CopilotChatRequestEncoder
         }
 
         WriteReasoning(writer, request, effects);
-        if (CopilotChatRequestShaping.StreamOptions(request.Streaming.Stream) is { } streamOptions)
+        if (shaped && CopilotChatRequestShaping.StreamOptions(request.Streaming.Stream) is { } streamOptions)
         {
             WriteShapingValue(writer, CopilotChatRequestShaping.StreamOptionsKey, streamOptions);
         }
@@ -98,6 +101,7 @@ public static partial class CopilotChatRequestEncoder
         Utf8JsonWriter writer,
         ConversationToolDeclaration[] declarations,
         CopilotChatRequestShaping.ChatCacheCheckpoints checkpoints,
+        bool shaped,
         List<string> effects)
     {
         writer.WriteStartArray("tools");
@@ -117,7 +121,7 @@ public static partial class CopilotChatRequestEncoder
             writer.WritePropertyName("parameters");
             tool.ParametersSchema.WriteTo(writer);
             writer.WriteEndObject();
-            if (checkpoints.OnTool(index))
+            if (shaped && checkpoints.OnTool(index))
             {
                 WriteShapingValue(writer, CopilotChatRequestShaping.CacheControlKey, CopilotChatRequestShaping.CacheControl);
             }
@@ -190,7 +194,11 @@ public static partial class CopilotChatRequestEncoder
         WriteNumber(writer, CopilotChatRequestShaping.ThinkingBudgetKey, wireBudget);
     }
 
-    private static void RequireExpressible(ConversationRequest request)
+    /// <summary>
+    /// The IR features Chat cannot carry. The translated request path raises them here; the count route
+    /// strips what it can count first and calls this itself, so both share one precedence list.
+    /// </summary>
+    internal static void RequireExpressible(ConversationRequest request)
     {
         if (request.OutputFormat is not null)
         {

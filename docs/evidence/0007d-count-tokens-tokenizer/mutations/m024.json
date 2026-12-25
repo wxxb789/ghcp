@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "838e17b713a8e924161bfc19fdb23ab07e761e17",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/TokenizerTests/* --report-trx --report-trx-filename m024.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs",
+  "line": 139,
+  "old": "    private static bool UnreachableInTheReference(string line) => line.StartsWith(\"77u/\", StringComparison.Ordinal);",
+  "new": "    private static bool UnreachableInTheReference(string line) => false;"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs",
+  "line": 139
+ }
+}

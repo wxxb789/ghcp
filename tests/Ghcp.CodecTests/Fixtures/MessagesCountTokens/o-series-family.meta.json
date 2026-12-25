@@ -1,0 +1,23 @@
+{
+  "model": "o3-mini",
+  "catalog": [
+    {
+      "id": "o3-mini",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "an o-series id infers the gpt family and the gpt factor",
+  "sources": [
+    "core/capi/profile.ts:43-54"
+  ]
+}

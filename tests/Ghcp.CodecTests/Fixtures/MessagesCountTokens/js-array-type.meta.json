@@ -1,0 +1,49 @@
+{
+  "model": "count-fixture-model",
+  "catalog": [
+    {
+      "id": "count-fixture-model",
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "chatBody": {
+    "model": "count-fixture-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "hello"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "nullable",
+          "description": "Array type.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "`${paramType}` on an array joins its items with a comma",
+  "sources": [
+    "tokenizer.ts:211"
+  ]
+}

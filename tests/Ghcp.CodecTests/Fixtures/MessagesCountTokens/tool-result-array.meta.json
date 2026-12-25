@@ -1,0 +1,24 @@
+{
+  "model": "claude-sonnet-5.5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "a tool_result array splits into a tool message plus a user message",
+  "sources": [
+    "plan-builder.ts:49-180",
+    "anthropic-normalizer.ts:88"
+  ]
+}

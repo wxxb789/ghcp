@@ -1,0 +1,24 @@
+{
+  "model": "claude-sonnet-5.5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "sameCountAs": "probe-gpt41-hello",
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "a format is accepted and contributes nothing: the count equals the body without output_config",
+  "sources": [
+    "count-tokens-handler.ts:64-77"
+  ]
+}

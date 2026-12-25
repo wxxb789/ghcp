@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "838e17b713a8e924161bfc19fdb23ab07e761e17",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/MessagesCountTokensTests/* --report-trx --report-trx-filename m006.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
+  "line": 138,
+  "old": "            if (name.StartsWith(\"mcp__\", StringComparison.Ordinal))",
+  "new": "            if (!name.StartsWith(\"mcp__\", StringComparison.Ordinal))"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
+  "line": 138
+ }
+}

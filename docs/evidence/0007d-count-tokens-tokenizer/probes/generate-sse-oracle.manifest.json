@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0007d-count-tokens-tokenizer.md",
+    "docs/evidence/0007d-count-tokens-tokenizer.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/sse/manifest.json",
+      "sha256": "71c9b8e8920aa0ed4b1b6764914c349905c362af9d95754f1a4f853995e31425"
+    }
+  ]
+}

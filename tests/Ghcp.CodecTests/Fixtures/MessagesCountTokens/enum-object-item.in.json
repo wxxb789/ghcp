@@ -1,0 +1,33 @@
+{
+  "model": "claude-sonnet-5.5",
+  "max_tokens": 256,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "name": "pick",
+      "description": "Object enum.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "shape": {
+            "type": "string",
+            "description": "Shape.",
+            "enum": [
+              {
+                "kind": "square"
+              },
+              {
+                "kind": "round"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

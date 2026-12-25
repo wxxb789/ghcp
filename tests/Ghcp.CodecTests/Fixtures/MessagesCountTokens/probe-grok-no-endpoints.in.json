@@ -1,0 +1,9 @@
+{
+  "model": "grok-code-fast-1",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

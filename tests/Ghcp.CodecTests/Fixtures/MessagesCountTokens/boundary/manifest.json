@@ -1,0 +1,630 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "cells": 39,
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-1e300.in.json",
+      "sha256": "dc9cb1e5e36d9e2d12e83741201988d8d92d0df1cfc335a46d7ab0176c0c716e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-1e300.oracle.json",
+      "sha256": "06e95b3a94b1f1572396df0762a79946b9427dc54d57e31007a1b5a200d4ac70"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-1e300.error.json",
+      "sha256": "06e95b3a94b1f1572396df0762a79946b9427dc54d57e31007a1b5a200d4ac70"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-1e300.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-absent.in.json",
+      "sha256": "2d3679eab69efd2982ff4f7e1b97577a305e176a122adac5e6df289d15e3e159"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-absent.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-absent.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-absent.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-fraction.in.json",
+      "sha256": "087bb7b5fcabeb4ef45f58cd1610d4e34da50870f53496f4bd473ca6f640884a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-fraction.oracle.json",
+      "sha256": "849a099c9f44725ec6668c96dea775b55149cd27f7b461299786bd8d04d5bb12"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-fraction.error.json",
+      "sha256": "849a099c9f44725ec6668c96dea775b55149cd27f7b461299786bd8d04d5bb12"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-fraction.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-max.in.json",
+      "sha256": "dfe25703f159ad7f16498e7ef49801ebd6fb855e77069ddcd6a9cdbd8f232a11"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-max.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-max.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-max.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-max-plus-one.in.json",
+      "sha256": "15bcc1164fe9e4b7a1f17541cb885af336a4b887df885c5c72678da507f5867a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-max-plus-one.oracle.json",
+      "sha256": "06e95b3a94b1f1572396df0762a79946b9427dc54d57e31007a1b5a200d4ac70"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-max-plus-one.error.json",
+      "sha256": "06e95b3a94b1f1572396df0762a79946b9427dc54d57e31007a1b5a200d4ac70"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-max-plus-one.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-1e300.in.json",
+      "sha256": "68bc5c54505ae77d82f6433a2e66762b94261258dff5e8217a0b9b9a99085b2f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-1e300.oracle.json",
+      "sha256": "415c9a402ad18533db9bf8644246fe766247d4d59c0ae38f8f8c989fc0e55b33"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-1e300.error.json",
+      "sha256": "415c9a402ad18533db9bf8644246fe766247d4d59c0ae38f8f8c989fc0e55b33"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-1e300.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-max.in.json",
+      "sha256": "80a6a7bfba05e4e0dea8e50a3be0bec8066a4aa669176da3d92a22aaaba1d235"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-max.oracle.json",
+      "sha256": "e17e304ce9099323578fc206c5a6f8413a84d9334986e48401fa7bc7d8430d81"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-max.error.json",
+      "sha256": "e17e304ce9099323578fc206c5a6f8413a84d9334986e48401fa7bc7d8430d81"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-max.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-max-minus-one.in.json",
+      "sha256": "61d73ffe8bab083d8357bf04dd612d6fa5f77855d19f2730e593fff84447672b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-max-minus-one.oracle.json",
+      "sha256": "415c9a402ad18533db9bf8644246fe766247d4d59c0ae38f8f8c989fc0e55b33"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-max-minus-one.error.json",
+      "sha256": "415c9a402ad18533db9bf8644246fe766247d4d59c0ae38f8f8c989fc0e55b33"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-max-minus-one.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-one.in.json",
+      "sha256": "e3394048ff428d807e00c72f446994351b4e63e4b059a17da4f5bade59c267c6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-one.oracle.json",
+      "sha256": "e17e304ce9099323578fc206c5a6f8413a84d9334986e48401fa7bc7d8430d81"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-one.error.json",
+      "sha256": "e17e304ce9099323578fc206c5a6f8413a84d9334986e48401fa7bc7d8430d81"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-one.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-zero.in.json",
+      "sha256": "053dbbf3e69682af6d4815ec9f9f959784a50df5d41a24004dc8d06e98605e8e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-zero.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-zero.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-neg-zero.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-null.in.json",
+      "sha256": "02f8c0e0319fa5c0039f03b6175a321ba6b4eee006d770a7aeb453561334ab4a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-null.oracle.json",
+      "sha256": "558ea9ed01a377a6659c14822eec7662e5f3f6075c8208a36f10a5ebc80b6d2c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-null.error.json",
+      "sha256": "558ea9ed01a377a6659c14822eec7662e5f3f6075c8208a36f10a5ebc80b6d2c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-null.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-one.in.json",
+      "sha256": "0cdd029808be6aec2c4baafef3efd8eec2fbdc8b7cabd9e432dd716bc99a59c6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-one.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-one.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-one.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-zero.in.json",
+      "sha256": "053dbbf3e69682af6d4815ec9f9f959784a50df5d41a24004dc8d06e98605e8e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-zero.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-zero.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/max-tokens-zero.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-1e300.in.json",
+      "sha256": "a42dbd03cc81f1bcaa4cc5348226a2b27bf8a87bb725aa37df8bd3a7af765829"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-1e300.oracle.json",
+      "sha256": "8c4f6b3c99b07044b4313f4b155289970c7232a83b7750e6da9592b6d4d87d7a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-1e300.error.json",
+      "sha256": "8c4f6b3c99b07044b4313f4b155289970c7232a83b7750e6da9592b6d4d87d7a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-1e300.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-absent.in.json",
+      "sha256": "2d3679eab69efd2982ff4f7e1b97577a305e176a122adac5e6df289d15e3e159"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-absent.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-absent.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-absent.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-fraction.in.json",
+      "sha256": "7d1d90a22058f9d0b0f52db93a97804d61646e1e025e6d2d705ca36e774f53c8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-fraction.oracle.json",
+      "sha256": "3beaf9ecb8041c4f01896025234d203978ada482ba00e4fe741baf31c5e2b328"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-fraction.error.json",
+      "sha256": "3beaf9ecb8041c4f01896025234d203978ada482ba00e4fe741baf31c5e2b328"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-fraction.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-max.in.json",
+      "sha256": "84b6cece40d63d28b717a2593843b49a4f5a3d14f306038826d9d075ba2161f6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-max.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-max.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-max.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-max-plus-one.in.json",
+      "sha256": "e5836969787f6c05cb74d54eca625f3d557bc3c9c72a91d019b58e596ad74668"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-max-plus-one.oracle.json",
+      "sha256": "8c4f6b3c99b07044b4313f4b155289970c7232a83b7750e6da9592b6d4d87d7a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-max-plus-one.error.json",
+      "sha256": "8c4f6b3c99b07044b4313f4b155289970c7232a83b7750e6da9592b6d4d87d7a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-max-plus-one.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-1e300.in.json",
+      "sha256": "f84c78cb1846ce6faaafe28296790e9624144de8d69890f19776924cb3f26287"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-1e300.oracle.json",
+      "sha256": "3ac9451ee9d0230c094b4fdfed6441913e583ca3b1c4cc9e9906258cf70440b6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-1e300.error.json",
+      "sha256": "3ac9451ee9d0230c094b4fdfed6441913e583ca3b1c4cc9e9906258cf70440b6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-1e300.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-max.in.json",
+      "sha256": "b242a2dd463dc2a52477316c4320240c9bd0e9d6a403f0e3d53f50c4ca938841"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-max.oracle.json",
+      "sha256": "b7e21b35a7d0b49695759d5fccebc01e16ef89ea1984ebdcfaaecac37877410c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-max.error.json",
+      "sha256": "b7e21b35a7d0b49695759d5fccebc01e16ef89ea1984ebdcfaaecac37877410c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-max.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-max-minus-one.in.json",
+      "sha256": "b4d18444fa63c051cbe8974bcbc6b3a127d230217a06a8966ad2ed66c802bbdc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-max-minus-one.oracle.json",
+      "sha256": "3ac9451ee9d0230c094b4fdfed6441913e583ca3b1c4cc9e9906258cf70440b6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-max-minus-one.error.json",
+      "sha256": "3ac9451ee9d0230c094b4fdfed6441913e583ca3b1c4cc9e9906258cf70440b6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-max-minus-one.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-one.in.json",
+      "sha256": "3c2e7876906a2f72fb7d1b4d3175e07654dc6603688667a051a11c50cbb6745d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-one.oracle.json",
+      "sha256": "b7e21b35a7d0b49695759d5fccebc01e16ef89ea1984ebdcfaaecac37877410c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-one.error.json",
+      "sha256": "b7e21b35a7d0b49695759d5fccebc01e16ef89ea1984ebdcfaaecac37877410c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-one.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-zero.in.json",
+      "sha256": "90bc8e0ac18dbf59e760f1a730015c1dfbec0380c813ffb2615ff283eef5c3b6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-zero.oracle.json",
+      "sha256": "b7e21b35a7d0b49695759d5fccebc01e16ef89ea1984ebdcfaaecac37877410c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-zero.error.json",
+      "sha256": "b7e21b35a7d0b49695759d5fccebc01e16ef89ea1984ebdcfaaecac37877410c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-neg-zero.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-null.in.json",
+      "sha256": "b3d2b24a3ad934f35ed47a3f07f16a921615ac94b8c71fd5f3fa4d0e52ffd017"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-null.oracle.json",
+      "sha256": "3baa85f5bcec000dc2c45bed1a50017eda67f800337b269eb2d6c859efeee58b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-null.error.json",
+      "sha256": "3baa85f5bcec000dc2c45bed1a50017eda67f800337b269eb2d6c859efeee58b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-null.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-one.in.json",
+      "sha256": "61fa6a2a6f37dde8a5a5a1b943cc99a1acdac89611533fb6002ddf55fb0f7b34"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-one.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-one.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-one.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-zero.in.json",
+      "sha256": "90bc8e0ac18dbf59e760f1a730015c1dfbec0380c813ffb2615ff283eef5c3b6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-zero.oracle.json",
+      "sha256": "b7e21b35a7d0b49695759d5fccebc01e16ef89ea1984ebdcfaaecac37877410c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-zero.error.json",
+      "sha256": "b7e21b35a7d0b49695759d5fccebc01e16ef89ea1984ebdcfaaecac37877410c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/top-k-zero.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-1e300.in.json",
+      "sha256": "319a6e43f995bf7e00e594784ea7e6527d17bbdb620fe7c1d364c0fc9fc84436"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-1e300.oracle.json",
+      "sha256": "6eba0008a065bc7fb83695bb38bd60c47b5817441897a3f84b5eaff3e5450be1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-1e300.error.json",
+      "sha256": "6eba0008a065bc7fb83695bb38bd60c47b5817441897a3f84b5eaff3e5450be1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-1e300.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-absent.in.json",
+      "sha256": "4031c78bc1fa4b718cb9493e3ae9e9e662edd7dd278e56a7b8832133aaab9930"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-absent.oracle.json",
+      "sha256": "d55f0b5619862461ca33ce586cf14316286ef03165a7137fbba9d169960cc355"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-absent.error.json",
+      "sha256": "d55f0b5619862461ca33ce586cf14316286ef03165a7137fbba9d169960cc355"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-absent.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-fraction.in.json",
+      "sha256": "d94bbc083df2086b28012e1720957031171f3f9e93d262be5b8216dcb1e8926a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-fraction.oracle.json",
+      "sha256": "d105bdc7b1c305426ac9fe39a4ea1257e47921225aa1459472951873ccd5adea"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-fraction.error.json",
+      "sha256": "d105bdc7b1c305426ac9fe39a4ea1257e47921225aa1459472951873ccd5adea"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-fraction.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-max.in.json",
+      "sha256": "174eefa1ad57841b1b24f39bd154716312ba02a7abe36965580d3646ee3fa1cf"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-max.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-max.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-max.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-max-plus-one.in.json",
+      "sha256": "621e0fc6e1e4845fc990eee37535a030a1c407a6e111468cb23630546bad38c8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-max-plus-one.oracle.json",
+      "sha256": "6eba0008a065bc7fb83695bb38bd60c47b5817441897a3f84b5eaff3e5450be1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-max-plus-one.error.json",
+      "sha256": "6eba0008a065bc7fb83695bb38bd60c47b5817441897a3f84b5eaff3e5450be1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-max-plus-one.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-1e300.in.json",
+      "sha256": "a7118f5adcdc55a77afbc3ee702d5c1410b90aa0bbf457a57d4587e44967d3ae"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-1e300.oracle.json",
+      "sha256": "703aa0fcb34ef1bee91c09ab056897c9760c8a560e1f7194222feecb53c68679"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-1e300.error.json",
+      "sha256": "703aa0fcb34ef1bee91c09ab056897c9760c8a560e1f7194222feecb53c68679"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-1e300.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-max.in.json",
+      "sha256": "f87c37152b9668869a888b25c68d7ad98dfae95f3c1e434235b259f8b2855f34"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-max.oracle.json",
+      "sha256": "119331005768840f44094cc6a9b1f98658916a544fc649a4eec08a67f488da69"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-max.error.json",
+      "sha256": "119331005768840f44094cc6a9b1f98658916a544fc649a4eec08a67f488da69"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-max.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-max-minus-one.in.json",
+      "sha256": "d5b9a4a4a887ed5d1947e9e42e243164b0091665bd3faeb00fb419586a3c2aeb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-max-minus-one.oracle.json",
+      "sha256": "703aa0fcb34ef1bee91c09ab056897c9760c8a560e1f7194222feecb53c68679"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-max-minus-one.error.json",
+      "sha256": "703aa0fcb34ef1bee91c09ab056897c9760c8a560e1f7194222feecb53c68679"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-max-minus-one.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-one.in.json",
+      "sha256": "55fabcdf77e0d6a75683aac0f048f6ceb7f96689a1edfd1d90cdb33438d97ee1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-one.oracle.json",
+      "sha256": "119331005768840f44094cc6a9b1f98658916a544fc649a4eec08a67f488da69"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-one.error.json",
+      "sha256": "119331005768840f44094cc6a9b1f98658916a544fc649a4eec08a67f488da69"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-one.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-zero.in.json",
+      "sha256": "6fe032f42f867bb2679717197b3865b8535f67b87b9dac87da2ae42532c71dd1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-zero.oracle.json",
+      "sha256": "119331005768840f44094cc6a9b1f98658916a544fc649a4eec08a67f488da69"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-zero.error.json",
+      "sha256": "119331005768840f44094cc6a9b1f98658916a544fc649a4eec08a67f488da69"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-neg-zero.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-null.in.json",
+      "sha256": "87e272be63d955d3b064aea3a9d48766d1583f2ec26bcc5b9d396b8309103d8d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-null.oracle.json",
+      "sha256": "8714ac6daf9e3f57f620f57650090c4f424be2f5288227615c552bfdce6d1d15"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-null.error.json",
+      "sha256": "8714ac6daf9e3f57f620f57650090c4f424be2f5288227615c552bfdce6d1d15"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-null.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-one.in.json",
+      "sha256": "4b83431d27bd435b99226b688c47b3f3de35a67a65d1ccd313db6c3a6100d82c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-one.oracle.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-one.error.json",
+      "sha256": "12b34da73b0c67a0319e6eddbd3582af66e3b558b4d44e4a6860e0cec20d726f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-one.meta.json",
+      "sha256": "3b6ff93972e555159b83a5f6bc6e23eea5914aab3dc47d362465fb0d7f5ba8ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-zero.in.json",
+      "sha256": "6fe032f42f867bb2679717197b3865b8535f67b87b9dac87da2ae42532c71dd1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-zero.oracle.json",
+      "sha256": "119331005768840f44094cc6a9b1f98658916a544fc649a4eec08a67f488da69"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-zero.error.json",
+      "sha256": "119331005768840f44094cc6a9b1f98658916a544fc649a4eec08a67f488da69"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/boundary/thinking-budget-zero.meta.json",
+      "sha256": "446f799527e97668b9f33ea2cc6fedc27438a2b5a4d2796bcddcf81b7b219743"
+    }
+  ]
+}

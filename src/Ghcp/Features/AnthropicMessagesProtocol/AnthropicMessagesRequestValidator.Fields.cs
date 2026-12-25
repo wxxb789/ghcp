@@ -491,8 +491,8 @@ public sealed partial class AnthropicMessagesRequestValidator
         }
     }
 
-    private static void ValidateMaxTokens(JsonRewriteNode root, List<Issue> issues) =>
-        ValidateInteger(root.FindProperty("max_tokens"), ["max_tokens"], required: true, positive: false, nonnegative: true, issues);
+    private static void ValidateMaxTokens(JsonRewriteNode root, List<Issue> issues, bool required) =>
+        ValidateInteger(root.FindProperty("max_tokens"), ["max_tokens"], required, positive: false, nonnegative: true, issues);
 
     private static void ValidateServiceTier(JsonRewriteNode root, List<Issue> issues)
     {

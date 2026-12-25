@@ -1,0 +1,12 @@
+{
+  "note": "a data-less retry frame dispatches under fetch-event-stream and is dropped by both tiers",
+  "frames": [
+    {
+      "retry": 5,
+      "data": ""
+    }
+  ],
+  "unprojectable": false,
+  "translated": true,
+  "translatedEvents": []
+}

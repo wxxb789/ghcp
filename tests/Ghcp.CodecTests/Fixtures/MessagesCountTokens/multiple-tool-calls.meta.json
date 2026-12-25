@@ -1,0 +1,24 @@
+{
+  "model": "claude-sonnet-5.5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "assertPayloadShape": true,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "two tool calls add two init overheads and one end overhead",
+  "sources": [
+    "tokenizer.ts:56-66"
+  ]
+}

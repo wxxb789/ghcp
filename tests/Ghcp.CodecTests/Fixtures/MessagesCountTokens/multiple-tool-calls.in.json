@@ -1,0 +1,72 @@
+{
+  "model": "claude-sonnet-5.5",
+  "max_tokens": 256,
+  "messages": [
+    {
+      "role": "user",
+      "content": "call two tools"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "call_a",
+          "name": "first",
+          "input": {
+            "n": 1
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "call_b",
+          "name": "second",
+          "input": {
+            "s": "x"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "call_a",
+          "content": "one"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "call_b",
+          "content": "two"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "first",
+      "description": "First tool.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "second",
+      "description": "Second tool.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}
