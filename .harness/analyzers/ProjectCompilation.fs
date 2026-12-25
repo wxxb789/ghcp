@@ -647,16 +647,14 @@ module ProjectCompilation =
     let private hostFinding (project: ProjectPlan) (ex: exn) =
         { Rule = "SCAN.host"; Path = project.RelativePath; Line = 0; Message = ex.Message }
 
-    /// Semantic models are retained for the cells a scan compiles; other cells keep their
-    /// compilations but drop the models so their memory is not held across unrelated scans.
-    let retainSemanticModels (projects: ProjectPlan list) =
-        let keep = HashSet<string * string>()
-        for project in projects do keep.Add(project.Configuration, project.Rid) |> ignore
+    /// Semantic models live only for the chunk being consumed: they are dropped at request start
+    /// for unrelated cells and after a scan's chunk has been walked, while compilations stay cached.
+    let private clearModelsWhere (shouldClear: (string * string) -> bool) (collect: bool) =
         let cleared =
             lock cacheGate (fun () ->
                 let mutable cleared = false
                 for cell in List.ofSeq cellProjects.Keys do
-                    if not (keep.Contains cell) then
+                    if shouldClear cell then
                         match cellProjects.TryGetValue cell with
                         | true, paths ->
                             for path in paths do
@@ -666,6 +664,31 @@ module ProjectCompilation =
                                 | _ -> ()
                         | false, _ -> ()
                 cleared)
+        if cleared && collect then HostMemory.collectGarbage ()
+
+    let retainSemanticModels (projects: ProjectPlan list) =
+        let keep = HashSet<string * string>()
+        for project in projects do keep.Add(project.Configuration, project.Rid) |> ignore
+        clearModelsWhere (fun cell -> not (keep.Contains cell)) true
+
+    /// FCS project checks need several GiB; drop every cached Roslyn cell before they run so the
+    /// scrape request does not stack on top of the C# matrix.
+    let clearCompilationCache () =
+        let cleared =
+            lock cacheGate (fun () ->
+                let hadCells = cellProjects.Count > 0
+                for cell in List.ofSeq cellProjects.Keys do
+                    match cellProjects.TryGetValue cell with
+                    | true, paths ->
+                        for path in paths do
+                            match compilationCache.TryGetValue(struct (path, fst cell, snd cell)) with
+                            | true, struct (_, built) when built.IsValueCreated -> built.Value.Models.Clear() |> ignore
+                            | _ -> ()
+                    | false, _ -> ()
+                compilationCache.Clear()
+                cachedCells.Clear()
+                cellProjects.Clear()
+                hadCells)
         if cleared then HostMemory.collectGarbage ()
 
     let private compileCell readFile readMetadata (fixtureByProject: Map<string, FixtureOverride list>) (projects: ProjectPlan list) =
@@ -798,6 +821,7 @@ module ProjectCompilation =
         seq {
             for chunkIndex in 0 .. chunks.Length - 1 do
                 let chunk = chunks.[chunkIndex]
+                let chunkCells = chunk |> List.choose fst |> Set.ofList
                 let future = HashSet<string * string>()
                 for cell, _ in chunks |> List.skip chunkIndex |> List.collect id do
                     cell |> Option.iter (fun key -> future.Add key |> ignore)
@@ -814,6 +838,7 @@ module ProjectCompilation =
                     let cell = compiled.[index]
                     compiled.[index] <- Unchecked.defaultof<CompilationSet>
                     yield cell
+                clearModelsWhere chunkCells.Contains (not plan.FixtureMode)
         }
 
     /// A source no cell compiled is a host problem, and only the last cell knows that no cell

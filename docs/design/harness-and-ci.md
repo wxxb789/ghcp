@@ -1035,9 +1035,11 @@ copies. Its logging reference comes from the runtime actually selected by FSI, i
 The child compiles the evaluated build matrix in bounded chunks of cells (configuration and RID, at
 most four concurrently) and runs a cell's guard rules before pulling the next cell. The persistent
 cache keeps at most eight project/build cells: one compilation per project and cell, with semantic
-models built lazily and reused across guards that compile the same matrix. A changed input replaces
-its own entry, cells beyond the cap are evicted and collected, and semantic models are cleared for
-cells outside the current scan; an edited file or fixture never leaves a second solution alive.
+models built lazily per chunk and dropped after that chunk's rules run, so only the active chunk
+holds models; an edited file or fixture never leaves a second solution alive. A changed input
+replaces its own entry, cells beyond the cap are evicted and collected, and semantic models are
+cleared for cells outside the current scan. The scrape scan drops the entire Roslyn cache before
+FCS checks its projects and scripts, so the two toolchains never stack.
 Fixture overlays compile only the affected project subgraph, are never cached, and are collected when
 the request ends. Metadata references are keyed by path and replaced when the file identity changes.
 The cross-cell facts the trust and banned-API rules need (allowlisted-symbol coverage and

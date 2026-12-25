@@ -8,8 +8,9 @@ module AnalyzerHostMemory =
 
     /// Budget for both peaks of the long-lived analyzer child over one gate `guards` run. On main
     /// the unbounded cache peaked at 11,364 MiB working set / 9,573 MiB private bytes; the fixed
-    /// host keeps at most eight project/build cells and measured 5,303 MiB / 5,278 MiB. 7 GiB is
-    /// that peak plus ~35% headroom for a newer Roslyn, an added project and the fixture corpus.
+    /// host keeps at most eight project/build cells, drops models after each chunk and clears the
+    /// cache before FCS, and measured 5,208 MiB / 4,913 MiB. 7 GiB is that peak plus ~35% headroom
+    /// for a newer Roslyn, an added project and the fixture corpus.
     [<Literal>]
     let BudgetBytes = 7_516_192_768L
 
