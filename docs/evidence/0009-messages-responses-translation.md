@@ -118,38 +118,49 @@ One mutation per run, the mutated line restored before the green run, both logs 
 
 ## Gate and CI
 
-`dotnet fsi build.fsx gate --json artifacts/gate.json` on head `9e73ab`-series: **22 of 26 checks PASS**,
-with `findings` empty. The four failures are host gaps, each named with its own evidence:
+`dotnet fsi build.fsx gate --json artifacts/gate.json` on head `6dd1779`: the build and guards groups
+are green except for the host gaps below, and the tests group's two failures are the same msal gap plus
+its AOT derivative.
 
 | Check | Host reason |
 |---|---|
 | `harness-compile` | the pinned .NET 10 SDK `10.0.405` is not installed on this host; `CI=true` refuses a substitute |
 | `self-test` (`dependency-guard.CL-7.prefix`, `.unsigned`, `.native-fixture`) | the audit/feed probes reach `api.nuget.org`; this host cannot (`dotnet fsi build.fsx msalruntime-fetch` reports `The SSL connection could not be established`) |
-| `test` (CodecTests) | 45 of 5341 fail, every one under `Ghcp.CodecTests.Platform.*`: `MsalRuntimeTestSupport.CachedImage` throws `Run msalruntime-fetch before the Windows tests`. That folder, its support type and `Ghcp.HostTests.MsalRuntimeProvisionerTests` are byte-identical to `origin/main`; the Host suite's single failure is `RealPinnedPackageInstallsWithProductionPinsAndVerifier` from the same family |
-| `test-aot` | the same 45 msal cases fail in both JIT and AOT, so the gate cannot read a `Completed` summary. The counters themselves are identical: `total 5341 / passed 5296 / failed 45` in `artifacts/test-results/test-aot/jit/jit.trx` and `.../aot/aot.trx` |
+| `test` (CodecTests) | 46 of 5347 fail, every one under `Ghcp.CodecTests.Platform.*`: `MsalRuntimeTestSupport.CachedImage` throws `Run msalruntime-fetch before the Windows tests`. That folder, its support type and `Ghcp.HostTests.MsalRuntimeProvisionerTests` are byte-identical to `origin/main`; the Host suite's single failure is `RealPinnedPackageInstallsWithProductionPinsAndVerifier` from the same family |
+| `test-aot` | the same msal cases fail in both JIT and AOT, so the gate cannot read a `Completed` summary |
 
 Everything this goal adds is green inside that run: `build`, `format`, `loc-guard`, `naming-guard`,
 `platform-guard`, `slice-deps-guard`, `workflow-guard`, `filetype-guard`, `lockfile-guard`,
 `dependency-guard`, `secret-log-guard`, `trust-guard`, `egress-guard`, `scrape-guard`, `banned-api`,
 `evidence-guard` (0 findings), `deprecated-field-guard`, `source-literal-guard` (adapter-count 0),
-`secrets`, `smoke` (44 checks) and `test-egress`.
+`secrets`, `smoke` (46 checks) and `test-egress`.
 
 **Filtered counts.** `trx-counts --capture` (run locally with `GITHUB_ACTIONS=true GITHUB_JOB=tier1`,
 the CI step's own environment) exits 0 and writes `artifacts/counts/0009/<project>/win-x64/`:
-12 Codec classes totalling **131** passed and `Ghcp.HostTests.MessagesResponsesParity` **9** passed;
+12 Codec classes totalling **137** passed and `Ghcp.HostTests.MessagesResponsesParity` **10** passed;
 `--capture` also fails on any executed class outside the requested filter, so these are the exact
 per-class counts of the contract table.
 
 **Publish.** `publish --rid win-x64`: `ghcp.exe` 15.98 MB, `ghcp-mock.exe` 10.99 MB,
 `ghcp-load.exe` 6.25 MB, **0 IL warnings** on each, `ghcp --version` exit 0.
 
-**Smoke.** `smoke --rid win-x64` passes 44/44, including
+**Smoke.** `smoke --rid win-x64` passes 46/46, including
 `messages-responses-only-translated` and `messages-chat-responses-translated`
-(status 200, `text/event-stream`, the S6 client event list, and the translated `/responses` body).
-The mock keys S6 off both fixture models so the Chat-and-Responses model streams the same frames;
-the earlier failure was the assertion (it demanded the absence of `temperature`, which the translator
-always writes) plus that missing second model key, not the product cell.
+(status 200, `text/event-stream`, the S6 client event list) and, for both, the
+`-upstream-body` case: the captured `/responses` body equals `upstream.responses.json` with only the
+`model` member differing. The mock keys S6 off both fixture models so the Chat-and-Responses model
+streams the same frames; the earlier failure was the assertion (it demanded the absence of
+`temperature`, which the translator always writes) plus that missing second model key, not the product.
 
-**AOT parity.** `test --aot` builds the NativeAOT test executable and runs it; the JIT and AOT TRX
-counter sets above are equal element for element. The only reason the check reports `FAIL` is the
-msal family failing in both runs on this host.
+**Guards.** `gate --group guards` on `6dd1779`: every guard PASS with `findings: []` except
+`self-test` (`dependency-guard.CL-7.prefix`, `.unsigned`, `.native-fixture`, the host's unfetchable
+msal package). The round-2 edits added two findings that were fixed before this run: `loc-guard`
+reported `CopilotResponsesRequestEncoder.cs` at 829 lines without a ratchet entry (the field writers
+moved to `CopilotResponsesRequestEncoder.Writer.cs`, 797 lines left) and `scrape-guard` reported
+`JsonSerializer.SerializeToElement` in `SmokeChat.fs` (the comparison now walks the parsed
+`JsonElement`s instead of re-serializing).
+
+**AOT parity.** `test --aot` on the `9e73ab`-series head: the JIT and AOT TRX counter sets were equal
+element for element (`total 5341 / passed 5296 / failed 45`), and the check reported `FAIL` only
+because the msal family fails in both runs on this host. Not re-run after the round-2 cases; CI's
+`test-aot` job is the authority for `6dd1779`.
