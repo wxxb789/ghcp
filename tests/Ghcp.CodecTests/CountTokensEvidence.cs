@@ -9,6 +9,7 @@ internal static class CountTokensEvidence
     internal const string PinnedCommit = "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f";
     internal const string Probes = "docs/evidence/" + Goal + "/probes";
     internal const string Fixtures = "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens";
+    internal const string Mutations = "docs/evidence/" + Goal + "/mutations";
 
     internal static string Root()
     {

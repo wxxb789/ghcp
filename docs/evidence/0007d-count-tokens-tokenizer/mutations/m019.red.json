@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"trx-counts.threshold-shape","passed":false,"notRun":false,"rule":"","ms":0,"rules":[],"detail":"duplicate=Some\n  \u0022Q:\\.tools\\.temp\\ghcp-selftest-trx-595330acd24740a080b0695ecdf280f8\\duplicate-thresholds.json: invalid or duplicate threshold for Ghcp.CodecTests/Sample\u0022 zero=None"}]}

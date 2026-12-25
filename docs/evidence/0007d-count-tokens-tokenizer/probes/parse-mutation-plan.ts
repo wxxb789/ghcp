@@ -60,17 +60,26 @@ const proofs = evidenceTables[0].slice(1).map(row => ({
   mutation: row[index('Mutation')].trim(),
 }))
 
+// `not run` requires a stated reason in the evidence's "Mutation proof limits" paragraph naming the id.
+const evidenceSource = readFileSync(resolve(run.root, `${evidence}.md`), 'utf8')
+const limits = evidenceSource.slice(
+  evidenceSource.indexOf('### Mutation proof limits'),
+  evidenceSource.indexOf('## Merger evidence'))
+if (limits === '') throw new Error('the evidence file must carry a Mutation proof limits paragraph')
+
 const plan: Array<{ area: string, entry: string, id: string, result: string }> = []
 const withoutRow = (entry: string, area: string) => {
   if (entry === '' || entry === '—' || entry === '(Part C) one legacy site reverted to ToString("0")') return
   const proof = proofs.find(item => item.mutation.includes(entry))
   const result = proof === undefined
     ? 'not run'
-    : proof.result !== 'red'
-      ? `invalid evidence result ${proof.result}`
-      : proof.red !== 'not run' && proof.green !== 'not run'
+    : proof.result === 'red'
+      ? proof.red !== 'not run' && proof.green !== 'not run'
         ? 'caught'
         : 'not run'
+      : proof.result === 'not run' && limits.includes(`**${proof.id}**`)
+        ? 'not run'
+        : `invalid evidence result ${proof.result}`
   plan.push({ area, entry, id: proof?.id ?? `missing-${plan.length + 1}`, result })
 }
 
