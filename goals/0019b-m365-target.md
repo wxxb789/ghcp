@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0013 and 0019 accepted
+Prerequisite: 0013a and 0013b and 0019 accepted
 Design: [canonical-ir section 2](../docs/design/canonical-ir.md) (targets orthogonal to wires), [security](../docs/design/security.md) (gates, allowlist),
 [slice-map](../docs/design/slice-map.md) (`M365BrokerCredential`, `M365Target`, `M365TargetGate`); D15-D17
 Parity rows: M365 target (endpoint allowlist, catalog at `<endpoint>/models`, Messages + Responses wires), M365 target gates,

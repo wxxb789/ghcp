@@ -136,7 +136,7 @@ src/Ghcp/
     # --- configuration ---
     GhcpConfiguration/                 GhcpOptions GhcpOptionsResolver GhcpConfigFile GhcpConfigKeyRegistry ConfigFileReader
                                        DnsHostname AccountRoutingSchema M365EndpointSchema IntegerArguments (0004)
-                                       ConfigFileStore (writer, 0013)
+                                       ConfigFileStore (writer, 0013b)
     # --- observability & dashboard ---
     RequestCorrelation/  RequestActivity/  RequestConsoleLog/  LoopbackCors/  DashboardAccessGuard/
     DashboardShell/                    DashboardAssetEndpoint DashboardAssetIndex (built from manifest resource names)

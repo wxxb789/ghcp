@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0013 accepted
+Prerequisite: 0013a and 0013b accepted
 Design: [canonical-ir section 2](../docs/design/canonical-ir.md) (dashboard N + M), [security](../docs/design/security.md),
 [harness-and-ci](../docs/design/harness-and-ci.md) (`ui-contract`), [performance](../docs/design/performance.md) (regression rule)
 Parity rows: request activity store, console request log, effect counters, quota projection, `x-request-id`, loopback CORS,
@@ -29,7 +29,7 @@ snapshots (`contract/dashboard/*.schema.json`). The TS client is generated from 
    - Every dashboard API response carries the five base headers, including `Cache-Control:
      no-store` (security.md).
    - CORS is loopback-only.
-   - Account API mutations run through the 0013 transaction.
+   - Account API mutations run through the 0013b transaction.
    - A redaction test confirms no fixture token, prompt or body string appears in any projection
      or log line.
    - `ui-contract --check` (schema snapshots only) passes, and fails on an induced contract drift

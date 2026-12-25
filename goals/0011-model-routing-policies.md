@@ -39,6 +39,6 @@ different wire, which needs all three wires from 0010 and the runner loop from 0
 2. **Judging artifact.** `build.fsx gate`.
 3. **Failure control.** Any other divergence from ghc-proxy's per-path behavior needs an entry in
    the parity-matrix delta list.
-4. **Out of scope.** Multi-account (0013).
+4. **Out of scope.** Multi-account (0013a, 0013b).
 5. **Evidence plan.** A key -> test table; the fallback scenario transcript.
 6. **Mergeable alone.** Yes.

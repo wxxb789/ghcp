@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0013 and 0019a accepted (may run in parallel with UI goals)
+Prerequisite: 0013a and 0013b and 0019a accepted (may run in parallel with UI goals)
 Design: [harness-and-ci](../docs/design/harness-and-ci.md) (`release.yml`, tiers), [security](../docs/design/security.md)
 Parity rows: `debug [--json]`, `selfcheck [--json]`, `start --claude-code/-c`, `--dump-failed-payloads/-D`
 / `DUMP_FAILED_PAYLOADS`, release binaries.
