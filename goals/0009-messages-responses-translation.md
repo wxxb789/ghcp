@@ -1,6 +1,6 @@
 # 0009 - Messages <-> Responses through the IR: carriers, structured output, stream guards
 
-Status: Ready (2026-12-25, contract lane r2).
+Status: Done (2026-12-26, PR #34).
 
 **Prerequisites, stated as they are today.**
 

@@ -43,6 +43,40 @@ public sealed class MessagesToResponsesProvenanceTests
             await Assert.That(File.Exists(full)).IsTrue().Because($"{manifest}: {path}");
             await Assert.That(MessagesToResponsesEvidence.Sha256(full)).IsEqualTo(sha).Because($"{manifest}: {path}");
         }
+
+        // A manifest's inputs (the goal and evidence narrative for `parse-mutation-plan.ts`) are pinned
+        // too, so a later edit to either file without re-running the probe fails here.
+        int inputManifests = 0;
+        foreach (string manifest in MessagesToResponsesEvidence.Manifests())
+        {
+            using JsonDocument document = MessagesToResponsesEvidence.ReadManifest(manifest);
+            if (!document.RootElement.TryGetProperty("inputs", out JsonElement inputs))
+            {
+                continue;
+            }
+
+            inputManifests++;
+            string name = Path.GetFileName(manifest);
+            string declared = string.Join(
+                ",",
+                inputs.EnumerateArray()
+                    .Select(entry => entry.GetProperty("path").GetString()!)
+                    .Order(StringComparer.Ordinal));
+            await Assert.That(declared).IsEqualTo(
+                "docs/evidence/0009-messages-responses-translation.md,goals/0009-messages-responses-translation.md")
+                .Because(name);
+            foreach (JsonElement entry in inputs.EnumerateArray())
+            {
+                string path = entry.GetProperty("path").GetString()!;
+                string full = MessagesToResponsesEvidence.Path(path);
+                await Assert.That(File.Exists(full)).IsTrue().Because($"{name}: {path}");
+                await Assert.That(MessagesToResponsesEvidence.Sha256(full))
+                    .IsEqualTo(entry.GetProperty("sha256").GetString()!)
+                    .Because($"{name}: {path}");
+            }
+        }
+
+        await Assert.That(inputManifests).IsGreaterThan(0);
     }
 
     [Test, Timeout(10_000)]

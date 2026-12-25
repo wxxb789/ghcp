@@ -178,7 +178,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0007c](../goals/0007c-rewriter-number-hardening.md) | Rewrite vocabulary, validator boundaries and existing number-path hardening | Done (PR #27) | 0007a |
 | [0007d](../goals/0007d-count-tokens-tokenizer.md) | Count tokens, tokenizer and Chat SSE field rule (was the 0007b stub) | Provisional (no Done-when yet) | 0007a, 0007c |
 | [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Done (PR #20) | 0005 |
-| [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Provisional | 0007a, 0008 |
+| [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Done | 0007a, 0008 |
 | [0010](../goals/0010-responses-chat-bridge.md) | Responses <-> Chat bridge, Chat -> Responses-only models, 3 x 3 table | Provisional | 0009 |
 | [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010, 0012 |
 | [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Done (PR #22) | 0006 |
