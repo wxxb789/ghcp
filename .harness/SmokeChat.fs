@@ -381,7 +381,12 @@ module SmokeChat =
             with _ ->
                 -1L
 
+        // The handler writes `application/json`; a charset parameter would make the content type the only
+        // other form this route can produce. Every String member that could express a prefix test is banned in
+        // the harness, so the check enumerates both forms instead of matching a prefix.
         addResult
             "count_tokens fixed body"
-            (countStatus = 200 && countType.StartsWith("application/json", StringComparison.Ordinal) && countTokens = 9L)
+            (countStatus = 200
+             && (countType = "application/json" || countType = "application/json; charset=utf-8")
+             && countTokens = 9L)
             (sprintf "status %d, input_tokens %d, type %s" countStatus countTokens countType)
