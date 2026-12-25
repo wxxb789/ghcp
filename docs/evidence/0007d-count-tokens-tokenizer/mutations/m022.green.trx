@@ -1,32 +1,32 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="8899150a-ad1f-4d1b-a24c-3ba3f614c31c" name="lhan@CPC-lhan-AWGGLB 2026-12-25 02:54:23.9199201" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-25T02:54:23.0366441Z" queuing="2026-12-25T02:54:23.0366441Z" start="2026-12-25T02:54:23.0366441Z" finish="2026-12-25T02:54:23.9206022Z" />
-  <TestSettings name="default" id="d33747fb-6f79-4c14-aa20-cb498fb384b2">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_02_54_23.9199201" />
+<TestRun id="a290aae3-4119-4650-a019-39d9f290b925" name="lhan@CPC-lhan-AWGGLB 2026-12-25 06:05:11.3073223" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-25T06:05:10.1009774Z" queuing="2026-12-25T06:05:10.1009774Z" start="2026-12-25T06:05:10.1009774Z" finish="2026-12-25T06:05:11.3083361Z" />
+  <TestSettings name="default" id="bc695bf9-2954-4b12-9763-3e99d95d7994">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_06_05_11.3073223" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="9f6bf871-b12d-463b-b6a1-3f8e55491410" testId="9bcb0ed5-d74a-9d6a-9700-c24f84ee5c04" testName="ProbeManifestsListTheirInputsAndOutputs" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0338485" startTime="2026-12-25T02:54:23.3266867+00:00" endTime="2026-12-25T02:54:23.3605352+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9f6bf871-b12d-463b-b6a1-3f8e55491410" />
-    <UnitTestResult executionId="31aaf19d-118d-4d0d-bc3b-e22e62f679f2" testId="2a07bd08-f71f-80e2-cdec-9292b9db59d6" testName="GeneratorClosureReachesThePinnedReference" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0258523" startTime="2026-12-25T02:54:23.3266951+00:00" endTime="2026-12-25T02:54:23.3525474+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="31aaf19d-118d-4d0d-bc3b-e22e62f679f2" />
-    <UnitTestResult executionId="f7d496c5-8fc1-4dc2-95e8-da5cb4989b9b" testId="1ef8904d-06de-c45c-cb41-0c1402725ff9" testName="EveryFixtureIsClaimedOnceWithItsSha256" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1733075" startTime="2026-12-25T02:54:23.3266698+00:00" endTime="2026-12-25T02:54:23.4999773+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f7d496c5-8fc1-4dc2-95e8-da5cb4989b9b" />
+    <UnitTestResult executionId="edf83050-11f0-4d3c-aad0-99e3056f31a9" testId="9bcb0ed5-d74a-9d6a-9700-c24f84ee5c04" testName="ProbeManifestsListTheirInputsAndOutputs" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0501717" startTime="2026-12-25T06:05:10.5469948+00:00" endTime="2026-12-25T06:05:10.5971665+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="edf83050-11f0-4d3c-aad0-99e3056f31a9" />
+    <UnitTestResult executionId="5502735b-e770-4288-88c0-8ab80cc23795" testId="2a07bd08-f71f-80e2-cdec-9292b9db59d6" testName="GeneratorClosureReachesThePinnedReference" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0330437" startTime="2026-12-25T06:05:10.5470381+00:00" endTime="2026-12-25T06:05:10.5800818+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5502735b-e770-4288-88c0-8ab80cc23795" />
+    <UnitTestResult executionId="44c41e07-1cce-48e4-95b2-e0e99bc32bd6" testId="1ef8904d-06de-c45c-cb41-0c1402725ff9" testName="EveryFixtureIsClaimedOnceWithItsSha256" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2414902" startTime="2026-12-25T06:05:10.5470436+00:00" endTime="2026-12-25T06:05:10.7885338+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="44c41e07-1cce-48e4-95b2-e0e99bc32bd6" />
   </Results>
   <TestDefinitions>
-    <UnitTest name="ProbeManifestsListTheirInputsAndOutputs" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="9bcb0ed5-d74a-9d6a-9700-c24f84ee5c04">
-      <Execution id="9f6bf871-b12d-463b-b6a1-3f8e55491410" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CountTokensProvenanceTests" name="ProbeManifestsListTheirInputsAndOutputs" />
+    <UnitTest name="ProbeManifestsListTheirInputsAndOutputs" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9bcb0ed5-d74a-9d6a-9700-c24f84ee5c04">
+      <Execution id="edf83050-11f0-4d3c-aad0-99e3056f31a9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CountTokensProvenanceTests" name="ProbeManifestsListTheirInputsAndOutputs" />
     </UnitTest>
-    <UnitTest name="GeneratorClosureReachesThePinnedReference" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="2a07bd08-f71f-80e2-cdec-9292b9db59d6">
-      <Execution id="31aaf19d-118d-4d0d-bc3b-e22e62f679f2" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CountTokensProvenanceTests" name="GeneratorClosureReachesThePinnedReference" />
+    <UnitTest name="GeneratorClosureReachesThePinnedReference" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2a07bd08-f71f-80e2-cdec-9292b9db59d6">
+      <Execution id="5502735b-e770-4288-88c0-8ab80cc23795" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CountTokensProvenanceTests" name="GeneratorClosureReachesThePinnedReference" />
     </UnitTest>
-    <UnitTest name="EveryFixtureIsClaimedOnceWithItsSha256" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="1ef8904d-06de-c45c-cb41-0c1402725ff9">
-      <Execution id="f7d496c5-8fc1-4dc2-95e8-da5cb4989b9b" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CountTokensProvenanceTests" name="EveryFixtureIsClaimedOnceWithItsSha256" />
+    <UnitTest name="EveryFixtureIsClaimedOnceWithItsSha256" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1ef8904d-06de-c45c-cb41-0c1402725ff9">
+      <Execution id="44c41e07-1cce-48e4-95b2-e0e99bc32bd6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CountTokensProvenanceTests" name="EveryFixtureIsClaimedOnceWithItsSha256" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="9bcb0ed5-d74a-9d6a-9700-c24f84ee5c04" executionId="9f6bf871-b12d-463b-b6a1-3f8e55491410" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="2a07bd08-f71f-80e2-cdec-9292b9db59d6" executionId="31aaf19d-118d-4d0d-bc3b-e22e62f679f2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="1ef8904d-06de-c45c-cb41-0c1402725ff9" executionId="f7d496c5-8fc1-4dc2-95e8-da5cb4989b9b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9bcb0ed5-d74a-9d6a-9700-c24f84ee5c04" executionId="edf83050-11f0-4d3c-aad0-99e3056f31a9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2a07bd08-f71f-80e2-cdec-9292b9db59d6" executionId="5502735b-e770-4288-88c0-8ab80cc23795" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1ef8904d-06de-c45c-cb41-0c1402725ff9" executionId="44c41e07-1cce-48e4-95b2-e0e99bc32bd6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />

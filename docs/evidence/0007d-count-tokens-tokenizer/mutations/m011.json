@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "commit": "4354beecfca9b9a55b416c0cad369b3bb0942010",
- "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -- --output detailed --treenode-filter '/*/*/MessagesCountTokensTests*/*' --report-trx --report-trx-filename m011.<color>.trx --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations",
+ "commit": "4a3fb9ee48e8a285b92ad6fafb87052153254ce8",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/MessagesCountTokensTests/* --report-trx --report-trx-filename m011.red.trx --output detailed",
  "mutation": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
   "line": 348,

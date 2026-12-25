@@ -1,7 +1,7 @@
 {
  "schema": 2,
- "commit": "f3654e7d5a95c7d9a91ea2773407c6bcf66aad0c",
- "command": "dotnet fsi build.fsx self-test --filter trx-counts.class-scope --json docs/evidence/0007d-count-tokens-tokenizer/mutations/{id}.{color}.json",
+ "commit": "4a3fb9ee48e8a285b92ad6fafb87052153254ce8",
+ "command": "dotnet fsi build.fsx self-test --filter trx-counts.class-scope --json <path>",
  "mutation": {
   "path": ".harness/TrxCounters.fs",
   "line": 451,
