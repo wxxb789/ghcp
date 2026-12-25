@@ -1,0 +1,24 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "container": "fixture-container",
+  "metadata": {
+    "user_id": "plain-fixture",
+    "fixture_extension": "kept"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "document",
+          "title": "Ignored title",
+          "source": {
+            "type": "text",
+            "data": "Fixture document text."
+          }
+        }
+      ]
+    }
+  ]
+}

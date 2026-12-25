@@ -1,0 +1,19 @@
+{
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "id": "cmp_fixture",
+      "type": "compaction",
+      "encrypted_content": "ZmFrZS1jb21wYWN0"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}

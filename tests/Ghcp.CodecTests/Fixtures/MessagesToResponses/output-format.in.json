@@ -1,0 +1,30 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "output_config": {
+    "format": {
+      "type": "json_schema",
+      "name": "fixture_schema",
+      "description": "A fixture schema.",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

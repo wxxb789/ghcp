@@ -1,0 +1,21 @@
+{
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": {
+    "user_id": "user_fixture_account_session_fixture"
+  },
+  "safety_identifier": "fixture",
+  "prompt_cache_key": "fixture",
+  "store": false,
+  "parallel_tool_calls": true
+}

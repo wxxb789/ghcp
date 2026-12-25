@@ -1,0 +1,13 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "output_config": {
+    "effort": "low"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "system": "You are a fixture.",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

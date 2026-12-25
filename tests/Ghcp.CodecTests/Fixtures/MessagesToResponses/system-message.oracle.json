@@ -1,0 +1,29 @@
+{
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "message",
+      "role": "system",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Fixture system message."
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}

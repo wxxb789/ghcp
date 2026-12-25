@@ -1,0 +1,22 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "system",
+      "content": [
+        {
+          "type": "tool_removal",
+          "tool": {
+            "type": "function",
+            "name": "lookup"
+          }
+        }
+      ]
+    }
+  ]
+}

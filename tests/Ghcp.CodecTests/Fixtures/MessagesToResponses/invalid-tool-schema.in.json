@@ -1,0 +1,15 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "tools": [
+    {
+      "name": "lookup"
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "stop_sequences": [
+    "END"
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

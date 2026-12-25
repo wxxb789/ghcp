@@ -21,6 +21,9 @@ internal static class JsonRewriteSerializer
         return buffer.WrittenSpan.ToArray();
     }
 
+    /// <summary>Write one node into a caller's writer, without the intermediate buffer copy.</summary>
+    internal static void Write(Utf8JsonWriter writer, JsonRewriteNode root) => WriteNode(writer, root);
+
     private static void WriteNode(Utf8JsonWriter writer, JsonRewriteNode node)
     {
         if (!node.Modified)

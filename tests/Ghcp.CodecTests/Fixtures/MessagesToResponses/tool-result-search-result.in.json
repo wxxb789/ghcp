@@ -1,0 +1,41 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_fixture",
+          "name": "lookup",
+          "input": {
+            "query": "fixture"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_fixture",
+          "content": [
+            {
+              "type": "search_result",
+              "source": "fixture-source",
+              "title": "Fixture title",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Fixture body."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

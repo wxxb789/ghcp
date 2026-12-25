@@ -1,0 +1,4 @@
+{
+  "lossy_field_ignored:container": 1,
+  "lossy_field_ignored:messages[*].content[*].title": 1
+}

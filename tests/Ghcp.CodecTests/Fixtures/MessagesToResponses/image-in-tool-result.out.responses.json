@@ -1,0 +1,33 @@
+{
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": [
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==",
+          "detail": "auto"
+        }
+      ],
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}

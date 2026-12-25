@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "body": {
+    "type": "error",
+    "error": {
+      "message": "Anthropic service_tier is not supported on the Responses execution path.",
+      "type": "translation_error",
+      "code": "unsupported_service_tier"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "Thinking...",
+          "signature": "cm1#ZmFrZS1jb21wYWN0@cmp_fixture"
+        }
+      ]
+    }
+  ]
+}

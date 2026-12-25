@@ -73,6 +73,7 @@ public static partial class AnthropicMessagesRequestDecoder
             ConversationPart[] resultParts = [];
             ConversationJson rawInput = default;
             ConversationJson? resultJson = null;
+            ConversationText? resultText = null;
             ConversationJson? definition = null;
             ConversationJson? cacheHint = null;
             bool? isError = null;
@@ -109,12 +110,23 @@ public static partial class AnthropicMessagesRequestDecoder
                         searchContent = ReadSearchContent(path);
                         break;
                     case "content" when result:
-                        resultParts = ReadPartSequence(validated.FindProperty("content")!, path + ".content[*]", stripMarkers: false);
+                        if (_reader.TokenType == JsonTokenType.String)
+                        {
+                            resultText = ReadText();
+                            resultParts = [new ConversationPart.TextPart(resultText.Value)];
+                        }
+                        else
+                        {
+                            resultParts = ReadPartSequence(
+                                validated.FindProperty("content")!, path + ".content[*]", stripMarkers: false);
+                        }
+
                         break;
                     case "content" when serverResult:
                         if (_reader.TokenType == JsonTokenType.String)
                         {
-                            resultParts = [new ConversationPart.TextPart(ReadText())];
+                            resultText = ReadText();
+                            resultParts = [new ConversationPart.TextPart(resultText.Value)];
                         }
                         else
                         {
@@ -183,7 +195,10 @@ public static partial class AnthropicMessagesRequestDecoder
                 "tool_addition" => new ConversationPart.ToolAdditionPart(name.GetValueOrDefault(), serverName, definition),
                 "tool_removal" => new ConversationPart.ToolRemovalPart(name.GetValueOrDefault(), serverName),
                 "tool_reference" => new ConversationPart.ToolReferencePart(name!.Value),
-                _ when result || serverResult => new ConversationPart.ToolResultPart(id, resultParts, isError, resultJson),
+                _ when result || serverResult => new ConversationPart.ToolResultPart(id, resultParts, isError, resultJson)
+                {
+                    ContentText = resultText,
+                },
                 _ => throw new JsonException("Unexpected Messages content block."),
             };
 

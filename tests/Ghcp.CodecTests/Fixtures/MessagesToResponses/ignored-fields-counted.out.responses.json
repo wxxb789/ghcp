@@ -1,0 +1,27 @@
+{
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Fixture document text."
+        }
+      ]
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": {
+    "user_id": "plain-fixture",
+    "fixture_extension": "kept"
+  },
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}

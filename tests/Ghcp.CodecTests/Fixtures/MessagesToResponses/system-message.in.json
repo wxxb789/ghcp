@@ -1,0 +1,19 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "system",
+      "content": [
+        {
+          "type": "text",
+          "text": "Fixture system message."
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

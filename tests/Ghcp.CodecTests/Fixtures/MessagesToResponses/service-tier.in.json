@@ -1,0 +1,11 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "service_tier": "auto",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

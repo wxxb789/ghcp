@@ -1,0 +1,19 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.4.5",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/matrix-rows.oracle.json",
+      "sha256": "913e460e49b34a559d87f1eff590197f8560e1ac858ed31a2c945b356b5d620d"
+    },
+    {
+      "path": "docs/evidence/0009-messages-responses-translation/probes/count-thresholds.oracle.json",
+      "sha256": "6a320c4a9fd1e8111f5ab0f0bebefbe576300998f4b742e014f00e253a34737b"
+    },
+    {
+      "path": "docs/evidence/0009-messages-responses-translation/count-thresholds.json",
+      "sha256": "6a320c4a9fd1e8111f5ab0f0bebefbe576300998f4b742e014f00e253a34737b"
+    }
+  ]
+}

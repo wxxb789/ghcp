@@ -1,0 +1,32 @@
+{
+  "matrixRow": {
+    "table": "policy",
+    "row": "apply_patch custom tool",
+    "outcome": "Exact"
+  },
+  "catalog": [
+    {
+      "id": "mock-responses-only",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {}
+      }
+    }
+  ],
+  "inboundHeaders": {
+    "content-type": "application/json"
+  },
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "upstreamCalls": 1,
+  "notApplicable": "the Messages validator treats type:\"custom\" as a function tool, so the Responses shim never applies"
+}

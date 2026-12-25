@@ -1,0 +1,775 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.4.5",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/system.in.json",
+      "sha256": "7154aefb2582ae4da10e60f17a50972b27b288160c0726241e57fa186dc94e1f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/system.oracle.json",
+      "sha256": "811e60df4b96c7e39b2fe7c99629eadc2e5f2801660934a40590e07f95576251"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/system.out.responses.json",
+      "sha256": "811e60df4b96c7e39b2fe7c99629eadc2e5f2801660934a40590e07f95576251"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/system.meta.json",
+      "sha256": "fa969b4af81e0b4cc7d171378eec5fa02db232f43817ea4cb2877272e2d1aa9d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-text.in.json",
+      "sha256": "362fced48d37d9362293568452a2afcde81716f108049ede9bb0847237e532aa"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-text.oracle.json",
+      "sha256": "51a3cecdadec65dcfcfa6daef432ad32a22f57a26e2f9bb869d36b5e539e8090"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-text.out.responses.json",
+      "sha256": "51a3cecdadec65dcfcfa6daef432ad32a22f57a26e2f9bb869d36b5e539e8090"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-text.meta.json",
+      "sha256": "121b341c5de260af40f7db0b3163338311cb2d99c63630a631f0b0cf34a736a8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-image.in.json",
+      "sha256": "0ca76f3fd8f46ab4499530285f1fc6ab7161f5d42ba574a4b0843a77f378f83d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-image.oracle.json",
+      "sha256": "a201d65565106c5444dfbef093d9a555852dc8b4353f55a1acbf0727e056b23a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-image.out.responses.json",
+      "sha256": "a201d65565106c5444dfbef093d9a555852dc8b4353f55a1acbf0727e056b23a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-image.meta.json",
+      "sha256": "4397632e51eb6288bc03338f42a8c139077a0e277474e6f73708f19f856d266f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-tool-result.in.json",
+      "sha256": "17a7e340fefe4aa4d6be7f6421480f6b2fa6017d21ca02aceb1a6dba4a515998"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-tool-result.oracle.json",
+      "sha256": "e9fad6b3db9c098f7eef486c9856e7908491e89383e991009dda926fee0e82ec"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-tool-result.out.responses.json",
+      "sha256": "e9fad6b3db9c098f7eef486c9856e7908491e89383e991009dda926fee0e82ec"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-tool-result.meta.json",
+      "sha256": "034791529f8220dc56c4128cd82abd26a75fb99a746da99a93d7efb78f2ff4db"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-search-result.in.json",
+      "sha256": "11b251c9823d78124b4998feb44bac157ae5009ea7843372a21820f4802a216f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-search-result.oracle.json",
+      "sha256": "1c5b54c464e41527778f5cf38b6363cedc816ea2196e34e60373eb1f2888305c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-search-result.out.responses.json",
+      "sha256": "1c5b54c464e41527778f5cf38b6363cedc816ea2196e34e60373eb1f2888305c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-search-result.effects.json",
+      "sha256": "381d44bb1c48caa09a436299d2b14c139f95a2620d594cd6f348d240aa100f2a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-search-result.meta.json",
+      "sha256": "26b6a38d0a0ac04bda2f543575d782d1bebc9dde891d33f9272dcdbb4150bffb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-result-search-result.in.json",
+      "sha256": "7a5bf7b7b228c79faf77fe7d77c6839996845bfd0c23cf0912d85594d44ee2a0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-result-search-result.oracle.json",
+      "sha256": "c3d8f2a51071ed32ab5b7a17a099f0356ba5c5987565d17391b94e673365f5a1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-result-search-result.out.responses.json",
+      "sha256": "c3d8f2a51071ed32ab5b7a17a099f0356ba5c5987565d17391b94e673365f5a1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-result-search-result.effects.json",
+      "sha256": "381d44bb1c48caa09a436299d2b14c139f95a2620d594cd6f348d240aa100f2a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-result-search-result.meta.json",
+      "sha256": "03060cc74ea7c7ee507aa4499984858628e8a640d44073e723781d9e3a9e2570"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-text.in.json",
+      "sha256": "2da52e683e1aab4e4658d3eb6eca7d64033d5e5517ac1041574e636d678bbac3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-text.oracle.json",
+      "sha256": "744440e93af1440960d488e7c9fa4ae6ef76d6dd98807da8a1a6e2a935c95744"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-text.out.responses.json",
+      "sha256": "744440e93af1440960d488e7c9fa4ae6ef76d6dd98807da8a1a6e2a935c95744"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-text.meta.json",
+      "sha256": "e9cfc0420af64e3d066df8a9e80be0da52d4e57d3c984e8388a42299f67da58a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-tool-use.in.json",
+      "sha256": "ef3d2c1fa9515e6050ebb9447d5c00b2914e7f4137c58409f896506ff2926cfd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-tool-use.oracle.json",
+      "sha256": "469d3f32b709cb85015cc20b2475fb9c1a9a1916cf8e7b027f95ed0f1f54dccd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-tool-use.out.responses.json",
+      "sha256": "469d3f32b709cb85015cc20b2475fb9c1a9a1916cf8e7b027f95ed0f1f54dccd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-tool-use.meta.json",
+      "sha256": "504d2d6cf7c004f8e6617432963e58f55b74bdcb5f32e9cebd37cb6cd69752a7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-reasoning.in.json",
+      "sha256": "b3ae71dc118b19f87d3c09c1e92a4612d7531b4bfd69f695e241c7fe479fe96c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-reasoning.oracle.json",
+      "sha256": "e7b77acb0acf53c0b095570201ab454f1a03156b3f4be9e0376e254b1a5c127c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-reasoning.out.responses.json",
+      "sha256": "e7b77acb0acf53c0b095570201ab454f1a03156b3f4be9e0376e254b1a5c127c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-reasoning.meta.json",
+      "sha256": "0a660ad11cd6a7f0ba2054ad016c36db53eb4adc7738678466c878d29493ebda"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-compaction.in.json",
+      "sha256": "d5e0524ffa23346f2569431b995add9354ab6555704a65414ef33a87b772e9da"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-compaction.oracle.json",
+      "sha256": "1f279c5657ce89e8404187e9485493dfd91307653320d6bf78e0a7973502d87f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-compaction.out.responses.json",
+      "sha256": "1f279c5657ce89e8404187e9485493dfd91307653320d6bf78e0a7973502d87f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/assistant-compaction.meta.json",
+      "sha256": "d1fcd02d9506732b61ef54e0673afe4effb8ff619145a5d18b63365d93f731eb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/function-tools.in.json",
+      "sha256": "451189fe309fad3ff110b28f395b946322e8b940992833f70dd68ae56f6f12c2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/function-tools.oracle.json",
+      "sha256": "3e9a1359fa144fd9f6e4f60311c924947b501da96ca9be68753533ab06a57a66"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/function-tools.out.responses.json",
+      "sha256": "3e9a1359fa144fd9f6e4f60311c924947b501da96ca9be68753533ab06a57a66"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/function-tools.meta.json",
+      "sha256": "4d3f11935fd2f10210e63f27a0557e95c913b29cc521433f463570becd17a7cb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-disabled.in.json",
+      "sha256": "0071301fa0e13995bc9e43759f6f66e7bce46351a58614dea727e6d876fcd522"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-disabled.oracle.json",
+      "sha256": "35f34d2df96f4b5478558227fcb7bc4d37e9aa304785abbf0d7c6d10997cc633"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-disabled.out.responses.json",
+      "sha256": "35f34d2df96f4b5478558227fcb7bc4d37e9aa304785abbf0d7c6d10997cc633"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-disabled.meta.json",
+      "sha256": "cc7bb41cfc15d2adc56975e693a82d74e1dc26891ace6323f297bc2bffef35ce"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-adaptive.in.json",
+      "sha256": "987abc735a19eadce7b6e646bb4756f01e7be95f19a7854176c0c39b652ce290"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-adaptive.oracle.json",
+      "sha256": "be0215550656673b38cc0f935453a62259ff5b09147507ad55f4b8174c95672d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-adaptive.out.responses.json",
+      "sha256": "be0215550656673b38cc0f935453a62259ff5b09147507ad55f4b8174c95672d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-adaptive.meta.json",
+      "sha256": "32fa69670ad6b70d72ea1d8ec92a8d2200e0d3ced1f94ece43271824865c4b14"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-enabled.in.json",
+      "sha256": "bf92ecd82266ff1151bcc9024794c497863923f5d70c7cb496c5ebbbb618cc01"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-enabled.oracle.json",
+      "sha256": "58bd1f791687511859bd1091fe07cf380622b2c44d1e2089bfb05fb4a4f7f666"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-enabled.out.responses.json",
+      "sha256": "58bd1f791687511859bd1091fe07cf380622b2c44d1e2089bfb05fb4a4f7f666"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-enabled.effects.json",
+      "sha256": "6a782a2b9e06bf5594d0d1646fb42e183b737ed8273ff28934c27e0434a9b8db"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/thinking-enabled.meta.json",
+      "sha256": "04e7814506a9f8b77c407cf8064d21b6aaa4664fba18c2fdcb2e3fd092eebf88"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/output-effort.in.json",
+      "sha256": "55b17f348c52f5630992007abd0b84e6ec7edd4d05a3afe6c9bc750735a799e4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/output-effort.oracle.json",
+      "sha256": "616939d6286d4f4c4162613209b0c47cfeb2cc73d78e1f40bdd9f3c1df84d98c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/output-effort.out.responses.json",
+      "sha256": "616939d6286d4f4c4162613209b0c47cfeb2cc73d78e1f40bdd9f3c1df84d98c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/output-effort.meta.json",
+      "sha256": "34307355bedf1d848805a2b8dd25e17e9783e0bcda05b28a61f7fcf8c7646362"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/output-format.in.json",
+      "sha256": "ed6e9f37f1a5448463608b52414ec3990b8823b2fcca0a72b356f34945734b9a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/output-format.oracle.json",
+      "sha256": "0f3bbc87e27da7ffd2ce4f4b7d71fef11e5c581bfde665e701072ef76d13f3af"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/output-format.out.responses.json",
+      "sha256": "0f3bbc87e27da7ffd2ce4f4b7d71fef11e5c581bfde665e701072ef76d13f3af"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/output-format.meta.json",
+      "sha256": "08981c527e9f758712d1b865c4749f911eca812409f3998bcde1191558e8d74e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-addition.in.json",
+      "sha256": "210c3367cf8e0fb470dd2a4768c56a991c67e7f3823548b22ec5632f8daebbb2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-addition.oracle.json",
+      "sha256": "3e9a1359fa144fd9f6e4f60311c924947b501da96ca9be68753533ab06a57a66"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-addition.out.responses.json",
+      "sha256": "3e9a1359fa144fd9f6e4f60311c924947b501da96ca9be68753533ab06a57a66"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-addition.effects.json",
+      "sha256": "849d78a1599d0595e86dcf42bdc6b4320130e4627b6cf7e0de775919fa331a10"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-addition.meta.json",
+      "sha256": "a9c3894131ea57f997f54d97acc698369afdc8408d5553879e9995b198ac536f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-removal.in.json",
+      "sha256": "84622f45dc836b9964164dd89a44435107db8a68f62ab8bd06f41cc8c38306c4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-removal.oracle.json",
+      "sha256": "a760934ed2efe9ace6cb0bd6a80008aa912967e73f2224531a6098056a806065"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-removal.out.responses.json",
+      "sha256": "a760934ed2efe9ace6cb0bd6a80008aa912967e73f2224531a6098056a806065"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-removal.effects.json",
+      "sha256": "21f7cc3d7fa63e6ed580285bb0c7951ca7116edaf9d5a9b7fe95265287c15ff8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-removal.meta.json",
+      "sha256": "f6d068ca86fd96fded0a49c8d7e6a4120978ad19cb659aee655426955306ab3c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-reference.in.json",
+      "sha256": "952d9962d70250914a2fb60ab775b5b4a2c0d1920e1bb416ce82f06193f79e03"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-reference.oracle.json",
+      "sha256": "61cac3f590e19d68306e88e1ca61bfa21ad7d46c1b449a1434af82b1be8a5247"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-reference.meta.json",
+      "sha256": "ccc520d00d14344bd68c49fdbb77e3909499f1b4056c38fd8fc5c60b57e42a63"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/apply-patch-custom.in.json",
+      "sha256": "31615ceed999a8cd2f6da0082dc11e7dfb56eec0b1069a7de813fdd6ae897daa"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/apply-patch-custom.oracle.json",
+      "sha256": "18e252adbca62b4ad89fa121d6cb3343474a79ad3a64c215367a82a3fc1c9394"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/apply-patch-custom.out.responses.json",
+      "sha256": "18e252adbca62b4ad89fa121d6cb3343474a79ad3a64c215367a82a3fc1c9394"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/apply-patch-custom.meta.json",
+      "sha256": "c2c9fa135137e760d46eeea62a8b69badb59fa2ddb5577c9c0586a1fa1761a22"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/context-compaction.in.json",
+      "sha256": "5bc4cd9cd8720b79efa704c4e9bc20f9db291cdbeebd8651b984144fb18ca215"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/context-compaction.oracle.json",
+      "sha256": "746de3ef9c65e4f930e50752a25599b04ae7ea0368c6eaaea967ce368df8253b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/context-compaction.out.responses.json",
+      "sha256": "746de3ef9c65e4f930e50752a25599b04ae7ea0368c6eaaea967ce368df8253b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/context-compaction.meta.json",
+      "sha256": "61303827a2438634d06b9fba440504db122b8619f344255107d689a9bfd0a8be"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stop-sequences.in.json",
+      "sha256": "f6437837dba525b1ecb58f1032c9ec8cb56fb6aa7a3f2e50c4c127232a4cf813"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stop-sequences.oracle.json",
+      "sha256": "1ffb9bf55886840ed175db5064687e620dc591a0d6f5e60cdec9c83d75e251be"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stop-sequences.error.json",
+      "sha256": "562c15f3a86363b6d7882a217b4e1b5fd3f220fb17a6386fb8dfd4e58ac808bb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stop-sequences.meta.json",
+      "sha256": "67e899a0ce8820f0053bd72de9eb5083275fde8e87ebbf70276abf91c846c171"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/service-tier.in.json",
+      "sha256": "350963e09a45f80aa7a94269f10d71316d9cf3163d2bc96cc0598fbe91aa112d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/service-tier.oracle.json",
+      "sha256": "089b92367c7d1418dc94112e888a4a05f08279b1530041d7616134b43a4e10ab"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/service-tier.error.json",
+      "sha256": "19b0effb500d182d64a573cf46a257d2c49242fe5e45d2bcbe4b20bd68405c4e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/service-tier.meta.json",
+      "sha256": "cf8d7347b9e859a4e614c07145aa0c2d6808377636ca281e7d5ca2875cd1314c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/builtin-tool.in.json",
+      "sha256": "a39749ea6e8d3e6fbb3254f2fabe0fc8b56759738091a6e8c77b833cd83ee652"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/builtin-tool.oracle.json",
+      "sha256": "a5573859bdb9c9f92b30c361d3aae914d9e8479a4c10584b0f71077cab76b1ec"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/builtin-tool.error.json",
+      "sha256": "3f6631c04d5aa6131be1e615124004ed3b88de95f360fcbac777c507085530ba"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/builtin-tool.meta.json",
+      "sha256": "8a7b3b942597f61e6f63e7c88b5dfb938b2d8543177d8ab49bbd8f70ff047f25"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/system-message.in.json",
+      "sha256": "e6a141bd0a4fa8bfb065d2c194c5cd48650adb87f7c0d35bf4fa40730f66b37e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/system-message.oracle.json",
+      "sha256": "ce12a9f80eecc1a41ce303a5a047e226d13e00534511b48e818ac8cae0f56709"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/system-message.out.responses.json",
+      "sha256": "ce12a9f80eecc1a41ce303a5a047e226d13e00534511b48e818ac8cae0f56709"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/system-message.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-file.in.json",
+      "sha256": "baff59b9db1a14c622b1508c99a0917127589a1f28848dd3fc58cace9997abf4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-file.oracle.json",
+      "sha256": "c49fa51baec7b03fa03f23a60d2e57efc202cfe59eb89ad2a8b2d7e0abceaada"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-file.out.responses.json",
+      "sha256": "c49fa51baec7b03fa03f23a60d2e57efc202cfe59eb89ad2a8b2d7e0abceaada"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-file.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-url.in.json",
+      "sha256": "117798e33b5a8d757118dc0ce3c446fb9356e1893ac5e30112ecc4f952fa683f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-url.oracle.json",
+      "sha256": "013152c7a1b7963ff57b59a6ff5d1d6d0beb91a8acc83aa1360783cfec0e532a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-url.out.responses.json",
+      "sha256": "013152c7a1b7963ff57b59a6ff5d1d6d0beb91a8acc83aa1360783cfec0e532a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-url.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-base64.in.json",
+      "sha256": "d08b6189179061e54d47bfaee079fcf117cf739f9146f58acf110abcce3590d7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-base64.oracle.json",
+      "sha256": "c106202988af0c7689d41eb0ed090af97f5ac12ae0cbb99fe77f1c8abf92c356"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-base64.out.responses.json",
+      "sha256": "c106202988af0c7689d41eb0ed090af97f5ac12ae0cbb99fe77f1c8abf92c356"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-base64.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-text.in.json",
+      "sha256": "99145d93e88c817c994d747842f67ba750b52d77b6d7780096315651218b8571"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-text.oracle.json",
+      "sha256": "e17e99188d8f078c8c5147d84c00c6daa949b07827262087ebc4a72da1f0bab1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-text.out.responses.json",
+      "sha256": "e17e99188d8f078c8c5147d84c00c6daa949b07827262087ebc4a72da1f0bab1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-text.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-omitted.in.json",
+      "sha256": "dbded0439f68167c451978827fcc855c36c54d734e0c4fd8e082d2ad503990d1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-omitted.oracle.json",
+      "sha256": "e3c52dabb751ae05b097fa008b05f3c44b990391cdb225a5c9406d3470ba2211"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-omitted.out.responses.json",
+      "sha256": "e3c52dabb751ae05b097fa008b05f3c44b990391cdb225a5c9406d3470ba2211"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-omitted.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-in-tool-result.in.json",
+      "sha256": "034f2ed80023f4d5b7e397b74bb0e34b47af0df9f60493d87abcb05f19f8786f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-in-tool-result.oracle.json",
+      "sha256": "6553a98e6a82888ec9fa35e70446dbddbc8f17d37dc7fe0af4c085ad30d34f9e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-in-tool-result.out.responses.json",
+      "sha256": "6553a98e6a82888ec9fa35e70446dbddbc8f17d37dc7fe0af4c085ad30d34f9e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-in-tool-result.effects.json",
+      "sha256": "b93eb9bd28a9fc1083806fb15f7c88bd7513982007f11cc30ca73e0c3e41ba8c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/document-in-tool-result.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/server-tool-use.in.json",
+      "sha256": "f332327e1e70478849fe0977c8c724ede3de545c8509237320c0ae9c5367c5df"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/server-tool-use.oracle.json",
+      "sha256": "e2b158c6c5ff427930724a3b92a8caa0471918a1dae87a23935bc8aa7ea654db"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/server-tool-use.out.responses.json",
+      "sha256": "e2b158c6c5ff427930724a3b92a8caa0471918a1dae87a23935bc8aa7ea654db"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/server-tool-use.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/server-tool-result.in.json",
+      "sha256": "85b5fb700ff5d2d0d0c0cecd5df33e1369d4681950da2caddc65e0347b5459d1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/server-tool-result.oracle.json",
+      "sha256": "77edc37ab3ab5aa60d106cf0cc8730e8884a1ce19ebf684a6f9f93168bc34faa"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/server-tool-result.out.responses.json",
+      "sha256": "77edc37ab3ab5aa60d106cf0cc8730e8884a1ce19ebf684a6f9f93168bc34faa"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/server-tool-result.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-absent.in.json",
+      "sha256": "451189fe309fad3ff110b28f395b946322e8b940992833f70dd68ae56f6f12c2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-absent.oracle.json",
+      "sha256": "3e9a1359fa144fd9f6e4f60311c924947b501da96ca9be68753533ab06a57a66"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-absent.out.responses.json",
+      "sha256": "3e9a1359fa144fd9f6e4f60311c924947b501da96ca9be68753533ab06a57a66"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-absent.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-auto.in.json",
+      "sha256": "ffb487c3131adf80d05eb83e41429284d081be10f66b78fcb3ddc781fdba09f8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-auto.oracle.json",
+      "sha256": "3e9a1359fa144fd9f6e4f60311c924947b501da96ca9be68753533ab06a57a66"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-auto.out.responses.json",
+      "sha256": "3e9a1359fa144fd9f6e4f60311c924947b501da96ca9be68753533ab06a57a66"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-auto.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-any.in.json",
+      "sha256": "3923768d345946fd56876f3e1fcc612e50eb5d75b8510238a9a875b8cedc4164"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-any.oracle.json",
+      "sha256": "15a1d1821398c1f450333cdc9508698f4cb1297af578f877dfc8a823dece9a53"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-any.out.responses.json",
+      "sha256": "15a1d1821398c1f450333cdc9508698f4cb1297af578f877dfc8a823dece9a53"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-any.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-tool.in.json",
+      "sha256": "7507f3b4c2066598e30e748d212c0b63e37d6c610b672eb66c954c5a33636206"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-tool.oracle.json",
+      "sha256": "f373be2abbaee76efddc032d1241e50ee157f2a620009d707599dddb1fdeb210"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-tool.out.responses.json",
+      "sha256": "f373be2abbaee76efddc032d1241e50ee157f2a620009d707599dddb1fdeb210"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-tool.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-tool-without-name.in.json",
+      "sha256": "0d0ce887c5df8a764e2234698f66fa7b9d053646f0e5f540e9968e8b35b6debc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-tool-without-name.oracle.json",
+      "sha256": "24c80c2f35cb2dd99035665d9198ad4d8a88cf99b95539d91080d43e99bda557"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-tool-without-name.meta.json",
+      "sha256": "924fb07c4ef00cc45995acb53658817d8311d8a1cbcfb892f5f3f67c8612551d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-none.in.json",
+      "sha256": "d743191bbd866576b500c7e5b7e2d4fe4da187030a40e9ccc921b737210e181a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-none.oracle.json",
+      "sha256": "1f852c7817ec453f64e4b07b0d0ef1345f82bde69c4622de6f9f1525de95cff8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-none.out.responses.json",
+      "sha256": "1f852c7817ec453f64e4b07b0d0ef1345f82bde69c4622de6f9f1525de95cff8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/tool-choice-none.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-id-parse.in.json",
+      "sha256": "68edf6bb7ebd532b18642e9ca8c96a12dc2063ea7cadcec85f906caadbd2c23c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-id-parse.oracle.json",
+      "sha256": "a960e1bb623ea427f6157f534faa22cecbaf799b4b8e71b26def3993ff28cde4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-id-parse.out.responses.json",
+      "sha256": "a960e1bb623ea427f6157f534faa22cecbaf799b4b8e71b26def3993ff28cde4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/user-id-parse.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/metadata-copy.in.json",
+      "sha256": "a16964a56acecf42605ba5485338a8bb1f6bff39663d455a042aa52b4c9f918a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/metadata-copy.oracle.json",
+      "sha256": "024465ab004bc7df449468bc2f335136edd633f389853350b53345aaccec5b55"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/metadata-copy.out.responses.json",
+      "sha256": "024465ab004bc7df449468bc2f335136edd633f389853350b53345aaccec5b55"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/metadata-copy.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/image-in-tool-result.in.json",
+      "sha256": "d4da687f3fb6531833da1b3c617ca1cdeeec91f63ca58480a6fd60c1b935e9ca"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/image-in-tool-result.oracle.json",
+      "sha256": "3e21ad82073f7732f0a08ab0beb2b843bc3b923a33097a4662cb91f686e71816"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/image-in-tool-result.out.responses.json",
+      "sha256": "3e21ad82073f7732f0a08ab0beb2b843bc3b923a33097a4662cb91f686e71816"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/image-in-tool-result.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/parallel-tool-calls-include.in.json",
+      "sha256": "cf09bc72f44a65d7670344dd000ed34f2ce8564b0ff9460ffccda22efdce7b45"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/parallel-tool-calls-include.oracle.json",
+      "sha256": "c731a96b3b152807dc3be41ce98b7bed7cde5c4599c7bdf9b6856a07ec625a15"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/parallel-tool-calls-include.out.responses.json",
+      "sha256": "c731a96b3b152807dc3be41ce98b7bed7cde5c4599c7bdf9b6856a07ec625a15"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/parallel-tool-calls-include.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/is-error-incomplete.in.json",
+      "sha256": "d8bab67ecc4bfec9ef1f8cea6963e17abe2d4aa2c941ca90588ad5af0f496bb9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/is-error-incomplete.oracle.json",
+      "sha256": "58975a85574594b92d190d2515644b32a89fceed7346873032d04fd7d568b4d0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/is-error-incomplete.out.responses.json",
+      "sha256": "58975a85574594b92d190d2515644b32a89fceed7346873032d04fd7d568b4d0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/is-error-incomplete.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/top-k-forwarded.in.json",
+      "sha256": "68175b9daf22fe9ecf5c284ffce9122c136652523c86027f90aee643ace55bec"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/top-k-forwarded.oracle.json",
+      "sha256": "a00877e7bce9e67598287249640b64dc523a935026fa499c636e5b212b9db853"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/top-k-forwarded.out.responses.json",
+      "sha256": "a00877e7bce9e67598287249640b64dc523a935026fa499c636e5b212b9db853"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/top-k-forwarded.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/invalid-tool-schema.in.json",
+      "sha256": "21b7f02b2ec2e99dd7b4ab9fdff1f70460173b4da368eb1a4c117c45670ec6e1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/invalid-tool-schema.oracle.json",
+      "sha256": "46d5e4ab814a8f926ae8ce68dec98869d610a89180fc26e1adee62f0425fefe5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/invalid-tool-schema.meta.json",
+      "sha256": "6ead0437cb43dd04daff0a70eb5bfc06dfc97078c96a090af17a93465ba06258"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.in.json",
+      "sha256": "d1fb81233a28b1ed7bfcb3a86da8719d4e9c3fea9bdd3d228427b0df7e7bfb58"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.oracle.json",
+      "sha256": "9b68de8d363cb124f1af5dba3024ab08f801f8441578ad8cefc5e063d00384ed"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.out.responses.json",
+      "sha256": "9b68de8d363cb124f1af5dba3024ab08f801f8441578ad8cefc5e063d00384ed"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.effects.json",
+      "sha256": "ae5637c7924fd53b741d315ae1dd6c2b3c07b19d2d8a7b2434d0352c4ab05266"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/ignored-fields-counted.meta.json",
+      "sha256": "d7756b608c8b4a92e984269f545ef17bc82b7b4377a2448809929940eee8b695"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "matrixRow": {
+    "table": "policy",
+    "row": "output_config.format",
+    "outcome": "Exact"
+  },
+  "catalog": [
+    {
+      "id": "mock-responses-only",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {}
+      }
+    }
+  ],
+  "inboundHeaders": {
+    "content-type": "application/json"
+  },
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "upstreamCalls": 1
+}

@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "body": {
+    "type": "error",
+    "error": {
+      "message": "Anthropic stop_sequences cannot be forwarded through the Responses execution path.",
+      "type": "translation_error",
+      "code": "unsupported_stop_sequences"
+    }
+  }
+}

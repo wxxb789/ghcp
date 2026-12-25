@@ -1,0 +1,67 @@
+[
+  {
+    "class": "MessagesToResponsesRequest",
+    "project": "Ghcp.CodecTests",
+    "threshold": 47
+  },
+  {
+    "class": "MessagesToResponsesResponse",
+    "project": "Ghcp.CodecTests",
+    "threshold": 19
+  },
+  {
+    "class": "MessagesToResponsesStream",
+    "project": "Ghcp.CodecTests",
+    "threshold": 25
+  },
+  {
+    "class": "MessagesToResponsesGuard",
+    "project": "Ghcp.CodecTests",
+    "threshold": 11
+  },
+  {
+    "class": "ResponsesCarrier",
+    "project": "Ghcp.CodecTests",
+    "threshold": 9
+  },
+  {
+    "class": "ResponsesStructuredOutput",
+    "project": "Ghcp.CodecTests",
+    "threshold": 5
+  },
+  {
+    "class": "ResponsesUsage",
+    "project": "Ghcp.CodecTests",
+    "threshold": 5
+  },
+  {
+    "class": "MessagesToResponsesMatrixCoverage",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "MessagesToResponsesProvenance",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "MessagesToResponsesThresholds",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "MessagesToResponsesMutationPlan",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "MessagesToResponsesBench",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "MessagesResponsesParity",
+    "project": "Ghcp.HostTests",
+    "threshold": 9
+  }
+]
