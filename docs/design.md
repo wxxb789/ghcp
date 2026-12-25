@@ -179,12 +179,13 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0007d](../goals/0007d-count-tokens-tokenizer.md) | Count tokens, tokenizer and Chat SSE field rule (was the 0007b stub) | Done | 0007a, 0007c |
 | [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Done (PR #20) | 0005 |
 | [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Done | 0007a, 0008 |
-| [0010](../goals/0010-responses-chat-bridge.md) | Responses <-> Chat bridge, Chat -> Responses-only models, 3 x 3 table | Provisional | 0009 |
-| [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010, 0012 |
+| [0010a](../goals/0010a-responses-chat-bridge.md) | Responses client to Chat wire: the Responses -> Chat create bridge (`responsesChatCompletionsFallback`) | Provisional | 0009 |
+| [0010b](../goals/0010b-cross-wire-cells.md) | Cross-wire cells: Chat -> Responses/Messages, Responses -> Messages, Messages wire translated tier | Provisional | 0009, 0010a |
+| [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010a, 0010b, 0012 |
 | [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Done (PR #22) | 0006 |
 | [0013](../goals/0013-multi-account-routing.md) | Multi-account hostname routing, GHE, account registry | Provisional | 0012 |
 | [0014](../goals/0014-embeddings-images-decisions.md) | Embeddings, images, Decisions, System One | Provisional | 0012 |
-| [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Provisional | 0010 |
+| [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Provisional | 0010a |
 | [0016](../goals/0016-observability-dashboard-api.md) | Observability, dashboard API, CORS, correlation, contract export | Provisional | 0013 |
 | [0017](../goals/0017-dashboard-ui-foundation.md) | Dashboard UI foundation: embed on all RIDs, shell, Overview, Requests | Provisional | 0016 |
 | [0018](../goals/0018-dashboard-ui-configure-views.md) | Dashboard UI: Accounts, Models, Behavior | Provisional | 0017 |

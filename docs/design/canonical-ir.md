@@ -291,7 +291,8 @@ facts are kept separate, and the selector consults both.
    (`service_tier`, `stop_sequences` on the Responses path, Anthropic built-in/toolset tools,
    inline `tool_addition` definitions, unsupported structured output). The `IgnoredFieldList`
    covers Messages fields known to be lossy. Goal 0007a uses synthetic Messages cases; the
-   recorded corpus lands in 0007b. Responses-client captures land with 0009/0010.
+   recorded corpus lands in 0007b. Responses-client captures land with 0009 (Messages) and
+   0010a/0010b (the Responses -> Chat bridge and the cross-wire cells).
 
 ### Protocol versions: latest outbound, legacy inbound (design.md decision 15)
 
@@ -896,8 +897,9 @@ with a trailing space (an unprojectable payload, an error event on the translate
   event lists omit `id` (neither side forwards one); `messages-sse-multiline` is the listed delta.
   Route-level error fixtures assert status, dialect, `type` and non-empty `message` for runtime
   exception text (delta `runtime-error-message`).
-- Round-trip property (0010): for each protocol P, `encode_P(decode_P(x))` is JSON-equivalent to `x`
-  for the "exact" fixture set.
+- Round-trip property (0010a adds the Responses decoder and response encoders; 0010b adds the Chat
+  decoder and the Messages wire encoder/decoders): for each protocol P, `encode_P(decode_P(x))` is
+  JSON-equivalent to `x` for the "exact" fixture set.
 - Goal 0007a adds `AnthropicToChat`, `WireSelection`, `JsJson` and synthetic `Corpus` fixtures;
   SHA-256 provenance manifests identify the pinned ghc-proxy checkout and every generated oracle.
   Roslyn counts adapters and enumerates IR union members for unsupported-case tests. Unknown

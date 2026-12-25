@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0010 accepted
+Prerequisite: 0010a accepted
 Design: [canonical-ir section 5](../docs/design/canonical-ir.md) (stateful features force `translated`)
 Parity rows: `responsesOfficialEmulator`, `responsesOfficialEmulatorTtlSeconds`, local `previous_response_id`/`conversation`,
 local retrieve/input_items/delete, local `input_tokens`, memory cap 10,000 entries + 60 s sweep.
