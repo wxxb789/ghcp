@@ -21,7 +21,10 @@ public abstract record ConversationPart
         ConversationText SourceType,
         ConversationText? Title = null,
         ConversationText? Text = null,
-        ConversationText? Reference = null) : ConversationPart;
+        ConversationText? Url = null,
+        ConversationText? FileId = null,
+        ConversationText? Data = null,
+        ConversationText? MediaType = null) : ConversationPart;
 
     public sealed record SearchResultPart(
         ConversationText Source, ConversationText Title, ConversationText[] Content) : ConversationPart;
@@ -38,7 +41,10 @@ public abstract record ConversationPart
         bool? IsError = null,
         ConversationJson? ContentJson = null) : ConversationPart;
 
-    public sealed record ReasoningPart(ConversationText? SummaryText = null) : ConversationPart;
+    public sealed record ReasoningPart(ConversationText? SummaryText = null) : ConversationPart
+    {
+        public ConversationOpaqueCarrier? Carrier { get; init; }
+    }
 
     public sealed record ToolAdditionPart(
         ConversationText Name, ConversationText? ServerName = null, ConversationJson? Definition = null) : ConversationPart;

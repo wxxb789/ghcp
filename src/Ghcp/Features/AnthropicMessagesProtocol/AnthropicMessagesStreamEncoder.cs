@@ -23,13 +23,16 @@ public sealed class AnthropicMessagesStreamEncoder(IBufferWriter<byte> output) :
                 WritePartStart(item);
                 break;
             case ConversationStreamEventKind.TextDelta:
-                WriteDelta(item, "text_delta"u8, "text"u8);
+                WriteDelta(item, "text_delta"u8, "text"u8, item.Text);
                 break;
             case ConversationStreamEventKind.ReasoningDelta:
-                WriteDelta(item, "thinking_delta"u8, "thinking"u8);
+                WriteDelta(item, "thinking_delta"u8, "thinking"u8, item.Text);
+                break;
+            case ConversationStreamEventKind.SignatureDelta:
+                WriteDelta(item, "signature_delta"u8, "signature"u8, item.Signature.GetValueOrDefault());
                 break;
             case ConversationStreamEventKind.ToolArgumentsDelta:
-                WriteDelta(item, "input_json_delta"u8, "partial_json"u8);
+                WriteDelta(item, "input_json_delta"u8, "partial_json"u8, item.Text);
                 break;
             case ConversationStreamEventKind.PartCompleted:
                 Begin("content_block_stop"u8);
@@ -46,7 +49,9 @@ public sealed class AnthropicMessagesStreamEncoder(IBufferWriter<byte> output) :
                 WriteError(item.Error!);
                 break;
             case ConversationStreamEventKind.KeepAlive:
-                // Messages translated from Chat has no ping frames.
+                // A Responses upstream ping is forwarded; the Chat decoder never emits one.
+                Begin("ping"u8);
+                End();
                 break;
             default:
                 throw new NotSupportedException($"Unsupported Anthropic stream event: {item.Kind}.");
@@ -101,13 +106,14 @@ public sealed class AnthropicMessagesStreamEncoder(IBufferWriter<byte> output) :
         End();
     }
 
-    private void WriteDelta(ConversationStreamEvent item, ReadOnlySpan<byte> type, ReadOnlySpan<byte> field)
+    private void WriteDelta(
+        ConversationStreamEvent item, ReadOnlySpan<byte> type, ReadOnlySpan<byte> field, ConversationText text)
     {
         Begin("content_block_delta"u8);
         _writer.WriteNumber("index"u8, item.Index);
         _writer.WriteStartObject("delta"u8);
         _writer.WriteString("type"u8, type);
-        WriteText(_writer, field, item.Text);
+        WriteText(_writer, field, text);
         _writer.WriteEndObject();
         End();
     }
@@ -134,9 +140,17 @@ public sealed class AnthropicMessagesStreamEncoder(IBufferWriter<byte> output) :
         Begin("error"u8);
         _writer.WriteStartObject("error"u8);
         _writer.WriteString("type"u8, "api_error"u8);
-        _writer.WriteString("message"u8, error.Kind == ProxyErrorKind.Timeout
-            ? "Upstream streaming request timed out. Please retry."u8
-            : "An unexpected error occurred during streaming."u8);
+        if (error.Kind == ProxyErrorKind.TranslationFailure)
+        {
+            // A translated cell's failure text is the frame's payload (ghc-proxy forwards it verbatim).
+            _writer.WriteString("message"u8, error.Message);
+        }
+        else
+        {
+            _writer.WriteString("message"u8, error.Kind == ProxyErrorKind.Timeout
+                ? "Upstream streaming request timed out. Please retry."u8
+                : "An unexpected error occurred during streaming."u8);
+        }
         _writer.WriteEndObject();
         End();
     }

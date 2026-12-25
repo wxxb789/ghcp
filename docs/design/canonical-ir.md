@@ -48,8 +48,9 @@ use the IR.
 
 `IInboundConversationAdapter` and `IOutboundConversationWire` identify the implemented protocol
 and wire entry points. The Roslyn `adapter-count` rule requires one implementation per protocol
-or wire, including same-protocol paths that do not build an IR. Goal 0007a implements Chat and
-Messages; Responses joins the count when its adapter lands.
+or wire, including same-protocol paths that do not build an IR. 0009 completes 3 + 3 entry points
+(inbound Chat, Messages, Responses; outbound Chat, Messages, Responses); the Responses IR
+decoder/encoder land in 0010.
 
 ## 3. IR outline (`Kernel/Conversation`)
 
@@ -103,8 +104,11 @@ escapes, raw non-ASCII, and frames split across pipe segments.
 Union members carry distinct suffixes: `TextPart`, `ImagePart`, `DocumentPart`, `SearchResultPart`,
 `ToolCallPart`, `ToolResultPart`, `ReasoningPart`, `ToolAdditionPart`, `ToolRemovalPart`,
 `ToolReferencePart`; `TextFormat`, `JsonObjectFormat`, `JsonSchemaFormat`; `FunctionTool`,
-`BuiltinTool`; and stream `Event` members. Responses-only continuation, compaction, custom tools,
-and opaque carriers land with 0009; the outline below remains the target.
+`BuiltinTool`; and stream `Event` members. Opaque carriers land with 0009 as one optional `Carrier`
+on `ReasoningPart` — an Anthropic `thinking`/`redacted_thinking` and a Responses
+`reasoning`/`compaction` item are one block kind on the client boundary — so there is no separate
+`Compaction` part. Responses-only continuation and custom tools land with 0010; the outline below
+remains the target.
 
 Values rebuilt from parsed JSON (tool inputs, opaque tool results and decoded upstream tool
 arguments) use `Kernel/JsJson` for JavaScript numbers, array-index keys first, and JavaScript
@@ -118,7 +122,7 @@ string escaping. Already-validated raw slices like function schemas need no pars
 | `ModelResolver` | exact catalog id, else dash/dot normalized, else `ClaudeFamilyTable` prefix -> family default (Messages scope in 0006; all generative scopes after 0011); `ModelResolutionResult.Reason` is `Exact`, `Normalized` or `Family` |
 | `Instructions` | `ConversationPart[]` (system / developer; Responses `instructions`) with `CacheHint?` |
 | `Turns` | `ConversationTurn[]`: `Role` (User, Assistant, Tool), `Parts` |
-| `ConversationPart` (closed union) | `Text{JsonText, Citations?}`, `Image{url or base64 + media type, detail}`, `Document{source, title}`, `SearchResult{source,title,content}`, `ToolCall{CallId, Name, ArgumentsJson, Kind: Function/Custom/Builtin}`, `ToolResult{CallId, Parts, IsError}`, `Reasoning{SummaryText?, Opaque: OpaqueCarrier?}`, `Compaction{OpaqueCarrier}`, `Refusal{JsonText}`, `ToolAddition/ToolRemoval/ToolReference{Name}`; any part may carry `CacheHint` |
+| `ConversationPart` (closed union) | `Text{JsonText, Citations?}`, `Image{url or base64 + media type, detail}`, `Document{SourceType, Title?, Text?, Url?, FileId?, Data?, MediaType?}`, `SearchResult{source,title,content}`, `ToolCall{CallId, Name, ArgumentsJson, Kind: Function/Custom/Builtin}`, `ToolResult{CallId, Parts, IsError}`, `Reasoning{SummaryText?, Carrier?}`, `Refusal{JsonText}`, `ToolAddition/ToolRemoval/ToolReference{Name}`; any part may carry `CacheHint` |
 | `Tools` | `ToolDeclaration`: `Function{Name, Description, ParametersSchema: raw JSON, Strict?}`, `Custom{Name, Format}`, `Builtin{WireTag ("web_search", "x_search", "bash_20250124", ...), Raw, OriginProtocol}` |
 | `ToolChoice` | Auto, None, Required, Named(name), Allowed(names, mode); `ParallelToolCalls?` |
 | `Generation` | `MaxOutputTokens?`, `Temperature?`, `TopP?`, `TopK?`, `StopSequences[]`, `Seed?`, `N?`, `PresencePenalty?`, `FrequencyPenalty?`, `LogitBias?`, `Logprobs?`, `TopLogprobs?` |
@@ -143,7 +147,7 @@ instead of omitting the key.
 
 **ConversationStreamEvent** (readonly struct, borrowed: valid only during the callback; holders copy):
 `ResponseStarted{Id, Model, Usage?}`, `PartStarted{Index, Kind, CallId?, Name?}`,
-`TextDelta{Index, JsonText}`, `ReasoningDelta{Index, JsonText}`, `ReasoningCarrier{Index, OpaqueCarrier}`,
+`TextDelta{Index, JsonText}`, `ReasoningDelta{Index, JsonText}`, `SignatureDelta{Index, Signature}`,
 `ToolArgumentsDelta{Index, fragment}`, `CitationAdded{Index, raw}`, `PartCompleted{Index}`,
 `UsageUpdated{TokenUsage}`, `ResponseCompleted{StopReason, TokenUsage}`, `StreamFailed{ProxyError}`,
 `KeepAlive`. Builtin-tool items (`web_search_call`, `custom_tool_call`) travel as
@@ -152,9 +156,13 @@ The Responses wire's planned `ToolArgumentsWhitespaceGuard` (structural whitespa
 in-string run > 256, as in ghc-proxy's `function-call-stream-guard.ts`) turns a runaway into
 `StreamFailed`. The translated Chat wire preserves fragments as emitted by the reference.
 
-**OpaqueCarrier**: `(OriginWire, ItemId?, EncryptedContent?, Signature?)`. Replaces ghc-proxy's
-`signature-codec` and `cm1#` compaction carrier; carriers encode into Anthropic `signature`
-strings with a versioned prefix and decode back to Responses `reasoning`/`compaction` items.
+**OpaqueCarrier**: `ConversationOpaqueCarrier{Signature, Kind (Reasoning, Compaction, Redacted),
+EncryptedContent?, ItemId?}` (`ConversationOpaqueCarrierCodec`). It reproduces ghc-proxy's
+`signature-codec` literally: reasoning encodes `<encrypted>@<id>` and decodes at the **last** `@`;
+compaction encodes `cm1#<encrypted>@<id>` and decodes at the **first** `@`; a redacted block's
+`data` is the whole payload and carries no id. A signature without a usable separator yields a
+carrier with an empty id. The kind decides replay, not the id alone: a `Redacted` carrier always
+replays, a `Reasoning` or `Compaction` carrier with an empty id never does.
 
 **ProxyError**: `Kind`, `HttpStatus`, `Message`, `Param?`, `Code?`, `Details?`, `RetryAfter?`, and
 `UpstreamBody?` (sanitized, never logged raw). The table below is the complete kind -> status ->

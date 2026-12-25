@@ -79,7 +79,12 @@ public static partial class AnthropicMessagesRequestDecoder
             ConversationText? imageMediaType = null;
             ConversationText? imageData = null;
             ConversationText? documentText = null;
-            ConversationText? documentRef = null;
+            ConversationText? documentUrl = null;
+            ConversationText? documentFileId = null;
+            ConversationText? documentData = null;
+            ConversationText? documentMediaType = null;
+            ConversationText? signature = null;
+            ConversationText? redactedData = null;
 
             while (ReadProperty() is { } property)
             {
@@ -91,7 +96,8 @@ public static partial class AnthropicMessagesRequestDecoder
                         (imageMediaType, imageData) = ReadImageSource(path);
                         break;
                     case "source" when type == "document":
-                        (source, documentText, documentRef) = ReadDocumentSource(path);
+                        (source, documentText, documentUrl, documentFileId, documentData, documentMediaType) =
+                            ReadDocumentSource(path);
                         break;
                     case "source" when type == "search_result":
                         source = ReadText();
@@ -134,8 +140,10 @@ public static partial class AnthropicMessagesRequestDecoder
                         summary = ReadText();
                         break;
                     case "signature" when type == "thinking":
+                        signature = ReadText();
+                        break;
                     case "data" when type == "redacted_thinking":
-                        // The reasoning-history effect accounts for the complete omitted block.
+                        redactedData = ReadText();
                         break;
                     case "tool" when type is "tool_addition" or "tool_removal":
                         (name, serverName) = ReadToolChange(path);
@@ -155,12 +163,23 @@ public static partial class AnthropicMessagesRequestDecoder
             ConversationPart part = type switch
             {
                 "image" => new ConversationPart.ImagePart(null, imageData, imageMediaType),
-                "document" => new ConversationPart.DocumentPart(source, title, documentText, documentRef),
+                "document" => new ConversationPart.DocumentPart(
+                    source, title, documentText, documentUrl, documentFileId, documentData, documentMediaType),
                 "search_result" => new ConversationPart.SearchResultPart(source, title!.Value, searchContent),
                 "tool_use" => new ConversationPart.ToolCallPart(id, name!.Value, rawInput),
                 "server_tool_use" => new ConversationPart.ToolCallPart(id, name!.Value, rawInput, ConversationToolCallKind.Builtin),
                 "mcp_tool_use" => new ConversationPart.ToolCallPart(id, name!.Value, rawInput, ConversationToolCallKind.Mcp),
-                "thinking" or "redacted_thinking" => new ConversationPart.ReasoningPart(summary),
+                "thinking" => new ConversationPart.ReasoningPart(summary)
+                {
+                    Carrier = ConversationOpaqueCarrierCodec.Decode(signature.GetValueOrDefault()),
+                },
+                "redacted_thinking" => new ConversationPart.ReasoningPart
+                {
+                    Carrier = new ConversationOpaqueCarrier(
+                        default,
+                        ConversationCarrierKind.Redacted,
+                        EncryptedContent: redactedData),
+                },
                 "tool_addition" => new ConversationPart.ToolAdditionPart(name.GetValueOrDefault(), serverName, definition),
                 "tool_removal" => new ConversationPart.ToolRemovalPart(name.GetValueOrDefault(), serverName),
                 "tool_reference" => new ConversationPart.ToolReferencePart(name!.Value),
@@ -229,7 +248,13 @@ public static partial class AnthropicMessagesRequestDecoder
             return (mediaType, data);
         }
 
-        private (ConversationText Type, ConversationText? Text, ConversationText? Reference) ReadDocumentSource(string path)
+        private (
+            ConversationText Type,
+            ConversationText? Text,
+            ConversationText? Url,
+            ConversationText? FileId,
+            ConversationText? Data,
+            ConversationText? MediaType) ReadDocumentSource(string path)
         {
             ConversationText? sourceType = null;
             ConversationText? data = null;
@@ -271,7 +296,7 @@ public static partial class AnthropicMessagesRequestDecoder
 
             ConversationText type = sourceType ?? ConversationText.FromOwned("unknown");
             ConversationText? text = type.Decode() switch { "text" => data, "content" => content, _ => null };
-            return (type, text, url ?? file ?? mediaType);
+            return (type, text, url, file, data, mediaType);
         }
 
         // Zod's jsonObjectSchema rebuilds a validated object, dropping an own `__proto__` key at

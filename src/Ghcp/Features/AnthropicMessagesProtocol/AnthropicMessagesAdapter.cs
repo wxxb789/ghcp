@@ -23,8 +23,8 @@ public sealed class AnthropicMessagesAdapter : IInboundConversationAdapter
         CopilotRequestContext context) =>
         AnthropicMessagesRequestDecoder.Decode(lease, facts, resolvedModel, context);
 
-    /// <summary>Map a wire-level IR feature rejection to the Anthropic error dialect.</summary>
-    public ProxyError MapTranslationFailure(ConversationTranslationException failure)
+    /// <summary>Map a wire-level IR feature rejection to the Anthropic error dialect of that wire.</summary>
+    public ProxyError MapTranslationFailure(ConversationTranslationException failure, UpstreamWire wire)
     {
         ArgumentNullException.ThrowIfNull(failure);
         return failure.Feature switch
@@ -32,13 +32,21 @@ public sealed class AnthropicMessagesAdapter : IInboundConversationAdapter
             ConversationUnsupportedFeature.OutputFormat => SemanticFieldList.OutputFormatError,
             ConversationUnsupportedFeature.ServiceTier => Reject(
                 AnthropicRequestField.ServiceTier,
-                "Anthropic service_tier cannot be translated to Chat Completions."),
+                wire == UpstreamWire.CopilotResponses
+                    ? "Anthropic service_tier is not supported on the Responses execution path."
+                    : "Anthropic service_tier cannot be translated to Chat Completions."),
             ConversationUnsupportedFeature.BuiltinTool => Reject(
                 AnthropicRequestField.BuiltinTool,
-                $"Anthropic built-in/toolset \"{failure.Detail}\" cannot be translated to Chat Completions."),
+                $"Anthropic built-in/toolset \"{failure.Detail}\" cannot be translated to "
+                + (wire == UpstreamWire.CopilotResponses ? "the Responses API." : "Chat Completions.")),
             ConversationUnsupportedFeature.InlineToolDefinition => Reject(
                 AnthropicRequestField.InlineToolDefinition,
                 "A mid-conversation tool definition cannot be translated; declare the tool in `tools` instead."),
+            ConversationUnsupportedFeature.StopSequences => new ProxyError(
+                ProxyErrorKind.TranslationFailure,
+                400,
+                "Anthropic stop_sequences cannot be forwarded through the Responses execution path.",
+                Code: "unsupported_stop_sequences"),
             _ => throw new ArgumentOutOfRangeException(nameof(failure), failure.Feature, "Unexpected unsupported IR feature."),
         };
     }

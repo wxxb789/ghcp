@@ -27,9 +27,11 @@ namespace Ghcp.Features.GenerativePipeline;
 public sealed partial class GenerativePipelineRunner
 {
     private static readonly OpenAiChatAdapter ChatClient = new();
+    private static readonly OpenAiResponsesAdapter ResponsesClient = new();
     private static readonly AnthropicMessagesAdapter MessagesClient = new();
     private static readonly CopilotChatAdapter ChatWire = new();
     private static readonly CopilotMessagesAdapter MessagesWire = new();
+    private static readonly CopilotResponsesAdapter ResponsesWire = new();
 
     private readonly UpstreamDispatcher _dispatcher;
     private readonly IUpstreamBearerSource _bearerSource;
@@ -312,8 +314,8 @@ public sealed partial class GenerativePipelineRunner
                     messagesFacts.HadBom);
             case ClientProtocol.OpenAiResponses:
                 OpenAiResponsesValidationResult responses = _guard is null
-                    ? OpenAiResponsesRequestValidator.Validate(body, contentType, _useFunctionApplyPatch)
-                    : OpenAiResponsesRequestValidator.ValidateSchema(body, contentType, parsed, _useFunctionApplyPatch);
+                    ? ResponsesClient.Validate(body, contentType, _useFunctionApplyPatch)
+                    : ResponsesClient.ValidateSchema(body, contentType, parsed, _useFunctionApplyPatch);
                 if (responses.Error is { } responsesError)
                 {
                     throw new ProxyErrorException(responsesError);
@@ -381,7 +383,7 @@ public sealed partial class GenerativePipelineRunner
                     }
                     catch (ConversationTranslationException exception)
                     {
-                        throw new ProxyErrorException(MessagesClient.MapTranslationFailure(exception));
+                        throw new ProxyErrorException(MessagesClient.MapTranslationFailure(exception, selection.Decision.Wire));
                     }
 
                     return new(
@@ -413,7 +415,7 @@ public sealed partial class GenerativePipelineRunner
                     GenerationOutput.Passthrough,
                     null);
             case OpenAiResponsesRequestFacts responsesFacts:
-                CopilotResponsesPatchPlan responses = CopilotResponsesPatchPlan.Build(
+                CopilotResponsesPatchPlan responses = ResponsesWire.BuildPassthrough(
                     responsesFacts,
                     resolution,
                     profile,
