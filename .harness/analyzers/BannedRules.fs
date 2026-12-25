@@ -26,6 +26,13 @@ module BannedRules =
     let private unconditionalSuppressMessage = "System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute"
     let private warningProperties = [ "NoWarn"; "WarningsNotAsErrors" ]
 
+    /// Cross-cell state: a manifest entry is satisfied by any cell and the per-test suppression cap
+    /// counts distinct locations across the matrix, so both accumulate until the last cell.
+    type SymbolFacts =
+        { Resolved: HashSet<string>
+          TestSuppressions: Dictionary<string * int, int>
+          Manifests: (string * (int * string) list option) list }
+
     let private equalIgnoreCase (expected: string) (actual: string) =
         String.Equals(expected, actual, StringComparison.OrdinalIgnoreCase)
 
@@ -119,9 +126,9 @@ module BannedRules =
             && symbol.Parameters[0].RefKind = RefKind.None
         | _ -> false
 
-    let private checkSourceSuppressions (set: CompilationSet) (plan: ScanPlan) findings =
+    let private checkSourceSuppressions (set: CompilationSet) (plan: ScanPlan) (facts: SymbolFacts) findings =
         let waived = hasTestWaiver plan
-        let testSuppressions = Dictionary<string * int, int>()
+        let testSuppressions = facts.TestSuppressions
         let waivedMethods = HashSet<SyntaxTree * int>()
 
         let exceedsTestCap path spanStart =
@@ -355,10 +362,15 @@ module BannedRules =
             for KeyValue((path, contents), sourcePaths) in sourcePathsByConfig do
                 inspect sourcePaths path contents (Path.GetRelativePath(plan.ScanRoot, path))
 
-    let private checkSuppressions (set: CompilationSet) (plan: ScanPlan) findings =
-        let waivedMethods = checkSourceSuppressions set plan findings
+    let private checkCellSuppressions (set: CompilationSet) (plan: ScanPlan) (facts: SymbolFacts) findings =
+        let waivedMethods = checkSourceSuppressions set plan facts findings
         let fixtureInputs = if plan.FixtureMode then List.ofSeq (fixtureFiles plan.ScanRoot) else []
         checkEditorConfigs set plan fixtureInputs findings
+        waivedMethods
+
+    /// Evaluated MSBuild inputs that are not tied to one compiled cell.
+    let checkSuppressions (plan: ScanPlan) : RuleFinding list =
+        let findings = ResizeArray<RuleFinding>()
 
         for project in plan.Projects do
             for property in warningProperties do
@@ -380,30 +392,47 @@ module BannedRules =
                     if (warningProperties |> List.exists (fun property -> equalIgnoreCase property name))
                        && (MsBuildList.items (ParsedText.ofXmlValue element) |> List.exists (equalIgnoreCase Rs0030)) then
                         suppression findings relative ((element :> IXmlLineInfo).LineNumber) (sprintf "%s contains RS0030" name)
-        waivedMethods
+        List.ofSeq findings
 
     let private manifests = [ "BannedSymbols.txt"; "tests/BannedSymbols.txt" ]
 
-    let private checkSymbols (set: CompilationSet) (plan: ScanPlan) findings =
-        let manifestLines (contents: string) =
-            seq {
-                for line in SourceText.From(contents).Lines do
-                    let value = line.ToString()
-                    if not (String.IsNullOrWhiteSpace value) then yield line.LineNumber + 1, value
-            }
+    let private manifestLines (contents: string) =
+        seq {
+            for line in SourceText.From(contents).Lines do
+                let value = line.ToString()
+                if not (String.IsNullOrWhiteSpace value) then yield line.LineNumber + 1, value
+        }
 
+    let symbols (plan: ScanPlan) =
+        let readManifest relative =
+            let path = Path.Combine(plan.ScanRoot, relative)
+            if File.Exists path then Some [ for line, entry in manifestLines (File.ReadAllText path) -> line, entry ] else None
+        { Resolved = HashSet<string>(StringComparer.Ordinal)
+          TestSuppressions = Dictionary<string * int, int>()
+          Manifests = [ for relative in manifests -> relative, readManifest relative ] }
+
+    let private resolveSymbols (set: CompilationSet) (facts: SymbolFacts) =
         let resolves entry =
             set.Projects
             |> List.exists (fun (_, compilation, _) ->
                 not (DocumentationCommentId.GetSymbolsForDeclarationId(entry, compilation).IsDefaultOrEmpty))
 
-        for relative in manifests do
-            let path = Path.Combine(plan.ScanRoot, relative)
+        for _, entries in facts.Manifests do
+            for _, entry in Option.defaultValue [] entries do
+                if not (facts.Resolved.Contains entry) && resolves entry then
+                    facts.Resolved.Add entry |> ignore
+
+    /// The manifest findings, judged once the whole matrix has been scanned.
+    let manifestFindings (facts: SymbolFacts) (plan: ScanPlan) : RuleFinding list =
+        let findings = ResizeArray<RuleFinding>()
+
+        for relative, entries in facts.Manifests do
             let baseLines = Map.tryFind relative plan.BannedBaseLines
-            if File.Exists path then
+            match entries with
+            | Some lines ->
                 let head = HashSet<string>(StringComparer.Ordinal)
-                for line, entry in manifestLines (File.ReadAllText path) do
-                    if head.Add entry && not (resolves entry) then
+                for line, entry in lines do
+                    if head.Add entry && not (facts.Resolved.Contains entry) then
                         add findings "BANNED.symbols" relative line ("BannedSymbols line does not resolve to a symbol: " + entry)
 
                 if head.Count = 0 then
@@ -412,8 +441,11 @@ module BannedRules =
                     for _, entry in manifestLines (defaultArg baseLines "") do
                         if not (head.Contains entry) then
                             add findings "BANNED.symbols" relative 0 ("BannedSymbols removed a line present at the base: " + entry)
-            elif not plan.FixtureMode || baseLines.IsSome then
+            | None when not plan.FixtureMode || baseLines.IsSome ->
                 add findings "BANNED.symbols" relative 0 "BannedSymbols manifest is missing"
+            | None -> ()
+
+        List.ofSeq findings
 
     let private isBannedAnalyzer path =
         let name = Path.GetFileName(path: string)
@@ -570,12 +602,13 @@ module BannedRules =
                             | false, _ -> ()
                 with ex -> reportFailure project ex
 
-    let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
+    /// Checks one build cell and folds the manifest lines it resolved into `facts`.
+    let runCell (set: CompilationSet) (plan: ScanPlan) (facts: SymbolFacts) : RuleFinding list =
         let findings = ResizeArray<RuleFinding>()
-        let waivedMethods = checkSuppressions set plan findings
-        checkSymbols set plan findings
+        let waivedMethods = checkCellSuppressions set plan facts findings
+        resolveSymbols set facts
         if not plan.FixtureMode || plan.Guard = "banned-api" then
             checkApi set plan findings
             checkRegexTypeReferences set waivedMethods findings
 
-        findings |> Seq.distinct |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule, finding.Message) |> Seq.toList
+        List.ofSeq findings

@@ -546,7 +546,28 @@ module TrustRules =
 
         hasHandlerFactory
 
-    let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
+    /// What the allowlisted files proved in one cell. Only the last cell knows whether another
+    /// configuration compiled them, so the check waits for the whole matrix.
+    type TrustFacts =
+        { SeenTrustAnchors: bool
+          HasRemoteCallback: bool
+          SeenHttpClientSetup: bool
+          HasHandlerFactory: bool }
+
+    let empty =
+        { SeenTrustAnchors = false
+          HasRemoteCallback = false
+          SeenHttpClientSetup = false
+          HasHandlerFactory = false }
+
+    let merge (left: TrustFacts) (right: TrustFacts) : TrustFacts =
+        { SeenTrustAnchors = left.SeenTrustAnchors || right.SeenTrustAnchors
+          HasRemoteCallback = left.HasRemoteCallback || right.HasRemoteCallback
+          SeenHttpClientSetup = left.SeenHttpClientSetup || right.SeenHttpClientSetup
+          HasHandlerFactory = left.HasHandlerFactory || right.HasHandlerFactory }
+
+    /// Checks one build cell's sources and returns the allowlist facts it observed.
+    let runCell (set: CompilationSet) : RuleFinding list * TrustFacts =
         let findings = ResizeArray<RuleFinding>()
 
         let report path rule line message =
@@ -577,6 +598,21 @@ module TrustRules =
                 seenHttpClientSetup <- true
                 hasHandlerFactory <- hasHandlerFactory || handler || factory
 
+        let facts =
+            { SeenTrustAnchors = seenTrustAnchors
+              HasRemoteCallback = hasRemoteCallback
+              SeenHttpClientSetup = seenHttpClientSetup
+              HasHandlerFactory = hasHandlerFactory }
+
+        List.ofSeq findings, facts
+
+    /// The allowlist findings, judged once the whole matrix has been scanned.
+    let allowlistFindings (facts: TrustFacts) (plan: ScanPlan) : RuleFinding list =
+        let findings = ResizeArray<RuleFinding>()
+
+        let report path rule line message =
+            findings.Add { Rule = rule; Path = path; Line = line; Message = message }
+
         if System.IO.Directory.Exists(System.IO.Path.Combine(plan.ScanRoot, "src")) then
             let require path seen present =
                 if not seen then
@@ -584,7 +620,7 @@ module TrustRules =
                 elif not present then
                     report path "TRUST.allowlist-missing" 0 "allowlisted file contains no code reference to the allowlisted symbol"
 
-            require TrustAnchorsPath seenTrustAnchors hasRemoteCallback
-            require HttpClientSetupPath seenHttpClientSetup hasHandlerFactory
+            require TrustAnchorsPath facts.SeenTrustAnchors facts.HasRemoteCallback
+            require HttpClientSetupPath facts.SeenHttpClientSetup facts.HasHandlerFactory
 
-        findings |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule) |> Seq.toList
+        List.ofSeq findings

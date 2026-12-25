@@ -5,7 +5,7 @@ open System.IO
 
 module FixtureCompilation =
 
-    let private readOverrides (plan: ScanPlan) : FixtureOverride list =
+    let overrides (plan: ScanPlan) : FixtureOverride list =
         if not plan.FixtureMode then
             []
         else
@@ -20,7 +20,7 @@ module FixtureCompilation =
                           Text = File.ReadAllText file.FullPath }
                 | _ -> None)
 
-    let private ownerFindings (plan: ScanPlan) : RuleFinding list =
+    let missingOwnerFindings (plan: ScanPlan) : RuleFinding list =
         if not plan.FixtureMode then
             []
         else
@@ -32,9 +32,3 @@ module FixtureCompilation =
                   Path = file.RelativePath
                   Line = 0
                   Message = "fixture file has no owning project path" })
-
-    let compile (plan: ScanPlan) : CompilationSet =
-        let overrides = readOverrides plan
-        let result = ProjectCompilation.buildCompilations plan overrides
-        let missingOwners = ownerFindings plan
-        { result with Findings = missingOwners @ result.Findings }

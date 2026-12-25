@@ -1,6 +1,7 @@
 namespace Ghcp.Harness
 
 open System
+open System.Diagnostics
 open System.Collections.Generic
 open System.IO
 open System.IO.Pipes
@@ -17,9 +18,27 @@ module AnalyzerHost =
         { Roslyn = ""; RoslynPath = ""; RoslynCSharp = ""; RoslynCSharpPath = ""
           Fcs = ""; FcsPath = ""; Sdk = ""; RuntimeDir = "" }
 
+    let private childMemory (outPath: string) : int64 * int64 =
+        try
+            if not (File.Exists outPath) then 0L, 0L
+            else
+                use document = JsonDocument.Parse(File.ReadAllText outPath)
+                match HostJson.tryProperty "memory" document.RootElement with
+                | Some memory ->
+                    let read name =
+                        match HostJson.tryProperty name memory with
+                        | Some value when value.ValueKind = JsonValueKind.Number ->
+                            match value.TryGetInt64() with
+                            | true, parsed -> parsed
+                            | _ -> 0L
+                        | _ -> 0L
+                    read "peakWorkingSetBytes", read "peakPrivateBytes"
+                | None -> 0L, 0L
+        with _ -> 0L, 0L
+
     let private loaderSources =
         [ "../ParsedText.fs"; "../PathText.fs"; "../HarnessList.fs"; "../RoslynSupport.fs"; "ParsedTextProducers.fs"
-          "FindingJson.fs"; "ProjectCompilation.fs"; "FixtureCompilation.fs"; "RuleOperations.fs"; "TrustRules.fs"
+          "HostMemory.fs"; "FindingJson.fs"; "MetadataReferences.fs"; "ProjectCompilation.fs"; "FixtureCompilation.fs"; "RuleOperations.fs"; "TrustRules.fs"
           "PlatformRules.fs"; "SecretLogRules.fs"; "DependencyRules.fs"; "BannedRules.fs"; "ScrapeModel.fs"; "ScrapePrimitives.fs"
           "ScrapeCorpus.fs"; "ScrapeBody.fs"; "ScrapeChecks.fs"; "ScrapeRules.fs"; "ScanParityRules.fs"
           "SourceRules.fs"; "Plants.fs"; "SourceLiteralReport.fs"; "HostMain.fs" ]
@@ -220,15 +239,27 @@ module AnalyzerHost =
     let readChildOutput outPath exitCode output =
         readResponse outPath exitCode output |> Result.map (fun (findings, identity, _) -> findings, identity)
 
+    type private ServerMemory() =
+        member val Requests = ResizeArray<AnalyzerRequestMemory>()
+        member this.Record(sample: AnalyzerRequestMemory) = this.Requests.Add sample
+        member this.Snapshot(root: string) : AnalyzerServerMemory =
+            let requests = List.ofSeq this.Requests
+            { Root = root
+              Requests = requests
+              PeakWorkingSetBytes = requests |> List.fold (fun peak item -> max peak item.PeakWorkingSetBytes) 0L
+              PeakPrivateBytes = requests |> List.fold (fun peak item -> max peak item.PeakPrivateBytes) 0L }
+
     type private Server =
         { Pipe: NamedPipeServerStream
           Child: Proc.ChildProcess
           Directory: string
           LoaderPath: string
           LoaderReferences: string list
-          SdkDirectory: string }
+          SdkDirectory: string
+          Memory: ServerMemory }
 
     let private servers = Dictionary<string, Server>(pathComparer)
+    let private stoppedServers = ResizeArray<AnalyzerServerMemory>()
     let private serverGate = obj()
 
     let private serverOutput (child: Proc.ChildProcess) =
@@ -243,6 +274,7 @@ module AnalyzerHost =
         | false, _ -> ()
         | true, server ->
             servers.Remove root |> ignore
+            stoppedServers.Add(server.Memory.Snapshot root)
             server.Pipe.Dispose()
             Proc.stopChild server.Child
             File.Delete server.Child.LogPath
@@ -257,6 +289,7 @@ module AnalyzerHost =
     let beginInvocation configFile =
         lock serverGate (fun () ->
             for root in List.ofSeq servers.Keys do stopServer root
+            stoppedServers.Clear()
             setRestoreConfigFile configFile)
 
     let private startServer root sdk assets framework =
@@ -283,7 +316,7 @@ module AnalyzerHost =
             Task.WhenAny(connected, exited).WaitAsync(TimeSpan.FromMinutes 3.0).GetAwaiter().GetResult() |> ignore
             if not pipe.IsConnected then failwithf "analyzer host exited before connecting: %s" (serverOutput proc)
             let server = { Pipe = pipe; Child = proc; Directory = directory; LoaderPath = loaderPath
-                           LoaderReferences = references; SdkDirectory = sdk }
+                           LoaderReferences = references; SdkDirectory = sdk; Memory = ServerMemory() }
             servers.[root] <- server
             server
         with _ ->
@@ -310,20 +343,36 @@ module AnalyzerHost =
                 stopServer root
                 reraise ())
 
-    let private request (server: Server) send =
+    let private request (server: Server) (label: string) send =
         let outPath = Path.Combine(server.Directory, "out.json")
         File.Delete outPath
         use writer = new BinaryWriter(server.Pipe, Encoding.UTF8, true)
         use reader = new BinaryReader(server.Pipe, Encoding.UTF8, true)
         send writer
         writer.Flush()
+        let watch = Stopwatch.StartNew()
         let status = Task.Run<int>(fun () -> reader.ReadInt32()).WaitAsync(TimeSpan.FromMinutes 5.0).GetAwaiter().GetResult()
+        let wallMs = watch.ElapsedMilliseconds
+        let workingSet, privateBytes = childMemory outPath
+        server.Memory.Record
+            { Label = label
+              WallMs = wallMs
+              PeakWorkingSetBytes = workingSet
+              PeakPrivateBytes = privateBytes }
         outPath, status
 
-    let private runServerRequest root (server: Server) (planJson: string) (plants: bool option) =
+    /// Peak memory of every analyzer child this invocation started, the live one included.
+    let memoryReport () : AnalyzerServerMemory list =
+        lock serverGate (fun () ->
+            let live =
+                [ for KeyValue(root, server) in List.ofSeq servers do
+                      yield server.Memory.Snapshot root ]
+            live @ List.ofSeq stoppedServers)
+
+    let private runServerRequest root (server: Server) (planJson: string) (plants: bool option) (label: string) =
         try
             File.WriteAllText(Path.Combine(server.Directory, "msbuild.json"), planJson)
-            let outPath, status = request server (fun writer ->
+            let outPath, status = request server label (fun writer ->
                 match plants with
                 | None -> writer.Write 1
                 | Some enabled ->
@@ -511,7 +560,7 @@ module AnalyzerHost =
                                 withServer repoRoot sdk assets framework (fun server ->
                                     let plan = writePlanJson repoRoot scanRoot guard fixtureMode projects files
                                                    bannedBase scrapeBase fsProjects selfTestCases server.LoaderPath server.LoaderReferences
-                                    runServerRequest repoRoot server plan None)
+                                    runServerRequest repoRoot server plan None guard)
                             match response with
                             | Error failures -> failures @ suppressions, None
                             | Ok(rules, identity, _) ->
@@ -554,7 +603,7 @@ module AnalyzerHost =
                             let response =
                                 withServer root sdk assets framework (fun server ->
                                     let plan = writePlanJson root scanRoot guard false projects files Map.empty Map.empty [] [] server.LoaderPath server.LoaderReferences
-                                    runServerRequest root server plan (Some plants))
+                                    runServerRequest root server plan (Some plants) guard)
                             match response with
                             | Error failures -> Error failures
                             | Ok(findings, identity, payload) ->
@@ -586,7 +635,7 @@ module AnalyzerHost =
                 let response =
                     withServer root sdk assets framework (fun server ->
                         let plan = writePlanJson scanRoot scanRoot guard false csharp files Map.empty Map.empty fsharp [] server.LoaderPath server.LoaderReferences
-                        runServerRequest root server plan None)
+                        runServerRequest root server plan None guard)
                 match response with
                 | Ok(findings, identity, _) -> checkSdk AnalyzersProject roslyn version identity @ findings
                 | Error findings -> findings
@@ -623,7 +672,7 @@ module AnalyzerHost =
                 | Error message -> Error message
                 | Ok sdk ->
                     withServer root sdk assets framework (fun server ->
-                        let _, status = request server (fun writer ->
+                        let _, status = request server "parity" (fun writer ->
                             writer.Write 3
                             writer.Write (inputPath: string)
                             writer.Write (outputPath: string))
@@ -641,7 +690,7 @@ module AnalyzerHost =
                 | Ok sdk ->
                     withServer root sdk assets framework (fun server ->
                         let scriptPath = scriptFile server
-                        let outPath, status = request server (fun writer -> writer.Write 2; writer.Write scriptPath)
+                        let outPath, status = request server "load-order" (fun writer -> writer.Write 2; writer.Write scriptPath)
                         if status <> 0 then Error(serverOutput server.Child)
                         else
                             use document = JsonDocument.Parse(File.ReadAllText outPath)
@@ -670,7 +719,7 @@ module AnalyzerHost =
                     | Ok sdk ->
                         withServer repoRoot sdk assets framework (fun server ->
                             let outPath, status =
-                                request server (fun writer ->
+                                request server "markdown" (fun writer ->
                                     writer.Write 5
                                     writer.Write files.Length
 
