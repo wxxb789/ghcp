@@ -65,6 +65,7 @@ type ParsedText =
     static member toParserInput (value: ParsedText) : string = value.Raw
     static member display (value: ParsedText) : string = value.Raw
     static member length (value: ParsedText) : int = value.Raw.Length
+    static member isCredentialBlob (value: ParsedText) : bool = value.Raw.Length >= 32
     static member ofCapturedLine (capture: ProcCapture) : ParsedText list = [ ParsedText capture.Stdout ]
     static member ofJsonString (element: JsonElement) : ParsedText = ParsedText (element.GetString())
 """
@@ -444,7 +445,7 @@ module OutsideProbe =
           unwrapCase, [ consumer ], lazy (
               let found = lines reviewed.Value "CorpusGuard.Content.fs" consumer unwrapMessage
               let outside = lines reviewed.Value "outside.fs" consumer unwrapMessage
-              found = [ 14; 16; 17; 40; 41 ] && outside = [ 7 ],
+              found = [ 14; 16; 17; 40; 41 ] && outside = [ 8 ],
               sprintf "unwrap consumer findings at %A and %A (13 accepted, 14 spoofed parser, 15 assembled argument, 16 unlisted, 17 compared, 40 and 41 inside an Append receiver)" found outside)
           displayCase, [ consumer ], lazy (
               let found = lines reviewed.Value "CorpusGuard.Content.fs" consumer displayMessage
