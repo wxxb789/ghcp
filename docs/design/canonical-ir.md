@@ -223,10 +223,11 @@ facts are kept separate, and the selector consults both.
    unknown ids. Messages prefers native when eligible, then Responses for exact and normalized
    catalog matches, then Chat (including unknown ids and models with no advertised endpoint).
 2. When an exact or normalized model advertises `/responses` and is not eligible for native
-   Messages, return `messages-responses-pending` until 0009, even if it also advertises Chat or
-   the request carries a format. Do not temporarily route it to Chat. Family ids select as if
-   unmapped, so a Responses endpoint on the mapped default does not trigger that 400. The
-   `messages-family-native` exception still prefers an eligible native default.
+   Messages, select the translated Responses cell, even if the model also advertises Chat or the
+   request carries a format; that cell rejects `stop_sequences`, `service_tier` and a built-in
+   toolset before dispatch and forwards `top_k`. Family ids select as if unmapped, so a Responses
+   endpoint on the mapped default does not select that cell. The `messages-family-native`
+   exception still prefers an eligible native default.
 3. Native Messages structured-output eligibility is:
    - Bare `{type, schema}` is `Exact`.
    - `{type, schema, name}` is `Exact` after the `name` reduction patch (ghc-proxy

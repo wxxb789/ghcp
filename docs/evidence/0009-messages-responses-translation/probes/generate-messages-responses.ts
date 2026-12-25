@@ -1,4 +1,6 @@
-import { oracle, requestFixtures } from './oracle-run'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { bench, oracle, requestFixtures } from './oracle-run'
 import { catalog, fixtureModel, row, serverHarness, sseType } from './reference-server'
 import type { MatrixRow } from './reference-server'
 
@@ -612,5 +614,40 @@ for (const [name, wire] of streams) {
     ? { delta: malformedJsonDelta, from: malformedJsonMessage, to: pinnedMalformedJsonMessage }
     : undefined)
 }
+
+// ---- S6: the S3 request against a Responses-only model, streamed ---------------------------------
+
+const s6Request = { ...JSON.parse(readFileSync(join(run.root, 'bench/scenarios/s3/request.json'), 'utf8')), model: fixtureModel, stream: true }
+const s6Reasoning = { type: 'reasoning', id: 'rs_s6', summary: [{ type: 'summary_text', text: 'Fixture prelude.' }], encrypted_content: 'enc_s6' }
+const s6Call = { type: 'function_call', call_id: 'call-s6', name: 'read', arguments: '{"data":"fixture"}' }
+const s6Wire = [
+  created(),
+  summaryDelta(0, 0, 'Fixture prelude.'),
+  itemDone(0, s6Reasoning),
+  itemAdded(1, { ...s6Call, arguments: '' }),
+  argumentsDelta(1, '{"data":'),
+  argumentsDelta(1, '"fixture"}'),
+  itemDone(1, s6Call),
+  itemAdded(2, { type: 'message', role: 'assistant', content: [] }),
+  textDelta(2, 0, 'Calling the tool.'),
+  textDone(2, 0, 'Calling the tool.'),
+  itemDone(2, { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Calling the tool.' }] }),
+  completed([s6Reasoning, s6Call], { input_tokens: 3100, output_tokens: 250, input_tokens_details: { cached_tokens: 1000 } }),
+].join('')
+const s6 = await exchange(s6Request, { upstream: () => new Response(s6Wire, { headers: { 'content-type': sseType } }) })
+const s6Dispatch = s6.dispatches[0]
+if (s6.status !== 200 || s6Dispatch?.path !== '/responses') throw new Error(`Unexpected S6 exchange: ${s6.status} ${s6Dispatch?.path}`)
+const s6Directory = `${bench}/s6`
+run.write(`${s6Directory}/request.json`, `${JSON.stringify(s6Request)}\n`)
+run.write(`${s6Directory}/response.sse`, s6Wire)
+run.write(`${s6Directory}/client.messages.sse`, s6.body)
+run.json(`${s6Directory}/upstream.responses.oracle.json`, JSON.parse(s6Dispatch.body))
+run.json(`${s6Directory}/upstream.responses.json`, JSON.parse(s6Dispatch.body))
+run.json(`${s6Directory}/upstream.responses.meta.json`, {
+  oracleStatus: s6.status,
+  expectedStatus: s6.status,
+  deltas: [],
+  upstreamCalls: s6.dispatches.length,
+})
 
 run.finish()

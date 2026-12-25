@@ -276,34 +276,49 @@ module SmokeChat =
                     false, sprintf "invalid captured Chat JSON (%s)" (ex.GetType().Name)
         addResult "s5-messages-chat-only-upstream-body" shapePassed shapeDetail
 
-    let private checkPendingMessages (client: HttpClient) url captureDirectory addResult =
-        let upstreamCount () =
-            [ "/chat/completions"; "/responses"; "/v1/messages" ]
-            |> List.sumBy (SmokeSupport.countCapturedPaths captureDirectory)
+    let private checkTranslatedMessagesResponses
+        (root: string)
+        (client: HttpClient)
+        url
+        captureDirectory
+        addResult
+        =
+        let expectedPath = SmokeSupport.scenePath root "s6" "client.messages.sse"
+
         for model, caseName in
-            [ "mock-responses-only", "messages-responses-only-pending-400"
-              "mock-chat-responses", "messages-chat-responses-pending-400" ] do
+            [ "mock-responses-only", "messages-responses-only-translated"
+              "mock-chat-responses", "messages-chat-responses-translated" ] do
             let request =
-                sprintf """{"model":"%s","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""" model
-            let before = upstreamCount ()
+                sprintf
+                    """{"model":"%s","max_tokens":64,"stream":true,"messages":[{"role":"user","content":"hi"}]}"""
+                    model
+
             let status, body, mediaType = postBytes client url (Encoding.UTF8.GetBytes request)
-            let dispatched = upstreamCount () <> before
-            let passed =
+            let captured = readCapturedByPath "/responses" captureDirectory
+
+            let upstreamOk =
+                match captured with
+                | None -> false
+                | Some(capturedBody, _, _) ->
+                    try
+                        use actual = JsonDocument.Parse capturedBody
+                        let root = actual.RootElement
+                        let mutable ignored = Unchecked.defaultof<JsonElement>
+                        root.GetProperty("stream").GetBoolean()
+                        && not (root.TryGetProperty("temperature", &ignored))
+                    with _ -> false
+
+            let eventsMatch =
                 try
-                    use actual = JsonDocument.Parse(ReadOnlyMemory<byte>(body))
-                    let envelope = actual.RootElement
-                    let error = envelope.GetProperty("error")
-                    status = 400 && mediaType = "application/json" && not dispatched
-                    && envelope.GetProperty("type").GetString() = "error"
-                    && error.GetProperty("type").GetString() = "invalid_request_error"
-                    && error.GetProperty("param").GetString() = "model"
-                    && error.GetProperty("message").GetString() =
-                        "Messages for this model are not supported until the Responses path exists (Goal 0009)."
+                    use actual = new MemoryStream(body, writable = false)
+                    use expected = File.OpenRead expectedPath
+                    sseEventsEqual actual expected
                 with _ -> false
+
             addResult
                 caseName
-                passed
-                (sprintf "status %d, type %s, dispatched %b" status mediaType dispatched)
+                (status = 200 && mediaType = "text/event-stream" && eventsMatch && upstreamOk)
+                (sprintf "status %d, type %s, events %b, upstream %b" status mediaType eventsMatch upstreamOk)
 
     let runMessagesCases
         (root: string)
@@ -337,7 +352,7 @@ module SmokeChat =
         addResult "S4 upstream shape /v1/messages" (fst s4Shape) (snd s4Shape)
 
         checkTranslatedMessages root client url captureDirectory addResult
-        checkPendingMessages client url captureDirectory addResult
+        checkTranslatedMessagesResponses root client url captureDirectory addResult
 
         let check404 path anthropic =
             let status, body = getBytes client (sprintf "http://127.0.0.1:%d%s" ghcpPort path)

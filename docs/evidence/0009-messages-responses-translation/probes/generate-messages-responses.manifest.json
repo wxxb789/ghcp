@@ -1474,6 +1474,30 @@
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/reopen-completed-block.meta.json",
       "sha256": "9d444cbc7289dbe4f06f4c4576a78b930074b07a74a9b55518c0f33fd1291f94"
+    },
+    {
+      "path": "bench/scenarios/s6/request.json",
+      "sha256": "5c6d9a24dd7ed9c0bef4af124cdac3bd526944349821586d0b4d9ab98efcf2b0"
+    },
+    {
+      "path": "bench/scenarios/s6/response.sse",
+      "sha256": "696825935717922540da845c819f5fcbaaf97bf87ec97351c86e4d2a317d99ac"
+    },
+    {
+      "path": "bench/scenarios/s6/client.messages.sse",
+      "sha256": "04e63ecf6034ad553867ed922b8bb1416ba49a4c4c80cfa78c6f07795f7db90f"
+    },
+    {
+      "path": "bench/scenarios/s6/upstream.responses.oracle.json",
+      "sha256": "87e8078b766dba916d86a173864cf1448750cc8244394fc82f58139e080e3f2a"
+    },
+    {
+      "path": "bench/scenarios/s6/upstream.responses.json",
+      "sha256": "87e8078b766dba916d86a173864cf1448750cc8244394fc82f58139e080e3f2a"
+    },
+    {
+      "path": "bench/scenarios/s6/upstream.responses.meta.json",
+      "sha256": "d3c613217280e54b0f5d0b2d181263699653732326cdf816846c6bbfabf137ea"
     }
   ]
 }

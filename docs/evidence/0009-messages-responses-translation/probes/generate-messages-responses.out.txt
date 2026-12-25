@@ -366,3 +366,9 @@ wrote tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/reopen-completed
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/reopen-completed-block.oracle.sse
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/reopen-completed-block.client.sse
 wrote tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/stream/reopen-completed-block.meta.json
+wrote bench/scenarios/s6/request.json
+wrote bench/scenarios/s6/response.sse
+wrote bench/scenarios/s6/client.messages.sse
+wrote bench/scenarios/s6/upstream.responses.oracle.json
+wrote bench/scenarios/s6/upstream.responses.json
+wrote bench/scenarios/s6/upstream.responses.meta.json

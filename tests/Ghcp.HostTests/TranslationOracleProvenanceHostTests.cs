@@ -9,10 +9,12 @@ public sealed class TranslationOracleProvenanceHostTests
     {
         string root = HostFixture.RepoRoot();
         Dictionary<string, string> claims = ManifestFiles(root);
+        // The pending Responses rejection is retired: the translated cell serves those requests.
         const string pending = Host + "/ErrorDialect/messages-responses-pending";
         foreach (string suffix in new[] { ".request.json", ".upstream.json", ".oracle.json", ".expected.json" })
         {
-            await Assert.That(claims.ContainsKey(pending + suffix)).IsTrue().Because(pending + suffix);
+            await Assert.That(File.Exists(Path.Combine(root, pending + suffix))).IsFalse().Because(pending + suffix);
+            await Assert.That(claims.ContainsKey(pending + suffix)).IsFalse().Because(pending + suffix);
         }
 
         foreach ((string file, string sha256) in claims.Where(pair => pair.Key.StartsWith(Host + "/", StringComparison.Ordinal)))

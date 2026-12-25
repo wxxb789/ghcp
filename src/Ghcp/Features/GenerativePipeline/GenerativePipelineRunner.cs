@@ -370,30 +370,11 @@ public sealed partial class GenerativePipelineRunner
 
                 if (selection.Decision.Tier == PassthroughTier.Translated)
                 {
-                    ConversationRequest decoded;
-                    CopilotChatEncodedRequest encoded;
-                    try
-                    {
-                        decoded = MessagesClient.Decode(
-                            lease,
-                            messagesFacts,
-                            resolution.ResolvedModel,
-                            clientContext);
-                        encoded = ChatWire.Encode(decoded);
-                    }
-                    catch (ConversationTranslationException exception)
-                    {
-                        throw new ProxyErrorException(MessagesClient.MapTranslationFailure(exception, selection.Decision.Wire));
-                    }
-
-                    return new(
-                        [],
-                        encoded.Headers,
-                        encoded.Effects,
-                        selection,
-                        "Failed to create chat completions",
-                        GenerationOutput.TranslatedMessages,
-                        encoded.Body);
+                    return selection.Decision.Wire == UpstreamWire.CopilotResponses
+                        ? PrepareTranslatedResponses(
+                            messagesFacts, resolution, profile, clientContext, lease, selection)
+                        : PrepareTranslatedChat(
+                            messagesFacts, resolution, clientContext, lease, selection);
                 }
 
                 string? beta = context.Request.Headers.TryGetValue("anthropic-beta", out StringValues betaValues)
@@ -438,26 +419,91 @@ public sealed partial class GenerativePipelineRunner
         }
     }
 
+    private static GenerationPlan PrepareTranslatedChat(
+        AnthropicMessagesRequestFacts facts,
+        ModelResolutionResult resolution,
+        CopilotRequestContext clientContext,
+        RequestBufferLease lease,
+        SelectedWire selection)
+    {
+        ConversationRequest decoded;
+        CopilotChatEncodedRequest encoded;
+        try
+        {
+            decoded = MessagesClient.Decode(lease, facts, resolution.ResolvedModel, clientContext);
+            encoded = ChatWire.Encode(decoded);
+        }
+        catch (ConversationTranslationException exception)
+        {
+            throw new ProxyErrorException(
+                MessagesClient.MapTranslationFailure(exception, UpstreamWire.CopilotChat));
+        }
+
+        return new(
+            [],
+            encoded.Headers,
+            encoded.Effects,
+            selection,
+            "Failed to create chat completions",
+            GenerationOutput.TranslatedMessages,
+            encoded.Body);
+    }
+
+    private static GenerationPlan PrepareTranslatedResponses(
+        AnthropicMessagesRequestFacts facts,
+        ModelResolutionResult resolution,
+        ModelProfile profile,
+        CopilotRequestContext clientContext,
+        RequestBufferLease lease,
+        SelectedWire selection)
+    {
+        ConversationRequest decoded;
+        CopilotResponsesEncodedRequest encoded;
+        try
+        {
+            decoded = MessagesClient.Decode(lease, facts, resolution.ResolvedModel, clientContext);
+            encoded = ResponsesWire.Encode(decoded, profile);
+        }
+        catch (ConversationTranslationException exception)
+        {
+            throw new ProxyErrorException(
+                MessagesClient.MapTranslationFailure(exception, UpstreamWire.CopilotResponses));
+        }
+
+        var planFacts = encoded.Facts;
+        if (facts.Marker is { } marker)
+        {
+            planFacts = planFacts with { Marker = marker };
+        }
+
+        CopilotResponsesPatchPlan plan = ResponsesWire.BuildTranslated(planFacts, profile, clientContext);
+        return new(
+            plan.RequestOps,
+            plan.Headers,
+            [.. encoded.Effects, .. plan.Effects],
+            selection,
+            "Failed to create responses",
+            GenerationOutput.TranslatedMessagesResponses,
+            encoded.Body);
+    }
+
     private static ReadOnlyMemory<byte> Encode(
         GenerationRequest request,
         GenerationPlan plan,
         RequestBufferLease lease,
         JsonRewriteBuffer output)
     {
-        if (plan.PreEncodedBody is { } preEncoded)
-        {
-            return preEncoded;
-        }
-
+        // A translated cell supplies its own body; the shared upstream ops still run over it.
+        ReadOnlyMemory<byte> source = plan.PreEncodedBody ?? request.Body;
         JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
-            request.Body,
+            source,
             plan.Ops,
             request.Facts,
             headers: null,
             output);
         return rewritten.BodyChanged
             ? rewritten.Body
-            : lease.TransportMemory(request.HadBom ? 3 : 0);
+            : plan.PreEncodedBody ?? lease.TransportMemory(request.HadBom ? 3 : 0);
     }
 
     private static bool RejectsImageOnlyModel(ClientProtocol protocol, ModelResolutionResult resolution) =>
@@ -554,6 +600,7 @@ public sealed partial class GenerativePipelineRunner
     {
         Passthrough,
         TranslatedMessages,
+        TranslatedMessagesResponses,
     }
 
     private readonly record struct GenerationRequest(

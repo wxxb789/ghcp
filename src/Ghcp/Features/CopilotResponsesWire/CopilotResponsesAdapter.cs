@@ -26,4 +26,14 @@ public sealed class CopilotResponsesAdapter : IOutboundConversationWire
 
     public CopilotResponsesPatchPlan BuildInputTokens(OpenAiResponsesRequestFacts facts) =>
         CopilotResponsesPatchPlan.BuildInputTokens(facts);
+
+    /// <summary>The translated Messages -&gt; Responses cell: the encoder plus the ops 8-11 plan.</summary>
+    public CopilotResponsesEncodedRequest Encode(ConversationRequest request, ModelProfile profile) =>
+        CopilotResponsesRequestEncoder.Encode(request, profile);
+
+    public CopilotResponsesPatchPlan BuildTranslated(
+        CopilotResponsesTranslatedFacts facts,
+        ModelProfile profile,
+        CopilotRequestContext clientContext) =>
+        CopilotResponsesPatchPlan.BuildTranslated(facts, profile, clientContext);
 }
