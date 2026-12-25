@@ -55,7 +55,7 @@
   },
   {
     "area": "Count formula (B)",
-    "entry": "the parameter value rendered as empty text",
+    "entry": "the parameter value stringified with .NET format",
     "id": "m010",
     "result": "caught"
   },
@@ -105,6 +105,12 @@
     "area": "Tokenizer (C)",
     "entry": "the category tests reading one UTF-16 unit again (the astral-letter and astral-digit samples' ids diverge)",
     "id": "m023",
+    "result": "caught"
+  },
+  {
+    "area": "Tokenizer (C)",
+    "entry": "the U+FEFF rank filter disabled at load (the BOM samples' ids diverge)",
+    "id": "m024",
     "result": "caught"
   },
   {

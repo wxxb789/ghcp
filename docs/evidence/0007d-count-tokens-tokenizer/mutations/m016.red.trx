@@ -1,15 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="6ff3ea66-e7ab-4b26-a61e-39fb81637cc3" name="lhan@CPC-lhan-AWGGLB 2026-12-25 06:03:08.4952780" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-25T06:03:04.4655609Z" queuing="2026-12-25T06:03:04.4655609Z" start="2026-12-25T06:03:04.4655609Z" finish="2026-12-25T06:03:08.4958691Z" />
-  <TestSettings name="default" id="f0574c49-894a-4cb6-b586-eaeb850b7eee">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_06_03_08.4952780" />
+<TestRun id="f9a8b01b-37b9-49f6-9672-938404d8812e" name="lhan@CPC-lhan-AWGGLB 2026-12-25 10:56:24.9134292" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-25T10:56:16.3669187Z" queuing="2026-12-25T10:56:16.3669187Z" start="2026-12-25T10:56:16.3669187Z" finish="2026-12-25T10:56:24.914398Z" />
+  <TestSettings name="default" id="82e3615f-e8c3-4efa-bf88-23572a4ecd30">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_10_56_24.9134292" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="18227227-d37a-4d65-9c82-fc98a11ce4c6" testId="bcd2cdd9-6ea0-7fd4-8afa-4bbe180921d9" testName="EncodingSelectionMapsTheCatalogName" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0365720" startTime="2026-12-25T06:03:04.8293252+00:00" endTime="2026-12-25T06:03:04.8658972+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="18227227-d37a-4d65-9c82-fc98a11ce4c6" />
-    <UnitTestResult executionId="6f5465eb-7bef-44fa-a15e-7511207636eb" testId="0ad29683-b9f8-c843-8a61-3448842e7673" testName="ConstructionLoadsNothingUntilTheFirstCount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4613018" startTime="2026-12-25T06:03:04.8291775+00:00" endTime="2026-12-25T06:03:05.2904793+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6f5465eb-7bef-44fa-a15e-7511207636eb" />
-    <UnitTestResult executionId="52b899d9-e5de-4908-9e6c-6a03d1475213" testId="598f4e28-1cf2-e126-afdb-32637a0e5708" testName="Cl100kIdsMatchTheGptTokenizerOracle" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5680726" startTime="2026-12-25T06:03:04.8291527+00:00" endTime="2026-12-25T06:03:05.3972253+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="52b899d9-e5de-4908-9e6c-6a03d1475213" />
-    <UnitTestResult executionId="686d420d-66e6-4760-9810-cb0a7dd4d50f" testId="7187e53f-38af-f425-a0f8-fdafe550c97c" testName="O200kIdsMatchTheGptTokenizerOracle" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7691427" startTime="2026-12-25T06:03:04.8292085+00:00" endTime="2026-12-25T06:03:05.5983512+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="686d420d-66e6-4760-9810-cb0a7dd4d50f" />
-    <UnitTestResult executionId="200e463d-29f6-45d7-915e-10119cc809d9" testId="808cb353-644a-5baa-ca5a-c5fdf3275c8e" testName="TheThreeLegacyEncodingsRecordTheTokenizerEffect" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8325579" startTime="2026-12-25T06:03:04.8292509+00:00" endTime="2026-12-25T06:03:05.6618088+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="200e463d-29f6-45d7-915e-10119cc809d9">
+    <UnitTestResult executionId="eb5c5499-d1d1-47d5-8b1b-c665f65baf1c" testId="bcd2cdd9-6ea0-7fd4-8afa-4bbe180921d9" testName="EncodingSelectionMapsTheCatalogName" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0487899" startTime="2026-12-25T10:56:17.0980072+00:00" endTime="2026-12-25T10:56:17.1467971+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="eb5c5499-d1d1-47d5-8b1b-c665f65baf1c" />
+    <UnitTestResult executionId="f82d8a37-2641-496e-87dc-2a7f8888e03a" testId="598f4e28-1cf2-e126-afdb-32637a0e5708" testName="Cl100kIdsMatchTheGptTokenizerOracle" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9985777" startTime="2026-12-25T10:56:17.0981477+00:00" endTime="2026-12-25T10:56:18.0967254+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f82d8a37-2641-496e-87dc-2a7f8888e03a" />
+    <UnitTestResult executionId="b38d65ca-b123-48bf-b856-66a37d3ee9f3" testId="0ad29683-b9f8-c843-8a61-3448842e7673" testName="ConstructionLoadsNothingUntilTheFirstCount" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0013675" startTime="2026-12-25T10:56:17.0980359+00:00" endTime="2026-12-25T10:56:18.0994034+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b38d65ca-b123-48bf-b856-66a37d3ee9f3" />
+    <UnitTestResult executionId="28a8227b-81ba-44b4-ad1b-22da70fc87d5" testId="808cb353-644a-5baa-ca5a-c5fdf3275c8e" testName="TheThreeLegacyEncodingsRecordTheTokenizerEffect" computerName="CPC-lhan-AWGGLB" duration="00:00:01.2909106" startTime="2026-12-25T10:56:17.1191179+00:00" endTime="2026-12-25T10:56:18.4100285+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="28a8227b-81ba-44b4-ad1b-22da70fc87d5">
       <Output>
         <ErrorInfo>
           <Message>AssertionException: Expected to contain tokenizer, because p50k_base
@@ -21,47 +20,48 @@ at Assert.That(result.Effects).Contains("tokenizer").Because("p50k_base")</Messa
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="1ed1476a-a712-4038-90b0-ab9249b882bf" testId="b11a3b1a-9c82-c8da-745a-1b4537ade23b" testName="NonBmpAndBufferBoundaryStringsTokenizeAsTheOracle" computerName="CPC-lhan-AWGGLB" duration="00:00:02.2051108" startTime="2026-12-25T06:03:04.8292938+00:00" endTime="2026-12-25T06:03:07.0344046+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1ed1476a-a712-4038-90b0-ab9249b882bf" />
-    <UnitTestResult executionId="f328c57a-cfb0-4639-9e69-68036a9425de" testId="2e739bf8-d7c8-81da-3d4e-d7e1ac1d9430" testName="BomDeltaMatchesTheDeclaredDivergence" computerName="CPC-lhan-AWGGLB" duration="00:00:03.2046466" startTime="2026-12-25T06:03:04.8293358+00:00" endTime="2026-12-25T06:03:08.0339824+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f328c57a-cfb0-4639-9e69-68036a9425de" />
+    <UnitTestResult executionId="cec7e91c-f9e0-42ec-8829-aee50e8a54f1" testId="7187e53f-38af-f425-a0f8-fdafe550c97c" testName="O200kIdsMatchTheGptTokenizerOracle" computerName="CPC-lhan-AWGGLB" duration="00:00:01.5596192" startTime="2026-12-25T10:56:17.1109838+00:00" endTime="2026-12-25T10:56:18.6706030+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cec7e91c-f9e0-42ec-8829-aee50e8a54f1" />
+    <UnitTestResult executionId="1933eb8f-10f4-4e14-8451-a4c8861d2ccf" testId="a1746da9-2d9a-1c65-7554-f57b385566ee" testName="BomLeadingTextIdsMatchTheGptTokenizerOracle" computerName="CPC-lhan-AWGGLB" duration="00:00:03.3374200" startTime="2026-12-25T10:56:17.0981320+00:00" endTime="2026-12-25T10:56:20.4355520+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1933eb8f-10f4-4e14-8451-a4c8861d2ccf" />
+    <UnitTestResult executionId="2b7355dd-5c5a-450a-89db-dc35611d564d" testId="b11a3b1a-9c82-c8da-745a-1b4537ade23b" testName="NonBmpAndBufferBoundaryStringsTokenizeAsTheOracle" computerName="CPC-lhan-AWGGLB" duration="00:00:04.7149833" startTime="2026-12-25T10:56:17.0980562+00:00" endTime="2026-12-25T10:56:21.8130395+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2b7355dd-5c5a-450a-89db-dc35611d564d" />
   </Results>
   <TestDefinitions>
     <UnitTest name="EncodingSelectionMapsTheCatalogName" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bcd2cdd9-6ea0-7fd4-8afa-4bbe180921d9">
-      <Execution id="18227227-d37a-4d65-9c82-fc98a11ce4c6" />
+      <Execution id="eb5c5499-d1d1-47d5-8b1b-c665f65baf1c" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="EncodingSelectionMapsTheCatalogName" />
     </UnitTest>
-    <UnitTest name="ConstructionLoadsNothingUntilTheFirstCount" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0ad29683-b9f8-c843-8a61-3448842e7673">
-      <Execution id="6f5465eb-7bef-44fa-a15e-7511207636eb" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="ConstructionLoadsNothingUntilTheFirstCount" />
-    </UnitTest>
     <UnitTest name="Cl100kIdsMatchTheGptTokenizerOracle" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="598f4e28-1cf2-e126-afdb-32637a0e5708">
-      <Execution id="52b899d9-e5de-4908-9e6c-6a03d1475213" />
+      <Execution id="f82d8a37-2641-496e-87dc-2a7f8888e03a" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="Cl100kIdsMatchTheGptTokenizerOracle" />
     </UnitTest>
-    <UnitTest name="O200kIdsMatchTheGptTokenizerOracle" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7187e53f-38af-f425-a0f8-fdafe550c97c">
-      <Execution id="686d420d-66e6-4760-9810-cb0a7dd4d50f" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="O200kIdsMatchTheGptTokenizerOracle" />
+    <UnitTest name="ConstructionLoadsNothingUntilTheFirstCount" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0ad29683-b9f8-c843-8a61-3448842e7673">
+      <Execution id="b38d65ca-b123-48bf-b856-66a37d3ee9f3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="ConstructionLoadsNothingUntilTheFirstCount" />
     </UnitTest>
     <UnitTest name="TheThreeLegacyEncodingsRecordTheTokenizerEffect" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="808cb353-644a-5baa-ca5a-c5fdf3275c8e">
-      <Execution id="200e463d-29f6-45d7-915e-10119cc809d9" />
+      <Execution id="28a8227b-81ba-44b4-ad1b-22da70fc87d5" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="TheThreeLegacyEncodingsRecordTheTokenizerEffect" />
     </UnitTest>
-    <UnitTest name="NonBmpAndBufferBoundaryStringsTokenizeAsTheOracle" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b11a3b1a-9c82-c8da-745a-1b4537ade23b">
-      <Execution id="1ed1476a-a712-4038-90b0-ab9249b882bf" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="NonBmpAndBufferBoundaryStringsTokenizeAsTheOracle" />
+    <UnitTest name="O200kIdsMatchTheGptTokenizerOracle" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7187e53f-38af-f425-a0f8-fdafe550c97c">
+      <Execution id="cec7e91c-f9e0-42ec-8829-aee50e8a54f1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="O200kIdsMatchTheGptTokenizerOracle" />
     </UnitTest>
-    <UnitTest name="BomDeltaMatchesTheDeclaredDivergence" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2e739bf8-d7c8-81da-3d4e-d7e1ac1d9430">
-      <Execution id="f328c57a-cfb0-4639-9e69-68036a9425de" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="BomDeltaMatchesTheDeclaredDivergence" />
+    <UnitTest name="BomLeadingTextIdsMatchTheGptTokenizerOracle" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a1746da9-2d9a-1c65-7554-f57b385566ee">
+      <Execution id="1933eb8f-10f4-4e14-8451-a4c8861d2ccf" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="BomLeadingTextIdsMatchTheGptTokenizerOracle" />
+    </UnitTest>
+    <UnitTest name="NonBmpAndBufferBoundaryStringsTokenizeAsTheOracle" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b11a3b1a-9c82-c8da-745a-1b4537ade23b">
+      <Execution id="2b7355dd-5c5a-450a-89db-dc35611d564d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.TokenizerTests" name="NonBmpAndBufferBoundaryStringsTokenizeAsTheOracle" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="bcd2cdd9-6ea0-7fd4-8afa-4bbe180921d9" executionId="18227227-d37a-4d65-9c82-fc98a11ce4c6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="0ad29683-b9f8-c843-8a61-3448842e7673" executionId="6f5465eb-7bef-44fa-a15e-7511207636eb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="598f4e28-1cf2-e126-afdb-32637a0e5708" executionId="52b899d9-e5de-4908-9e6c-6a03d1475213" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="7187e53f-38af-f425-a0f8-fdafe550c97c" executionId="686d420d-66e6-4760-9810-cb0a7dd4d50f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="808cb353-644a-5baa-ca5a-c5fdf3275c8e" executionId="200e463d-29f6-45d7-915e-10119cc809d9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="b11a3b1a-9c82-c8da-745a-1b4537ade23b" executionId="1ed1476a-a712-4038-90b0-ab9249b882bf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="2e739bf8-d7c8-81da-3d4e-d7e1ac1d9430" executionId="f328c57a-cfb0-4639-9e69-68036a9425de" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bcd2cdd9-6ea0-7fd4-8afa-4bbe180921d9" executionId="eb5c5499-d1d1-47d5-8b1b-c665f65baf1c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="598f4e28-1cf2-e126-afdb-32637a0e5708" executionId="f82d8a37-2641-496e-87dc-2a7f8888e03a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0ad29683-b9f8-c843-8a61-3448842e7673" executionId="b38d65ca-b123-48bf-b856-66a37d3ee9f3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="808cb353-644a-5baa-ca5a-c5fdf3275c8e" executionId="28a8227b-81ba-44b4-ad1b-22da70fc87d5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7187e53f-38af-f425-a0f8-fdafe550c97c" executionId="cec7e91c-f9e0-42ec-8829-aee50e8a54f1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a1746da9-2d9a-1c65-7554-f57b385566ee" executionId="1933eb8f-10f4-4e14-8451-a4c8861d2ccf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b11a3b1a-9c82-c8da-745a-1b4537ade23b" executionId="2b7355dd-5c5a-450a-89db-dc35611d564d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -70,7 +70,7 @@ at Assert.That(result.Effects).Contains("tokenizer").Because("p50k_base")</Messa
   <ResultSummary outcome="Failed">
     <Counters total="7" executed="7" passed="6" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T06:03:08.5067775">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T10:56:24.9580218">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>

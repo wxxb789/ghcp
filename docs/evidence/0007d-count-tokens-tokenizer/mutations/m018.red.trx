@@ -1,50 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="1016f899-6a33-49ab-a862-c589eb36e760" name="lhan@CPC-lhan-AWGGLB 2026-12-25 06:03:57.9391528" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-25T06:03:57.0259173Z" queuing="2026-12-25T06:03:57.0259173Z" start="2026-12-25T06:03:57.0259173Z" finish="2026-12-25T06:03:57.939743Z" />
-  <TestSettings name="default" id="a61f1017-9df2-4f4a-97d5-92f7d4fb84e8">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_06_03_57.9391528" />
+<TestRun id="42666c41-45cb-4132-9ad5-00005ebf0014" name="lhan@CPC-lhan-AWGGLB 2026-12-25 10:58:45.3236974" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-25T10:58:44.0801861Z" queuing="2026-12-25T10:58:44.0801861Z" start="2026-12-25T10:58:44.0801861Z" finish="2026-12-25T10:58:45.3245435Z" />
+  <TestSettings name="default" id="4efbe051-7df7-4fa6-839f-125214133cda">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_10_58_45.3236974" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="64258724-7fc5-405a-9102-90446d8a503b" testId="03a06020-e19b-d96c-1995-c0afae0e3e34" testName="CaseFramesAsTheFetchEventStreamOracle(done-trailing-space)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0774925" startTime="2026-12-25T06:03:57.3904916+00:00" endTime="2026-12-25T06:03:57.4679841+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="64258724-7fc5-405a-9102-90446d8a503b" />
-    <UnitTestResult executionId="4e1ad025-6378-4009-90fb-ae9814b1042d" testId="bb2cacc9-adfc-673d-7af7-0f76ac78a297" testName="CaseFramesAsTheFetchEventStreamOracle(id-only)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0745996" startTime="2026-12-25T06:03:57.3903814+00:00" endTime="2026-12-25T06:03:57.4649810+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4e1ad025-6378-4009-90fb-ae9814b1042d" />
-    <UnitTestResult executionId="8dcf7518-5071-421a-ad6f-04c71d1be3ea" testId="8678a6e1-747e-cdbd-2349-7cbd5bf71907" testName="CaseFramesAsTheFetchEventStreamOracle(leading-space-data)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0705697" startTime="2026-12-25T06:03:57.3904682+00:00" endTime="2026-12-25T06:03:57.4610379+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8dcf7518-5071-421a-ad6f-04c71d1be3ea" />
-    <UnitTestResult executionId="e8051a6d-d71d-4fc5-aaf3-2755fb0b0d45" testId="6a541d43-c25e-522b-3452-fc9262bfd0d3" testName="CaseFramesAsTheFetchEventStreamOracle(bare-data)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0705173" startTime="2026-12-25T06:03:57.3905240+00:00" endTime="2026-12-25T06:03:57.4610413+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e8051a6d-d71d-4fc5-aaf3-2755fb0b0d45" />
-    <UnitTestResult executionId="9cb36d97-39c7-4d65-a2c1-df9c185e6103" testId="f104e01e-8732-d3ee-431e-c3d663560875" testName="CaseFramesAsTheFetchEventStreamOracle(retry-only)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0745063" startTime="2026-12-25T06:03:57.3904513+00:00" endTime="2026-12-25T06:03:57.4649576+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9cb36d97-39c7-4d65-a2c1-df9c185e6103" />
-    <UnitTestResult executionId="8cd7e9da-3b40-4711-97fe-4eb5f79126bb" testId="fb078a06-ac80-8c83-776d-14b265165e87" testName="CaseFramesAsTheFetchEventStreamOracle(whole-whitespace-run)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0950737" startTime="2026-12-25T06:03:57.3905280+00:00" endTime="2026-12-25T06:03:57.4856017+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8cd7e9da-3b40-4711-97fe-4eb5f79126bb">
-      <Output>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be equal to "data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reaso…", because whole-whitespace-run passthrough
-but found multiline string with differences starting at line 1:
-- 1: data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
-+ 1: data:  {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
-  2: 
-  3:
-
-at Assert.That(actual).IsEqualTo(expected).Because("whole-whitespace-run passthrough")</Message>
-          <StackTrace>   at Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ChatSseFieldRuleTests.cs:line 43
-   at Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ChatSseFieldRuleTests.cs:line 66
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="73355a21-22d6-4ae8-916e-35a0ed957eb8" testId="4395466b-33e5-345a-d3b6-7d29a3efe8b7" testName="CaseFramesAsTheFetchEventStreamOracle(tab-data)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0952025" startTime="2026-12-25T06:03:57.3903990+00:00" endTime="2026-12-25T06:03:57.4856015+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="73355a21-22d6-4ae8-916e-35a0ed957eb8">
-      <Output>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be equal to "data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reaso…", because tab-data passthrough
-but found multiline string with differences starting at line 1:
-- 1: data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
-+ 1: data: 	{"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
-  2: 
-  3:
-
-at Assert.That(actual).IsEqualTo(expected).Because("tab-data passthrough")</Message>
-          <StackTrace>   at Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ChatSseFieldRuleTests.cs:line 43
-   at Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ChatSseFieldRuleTests.cs:line 66
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="d1bf5ee0-3701-4c62-8db4-eccfc03df117" testId="262f3258-dabd-f9d2-2a1a-35eeed2a8466" testName="CaseFramesAsTheFetchEventStreamOracle(nbsp-done)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0951465" startTime="2026-12-25T06:03:57.3904194+00:00" endTime="2026-12-25T06:03:57.4855659+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d1bf5ee0-3701-4c62-8db4-eccfc03df117">
+    <UnitTestResult executionId="165f19bf-c46d-4adb-9814-310323cab2f6" testId="8678a6e1-747e-cdbd-2349-7cbd5bf71907" testName="CaseFramesAsTheFetchEventStreamOracle(leading-space-data)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0954120" startTime="2026-12-25T10:58:44.6473922+00:00" endTime="2026-12-25T10:58:44.7428042+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="165f19bf-c46d-4adb-9814-310323cab2f6" />
+    <UnitTestResult executionId="9d7f695a-fe37-40a8-a4e9-3653702ae4b8" testId="f104e01e-8732-d3ee-431e-c3d663560875" testName="CaseFramesAsTheFetchEventStreamOracle(retry-only)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0987465" startTime="2026-12-25T10:58:44.6481611+00:00" endTime="2026-12-25T10:58:44.7469076+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9d7f695a-fe37-40a8-a4e9-3653702ae4b8" />
+    <UnitTestResult executionId="8d78c016-7080-4a02-a73c-2e781da82fe5" testId="6a541d43-c25e-522b-3452-fc9262bfd0d3" testName="CaseFramesAsTheFetchEventStreamOracle(bare-data)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0958843" startTime="2026-12-25T10:58:44.6469293+00:00" endTime="2026-12-25T10:58:44.7428136+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8d78c016-7080-4a02-a73c-2e781da82fe5" />
+    <UnitTestResult executionId="be8336e8-0d25-459b-b7fb-5913cd3c825a" testId="03a06020-e19b-d96c-1995-c0afae0e3e34" testName="CaseFramesAsTheFetchEventStreamOracle(done-trailing-space)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1045032" startTime="2026-12-25T10:58:44.6473978+00:00" endTime="2026-12-25T10:58:44.7519010+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="be8336e8-0d25-459b-b7fb-5913cd3c825a" />
+    <UnitTestResult executionId="35e0573b-d96f-4e96-8c0e-c34210cde523" testId="bb2cacc9-adfc-673d-7af7-0f76ac78a297" testName="CaseFramesAsTheFetchEventStreamOracle(id-only)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0993116" startTime="2026-12-25T10:58:44.6476051+00:00" endTime="2026-12-25T10:58:44.7469167+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="35e0573b-d96f-4e96-8c0e-c34210cde523" />
+    <UnitTestResult executionId="a3d185ef-d31c-4b40-a449-54f592cb38cb" testId="262f3258-dabd-f9d2-2a1a-35eeed2a8466" testName="CaseFramesAsTheFetchEventStreamOracle(nbsp-done)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1577710" startTime="2026-12-25T10:58:44.6129108+00:00" endTime="2026-12-25T10:58:44.7706818+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a3d185ef-d31c-4b40-a449-54f592cb38cb">
       <Output>
         <ErrorInfo>
           <Message>AssertionException: Expected to be equal to "data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reaso…", because nbsp-done passthrough
@@ -63,50 +29,84 @@ at Assert.That(actual).IsEqualTo(expected).Because("nbsp-done passthrough")</Mes
         </ErrorInfo>
       </Output>
     </UnitTestResult>
+    <UnitTestResult executionId="9d26df31-f3b4-43bc-b6ca-da4c50a6dd7f" testId="4395466b-33e5-345a-d3b6-7d29a3efe8b7" testName="CaseFramesAsTheFetchEventStreamOracle(tab-data)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1233265" startTime="2026-12-25T10:58:44.6473923+00:00" endTime="2026-12-25T10:58:44.7707188+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9d26df31-f3b4-43bc-b6ca-da4c50a6dd7f">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reaso…", because tab-data passthrough
+but found multiline string with differences starting at line 1:
+- 1: data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
++ 1: data: 	{"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
+  2: 
+  3:
+
+at Assert.That(actual).IsEqualTo(expected).Because("tab-data passthrough")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ChatSseFieldRuleTests.cs:line 43
+   at Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ChatSseFieldRuleTests.cs:line 66
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3dba206d-1bfe-4efd-84ab-df03936fb8b6" testId="fb078a06-ac80-8c83-776d-14b265165e87" testName="CaseFramesAsTheFetchEventStreamOracle(whole-whitespace-run)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0806285" startTime="2026-12-25T10:58:44.6900719+00:00" endTime="2026-12-25T10:58:44.7707004+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3dba206d-1bfe-4efd-84ab-df03936fb8b6">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reaso…", because whole-whitespace-run passthrough
+but found multiline string with differences starting at line 1:
+- 1: data: {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
++ 1: data:  {"id":"x","model":"fixture-model","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":null,"logprobs":null}]}
+  2: 
+  3:
+
+at Assert.That(actual).IsEqualTo(expected).Because("whole-whitespace-run passthrough")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ChatSseFieldRuleTests.cs:line 43
+   at Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(String caseId, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ChatSseFieldRuleTests.cs:line 66
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(done-trailing-space)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="03a06020-e19b-d96c-1995-c0afae0e3e34">
-      <Execution id="64258724-7fc5-405a-9102-90446d8a503b" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
-    </UnitTest>
-    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(id-only)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bb2cacc9-adfc-673d-7af7-0f76ac78a297">
-      <Execution id="4e1ad025-6378-4009-90fb-ae9814b1042d" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
-    </UnitTest>
     <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(leading-space-data)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8678a6e1-747e-cdbd-2349-7cbd5bf71907">
-      <Execution id="8dcf7518-5071-421a-ad6f-04c71d1be3ea" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
-    </UnitTest>
-    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(bare-data)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6a541d43-c25e-522b-3452-fc9262bfd0d3">
-      <Execution id="e8051a6d-d71d-4fc5-aaf3-2755fb0b0d45" />
+      <Execution id="165f19bf-c46d-4adb-9814-310323cab2f6" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
     </UnitTest>
     <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(retry-only)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f104e01e-8732-d3ee-431e-c3d663560875">
-      <Execution id="9cb36d97-39c7-4d65-a2c1-df9c185e6103" />
+      <Execution id="9d7f695a-fe37-40a8-a4e9-3653702ae4b8" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
     </UnitTest>
-    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(whole-whitespace-run)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fb078a06-ac80-8c83-776d-14b265165e87">
-      <Execution id="8cd7e9da-3b40-4711-97fe-4eb5f79126bb" />
+    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(bare-data)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6a541d43-c25e-522b-3452-fc9262bfd0d3">
+      <Execution id="8d78c016-7080-4a02-a73c-2e781da82fe5" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
     </UnitTest>
-    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(tab-data)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4395466b-33e5-345a-d3b6-7d29a3efe8b7">
-      <Execution id="73355a21-22d6-4ae8-916e-35a0ed957eb8" />
+    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(done-trailing-space)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="03a06020-e19b-d96c-1995-c0afae0e3e34">
+      <Execution id="be8336e8-0d25-459b-b7fb-5913cd3c825a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
+    </UnitTest>
+    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(id-only)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bb2cacc9-adfc-673d-7af7-0f76ac78a297">
+      <Execution id="35e0573b-d96f-4e96-8c0e-c34210cde523" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
     </UnitTest>
     <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(nbsp-done)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="262f3258-dabd-f9d2-2a1a-35eeed2a8466">
-      <Execution id="d1bf5ee0-3701-4c62-8db4-eccfc03df117" />
+      <Execution id="a3d185ef-d31c-4b40-a449-54f592cb38cb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
+    </UnitTest>
+    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(tab-data)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4395466b-33e5-345a-d3b6-7d29a3efe8b7">
+      <Execution id="9d26df31-f3b4-43bc-b6ca-da4c50a6dd7f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
+    </UnitTest>
+    <UnitTest name="CaseFramesAsTheFetchEventStreamOracle(whole-whitespace-run)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fb078a06-ac80-8c83-776d-14b265165e87">
+      <Execution id="3dba206d-1bfe-4efd-84ab-df03936fb8b6" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatSseFieldRuleTests" name="CaseFramesAsTheFetchEventStreamOracle" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="03a06020-e19b-d96c-1995-c0afae0e3e34" executionId="64258724-7fc5-405a-9102-90446d8a503b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="bb2cacc9-adfc-673d-7af7-0f76ac78a297" executionId="4e1ad025-6378-4009-90fb-ae9814b1042d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="8678a6e1-747e-cdbd-2349-7cbd5bf71907" executionId="8dcf7518-5071-421a-ad6f-04c71d1be3ea" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="6a541d43-c25e-522b-3452-fc9262bfd0d3" executionId="e8051a6d-d71d-4fc5-aaf3-2755fb0b0d45" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="f104e01e-8732-d3ee-431e-c3d663560875" executionId="9cb36d97-39c7-4d65-a2c1-df9c185e6103" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="fb078a06-ac80-8c83-776d-14b265165e87" executionId="8cd7e9da-3b40-4711-97fe-4eb5f79126bb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="4395466b-33e5-345a-d3b6-7d29a3efe8b7" executionId="73355a21-22d6-4ae8-916e-35a0ed957eb8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="262f3258-dabd-f9d2-2a1a-35eeed2a8466" executionId="d1bf5ee0-3701-4c62-8db4-eccfc03df117" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8678a6e1-747e-cdbd-2349-7cbd5bf71907" executionId="165f19bf-c46d-4adb-9814-310323cab2f6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f104e01e-8732-d3ee-431e-c3d663560875" executionId="9d7f695a-fe37-40a8-a4e9-3653702ae4b8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6a541d43-c25e-522b-3452-fc9262bfd0d3" executionId="8d78c016-7080-4a02-a73c-2e781da82fe5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="03a06020-e19b-d96c-1995-c0afae0e3e34" executionId="be8336e8-0d25-459b-b7fb-5913cd3c825a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bb2cacc9-adfc-673d-7af7-0f76ac78a297" executionId="35e0573b-d96f-4e96-8c0e-c34210cde523" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="262f3258-dabd-f9d2-2a1a-35eeed2a8466" executionId="a3d185ef-d31c-4b40-a449-54f592cb38cb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4395466b-33e5-345a-d3b6-7d29a3efe8b7" executionId="9d26df31-f3b4-43bc-b6ca-da4c50a6dd7f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fb078a06-ac80-8c83-776d-14b265165e87" executionId="3dba206d-1bfe-4efd-84ab-df03936fb8b6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -115,7 +115,7 @@ at Assert.That(actual).IsEqualTo(expected).Because("nbsp-done passthrough")</Mes
   <ResultSummary outcome="Failed">
     <Counters total="8" executed="8" passed="5" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T06:03:57.9513971">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T10:58:45.3401181">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>

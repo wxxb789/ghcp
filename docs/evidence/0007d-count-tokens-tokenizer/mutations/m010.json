@@ -1,12 +1,12 @@
 {
  "schema": 2,
- "commit": "4a3fb9ee48e8a285b92ad6fafb87052153254ce8",
+ "commit": "838e17b713a8e924161bfc19fdb23ab07e761e17",
  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/MessagesCountTokensTests/* --report-trx --report-trx-filename m010.red.trx --output detailed",
  "mutation": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
   "line": 305,
   "old": "            string text = StringOf(value) ?? Stringify(value);",
-  "new": "            string text = StringOf(value) ?? string.Empty;"
+  "new": "            string text = value.Kind == JsonRewriteNodeKind.Number && value.TryGetNumber(out double number) ? number.ToString(System.Globalization.CultureInfo.InvariantCulture) : (StringOf(value) ?? Stringify(value));"
  },
  "restored": {
   "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",

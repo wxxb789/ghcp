@@ -141,34 +141,37 @@ the `trx-counts --capture` step is the command that owns that shape.
 | m012 | `src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs:16` token-count payload keeps `copilot_cache_control` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(multiple-tool-calls)` | [red](0007d-count-tokens-tokenizer/mutations/m012.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m012.green.trx) | red |
 | m013 | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:152` the handler leaves `OutputFormat` set (the format case turns 400) | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(format-accepted)` | [red](0007d-count-tokens-tokenizer/mutations/m013.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m013.green.trx) | red |
 | m014 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:34` wrong encoding selected | `Ghcp.CodecTests.TokenizerTests.EncodingSelectionMapsTheCatalogName` | [red](0007d-count-tokens-tokenizer/mutations/m014.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m014.green.trx) | red |
-| m015 | `src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs:25` eager load at construction | `Ghcp.CodecTests.TokenizerTests.ConstructionLoadsNothingUntilTheFirstCount` | [red](0007d-count-tokens-tokenizer/mutations/m015.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m015.green.trx) | red |
+| m015 | `src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs:26` eager load at construction | `Ghcp.CodecTests.TokenizerTests.ConstructionLoadsNothingUntilTheFirstCount` | [red](0007d-count-tokens-tokenizer/mutations/m015.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m015.green.trx) | red |
 | m016 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:36` `p50k_base` falls back without the `tokenizer` effect | `Ghcp.CodecTests.TokenizerTests.TheThreeLegacyEncodingsRecordTheTokenizerEffect` | [red](0007d-count-tokens-tokenizer/mutations/m016.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m016.green.trx) | red |
 | m017 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:37` the effect recorded for an absent encoding (the selection case's effect assertion flips) | `Ghcp.CodecTests.TokenizerTests.EncodingSelectionMapsTheCatalogName` | [red](0007d-count-tokens-tokenizer/mutations/m017.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m017.green.trx) | red |
 | m018 | `src/Ghcp/Features/CopilotChatWire/CopilotChatResponseShaper.cs:106` `Spec` rule kept on the Chat passthrough (cases 1, 2 and 8 flip) | `Ghcp.CodecTests.ChatSseFieldRuleTests.CaseFramesAsTheFetchEventStreamOracle(nbsp-done)` | [red](0007d-count-tokens-tokenizer/mutations/m018.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m018.green.trx) | red |
 | m021 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/o200k_base.oracle.json:5` one token id edited by hand in the committed `Fixtures/MessagesCountTokens/tokenizer/` oracle | `Ghcp.CodecTests.CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | [red](0007d-count-tokens-tokenizer/mutations/m021.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m021.green.trx) | red |
 | m007 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:106` `Math.round` replaced by banker's rounding | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(probe-web-search-builtin)` | [red](0007d-count-tokens-tokenizer/mutations/m007.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m007.green.trx) | red |
-| m010 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:305` the parameter value rendered as empty text instead of `Stringify(value)` (all three JS-coercion parameter cases flip) | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(js-number-exponent)` | [red](0007d-count-tokens-tokenizer/mutations/m010.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m010.green.trx) | red |
+| m010 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:305` the parameter value stringified with .NET format: a numeric schema value printed as `1E+20` where `JSON.stringify` writes `100000000000000000000` (the case counts three tokens fewer) | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(js-number-exponent)` | [red](0007d-count-tokens-tokenizer/mutations/m010.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m010.green.trx) | red |
 | m011 | `src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs:348` one `JSON.stringify` input re-serialized with `JsonSerializer` semantics (the raw bytes) instead of `JsJsonWriter` | `Ghcp.CodecTests.MessagesCountTokensTests.CaseCountsAsTheGhcProxyOracle(probe-claude-enum-tool)` | [red](0007d-count-tokens-tokenizer/mutations/m011.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m011.green.trx) | red |
 | m019 | `.harness/TrxCounters.fs:421` the duplicate/non-positive check removed in `TrxCounters.parseThresholds` | `harness:trx-counts.threshold-shape` | [red](0007d-count-tokens-tokenizer/mutations/m019.red.json) | [green](0007d-count-tokens-tokenizer/mutations/m019.green.json) | red |
 | m020 | `.harness/TrxCounters.fs:451` `TrxCounters.classPattern` loses its `*` (the `Sample`/`SampleTests` row stops matching) | `harness:trx-counts.class-scope` | [red](0007d-count-tokens-tokenizer/mutations/m020.red.json) | [green](0007d-count-tokens-tokenizer/mutations/m020.green.json) | red |
 | m022 | `tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/manifest.json:11` a count fixture not named in the manifest: one claim of `probe-gpt41-hello.oracle.json` repointed at `dash-id.oracle.json`, which shares its SHA-256, so the digest check passes and the unclaimed walk is what fails | `Ghcp.CodecTests.CountTokensProvenanceTests.EveryFixtureIsClaimedOnceWithItsSha256` | [red](0007d-count-tokens-tokenizer/mutations/m022.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m022.green.trx) | red |
 | m023 | `src/Ghcp/Features/MessagesCountTokens/TiktokenPreTokenizer.cs:403` the category tests reading one UTF-16 unit again (the astral-letter and astral-digit samples' ids diverge) | `Ghcp.CodecTests.TokenizerTests.O200kIdsMatchTheGptTokenizerOracle` | [red](0007d-count-tokens-tokenizer/mutations/m023.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m023.green.trx) | red |
+| m024 | `src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs:139` the U+FEFF rank filter disabled at load (the BOM samples' ids diverge) | `Ghcp.CodecTests.TokenizerTests.BomLeadingTextIdsMatchTheGptTokenizerOracle` | [red](0007d-count-tokens-tokenizer/mutations/m024.red.trx) | [green](0007d-count-tokens-tokenizer/mutations/m024.green.trx) | red |
 
 ### Mutation proof limits
 
-23 of the 23 mutations are executed above, one mutation per run, each on a single physical line, with the line
-restored before the green re-run, so there is **no** `not run` row. Every descriptor cites the merge commit that
-produced its log, `4a3fb9ee48e8a285b92ad6fafb87052153254ce8` (the `origin/main` merge on top of this goal's round-3
-work): all twenty-three rows were re-run on that tree, and `git diff 4a3fb9ee HEAD -- src .harness` is empty. The
-only later `tests/` change is `CountTokensSelfTestExpectedTests.cs`, which no row's filter selects (the rows run
-`MessagesCountTokensTests`, `TokenizerTests`, `ChatSseFieldRuleTests`, `ValidatorBoundaryCountTokensTests`,
-`CountTokensProvenanceTests` and `CountTokensRouteTests`, or the two `self-test` filters). The table above is
-regenerated from those logs, whose `Times/@start` postdate the commit.
+24 of the 24 mutations are executed above, one mutation per run, each on a single physical line, with the line
+restored before the green re-run, so there is **no** `not run` row. Every descriptor cites the commit that produced
+its log, `838e17b713a8e924161bfc19fdb23ab07e761e17` (round 4: the U+FEFF rank filter, the 46-string tokenizer
+oracle, the BOM test and the `js-number-exponent` fixture with its regenerated oracle): all twenty-four rows were
+re-run on that tree. `git diff 838e17b7 HEAD -- src .harness` is empty, and the only later `tests/` change is the
+plan id count in `CountTokensMutationPlanTests` (23 to 24, the id this round added), which no row's filter selects
+(the rows run the six class filters named above or the two `self-test` filters), so the tree the logs came from is
+this head's tree. The table above is regenerated from those logs, whose `Times/@start` postdate the commit.
 
 `TokenCounter.cs:269` and `:305` are byte-identical, so **m010** names `:305` by line and the guard compares that
-line only. **m022** repoints one `manifest.json` claim at a sibling of the same SHA-256, so the digest check passes
-and the failure is the unclaimed fixture itself (`Expected to be empty, because
-tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-gpt41-hello.oracle.json`), which is the contract's property.
+line only. **m024** turns the U+FEFF rank predicate into `false`, so the BOM rows fall back to the merged ranks and
+`BomLeadingTextIdsMatchTheGptTokenizerOracle` fails. **m022** repoints one `manifest.json` claim at a sibling of the
+same SHA-256, so the digest check passes and the failure is the unclaimed fixture itself (`Expected to be empty,
+because tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/probe-gpt41-hello.oracle.json`), which is the contract's
+property.
 
 `probes/mutation-plan.json` is committed: `parse-mutation-plan.ts` derives it from the goal's test-quality table
 and this table, so a row is `caught` only when it carries `red` and both logs;

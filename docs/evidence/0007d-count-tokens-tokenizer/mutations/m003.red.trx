@@ -1,170 +1,35 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="b01df0bb-ec75-4df2-a614-74d0e798b183" name="lhan@CPC-lhan-AWGGLB 2026-12-25 05:57:32.2827073" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-25T05:57:30.9997277Z" queuing="2026-12-25T05:57:30.9997277Z" start="2026-12-25T05:57:30.9997277Z" finish="2026-12-25T05:57:32.2834022Z" />
-  <TestSettings name="default" id="0977db2c-e42b-45c3-b446-09cf5ef587b1">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_05_57_32.2827073" />
+<TestRun id="64b65746-a369-424f-860b-2566febf0322" name="lhan@CPC-lhan-AWGGLB 2026-12-25 10:46:47.4210196" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-25T10:46:46.0962466Z" queuing="2026-12-25T10:46:46.0962466Z" start="2026-12-25T10:46:46.0962466Z" finish="2026-12-25T10:46:47.4250567Z" />
+  <TestSettings name="default" id="884b1965-b6e5-47b7-909d-6a38783c3bbd">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_10_46_47.4210196" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="3bfadadc-3800-40cb-afb8-23c48c11d969" testId="bfc9ef33-a727-1201-e0f9-d9df6d0f119e" testName="CaseVariantAnswersTheOpenAiEnvelope" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6287229" startTime="2026-12-25T05:57:31.2312897+00:00" endTime="2026-12-25T05:57:31.8600126+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3bfadadc-3800-40cb-afb8-23c48c11d969">
+    <UnitTestResult executionId="9975e5e1-2a1c-43d4-88b9-90d64a888fae" testId="bfc9ef33-a727-1201-e0f9-d9df6d0f119e" testName="CaseVariantAnswersTheOpenAiEnvelope" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6428979" startTime="2026-12-25T10:46:46.3450167+00:00" endTime="2026-12-25T10:46:46.9879146+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9975e5e1-2a1c-43d4-88b9-90d64a888fae">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="ad12d21e-0ff1-4a9e-b6b8-2c81698f040d" testId="7732e2d6-4115-60eb-89c4-cd076e91bceb" testName="UnprefixedPathAnswersTheOpenAiEnvelope" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6288677" startTime="2026-12-25T05:57:31.2312289+00:00" endTime="2026-12-25T05:57:31.8600966+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ad12d21e-0ff1-4a9e-b6b8-2c81698f040d">
+    <UnitTestResult executionId="a66991a2-03a1-41b3-8dd3-68ec2b5259dd" testId="8f9825d6-560a-87ad-b01f-ba270b0915a4" testName="DoubleSlashAnswersTheOpenAiEnvelope" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6427862" startTime="2026-12-25T10:46:46.3451300+00:00" endTime="2026-12-25T10:46:46.9879162+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a66991a2-03a1-41b3-8dd3-68ec2b5259dd">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="e7e3a7db-b3bc-4553-b7b5-d035fda7476a" testId="9f0e31ed-e6a4-ad12-4e14-3a0a07b7e3bb" testName="GetOnTheExactPathAnswersTheAnthropicEnvelope" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6284974" startTime="2026-12-25T05:57:31.2314466+00:00" endTime="2026-12-25T05:57:31.8599440+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e7e3a7db-b3bc-4553-b7b5-d035fda7476a">
+    <UnitTestResult executionId="0f7c2b5c-f132-4538-ab61-9185bfeb9376" testId="9f0e31ed-e6a4-ad12-4e14-3a0a07b7e3bb" testName="GetOnTheExactPathAnswersTheAnthropicEnvelope" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6429161" startTime="2026-12-25T10:46:46.3449983+00:00" endTime="2026-12-25T10:46:46.9879144+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0f7c2b5c-f132-4538-ab61-9185bfeb9376">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="fc004f3e-83eb-449c-a7ac-052e417f17ac" testId="8f9825d6-560a-87ad-b01f-ba270b0915a4" testName="DoubleSlashAnswersTheOpenAiEnvelope" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6287933" startTime="2026-12-25T05:57:31.2312432+00:00" endTime="2026-12-25T05:57:31.8600365+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fc004f3e-83eb-449c-a7ac-052e417f17ac">
+    <UnitTestResult executionId="f5fc02fb-f2e7-4d5a-9175-c1de6403a37e" testId="7732e2d6-4115-60eb-89c4-cd076e91bceb" testName="UnprefixedPathAnswersTheOpenAiEnvelope" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6444445" startTime="2026-12-25T10:46:46.3434348+00:00" endTime="2026-12-25T10:46:46.9878793+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f5fc02fb-f2e7-4d5a-9175-c1de6403a37e">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="6d03f2cd-4cd4-4c8a-b166-73285c7426d4" testId="a1d8d8b3-b09b-f207-d1bc-3165ce3a130e" testName="MalformedJsonSpendsNoSlotAndPromptsNothing" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6625044" startTime="2026-12-25T05:57:31.2292535+00:00" endTime="2026-12-25T05:57:31.8917579+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6d03f2cd-4cd4-4c8a-b166-73285c7426d4">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be 400
-but found 404
-
-at Assert.That((int)malformed.StatusCode).IsEqualTo(400)</Message>
-          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.MalformedJsonSpendsNoSlotAndPromptsNothing(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 260
-   at Ghcp.HostTests.CountTokensRouteTests.MalformedJsonSpendsNoSlotAndPromptsNothing(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 274
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="f6f721cd-c704-4c06-9ab9-2632232ea643" testId="69cc55f5-06e0-9761-54af-d0eb0cb1d510" testName="ManualRejectionAnswers403AfterOnePrompt" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6603719" startTime="2026-12-25T05:57:31.2313799+00:00" endTime="2026-12-25T05:57:31.8917518+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f6f721cd-c704-4c06-9ab9-2632232ea643">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be 403
-but found 404
-
-at Assert.That((int)response.StatusCode).IsEqualTo(403)</Message>
-          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.ManualRejectionAnswers403AfterOnePrompt(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 238
-   at Ghcp.HostTests.CountTokensRouteTests.ManualRejectionAnswers403AfterOnePrompt(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 245
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="a03ddc84-36eb-4259-81de-8bc54e09eb51" testId="a18f5368-946c-a8c0-3603-dd3b091c9a8f" testName="TranslationFailureBeatsUnknownModel" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6624646" startTime="2026-12-25T05:57:31.2292585+00:00" endTime="2026-12-25T05:57:31.8917231+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a03ddc84-36eb-4259-81de-8bc54e09eb51">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be 400
-but found 404
-
-at Assert.That((int)response.StatusCode).IsEqualTo(400)</Message>
-          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.TranslationFailureBeatsUnknownModel(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 287
-   at Ghcp.HostTests.CountTokensRouteTests.TranslationFailureBeatsUnknownModel(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 292
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="ee3e8c03-9952-4a6f-9cfe-093ca288283f" testId="754e37aa-702f-f2e1-bfcb-6788df07c5cf" testName="ServiceTierIsRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6605378" startTime="2026-12-25T05:57:31.2312420+00:00" endTime="2026-12-25T05:57:31.8917798+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ee3e8c03-9952-4a6f-9cfe-093ca288283f">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be 400
-but found 404
-
-at Assert.That((int)response.StatusCode).IsEqualTo(400)</Message>
-          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.ServiceTierIsRejected(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 162
-   at Ghcp.HostTests.CountTokensRouteTests.ServiceTierIsRejected(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 169
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="62fb39be-f1f6-43a8-835e-0b99e8a3ba18" testId="304f1191-cb8e-0f56-63e7-4d3ce740115a" testName="ValidationFailureCarriesTheCountParam" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6600584" startTime="2026-12-25T05:57:31.2316540+00:00" endTime="2026-12-25T05:57:31.8917124+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="62fb39be-f1f6-43a8-835e-0b99e8a3ba18">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be 400
-but found 404
-
-at Assert.That((int)response.StatusCode).IsEqualTo(400)</Message>
-          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.ValidationFailureCarriesTheCountParam(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 197
-   at Ghcp.HostTests.CountTokensRouteTests.ValidationFailureCarriesTheCountParam(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 204
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="619a4bd6-6e70-4380-b720-66047a1f600b" testId="3554d016-ac67-2d66-2a36-fc20f2b7ed04" testName="UnknownModelIsRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6606028" startTime="2026-12-25T05:57:31.2312199+00:00" endTime="2026-12-25T05:57:31.8918227+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="619a4bd6-6e70-4380-b720-66047a1f600b">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be 400
-but found 404
-
-at Assert.That((int)response.StatusCode).IsEqualTo(400)</Message>
-          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.UnknownModelIsRejected(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 178
-   at Ghcp.HostTests.CountTokensRouteTests.UnknownModelIsRejected(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 184
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="5857ea2c-31c7-4071-98f1-d9315a0bf3a6" testId="a78ad818-5518-9028-3410-4666d01b648a" testName="RateLimitAnswersWithoutRetryAfter" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6605431" startTime="2026-12-25T05:57:31.2311938+00:00" endTime="2026-12-25T05:57:31.8917369+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5857ea2c-31c7-4071-98f1-d9315a0bf3a6">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be 200
-but found 404
-
-at Assert.That((int)first.StatusCode).IsEqualTo(200)</Message>
-          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.RateLimitAnswersWithoutRetryAfter(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 215
-   at Ghcp.HostTests.CountTokensRouteTests.RateLimitAnswersWithoutRetryAfter(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 224
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="d3ea27d1-fb5d-42d5-905b-620b14a38a18" testId="67e00701-a89f-548b-e0c9-8cf1acf5832c" testName="AnswersTheOracleNumber" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6604380" startTime="2026-12-25T05:57:31.2313545+00:00" endTime="2026-12-25T05:57:31.8917925+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d3ea27d1-fb5d-42d5-905b-620b14a38a18">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be 200
-but found 404
-
-at Assert.That((int)response.StatusCode).IsEqualTo(200)</Message>
-          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.AnswersTheOracleNumber(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 78
-   at Ghcp.HostTests.CountTokensRouteTests.AnswersTheOracleNumber(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 83
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="a5c5eeac-eba8-4127-aae1-0d8301fc6ce1" testId="726b2755-93ce-6dcf-6324-b8eb00c15673" testName="CountsWithoutAnUpstreamRequest" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6602510" startTime="2026-12-25T05:57:31.2316020+00:00" endTime="2026-12-25T05:57:31.8918530+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a5c5eeac-eba8-4127-aae1-0d8301fc6ce1">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be 200
-but found 404
-
-at Assert.That((int)response.StatusCode).IsEqualTo(200)</Message>
-          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.CountsWithoutAnUpstreamRequest(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 146
-   at Ghcp.HostTests.CountTokensRouteTests.CountsWithoutAnUpstreamRequest(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 149
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="3f4dc5b2-da5e-4a0d-ab99-24e0095de152" testId="48a13899-9107-6ab9-47ff-71c5e3b3c778" testName="TrailingSlashIsTheSameRoute" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6626040" startTime="2026-12-25T05:57:31.2292630+00:00" endTime="2026-12-25T05:57:31.8918670+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3f4dc5b2-da5e-4a0d-ab99-24e0095de152">
+    <UnitTestResult executionId="0271ea20-264c-48cd-bdeb-8066cb38dc00" testId="48a13899-9107-6ab9-47ff-71c5e3b3c778" testName="TrailingSlashIsTheSameRoute" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6723755" startTime="2026-12-25T10:46:46.3450775+00:00" endTime="2026-12-25T10:46:47.0174530+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0271ea20-264c-48cd-bdeb-8066cb38dc00">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
@@ -179,80 +44,215 @@ at Assert.That((int)response.StatusCode).IsEqualTo(200)</Message>
         </ErrorInfo>
       </Output>
     </UnitTestResult>
+    <UnitTestResult executionId="dcfa42c7-4a30-4e8b-bcda-c93abb4c771f" testId="a1d8d8b3-b09b-f207-d1bc-3165ce3a130e" testName="MalformedJsonSpendsNoSlotAndPromptsNothing" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6724032" startTime="2026-12-25T10:46:46.3450591+00:00" endTime="2026-12-25T10:46:47.0174623+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dcfa42c7-4a30-4e8b-bcda-c93abb4c771f">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400
+but found 404
+
+at Assert.That((int)malformed.StatusCode).IsEqualTo(400)</Message>
+          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.MalformedJsonSpendsNoSlotAndPromptsNothing(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 260
+   at Ghcp.HostTests.CountTokensRouteTests.MalformedJsonSpendsNoSlotAndPromptsNothing(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 274
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2a375683-fd5f-4eee-99ec-95338f796df6" testId="304f1191-cb8e-0f56-63e7-4d3ce740115a" testName="ValidationFailureCarriesTheCountParam" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6724313" startTime="2026-12-25T10:46:46.3450617+00:00" endTime="2026-12-25T10:46:47.0174930+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2a375683-fd5f-4eee-99ec-95338f796df6">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400
+but found 404
+
+at Assert.That((int)response.StatusCode).IsEqualTo(400)</Message>
+          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.ValidationFailureCarriesTheCountParam(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 197
+   at Ghcp.HostTests.CountTokensRouteTests.ValidationFailureCarriesTheCountParam(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 204
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="47094ef3-2496-4014-b6ba-e00d475f35f8" testId="a78ad818-5518-9028-3410-4666d01b648a" testName="RateLimitAnswersWithoutRetryAfter" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6723540" startTime="2026-12-25T10:46:46.3450812+00:00" endTime="2026-12-25T10:46:47.0174352+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="47094ef3-2496-4014-b6ba-e00d475f35f8">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 200
+but found 404
+
+at Assert.That((int)first.StatusCode).IsEqualTo(200)</Message>
+          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.RateLimitAnswersWithoutRetryAfter(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 215
+   at Ghcp.HostTests.CountTokensRouteTests.RateLimitAnswersWithoutRetryAfter(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 224
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9c2bf3fe-9e59-46c0-8d2b-e20aeb2600ba" testId="a18f5368-946c-a8c0-3603-dd3b091c9a8f" testName="TranslationFailureBeatsUnknownModel" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6740767" startTime="2026-12-25T10:46:46.3433970+00:00" endTime="2026-12-25T10:46:47.0174737+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9c2bf3fe-9e59-46c0-8d2b-e20aeb2600ba">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400
+but found 404
+
+at Assert.That((int)response.StatusCode).IsEqualTo(400)</Message>
+          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.TranslationFailureBeatsUnknownModel(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 287
+   at Ghcp.HostTests.CountTokensRouteTests.TranslationFailureBeatsUnknownModel(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 292
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="842a6881-ce05-4e6a-959e-291ac7788a31" testId="69cc55f5-06e0-9761-54af-d0eb0cb1d510" testName="ManualRejectionAnswers403AfterOnePrompt" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6724777" startTime="2026-12-25T10:46:46.3449961+00:00" endTime="2026-12-25T10:46:47.0174738+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="842a6881-ce05-4e6a-959e-291ac7788a31">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 403
+but found 404
+
+at Assert.That((int)response.StatusCode).IsEqualTo(403)</Message>
+          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.ManualRejectionAnswers403AfterOnePrompt(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 238
+   at Ghcp.HostTests.CountTokensRouteTests.ManualRejectionAnswers403AfterOnePrompt(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 245
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2921b239-8ec8-4511-bb14-490c521d80f6" testId="3554d016-ac67-2d66-2a36-fc20f2b7ed04" testName="UnknownModelIsRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6740124" startTime="2026-12-25T10:46:46.3434166+00:00" endTime="2026-12-25T10:46:47.0174290+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2921b239-8ec8-4511-bb14-490c521d80f6">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400
+but found 404
+
+at Assert.That((int)response.StatusCode).IsEqualTo(400)</Message>
+          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.UnknownModelIsRejected(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 178
+   at Ghcp.HostTests.CountTokensRouteTests.UnknownModelIsRejected(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 184
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="853c6aa3-4724-48e2-8044-a737a16f12c5" testId="754e37aa-702f-f2e1-bfcb-6788df07c5cf" testName="ServiceTierIsRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6724130" startTime="2026-12-25T10:46:46.3450240+00:00" endTime="2026-12-25T10:46:47.0174370+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="853c6aa3-4724-48e2-8044-a737a16f12c5">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 400
+but found 404
+
+at Assert.That((int)response.StatusCode).IsEqualTo(400)</Message>
+          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.ServiceTierIsRejected(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 162
+   at Ghcp.HostTests.CountTokensRouteTests.ServiceTierIsRejected(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 169
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="92421d9f-ef26-4ce2-bdce-e7028a3f1710" testId="726b2755-93ce-6dcf-6324-b8eb00c15673" testName="CountsWithoutAnUpstreamRequest" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6725372" startTime="2026-12-25T10:46:46.3449798+00:00" endTime="2026-12-25T10:46:47.0175170+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="92421d9f-ef26-4ce2-bdce-e7028a3f1710">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 200
+but found 404
+
+at Assert.That((int)response.StatusCode).IsEqualTo(200)</Message>
+          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.CountsWithoutAnUpstreamRequest(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 146
+   at Ghcp.HostTests.CountTokensRouteTests.CountsWithoutAnUpstreamRequest(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 149
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="995b8718-2dd0-48ab-a3c9-51dc53699116" testId="67e00701-a89f-548b-e0c9-8cf1acf5832c" testName="AnswersTheOracleNumber" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6724663" startTime="2026-12-25T10:46:46.3449961+00:00" endTime="2026-12-25T10:46:47.0174624+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="995b8718-2dd0-48ab-a3c9-51dc53699116">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 200
+but found 404
+
+at Assert.That((int)response.StatusCode).IsEqualTo(200)</Message>
+          <StackTrace>   at Ghcp.HostTests.CountTokensRouteTests.AnswersTheOracleNumber(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 78
+   at Ghcp.HostTests.CountTokensRouteTests.AnswersTheOracleNumber(CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\CountTokensRouteTests.cs:line 83
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
   </Results>
   <TestDefinitions>
     <UnitTest name="CaseVariantAnswersTheOpenAiEnvelope" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="bfc9ef33-a727-1201-e0f9-d9df6d0f119e">
-      <Execution id="3bfadadc-3800-40cb-afb8-23c48c11d969" />
+      <Execution id="9975e5e1-2a1c-43d4-88b9-90d64a888fae" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="CaseVariantAnswersTheOpenAiEnvelope" />
     </UnitTest>
-    <UnitTest name="UnprefixedPathAnswersTheOpenAiEnvelope" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="7732e2d6-4115-60eb-89c4-cd076e91bceb">
-      <Execution id="ad12d21e-0ff1-4a9e-b6b8-2c81698f040d" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="UnprefixedPathAnswersTheOpenAiEnvelope" />
-    </UnitTest>
-    <UnitTest name="GetOnTheExactPathAnswersTheAnthropicEnvelope" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="9f0e31ed-e6a4-ad12-4e14-3a0a07b7e3bb">
-      <Execution id="e7e3a7db-b3bc-4553-b7b5-d035fda7476a" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="GetOnTheExactPathAnswersTheAnthropicEnvelope" />
-    </UnitTest>
     <UnitTest name="DoubleSlashAnswersTheOpenAiEnvelope" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8f9825d6-560a-87ad-b01f-ba270b0915a4">
-      <Execution id="fc004f3e-83eb-449c-a7ac-052e417f17ac" />
+      <Execution id="a66991a2-03a1-41b3-8dd3-68ec2b5259dd" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="DoubleSlashAnswersTheOpenAiEnvelope" />
     </UnitTest>
-    <UnitTest name="MalformedJsonSpendsNoSlotAndPromptsNothing" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a1d8d8b3-b09b-f207-d1bc-3165ce3a130e">
-      <Execution id="6d03f2cd-4cd4-4c8a-b166-73285c7426d4" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="MalformedJsonSpendsNoSlotAndPromptsNothing" />
+    <UnitTest name="GetOnTheExactPathAnswersTheAnthropicEnvelope" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="9f0e31ed-e6a4-ad12-4e14-3a0a07b7e3bb">
+      <Execution id="0f7c2b5c-f132-4538-ab61-9185bfeb9376" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="GetOnTheExactPathAnswersTheAnthropicEnvelope" />
     </UnitTest>
-    <UnitTest name="ManualRejectionAnswers403AfterOnePrompt" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="69cc55f5-06e0-9761-54af-d0eb0cb1d510">
-      <Execution id="f6f721cd-c704-4c06-9ab9-2632232ea643" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="ManualRejectionAnswers403AfterOnePrompt" />
-    </UnitTest>
-    <UnitTest name="TranslationFailureBeatsUnknownModel" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a18f5368-946c-a8c0-3603-dd3b091c9a8f">
-      <Execution id="a03ddc84-36eb-4259-81de-8bc54e09eb51" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="TranslationFailureBeatsUnknownModel" />
-    </UnitTest>
-    <UnitTest name="ServiceTierIsRejected" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="754e37aa-702f-f2e1-bfcb-6788df07c5cf">
-      <Execution id="ee3e8c03-9952-4a6f-9cfe-093ca288283f" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="ServiceTierIsRejected" />
-    </UnitTest>
-    <UnitTest name="ValidationFailureCarriesTheCountParam" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="304f1191-cb8e-0f56-63e7-4d3ce740115a">
-      <Execution id="62fb39be-f1f6-43a8-835e-0b99e8a3ba18" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="ValidationFailureCarriesTheCountParam" />
-    </UnitTest>
-    <UnitTest name="UnknownModelIsRejected" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3554d016-ac67-2d66-2a36-fc20f2b7ed04">
-      <Execution id="619a4bd6-6e70-4380-b720-66047a1f600b" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="UnknownModelIsRejected" />
-    </UnitTest>
-    <UnitTest name="RateLimitAnswersWithoutRetryAfter" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a78ad818-5518-9028-3410-4666d01b648a">
-      <Execution id="5857ea2c-31c7-4071-98f1-d9315a0bf3a6" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="RateLimitAnswersWithoutRetryAfter" />
-    </UnitTest>
-    <UnitTest name="AnswersTheOracleNumber" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="67e00701-a89f-548b-e0c9-8cf1acf5832c">
-      <Execution id="d3ea27d1-fb5d-42d5-905b-620b14a38a18" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="AnswersTheOracleNumber" />
-    </UnitTest>
-    <UnitTest name="CountsWithoutAnUpstreamRequest" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="726b2755-93ce-6dcf-6324-b8eb00c15673">
-      <Execution id="a5c5eeac-eba8-4127-aae1-0d8301fc6ce1" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="CountsWithoutAnUpstreamRequest" />
+    <UnitTest name="UnprefixedPathAnswersTheOpenAiEnvelope" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="7732e2d6-4115-60eb-89c4-cd076e91bceb">
+      <Execution id="f5fc02fb-f2e7-4d5a-9175-c1de6403a37e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="UnprefixedPathAnswersTheOpenAiEnvelope" />
     </UnitTest>
     <UnitTest name="TrailingSlashIsTheSameRoute" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="48a13899-9107-6ab9-47ff-71c5e3b3c778">
-      <Execution id="3f4dc5b2-da5e-4a0d-ab99-24e0095de152" />
+      <Execution id="0271ea20-264c-48cd-bdeb-8066cb38dc00" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="TrailingSlashIsTheSameRoute" />
+    </UnitTest>
+    <UnitTest name="MalformedJsonSpendsNoSlotAndPromptsNothing" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a1d8d8b3-b09b-f207-d1bc-3165ce3a130e">
+      <Execution id="dcfa42c7-4a30-4e8b-bcda-c93abb4c771f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="MalformedJsonSpendsNoSlotAndPromptsNothing" />
+    </UnitTest>
+    <UnitTest name="ValidationFailureCarriesTheCountParam" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="304f1191-cb8e-0f56-63e7-4d3ce740115a">
+      <Execution id="2a375683-fd5f-4eee-99ec-95338f796df6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="ValidationFailureCarriesTheCountParam" />
+    </UnitTest>
+    <UnitTest name="RateLimitAnswersWithoutRetryAfter" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a78ad818-5518-9028-3410-4666d01b648a">
+      <Execution id="47094ef3-2496-4014-b6ba-e00d475f35f8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="RateLimitAnswersWithoutRetryAfter" />
+    </UnitTest>
+    <UnitTest name="TranslationFailureBeatsUnknownModel" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a18f5368-946c-a8c0-3603-dd3b091c9a8f">
+      <Execution id="9c2bf3fe-9e59-46c0-8d2b-e20aeb2600ba" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="TranslationFailureBeatsUnknownModel" />
+    </UnitTest>
+    <UnitTest name="ManualRejectionAnswers403AfterOnePrompt" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="69cc55f5-06e0-9761-54af-d0eb0cb1d510">
+      <Execution id="842a6881-ce05-4e6a-959e-291ac7788a31" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="ManualRejectionAnswers403AfterOnePrompt" />
+    </UnitTest>
+    <UnitTest name="UnknownModelIsRejected" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3554d016-ac67-2d66-2a36-fc20f2b7ed04">
+      <Execution id="2921b239-8ec8-4511-bb14-490c521d80f6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="UnknownModelIsRejected" />
+    </UnitTest>
+    <UnitTest name="ServiceTierIsRejected" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="754e37aa-702f-f2e1-bfcb-6788df07c5cf">
+      <Execution id="853c6aa3-4724-48e2-8044-a737a16f12c5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="ServiceTierIsRejected" />
+    </UnitTest>
+    <UnitTest name="CountsWithoutAnUpstreamRequest" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="726b2755-93ce-6dcf-6324-b8eb00c15673">
+      <Execution id="92421d9f-ef26-4ce2-bdce-e7028a3f1710" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="CountsWithoutAnUpstreamRequest" />
+    </UnitTest>
+    <UnitTest name="AnswersTheOracleNumber" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="67e00701-a89f-548b-e0c9-8cf1acf5832c">
+      <Execution id="995b8718-2dd0-48ab-a3c9-51dc53699116" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CountTokensRouteTests" name="AnswersTheOracleNumber" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="bfc9ef33-a727-1201-e0f9-d9df6d0f119e" executionId="3bfadadc-3800-40cb-afb8-23c48c11d969" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="7732e2d6-4115-60eb-89c4-cd076e91bceb" executionId="ad12d21e-0ff1-4a9e-b6b8-2c81698f040d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="9f0e31ed-e6a4-ad12-4e14-3a0a07b7e3bb" executionId="e7e3a7db-b3bc-4553-b7b5-d035fda7476a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="8f9825d6-560a-87ad-b01f-ba270b0915a4" executionId="fc004f3e-83eb-449c-a7ac-052e417f17ac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="a1d8d8b3-b09b-f207-d1bc-3165ce3a130e" executionId="6d03f2cd-4cd4-4c8a-b166-73285c7426d4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="69cc55f5-06e0-9761-54af-d0eb0cb1d510" executionId="f6f721cd-c704-4c06-9ab9-2632232ea643" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="a18f5368-946c-a8c0-3603-dd3b091c9a8f" executionId="a03ddc84-36eb-4259-81de-8bc54e09eb51" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="754e37aa-702f-f2e1-bfcb-6788df07c5cf" executionId="ee3e8c03-9952-4a6f-9cfe-093ca288283f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="304f1191-cb8e-0f56-63e7-4d3ce740115a" executionId="62fb39be-f1f6-43a8-835e-0b99e8a3ba18" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="3554d016-ac67-2d66-2a36-fc20f2b7ed04" executionId="619a4bd6-6e70-4380-b720-66047a1f600b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="a78ad818-5518-9028-3410-4666d01b648a" executionId="5857ea2c-31c7-4071-98f1-d9315a0bf3a6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="67e00701-a89f-548b-e0c9-8cf1acf5832c" executionId="d3ea27d1-fb5d-42d5-905b-620b14a38a18" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="726b2755-93ce-6dcf-6324-b8eb00c15673" executionId="a5c5eeac-eba8-4127-aae1-0d8301fc6ce1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="48a13899-9107-6ab9-47ff-71c5e3b3c778" executionId="3f4dc5b2-da5e-4a0d-ab99-24e0095de152" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bfc9ef33-a727-1201-e0f9-d9df6d0f119e" executionId="9975e5e1-2a1c-43d4-88b9-90d64a888fae" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8f9825d6-560a-87ad-b01f-ba270b0915a4" executionId="a66991a2-03a1-41b3-8dd3-68ec2b5259dd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9f0e31ed-e6a4-ad12-4e14-3a0a07b7e3bb" executionId="0f7c2b5c-f132-4538-ab61-9185bfeb9376" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7732e2d6-4115-60eb-89c4-cd076e91bceb" executionId="f5fc02fb-f2e7-4d5a-9175-c1de6403a37e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="48a13899-9107-6ab9-47ff-71c5e3b3c778" executionId="0271ea20-264c-48cd-bdeb-8066cb38dc00" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a1d8d8b3-b09b-f207-d1bc-3165ce3a130e" executionId="dcfa42c7-4a30-4e8b-bcda-c93abb4c771f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="304f1191-cb8e-0f56-63e7-4d3ce740115a" executionId="2a375683-fd5f-4eee-99ec-95338f796df6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a78ad818-5518-9028-3410-4666d01b648a" executionId="47094ef3-2496-4014-b6ba-e00d475f35f8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a18f5368-946c-a8c0-3603-dd3b091c9a8f" executionId="9c2bf3fe-9e59-46c0-8d2b-e20aeb2600ba" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="69cc55f5-06e0-9761-54af-d0eb0cb1d510" executionId="842a6881-ce05-4e6a-959e-291ac7788a31" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3554d016-ac67-2d66-2a36-fc20f2b7ed04" executionId="2921b239-8ec8-4511-bb14-490c521d80f6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="754e37aa-702f-f2e1-bfcb-6788df07c5cf" executionId="853c6aa3-4724-48e2-8044-a737a16f12c5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="726b2755-93ce-6dcf-6324-b8eb00c15673" executionId="92421d9f-ef26-4ce2-bdce-e7028a3f1710" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="67e00701-a89f-548b-e0c9-8cf1acf5832c" executionId="995b8718-2dd0-48ab-a3c9-51dc53699116" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -261,7 +261,7 @@ at Assert.That((int)response.StatusCode).IsEqualTo(200)</Message>
   <ResultSummary outcome="Failed">
     <Counters total="14" executed="14" passed="4" failed="10" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T05:57:32.2964494">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T10:46:47.4515042">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>
