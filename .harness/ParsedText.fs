@@ -175,10 +175,25 @@ type ParsedText =
         |> Array.map ParsedText
         |> Array.toList
 
+    /// How many characters the leaf holds. A count only: it says nothing about the content, so it is not a view.
+    static member length (value: ParsedText) : int = value.Raw.Length
+
+    /// The one unwrap the corpus guard may make, and only as the direct text argument of a parser: a URL, an
+    /// address, a base64 blob or a JSON document. Anything else stays typed.
+    static member toParserInput (value: ParsedText) : string = value.Raw
+
+    /// The realized text of a leaf, for a guard message and nothing else: never a comparison, key, receiver or
+    /// condition. `toParserInput` is the unwrap for parsers.
+    static member display (value: ParsedText) : string = value.Raw
+
     static member ofJsonString (element: JsonElement) : ParsedText =
         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")
 
     static member ofJsonString (property: JsonProperty) : ParsedText = ParsedText property.Name
+
+    /// A leaf the corpus parser read straight out of the document, so the caller never wraps a string it built
+    /// itself. Only `CorpusJson` may call it, with the parser's own result.
+    static member ofJsonLeaf (value: string) : ParsedText = ParsedText value
 
 module ParsedText =
     /// The one string -> ParsedText entry point for package-typed analyzer factories.

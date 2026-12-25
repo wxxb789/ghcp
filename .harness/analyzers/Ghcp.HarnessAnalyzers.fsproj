@@ -49,6 +49,7 @@
     <Compile Include="BannedRules.fs" />
     <Compile Include="ScrapeModel.fs" />
     <Compile Include="ScrapePrimitives.fs" />
+    <Compile Include="ScrapeCorpus.fs" />
     <Compile Include="ScrapeBody.fs" />
     <Compile Include="ScrapeChecks.fs" />
     <Compile Include="ScrapeRules.fs" />
