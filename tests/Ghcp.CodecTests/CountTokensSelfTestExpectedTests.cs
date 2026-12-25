@@ -25,9 +25,10 @@ public sealed class CountTokensSelfTestExpectedTests
         string? artifact = Environment.GetEnvironmentVariable("GHCP_SELFTEST_RESULTS");
         string ciResults = Path.Combine(ciDirectory, "selftest.json");
         string ciRecord = Path.Combine(ciDirectory, "selftest.ci-run.json");
-        // A CI artifact without its receipt is a broken upload, not a clean checkout: fail rather than fall back.
-        await Assert.That(File.Exists(ciResults)).IsEqualTo(File.Exists(ciRecord))
-            .Because($"{ciResults} and {ciRecord} must arrive together");
+        // A receipt without the bytes it describes is a broken upload and fails. The reverse is the local gate,
+        // which writes artifacts/selftest.json and no receipt, so that case falls back to the committed CI pair.
+        await Assert.That(!File.Exists(ciRecord) || File.Exists(ciResults)).IsTrue()
+            .Because($"{ciRecord} must not arrive without {ciResults}");
         (string SelfTest, string Record) chosen =
             artifact is not null && File.Exists(Path.Combine(ciDirectory, "selftest.ci-run.json"))
                 ? (artifact, Path.Combine(ciDirectory, "selftest.ci-run.json"))
