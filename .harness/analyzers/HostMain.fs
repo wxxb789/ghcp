@@ -106,8 +106,6 @@ module HostMain =
                 let plan = ProjectCompilation.parsePlan document.RootElement
                 if (plan.Guard = "scrape-guard" || plan.Guard = "scrape-guard-baseline") && not plan.FixtureMode then
                     ProjectCompilation.clearCompilationCache ()
-                else
-                    ProjectCompilation.retainSemanticModels plan.Projects
                 let collect =
                     plan.FixtureMode
                     || plan.Guard = "scrape-guard"
@@ -124,7 +122,6 @@ module HostMain =
             try
                 use document = JsonDocument.Parse(File.ReadAllText msbuildPath)
                 let plan = ProjectCompilation.parsePlan document.RootElement
-                ProjectCompilation.retainSemanticModels plan.Projects
                 match ProjectCompilation.roslynBehindFindings plan.Projects with
                 | _ :: _ as findings -> findings, None, None
                 | [] ->

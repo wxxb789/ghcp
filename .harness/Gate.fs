@@ -408,7 +408,9 @@ module Gate =
         writer.WriteNumber("schema_version", 1)
         writer.WriteBoolean("ok", report.Ok)
         GuardRegistry.writeFindings writer (report.Checks |> Seq.collect (fun check -> check.Findings))
-        AnalyzerHostMemory.writeJson writer (AnalyzerHost.memoryReport ())
+        match AnalyzerHost.memoryReport () with
+        | [] -> ()
+        | servers -> AnalyzerHostMemory.writeJson writer servers
         writer.WriteStartArray("partial")
 
         for item in report.Partial do

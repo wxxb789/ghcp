@@ -349,29 +349,9 @@ module ProjectCompilation =
                 metadataCache.[path] <- struct (identity, metadata.GetReference(filePath = path)))
         identity
 
-    type private ModelCache(compilation: CSharpCompilation) =
-        let gate = obj()
-        let models = Dictionary<SyntaxTree, Lazy<SemanticModel>>()
-
-        member _.Model(tree: SyntaxTree) =
-            lock gate (fun () ->
-                match models.TryGetValue tree with
-                | true, model -> model
-                | false, _ ->
-                    let model = lazy (compilation.GetSemanticModel(tree, true))
-                    models.Add(tree, model)
-                    model)
-
-        member _.Clear() =
-            lock gate (fun () ->
-                let hadModels = models.Count > 0
-                models.Clear()
-                hadModels)
-
     type private CompiledProject =
         { Compilation: CSharpCompilation
           OriginalTrees: SyntaxTree list
-          Models: ModelCache
           AdditionalFiles: ImmutableArray<AdditionalText>
           Diagnostics: ImmutableArray<Diagnostic>
           GeneratorDiagnostics: ImmutableArray<Diagnostic>
@@ -553,7 +533,6 @@ module ProjectCompilation =
         HostMemory.sample ()
         { Compilation = final
           OriginalTrees = List.ofSeq originalTrees
-          Models = ModelCache(final)
           AdditionalFiles = additional
           Diagnostics = diagnostics
           GeneratorDiagnostics = generatorDiagnostics
@@ -573,15 +552,6 @@ module ProjectCompilation =
             if index >= 0 then cachedCells.RemoveAt index
             cachedCells.Add cell
 
-        let clearModels cell =
-            match cellProjects.TryGetValue cell with
-            | true, paths ->
-                for path in paths do
-                    match compilationCache.TryGetValue(struct (path, fst cell, snd cell)) with
-                    | true, struct (_, built) when built.IsValueCreated -> built.Value.Models.Clear() |> ignore
-                    | _ -> ()
-            | false, _ -> ()
-
         let evictCell cell =
             cachedCells.Remove cell |> ignore
             match cellProjects.TryGetValue cell with
@@ -600,9 +570,8 @@ module ProjectCompilation =
                         |> Option.orElseWith (fun () -> cachedCells |> Seq.tryFind evictable)
                     match candidate with
                     | Some victim ->
-                        clearModels victim
                         evictCell victim
-                        evict ()
+                        true
                     | None -> false
                 else false
             evict ()
@@ -647,44 +616,12 @@ module ProjectCompilation =
     let private hostFinding (project: ProjectPlan) (ex: exn) =
         { Rule = "SCAN.host"; Path = project.RelativePath; Line = 0; Message = ex.Message }
 
-    /// Semantic models live only for the chunk being consumed: they are dropped at request start
-    /// for unrelated cells and after a scan's chunk has been walked, while compilations stay cached.
-    let private clearModelsWhere (shouldClear: (string * string) -> bool) (collect: bool) =
-        let cleared =
-            lock cacheGate (fun () ->
-                let mutable cleared = false
-                for cell in List.ofSeq cellProjects.Keys do
-                    if shouldClear cell then
-                        match cellProjects.TryGetValue cell with
-                        | true, paths ->
-                            for path in paths do
-                                match compilationCache.TryGetValue(struct (path, fst cell, snd cell)) with
-                                | true, struct (_, built) when built.IsValueCreated ->
-                                    if built.Value.Models.Clear() then cleared <- true
-                                | _ -> ()
-                        | false, _ -> ()
-                cleared)
-        if cleared && collect then HostMemory.collectGarbage ()
-
-    let retainSemanticModels (projects: ProjectPlan list) =
-        let keep = HashSet<string * string>()
-        for project in projects do keep.Add(project.Configuration, project.Rid) |> ignore
-        clearModelsWhere (fun cell -> not (keep.Contains cell)) true
-
     /// FCS project checks need several GiB; drop every cached Roslyn cell before they run so the
     /// scrape request does not stack on top of the C# matrix.
     let clearCompilationCache () =
         let cleared =
             lock cacheGate (fun () ->
                 let hadCells = cellProjects.Count > 0
-                for cell in List.ofSeq cellProjects.Keys do
-                    match cellProjects.TryGetValue cell with
-                    | true, paths ->
-                        for path in paths do
-                            match compilationCache.TryGetValue(struct (path, fst cell, snd cell)) with
-                            | true, struct (_, built) when built.IsValueCreated -> built.Value.Models.Clear() |> ignore
-                            | _ -> ()
-                    | false, _ -> ()
                 compilationCache.Clear()
                 cachedCells.Clear()
                 cellProjects.Clear()
@@ -783,7 +720,7 @@ module ProjectCompilation =
                             | true, file ->
                                 sources.Add
                                     { File = file; Tree = tree; Compilation = built.Compilation
-                                      SemanticModel = built.Models.Model(tree).Value }
+                                      SemanticModel = built.Compilation.GetSemanticModel(tree, true) }
                             | _ -> ()
                 with ex -> findings.Add(hostFinding project ex)
 
@@ -821,7 +758,6 @@ module ProjectCompilation =
         seq {
             for chunkIndex in 0 .. chunks.Length - 1 do
                 let chunk = chunks.[chunkIndex]
-                let chunkCells = chunk |> List.choose fst |> Set.ofList
                 let future = HashSet<string * string>()
                 for cell, _ in chunks |> List.skip chunkIndex |> List.collect id do
                     cell |> Option.iter (fun key -> future.Add key |> ignore)
@@ -838,7 +774,7 @@ module ProjectCompilation =
                     let cell = compiled.[index]
                     compiled.[index] <- Unchecked.defaultof<CompilationSet>
                     yield cell
-                clearModelsWhere chunkCells.Contains (not plan.FixtureMode)
+                if not plan.FixtureMode then HostMemory.collectGarbage ()
         }
 
     /// A source no cell compiled is a host problem, and only the last cell knows that no cell
