@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Reflection;
+using System.Text;
 using Microsoft.ML.Tokenizers;
 
 namespace Ghcp.Features.MessagesCountTokens;
@@ -88,14 +89,58 @@ public sealed class TokenizerBackend
         using (ranks)
         {
             using var deflate = new DeflateStream(ranks, CompressionMode.Decompress);
+            using var reachable = NeutralizeBomMerges(deflate);
             return TiktokenTokenizer.Create(
-                deflate,
+                reachable,
                 new TiktokenPreTokenizer(_encoding),
                 normalizer: null,
                 specialTokens: null,
                 cacheSize: 8192);
         }
     }
+
+    /// <summary>
+    /// The rank data with every merge whose bytes begin with U+FEFF neutralized. `gpt-tokenizer@3.4.0` keys its rank
+    /// map by `TextDecoder`-decoded strings (`BytePairEncodingCore.ts:331-336` through `utfUtil.ts:78-84`), so a rank
+    /// whose bytes start `EF BB BF` decodes to the BOM-less key and stays unreachable there: the reference splits
+    /// such bytes into byte-level ranks where an unfiltered map returns the merged rank. Neutralizing exactly those
+    /// nine o200k and eight cl100k ranks is what makes this backend return the reference's ids for BOM-leading text,
+    /// and no other rank changes. `FF FE` never occurs in UTF-8, so a rewritten payload can never be matched, and the
+    /// payload keeps its line, so every rank keeps its id. One pass at first load, over the stream this class already
+    /// decompresses; the `Capacity:` header line and the one-payload-per-line shape are preserved as they were read.
+    /// </summary>
+    private static MemoryStream NeutralizeBomMerges(Stream deflate)
+    {
+        var rewritten = new MemoryStream();
+        using (var reader = new StreamReader(deflate, Encoding.ASCII, detectEncodingFromByteOrderMarks: false))
+        {
+            if (reader.ReadLine() is { } capacity)
+            {
+                Append(rewritten, capacity);
+            }
+
+            for (int rank = 0; reader.ReadLine() is { } line; rank++)
+            {
+                Append(rewritten, UnreachableInTheReference(line) ? NeutralizedRank(rank) : line);
+            }
+        }
+
+        rewritten.Position = 0;
+        return rewritten;
+    }
+
+    private static void Append(Stream target, string line)
+    {
+        target.Write(Encoding.ASCII.GetBytes(line));
+        target.WriteByte((byte)'\n');
+    }
+
+    /// <summary>tiktoken's rank lines are one Base64 payload each; `77u/` is base64 for `EF BB BF`.</summary>
+    private static bool UnreachableInTheReference(string line) => line.StartsWith("77u/", StringComparison.Ordinal);
+
+    /// <summary>`FF FE` plus the rank: unreachable from any text, and unique so no two lines share a payload.</summary>
+    private static string NeutralizedRank(int rank) =>
+        Convert.ToBase64String([0xFF, 0xFE, (byte)(rank >> 16), (byte)(rank >> 8), (byte)rank]);
 
     private static Stream? TryOpenRanks(string assemblyName, string resourceName)
     {

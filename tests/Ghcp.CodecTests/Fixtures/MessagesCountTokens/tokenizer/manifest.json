@@ -5,21 +5,15 @@
     "o200k_base",
     "cl100k_base"
   ],
-  "samples": 33,
-  "bomSamples": 12,
-  "bomDeltas": 8,
+  "samples": 46,
   "files": [
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/o200k_base.oracle.json",
-      "sha256": "9963ffb245653aa3dbbdcba56f7d9a9a2274692a2f9a7d54a940d87eb4b67b53"
+      "sha256": "5d11185192d107d19adc433d7f9299a65c44b059fbf4fc1fc3c22d913944e9f7"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/cl100k_base.oracle.json",
-      "sha256": "4519b809dc99b4d8243d5e12e7d70d56595552b30ee5ba879798cd8364b0dfba"
-    },
-    {
-      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/bom-delta.json",
-      "sha256": "3fbc95c8313d2025f5c76ccdf53fad3d5caeffd76588a000f832cd37bf3ed951"
+      "sha256": "7666eea9a58bf482f8d3ab9ef6b19cf1883436c97547d07c7588015a0df486c5"
     }
   ]
 }

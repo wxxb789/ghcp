@@ -21,20 +21,22 @@ Reference: ghc-proxy `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f`, `gpt-tokenizer@
   `GeneratedRegex` (`BannedSymbols.txt:31-93`), so both tiktoken patterns are matched alternative by
   alternative with the reference's greedy-then-backtrack order. Both reference patterns carry the `u` flag,
   so every category test and every run consumes whole code points: a surrogate pair is the single letter or
-  digit it encodes. `TokenizerTests` pins the resulting ids element for element over 33 strings per encoding,
-  including astral letters (`U+1D453`), astral digits (`U+1D7CE`), `U+10400`, `U+20000`, non-BMP emoji and
-  600-character buffer-boundary strings, and cl100k's `\s+$` tail (`"x\n  "`).
-- **U+FEFF is the one declared divergence** (`count-tokens-bom`): `gpt-tokenizer@3.4.0` keys its rank map by
-  `TextDecoder`-decoded strings, so a token whose bytes start with the BOM decodes to the BOM-less key and the
-  package emits two byte tokens where the shipped backend keeps one. Probed 2026-12-24 through
-  `TokenizerBackend.Backend.EncodeToIds` against the pinned package: `"\uFEFF"` is `[3305]`/`[5574]` here and
-  `[171,3299]`/`[5416,123]` there, `"\uFEFFimport os\n"` 4 tokens against 5, `"a\uFEFFb"` 3 against 4,
-  `"\uFEFF\uFEFF"` 2 against 4 (cl100k) and 1 against 4 (o200k); a BOM after other bytes stays inside the piece
-  and agrees (`" \uFEFF"` `[76880]`/`[71280]`, `"the \uFEFF BOM"` identical in both encodings).
-  `Fixtures/MessagesCountTokens/tokenizer/bom-delta.json` carries both sides for all twelve rows and
-  `TokenizerTests.BomDeltaMatchesTheDeclaredDivergence` asserts the declared ids, keeps the delta flag honest, and
-  would fail on a package that closes the gap. Matching instead of declaring would need a hand-written BPE over
-  the rank files, which D3 rejects.
+  digit it encodes. `TokenizerTests` pins the resulting ids element for element over 46 strings per encoding,
+  including astral letters (`U+1D453`), astral digits (`U+1D7CE`), `U+10400`, `U+20000`, non-BMP emoji,
+  600-character buffer-boundary strings, cl100k's `\s+$` tail (`"x\n  "`) and 13 U+FEFF shapes.
+- **U+FEFF is not a delta.** `gpt-tokenizer@3.4.0` keys its rank map by `TextDecoder`-decoded strings
+  (`BytePairEncodingCore.ts:331-336` through `utfUtil.ts:78-84`), so every rank whose bytes begin `EF BB BF` —
+  nine in o200k (`\uFEFF`, `\uFEFFusing`, `\uFEFFnamespace`, `\uFEFF\n`, `\uFEFF\n\n`, `\uFEFF//`, `\uFEFF#`,
+  `\uFEFF출장안마`, `\uFEFF\uFEFF`) and eight in cl100k — decodes to the BOM-less key and is unreachable there. An
+  unfiltered rank table therefore keeps the merged token where the reference splits the bytes (`"\uFEFFusing
+  System;"` was 3 ids here against 5 there, and `"\uFEFF"` 1 against 2). `TokenizerBackend.NeutralizeBomMerges`
+  rewrites exactly those payloads to `FF FE` plus the rank in one pass over the rank stream the backend already
+  decompresses, which leaves every other rank and every id untouched, and
+  `TokenizerTests.BomLeadingTextIdsMatchTheGptTokenizerOracle` asserts the 26 BOM rows (13 shapes x 2 encodings)
+  against the oracle. Measured 2026-12-25 on this round's head: the shipped backend against `gpt-tokenizer@3.4.0`
+  gave **0 differences on 6,000 seeded BOM-bearing strings per encoding**, where the same corpus against a table
+  without the filter differs on all 6,000. The `count-tokens-bom` parity row and the `tokenizer/bom-delta.json`
+  fixture are gone with the divergence; no hand-written BPE was ever needed.
 - The Chat passthrough now parses upstream with `SseFieldRule.FetchEventStream`, the same rule as the
   translated path. `CopilotChatFrameProjectionTests.StreamUsesSpecFieldRuleForChat` was renamed, not deleted:
   its input is preserved as `ChatSseFieldRuleTests` case `CaseFramesAsTheFetchEventStreamOracle(nbsp-done)`,
@@ -67,21 +69,27 @@ Local iteration used the contract's `--treenode-filter` form with
 counts come from the tool's own summary, never from parsed console prose beyond it.
 
 `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007d --thresholds
-docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json` exits 0 on win-x64 with those ten
-`<class>.trx` files (`total = passed`, threshold met) and `ci-run.json` recording commit
-`e753991e270b8e19ba8939d038791345589aabf1`, job `tier1`.
+docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json` is the CI step
+`.github/workflows/ci.yml:179-182`; on run `51753219197` it wrote those ten `<class>.trx` files for commit
+`c39770c964d9edcfc0017661d11b5be6cc4074e3` (`total = passed`, every threshold met) with `ci-run.json` naming that
+commit and job `tier1`. Locally the same command writes the ten files but refuses `ci-run.json` ("CI provenance can
+only be recorded in GitHub Actions"), so the run id above is the CI citation and this table's `Local result` column
+is the local one.
 
 ## AOT
 
-- `dotnet fsi build.fsx publish --rid win-x64`: exit 0, **0 IL2xxx/IL3xxx warnings**, `ghcp.exe` 18.61 MB,
-  `ghcp --version` exit 0. No `NoWarn`, `SuppressMessage`, `DynamicDependency`, `TrimmerRootAssembly` or
-  descriptor file is added anywhere in the diff.
-- `dotnet fsi build.fsx test --aot`: 5308 tests, equal to the JIT run's 5308, and the count, tokenizer and
-  SSE suites pass natively, which exercises the tokenizer's rank-data path and the `CreateForEncoding`
+- `dotnet fsi build.fsx publish --rid win-x64`: exit 0, **0 IL2xxx/IL3xxx warnings**, `ghcp.exe` 18.61 MB (the
+  round-3 head's figure; the merge-time `binary-size.json` records this head's per-RID size), `ghcp --version`
+  exit 0. No `NoWarn`, `SuppressMessage`, `DynamicDependency`, `TrimmerRootAssembly` or descriptor file is added
+  anywhere in the diff.
+- `dotnet fsi build.fsx test --aot`: 5312 tests, equal to the JIT run's 5312, and the count, tokenizer and
+  SSE suites pass natively, which exercises the neutralized rank path and the `CreateForEncoding`
   rooting fallback under trimming.
-- The full codec suite is 5308 tests / 5264 passed / 43 failed on this host; all 43 are
-  `FileNotFoundException: Run msalruntime-fetch before the Windows tests.` in `Platform.*`, a host
-  prerequisite this goal does not touch.
+- CI `test-trx-win-x64-1` of run `51753219197` reports the codec suite 5312/5312 both JIT and AOT with 0 failed. On
+  this host the JIT suite is 5263 passed / 48 failed / 1 skipped: 43 are
+  `FileNotFoundException: Run msalruntime-fetch before the Windows tests.` in `Platform.*`, a host prerequisite this
+  goal does not touch, and 5 are 10 s timeouts of read-and-hash provenance tests under full-suite parallel load
+  (the pre-existing `FrozenManifestMatchesFilesOrSupersededEntries` timeout among them), not product failures.
 
 ## Oracle provenance
 
@@ -94,8 +102,8 @@ docs/evidence/0007d-count-tokens-tokenizer/count-thresholds.json` exits 0 on win
   `count-tokens-special-tokens` delta instead of claiming oracle agreement.
 - `probes/generate-boundary-oracle.ts` runs `parseAnthropicCountTokensPayload` over the 13-input set of
   0007c for `max_tokens`, `top_k` and `thinking.budget_tokens` and writes the 39 count-mode cells.
-- `probes/generate-tokenizer-oracle.ts` writes the `gpt-tokenizer@3.4.0` ids for 33 strings per encoding and
-  `tokenizer/bom-delta.json` (both sides of the `count-tokens-bom` divergence, 12 rows).
+- `probes/generate-tokenizer-oracle.ts` writes the `gpt-tokenizer@3.4.0` ids for 46 strings per encoding, the 13
+  U+FEFF shapes included, plus `tokenizer/manifest.json` with a SHA-256 per file.
 - `probes/generate-sse-oracle.ts` writes the eight field-rule cases from `fetch-event-stream`; the translated
   tier's bytes come from ghc-proxy's own `AnthropicStreamTranslator` and `serializeAnthropicSSE`.
 - `probes/check-generators.ts` reports the import closure of every probe in `probes/generators.check.json`.

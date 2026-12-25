@@ -126,34 +126,27 @@ public sealed class TokenizerTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task BomDeltaMatchesTheDeclaredDivergence(CancellationToken ct)
+    public async Task BomLeadingTextIdsMatchTheGptTokenizerOracle(CancellationToken ct)
     {
-        // `count-tokens-bom`: the pinned package loses a leading U+FEFF inside its rank lookup, so a token whose
-        // bytes start with the BOM is unreachable there and it emits two byte tokens instead of one. The shipped
-        // backend keeps the single token, so the fixture declares both sides: this asserts the declared ids, that
-        // they still differ exactly where the delta says, and that a BOM after other bytes still agrees.
-        using JsonDocument document = FixtureJson.ReadDocument(Path.Combine(Directory, "bom-delta.json"));
-        int deltas = 0;
-        foreach (JsonElement row in document.RootElement.EnumerateArray())
+        // No `count-tokens-bom` delta: the reference cannot reach a rank whose bytes begin U+FEFF, and the backend
+        // neutralizes exactly those ranks at load, so a BOM that begins a piece — including the merged ranks
+        // `\uFEFFusing`, `\uFEFFnamespace`, `\uFEFF\n` and `\uFEFF//` that a BOM-prefixed source file produces — now
+        // tokenizes as the oracle does. One backend per encoding, because each load decompresses the whole rank file.
+        foreach (string encoding in new[] { "o200k_base", "cl100k_base" })
         {
-            string encoding = row.GetProperty("encoding").GetString()!;
-            string text = row.GetProperty("text").GetString()!;
-            long[] reference = [.. row.GetProperty("reference").EnumerateArray().Select(static id => id.GetInt64())];
-            long[] declared = [.. row.GetProperty("declared").EnumerateArray().Select(static id => id.GetInt64())];
-            bool isDelta = row.GetProperty("delta").GetBoolean();
-            var backend = new TokenizerBackend(
-                encoding == "cl100k_base" ? TokenizerEncoding.Cl100kBase : TokenizerEncoding.O200kBase);
+            TokenizerEncoding kind = encoding == "cl100k_base" ? TokenizerEncoding.Cl100kBase : TokenizerEncoding.O200kBase;
+            var backend = new TokenizerBackend(kind);
             _ = backend.Count("load");
-            long[] actual = [.. backend.Backend!.EncodeToIds(text)];
-            await Assert.That(actual.SequenceEqual(declared)).IsTrue()
-                .Because($"{encoding} {text}: [{string.Join(",", actual)}] declared [{string.Join(",", declared)}]");
-            bool differs = !actual.SequenceEqual(reference);
-            await Assert.That(differs).IsEqualTo(isDelta)
-                .Because($"{encoding} {text}: the recorded delta must still describe this backend and this package");
-            deltas += differs ? 1 : 0;
+            (string Text, long[] Ids)[] bomRows = [.. Read(encoding).Where(static row => row.Text.Contains('\uFEFF'))];
+            await Assert.That(bomRows.Length).IsGreaterThanOrEqualTo(12).Because($"{encoding}: the corpus keeps the BOM shapes");
+            foreach ((string text, long[] expected) in bomRows)
+            {
+                long[] actual = [.. backend.Backend!.EncodeToIds(text)];
+                await Assert.That(actual.SequenceEqual(expected)).IsTrue()
+                    .Because($"{encoding} {text}: [{string.Join(",", actual)}] expected [{string.Join(",", expected)}]");
+            }
         }
 
-        await Assert.That(deltas).IsEqualTo(8).Because("a BOM that begins a piece diverges in both encodings, four texts each");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 }

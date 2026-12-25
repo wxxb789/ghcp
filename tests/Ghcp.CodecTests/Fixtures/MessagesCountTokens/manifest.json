@@ -437,11 +437,11 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/js-number-exponent.oracle.json",
-      "sha256": "cff2bec758e89ef5d94f1afe7b11c3f06f2dfa4c8fde171cf39da14f46410446"
+      "sha256": "805625836a6cd882af5fd446faebb35465d6845366c3d4242ee330be747880b8"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/js-number-exponent.meta.json",
-      "sha256": "3178a09855589702bd3e7dc73f48dddbd21a727b84eedf0360addecde1530f1e"
+      "sha256": "7d91b28034288b5b4081b93eb37fae90f7bd98b3a2b857038e3f873427f5c5ba"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/js-max-safe-integer.oracle.json",

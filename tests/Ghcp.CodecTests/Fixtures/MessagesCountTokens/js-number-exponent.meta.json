@@ -29,6 +29,10 @@
               "ratio": {
                 "type": "number",
                 "minimum": 1e-7
+              },
+              "scale": {
+                "type": "number",
+                "maximum": 100000000000000000000
               }
             }
           }
@@ -40,7 +44,7 @@
   "oracleStatus": 200,
   "deltas": [],
   "effects": [],
-  "note": "a JSON.stringify site spells 1E-07 as 1e-7",
+  "note": "a JSON.stringify site spells 1E-07 as 1e-7 and 1E+20 as 100000000000000000000",
   "sources": [
     "tokenizer.ts:220-230"
   ]

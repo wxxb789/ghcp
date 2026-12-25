@@ -608,7 +608,15 @@ export const cases: CountCase[] = [
           function: {
             name: 'numbers',
             description: 'Exponent values.',
-            parameters: { type: 'object', properties: { ratio: { type: 'number', minimum: 1e-7 } } },
+            // Two spellings `JSON.stringify` keeps but .NET's default double format does not: `1e-7` stays
+            // `1e-7`, while `1e20` prints as `100000000000000000000` there against `1E+20` in .NET.
+            parameters: {
+              type: 'object',
+              properties: {
+                ratio: { type: 'number', minimum: 1e-7 },
+                scale: { type: 'number', maximum: 1e20 },
+              },
+            },
           },
         },
       ],
@@ -616,7 +624,7 @@ export const cases: CountCase[] = [
     requestedModel: 'count-fixture-model',
     catalog: [row('count-fixture-model', 'o200k_base')],
     expectedStatus: 200,
-    note: 'a JSON.stringify site spells 1E-07 as 1e-7',
+    note: 'a JSON.stringify site spells 1E-07 as 1e-7 and 1E+20 as 100000000000000000000',
     sources: ['tokenizer.ts:220-230'],
   },
   {
