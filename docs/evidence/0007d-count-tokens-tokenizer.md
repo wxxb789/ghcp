@@ -151,9 +151,11 @@ the `trx-counts --capture` step is the command that owns that shape.
 23 of the 23 mutations are executed above, one mutation per run, each on a single physical line, with the line
 restored before the green re-run, so there is **no** `not run` row. Every descriptor cites the merge commit that
 produced its log, `4a3fb9ee48e8a285b92ad6fafb87052153254ce8` (the `origin/main` merge on top of this goal's round-3
-work): all twenty-three rows were re-run on that tree, and only `docs/evidence/` changed after it, so
-`git diff 4a3fb9ee HEAD -- src tests .harness` is empty. The table above is regenerated from those logs, whose
-`Times/@start` postdate the commit.
+work): all twenty-three rows were re-run on that tree, and `git diff 4a3fb9ee HEAD -- src .harness` is empty. The
+only later `tests/` change is `CountTokensSelfTestExpectedTests.cs`, which no row's filter selects (the rows run
+`MessagesCountTokensTests`, `TokenizerTests`, `ChatSseFieldRuleTests`, `ValidatorBoundaryCountTokensTests`,
+`CountTokensProvenanceTests` and `CountTokensRouteTests`, or the two `self-test` filters). The table above is
+regenerated from those logs, whose `Times/@start` postdate the commit.
 
 `TokenCounter.cs:269` and `:305` are byte-identical, so **m010** names `:305` by line and the guard compares that
 line only. **m022** repoints one `manifest.json` claim at a sibling of the same SHA-256, so the digest check passes
