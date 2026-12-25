@@ -90,6 +90,16 @@ public sealed class MessagesToResponsesRequestTests
 
             await Assert.That(File.Exists(errorPath)).IsFalse().Because($"{caseName}: expected a rejection");
             CopilotResponsesEncodedRequest result = encoded!;
+
+            // The encoder keeps the assistant `phase`; only op 8 of BuildTranslated filters it, so the
+            // pre-plan body of a turn with assistant text still carries it.
+            bool assistantText = request.Turns.Any(turn =>
+                turn.Role == ConversationRole.Assistant && turn.Parts.Any(part => part is ConversationPart.TextPart));
+            string prePlan = Encoding.UTF8.GetString(result.Body.Span);
+            await Assert.That(prePlan.Contains("\"phase\"", StringComparison.Ordinal))
+                .IsEqualTo(assistantText)
+                .Because($"{caseName}: pre-plan phase");
+
             var planFacts = result.Facts;
             if (facts.Marker is { } marker)
             {
@@ -101,6 +111,9 @@ public sealed class MessagesToResponsesRequestTests
             JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
                 result.Body, plan.RequestOps, facts.GenericFacts, headers: null, buffer);
             string actual = Encoding.UTF8.GetString(rewritten.Body.Span);
+            await Assert.That(actual.Contains("\"phase\"", StringComparison.Ordinal))
+                .IsFalse()
+                .Because($"{caseName}: op 8 drops phase");
             string expectedBody = await File.ReadAllTextAsync(Path.Combine(DirectoryPath, caseName + ".out.responses.json"), ct);
             await Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody))
                 .IsTrue()

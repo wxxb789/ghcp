@@ -1,0 +1,19 @@
+{
+  "pinnedCommit": "ee0b3d5",
+  "inputs": [
+    {
+      "path": "goals/0009-messages-responses-translation.md",
+      "sha256": "1f167e6386b4536aaf69e926a18553abbe0035500689b74f11479a0bacbf351b"
+    },
+    {
+      "path": "docs/evidence/0009-messages-responses-translation.md",
+      "sha256": "810dee87cb0940ac92c51041cb79b75a076802b42c38704f46f12a50199698fb"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "docs/evidence/0009-messages-responses-translation/probes/mutation-plan.json",
+      "sha256": "51d35bea314805016bdf406c99ef3055ef4d3cb9e967a7a46846ea4959485358"
+    }
+  ]
+}
