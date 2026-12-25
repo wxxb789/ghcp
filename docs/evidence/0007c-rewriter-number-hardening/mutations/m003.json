@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "7f03d2d472aab07e3f13644352557dc10e4df5a2",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/RewriteVocabularyMatrixFramesTests/*\" --report-trx --report-trx-filename m003.red.trx --output detailed",
+ "mutation": {
+  "path": "tests/Ghcp.CodecTests/VocabularyFrame.cs",
+  "line": 27,
+  "old": "        for (int level = depth - 1; level >= 0; level--)",
+  "new": "        for (int level = depth - 2; level >= 0; level--)"
+ },
+ "restored": {
+  "path": "tests/Ghcp.CodecTests/VocabularyFrame.cs",
+  "line": 27
+ }
+}

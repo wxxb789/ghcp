@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="2d07751b-5d7a-4d2e-97c8-b1b490474859" name="lhan@CPC-lhan-AWGGLB 2026-12-24 14:58:58.2962878" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T14:58:57.4185707Z" queuing="2026-12-24T14:58:57.4185707Z" start="2026-12-24T14:58:57.4185707Z" finish="2026-12-24T14:58:58.2968689Z" />
+  <TestSettings name="default" id="5fadfffc-e865-4280-99b4-0c37e783081d">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_14_58_58.2962878" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="a1b3e6d8-9b2f-4375-9649-64eb7af486f7" testId="248a9c9b-eb58-e6b5-deb7-52b361120b78" testName="Spot(33, objects, JsonPatchPredicate·ChatDeltaRoleDropped)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0559463" startTime="2026-12-24T14:58:57.7909135+00:00" endTime="2026-12-24T14:58:57.8468598+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a1b3e6d8-9b2f-4375-9649-64eb7af486f7" />
+    <UnitTestResult executionId="3164b925-7434-4f00-8181-04ca85add0fe" testId="06b2d0a5-5c7d-8674-b64d-e8c32b379b32" testName="Spot(32, alternating-array-first, JsonPatchPredicate·MessagesPlaceholderThinking)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0559872" startTime="2026-12-24T14:58:57.7908644+00:00" endTime="2026-12-24T14:58:57.8468516+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3164b925-7434-4f00-8181-04ca85add0fe" />
+    <UnitTestResult executionId="b0371e6e-96a6-47b5-a93b-2a06c8398aff" testId="9d487e65-1944-2889-b70c-74b6c988b272" testName="Spot(63, objects, JsonPatchPredicate·Null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0559488" startTime="2026-12-24T14:58:57.7908901+00:00" endTime="2026-12-24T14:58:57.8468389+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b0371e6e-96a6-47b5-a93b-2a06c8398aff" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Spot(33, objects, JsonPatchPredicate·ChatDeltaRoleDropped)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="248a9c9b-eb58-e6b5-deb7-52b361120b78">
+      <Execution id="a1b3e6d8-9b2f-4375-9649-64eb7af486f7" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RewriteVocabularyMatrixSpotTests" name="Spot" />
+    </UnitTest>
+    <UnitTest name="Spot(32, alternating-array-first, JsonPatchPredicate·MessagesPlaceholderThinking)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="06b2d0a5-5c7d-8674-b64d-e8c32b379b32">
+      <Execution id="3164b925-7434-4f00-8181-04ca85add0fe" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RewriteVocabularyMatrixSpotTests" name="Spot" />
+    </UnitTest>
+    <UnitTest name="Spot(63, objects, JsonPatchPredicate·Null)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9d487e65-1944-2889-b70c-74b6c988b272">
+      <Execution id="b0371e6e-96a6-47b5-a93b-2a06c8398aff" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RewriteVocabularyMatrixSpotTests" name="Spot" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="248a9c9b-eb58-e6b5-deb7-52b361120b78" executionId="a1b3e6d8-9b2f-4375-9649-64eb7af486f7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="06b2d0a5-5c7d-8674-b64d-e8c32b379b32" executionId="3164b925-7434-4f00-8181-04ca85add0fe" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9d487e65-1944-2889-b70c-74b6c988b272" executionId="b0371e6e-96a6-47b5-a93b-2a06c8398aff" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="3" executed="3" passed="3" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

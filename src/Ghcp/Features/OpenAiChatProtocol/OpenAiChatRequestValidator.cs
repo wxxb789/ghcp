@@ -198,13 +198,13 @@ public sealed partial class OpenAiChatRequestValidator
         ValidateMessages(root, issues);
         ValidateTemperature(root, issues);
         ValidateTopP(root, issues);
-        ValidateMaxTokens(root, issues, LegacyMaxTokensKey);
-        ValidateMaxTokens(root, issues, "max_completion_tokens");
+        ValidateMaxTokens(root, issues, [LegacyMaxTokensKey], LegacyMaxTokensKey);
+        ValidateMaxTokens(root, issues, ["max_completion_tokens"], "max_completion_tokens");
         ValidateStop(root, issues);
         ValidateN(root, issues);
         ValidateStream(root, issues);
-        ValidatePenalty(root, issues, "frequency_penalty");
-        ValidatePenalty(root, issues, "presence_penalty");
+        ValidatePenalty(root, issues, ["frequency_penalty"], "frequency_penalty");
+        ValidatePenalty(root, issues, ["presence_penalty"], "presence_penalty");
         ValidateLogitBias(root, issues);
         ValidateLogprobs(root, issues);
         ValidateResponseFormat(root, issues);

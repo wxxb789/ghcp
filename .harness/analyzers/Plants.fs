@@ -129,6 +129,8 @@ module Plants =
                          "class Plant { void Issue(string[] path) {} void F(string name) { Issue(new[] { name }); } }" (has "issue-path-root")
                yield plant "issue-path-root" "issue-path-root.constant" protocol
                          "class Plant { const string Key = \"x\"; void Issue(object[] path) {} void F() { Issue([Key]); } }" (no "issue-path-root")
+               yield plant "issue-path-root" "issue-path-root.appended-path" protocol
+                         "class Plant { void Issue(object[] path) {} void F(object[] path, string name) { Issue([.. path, name]); } }" (no "issue-path-root")
                yield plant "chatwire-max-tokens" "comment" wire "// max_tokens\nclass Plant {}" (no "chatwire-max-tokens")
                yield plant "chatwire-max-tokens" "identifier" wire "class Plant { int max_tokens => 0; }" (no "chatwire-max-tokens")
                yield plant "chatwire-max-tokens" "empty-scope" outside "class Plant {}" (has "empty-scope")

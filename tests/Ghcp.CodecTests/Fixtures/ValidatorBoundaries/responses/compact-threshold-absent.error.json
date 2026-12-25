@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.responses","details":[{"path":["context_management",0,"compact_threshold"],"message":"Invalid input: expected number, received undefined","code":"invalid_type","expected":"number"}]}}

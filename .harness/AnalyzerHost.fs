@@ -20,8 +20,8 @@ module AnalyzerHost =
     let private loaderSources =
         [ "../ParsedText.fs"; "../PathText.fs"; "../HarnessList.fs"; "../RoslynSupport.fs"; "ParsedTextProducers.fs"
           "FindingJson.fs"; "ProjectCompilation.fs"; "FixtureCompilation.fs"; "RuleOperations.fs"; "TrustRules.fs"
-          "PlatformRules.fs"; "SecretLogRules.fs"; "DependencyRules.fs"; "BannedRules.fs"; "ScrapeModel.fs"
-          "ScrapeBody.fs"; "ScrapeChecks.fs"; "ScrapeRules.fs"; "ScanParityRules.fs"
+          "PlatformRules.fs"; "SecretLogRules.fs"; "DependencyRules.fs"; "BannedRules.fs"; "ScrapeModel.fs"; "ScrapePrimitives.fs"
+          "ScrapeCorpus.fs"; "ScrapeBody.fs"; "ScrapeChecks.fs"; "ScrapeRules.fs"; "ScanParityRules.fs"
           "SourceRules.fs"; "Plants.fs"; "SourceLiteralReport.fs"; "HostMain.fs" ]
 
     let private loaderSourceFiles root =

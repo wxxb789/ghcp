@@ -771,6 +771,14 @@ Client aborts never synthesize errors. An upstream deadline while forwarding a c
 without adding an error event or terminator. Usage-only trailing chunks (Chat `include_usage`) are held
 until the terminal event, as in ghc-proxy.
 
+The streaming rewriter (`JsonStreamRewriter.Rewrite`) and the DOM rewriter (`JsonRewriteEngine.Apply`
+through `JsonStreamRewriter.RewriteDocument`) are canonically equal for every member of the four
+vocabulary enums at nesting depths 15, 16, 17, 31, 32, 33, 63, 64 and 65, in objects, arrays of
+arrays, and both alternating object/array shapes (Goal 0007c). "Effect" covers the body and the
+header map, because `HeaderSet`/`HeaderRemove` never change a body. A member that neither executor
+implements throws `NotSupportedException` on both; one executor implementing a member the other
+throws on is a defect, not a documented delta.
+
 For translated Chat streams, tool lanes emit a start only after both id and name arrive. Earlier
 argument fragments are buffered and emitted in order. The client stream can close blocks out of
 index order, emits no ping, and does not close open blocks after emitting an error. A completed
@@ -816,8 +824,17 @@ passthrough keeps its existing `Spec` framing until 0007d adds cross-tier field-
 - Goal 0007a adds `AnthropicToChat`, `WireSelection`, `JsJson` and synthetic `Corpus` fixtures;
   SHA-256 provenance manifests identify the pinned ghc-proxy checkout and every generated oracle.
   Roslyn counts adapters and enumerates IR union members for unsupported-case tests. Unknown
-  cases must throw in every corresponding encoder, not only the first backend tested. The full
-  JSON rewrite vocabulary matrix is 0007c.
+  cases must throw in every corresponding encoder, not only the first backend tested.
+- The JSON rewrite vocabulary matrix (Goal 0007c) is `RewriteVocabularyMatrixTests`: one case per
+  (depth, shape, member) from `Enum.GetValues<T>()` over `JsonRewriteOpKind`, `JsonPatchPredicate`,
+  `JsonSubtreeProducer` and `JsonStringTransform`, so members are never listed by hand. Members are
+  39 (10 + 15 + 12 + 2) and the case count must equal `9 * 4 * 39 = 1404`;
+  `RewriteVocabularyMatrixCoverageTests` pins the literal factors and `RewriteVocabularyMatrixFramesTests`
+  pins each frame's measured `Utf8JsonReader.CurrentDepth`, so a dropped depth or a flattened shape is
+  red. The validators' integer boundary set is generated into
+  `Fixtures/AnthropicMessagesProtocol/invalid/boundary`, `Fixtures/OpenAiChatProtocol/invalid/boundary`
+  and `Fixtures/ValidatorBoundaries/responses` (13 inputs x 11 fields), and `JsNumberSitesTests` pins
+  the JavaScript number bytes of the three migrated formatting sites.
 - Cross-protocol tests are generated, not hand-written per pair: the same canonical scenarios
   (text, tools, images, reasoning, structured output, errors, streaming with tool-arg fragments)
   run through each decoder -> encoder pair; adding a protocol adds one fixture column.

@@ -1,0 +1,1 @@
+{"contentType":"application/json","kind":"validation","oracleStatus":400,"expectedStatus":400,"sources":["src/ingest/validation/openai-chat.ts:116","src/ingest/validation/shared.ts:10"],"deltas":[]}

@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":["max_completion_tokens"],"message":"Invalid input","code":"too_small"},{"path":["max_completion_tokens"],"message":"Invalid input","code":"too_small"}]}}

@@ -196,7 +196,18 @@ type ParsedText =
         |> Array.map ParsedText
         |> Array.toList
 
-    /// The corpus tokenizer: a literal whitespace and delimiter class, trailing . : ! ? trimmed, empties dropped.
+    /// How many characters the leaf holds. A count only: it says nothing about the content, so it is not a view.
+    static member length (value: ParsedText) : int = value.Raw.Length
+
+    /// The one unwrap the corpus guard may make, and only as the direct text argument of a parser: a URL, an
+    /// address, a base64 blob or a JSON document. Anything else stays typed.
+    static member toParserInput (value: ParsedText) : string = value.Raw
+
+    /// The realized text of a leaf, for a guard message and nothing else: never a comparison, key, receiver or
+    /// condition. `toParserInput` is the unwrap for parsers.
+    static member display (value: ParsedText) : string = value.Raw
+
+    /// The leaf cut at every separator a guard scans across, each piece trimmed of trailing sentence punctuation.
     static member scannedTokens (value: ParsedText) : ParsedText list =
         value.Raw.Split(
             [| ' '; '\t'; '\n'; '\r'; '"'; '\''; '`'; '('; ')'; '<'; '>'; '['; ']'; '{'; '}'; ','; ';'; '='; '|' |],
@@ -209,26 +220,14 @@ type ParsedText =
     /// The leaf without its surrounding whitespace.
     static member trimmed (value: ParsedText) : ParsedText = ParsedText(value.Raw.Trim())
 
-    /// Ordinal substring test with a needle the rule table cannot name (the machine name, a scanned key prefix).
+    /// Membership of a literal or run-time needle, for the personal-address scan only.
     static member containsNeedle (value: ParsedText, needle: string) : bool =
         value.Raw.Contains(needle, StringComparison.Ordinal)
 
-    /// How many characters the leaf holds. A count only: it says nothing about the content, so it is not a view.
-    static member length (value: ParsedText) : int = value.Raw.Length
-
-    /// Ordinal in-leaf replacement for the redactor's run-time values. Returns the realized text, because a
-    /// substituted leaf is written back verbatim and any re-wrap would need a lossy unwrap to leave this file.
+    /// The leaf with each needle replaced, for a JSON pointer segment and the substitution list only.
     static member replacedNeedles (value: ParsedText, replacements: (string * string) list) : string =
         replacements
         |> List.fold (fun text (search, replacement) -> text.Replace(search, replacement, StringComparison.Ordinal)) value.Raw
-
-    /// The one unwrap the corpus guard may make, and only as the direct argument of a parser: a URL, an address,
-    /// a base64 blob or a JSON document. Anything else stays typed.
-    static member toParserInput (value: ParsedText) : string = value.Raw
-
-    /// The realized text of a leaf, for a guard message and nothing else: never a comparison, key, receiver or
-    /// condition. `toParserInput` is the unwrap for parsers.
-    static member display (value: ParsedText) : string = value.Raw
 
     static member ofJsonString (element: JsonElement) : ParsedText =
         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")

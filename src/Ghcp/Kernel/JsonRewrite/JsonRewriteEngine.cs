@@ -285,7 +285,11 @@ internal static class JsonRewriteEngine
         }
 
         string concretePath = JsonPath.Format(path);
-        bool useFacts = facts is not null && facts.HasArrayRemovalMarks(concretePath, op.Predicate);
+        // A facts-marked predicate is decided by the scan's per-index marks, so an unmarked path
+        // removes nothing instead of falling through to the structural dispatch. The streaming arm
+        // decides the same way in ShouldRemoveArrayElement.
+        bool useFacts = JsonRewritePredicates.IsFactsMarked(op.Predicate)
+            || (facts is not null && facts.HasArrayRemovalMarks(concretePath, op.Predicate));
         HashSet<string>? callIds = !useFacts && op.Predicate == JsonPatchPredicate.ResponsesUnresolvableItem
             ? JsonRewritePredicates.CollectResponsesFunctionCallIds(node.Elements!)
             : null;
@@ -297,7 +301,11 @@ internal static class JsonRewriteEngine
             bool remove;
             if (useFacts)
             {
-                remove = facts!.IsArrayElementRemoved(concretePath, op.Predicate, element.OriginalIndex);
+                remove = JsonRewritePredicates.EvaluateFactsMarkedArrayElement(
+                    facts,
+                    concretePath,
+                    op.Predicate,
+                    element.OriginalIndex);
             }
             else if (callIds is not null)
             {
@@ -524,11 +532,12 @@ internal static class JsonRewriteEngine
 
             bool removed = false;
             List<JsonRewriteNode> lastElements = node.Elements!;
+            string arrayPath = JsonPath.Format(path);
             if (last.IsWildcard)
             {
                 for (int index = lastElements.Count - 1; index >= 0; index--)
                 {
-                    if (JsonRewritePredicates.ShouldRemoveElement(lastElements[index], op.Predicate))
+                    if (ShouldRemoveArrayElement(lastElements[index], op.Predicate, facts, arrayPath))
                     {
                         lastElements.RemoveAt(index);
                         removed = true;
@@ -537,7 +546,7 @@ internal static class JsonRewriteEngine
             }
             else if (last.Index >= 0
                 && FindArrayPosition(lastElements, last.Index) is int position and >= 0
-                && JsonRewritePredicates.ShouldRemoveElement(lastElements[position], op.Predicate))
+                && ShouldRemoveArrayElement(lastElements[position], op.Predicate, facts, arrayPath))
             {
                 lastElements.RemoveAt(position);
                 removed = true;
@@ -634,6 +643,15 @@ internal static class JsonRewriteEngine
         changed = any;
         return node;
     }
+
+    private static bool ShouldRemoveArrayElement(
+        JsonRewriteNode element,
+        JsonPatchPredicate predicate,
+        RequestFacts? facts,
+        string arrayPath) =>
+        JsonRewritePredicates.IsFactsMarked(predicate)
+            ? JsonRewritePredicates.EvaluateFactsMarkedArrayElement(facts, arrayPath, predicate, element.OriginalIndex)
+            : JsonRewritePredicates.ShouldRemoveElement(element, predicate);
 
     private static JsonRewriteNode ApplyRename(
         JsonRewriteNode node,

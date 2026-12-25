@@ -1,0 +1,23 @@
+{
+  "pinnedCommit": "ee0b3d5",
+  "inputs": [
+    {
+      "path": "goals/0007c-rewriter-number-hardening.md",
+      "sha256": "ef0a565501ef35684b8b492055940f38a3d5fe96cafd0bc29b22d1d5a6a74179"
+    },
+    {
+      "path": "docs/evidence/0007c-rewriter-number-hardening.md",
+      "sha256": "8b644ff7e75ad37ac0d85765927ac75d32d1a650328474d70db662f219cb2424"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "docs/evidence/0007c-rewriter-number-hardening/probes/count-thresholds.oracle.json",
+      "sha256": "21574561122ee707e3849f959eff13ad5bf6559a2939eee6a5f3d8ba3f7dd8a6"
+    },
+    {
+      "path": "docs/evidence/0007c-rewriter-number-hardening/probes/mutation-plan.json",
+      "sha256": "0950397030b13fd1ec2964b5782e4bc14b27baffe05cff5ceaf7ef498447e455"
+    }
+  ]
+}

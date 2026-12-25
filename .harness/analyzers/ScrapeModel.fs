@@ -51,7 +51,8 @@ module ScrapeModel =
           CurrentBinding: string
           Parameters: FSharpMemberOrFunctionOrValue list
           CompilerGenerated: bool
-          LineComments: range list }
+          LineComments: range list
+          Goal0007bPrimitives: bool }
 
     let primitivePath = ".harness/parser-primitives.json"
     let plannedPath = ".harness/parser-primitives-planned.json"
@@ -242,10 +243,36 @@ module ScrapeModel =
         set [ "Ghcp.Harness.ParsedText"; "Ghcp.Harness.RuleText"; "Ghcp.Harness.RuleTableEntry"; "Ghcp.Harness.SecretValue"
               "Ghcp.Harness.ProcCapture"; "Ghcp.Harness.RepoPath"; "Ghcp.Harness.HarnessListFile"; "Ghcp.Harness.GitZOutput" ]
 
+    /// The corpus JSON parser's own leaf bridge: the one producer that reads the string the parser just decoded.
+    let goal0007bJsonBridge = ".harness/CorpusJson.fs:Ghcp.Harness.CorpusJson.parseElement"
+
+    /// The corpus guard's finding constructor: the only message sink the displayed leaf may reach. Its result is a
+    /// record, and the field that stores the message is never read back from corpus code.
+    let corpusMessageSinkOwner = "Ghcp.Harness.CorpusGuardModel"
+    let corpusMessageSinkMember = "finding"
+    let corpusMessageRecordType = "Ghcp.Harness.CorpusGuardModel.Finding"
+    let corpusMessageField = "Message"
+
+    /// The one reviewed consumer of the parsed text unwrap besides the gated parsers: the redaction substitution key
+    /// constructor. The module is harness code declared once, so owner and member pin the file and the binding, and
+    /// the realized text reaches it from one reviewed caller only, the scratch-SHA substitution list.
+    let corpusSubstitutionKeyOwner = "Ghcp.Harness.CorpusRedaction"
+    let corpusSubstitutionKeyMember = "substitutionKey"
+    let corpusSubstitutionKeyFile = "CorpusRedaction.fs"
+    let corpusSubstitutionKeyCaller = ".harness/CorpusCapturePrompts.fs:Ghcp.Harness.CorpusCapturePrompts.scratchShas"
+
+    let private rawStringParams (m: FSharpMemberOrFunctionOrValue) =
+        m.CurriedParameterGroups
+        |> Seq.collect id
+        |> Seq.forall (fun arg -> typeName arg.Type = "System.String")
+
     let hasNominalInput (entry: PrimitiveEntry) (m: FSharpMemberOrFunctionOrValue) =
         // These seed primitives adapt a conventional identifier, a command option or a filesystem path.
         if entry.Binding = "Identifier.words" || entry.Binding = "Identifier.hasSuffix" || entry.Binding = "Cli.splitList"
            || entry.Binding = "Repo.lineCount" || entry.Binding = "ParsedText.Unsafe.wrap" || entry.Binding = "SecretValue.ofPlantedFixture" then true
+        // A producer may take the parser's own string when its sole declared call site is the named parser bridge.
+        elif entry.Binding = "ParsedText.ofJsonLeaf" then
+            entry.Kind = "producer" && entry.Callers = [goal0007bJsonBridge] && rawStringParams m
         else
             m.CurriedParameterGroups
             |> Seq.collect id
@@ -371,3 +398,25 @@ module ScrapeModel =
         | Const((:? string as value), _) -> Some value
         | Value m -> match m.LiteralValue with Some(:? string as value) -> Some value | _ -> None
         | _ -> None
+
+    /// Goal 0007b's evidence harness: while its plan matches the registry it was reviewed against, these
+    /// primitives may be called from these files. Both lists are the reviewed unit; changing either needs a new plan.
+    let goal0007bPrimitiveBindings =
+        set [ "ParsedText.tokens"; "ParsedText.trimmed"; "ParsedText.scannedTokens"; "ParsedText.containsNeedle"
+              "ParsedText.replacedNeedles"; "ParsedText.ofJsonString"; "ParsedText.ofCapturedLine"; "ParsedText.contains"
+              "ParsedText.startsWith"; "ParsedText.containsIgnoreCase"; "ParsedText.equals"; "ParsedText.toParserInput"
+              "ParsedText.display"; "PathText.relative"; "PathText.segments" ]
+
+    /// Narrower than the file set: goal 0007b's capture-line producer is called only where a CLI capture is read.
+    let goal0007bBindingFiles =
+        let captureFiles =
+            set [ ".harness/CorpusCapture.fs"; ".harness/CorpusCapturePrompts.fs"
+                  ".harness/CorpusCaptureModel.fs"; ".harness/CorpusArtifacts.fs" ]
+        Map.empty |> Map.add "ParsedText.ofCapturedLine" captureFiles
+
+    let goal0007bPrimitiveFiles =
+        set [ ".harness/CorpusGuard.Content.fs"; ".harness/CorpusGuard.Manifest.fs"; ".harness/CorpusGuard.Prose.fs"
+              ".harness/CorpusGuardModel.fs"; ".harness/CorpusJson.fs"; ".harness/CorpusManifest.fs"
+              ".harness/CorpusRedaction.fs"; ".harness/CorpusRedact.fs"; ".harness/CorpusArtifacts.fs"
+              ".harness/SelfTestCorpus.fs"; ".harness/CorpusCapture.fs"; ".harness/CorpusCaptureModel.fs"
+              ".harness/CorpusCaptureInputs.fs"; ".harness/CorpusCapturePrompts.fs" ]

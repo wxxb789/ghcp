@@ -1,0 +1,183 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="785877d7-5562-4e34-9eb5-374f7016d621" name="lhan@CPC-lhan-AWGGLB 2026-12-24 14:38:53.5090223" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T14:38:52.5969616Z" queuing="2026-12-24T14:38:52.5969616Z" start="2026-12-24T14:38:52.5969616Z" finish="2026-12-24T14:38:53.5096031Z" />
+  <TestSettings name="default" id="df8e0dfb-c583-4e74-9d39-cbb9ad6fbb1f">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_14_38_53.5090223" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="87de2fa4-258c-4f40-9efc-603911c30259" testId="7487a9b0-acd9-5380-fd85-399a2751b7a2" testName="MarkerScalarMatchesJavaScript(9007199254740992, 9007199254740992)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0342531" startTime="2026-12-24T14:38:52.9942957+00:00" endTime="2026-12-24T14:38:53.0285488+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="87de2fa4-258c-4f40-9efc-603911c30259" />
+    <UnitTestResult executionId="71d50443-f2a6-4fd8-be8b-2f7617fd16c1" testId="05299efb-9572-43bf-c99c-171256c848ff" testName="DomClampReemitsJavaScriptBytes(-1, 9007199254740991, null, 9007199254740991)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0343291" startTime="2026-12-24T14:38:52.9942189+00:00" endTime="2026-12-24T14:38:53.0285480+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="71d50443-f2a6-4fd8-be8b-2f7617fd16c1" />
+    <UnitTestResult executionId="934a3159-6699-430a-ac82-0c01787c8292" testId="6cd7d854-8529-d53d-39fa-eb8018c74f52" testName="MarkerScalarMatchesJavaScript(12345678901234567, 12345678901234568)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0344185" startTime="2026-12-24T14:38:52.9940890+00:00" endTime="2026-12-24T14:38:53.0285075+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="934a3159-6699-430a-ac82-0c01787c8292" />
+    <UnitTestResult executionId="40c97a57-9faa-4c86-ac6a-e10f4978d82a" testId="1caf2133-e6b0-d88b-0fb0-b3c00bfb5652" testName="DomClampReemitsJavaScriptBytes(1·6e300, null, 1·5e300, 1·5e+300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0343489" startTime="2026-12-24T14:38:52.9941497+00:00" endTime="2026-12-24T14:38:53.0284986+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="40c97a57-9faa-4c86-ac6a-e10f4978d82a" />
+    <UnitTestResult executionId="9410de5f-1365-4e0c-b63b-38400a42c237" testId="2c33fb1f-b668-f664-2522-c612b55e0995" testName="DomClampReemitsJavaScriptBytes(0, 1e-7, null, 1e-7)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0343244" startTime="2026-12-24T14:38:52.9942134+00:00" endTime="2026-12-24T14:38:53.0285378+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9410de5f-1365-4e0c-b63b-38400a42c237" />
+    <UnitTestResult executionId="35dacd31-085d-4ac4-b8d8-3d569d4e73e0" testId="e874a6f4-61ac-0fe2-ec39-26886beee9f7" testName="MarkerScalarMatchesJavaScript(9007199254740991, 9007199254740991)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0344139" startTime="2026-12-24T14:38:52.9941749+00:00" endTime="2026-12-24T14:38:53.0285888+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="35dacd31-085d-4ac4-b8d8-3d569d4e73e0" />
+    <UnitTestResult executionId="245803e7-389a-49fa-bdbb-92ac292228a6" testId="d9422ed0-e75c-2276-790b-d6ff15edbefe" testName="DomClampReemitsJavaScriptBytes(0, 12345678901234567, null, 12345678901234568)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0349448" startTime="2026-12-24T14:38:52.9936027+00:00" endTime="2026-12-24T14:38:53.0285475+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="245803e7-389a-49fa-bdbb-92ac292228a6" />
+    <UnitTestResult executionId="21da8f99-d7d8-4c17-b2bc-e8d805892c36" testId="16e8c806-50d9-a582-ee11-f1af7ad6f275" testName="DomClampReemitsJavaScriptBytes(2e21, null, 1e21, 1e+21)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0349188" startTime="2026-12-24T14:38:52.9936032+00:00" endTime="2026-12-24T14:38:53.0285220+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="21da8f99-d7d8-4c17-b2bc-e8d805892c36" />
+    <UnitTestResult executionId="884beac8-b3e4-45bf-8406-aedfa49750db" testId="1c360802-33b7-1612-768f-f31bd5c9b97e" testName="MarkerScalarMatchesJavaScript(1E-07, 1e-7)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0343582" startTime="2026-12-24T14:38:52.9940938+00:00" endTime="2026-12-24T14:38:53.0284520+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="884beac8-b3e4-45bf-8406-aedfa49750db" />
+    <UnitTestResult executionId="22accf88-f3c1-4450-befc-104c08360b91" testId="aab8e772-84e5-09ff-004a-58e1e35dc443" testName="MarkerScalarMatchesJavaScript(1·5e300, 1·5e+300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0344256" startTime="2026-12-24T14:38:52.9941395+00:00" endTime="2026-12-24T14:38:53.0285651+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="22accf88-f3c1-4450-befc-104c08360b91" />
+    <UnitTestResult executionId="558549a0-7a2f-48e3-b061-5039da58bd17" testId="184fdf12-138e-c2f5-dbfa-aa99368f04a5" testName="StreamClampReemitsJavaScriptBytes(2e21, null, 1e21, 1e+21)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0625074" startTime="2026-12-24T14:38:52.9942095+00:00" endTime="2026-12-24T14:38:53.0567169+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="558549a0-7a2f-48e3-b061-5039da58bd17">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{"v":1e+21}"
+but received "{"v":1000000000000000000000}"
+
+at Assert.That(Encoding.UTF8.GetString(result.Body.Span)).IsEqualTo($"{{\"v\":{expected}}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.JsNumberSitesTests.StreamClampReemitsJavaScriptBytes(String element, String minimum, String maximum, String expected, CancellationToken ct) in /_/tests/Ghcp.CodecTests/JsNumberSitesTests.cs:line 58
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="22490bd2-2909-459f-8b70-afcb547399da" testId="1626bcef-601b-85b2-819e-7d489261d402" testName="StreamClampReemitsJavaScriptBytes(0, 1e-7, null, 1e-7)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0623640" startTime="2026-12-24T14:38:52.9942656+00:00" endTime="2026-12-24T14:38:53.0566296+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="22490bd2-2909-459f-8b70-afcb547399da">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{"v":1e-7}"
+but received "{"v":0}"
+
+at Assert.That(Encoding.UTF8.GetString(result.Body.Span)).IsEqualTo($"{{\"v\":{expected}}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.JsNumberSitesTests.StreamClampReemitsJavaScriptBytes(String element, String minimum, String maximum, String expected, CancellationToken ct) in /_/tests/Ghcp.CodecTests/JsNumberSitesTests.cs:line 58
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="65ee26b8-f5ae-4844-96dc-dfa02e7c7d29" testId="01cda10c-7380-bf53-3bb2-f7f48dda69b4" testName="StreamClampReemitsJavaScriptBytes(-1, 9007199254740991, null, 9007199254740991)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0625428" startTime="2026-12-24T14:38:52.9941343+00:00" endTime="2026-12-24T14:38:53.0566771+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="65ee26b8-f5ae-4844-96dc-dfa02e7c7d29">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{"v":9007199254740991}"
+but received "{"v":9007199254740990}"
+
+at Assert.That(Encoding.UTF8.GetString(result.Body.Span)).IsEqualTo($"{{\"v\":{expected}}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.JsNumberSitesTests.StreamClampReemitsJavaScriptBytes(String element, String minimum, String maximum, String expected, CancellationToken ct) in /_/tests/Ghcp.CodecTests/JsNumberSitesTests.cs:line 58
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7408db0a-97d3-42e1-bb45-b2446403efc6" testId="28a6ed0a-f81f-8100-1a61-cd4b28886b55" testName="StreamClampReemitsJavaScriptBytes(1·6e300, null, 1·5e300, 1·5e+300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0626490" startTime="2026-12-24T14:38:52.9940806+00:00" endTime="2026-12-24T14:38:53.0567296+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7408db0a-97d3-42e1-bb45-b2446403efc6">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{"v":1.5e+300}"
+but received "{"v":1500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000…" which differs at index 6:
+          ↓
+   "{"v":150000000"
+   "{"v":1.5e+300}"
+          ↑
+
+at Assert.That(Encoding.UTF8.GetString(result.Body.Span)).IsEqualTo($"{{\"v\":{expected}}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.JsNumberSitesTests.StreamClampReemitsJavaScriptBytes(String element, String minimum, String maximum, String expected, CancellationToken ct) in /_/tests/Ghcp.CodecTests/JsNumberSitesTests.cs:line 58
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="74460f88-1c0f-420e-bcf8-e119be4d1d33" testId="6a4dc1f4-eddf-c9db-6f80-66e0e3a18cd2" testName="StreamClampReemitsJavaScriptBytes(0, 12345678901234567, null, 12345678901234568)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0625194" startTime="2026-12-24T14:38:52.9941381+00:00" endTime="2026-12-24T14:38:53.0566575+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="74460f88-1c0f-420e-bcf8-e119be4d1d33">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{"v":12345678901234568}"
+but received "{"v":12345678901234600}"
+
+at Assert.That(Encoding.UTF8.GetString(result.Body.Span)).IsEqualTo($"{{\"v\":{expected}}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.JsNumberSitesTests.StreamClampReemitsJavaScriptBytes(String element, String minimum, String maximum, String expected, CancellationToken ct) in /_/tests/Ghcp.CodecTests/JsNumberSitesTests.cs:line 58
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="MarkerScalarMatchesJavaScript(9007199254740992, 9007199254740992)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7487a9b0-acd9-5380-fd85-399a2751b7a2">
+      <Execution id="87de2fa4-258c-4f40-9efc-603911c30259" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="MarkerScalarMatchesJavaScript" />
+    </UnitTest>
+    <UnitTest name="DomClampReemitsJavaScriptBytes(-1, 9007199254740991, null, 9007199254740991)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="05299efb-9572-43bf-c99c-171256c848ff">
+      <Execution id="71d50443-f2a6-4fd8-be8b-2f7617fd16c1" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="DomClampReemitsJavaScriptBytes" />
+    </UnitTest>
+    <UnitTest name="MarkerScalarMatchesJavaScript(12345678901234567, 12345678901234568)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6cd7d854-8529-d53d-39fa-eb8018c74f52">
+      <Execution id="934a3159-6699-430a-ac82-0c01787c8292" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="MarkerScalarMatchesJavaScript" />
+    </UnitTest>
+    <UnitTest name="DomClampReemitsJavaScriptBytes(1·6e300, null, 1·5e300, 1·5e+300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1caf2133-e6b0-d88b-0fb0-b3c00bfb5652">
+      <Execution id="40c97a57-9faa-4c86-ac6a-e10f4978d82a" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="DomClampReemitsJavaScriptBytes" />
+    </UnitTest>
+    <UnitTest name="DomClampReemitsJavaScriptBytes(0, 1e-7, null, 1e-7)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2c33fb1f-b668-f664-2522-c612b55e0995">
+      <Execution id="9410de5f-1365-4e0c-b63b-38400a42c237" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="DomClampReemitsJavaScriptBytes" />
+    </UnitTest>
+    <UnitTest name="MarkerScalarMatchesJavaScript(9007199254740991, 9007199254740991)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e874a6f4-61ac-0fe2-ec39-26886beee9f7">
+      <Execution id="35dacd31-085d-4ac4-b8d8-3d569d4e73e0" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="MarkerScalarMatchesJavaScript" />
+    </UnitTest>
+    <UnitTest name="DomClampReemitsJavaScriptBytes(0, 12345678901234567, null, 12345678901234568)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d9422ed0-e75c-2276-790b-d6ff15edbefe">
+      <Execution id="245803e7-389a-49fa-bdbb-92ac292228a6" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="DomClampReemitsJavaScriptBytes" />
+    </UnitTest>
+    <UnitTest name="DomClampReemitsJavaScriptBytes(2e21, null, 1e21, 1e+21)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="16e8c806-50d9-a582-ee11-f1af7ad6f275">
+      <Execution id="21da8f99-d7d8-4c17-b2bc-e8d805892c36" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="DomClampReemitsJavaScriptBytes" />
+    </UnitTest>
+    <UnitTest name="MarkerScalarMatchesJavaScript(1E-07, 1e-7)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1c360802-33b7-1612-768f-f31bd5c9b97e">
+      <Execution id="884beac8-b3e4-45bf-8406-aedfa49750db" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="MarkerScalarMatchesJavaScript" />
+    </UnitTest>
+    <UnitTest name="MarkerScalarMatchesJavaScript(1·5e300, 1·5e+300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="aab8e772-84e5-09ff-004a-58e1e35dc443">
+      <Execution id="22accf88-f3c1-4450-befc-104c08360b91" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="MarkerScalarMatchesJavaScript" />
+    </UnitTest>
+    <UnitTest name="StreamClampReemitsJavaScriptBytes(2e21, null, 1e21, 1e+21)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="184fdf12-138e-c2f5-dbfa-aa99368f04a5">
+      <Execution id="558549a0-7a2f-48e3-b061-5039da58bd17" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="StreamClampReemitsJavaScriptBytes" />
+    </UnitTest>
+    <UnitTest name="StreamClampReemitsJavaScriptBytes(0, 1e-7, null, 1e-7)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1626bcef-601b-85b2-819e-7d489261d402">
+      <Execution id="22490bd2-2909-459f-8b70-afcb547399da" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="StreamClampReemitsJavaScriptBytes" />
+    </UnitTest>
+    <UnitTest name="StreamClampReemitsJavaScriptBytes(-1, 9007199254740991, null, 9007199254740991)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="01cda10c-7380-bf53-3bb2-f7f48dda69b4">
+      <Execution id="65ee26b8-f5ae-4844-96dc-dfa02e7c7d29" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="StreamClampReemitsJavaScriptBytes" />
+    </UnitTest>
+    <UnitTest name="StreamClampReemitsJavaScriptBytes(1·6e300, null, 1·5e300, 1·5e+300)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="28a6ed0a-f81f-8100-1a61-cd4b28886b55">
+      <Execution id="7408db0a-97d3-42e1-bb45-b2446403efc6" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="StreamClampReemitsJavaScriptBytes" />
+    </UnitTest>
+    <UnitTest name="StreamClampReemitsJavaScriptBytes(0, 12345678901234567, null, 12345678901234568)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6a4dc1f4-eddf-c9db-6f80-66e0e3a18cd2">
+      <Execution id="74460f88-1c0f-420e-bcf8-e119be4d1d33" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.JsNumberSitesTests" name="StreamClampReemitsJavaScriptBytes" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="7487a9b0-acd9-5380-fd85-399a2751b7a2" executionId="87de2fa4-258c-4f40-9efc-603911c30259" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="05299efb-9572-43bf-c99c-171256c848ff" executionId="71d50443-f2a6-4fd8-be8b-2f7617fd16c1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6cd7d854-8529-d53d-39fa-eb8018c74f52" executionId="934a3159-6699-430a-ac82-0c01787c8292" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1caf2133-e6b0-d88b-0fb0-b3c00bfb5652" executionId="40c97a57-9faa-4c86-ac6a-e10f4978d82a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2c33fb1f-b668-f664-2522-c612b55e0995" executionId="9410de5f-1365-4e0c-b63b-38400a42c237" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e874a6f4-61ac-0fe2-ec39-26886beee9f7" executionId="35dacd31-085d-4ac4-b8d8-3d569d4e73e0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d9422ed0-e75c-2276-790b-d6ff15edbefe" executionId="245803e7-389a-49fa-bdbb-92ac292228a6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="16e8c806-50d9-a582-ee11-f1af7ad6f275" executionId="21da8f99-d7d8-4c17-b2bc-e8d805892c36" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1c360802-33b7-1612-768f-f31bd5c9b97e" executionId="884beac8-b3e4-45bf-8406-aedfa49750db" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aab8e772-84e5-09ff-004a-58e1e35dc443" executionId="22accf88-f3c1-4450-befc-104c08360b91" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="184fdf12-138e-c2f5-dbfa-aa99368f04a5" executionId="558549a0-7a2f-48e3-b061-5039da58bd17" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1626bcef-601b-85b2-819e-7d489261d402" executionId="22490bd2-2909-459f-8b70-afcb547399da" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="01cda10c-7380-bf53-3bb2-f7f48dda69b4" executionId="65ee26b8-f5ae-4844-96dc-dfa02e7c7d29" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="28a6ed0a-f81f-8100-1a61-cd4b28886b55" executionId="7408db0a-97d3-42e1-bb45-b2446403efc6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6a4dc1f4-eddf-c9db-6f80-66e0e3a18cd2" executionId="74460f88-1c0f-420e-bcf8-e119be4d1d33" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="15" executed="15" passed="10" failed="5" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-24T14:38:53.5214281">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

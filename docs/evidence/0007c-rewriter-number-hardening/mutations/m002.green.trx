@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="3a8ec3c1-b0ca-4de6-9a19-189d6af6e573" name="lhan@CPC-lhan-AWGGLB 2026-12-24 12:01:33.8286092" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T12:01:33.057091Z" queuing="2026-12-24T12:01:33.057091Z" start="2026-12-24T12:01:33.057091Z" finish="2026-12-24T12:01:33.8291365Z" />
+  <TestSettings name="default" id="267929a0-63d4-45ff-b812-e00de9db5327">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_12_01_33.8286092" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="88dd1971-a6ac-4148-ae6d-f6200e96d2a2" testId="642dd427-e28d-c176-7c3f-b741b55598ab" testName="GeneratedCasesMatchTheLiteralVocabularyFactors" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0211881" startTime="2026-12-24T12:01:33.3580402+00:00" endTime="2026-12-24T12:01:33.3792283+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="88dd1971-a6ac-4148-ae6d-f6200e96d2a2" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GeneratedCasesMatchTheLiteralVocabularyFactors" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="642dd427-e28d-c176-7c3f-b741b55598ab">
+      <Execution id="88dd1971-a6ac-4148-ae6d-f6200e96d2a2" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RewriteVocabularyMatrixCoverageTests" name="GeneratedCasesMatchTheLiteralVocabularyFactors" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="642dd427-e28d-c176-7c3f-b741b55598ab" executionId="88dd1971-a6ac-4148-ae6d-f6200e96d2a2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

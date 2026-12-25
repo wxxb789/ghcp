@@ -5,30 +5,10 @@ module SelfTestScrape =
     open System
     open System.IO
 
-    let private makeRoot (root: string) : string =
-        let path =
-            Path.Combine(root, ".harness", "fixtures", "scrape-selftest-" + Guid.NewGuid().ToString("N"))
-
-        Directory.CreateDirectory path |> ignore
-        path
-
-    let private write (root: string) (relative: string) (content: string) : unit =
-        let path = Path.Combine(root, relative)
-        let directory = Path.GetDirectoryName path
-        if not (String.IsNullOrEmpty directory) then Directory.CreateDirectory directory |> ignore
-        File.WriteAllText(path, content)
-
-    let private emptyConfigs (root: string) : unit =
-        write root ".harness/parser-primitives.json" """{"schema":1,"primitives":[]}"""
-        write root ".harness/parser-primitives-planned.json" """{"schema":1,"planned":[]}"""
-        write root ".harness/scrape-waivers.json" """{"schema":1,"waivers":[]}"""
-
-    let private scan (path: string) : HostFinding list =
-        try
-            AnalyzerHost.scan path "scrape-guard"
-        finally
-            if Directory.Exists path then
-                Directory.Delete(path, true)
+    let private makeRoot (root: string) : string = SelfTestScrapeFixture.makeRoot root "scrape-selftest"
+    let private write = SelfTestScrapeFixture.write
+    let private emptyConfigs = SelfTestScrapeFixture.emptyConfigs
+    let private scan = SelfTestScrapeFixture.scan
 
     let private anyRule (findings: HostFinding list) (rule: string) : bool =
         findings |> List.exists (fun finding -> String.Equals(finding.Rule, rule, StringComparison.Ordinal))
@@ -51,6 +31,7 @@ module SelfTestScrape =
           "scrape.primitive-corpus-contains-needle"
           "scrape.primitive-corpus-replaced-needle"
           "source-literal-guard.chatwire-max-tokens"; "source-literal-guard.gpt5-literal" ]
+        @ SelfTestScrapeConsumer.caseNames
 
     let private markdigLiteralCase root =
         let path = makeRoot root
@@ -776,6 +757,7 @@ module UnlistedCorpusCaller =
 
     let cases (root: string) priorScan : (string * string list * Lazy<bool * string>) list =
         useCases root @ processCases root @ hashCases root @ primitiveCases root @ docsCases root @ waiverCases root
+        @ SelfTestScrapeConsumer.cases root
         @ [ "scrape.use.script", [ "SCRAPE.use" ], lazy (scriptCase root)
             "scrape.fcs-bind-error", [ "SCAN.compilation-error" ], lazy (bindErrorCase root)
             "scrape.primitive-planned-done", [ "SCRAPE.primitive-planned" ], lazy (plannedCase root)

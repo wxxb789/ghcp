@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "7f03d2d472aab07e3f13644352557dc10e4df5a2",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/ValidatorBoundaryResponsesTests/*\" --report-trx --report-trx-filename m014.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestValidator.Primitives.cs",
+  "line": 192,
+  "old": "        if (value < 0)",
+  "new": "        if (value < int.MinValue)"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestValidator.Primitives.cs",
+  "line": 192
+ }
+}

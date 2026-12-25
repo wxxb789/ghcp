@@ -911,6 +911,75 @@ Roslyn token values: it adds the `SourceRules` call sites to the existing ordina
 admits only the two dedicated typed operations below. Later registry changes still require a
 reviewed plan. `scrape.use.compare-info` rejects direct `CompareInfo` searches.
 
+Goal 0007b plans its evidence-harness text primitives the same way, in steps: this repository carries
+the planned entries for `ParsedText.trimmed` (`ParsedText -> ParsedText`), `ParsedText.scannedTokens`
+(`ParsedText -> ParsedText list`, one fixed Unicode-whitespace-and-delimiter-set tokenizer with the
+trailing `.`, `:`, `!` and `?` trimmed and empty pieces dropped, shared by the corpus guard, the prose
+check and the redactor), `ParsedText.containsNeedle` (`ParsedText * string -> bool`, one run-time
+substring test such as the machine name) and `ParsedText.replacedNeedles`
+(`ParsedText * (string * string) list -> string`, the redactor's whole substitution table in one
+ordinal fold, so no substituted leaf re-enters a primitive); segment splitting reuses the existing
+`ParsedText.tokens`, whose signature is identical, and the raw-slice splitter `ParsedText.parts` is
+retired in favour of it. The goal branch consumes those planned entries, adding the applied entries,
+their doc rows and their must-fail self-test cases. This precursor already applies the four bindings
+the corpus harness needs but no plan can name in advance: `ParsedText.ofJsonLeaf`
+(`string -> ParsedText`, callable only from `CorpusJson.parseElement` and there only with a
+`JsonProperty` name or the string value of the `JsonElement` parameter it was given, optionally through
+`Option.ofObj` and `Option.defaultValue ""`; a property's name must come from the loop variable of an
+`EnumerateObject()` over that parameter),
+`ParsedText.toParserInput` (`ParsedText -> string`, the one unwrap), `ParsedText.display`
+(`ParsedText -> string`, guard messages only) and `ParsedText.length` (`ParsedText -> int`, corpus
+harness files only). Their addition is pinned to those exact signatures, callers, kinds and must-fail
+cases. `scrape-guard` admits a planned entry, or one of those four bindings, that is absent from the
+base commit only while the goal-0007b base-registry digest matches, so the exemption cannot survive a
+registry change; every other goal still needs its planned entry reviewed on the base commit first.
+The same digest-gated exemption authorizes added callers of an explicit binding list
+(`ParsedText.tokens/trimmed/scannedTokens/containsNeedle/replacedNeedles/ofJsonString/ofCapturedLine/
+contains/startsWith/containsIgnoreCase/equals/toParserInput/display`, `PathText.relative`,
+`PathText.segments`) from the fourteen corpus harness files `.harness/Corpus*.fs` and
+`.harness/SelfTestCorpus.fs`. It never covers `ParsedText.Unsafe.wrap`, `SecretValue.*` or a package
+producer, and `ParsedText.ofJsonLeaf` stays outside it, so the corpus files reach parsed text only
+through real producers: `ofCapturedLine` included, since its `ProcCapture` comes only from an
+approved `Proc` factory and its callers are narrowed further to the four capture files
+(`CorpusCapture`, `CorpusCapturePrompts`, `CorpusCaptureModel`, `CorpusArtifacts`).
+`ParsedText.toParserInput` additionally has to sit in its reviewed position: the text argument of
+`Uri.TryCreate`, `MailAddress.TryCreate`, `Convert.FromBase64String`, `Convert.FromHexString`,
+`Convert.TryFromHexString`, `Convert.TryFromBase64String`, `Base64Url.DecodeFromChars`,
+`Base64Url.TryDecodeFromChars`, `Base64Url.IsValid`, `Version.TryParse`, `Double.TryParse` or
+`JsonDocument.Parse`, each pinned to the framework assembly that declares it, directly or through a
+char-span conversion or a string concatenation inside that argument, or through a local bound to that
+argument and used nowhere else; or the argument of the one reviewed redaction consumer,
+`CorpusRedaction.substitutionKey` (`string -> SubstitutionKey`, pinned by its declaring module, member
+and file), which types the scratch commit ids the capture driver substitutes. That consumer takes the
+realized text from one reviewed caller only, `CorpusCapturePrompts.scratchShas` (pinned by file, module
+and binding); a call from any other binding leaves its argument unreviewed and fails, and so does
+reading the key back. A string the unwrap reassembles
+for `JsonDocument.Parse` may only be re-read into a leaf by `ParsedText.ofJsonString
+document.RootElement`, and the document may reach nothing else: the `use` binding's disposal counts
+only as the compiler's null check on the variable plus the framework `Dispose` on it, so a read of the
+document in that condition, or a harness function that happens to be called `Dispose`, fails.
+`ParsedText.display` is accepted only inside the message argument of the corpus guard's finding
+constructor (`CorpusGuardModel.finding`): the message a guard reports is the only thing a displayed
+leaf may become, and a comparison, dictionary key, receiver, condition, format string or other
+argument fails `SCRAPE.primitive-consumer`. Inside that message the leaf may pass through `sprintf`
+(`PrintFormatToString`, never `%a` or `%t`, which hand the realized string to a printer function or a
+thunk), `String.Format` without an `IFormatProvider` (format at argument 0) and
+`StringBuilder.Append`/`AppendLine`, each pinned to its assembly. A formatter is identified by its
+assembly and member alone: a corpus function that merely takes a `PrintfFormat` argument is not a
+message format, and the format expression of a print application is walked like any other child, so a
+banned call inside it is reported. The sink must also be terminal: its
+result may only be an element added to the findings list (a list literal, `::`, or an `Add` of a
+findings collection), its return type is the guard's finding record (`CorpusGuardModel.Finding`), and
+its own body must build that record with the message stored in the record's `Message` field, which no
+corpus file reads. `ParsedText.length` stays inside the corpus file set. Three round-trips stay out of
+scope and are stated limits: a gated parser that returns its input text (`Uri.OriginalString`), a
+document parsed from the unwrap itself (`JsonDocument.Parse (toParserInput leaf)`), and a gated
+decoder's output re-encoded to text (`Convert.ToBase64String (Convert.FromBase64String
+(toParserInput leaf))` and its hex equivalent). Each re-derives the same bytes and cannot invent text,
+so a guard would have to misuse it deliberately to launder. This repository also admits `gh` and
+`claude` as constant executables: the capture driver lists the run's artifacts through `gh` and
+launches the pinned CLI headless inside its sandbox.
+
 Goal 0002e makes a one-time, base-pinned registry migration (pinned to its pre-0002e
 `.harness/parser-primitives.json` SHA-256) to register `EvidenceLifecycle.mergedGoalStemsAt`
 (renamed from `mergedGoalIdsAt`) on `LineText.lines`, `GitZ.records`, `EvidenceLifecycle.stemId`
@@ -957,6 +1026,10 @@ on `GitZ.records` (reading NUL-delimited `git log --format=%H -z` output instead
 | `ParsedText.ofCapturedLine` <a id="primitive-ParsedText.ofCapturedLine"></a> | producer | captured process line producer. |
 | `ParsedText.ofSyntaxValueText` <a id="primitive-ParsedText.ofSyntaxValueText"></a> | producer | Roslyn token value-text or symbol-name leaf producer. |
 | `ParsedText.ofMarkdigLiteral` <a id="primitive-ParsedText.ofMarkdigLiteral"></a> | producer | Markdig literal content producer. |
+| `ParsedText.toParserInput` <a id="primitive-ParsedText.toParserInput"></a> | exact | the one unwrap, accepted only as the text argument of a gated parser (`Uri`/`MailAddress` creation, the Base64 and Base64Url decoders, `Version`/`Double.TryParse`, `JsonDocument.Parse`), each pinned to its framework assembly, directly or through a char-span conversion or a string concatenation inside that argument; or as the argument of `CorpusRedaction.substitutionKey`, the reviewed redaction consumer of the scratch commit ids, pinned by its declaring module, member and file. A reassembled string is re-read only by `ParsedText.ofJsonString`, and the document's only other use is the `use` binding's null check and framework `Dispose`. Stated limits: `Uri.OriginalString`, a document parsed from the unwrap itself, and a gated decoder's output re-encoded to text. |
+| `ParsedText.display` <a id="primitive-ParsedText.display"></a> | exact | realized text for a guard message only: inside the message argument of `CorpusGuardModel.finding`, through `sprintf` (no `%a`/`%t`), `String.Format` without an `IFormatProvider` (format at argument 0) or `StringBuilder.Append`/`AppendLine`, each pinned to its assembly; a comparison, key, receiver, condition, format string or other argument fails. The sink is terminal: its result may only be an element added to the findings list, its return type is `CorpusGuardModel.Finding`, and its body must store the message in that record's `Message` field, which no corpus file reads. |
+| `ParsedText.length` <a id="primitive-ParsedText.length"></a> | exact | character count of a parsed leaf, taken before a decoder runs; corpus harness files only. |
+| `ParsedText.ofJsonLeaf` <a id="primitive-ParsedText.ofJsonLeaf"></a> | producer | leaf the corpus parser read from the document; callable only from `CorpusJson.parseElement`, and there only with the `GetString` value or a `Name` of the `JsonElement` parameter it was given, optionally through `Option.ofObj` and `Option.defaultValue ""`, with a property name coming from the loop variable of an `EnumerateObject()` over that parameter. |
 | `ParsedText.Unsafe.wrap` <a id="primitive-ParsedText.Unsafe.wrap"></a> | producer | private constructor bridge used only by package factories. |
 | `RuleText.ofRuleTable` <a id="primitive-RuleText.ofRuleTable"></a> | producer | typed rule-table constructor. |
 | `RuleText.ofSourceLiteral` <a id="primitive-RuleText.ofSourceLiteral"></a> | producer | JSON string leaf from the source-literal rule table, accepted only in the source-rule reader. |
@@ -1006,11 +1079,12 @@ the one RS0030 entry (`Ghcp.CodecTests.Platform.WinRtAbiTests.ReadInterop`) unti
 waivers remain after 0002f. Rule ids: `SCAN.host`, `SCAN.restore`, `SCAN.sdk-mismatch`,
 `SCAN.compilation-error`, `SCAN.inactive-code`, `SCAN.roslyn-behind`, `SCAN.fixture-owner`; `SCRAPE.use`,
 `process`, `unchecked-file`, `hash-directive`, `primitive-signature`, `primitive-caller`,
-`primitive-body`, `primitive-new`, `primitive-planned`, `primitive-widened`, `primitive-removed-doc`,
-`primitive-doc`, `list-format`, `regex-comment`, `rule-doc`, `waiver-reason`, `waiver-grew`,
+`primitive-consumer`, `primitive-body`, `primitive-new`, `primitive-planned`, `primitive-widened`,
+`primitive-removed-doc`, `primitive-doc`, `list-format`, `regex-comment`, `rule-doc`, `waiver-reason`, `waiver-grew`,
 `waiver-new`, `waiver-until`, `waiver-expired`, `waiver-stale`, `waiver-slack`; `BANNED.suppression`,
 `BANNED.justification`, `BANNED.symbols`. Stated limits: a conditional element under a property
-indirection false in every queried configuration is not seen; fixture files must compile under the
+indirection false in every queried configuration is not seen; a gated parser that returns its input
+text or a document parsed from the unwrap itself is not followed; fixture files must compile under the
 owning project settings; `.npmrc` stays on its temporary waiver until 0002f.
 
 ### Worker guidance (paste verbatim)
@@ -1020,7 +1094,7 @@ owning project settings; `.npmrc` stays on its temporary waiver until 0002f.
 - Never add Regex, Split, Contains, IndexOf, StartsWith/EndsWith, Substring or char loops over source text, logs or tool output.
 - String work is legal only in a named primitive from .harness/parser-primitives.json (or a ratcheted waiver with a reason and decision anchor).
 - New primitive: add doc row + must-fail self-test case + planned entry; never widen callers/delimiters without review.
-- Process calls only through Proc.* with a compile-time constant executable from dotnet/git/gitleaks/ast-grep/product binaries; no shells, grep, rg, sed, awk, jq.
+- Process calls only through Proc.* with a compile-time constant executable from dotnet/git/gitleaks/ast-grep/product binaries/gh/claude; no shells, grep, rg, sed, awk, jq.
 - F# files must be Compile items of the harness projects (or build.fsx/.harness/All.fsx); no unlisted files or ad-hoc #r paths.
 - Scanner/rule output is structured JSON/SARIF/TRX/binlog/git -z; never scrape console layout.
 - Zero-match filters fail; never accept MTP exit code 8 as success.

@@ -1,0 +1,1 @@
+{"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.chat","details":[{"path":["seed"],"message":"Too small: expected int to be >=-9007199254740991","code":"too_small"}]}}

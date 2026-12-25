@@ -1,7 +1,7 @@
 using System.Buffers;
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Kernel.JsJson;
 
 namespace Ghcp.Kernel.JsonRewrite;
 
@@ -299,9 +299,7 @@ internal sealed partial class JsonRewriteStream : IDisposable
             return false;
         }
 
-        string text = clamped == Math.Truncate(clamped) && Math.Abs(clamped) < 1e21
-            ? clamped.ToString("0", CultureInfo.InvariantCulture)
-            : clamped.ToString("R", CultureInfo.InvariantCulture);
+        string text = JsNumberText.Format(clamped);
         replacement = Encoding.UTF8.GetBytes(text);
         return true;
     }

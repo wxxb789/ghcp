@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="1db3df98-90f5-46a5-bd1b-39c88f104e53" name="lhan@CPC-lhan-AWGGLB 2026-12-24 14:39:39.6990614" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-24T14:39:38.8471359Z" queuing="2026-12-24T14:39:38.8471359Z" start="2026-12-24T14:39:38.8471359Z" finish="2026-12-24T14:39:39.6997803Z" />
+  <TestSettings name="default" id="a4782daa-829f-48a8-93e0-834549cc431b">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-24_14_39_39.6990614" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="4f1bebbf-0367-4c47-9a2d-e2395a1a9c1c" testId="ff8a3275-c810-3771-28fb-6ce268b1f7db" testName="MarkedFactsRemoveTheRecordedIndices(ResponsesMarkerString)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0491801" startTime="2026-12-24T14:39:39.1903550+00:00" endTime="2026-12-24T14:39:39.2395351+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4f1bebbf-0367-4c47-9a2d-e2395a1a9c1c" />
+    <UnitTestResult executionId="e35e8f99-d7be-411d-9ed0-57bd2f63519e" testId="ae3ed082-478b-c276-a538-559f4a025222" testName="UnmarkedFactsKeepEveryElement(ResponsesMarkerString)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0491783" startTime="2026-12-24T14:39:39.1903488+00:00" endTime="2026-12-24T14:39:39.2395271+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e35e8f99-d7be-411d-9ed0-57bd2f63519e" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="MarkedFactsRemoveTheRecordedIndices(ResponsesMarkerString)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ff8a3275-c810-3771-28fb-6ce268b1f7db">
+      <Execution id="4f1bebbf-0367-4c47-9a2d-e2395a1a9c1c" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RewriteVocabularyMatrixFactsTests" name="MarkedFactsRemoveTheRecordedIndices" />
+    </UnitTest>
+    <UnitTest name="UnmarkedFactsKeepEveryElement(ResponsesMarkerString)" storage="q:\wd\orca\workspaces\ghcp\g0007c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ae3ed082-478b-c276-a538-559f4a025222">
+      <Execution id="e35e8f99-d7be-411d-9ed0-57bd2f63519e" />
+      <TestMethod codeBase="Q:\wd\orca\workspaces\ghcp\g0007c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RewriteVocabularyMatrixFactsTests" name="UnmarkedFactsKeepEveryElement" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="ff8a3275-c810-3771-28fb-6ce268b1f7db" executionId="4f1bebbf-0367-4c47-9a2d-e2395a1a9c1c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ae3ed082-478b-c276-a538-559f4a025222" executionId="e35e8f99-d7be-411d-9ed0-57bd2f63519e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="2" executed="2" passed="2" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "670b50b261f8928893950df4c9c9ea8abd253556",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/RewriteVocabularyMatrixFactsTests/*\" --report-trx --report-trx-filename m017.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs",
+  "line": 291,
+  "old": "        bool useFacts = JsonRewritePredicates.IsFactsMarked(op.Predicate)",
+  "new": "        bool useFacts = facts is not null && JsonRewritePredicates.IsFactsMarked(op.Predicate)"
+ },
+ "restored": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteEngine.cs",
+  "line": 291
+ }
+}

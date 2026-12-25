@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "670b50b261f8928893950df4c9c9ea8abd253556",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --results-directory docs/evidence/0007c-rewriter-number-hardening/mutations -- --treenode-filter \"/*/*/JsNumberSitesTests/*\" --report-trx --report-trx-filename m007.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs",
+  "line": 302,
+  "old": "        string text = JsNumberText.Format(clamped);",
+  "new": "        string text = clamped.ToString(\"0\", System.Globalization.CultureInfo.InvariantCulture);"
+ },
+ "restored": {
+  "path": "src/Ghcp/Kernel/JsonRewrite/JsonRewriteStream.cs",
+  "line": 302
+ }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "class": "RewriteVocabularyMatrix",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1404
+  },
+  {
+    "class": "RewriteVocabularyMatrixCoverage",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "ValidatorBoundaryMessages",
+    "project": "Ghcp.CodecTests",
+    "threshold": 39
+  },
+  {
+    "class": "ValidatorBoundaryChat",
+    "project": "Ghcp.CodecTests",
+    "threshold": 65
+  },
+  {
+    "class": "ValidatorBoundaryResponses",
+    "project": "Ghcp.CodecTests",
+    "threshold": 39
+  },
+  {
+    "class": "JsNumberSites",
+    "project": "Ghcp.CodecTests",
+    "threshold": 15
+  },
+  {
+    "class": "NumberHardeningProvenance",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "NumberHardeningThresholds",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "NumberHardeningMutationPlan",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  }
+]
