@@ -1,0 +1,26 @@
+commit: 04ad9f58c282be203690417f69ede0bead814e5e
+command: NuGetAudit=false dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed --treenode-filter "/*/*/ResponsesUsage*/*"
+restored: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesResponseDecoder.cs:525
+
+Running tests from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamingStartUsageIsProvisionalAndReasoningTokensStayBehind (48ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ZeroCacheWriteIsOmittedAndPositiveIsCarried (42ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MissingCacheDetailsOmitsCacheRead (42ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CachedInputSplitsFromInputTokens (42ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AbsentUsageReportsZeros (42ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+5/x0/?0] (1s 020ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0009\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 5
+  failed: 0
+  succeeded: 5
+  skipped: 0
+  duration: 1s 450ms

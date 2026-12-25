@@ -164,6 +164,29 @@ compaction encodes `cm1#<encrypted>@<id>` and decodes at the **first** `@`; a re
 carrier with an empty id. The kind decides replay, not the id alone: a `Redacted` carrier always
 replays, a `Reasoning` or `Compaction` carrier with an empty id never does.
 
+### Messages ⇄ Responses through the IR
+
+The translated cell is the Messages inbound adapter plus the `CopilotResponsesWire` outbound wire and
+`CopilotResponsesSseDecoder` back:
+
+- Requests: the encoder (`CopilotResponsesRequestEncoder`) emits gpt-style `input` items — `message`,
+  `reasoning` (carrier summary), `function_call`, `function_call_output` — with `instructions` for the
+  system prompt. `phase` is written by the encoder and filtered by `BuildTranslated` op 8, so the
+  pre-plan body carries it and the dispatched body never does.
+- Structured output: `output_config.format` becomes `text.format` (`{type:"json_schema",name,schema,
+  description?,strict?}`, default name `anthropic_output`); the two optional keys are carried only when
+  the client sent them.
+- Results: `reasoning`/`compaction` items become carrier signatures (`<enc>@<id>`, `cm1#<enc>@<id>`),
+  `function_call` becomes `tool_use`, `output_text` becomes `text`; `status` decides the stop reason
+  (`completed` → `end_turn`/`tool_use`, `incomplete` → `max_tokens`).
+- Usage: `input_tokens - input_tokens_details.cached_tokens`, `cache_read_input_tokens` iff the field is
+  present, `cache_creation_input_tokens` only for a truthy `cache_write_tokens`; `message_start` is
+  provisional (`output_tokens` 0, cache-read always present) and `reasoning_tokens` has no Anthropic
+  field and stays behind.
+- Streams: a function call's structural whitespace is bounded at 20 bytes, 256 bytes inside a string;
+  a trip emits exactly one `error` frame and closes every open block.
+
+
 **ProxyError**: `Kind`, `HttpStatus`, `Message`, `Param?`, `Code?`, `Details?`, `RetryAfter?`, and
 `UpstreamBody?` (sanitized, never logged raw). The table below is the complete kind -> status ->
 `type` mapping. It matches ghc-proxy (`src/lib/error.ts`, `error-dialect.ts`, `server.ts`,

@@ -13,7 +13,7 @@ namespace Ghcp.Features.CopilotResponsesWire;
 /// effort clamp. The shaping every Responses dispatch receives is not duplicated here; it lives in
 /// <see cref="CopilotResponsesPatchPlan.BuildTranslated"/>.
 /// </summary>
-public static class CopilotResponsesRequestEncoder
+public static partial class CopilotResponsesRequestEncoder
 {
     /// <summary>The reference's placeholder thinking text (`response-items.ts:39`).</summary>
     public const string ThinkingText = "Thinking...";
@@ -813,40 +813,6 @@ public static class CopilotResponsesRequestEncoder
         }
     }
 
-    private static void WriteTextFormat(Utf8JsonWriter writer, ConversationOutputFormat? format)
-    {
-        if (format is not ConversationOutputFormat.JsonSchemaFormat schema)
-        {
-            return;
-        }
-
-        writer.WriteStartObject("text");
-        writer.WriteStartObject("format");
-        writer.WriteString("type", "json_schema");
-        if (schema.Name is { } name)
-        {
-            WriteText(writer, "name", name);
-        }
-        else
-        {
-            writer.WriteString("name", DefaultOutputName);
-        }
-
-        writer.WritePropertyName("schema");
-        schema.Schema.WriteTo(writer);
-        if (schema.Description is { } description)
-        {
-            WriteText(writer, "description", description);
-        }
-
-        if (schema.Strict is { } strict)
-        {
-            writer.WriteBoolean("strict", strict);
-        }
-
-        writer.WriteEndObject();
-        writer.WriteEndObject();
-    }
 
     private static void WriteReasoning(Utf8JsonWriter writer, ConversationRequest request, ModelProfile profile)
     {

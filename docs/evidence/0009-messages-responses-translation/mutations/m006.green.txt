@@ -1,0 +1,38 @@
+commit: 04ad9f58c282be203690417f69ede0bead814e5e
+command: NuGetAudit=false dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed --treenode-filter "/*/*/MessagesToResponsesGuard*/*"
+restored: src/Ghcp/Features/CopilotResponsesWire/ResponsesFunctionCallGuard.cs:10
+
+Running tests from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InStringRunOfTwoHundredFiftySevenTrips (17ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed EscapedQuoteKeepsTheStringAndResetsTheRun (22ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed InStringRunOfTwoHundredFiftySixDoesNotTrip (18ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed OtherWhitespaceIsContentNotWhitespace (22ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed QuoteTogglesTheWhitespaceContext (17ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed BackslashResetsTheRun (22ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed CarriageReturnLineFeedAndTabAreStructuralWhitespace (18ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StructuralRunOfTwentyDoesNotTrip (22ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StructuralRunOfTwentyOneTrips (22ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RunAcrossDeltasTrips (53ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed TripClosesEveryOpenBlockAndNothingFollows (59ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+11/x0/?0] (1s 056ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0009\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 11
+  failed: 0
+  succeeded: 11
+  skipped: 0
+  duration: 1s 535ms

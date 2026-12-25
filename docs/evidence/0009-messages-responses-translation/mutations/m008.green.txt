@@ -1,0 +1,66 @@
+commit: 04ad9f58c282be203690417f69ede0bead814e5e
+command: NuGetAudit=false dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed --treenode-filter "/*/*/MessagesToResponsesStream*/*"
+restored: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesSseDecoder.cs:132
+
+Running tests from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(ping) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(text-delta) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(summary-done-only) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(argument-delta) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(reasoning-without-summary) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(failed-closes-nothing) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(message-start) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(compaction) (69ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(item-added-with-arguments) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(malformed-json) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(error-closes-nothing) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(multi-part-summary) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(reasoning-signature) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(eof) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(summary-delta) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(item-added-without-arguments) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(reopen-completed-block) (82ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(empty-data-skipped) (96ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(duplicate-terminal) (97ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(incomplete) (99ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(text-done-only) (100ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(arguments-done-with-delta) (100ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(arguments-done-without-delta) (98ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(completed-closes-all) (97ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamCaseMatchesTheReference(function-call-close) (114ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) passed [+25/x0/?0] (1s 063ms)
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0009\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Passed!
+  total: 25
+  failed: 0
+  succeeded: 25
+  skipped: 0
+  duration: 1s 425ms

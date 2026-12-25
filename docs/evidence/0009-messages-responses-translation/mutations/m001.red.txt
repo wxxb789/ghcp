@@ -1,0 +1,1146 @@
+commit: 04ad9f58c282be203690417f69ede0bead814e5e
+command: NuGetAudit=false dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed --treenode-filter "/*/*/MessagesToResponsesRequest*/*"
+mutation: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs:548
+- writer.WriteString("status", "completed");
++ writer.WriteNull("status");
+
+Running tests from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(tool-reference) (194ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(tool-choice-tool-without-name) (195ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(stop-sequences) (204ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(builtin-tool) (180ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(service-tier) (204ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(thinking-adaptive) (253ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(top-k-forwarded) (229ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(system) (253ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(assistant-compaction) (229ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(apply-patch-custom) (253ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(user-id-parse) (228ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(tool-choice-none) (229ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(document-omitted) (9ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(tool-removal) (253ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(assistant-text) (224ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(user-image) (229ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(tool-choice-auto) (254ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(document-file) (8ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(tool-choice-tool) (253ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(parallel-tool-calls-include) (226ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(system-message) (253ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(thinking-disabled) (254ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(tool-choice-absent) (254ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(assistant-reasoning) (230ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(document-url) (9ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(user-search-result) (226ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(document-base64) (227ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(tool-addition) (254ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(thinking-enabled) (254ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(context-compaction) (230ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(tool-choice-any) (254ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(function-tools) (2ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(invalid-tool-schema) (2ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(document-text) (2ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(output-effort) (4ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(metadata-copy) (4ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(output-format) (5ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(user-text) (230ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed RequestCaseMatchesTheReference(ignored-fields-counted) (12ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed RequestCaseMatchesTheReference(tool-result-search-result) (282ms)
+  [Test Failure] AssertionException: Expected to be true, because tool-result-search-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_text","text":"[search result]\nTitle: Fixture title\nSource: fixture-source\nContent:\nFixture body."}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": [
+        {
+          "type": "input_text",
+          "text": "[search result]\nTitle: Fixture title\nSource: fixture-source\nContent:\nFixture body."
+        }
+      ],
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("tool-result-search-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_text","text":"[search result]\nTitle: Fixture title\nSource: fixture-source\nContent:\nFixture body."}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": [
+        {
+          "type": "input_text",
+          "text": "[search result]\nTitle: Fixture title\nSource: fixture-source\nContent:\nFixture body."
+        }
+      ],
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+")
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because tool-result-search-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_text","text":"[search result]\nTitle: Fixture title\nSource: fixture-source\nContent:\nFixture body."}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": [
+          {
+            "type": "input_text",
+            "text": "[search result]\nTitle: Fixture title\nSource: fixture-source\nContent:\nFixture body."
+          }
+        ],
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("tool-result-search-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_text","text":"[search result]\nTitle: Fixture title\nSource: fixture-source\nContent:\nFixture body."}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": [
+          {
+            "type": "input_text",
+            "text": "[search result]\nTitle: Fixture title\nSource: fixture-source\nContent:\nFixture body."
+          }
+        ],
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  ")
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:118
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:126
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RequestCaseMatchesTheReference(document-in-tool-result) (37ms)
+  [Test Failure] AssertionException: Expected to be true, because document-in-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_text","text":"[document]\nFixture document text."}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": [
+        {
+          "type": "input_text",
+          "text": "[document]\nFixture document text."
+        }
+      ],
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("document-in-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_text","text":"[document]\nFixture document text."}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": [
+        {
+          "type": "input_text",
+          "text": "[document]\nFixture document text."
+        }
+      ],
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+")
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because document-in-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_text","text":"[document]\nFixture document text."}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": [
+          {
+            "type": "input_text",
+            "text": "[document]\nFixture document text."
+          }
+        ],
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("document-in-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_text","text":"[document]\nFixture document text."}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": [
+          {
+            "type": "input_text",
+            "text": "[document]\nFixture document text."
+          }
+        ],
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  ")
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:118
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:126
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RequestCaseMatchesTheReference(image-in-tool-result) (27ms)
+  [Test Failure] AssertionException: Expected to be true, because image-in-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_image","image_url":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==","detail":"auto"}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": [
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==",
+          "detail": "auto"
+        }
+      ],
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("image-in-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_image","image_url":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==","detail":"auto"}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": [
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==",
+          "detail": "auto"
+        }
+      ],
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+")
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because image-in-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_image","image_url":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==","detail":"auto"}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": [
+          {
+            "type": "input_image",
+            "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==",
+            "detail": "auto"
+          }
+        ],
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("image-in-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":[{"type":"input_image","image_url":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==","detail":"auto"}],"status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": [
+          {
+            "type": "input_image",
+            "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==",
+            "detail": "auto"
+          }
+        ],
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  ")
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:118
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:126
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RequestCaseMatchesTheReference(user-tool-result) (24ms)
+  [Test Failure] AssertionException: Expected to be true, because user-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":"fixture output","status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": "fixture output",
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("user-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":"fixture output","status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": "fixture output",
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+")
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because user-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":"fixture output","status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": "fixture output",
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("user-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":"fixture output","status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": "fixture output",
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  ")
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:118
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:126
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RequestCaseMatchesTheReference(assistant-tool-use) (256ms)
+  [Test Failure] AssertionException: Expected to be true, because assistant-tool-use: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null}],"instructions":null,"max_output_tokens":32,"tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string","description":"A query."}},"required":[
+          "query"
+        ]},"description":"Look a fixture up."}],"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A query."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "description": "Look a fixture up."
+    }
+  ],
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("assistant-tool-use: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null}],"instructions":null,"max_output_tokens":32,"tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string","description":"A query."}},"required":[
+          "query"
+        ]},"description":"Look a fixture up."}],"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A query."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "description": "Look a fixture up."
+    }
+  ],
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+")
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because assistant-tool-use: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null}],"instructions":null,"max_output_tokens":32,"tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string","description":"A query."}},"required":[
+            "query"
+          ]},"description":"Look a fixture up."}],"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": [
+      {
+        "type": "function",
+        "name": "lookup",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "A query."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "description": "Look a fixture up."
+      }
+    ],
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("assistant-tool-use: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null}],"instructions":null,"max_output_tokens":32,"tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string","description":"A query."}},"required":[
+            "query"
+          ]},"description":"Look a fixture up."}],"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": [
+      {
+        "type": "function",
+        "name": "lookup",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "A query."
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "description": "Look a fixture up."
+      }
+    ],
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  ")
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:118
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:126
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RequestCaseMatchesTheReference(server-tool-result) (37ms)
+  [Test Failure] AssertionException: Expected to be true, because server-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"srv_fixture","name":"web_search","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"srv_fixture","output":"[{\"type\":\"text\",\"text\":\"Fixture result.\"}]","status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "srv_fixture",
+      "name": "web_search",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "srv_fixture",
+      "output": "[{\"type\":\"text\",\"text\":\"Fixture result.\"}]",
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("server-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"srv_fixture","name":"web_search","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"srv_fixture","output":"[{\"type\":\"text\",\"text\":\"Fixture result.\"}]","status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "srv_fixture",
+      "name": "web_search",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "srv_fixture",
+      "output": "[{\"type\":\"text\",\"text\":\"Fixture result.\"}]",
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+")
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because server-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"srv_fixture","name":"web_search","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"srv_fixture","output":"[{\"type\":\"text\",\"text\":\"Fixture result.\"}]","status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "srv_fixture",
+        "name": "web_search",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "srv_fixture",
+        "output": "[{\"type\":\"text\",\"text\":\"Fixture result.\"}]",
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("server-tool-result: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"srv_fixture","name":"web_search","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"srv_fixture","output":"[{\"type\":\"text\",\"text\":\"Fixture result.\"}]","status":"completed"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "srv_fixture",
+        "name": "web_search",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "srv_fixture",
+        "output": "[{\"type\":\"text\",\"text\":\"Fixture result.\"}]",
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  ")
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:118
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:126
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RequestCaseMatchesTheReference(server-tool-use) (255ms)
+  [Test Failure] AssertionException: Expected to be true, because server-tool-use: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"srv_fixture","name":"web_search","arguments":"{\"query\":\"fixture\"}","status":null}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "srv_fixture",
+      "name": "web_search",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("server-tool-use: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"srv_fixture","name":"web_search","arguments":"{\"query\":\"fixture\"}","status":null}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "srv_fixture",
+      "name": "web_search",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+")
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because server-tool-use: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"srv_fixture","name":"web_search","arguments":"{\"query\":\"fixture\"}","status":null}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "srv_fixture",
+        "name": "web_search",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("server-tool-use: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"srv_fixture","name":"web_search","arguments":"{\"query\":\"fixture\"}","status":null}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "srv_fixture",
+        "name": "web_search",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  ")
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:118
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:126
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RequestCaseMatchesTheReference(is-error-incomplete) (26ms)
+  [Test Failure] AssertionException: Expected to be true, because is-error-incomplete: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":"failed","status":"incomplete"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": "failed",
+      "status": "incomplete"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("is-error-incomplete: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":"failed","status":"incomplete"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "toolu_fixture",
+      "name": "lookup",
+      "arguments": "{\"query\":\"fixture\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "toolu_fixture",
+      "output": "failed",
+      "status": "incomplete"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": null,
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}
+")
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true, because is-error-incomplete: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":"failed","status":"incomplete"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": "failed",
+        "status": "incomplete"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  but found False
+  
+  at Assert.That(FixtureJson.CanonicalEqual(actual, expectedBody)).IsTrue().Because("is-error-incomplete: actual {"model":"mock-responses-only","input":[{"type":"function_call","call_id":"toolu_fixture","name":"lookup","arguments":"{\"query\":\"fixture\"}","status":null},{"type":"function_call_output","call_id":"toolu_fixture","output":"failed","status":"incomplete"}],"instructions":null,"max_output_tokens":32,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":null,"prompt_cache_key":null,"store":false,"parallel_tool_calls":true} expected {
+    "model": "mock-responses-only",
+    "input": [
+      {
+        "type": "function_call",
+        "call_id": "toolu_fixture",
+        "name": "lookup",
+        "arguments": "{\"query\":\"fixture\"}",
+        "status": "completed"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_fixture",
+        "output": "failed",
+        "status": "incomplete"
+      }
+    ],
+    "instructions": null,
+    "max_output_tokens": 32,
+    "tools": null,
+    "tool_choice": "auto",
+    "metadata": null,
+    "safety_identifier": null,
+    "prompt_cache_key": null,
+    "store": false,
+    "parallel_tool_calls": true
+  }
+  ")
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:118
+    at Ghcp.CodecTests.MessagesToResponsesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesRequestTests.cs:126
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 8 error(s) [+39/x8/?0] (1s 424ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0009\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 47
+  failed: 8
+  succeeded: 39
+  skipped: 0
+  duration: 1s 976ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

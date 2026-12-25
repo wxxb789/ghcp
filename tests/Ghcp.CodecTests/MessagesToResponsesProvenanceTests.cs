@@ -15,7 +15,12 @@ public sealed class MessagesToResponsesProvenanceTests
         {
             using JsonDocument document = MessagesToResponsesEvidence.ReadManifest(manifest);
             string name = Path.GetFileName(manifest);
-            foreach (JsonElement file in document.RootElement.GetProperty("files").EnumerateArray())
+            // `parse-mutation-plan.ts` records `inputs`/`outputs` (the 0007c layout); the oracle
+            // generators record `files`. Both claim committed paths by sha256.
+            JsonElement claimsElement = document.RootElement.TryGetProperty("files", out JsonElement files)
+                ? files
+                : document.RootElement.GetProperty("outputs");
+            foreach (JsonElement file in claimsElement.EnumerateArray())
             {
                 claims.Add((
                     name,
@@ -76,10 +81,17 @@ public sealed class MessagesToResponsesProvenanceTests
         {
             using JsonDocument document = MessagesToResponsesEvidence.ReadManifest(manifest);
             string name = Path.GetFileName(manifest);
-            await Assert.That(document.RootElement.GetProperty("ghcProxyCommit").GetString())
-                .IsEqualTo(MessagesToResponsesEvidence.PinnedCommit)
+            string? commit = document.RootElement.TryGetProperty("ghcProxyCommit", out JsonElement full)
+                ? full.GetString()
+                : document.RootElement.TryGetProperty("pinnedCommit", out JsonElement pinned) ? pinned.GetString() : null;
+            await Assert.That(commit is not null
+                    && MessagesToResponsesEvidence.PinnedCommit.StartsWith(commit, StringComparison.Ordinal))
+                .IsTrue()
                 .Because(name);
-            await Assert.That(document.RootElement.GetProperty("ghcProxyClean").GetBoolean()).IsTrue().Because(name);
+            if (document.RootElement.TryGetProperty("ghcProxyClean", out JsonElement clean))
+            {
+                await Assert.That(clean.GetBoolean()).IsTrue().Because(name);
+            }
         }
 
         using JsonDocument parser = MessagesToResponsesEvidence.ReadManifest(

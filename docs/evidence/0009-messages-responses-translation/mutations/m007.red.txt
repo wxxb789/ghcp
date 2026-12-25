@@ -1,0 +1,40 @@
+commit: 04ad9f58c282be203690417f69ede0bead814e5e
+command: NuGetAudit=false dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed --treenode-filter "/*/*/ResponsesUsage*/*"
+mutation: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesResponseDecoder.cs:525
+- InputTokens: input - (cached ?? 0),
++ InputTokens: input,
+
+Running tests from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed MissingCacheDetailsOmitsCacheRead (33ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed ZeroCacheWriteIsOmittedAndPositiveIsCarried (33ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed StreamingStartUsageIsProvisionalAndReasoningTokensStayBehind (38ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+passed AbsentUsageReportsZeros (33ms)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+failed CachedInputSplitsFromInputTokens (52ms)
+  [Test Failure] AssertionException: Expected to be 60
+but found 100
+
+at Assert.That(usage.GetProperty("input_tokens").GetDouble()).IsEqualTo(60d)
+  from Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 60
+  but found 100
+  
+  at Assert.That(usage.GetProperty("input_tokens").GetDouble()).IsEqualTo(60d)
+    at Ghcp.CodecTests.ResponsesUsageTests.CachedInputSplitsFromInputTokens(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesUsageTests.cs:36
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll (net11.0|x64) failed with 1 error(s) [+4/x1/?0] (1s 036ms)
+Exit code: 2
+
+  In process file artifacts produced:
+    - Q:\repos\ghcp-wt\g0009\TestResults\Ghcp.CodecTests-windows-net11.0-report.html
+
+Test run summary: Failed!
+  total: 5
+  failed: 1
+  succeeded: 4
+  skipped: 0
+  duration: 1s 403ms
+Test run completed with non-success exit code: 2. At least one test failed. See: https://aka.ms/testingplatform/exitcodes

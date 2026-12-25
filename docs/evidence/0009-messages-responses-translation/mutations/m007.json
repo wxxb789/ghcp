@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "04ad9f58c282be203690417f69ede0bead814e5e",
+  "command": "NuGetAudit=false dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed --treenode-filter \"/*/*/ResponsesUsage*/*\"",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesResponseDecoder.cs",
+    "line": 525,
+    "old": "InputTokens: input - (cached ?? 0),",
+    "new": "InputTokens: input,"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesResponseDecoder.cs",
+    "line": 525
+  }
+}

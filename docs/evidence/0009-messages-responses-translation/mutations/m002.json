@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "04ad9f58c282be203690417f69ede0bead814e5e",
+  "command": "NuGetAudit=false dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed --treenode-filter \"/*/*/MessagesToResponsesRequest*/*\"",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs",
+    "line": 399,
+    "old": "writer.WriteString(\"phase\", phase);",
+    "new": "_ = phase;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs",
+    "line": 399
+  }
+}
