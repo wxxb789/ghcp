@@ -951,7 +951,10 @@ leaf may become, and a comparison, dictionary key, receiver, condition, format s
 argument fails `SCRAPE.primitive-consumer`. Inside that message the leaf may pass through `sprintf`
 (`PrintFormatToString`, never `%a` or `%t`, which hand the realized string to a printer function or a
 thunk), `String.Format` without an `IFormatProvider` (format at argument 0) and
-`StringBuilder.Append`/`AppendLine`, each pinned to its assembly. The sink must also be terminal: its
+`StringBuilder.Append`/`AppendLine`, each pinned to its assembly. A formatter is identified by its
+assembly and member alone: a corpus function that merely takes a `PrintfFormat` argument is not a
+message format, and the format expression of a print application is walked like any other child, so a
+banned call inside it is reported. The sink must also be terminal: its
 result may only be an element added to the findings list (a list literal, `::`, or an `Add` of a
 findings collection), its return type is the guard's finding record (`CorpusGuardModel.Finding`), and
 its own body must build that record with the message stored in the record's `Message` field, which no

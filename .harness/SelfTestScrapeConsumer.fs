@@ -242,6 +242,26 @@ module CorpusGuardContent =
         ignore (keyed, injected, reported, readback, bag, continued, collected, printable, failed)
         ignore (received, chained, shownBuilder)
         messages
+
+    /// A corpus function that happens to take a `PrintfFormat`: the formatter is identified by its assembly and
+    /// member, so this call site is not a message format.
+    let heldFormat (format: Microsoft.FSharp.Core.Printf.StringFormat<string -> string>) (text: string) : bool =
+        ignore format
+        text = "x"
+
+    let heldCompared (leaf: ParsedText) : bool = heldFormat "%s" (ParsedText.display leaf)
+
+    /// The format expression of a print application: its construction carries a banned call of its own.
+    let forgedFormat (leaf: ParsedText) : string =
+        sprintf (Microsoft.FSharp.Core.Printf.StringFormat<string -> string>((ParsedText.display leaf).Trim())) "x"
+
+    /// The same format argument on a member: a call the old parameter-type classification accepted outright.
+    type HeldFormatter() =
+        member _.Compare(format: Microsoft.FSharp.Core.Printf.StringFormat<string -> string>, text: string) : bool =
+            ignore format
+            text = "x"
+
+    let heldMember (leaf: ParsedText) : bool = HeldFormatter().Compare("%s", ParsedText.display leaf)
 """
 
     // The escaped-document re-read: the accepted `use` binding, a read in the disposal's condition, and a harness
@@ -426,9 +446,11 @@ module OutsideProbe =
               let found = lines reviewed.Value "CorpusGuard.Content.fs" consumer displayMessage
               let readback = lines reviewed.Value "CorpusGuard.Content.fs" consumer sinkElementMessage
               let fieldRead = lines reviewed.Value "CorpusGuard.Content.fs" consumer fieldReadMessage
-              let expected = [ 19; 20; 21; 22; 23; 24; 25; 26; 27; 28; 29; 30; 31; 32; 33; 35; 37; 38; 39; 42 ]
+              let expected =
+                  [ 19; 20; 21; 22; 23; 24; 25; 26; 27; 28; 29; 30; 31; 32; 33; 35; 37; 38; 39; 42
+                    58; 62; 70 ]
               found = expected && readback = [ 34 ] && fieldRead = [ 34 ],
-              sprintf "display consumer findings at %A, read-back sink at %A, read message field at %A (44 and 45 accepted sink elements)" found readback fieldRead)
+              sprintf "display consumer findings at %A, read-back sink at %A, read message field at %A (44 and 45 accepted sink elements; 58 the format-parameter call, 62 the format expression, 70 the format parameter on a member)" found readback fieldRead)
           sinkCase, [ consumer ], lazy (
               let body = lines identitySink.Value "00_CorpusGuardModel.fs" consumer sinkBodyMessage
               let call = lines identitySink.Value "CorpusGuard.Content.fs" consumer sinkTypeMessage

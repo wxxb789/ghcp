@@ -384,7 +384,12 @@ module ScrapeBody =
         // The printer is bound to a local before it is applied, so look through the binding.
         | Let((_, assigned, _), _) -> isPrintfCall assigned
         | Call(None, m, _, _, args) | CallWithWitnesses(None, m, _, _, _, args) ->
-            isMessageFormatter (memberFacts m) && args |> List.exists (fun arg -> printfFormatTypes.Contains(typeName arg.Type))
+            // The print function is recognized by its assembly and member, never by the presence of a format argument:
+            // a corpus function that happens to take a `PrintfFormat` is not a message format.
+            let info = memberFacts m
+            isMessageFormatter info
+            && printMembers.Contains info.CompiledName
+            && args |> List.exists (fun arg -> printfFormatTypes.Contains(typeName arg.Type))
         | _ -> false
 
     /// The text carries the one parser unwrap somewhere in the expression it was assembled from.
@@ -559,9 +564,11 @@ module ScrapeBody =
                 match printfPrinter fn with
                 | Some printer -> not (formatHandsValue printer)
                 | None -> false
+            // The function expression is traversed too: the format construction carries its own calls, provenance and
+            // process checks, and only the arguments of the format may take the display position.
             struct ((fun child ->
                         if approved && position.Display && child > 0 then displayPosition else noPosition),
-                    expr.ImmediateSubExpressions)
+                    fn :: args)
         // A format object built from the leaf is a format-string position, not a message argument.
         | NewObject(m, _, args) when printfFormatTypes.Contains(memberOwner m) ->
             struct ((fun _ -> noPosition), args)
