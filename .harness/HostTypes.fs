@@ -21,14 +21,14 @@ type HostIdentity =
       Sdk: string
       RuntimeDir: string }
 
-/// Peak memory the analyzer child reported for one request, measured inside the server process.
+/// Memory the analyzer child had reached when it answered a request, measured inside the child.
 type AnalyzerRequestMemory =
     { Label: string
       WallMs: int64
       PeakWorkingSetBytes: int64
       PeakPrivateBytes: int64 }
 
-/// Peak memory a long-lived analyzer child reached while serving one scan root.
+/// High-water memory a long-lived analyzer child reached while serving one scan root.
 type AnalyzerServerMemory =
     { Root: string
       Requests: AnalyzerRequestMemory list

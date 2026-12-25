@@ -28,7 +28,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `publish [--rid <rid>]` | `dotnet publish src/Ghcp -c Release -r <rid>` (default host RID); fails on any IL2xxx/IL3xxx; prints size and whether UI assets are embedded | 0001 |
 | `smoke [--rid <rid>] [--no-publish] [--json [<path>]] [--require-ui]` | publishes ghcp + mock, runs the AOT smoke script; `--no-publish` reuses `artifacts/publish/<rid>`; `--json` emits `{schema_version, ok, checks:[{name, status, detail}]}` to stdout or the given path; `--require-ui` asserts `/dashboard` is 200 | 0001 (`--require-ui` from 0017; JSON file output from 0007a) |
 | `mock [--port <p>] [--connect-proxy <p>] [--proxy-log <path>] [--socks-require-auth <user:pass>] [--tls-port <p> --tls-dir <dir>] [--tls-front <p>]` | runs `Ghcp.MockUpstream`. `--connect-proxy` serves HTTP `CONNECT`/absolute-form and sniffs SOCKS5 on the same loopback listener. The stub relays only to loopback and records the method and authority in JSONL (`--proxy-log` sets the path). `--socks-require-auth` requires RFC 1929 with synthetic credentials. `--tls-port` adds HTTPS with a throwaway leaf and writes only public `ca-a.pem` and `ca-b.pem` to `--tls-dir`. `--tls-front` adds the separate benchmark TLS front. With `GHCP_MOCK_CAPTURE_DIR` set, received upstream requests are appended to `<dir>/*.jsonl` | 0001 (HTTP proxy flags 0004, SOCKS5 and HTTPS 0004c, `--tls-front` 0022) |
-| `gate [--group build\|guards\|tests\|all] [--json [<path>]] [--no-publish]` | runs the check registry; `--no-publish` makes `smoke` reuse the published binaries. JSON includes complete structured guard findings. | 0001 |
+| `gate [--group build\|guards\|tests\|all] [--json [<path>]] [--no-publish]` | runs the check registry; `--no-publish` makes `smoke` reuse the published binaries. JSON includes complete structured guard findings and, for runs that scanned through the analyzer host, `analyzerMemory` (the child's peak working set/private bytes, budget and per-request `wallMs`). | 0001 |
 | `list [--json]` | lists checks and groups | 0001 |
 | `loc-guard` | LOC cap + ratchet (below) | 0001 |
 | `naming-guard` | rules R1-R7 and the R8 ui pass (slice-map.md) | 0001 (R1-R7), 0017 (R8) |
@@ -63,7 +63,8 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `bench micro\|baseline-setup\|macro\|equivalence\|cold-start\|size\|report\|compare` | performance.md | 0001 (`macro` S1 ghcp vs direct only), 0002 (`report`, `compare`, `micro`), 0022 (rest) |
 
 `gate` groups: `build` (build, format, harness-compile), `guards` (all guards, including
-`deprecated-field-guard` in fixture mode, plus `self-test`), `tests` (smoke, test, test --aot,
+`deprecated-field-guard` in fixture mode, plus `self-test`, plus `analyzer-memory` over the analyzer
+child those checks started), `tests` (smoke, test, test --aot,
 test-egress, then `deprecated-field-guard-captures` over this run's own
 `artifacts/mock-captures/runs/<run-id>/{test,smoke}` sources). Default `all`. The Ubuntu `guards`
 CI job runs the `guards` group, so a guard that stops rejecting its `fail` fixture fails the PR.
@@ -1031,6 +1032,19 @@ running `CoreCompile`. The host identifies intermediate generated inputs using M
 `IntermediateAssembly.FullPath`, not the raw `IntermediateOutputPath` property.
 The persistent child runs inside the selected SDK so both Roslyn assemblies and FCS are the SDK's own
 copies. Its logging reference comes from the runtime actually selected by FSI, including servicing patches.
+The child compiles the evaluated build matrix in bounded chunks of cells (configuration and RID, at
+most four concurrently) and runs a cell's guard rules before pulling the next cell. The persistent
+cache keeps at most eight project/build cells: one compilation per project and cell, with semantic
+models built lazily and reused across guards that compile the same matrix. A changed input replaces
+its own entry, cells beyond the cap are evicted and collected, and semantic models are cleared for
+cells outside the current scan; an edited file or fixture never leaves a second solution alive.
+Fixture overlays compile only the affected project subgraph, are never cached, and are collected when
+the request ends. Metadata references are keyed by path and replaced when the file identity changes.
+The cross-cell facts the trust and banned-API rules need (allowlisted-symbol coverage and
+`BannedSymbols` resolution) are folded out, and the banned-API scan collects after each cell. Each
+response carries the child's own peak working set and private bytes; `gate --group guards --json`
+reports them under `analyzerMemory` (with per-request `wallMs`) and fails the `analyzer-memory` check
+when either peak exceeds the budget in `AnalyzerHostMemory.fs`.
 Waivers are per repo-relative file and API, optionally narrowed to one binding, in
 `.harness/scrape-waivers.json`; `scrape-guard` parses the FCS typed trees for Debug and Release, rejects
 scraping APIs, process shells/grep, unchecked F# files and bad hash directives, and

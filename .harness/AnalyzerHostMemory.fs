@@ -6,18 +6,12 @@ open System.Text.Json
 /// self-test proof case and the `gate` JSON report. Nothing here parses a log or a process listing.
 module AnalyzerHostMemory =
 
-    /// Budget for both peaks of the long-lived analyzer child over one gate `guards` run. The
-    /// unbounded compilation cache this guard replaced reached 8.9 GiB private bytes; the fixed host
-    /// keeps one compilation per project path, so the peak follows the widest build matrix of a
-    /// single scan. The number is the measured post-fix gate peak plus headroom for a newer Roslyn,
-    /// an added project and the fixture corpus growing.
+    /// Budget for both peaks of the long-lived analyzer child over one gate `guards` run. On main
+    /// the unbounded cache peaked at 11,364 MiB working set / 9,573 MiB private bytes; the fixed
+    /// host keeps at most eight project/build cells and measured 5,085 MiB / 5,033 MiB. 7 GiB is
+    /// that peak plus ~40% headroom for a newer Roslyn, an added project and the fixture corpus.
     [<Literal>]
-    let BudgetBytes = 8_000_000_000L
-
-    /// The standalone proof case runs the guard whose build matrix compiles the whole solution in
-    /// Debug, Release and every tier-1 RID cell. In the gate it reuses the warm server, so the extra
-    /// measurement is a cache hit for the inputs the guard already compiled.
-    let standardGuard = "trust-guard"
+    let BudgetBytes = 7_516_192_768L
 
     let private mib (bytes: int64) : string =
         sprintf "%d MiB" (bytes / 1048576L)
@@ -31,7 +25,12 @@ module AnalyzerHostMemory =
           BudgetBytes = BudgetBytes
           Servers = servers.Length
           Requests = servers |> List.sumBy (fun item -> item.Requests.Length)
-          Ok = peakWorkingSet <= BudgetBytes && peakPrivate <= BudgetBytes }
+          // A missing process reading fails too: the guard proves a measurement, not just a small one.
+          Ok =
+            peakWorkingSet > 0L
+            && peakPrivate > 0L
+            && peakWorkingSet <= BudgetBytes
+            && peakPrivate <= BudgetBytes }
 
     let describe (value: AnalyzerMemoryVerdict) : string =
         sprintf
@@ -44,19 +43,18 @@ module AnalyzerHostMemory =
 
     let describeServers (servers: AnalyzerServerMemory list) : string list =
         [ for server in servers do
-              let busiest =
-                  server.Requests |> List.sortByDescending (fun item -> item.PeakWorkingSetBytes) |> List.tryHead
-              match busiest with
-              | Some request ->
+              match server.Requests with
+              | _ :: _ ->
+                  let busiest = server.Requests |> List.maxBy (fun item -> item.PeakWorkingSetBytes)
                   sprintf
                       "%s: %s working set, %s private bytes (%d requests, largest %s, %d ms)"
                       server.Root
                       (mib server.PeakWorkingSetBytes)
                       (mib server.PeakPrivateBytes)
                       server.Requests.Length
-                      request.Label
-                      request.WallMs
-              | None ->
+                      busiest.Label
+                      busiest.WallMs
+              | [] ->
                   sprintf
                       "%s: %s working set, %s private bytes (no requests)"
                       server.Root
@@ -94,15 +92,31 @@ module AnalyzerHostMemory =
         writer.WriteEndArray()
         writer.WriteEndObject()
 
-    /// Runs the standard scan and returns the budget verdict. This is the self-test proof case and
-    /// the standalone measurement; the gate check reads the same report after its own guards ran.
-    let proof (root: string) : bool * string =
-        let findings = AnalyzerHost.scan root standardGuard
-        let hostFailures =
-            findings |> List.filter (fun item -> item.Rule = "SCAN.host" || item.Rule = "SCAN.compilation-error")
-        let value = verdict (AnalyzerHost.memoryReport())
-        let detail = describe value
+    let private server peakWorkingSet peakPrivate : AnalyzerServerMemory =
+        { Root = "self-test"
+          Requests = []
+          PeakWorkingSetBytes = peakWorkingSet
+          PeakPrivateBytes = peakPrivate }
 
-        match hostFailures with
-        | [] -> value.Ok, detail
-        | failure :: _ -> false, sprintf "%s; the scan itself failed: %s %s" detail failure.Rule failure.Message
+    /// The budget verdict is the regression gate: a reading under budget passes, a peak over budget
+    /// on either counter fails, and a missing reading fails instead of looking small.
+    let selfTest () : bool * string =
+        let within = verdict [ server 1024L 1024L ]
+        let overWorkingSet = verdict [ server (BudgetBytes + 1L) 1024L ]
+        let overPrivate = verdict [ server 1024L (BudgetBytes + 1L) ]
+        let missing = verdict [ server 0L 0L ]
+        let noServer = verdict []
+        let passed =
+            within.Ok
+            && not overWorkingSet.Ok
+            && not overPrivate.Ok
+            && not missing.Ok
+            && not noServer.Ok
+        passed,
+        sprintf
+            "under budget %b, over working set %b, over private %b, missing reading %b, no server %b"
+            within.Ok
+            overWorkingSet.Ok
+            overPrivate.Ok
+            missing.Ok
+            noServer.Ok

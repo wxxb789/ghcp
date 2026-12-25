@@ -305,7 +305,8 @@ module ProjectCompilation =
 
     let analyzerReference path = AnalyzerFileReference(Path.GetFullPath path, analyzerLoader)
 
-    let private metadataCache = ConcurrentDictionary<struct (string * string), PortableExecutableReference>()
+    let private metadataCache = Dictionary<string, struct (string * PortableExecutableReference)>(StringComparer.Ordinal)
+    let private metadataGate = obj()
 
     let private analyzerComponents path =
         let failures = ResizeArray<string>()
@@ -336,20 +337,37 @@ module ProjectCompilation =
         let reader = pe.GetMetadataReader()
         let stamp mvid = sprintf "%O/%d/%d" mvid stream.Length (File.GetLastWriteTimeUtc(stream.SafeFileHandle).Ticks)
         let identity = stamp (reader.GetGuid(reader.GetModuleDefinition().Mvid))
-        let key = struct (path, identity)
-        if not (metadataCache.ContainsKey key) then
-            stream.Position <- 0L
-            let metadata = AssemblyMetadata.CreateFromStream(stream, PEStreamOptions.LeaveOpen ||| PEStreamOptions.PrefetchMetadata)
-            if stamp (metadata.GetModules().[0].GetModuleVersionId()) <> identity then
-                metadata.Dispose()
-                failwithf "metadata reference '%s' changed while it was being read" path
-            if not (metadataCache.TryAdd(key, metadata.GetReference(filePath = path))) then
-                metadata.Dispose()
+        lock metadataGate (fun () ->
+            match metadataCache.TryGetValue path with
+            | true, struct (cachedIdentity, _) when cachedIdentity = identity -> ()
+            | _ ->
+                stream.Position <- 0L
+                let metadata = AssemblyMetadata.CreateFromStream(stream, PEStreamOptions.LeaveOpen ||| PEStreamOptions.PrefetchMetadata)
+                if stamp (metadata.GetModules().[0].GetModuleVersionId()) <> identity then
+                    metadata.Dispose()
+                    failwithf "metadata reference '%s' changed while it was being read" path
+                metadataCache.[path] <- struct (identity, metadata.GetReference(filePath = path)))
         identity
+
+    type private ModelCache(compilation: CSharpCompilation) =
+        let gate = obj()
+        let models = Dictionary<SyntaxTree, Lazy<SemanticModel>>()
+
+        member _.Model(tree: SyntaxTree) =
+            lock gate (fun () ->
+                match models.TryGetValue tree with
+                | true, model -> model
+                | false, _ ->
+                    let model = lazy (compilation.GetSemanticModel(tree, true))
+                    models.Add(tree, model)
+                    model)
+
+        member _.Clear() = lock gate (fun () -> models.Clear())
 
     type private CompiledProject =
         { Compilation: CSharpCompilation
           OriginalTrees: SyntaxTree list
+          Models: ModelCache
           AdditionalFiles: ImmutableArray<AdditionalText>
           Diagnostics: ImmutableArray<Diagnostic>
           GeneratorDiagnostics: ImmutableArray<Diagnostic>
@@ -400,10 +418,16 @@ module ProjectCompilation =
     // server lives across scans, so the cache must be bounded by the evaluated matrix (a handful of
     // cells), never by the number of distinct inputs a session sees: an edited file used to leave the
     // previous full compilation of every dependent project behind.
+    let private maxCachedCells = 8
+
     let private compilationCache =
         Dictionary<struct (string * string * string), struct (CompilationInput * Lazy<CompiledProject>)>(CellKeyComparer())
 
     let private cacheGate = obj()
+    let private cachedCells = ResizeArray<string * string>()
+    let private cellProjects = Dictionary<string * string, HashSet<string>>()
+    let private activeCells = HashSet<string * string>()
+    let private protectedCells = HashSet<string * string>()
 
     let private compilationInput project (fixture: FixtureOverride list) readFile readMetadata (dependencies: Dictionary<string, CSharpCompilation>) =
         let read = readInput project readFile
@@ -475,7 +499,11 @@ module ProjectCompilation =
             match reference with
             | Project(dependency, aliases) -> references.Add(dependency.ToMetadataReference(aliases = ImmutableArray.CreateRange aliases))
             | Metadata(path, identity, aliases) ->
-                let reference = metadataCache.[struct (path, identity)]
+                let reference =
+                    lock metadataGate (fun () ->
+                        match metadataCache.TryGetValue path with
+                        | true, struct (cachedIdentity, reference) when cachedIdentity = identity -> reference
+                        | _ -> failwithf "metadata reference '%s' has no cached identity %s" path identity)
                 references.Add(if aliases.IsEmpty then reference else reference.WithAliases aliases)
             | Unresolved(_, Some source) -> report "SCAN.host" project.RelativePath (sprintf "project reference '%s' has no scanned compilation" source)
             | Unresolved(path, None) -> report "SCAN.host" project.RelativePath (sprintf "ProjectReference '%s' lacks MSBuildSourceProjectFile" path)
@@ -521,6 +549,7 @@ module ProjectCompilation =
         HostMemory.sample ()
         { Compilation = final
           OriginalTrees = List.ofSeq originalTrees
+          Models = ModelCache(final)
           AdditionalFiles = additional
           Diagnostics = diagnostics
           GeneratorDiagnostics = generatorDiagnostics
@@ -533,20 +562,73 @@ module ProjectCompilation =
         // Resolve inputs and dependencies before entering this lazy. Its factory never waits on
         // another cell: the lock only guards the dictionary, and each cell keeps its own entry.
         let key = struct (project.FullPath, project.Configuration, project.Rid)
+        let cell = project.Configuration, project.Rid
 
+        let touch () =
+            let index = cachedCells.IndexOf cell
+            if index >= 0 then cachedCells.RemoveAt index
+            cachedCells.Add cell
+
+        let clearModels cell =
+            match cellProjects.TryGetValue cell with
+            | true, paths ->
+                for path in paths do
+                    match compilationCache.TryGetValue(struct (path, fst cell, snd cell)) with
+                    | true, struct (_, built) when built.IsValueCreated -> built.Value.Models.Clear()
+                    | _ -> ()
+            | false, _ -> ()
+
+        let evictCell cell =
+            cachedCells.Remove cell |> ignore
+            match cellProjects.TryGetValue cell with
+            | true, paths ->
+                for path in paths do compilationCache.Remove(struct (path, fst cell, snd cell)) |> ignore
+                cellProjects.Remove cell |> ignore
+            | false, _ -> ()
+
+        let keepCells current =
+            let evictable cell = cell <> current && not (activeCells.Contains cell)
+            let rec evict () =
+                if cachedCells.Count > maxCachedCells then
+                    let candidate =
+                        cachedCells
+                        |> Seq.tryFind (fun cell -> evictable cell && not (protectedCells.Contains cell))
+                        |> Option.orElseWith (fun () -> cachedCells |> Seq.tryFind evictable)
+                    match candidate with
+                    | Some victim ->
+                        clearModels victim
+                        evictCell victim
+                        evict ()
+                    | None -> false
+                else false
+            evict ()
+
+        let mutable evicted = false
         let entry =
             lock cacheGate (fun () ->
                 match compilationCache.TryGetValue key with
-                | true, struct (cachedInput, cached) when cachedInput = input -> cached
+                | true, struct (cachedInput, cached) when cachedInput = input ->
+                    touch ()
+                    cached
                 | _ ->
                     let created = lazy (buildProject project input)
                     compilationCache.[key] <- struct (input, created)
+                    match cellProjects.TryGetValue cell with
+                    | true, paths -> paths.Add project.FullPath |> ignore
+                    | false, _ -> cellProjects.Add(cell, HashSet<string>([ project.FullPath ], pathComparer))
+                    touch ()
+                    evicted <- keepCells cell
                     created)
+        if evicted then HostMemory.collectGarbage ()
 
         let evict () =
             lock cacheGate (fun () ->
                 match compilationCache.TryGetValue key with
-                | true, struct (_, cached) when obj.ReferenceEquals(cached, entry) -> compilationCache.Remove key |> ignore
+                | true, struct (_, cached) when obj.ReferenceEquals(cached, entry) ->
+                    compilationCache.Remove key |> ignore
+                    match cellProjects.TryGetValue cell with
+                    | true, paths -> paths.Remove project.FullPath |> ignore
+                    | false, _ -> ()
                 | _ -> ())
 
         try
@@ -560,6 +642,27 @@ module ProjectCompilation =
 
     let private hostFinding (project: ProjectPlan) (ex: exn) =
         { Rule = "SCAN.host"; Path = project.RelativePath; Line = 0; Message = ex.Message }
+
+    /// Semantic models are retained for the cells a scan compiles; other cells keep their
+    /// compilations but drop the models so their memory is not held across unrelated scans.
+    let retainSemanticModels (projects: ProjectPlan list) =
+        let keep = HashSet<string * string>()
+        for project in projects do keep.Add(project.Configuration, project.Rid) |> ignore
+        let cleared =
+            lock cacheGate (fun () ->
+                let mutable cleared = false
+                for cell in List.ofSeq cellProjects.Keys do
+                    if not (keep.Contains cell) then
+                        cleared <- true
+                        match cellProjects.TryGetValue cell with
+                        | true, paths ->
+                            for path in paths do
+                                match compilationCache.TryGetValue(struct (path, fst cell, snd cell)) with
+                                | true, struct (_, built) when built.IsValueCreated -> built.Value.Models.Clear()
+                                | _ -> ()
+                        | false, _ -> ()
+                cleared)
+        if cleared then HostMemory.collectGarbage ()
 
     let private compileCell readFile readMetadata (fixtureByProject: Map<string, FixtureOverride list>) (projects: ProjectPlan list) =
         let compiled = Dictionary<string, CSharpCompilation>(pathComparer)
@@ -583,30 +686,31 @@ module ProjectCompilation =
                   with ex -> Error(hostFinding project ex)
               yield project, outcome ]
 
-    let buildCompilations (plan: ScanPlan) (overrides: FixtureOverride list) : CompilationSet =
+    /// Reads shared by every cell of one scan, so each path is read once per scan.
+    type private ScanReads =
+        { FileTexts: ConcurrentDictionary<string, Lazy<string option>>
+          MetadataInputs: ConcurrentDictionary<string, Lazy<string>> }
+
+    let private readScanMetadata (reads: ScanReads) path expected =
+        let identity = reads.MetadataInputs.GetOrAdd(path, fun key -> lazy (readMetadataReference key)).Value
+        // A cell's stale expectation must not poison the shared disk observation.
+        requireIdentity path expected identity
+        identity
+
+    let private readScanFile (reads: ScanReads) path =
+        reads.FileTexts.GetOrAdd(path, fun key -> lazy (if File.Exists key then Some(File.ReadAllText key) else None)).Value
+
+    let private buildCell
+        (plan: ScanPlan)
+        (reads: ScanReads)
+        (fixtureByProject: Map<string, FixtureOverride list>)
+        (files: Dictionary<string, FilePlan>)
+        (diagnosticPaths: Dictionary<string, string>)
+        (projects: ProjectPlan list)
+        : CompilationSet =
         let findings = ResizeArray<RuleFinding>()
         let results = ResizeArray<ProjectPlan * CSharpCompilation * ImmutableArray<Diagnostic>>()
         let sources = ResizeArray<ScanSource>()
-        let files = Dictionary<string, FilePlan>(pathComparer)
-        let diagnosticPaths = Dictionary<string, string>(pathComparer)
-        // Check the disk once per path per scan, even if a cached compilation can be reused.
-        let fileTexts = ConcurrentDictionary<string, Lazy<string option>>(pathComparer)
-        let metadataInputs = ConcurrentDictionary<string, Lazy<string>>()
-        let readMetadata path expected =
-            let identity = metadataInputs.GetOrAdd(path, fun key -> lazy (readMetadataReference key)).Value
-            // A cell's stale expectation must not poison the shared disk observation.
-            requireIdentity path expected identity
-            identity
-        let readFile path =
-            fileTexts.GetOrAdd(path, fun key -> lazy (if File.Exists key then Some(File.ReadAllText key) else None)).Value
-        let fixtureByProject =
-            overrides |> List.groupBy (fun item -> item.ProjectRelativePath) |> Map.ofList
-        for file in plan.Files do
-            files.[file.FullPath] <- file
-            diagnosticPaths.[file.FullPath] <- file.RelativePath
-        for project in plan.Projects do
-            for path, relative, _ in project.CompileFiles do diagnosticPaths.[path] <- relative
-
         let emit rule (project: ProjectPlan) (diagnostic: Diagnostic) =
             let span = diagnostic.Location.GetLineSpan()
             let path =
@@ -623,52 +727,128 @@ module ProjectCompilation =
         let sourceLiteral = plan.Guard = "source-literal-guard"
         let metrics = Dictionary<CSharpCompilation, CompilerMetrics>()
         let additionalFiles = Dictionary<CSharpCompilation, ImmutableArray<AdditionalText>>()
-        let cells =
-            plan.Projects
-            |> List.groupBy (fun project -> project.Configuration, project.Rid)
-            |> List.map (fun (_, projects) -> async { return compileCell readFile readMetadata fixtureByProject projects })
-            |> fun jobs -> Async.Parallel(jobs, maxDegreeOfParallelism = min 4 Environment.ProcessorCount)
-            |> Async.RunSynchronously
-        // Async.Parallel returns results in input order; deduplicate in that order, not completion order.
-        for cell in cells do
-            for project, outcome in cell do
-                match outcome with
-                | Error finding -> findings.Add finding
-                | Ok built ->
-                    try
-                        results.Add(project, built.Compilation, built.Diagnostics)
-                        if additionalFiles.TryAdd(built.Compilation, built.AdditionalFiles) then
-                            findings.AddRange built.Findings
-                            let rule defaultRule = if sourceLiteral then defaultRule else "SCAN.compilation-error"
-                            let parsed =
-                                if sourceLiteral then
-                                    metrics.Add(built.Compilation, built.Metrics)
-                                    let errors = HashSet<Diagnostic>(parseErrors built.Compilation)
-                                    for diagnostic in errors do emit "SCAN.parse" project diagnostic
-                                    Some errors
-                                else None
-                            for diagnostic in built.Diagnostics do
-                                if (diagnostic.Severity = DiagnosticSeverity.Error || diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002")
-                                   && not (parsed |> Option.exists (fun errors -> errors.Contains diagnostic)) then
-                                    emit (rule "SCAN.unbound") project diagnostic
-                            for diagnostic in generatorFailures built.GeneratorDiagnostics do
-                                emit (rule "SCAN.generator-failed") project diagnostic
-                            for tree in built.OriginalTrees do
-                                match files.TryGetValue tree.FilePath with
-                                | true, file ->
-                                    sources.Add
-                                        { File = file; Tree = tree; Compilation = built.Compilation
-                                          SemanticModel = built.Compilation.GetSemanticModel(tree, true) }
-                                | _ -> ()
-                    with ex -> findings.Add(hostFinding project ex)
+        let cell = compileCell (readScanFile reads) (readScanMetadata reads) fixtureByProject projects
 
-        if not plan.FixtureMode then
-            let covered = HashSet<string>(sources |> Seq.map (fun source -> source.File.FullPath), pathComparer)
-            for file in plan.Files do
-                if file.Kind = "cs" && not (covered.Contains file.FullPath) then
-                    findings.Add
-                        { Rule = "SCAN.host"; Path = file.RelativePath; Line = 0
-                          Message = "no scanned project compiles this source in the build matrix" }
+        for project, outcome in cell do
+            match outcome with
+            | Error finding -> findings.Add finding
+            | Ok built ->
+                try
+                    results.Add(project, built.Compilation, built.Diagnostics)
+                    if additionalFiles.TryAdd(built.Compilation, built.AdditionalFiles) then
+                        findings.AddRange built.Findings
+                        let rule defaultRule = if sourceLiteral then defaultRule else "SCAN.compilation-error"
+                        let parsed =
+                            if sourceLiteral then
+                                metrics.Add(built.Compilation, built.Metrics)
+                                let errors = HashSet<Diagnostic>(parseErrors built.Compilation)
+                                for diagnostic in errors do emit "SCAN.parse" project diagnostic
+                                Some errors
+                            else None
+                        for diagnostic in built.Diagnostics do
+                            if (diagnostic.Severity = DiagnosticSeverity.Error || diagnostic.Id = "AD0001" || diagnostic.Id = "AD0002")
+                               && not (parsed |> Option.exists (fun errors -> errors.Contains diagnostic)) then
+                                emit (rule "SCAN.unbound") project diagnostic
+                        for diagnostic in generatorFailures built.GeneratorDiagnostics do
+                            emit (rule "SCAN.generator-failed") project diagnostic
+                        for tree in built.OriginalTrees do
+                            match files.TryGetValue tree.FilePath with
+                            | true, file ->
+                                sources.Add
+                                    { File = file; Tree = tree; Compilation = built.Compilation
+                                      SemanticModel = built.Models.Model(tree).Value }
+                            | _ -> ()
+                with ex -> findings.Add(hostFinding project ex)
+
+        { Projects = List.ofSeq results; Sources = List.ofSeq sources
+          AdditionalFiles = additionalFiles; Metrics = metrics; Findings = List.ofSeq findings }
+
+    /// Compiles the matrix in chunks of up to four cells and yields cells in input order. The caller
+    /// consumes one cell's findings and sources before pulling the next, so only the current chunk's
+    /// semantic models and generated inputs are in flight.
+    let compileCells (plan: ScanPlan) (overrides: FixtureOverride list) : CompilationSet seq =
+        retainSemanticModels plan.Projects
+        let reads =
+            { FileTexts = ConcurrentDictionary<string, Lazy<string option>>(pathComparer)
+              MetadataInputs = ConcurrentDictionary<string, Lazy<string>>() }
+        let fixtureByProject =
+            overrides |> List.groupBy (fun item -> item.ProjectRelativePath) |> Map.ofList
+        let files = Dictionary<string, FilePlan>(pathComparer)
+        let diagnosticPaths = Dictionary<string, string>(pathComparer)
+
+        for file in plan.Files do
+            files.[file.FullPath] <- file
+            diagnosticPaths.[file.FullPath] <- file.RelativePath
+
+        for project in plan.Projects do
+            for path, relative, _ in project.CompileFiles do diagnosticPaths.[path] <- relative
+
+        let cells : ((string * string) option * ProjectPlan list) list =
+            match plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) with
+            | [] ->
+                // A plan with no project (an XML-only fixture, for example) still has file-level
+                // rules to run: yield the single empty cell the merged result used to produce.
+                [ (None, []) ]
+            | groups -> groups |> List.map (fun (cell, projects) -> (Some cell, projects))
+        let workers = max 1 (min 4 Environment.ProcessorCount)
+        let chunks = cells |> List.chunkBySize workers
+        seq {
+            for chunkIndex in 0 .. chunks.Length - 1 do
+                let chunk = chunks.[chunkIndex]
+                let future = HashSet<string * string>()
+                for cell, _ in chunks |> List.skip chunkIndex |> List.collect id do
+                    cell |> Option.iter (fun key -> future.Add key |> ignore)
+                lock cacheGate (fun () ->
+                    activeCells.Clear()
+                    for cell in chunk do cell |> fst |> Option.iter (fun key -> activeCells.Add key |> ignore)
+                    protectedCells.Clear()
+                    for cell in future do protectedCells.Add cell |> ignore)
+                let compiled =
+                    chunk |> List.map (fun (_, projects) -> async { return buildCell plan reads fixtureByProject files diagnosticPaths projects })
+                    |> Async.Parallel
+                    |> Async.RunSynchronously
+                for index in 0 .. compiled.Length - 1 do
+                    let cell = compiled.[index]
+                    compiled.[index] <- Unchecked.defaultof<CompilationSet>
+                    yield cell
+        }
+
+    /// A source no cell compiled is a host problem, and only the last cell knows that no cell
+    /// compiled it: the check runs over the whole matrix, never per cell.
+    let coverageFindings (plan: ScanPlan) (covered: HashSet<string>) : RuleFinding list =
+        if plan.FixtureMode then
+            []
+        else
+            [ for file in plan.Files do
+                  if file.Kind = "cs" && not (covered.Contains file.FullPath) then
+                      yield
+                          { Rule = "SCAN.host"; Path = file.RelativePath; Line = 0
+                            Message = "no scanned project compiles this source in the build matrix" } ]
+
+    /// Every cell merged into one set, for the source-literal report that consumes the whole graph.
+    let buildCompilations (plan: ScanPlan) (overrides: FixtureOverride list) : CompilationSet =
+        let findings = ResizeArray<RuleFinding>()
+        let results = ResizeArray<ProjectPlan * CSharpCompilation * ImmutableArray<Diagnostic>>()
+        let sources = ResizeArray<ScanSource>()
+        let additionalFiles = Dictionary<CSharpCompilation, ImmutableArray<AdditionalText>>()
+        let metrics = Dictionary<CSharpCompilation, CompilerMetrics>()
+        let covered = HashSet<string>(pathComparer)
+
+        for cell in compileCells plan overrides do
+            findings.AddRange cell.Findings
+            results.AddRange cell.Projects
+            sources.AddRange cell.Sources
+
+            for KeyValue(compilation, value) in cell.AdditionalFiles do
+                additionalFiles.[compilation] <- value
+
+            for KeyValue(compilation, value) in cell.Metrics do
+                metrics.[compilation] <- value
+
+            for source in cell.Sources do
+                covered.Add source.File.FullPath |> ignore
+
+        findings.AddRange(coverageFindings plan covered)
         { Projects = List.ofSeq results; Sources = List.ofSeq sources
           AdditionalFiles = additionalFiles; Metrics = metrics; Findings = List.ofSeq findings }
 

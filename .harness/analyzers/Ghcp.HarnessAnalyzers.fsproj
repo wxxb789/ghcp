@@ -38,6 +38,7 @@
     <Compile Include="../HarnessList.fs" Link="HarnessList.fs" />
     <Compile Include="../RoslynSupport.fs" Link="RoslynSupport.fs" />
     <Compile Include="ParsedTextProducers.fs" />
+    <Compile Include="HostMemory.fs" />
     <Compile Include="FindingJson.fs" />
     <Compile Include="ProjectCompilation.fs" />
     <Compile Include="FixtureCompilation.fs" />

@@ -1,7 +1,6 @@
 namespace Ghcp.Harness
 
 open System
-open System.Diagnostics
 open System.IO
 open System.Text
 open System.Text.Json
@@ -22,45 +21,6 @@ type HostInfo =
       FcsPath: string
       Sdk: string
       RuntimeDir: string }
-
-/// The server reports its own memory with each response: `dotnet fsi` launches the SDK host as a
-/// grandchild, so a reading from the launcher's PID is the launcher's few MiB, never the scan's peak.
-module HostMemory =
-
-    let private gate = obj()
-    let mutable private sampledWorkingSet = 0L
-    let mutable private sampledPrivate = 0L
-
-    /// Folds the current process reading into the high-water marks. Called after each project
-    /// compilation and once per response, so a long scan reports what it reached, not what is left.
-    let sample () =
-        try
-            use current = Process.GetCurrentProcess()
-            let workingSet = current.WorkingSet64
-            let privateBytes = current.PrivateMemorySize64
-            lock gate (fun () ->
-                sampledWorkingSet <- max sampledWorkingSet workingSet
-                sampledPrivate <- max sampledPrivate privateBytes)
-        with _ -> ()
-
-    let private peakWorkingSet () =
-        // Windows keeps a true peak; where the counter is absent the samples stand alone.
-        try
-            use current = Process.GetCurrentProcess()
-            max sampledWorkingSet current.PeakWorkingSet64
-        with _ -> sampledWorkingSet
-
-    let writeJson (writer: Utf8JsonWriter) =
-        sample ()
-        writer.WriteStartObject("memory")
-        writer.WriteNumber("peakWorkingSetBytes", peakWorkingSet ())
-        writer.WriteNumber("peakPrivateBytes", sampledPrivate)
-        writer.WriteEndObject()
-
-    /// A fixture overlay is compiled once and never cached, so the warm server releases it before
-    /// the next request: otherwise every fixture set's project graph waits on a later collection.
-    let release () =
-        GC.Collect(2, GCCollectionMode.Forced, true, true)
 
 module JsonRead =
 

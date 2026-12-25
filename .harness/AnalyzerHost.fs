@@ -18,8 +18,6 @@ module AnalyzerHost =
         { Roslyn = ""; RoslynPath = ""; RoslynCSharp = ""; RoslynCSharpPath = ""
           Fcs = ""; FcsPath = ""; Sdk = ""; RuntimeDir = "" }
 
-    /// The server reports its own peak with every response. `dotnet fsi` execs the SDK host as a
-    /// grandchild, so the process this side started is the launcher and holds a few MiB.
     let private childMemory (outPath: string) : int64 * int64 =
         try
             if not (File.Exists outPath) then 0L, 0L
@@ -40,7 +38,7 @@ module AnalyzerHost =
 
     let private loaderSources =
         [ "../ParsedText.fs"; "../PathText.fs"; "../HarnessList.fs"; "../RoslynSupport.fs"; "ParsedTextProducers.fs"
-          "FindingJson.fs"; "ProjectCompilation.fs"; "FixtureCompilation.fs"; "RuleOperations.fs"; "TrustRules.fs"
+          "HostMemory.fs"; "FindingJson.fs"; "ProjectCompilation.fs"; "FixtureCompilation.fs"; "RuleOperations.fs"; "TrustRules.fs"
           "PlatformRules.fs"; "SecretLogRules.fs"; "DependencyRules.fs"; "BannedRules.fs"; "ScrapeModel.fs"; "ScrapePrimitives.fs"
           "ScrapeCorpus.fs"; "ScrapeBody.fs"; "ScrapeChecks.fs"; "ScrapeRules.fs"; "ScanParityRules.fs"
           "SourceRules.fs"; "Plants.fs"; "SourceLiteralReport.fs"; "HostMain.fs" ]
@@ -243,17 +241,13 @@ module AnalyzerHost =
 
     type private ServerMemory() =
         member val Requests = ResizeArray<AnalyzerRequestMemory>()
-        member val PeakWorkingSetBytes = 0L with get, set
-        member val PeakPrivateBytes = 0L with get, set
-        member this.Record(sample: AnalyzerRequestMemory) =
-            this.Requests.Add sample
-            this.PeakWorkingSetBytes <- max this.PeakWorkingSetBytes sample.PeakWorkingSetBytes
-            this.PeakPrivateBytes <- max this.PeakPrivateBytes sample.PeakPrivateBytes
+        member this.Record(sample: AnalyzerRequestMemory) = this.Requests.Add sample
         member this.Snapshot(root: string) : AnalyzerServerMemory =
+            let requests = List.ofSeq this.Requests
             { Root = root
-              Requests = List.ofSeq this.Requests
-              PeakWorkingSetBytes = this.PeakWorkingSetBytes
-              PeakPrivateBytes = this.PeakPrivateBytes }
+              Requests = requests
+              PeakWorkingSetBytes = requests |> List.fold (fun peak item -> max peak item.PeakWorkingSetBytes) 0L
+              PeakPrivateBytes = requests |> List.fold (fun peak item -> max peak item.PeakPrivateBytes) 0L }
 
     type private Server =
         { Pipe: NamedPipeServerStream
