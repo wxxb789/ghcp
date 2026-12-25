@@ -911,7 +911,9 @@ retired in favour of it. The goal branch consumes those planned entries, adding 
 their doc rows and their must-fail self-test cases. This precursor already applies the four bindings
 the corpus harness needs but no plan can name in advance: `ParsedText.ofJsonLeaf`
 (`string -> ParsedText`, callable only from `CorpusJson.parseElement` and there only with a
-`JsonProperty` name or the string value of the `JsonElement` parameter it was given),
+`JsonProperty` name or the string value of the `JsonElement` parameter it was given, optionally through
+`Option.ofObj` and `Option.defaultValue ""`; a property's name must come from the loop variable of an
+`EnumerateObject()` over that parameter),
 `ParsedText.toParserInput` (`ParsedText -> string`, the one unwrap), `ParsedText.display`
 (`ParsedText -> string`, guard messages only) and `ParsedText.length` (`ParsedText -> int`, corpus
 harness files only). Their addition is pinned to those exact signatures, callers, kinds and must-fail
@@ -933,17 +935,29 @@ approved `Proc` factory and its callers are narrowed further to the four capture
 `Base64Url.TryDecodeFromChars`, `Base64Url.IsValid`, `Version.TryParse`, `Double.TryParse` or
 `JsonDocument.Parse`, each pinned to the framework assembly that declares it, directly or through a
 char-span conversion or a string concatenation inside that argument, or through a local bound to that
-argument and used nowhere else. A string it reassembles for `JsonDocument.Parse` may only be re-read
-into a leaf by `ParsedText.ofJsonString document.RootElement`; any other use of that document fails.
+argument and used nowhere else; or the argument of the one reviewed redaction consumer,
+`CorpusRedaction.substitutionKey` (`string -> SubstitutionKey`, pinned by its declaring module, member
+and file), which types the scratch commit ids the capture driver substitutes. A string it reassembles
+for `JsonDocument.Parse` may only be re-read into a leaf by `ParsedText.ofJsonString
+document.RootElement`, and the document may reach nothing else: the `use` binding's disposal counts
+only as the compiler's null check on the variable plus the framework `Dispose` on it, so a read of the
+document in that condition, or a harness function that happens to be called `Dispose`, fails.
 `ParsedText.display` is accepted only inside the message argument of the corpus guard's finding
-constructor (`CorpusGuardModel.finding`), through FSharp.Core `sprintf`/`PrintfModule`,
-`String.Format` or `StringBuilder` pinned to their assemblies: the message a guard reports is the only
-thing a displayed leaf may become, and a comparison, dictionary key, receiver, condition, format
-string or other argument fails `SCRAPE.primitive-consumer`. `ParsedText.length` stays inside the
-corpus file set. Two round-trips stay out of scope and are stated limits: a gated parser that returns
-its input text (`Uri.OriginalString`) and a document parsed from the unwrap itself
-(`JsonDocument.Parse (toParserInput leaf)`), both of which a guard would have to misuse deliberately
-to launder. This repository also admits `gh` and
+constructor (`CorpusGuardModel.finding`): the message a guard reports is the only thing a displayed
+leaf may become, and a comparison, dictionary key, receiver, condition, format string or other
+argument fails `SCRAPE.primitive-consumer`. Inside that message the leaf may pass through `sprintf`
+(`PrintFormatToString`, never `%a` or `%t`, which hand the realized string to a printer function or a
+thunk), `String.Format` without an `IFormatProvider` (format at argument 0) and
+`StringBuilder.Append`/`AppendLine`, each pinned to its assembly. The sink must also be terminal: its
+result may only be an element added to the findings list (a list literal, `::`, or an `Add` of a
+findings collection), its return type is the guard's finding record (`CorpusGuardModel.Finding`), and
+its own body must build that record with the message stored in the record's `Message` field, which no
+corpus file reads. `ParsedText.length` stays inside the corpus file set. Three round-trips stay out of
+scope and are stated limits: a gated parser that returns its input text (`Uri.OriginalString`), a
+document parsed from the unwrap itself (`JsonDocument.Parse (toParserInput leaf)`), and a gated
+decoder's output re-encoded to text (`Convert.ToBase64String (Convert.FromBase64String
+(toParserInput leaf))` and its hex equivalent). Each re-derives the same bytes and cannot invent text,
+so a guard would have to misuse it deliberately to launder. This repository also admits `gh` and
 `claude` as constant executables: the capture driver lists the run's artifacts through `gh` and
 launches the pinned CLI headless inside its sandbox.
 
@@ -986,10 +1000,10 @@ on `GitZ.records` (reading NUL-delimited `git log --format=%H -z` output instead
 | `ParsedText.ofCapturedLine` <a id="primitive-ParsedText.ofCapturedLine"></a> | producer | captured process line producer. |
 | `ParsedText.ofSyntaxValueText` <a id="primitive-ParsedText.ofSyntaxValueText"></a> | producer | Roslyn token value-text or symbol-name leaf producer. |
 | `ParsedText.ofMarkdigLiteral` <a id="primitive-ParsedText.ofMarkdigLiteral"></a> | producer | Markdig literal content producer. |
-| `ParsedText.toParserInput` <a id="primitive-ParsedText.toParserInput"></a> | exact | the one unwrap, accepted only as the text argument of a gated parser (`Uri`/`MailAddress` creation, the Base64 and Base64Url decoders, `Version`/`Double.TryParse`, `JsonDocument.Parse`), each pinned to its framework assembly, directly or through a char-span conversion or a string concatenation inside that argument; a reassembled string is re-read only by `ParsedText.ofJsonString`. Stated limits: `Uri.OriginalString` and a document parsed from the unwrap itself. |
-| `ParsedText.display` <a id="primitive-ParsedText.display"></a> | exact | realized text for a guard message only: inside the message argument of `CorpusGuardModel.finding`, through FSharp.Core `sprintf`/`PrintfModule`, `String.Format` or `StringBuilder` pinned to their assemblies; a comparison, key, receiver, condition, format string or other argument fails. |
+| `ParsedText.toParserInput` <a id="primitive-ParsedText.toParserInput"></a> | exact | the one unwrap, accepted only as the text argument of a gated parser (`Uri`/`MailAddress` creation, the Base64 and Base64Url decoders, `Version`/`Double.TryParse`, `JsonDocument.Parse`), each pinned to its framework assembly, directly or through a char-span conversion or a string concatenation inside that argument; or as the argument of `CorpusRedaction.substitutionKey`, the reviewed redaction consumer of the scratch commit ids, pinned by its declaring module, member and file. A reassembled string is re-read only by `ParsedText.ofJsonString`, and the document's only other use is the `use` binding's null check and framework `Dispose`. Stated limits: `Uri.OriginalString`, a document parsed from the unwrap itself, and a gated decoder's output re-encoded to text. |
+| `ParsedText.display` <a id="primitive-ParsedText.display"></a> | exact | realized text for a guard message only: inside the message argument of `CorpusGuardModel.finding`, through `sprintf` (no `%a`/`%t`), `String.Format` without an `IFormatProvider` (format at argument 0) or `StringBuilder.Append`/`AppendLine`, each pinned to its assembly; a comparison, key, receiver, condition, format string or other argument fails. The sink is terminal: its result may only be an element added to the findings list, its return type is `CorpusGuardModel.Finding`, and its body must store the message in that record's `Message` field, which no corpus file reads. |
 | `ParsedText.length` <a id="primitive-ParsedText.length"></a> | exact | character count of a parsed leaf, taken before a decoder runs; corpus harness files only. |
-| `ParsedText.ofJsonLeaf` <a id="primitive-ParsedText.ofJsonLeaf"></a> | producer | leaf the corpus parser read from the document; callable only from `CorpusJson.parseElement`, and there only with a `JsonProperty` name or a string value of the `JsonElement` parameter it was given. |
+| `ParsedText.ofJsonLeaf` <a id="primitive-ParsedText.ofJsonLeaf"></a> | producer | leaf the corpus parser read from the document; callable only from `CorpusJson.parseElement`, and there only with the `GetString` value or a `Name` of the `JsonElement` parameter it was given, optionally through `Option.ofObj` and `Option.defaultValue ""`, with a property name coming from the loop variable of an `EnumerateObject()` over that parameter. |
 | `ParsedText.Unsafe.wrap` <a id="primitive-ParsedText.Unsafe.wrap"></a> | producer | private constructor bridge used only by package factories. |
 | `RuleText.ofRuleTable` <a id="primitive-RuleText.ofRuleTable"></a> | producer | typed rule-table constructor. |
 | `RuleText.ofSourceLiteral` <a id="primitive-RuleText.ofSourceLiteral"></a> | producer | JSON string leaf from the source-literal rule table, accepted only in the source-rule reader. |

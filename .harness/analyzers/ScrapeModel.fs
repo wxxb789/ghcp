@@ -246,9 +246,18 @@ module ScrapeModel =
     /// The corpus JSON parser's own leaf bridge: the one producer that reads the string the parser just decoded.
     let goal0007bJsonBridge = ".harness/CorpusJson.fs:Ghcp.Harness.CorpusJson.parseElement"
 
-    /// The corpus guard's finding constructor: the only message sink the displayed leaf may reach.
+    /// The corpus guard's finding constructor: the only message sink the displayed leaf may reach. Its result is a
+    /// record, and the field that stores the message is never read back from corpus code.
     let corpusMessageSinkOwner = "Ghcp.Harness.CorpusGuardModel"
     let corpusMessageSinkMember = "finding"
+    let corpusMessageRecordType = "Ghcp.Harness.CorpusGuardModel.Finding"
+    let corpusMessageField = "Message"
+
+    /// The one reviewed consumer of the parsed text unwrap besides the gated parsers: the redaction substitution key
+    /// constructor. The module is harness code declared once, so owner and member pin the file and the binding.
+    let corpusSubstitutionKeyOwner = "Ghcp.Harness.CorpusRedaction"
+    let corpusSubstitutionKeyMember = "substitutionKey"
+    let corpusSubstitutionKeyFile = "CorpusRedaction.fs"
 
     let private rawStringParams (m: FSharpMemberOrFunctionOrValue) =
         m.CurriedParameterGroups
