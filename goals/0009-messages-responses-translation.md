@@ -767,8 +767,13 @@ recorded here rather than a surprise in review:
    | Design edits, `ci.yml` step, smoke cases, evidence assembly, green gate, AOT | 1.0 |
    | **Total** | **22.0** |
 
-   **Split decision (N6, open).** The owner chose a split over a 12 h waiver. Two seams are costed against this table
-   before inventing a boundary, and neither is clean:
+   **Split decision (N6, decided 2026-12-25: operator waiver of the 12 h rule).** Two seams were costed against this
+   table before a boundary was invented, and neither is clean, so the owner granted a waiver of the 12 h size rule for
+   this goal as a single PR. The waiver is scoped to this goal, dated 2026-12-25, and reads: *the adapter cannot be
+   split without shipping dead code or add-then-delete pins (seam 1 costs 4.0 h + 18.0 h and leaves an unexercised
+   scaffold with no behavioral must-fail; seam 2 costs 14.0 h + 9.0 h and needs a throwaway `stream:true` pending 400
+   plus a `RequestFacts.Stream` member and its fixtures that the second PR deletes), so 0009 ships as one 22.0 h PR.*
+   The goal name, its goal-table cell and the parity rows stay unchanged. The two costings:
    - *Messages side + adapter scaffold first* (the owner's framing: scope A, the three `AnthropicMessagesStreamEncoder`
      and response-encoder additions, and `OpenAiResponsesAdapter`): 4.0 h of the 22.0, leaving 18.0 h. It has **no
      behavioral must-fail**: `SignatureDelta` is emitted only by the Responses SSE decoder,
@@ -784,8 +789,8 @@ recorded here rather than a surprise in review:
      second PR, which then rewrites the same smoke rows, the same selection-oracle rows and the same parity branch. Two
      review rounds on one pin is the second thing the owner's instruction rules out.
    So the split is not clean at the adapter boundary: no cut reaches ~12 h without either shipping dead code or
-   adding-then-deleting a client-visible state. The numbers are with the owner; until the decision lands the scope
-   stays as written and this stays a single 22 h PR.
+   adding-then-deleting a client-visible state. Per the waiver above the scope stays as written and this stays a single
+   22 h PR.
 
 ## Out of scope
 
