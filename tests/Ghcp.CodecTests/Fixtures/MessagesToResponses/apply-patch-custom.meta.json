@@ -2,7 +2,7 @@
   "matrixRow": {
     "table": "policy",
     "row": "apply_patch custom tool",
-    "outcome": "Exact"
+    "outcome": "Lossy"
   },
   "catalog": [
     {

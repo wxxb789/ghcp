@@ -182,7 +182,7 @@
   {
     "file": "generate-selection.ts",
     "kind": "reference",
-    "sha256": "977e91c0e17d38c17ff69c334a871e5af1eef4daf2eecd2e5282f9011059f8db",
+    "sha256": "ca7521f604cf5ba9ba1f1494074952a4e2d1ff6383da0b24db1f1b46dc31cfce",
     "imports": [
       "./oracle-run",
       "./reference-server",
@@ -191,7 +191,6 @@
     "calls": [
       "Error",
       "JSON.parse",
-      "JSON.stringify",
       "catalog.filter",
       "chatRows.push",
       "createServer",
@@ -200,7 +199,6 @@
       "messageRows.push",
       "model",
       "oracle",
-      "replacement",
       "rows.push",
       "run.finish",
       "run.ghcProxy",

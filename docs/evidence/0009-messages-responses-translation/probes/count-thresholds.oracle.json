@@ -2,7 +2,7 @@
   {
     "class": "MessagesToResponsesRequest",
     "project": "Ghcp.CodecTests",
-    "threshold": 47
+    "threshold": 49
   },
   {
     "class": "MessagesToResponsesResponse",
@@ -12,7 +12,7 @@
   {
     "class": "MessagesToResponsesStream",
     "project": "Ghcp.CodecTests",
-    "threshold": 25
+    "threshold": 29
   },
   {
     "class": "MessagesToResponsesGuard",
@@ -62,6 +62,6 @@
   {
     "class": "MessagesResponsesParity",
     "project": "Ghcp.HostTests",
-    "threshold": 9
+    "threshold": 10
   }
 ]

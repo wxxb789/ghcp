@@ -63,6 +63,9 @@ const reports: Report[] = readdirSync(directory)
   .sort()
   .map(file => {
     const bytes = readFileSync(join(directory, file))
+    // Line endings are a checkout artifact (`.gitattributes` keeps LF in the index, but a Windows
+    // worktree can hold CRLF), so the pin covers the probe text with LF endings only.
+    const normalized = Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n'), 'utf8')
     const tree = ts.createSourceFile(file, bytes.toString('utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
     const imports = new Set<string>()
     const calls = new Set<string>()
@@ -108,7 +111,7 @@ const reports: Report[] = readdirSync(directory)
     return {
       file,
       kind: parser ? 'markdown' : 'reference',
-      sha256: createHash('sha256').update(bytes).digest('hex'),
+      sha256: createHash('sha256').update(normalized).digest('hex'),
       imports: [...imports].sort(),
       calls: [...calls].sort(),
       inputs: [...inputs].sort(),

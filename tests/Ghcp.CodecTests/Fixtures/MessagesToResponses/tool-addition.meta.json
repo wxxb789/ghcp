@@ -2,7 +2,7 @@
   "matrixRow": {
     "table": "policy",
     "row": "Mid-conversation tool_addition",
-    "outcome": "Exact"
+    "outcome": "Lossy"
   },
   "catalog": [
     {

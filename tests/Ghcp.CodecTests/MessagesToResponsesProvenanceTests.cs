@@ -67,9 +67,9 @@ public sealed class MessagesToResponsesProvenanceTests
                 .Because(relative);
         }
 
-        // 47 request rows (in/oracle/meta plus out.responses, .error or .effects) plus the
-        // 19 response rows, 25 stream rows and the parsed matrix oracle.
-        await Assert.That(fixtures).IsEqualTo(294);
+        // 49 request rows (in/oracle/meta plus out.responses, .error or .effects) plus the
+        // 19 response rows, 29 stream rows and the parsed matrix oracle.
+        await Assert.That(fixtures).IsEqualTo(306);
     }
 
     [Test, Timeout(10_000)]

@@ -9,6 +9,7 @@ module SmokeChat =
     open System.Net.ServerSentEvents
     open System.Text
     open System.Text.Json
+    open System.Text.Json.Nodes
 
     let rec private canonicalJsonEqual (left: JsonElement) (right: JsonElement) : bool =
         if left.ValueKind <> right.ValueKind then
@@ -46,6 +47,20 @@ module SmokeChat =
             | JsonValueKind.False
             | JsonValueKind.Null -> true
             | _ -> false
+
+    /// Compares two scenario bodies while ignoring the root `model` member: that is the one field the
+    /// two translated smoke rows legitimately differ on.
+    let private sameBodyIgnoringModel (left: JsonElement) (right: JsonElement) : bool =
+        let fields (element: JsonElement) =
+            [ for property in element.EnumerateObject() do
+                if property.Name <> "model" then
+                    yield property.Name, property.Value ]
+
+        let leftFields = fields left
+        let rightFields = fields right
+
+        List.map fst leftFields = List.map fst rightFields
+        && List.forall2 (fun (_, leftValue) (_, rightValue) -> canonicalJsonEqual leftValue rightValue) leftFields rightFields
 
     let private readCapturedByPath (path: string) (captureDirectory: string) : (string * Map<string, string> * Set<string>) option =
         if not (Directory.Exists captureDirectory) then
@@ -284,33 +299,37 @@ module SmokeChat =
         addResult
         =
         let expectedPath = SmokeSupport.scenePath root "s6" "client.messages.sse"
+        let upstreamPath = SmokeSupport.scenePath root "s6" "upstream.responses.json"
+        let requestTemplate = File.ReadAllText(SmokeSupport.scenePath root "s6" "request.json")
+
+        // The scenario's own request, with only the model swapped: the captured body must then be the
+        // oracle's translated payload, not merely a shape the translator happens to produce.
+        let scenarioRequest (model: string) : byte[] =
+            let node = JsonNode.Parse requestTemplate
+            node.["model"] <- JsonValue.Create model
+            Encoding.UTF8.GetBytes(node.ToJsonString())
 
         for model, caseName in
             [ "mock-responses-only", "messages-responses-only-translated"
               "mock-chat-responses", "messages-chat-responses-translated" ] do
-            let request =
-                sprintf
-                    """{"model":"%s","max_tokens":64,"stream":true,"messages":[{"role":"user","content":"hi"}]}"""
-                    model
-
-            let status, body, mediaType = postBytes client url (Encoding.UTF8.GetBytes request)
+            let status, body, mediaType = postBytes client url (scenarioRequest model)
             let captured = readCapturedByPath "/responses" captureDirectory
 
-            let upstreamOk =
+            let upstreamOk, upstreamDetail =
                 match captured with
-                | None -> false
+                | None -> false, "no captured /responses request"
                 | Some(capturedBody, _, _) ->
                     try
                         use actual = JsonDocument.Parse capturedBody
+                        use expected = JsonDocument.Parse(File.ReadAllBytes upstreamPath)
                         let root = actual.RootElement
-                        let mutable ignored = Unchecked.defaultof<JsonElement>
-                        // The translator's shape: an `input` item array, the requested model, a
-                        // boolean `stream`, and never the Messages body's `messages` array.
-                        root.GetProperty("stream").GetBoolean()
-                        && root.GetProperty("input").GetArrayLength() > 0
-                        && root.GetProperty("model").GetString() = model
-                        && not (root.TryGetProperty("messages", &ignored))
-                    with _ -> false
+                        // The model is the one field the two smoke rows legitimately differ on; every
+                        // other field must be byte-equal to the scenario's oracle body.
+                        let modelOk = root.GetProperty("model").GetString() = model
+                        let shaped = sameBodyIgnoringModel root expected.RootElement
+                        modelOk && shaped, sprintf "model %b, oracle body %b" modelOk shaped
+                    with ex ->
+                        false, sprintf "invalid captured Responses JSON (%s)" (ex.GetType().Name)
 
             let eventsMatch =
                 try
@@ -323,6 +342,10 @@ module SmokeChat =
                 caseName
                 (status = 200 && mediaType = "text/event-stream" && eventsMatch && upstreamOk)
                 (sprintf "status %d, type %s, events %b, upstream %b" status mediaType eventsMatch upstreamOk)
+            addResult
+                (caseName + "-upstream-body")
+                upstreamOk
+                upstreamDetail
 
     let runMessagesCases
         (root: string)

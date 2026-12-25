@@ -495,6 +495,13 @@ public sealed partial class GenerativePipelineRunner
     {
         // A translated cell supplies its own body; the shared upstream ops still run over it.
         ReadOnlyMemory<byte> source = plan.PreEncodedBody ?? request.Body;
+        if (plan.PreEncodedBody is not null && plan.Ops.Count == 0)
+        {
+            // The 0007a Chat cell carries no ops: parsing and re-emitting the encoded body would add a
+            // full pass over bytes that are already final.
+            return source;
+        }
+
         JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
             source,
             plan.Ops,

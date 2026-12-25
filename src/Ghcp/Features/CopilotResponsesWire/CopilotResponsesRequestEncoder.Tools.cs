@@ -9,7 +9,7 @@ namespace Ghcp.Features.CopilotResponsesWire;
 /// <summary>Tools, tool choice, reasoning effort and the user-id split of the Responses request cell.</summary>
 public static partial class CopilotResponsesRequestEncoder
 {
-    private static void WriteTools(Utf8JsonWriter writer, ConversationRequest request)
+    private static void WriteTools(Utf8JsonWriter writer, ConversationRequest request, List<string> effects)
     {
         ConversationToolDeclaration[]? tools = request.Tools;
         if (tools is null || tools.Length == 0)
@@ -28,7 +28,7 @@ public static partial class CopilotResponsesRequestEncoder
                         ConversationUnsupportedFeature.BuiltinTool,
                         builtin.WireTag.Decode());
                 case ConversationToolDeclaration.FunctionTool function:
-                    WriteFunctionTool(writer, function);
+                    WriteFunctionTool(writer, function, effects);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(
@@ -39,8 +39,16 @@ public static partial class CopilotResponsesRequestEncoder
         writer.WriteEndArray();
     }
 
-    private static void WriteFunctionTool(Utf8JsonWriter writer, ConversationToolDeclaration.FunctionTool tool)
+    private static void WriteFunctionTool(
+        Utf8JsonWriter writer,
+        ConversationToolDeclaration.FunctionTool tool,
+        List<string> effects)
     {
+        if (tool.Strict is not null)
+        {
+            AddEffect(effects, "lossy_field_ignored:tools[*].strict");
+        }
+
         writer.WriteStartObject();
         writer.WriteString("type", "function");
         WriteText(writer, "name", tool.Name);
@@ -66,8 +74,16 @@ public static partial class CopilotResponsesRequestEncoder
         JsonRewriteSerializer.Write(writer, JsonRewriteResponsesProducers.NormalizeParameters(parsed.Root));
     }
 
-    private static void WriteToolChoice(Utf8JsonWriter writer, ConversationToolChoice? choice)
+    private static void WriteToolChoice(
+        Utf8JsonWriter writer,
+        ConversationToolChoice? choice,
+        List<string> effects)
     {
+        if (choice?.ParallelToolCalls is not null)
+        {
+            AddEffect(effects, "lossy_field_ignored:tool_choice.disable_parallel_tool_use");
+        }
+
         writer.WritePropertyName("tool_choice");
         switch (choice)
         {
@@ -93,8 +109,18 @@ public static partial class CopilotResponsesRequestEncoder
     }
 
 
-    private static void WriteReasoning(Utf8JsonWriter writer, ConversationRequest request, ModelProfile profile)
+    private static void WriteReasoning(
+        Utf8JsonWriter writer,
+        ConversationRequest request,
+        ModelProfile profile,
+        List<string> effects)
     {
+        if (request.Reasoning.Mode == ConversationReasoningMode.Disabled && request.Reasoning.Effort is not null)
+        {
+            // Disabled reasoning wins: the effort has nowhere to go on this wire.
+            AddEffect(effects, "lossy_field_ignored:output_config.effort");
+        }
+
         string? candidate = ResolveEffortCandidate(request.Reasoning);
         if (candidate is null)
         {

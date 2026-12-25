@@ -31,6 +31,14 @@ public static partial class CopilotResponsesRequestEncoder
 
         var effects = new List<string>(request.Extensions.Fields.Length + 4);
         AddIgnoredExtensions(request, effects);
+        // Chat's rule, applied to the typed fields this wire drops: the Messages decoder keeps them as
+        // IR fields, so the extension loop above never sees them and counting has to happen here.
+        AddPartLosses(request.Instructions, "system[*]", effects);
+        foreach (ConversationTurn turn in request.Turns)
+        {
+            AddPartLosses(turn.Parts, "messages[*].content[*]", effects);
+        }
+
         if (request.Metadata.ContextManagement is not null)
         {
             AddEffect(effects, "lossy_field_ignored:context_management");
@@ -66,8 +74,8 @@ public static partial class CopilotResponsesRequestEncoder
             }
 
             WriteNumberOrNull(writer, "max_output_tokens", request.Generation.MaxOutputTokens);
-            WriteTools(writer, request);
-            WriteToolChoice(writer, request.ToolChoice);
+            WriteTools(writer, request, effects);
+            WriteToolChoice(writer, request.ToolChoice, effects);
             writer.WritePropertyName("metadata");
             if (request.Metadata.Raw is { } rawMetadata)
             {
@@ -94,7 +102,7 @@ public static partial class CopilotResponsesRequestEncoder
             writer.WriteBoolean("store", false);
             writer.WriteBoolean("parallel_tool_calls", true);
             WriteTextFormat(writer, request.OutputFormat);
-            WriteReasoning(writer, request, profile);
+            WriteReasoning(writer, request, profile, effects);
             writer.WriteEndObject();
         }
 
@@ -145,6 +153,31 @@ public static partial class CopilotResponsesRequestEncoder
         if (!effects.Contains(effect))
         {
             effects.Add(effect);
+        }
+    }
+
+    /// <summary>Counts the part-level fields the Responses wire cannot carry, one path per drop.</summary>
+    private static void AddPartLosses(
+        ReadOnlySpan<ConversationPart> parts,
+        string path,
+        List<string> effects)
+    {
+        foreach (ConversationPart part in parts)
+        {
+            if (part.CacheHint is not null)
+            {
+                AddEffect(effects, "lossy_field_ignored:" + path + ".cache_control");
+            }
+
+            if (part is ConversationPart.TextPart { Citations: not null })
+            {
+                AddEffect(effects, "lossy_field_ignored:" + path + ".citations");
+            }
+
+            if (part is ConversationPart.ToolResultPart result)
+            {
+                AddPartLosses(result.Parts, path + ".content[*]", effects);
+            }
         }
     }
 
@@ -419,9 +452,12 @@ public static partial class CopilotResponsesRequestEncoder
 
         WriteMessageStart(writer, role);
         writer.WriteStartArray("content");
+        // The wire types role content by direction: an assistant message carries `output_text`,
+        // everything the client sends carries `input_text` (response-items.ts:122-128).
+        bool outputText = string.Equals(role, "assistant", StringComparison.Ordinal);
         foreach (ConversationPart part in content)
         {
-            WriteContentItem(writer, part, effects, scan);
+            WriteContentItem(writer, part, effects, scan, outputText);
         }
 
         writer.WriteEndArray();
@@ -446,12 +482,13 @@ public static partial class CopilotResponsesRequestEncoder
         Utf8JsonWriter writer,
         ConversationPart part,
         List<string> effects,
-        InputScan scan)
+        InputScan scan,
+        bool outputText = false)
     {
         switch (part)
         {
             case ConversationPart.TextPart text:
-                WriteInputText(writer, text.Text);
+                WriteTextItem(writer, text.Text, outputText ? "output_text" : "input_text");
                 break;
             case ConversationPart.ImagePart image:
                 WriteInputImage(writer, image);
@@ -517,8 +554,13 @@ public static partial class CopilotResponsesRequestEncoder
 
     private static void WriteInputText(Utf8JsonWriter writer, ConversationText text)
     {
+        WriteTextItem(writer, text, "input_text");
+    }
+
+    private static void WriteTextItem(Utf8JsonWriter writer, ConversationText text, string type)
+    {
         writer.WriteStartObject();
-        writer.WriteString("type", "input_text");
+        writer.WriteString("type", type);
         WriteText(writer, "text", text);
         writer.WriteEndObject();
     }
@@ -728,38 +770,6 @@ public static partial class CopilotResponsesRequestEncoder
         }
 
         return text.Length > 0 ? text.ToString() : null;
-    }
-
-    private static void WriteNullableString(Utf8JsonWriter writer, string field, string? value)
-    {
-        writer.WritePropertyName(field);
-        if (value is null)
-        {
-            writer.WriteNullValue();
-        }
-        else
-        {
-            JsJsonWriter.WriteString(writer, value);
-        }
-    }
-
-    private static void WriteNumberOrNull(Utf8JsonWriter writer, string field, double? value)
-    {
-        writer.WritePropertyName(field);
-        if (value is { } number)
-        {
-            JsJsonWriter.WriteNumber(writer, number);
-        }
-        else
-        {
-            writer.WriteNullValue();
-        }
-    }
-
-    private static void WriteText(Utf8JsonWriter writer, string field, ConversationText text)
-    {
-        writer.WritePropertyName(field);
-        text.WriteTo(writer);
     }
 
     /// <summary>The facts the written item list determines, mirroring ghc-proxy's payload scan.</summary>

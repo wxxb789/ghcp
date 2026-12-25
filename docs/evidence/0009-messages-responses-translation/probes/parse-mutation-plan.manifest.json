@@ -3,11 +3,11 @@
   "inputs": [
     {
       "path": "goals/0009-messages-responses-translation.md",
-      "sha256": "1f167e6386b4536aaf69e926a18553abbe0035500689b74f11479a0bacbf351b"
+      "sha256": "531782f166232ff215682e090100691d7b672138d13d88e09d1e2aea646bb52d"
     },
     {
       "path": "docs/evidence/0009-messages-responses-translation.md",
-      "sha256": "4c2f57c5cb57b416ea7976e055f8a377dc53790f67bb4babd60ea20bb4bf40df"
+      "sha256": "4db67f9ad6bdf866e12614d3e34678e75479b0cfd43599ca20243385811d4f8d"
     }
   ],
   "outputs": [

@@ -98,27 +98,27 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
   {
     name: 'thinking-disabled',
     payload: { ...base, thinking: { type: 'disabled' }, messages: [userText('hello')] },
-    expectation: { kind: 'body', matrixRow: row('policy', 'thinking: disabled') },
+    expectation: { kind: 'body', matrixRow: row('policy', 'thinking: disabled', 'Lossy') },
   },
   {
     name: 'thinking-adaptive',
     payload: { ...base, thinking: { type: 'adaptive' }, messages: [userText('hello')] },
-    expectation: { kind: 'body', matrixRow: row('policy', 'thinking: adaptive with no explicit effort') },
+    expectation: { kind: 'body', matrixRow: row('policy', 'thinking: adaptive with no explicit effort', 'Lossy') },
   },
   {
     name: 'thinking-enabled',
     payload: { ...base, thinking: { type: 'enabled', budget_tokens: 2048 }, messages: [userText('hello')] },
-    expectation: { kind: 'body', matrixRow: row('policy', 'thinking: enabled with no explicit effort'), effects: { 'lossy_field_ignored:thinking.budget_tokens': 1 } },
+    expectation: { kind: 'body', matrixRow: row('policy', 'thinking: enabled with no explicit effort', 'Lossy'), effects: { 'lossy_field_ignored:thinking.budget_tokens': 1 } },
   },
   {
     name: 'output-effort',
     payload: { ...base, output_config: { effort: 'low' }, messages: [userText('hello')] },
-    expectation: { kind: 'body', matrixRow: row('policy', 'output_config.effort') },
+    expectation: { kind: 'body', matrixRow: row('policy', 'output_config.effort', 'Lossy') },
   },
   {
     name: 'output-format',
     payload: { ...base, output_config: { format }, messages: [userText('hello')] },
-    expectation: { kind: 'body', matrixRow: row('policy', 'output_config.format') },
+    expectation: { kind: 'body', matrixRow: row('policy', 'output_config.format', 'Lossy') },
   },
   {
     name: 'tool-addition',
@@ -127,7 +127,7 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
       tools: [tool],
       messages: [{ role: 'user', content: 'hello' }, { role: 'system', content: [{ type: 'tool_addition', tool: { type: 'function', name: 'lookup' } }] }],
     },
-    expectation: { kind: 'body', matrixRow: row('policy', 'Mid-conversation tool_addition'), effects: { 'lossy_field_ignored:messages[*].content[*]': 1 } },
+    expectation: { kind: 'body', matrixRow: row('policy', 'Mid-conversation tool_addition', 'Lossy'), effects: { 'lossy_field_ignored:messages[*].content[*]': 1 } },
   },
   {
     name: 'tool-removal',
@@ -135,7 +135,7 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
       ...base,
       messages: [{ role: 'user', content: 'hello' }, { role: 'system', content: [{ type: 'tool_removal', tool: { type: 'function', name: 'lookup' } }] }],
     },
-    expectation: { kind: 'body', matrixRow: row('policy', 'Mid-conversation tool_removal'), effects: { lossy_system_tool_removal_flattened: 1 } },
+    expectation: { kind: 'body', matrixRow: row('policy', 'Mid-conversation tool_removal', 'Lossy'), effects: { lossy_system_tool_removal_flattened: 1 } },
   },
   {
     name: 'tool-reference',
@@ -151,7 +151,7 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
     },
     expectation: {
       kind: 'validator',
-      matrixRow: row('policy', 'tool_result.tool_reference'),
+      matrixRow: row('policy', 'tool_result.tool_reference', 'Lossy'),
       reason: 'the Messages validator rejects tool_reference while acceptToolReference stays false',
     },
   },
@@ -164,7 +164,7 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
     },
     expectation: {
       kind: 'unreachable',
-      matrixRow: row('policy', 'apply_patch custom tool'),
+      matrixRow: row('policy', 'apply_patch custom tool', 'Lossy'),
       reason: 'the Messages validator treats type:"custom" as a function tool, so the Responses shim never applies',
     },
   },
@@ -173,7 +173,7 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
     payload: { ...base, max_tokens: 64, messages: [userText('hello'), assistantText('reply'), userText('again')] },
     expectation: {
       kind: 'unreachable',
-      matrixRow: row('policy', 'Responses context compaction'),
+      matrixRow: row('policy', 'Responses context compaction', 'Lossy'),
       reason: 'nothing on the Messages boundary requests context compaction; 0011 owns the policy',
     },
   },
@@ -324,6 +324,29 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
   },
   { name: 'top-k-forwarded', payload: { ...base, top_k: 5, messages: [userText('hello')] }, expectation: { kind: 'body', matrixRow: null } },
   {
+    name: 'empty-string-content',
+    payload: { ...base, messages: [userText('hi'), assistantText(''), userText('')] },
+    expectation: { kind: 'body', matrixRow: null },
+  },
+  {
+    name: 'tool-addition-definition',
+    payload: {
+      ...base,
+      messages: [
+        {
+          role: 'system',
+          content: [{
+            type: 'tool_addition',
+            tool: { type: 'custom', name: 'lookup' },
+            definition: { name: 'lookup', description: 'fixture lookup', input_schema: { type: 'object' } },
+          }],
+        },
+        userText('hello'),
+      ],
+    },
+    expectation: { kind: 'error', matrixRow: null, code: 'unsupported_tool_addition_definition', status: 400 },
+  },
+  {
     name: 'invalid-tool-schema',
     payload: { ...base, tools: [{ name: 'lookup' }], messages: [userText('hello')] },
     expectation: { kind: 'validator', matrixRow: null, reason: 'the Messages validator rejects a tool without name/input_schema first' },
@@ -334,12 +357,34 @@ const cases: { name: string, payload: object, expectation: Expectation }[] = [
       ...base,
       container: 'fixture-container',
       metadata: { user_id: 'plain-fixture', fixture_extension: 'kept' },
-      messages: [{ role: 'user', content: [{ type: 'document', title: 'Ignored title', source: { type: 'text', data: 'Fixture document text.' } }] }],
+      system: [{ type: 'text', text: 'Fixture system.', cache_control: { type: 'ephemeral' } }],
+      thinking: { type: 'disabled' },
+      output_config: { effort: 'high' },
+      tools: [{ ...tool, strict: true }],
+      tool_choice: { type: 'auto', disable_parallel_tool_use: true },
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'document', title: 'Ignored title', source: { type: 'text', data: 'Fixture document text.' } },
+            { type: 'text', text: 'Fixture text.', cache_control: { type: 'ephemeral' }, citations: [{ type: 'citation', cited_text: 'Fixture.' }] },
+          ],
+        },
+      ],
     },
     expectation: {
       kind: 'body',
       matrixRow: null,
-      effects: { 'lossy_field_ignored:container': 1, 'lossy_field_ignored:messages[*].content[*].title': 1 },
+      effects: {
+        'lossy_field_ignored:container': 1,
+        'lossy_field_ignored:messages[*].content[*].title': 1,
+        'lossy_field_ignored:system[*].cache_control': 1,
+        'lossy_field_ignored:messages[*].content[*].cache_control': 1,
+        'lossy_field_ignored:messages[*].content[*].citations': 1,
+        'lossy_field_ignored:tools[*].strict': 1,
+        'lossy_field_ignored:tool_choice.disable_parallel_tool_use': 1,
+        'lossy_field_ignored:output_config.effort': 1,
+      },
     },
   },
 ]
@@ -509,18 +554,27 @@ const streamCall = { type: 'function_call', call_id: 'call_1', name: 'lookup', a
 const malformedJsonDelta = 'messages-responses-stream-json-error'
 const malformedJsonMessage = "JSON Parse error: Expected '}'"
 const pinnedMalformedJsonMessage = 'Responses stream carried a frame whose data was not JSON.'
+const shapeDelta = 'messages-responses-stream-shape-error'
+const pinnedShapeMessage = 'Responses stream carried a frame whose shape was unexpected.'
 
-async function streamCase(name: string, wire: string, transform?: { delta: string, from: string, to: string }) {
+// A stream pin names the parity deltas the case records and, where the reference's own text or
+// payload cannot be reproduced (engine error wording, NaN usage), the client body ghcp owes.
+type StreamPin = { deltas?: string[], transforms?: { from: string, to: string }[], client?: string }
+
+async function streamCase(name: string, wire: string, pin?: StreamPin) {
   const payload = { model: fixtureModel, max_tokens: 32, stream: true, messages: [userText('hello')] }
   const outcome = await exchange(payload, {
     upstream: () => new Response(wire, { headers: { 'content-type': sseType } }),
   })
   if (outcome.status !== 200) throw new Error(`${name}: ${outcome.status} ${outcome.body}`)
   let client = outcome.body
-  if (transform) {
+  for (const transform of pin?.transforms ?? []) {
     if (!client.includes(transform.from)) throw new Error(`${name}: oracle did not carry ${transform.from}`)
     client = client.replaceAll(transform.from, transform.to)
   }
+
+  if (pin?.client !== undefined) client = pin.client
+
   const path = `${requestFixtures}/stream/${name}`
   run.write(`${path}.upstream.sse`, wire)
   run.write(`${path}.oracle.sse`, outcome.body)
@@ -528,7 +582,7 @@ async function streamCase(name: string, wire: string, transform?: { delta: strin
   run.json(`${path}.meta.json`, {
     requestStream: true,
     upstreamStatus: 200,
-    deltas: transform ? [{ id: transform.delta }] : [],
+    deltas: (pin?.deltas ?? []).map(id => ({ id })),
   })
 }
 
@@ -542,6 +596,10 @@ const streams: [string, string][] = [
     created() + itemAdded(0, streamCall) + argumentsDelta(0, '{"q":1}') + argumentsDone(0, '{"q":1') + completed(),
   ],
   ['arguments-done-without-delta', created() + itemAdded(0, streamCall) + argumentsDone(0, '{"q":1}') + completed()],
+  [
+    'arguments-empty-delta',
+    created() + itemAdded(0, streamCall) + argumentsDelta(0, '') + argumentsDone(0, '{"q":1}') + completed(),
+  ],
   ['text-delta', created() + textDelta(0, 0, 'Hello.') + completed()],
   ['text-done-only', created() + textDone(0, 0, 'Hello.') + completed()],
   ['summary-delta', created() + summaryDelta(0, 0, 'Thinking.') + completed()],
@@ -605,14 +663,50 @@ const streams: [string, string][] = [
     created() + 'event: response.output_item.added\ndata: {not json}\n\n',
   ],
   [
+    'malformed-frame-trailing-comma',
+    created() + 'event: response.output_text.delta\ndata: {"type":"response.output_text.delta","delta":"x",}\n\n',
+  ],
+  [
+    'malformed-frame-missing-envelope',
+    created() + 'event: response.completed\ndata: {"type":"response.completed"}\n\n',
+  ],
+  [
+    'usage-not-a-number',
+    created({ usage: { input_tokens: 'ten', output_tokens: 0 } }) + completed(),
+  ],
+  [
     'reopen-completed-block',
     created() + itemAdded(0, streamCall) + itemDone(0, { ...streamCall, arguments: '{}' }) + argumentsDelta(0, '{}') + completed(),
   ],
 ]
+const streamPins: Record<string, StreamPin> = {
+  'malformed-json': {
+    deltas: [malformedJsonDelta],
+    transforms: [{ from: malformedJsonMessage, to: pinnedMalformedJsonMessage }],
+  },
+  'malformed-frame-trailing-comma': {
+    deltas: [malformedJsonDelta],
+    transforms: [{
+      from: 'JSON Parse error: Property name must be a string literal',
+      to: pinnedMalformedJsonMessage,
+    }],
+  },
+  'malformed-frame-missing-envelope': {
+    deltas: [shapeDelta],
+    transforms: [{
+      from: "undefined is not an object (evaluating 'response.status')",
+      to: pinnedShapeMessage,
+    }],
+  },
+  'usage-not-a-number': {
+    // The reference emits `input_tokens: null` and keeps streaming, a payload ghcp's typed usage
+    // cannot carry; the cell reports the frame instead of forwarding a silent null.
+    deltas: [shapeDelta],
+    client: `event: error\ndata: {"type":"error","error":{"type":"api_error","message":"${pinnedShapeMessage}"}}\n\n`,
+  },
+}
 for (const [name, wire] of streams) {
-  await streamCase(name, wire, name === 'malformed-json'
-    ? { delta: malformedJsonDelta, from: malformedJsonMessage, to: pinnedMalformedJsonMessage }
-    : undefined)
+  await streamCase(name, wire, streamPins[name])
 }
 
 // ---- S6: the S3 request against a Responses-only model, streamed ---------------------------------

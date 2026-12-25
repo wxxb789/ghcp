@@ -70,6 +70,13 @@ public static class CopilotResponsesResponseDecoder
 
     private static ResponsesEnvelope ReadEnvelope(ConversationJson body)
     {
+        // `Utf8JsonReader` throws on an empty final block instead of reading no token, so a missing
+        // envelope (`{"type":"response.completed"}`) is rejected as a shape violation, not a parse one.
+        if (body.IsEmpty)
+        {
+            throw ResponsesShapeException.Unexpected();
+        }
+
         var reader = new Utf8JsonReader(body.Span, ReaderOptions);
         Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
         ConversationText id = default;
@@ -439,7 +446,7 @@ public static class CopilotResponsesResponseDecoder
 
     /// <summary>
     /// `JSON.parse` of the arguments like the reference: an object stays itself, an array becomes
-    /// `{"arguments": [...]}`, anything else or a parse failure becomes `{"raw_arguments": "…"}`.
+    /// `{"arguments": [...]}`, anything else or a parse failure becomes `{"raw_arguments": "..."}`.
     /// </summary>
     private static ConversationJson ParseArguments(ConversationJson item)
     {
@@ -499,12 +506,12 @@ public static class CopilotResponsesResponseDecoder
             if (usageReader.ValueTextEquals("input_tokens"u8))
             {
                 usageReader.Read();
-                inputTokens = usageReader.GetDouble();
+                inputTokens = ReadTokenCount(ref usageReader);
             }
             else if (usageReader.ValueTextEquals("output_tokens"u8))
             {
                 usageReader.Read();
-                outputTokens = usageReader.GetDouble();
+                outputTokens = ReadTokenCount(ref usageReader);
             }
             else if (usageReader.ValueTextEquals("input_tokens_details"u8))
             {
@@ -596,9 +603,13 @@ public static class CopilotResponsesResponseDecoder
     {
         if (!condition)
         {
-            throw new JsonException("Unexpected Responses document shape.");
+            throw ResponsesShapeException.Unexpected();
         }
     }
+
+    /// <summary>A token count must be a JSON number; STJ's own cast reads strings as a cast error.</summary>
+    private static double ReadTokenCount(ref Utf8JsonReader reader) =>
+        reader.TokenType == JsonTokenType.Number ? reader.GetDouble() : throw ResponsesShapeException.Unexpected();
 
     private readonly record struct ResponsesEnvelope(
         ConversationText Id,

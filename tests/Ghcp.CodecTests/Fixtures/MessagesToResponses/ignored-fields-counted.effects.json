@@ -1,4 +1,10 @@
 {
   "lossy_field_ignored:container": 1,
-  "lossy_field_ignored:messages[*].content[*].title": 1
+  "lossy_field_ignored:messages[*].content[*].title": 1,
+  "lossy_field_ignored:system[*].cache_control": 1,
+  "lossy_field_ignored:messages[*].content[*].cache_control": 1,
+  "lossy_field_ignored:messages[*].content[*].citations": 1,
+  "lossy_field_ignored:tools[*].strict": 1,
+  "lossy_field_ignored:tool_choice.disable_parallel_tool_use": 1,
+  "lossy_field_ignored:output_config.effort": 1
 }

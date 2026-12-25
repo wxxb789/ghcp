@@ -2,7 +2,7 @@
   "matrixRow": {
     "table": "policy",
     "row": "thinking: adaptive with no explicit effort",
-    "outcome": "Exact"
+    "outcome": "Lossy"
   },
   "catalog": [
     {

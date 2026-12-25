@@ -58,8 +58,8 @@ public static partial class MockEndpointMap
               {"id":"claude-haiku-4.5","vendor":"Anthropic","name":"Claude Haiku 4.5","supported_endpoints":["/chat/completions","/v1/messages"],"capabilities":{"limits":{"max_output_tokens":32000}}},
               {"id":"gpt-4.1","vendor":"OpenAI","name":"GPT-4.1","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
               {"id":"grok-4.5","vendor":"xAI","name":"Grok 4.5","supported_endpoints":["/responses"],"capabilities":{"supports":{"tool_calls":true,"reasoning_effort":["low","medium","high"]},"limits":{"max_output_tokens":32000}}},
-              {"id":"mock-responses-only","name":"Mock Responses Only","supported_endpoints":["/responses"],"capabilities":{"tokenizer":"mock_unknown"}},
-              {"id":"mock-chat-responses","name":"Mock Chat and Responses","supported_endpoints":["/chat/completions","/responses"]}
+              {"id":"mock-responses-only","name":"Mock Responses Only","supported_endpoints":["/responses"],"capabilities":{"tokenizer":"mock_unknown","supports":{"reasoning_effort":["low","medium","high"]}}},
+              {"id":"mock-chat-responses","name":"Mock Chat and Responses","supported_endpoints":["/chat/completions","/responses"],"capabilities":{"tokenizer":"mock_unknown","supports":{"reasoning_effort":["low","medium","high"]}}}
             ]}
             """);
 

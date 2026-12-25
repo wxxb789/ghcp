@@ -2,7 +2,7 @@
   "matrixRow": {
     "table": "policy",
     "row": "output_config.format",
-    "outcome": "Exact"
+    "outcome": "Lossy"
   },
   "catalog": [
     {

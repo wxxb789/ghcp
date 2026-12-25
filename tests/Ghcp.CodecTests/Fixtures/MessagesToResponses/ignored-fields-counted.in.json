@@ -6,6 +6,46 @@
     "user_id": "plain-fixture",
     "fixture_extension": "kept"
   },
+  "system": [
+    {
+      "type": "text",
+      "text": "Fixture system.",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "thinking": {
+    "type": "disabled"
+  },
+  "output_config": {
+    "effort": "high"
+  },
+  "tools": [
+    {
+      "name": "lookup",
+      "description": "Look a fixture up.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A query.",
+            "title": "Ignored title"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": true
+    }
+  ],
+  "tool_choice": {
+    "type": "auto",
+    "disable_parallel_tool_use": true
+  },
   "messages": [
     {
       "role": "user",
@@ -17,6 +57,19 @@
             "type": "text",
             "data": "Fixture document text."
           }
+        },
+        {
+          "type": "text",
+          "text": "Fixture text.",
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "citations": [
+            {
+              "type": "citation",
+              "cited_text": "Fixture."
+            }
+          ]
         }
       ]
     }

@@ -247,14 +247,21 @@ One encoder, one narrowed shaping entry, no second shaping path:
   carries `phase`/`stream:null`/an unfloored `max_output_tokens` and the post-plan body carries neither.
 - **Ignored fields are counted, never dropped silently.** `CopilotResponsesRequestEncoder` emits
   `lossy_field_ignored:<path>` for every `ConversationExtension` whose `Path` does not start with `metadata.`, for
-  `Metadata.ContextManagement`, for each `DocumentPart.Title` as `messages[*].content[*].title`, and for
-  `ConversationReasoning.BudgetTokens` as `thinking.budget_tokens` (decision 7; the Chat cell's rule at
-  `CopilotChatRequestEncoder.cs:15-30,109,135,165,187,236-246`). The extension loop already carries the reference's
-  drops because the decoder names them (`AnthropicMessagesRequestDecoder.cs:146,215,260,299,327,350`,
-  `Parts.cs:49,54`): unknown top-level keys (`container`, `mcp_servers`), `messages[*].*`, `tools[*].*`
-  (`strict`, `cache_control`), `tool_choice.disable_parallel_tool_use` and `output_config.<key>`. `metadata.*` is the
-  one carve-out: this cell copies `ConversationMetadata.Raw` whole, so counting those paths would count a field it
-  forwards.
+  `Metadata.ContextManagement`, and for `ConversationReasoning.BudgetTokens` as `thinking.budget_tokens` (decision 7;
+  the Chat cell's rule at `CopilotChatRequestEncoder.cs:15-30,109,135,165,187,236-246`). The decoder keeps most of the
+  reference's drops as **typed IR fields**, not as extensions, so the counting is split in two and the encoder does the
+  second half itself, path for path as Chat does it:
+  - the extension loop carries the keys the decoder names as extensions (`AnthropicMessagesRequestDecoder.cs:146,215,
+    260,299,327,350`, `Parts.cs:49,54`): unknown top-level keys (`container`, `mcp_servers`), `messages[*].*` and
+    `output_config.<key>`;
+  - the typed fields are counted by the encoder: `ConversationPart.CacheHint` as `<path>.cache_control` on
+    `system[*]` and `messages[*].content[*]` (recursing into tool-result content), `TextPart.Citations` as
+    `<path>.citations`, `DocumentPart.Title` as `messages[*].content[*].title`,
+    `FunctionTool.Strict` as `tools[*].strict`, `ToolChoice.ParallelToolCalls` as
+    `tool_choice.disable_parallel_tool_use`, and a non-null `ConversationReasoning.Effort` under
+    `thinking:{type:"disabled"}` as `output_config.effort`. `metadata.*` is the one carve-out: this cell copies
+    `ConversationMetadata.Raw` whole, so counting those paths would count a field it forwards. The
+    `ignored-fields-counted` fixture pins all eight paths.
 - Rejections, before dispatch, as `ConversationTranslationException` -> `MapTranslationFailure(..., UpstreamWire.CopilotResponses)`:
   - U1 `StopSequences` -> 400 `unsupported_stop_sequences` — `Anthropic stop_sequences cannot be forwarded through the
     Responses execution path.` (`:425-436`);
@@ -325,10 +332,12 @@ name:
 | `is-error-incomplete` | `:228`: `status:"incomplete"` | `Exact` |
 | `top-k-forwarded` | `:85` (the doc's `:128` prose note) | `Exact`: the upstream body keeps `top_k` (no translated op removes it) |
 | `invalid-tool-schema` | 400 `invalid_tool_schema`, `:283-291` | `NotApplicable`: the Messages validator rejects a tool without `name`/`input_schema` first (`Blocks.cs:538-556`), proved by that validator fixture |
+| `tool-addition-definition` | `:107` + `tool-change.ts:37-44`: an inline definition is a 400 | `400` (U4), `unsupported_tool_addition_definition`, one fixture with its `error.json` |
+| `empty-string-content` | `:145-186`: a message whose string content is empty contributes no item; the reference's oracle body for `[user "hi", assistant "", user ""]` has exactly one `input` item | `Exact`: ghcp keeps the same one item, so the conversation tail (and the `X-Initiator` it derives) matches |
 | `ignored-fields-counted` | `anthropic-to-responses.ts:60-103,292-297` + `response-items.ts:122-136`: the payload is built field by field, so an unknown field never reaches it | `Lossy`: one `lossy_field_ignored:<path>` effect per dropped field (the clause above), and none for `metadata.*` |
 
-The row table above is exactly the 24 parsed rows (11 exact, 10 policy, 3 unsupported); the 23 rows of the extras table
-are the parser-invisible cases. 24 + 23 = the 47 cases of `MessagesToResponsesRequest`.
+The row table above is exactly the 24 parsed rows (11 exact, 10 policy, 3 unsupported); the 25 rows of the extras table
+are the parser-invisible cases. 24 + 25 = the 49 cases of `MessagesToResponsesRequest`.
 
 ### D. Responses -> Messages response and stream cell
 
@@ -363,7 +372,9 @@ falls back to one `TextPart` from `output_text` (`:167-177`).
 - `response.output_item.done` for `reasoning`/`compaction` -> `ReasoningDelta(THINKING_TEXT)` when the block has no
   delta yet, then `SignatureDelta`, then `PartCompleted` (`:150-210`).
 - `response.function_call_arguments.delta|done` -> guard (`E`), then `ToolArgumentsDelta`; `.done` emits one delta when
-  the lane has none; then `PartCompleted` (`:334-402`).
+  the lane has none; then `PartCompleted` (`:334-402`). A **falsy** delta (empty string) returns before the lane opens
+  or is marked as having a payload (`:337-339`), so the following `.done` still carries the arguments; the
+  `arguments-empty-delta` stream case pins that (`:338`).
 - `response.completed|incomplete` -> close every open block in ascending index order, then `ResponseCompleted` with the
   mapped stop reason and final usage (`:404-425`); a second terminal event is ignored (`:407-409`).
 - `response.failed` -> **close nothing**, one `StreamFailed` carrying `response.error.message`, default
@@ -373,6 +384,16 @@ falls back to one `TextPart` from `output_text` (`:167-177`).
 - upstream frame whose `data` is not JSON -> one `StreamFailed` whose message is the pinned replacement
   `Responses stream carried a frame whose data was not JSON.` (the reference passes the engine's `SyntaxError` text,
   which is not reproducible; parity delta `messages-responses-stream-json-error`).
+- upstream frame whose JSON parses but whose declared shape is not the protocol's (a terminal event with no
+  `response` envelope, a non-numeric `usage.input_tokens`) -> one `StreamFailed` with
+  `Responses stream carried a frame whose shape was unexpected.` (the reference throws a `TypeError`-shaped engine
+  message, or, for a non-numeric count, forwards `input_tokens:null`; parity delta
+  `messages-responses-stream-shape-error`).
+- **The conversion covers every handler.** The whole dispatch runs inside one `try`, so the envelope and usage reads
+  are guarded like the handlers: only the reopen transition (`E`) rethrows with its own text. The reference wraps the
+  entire chunk translation in the strategy's catch (`execution-strategy.ts:68-95`); an exception escaping here would
+  abort the response instead. The suite pins a trailing-comma frame, a terminal frame with no envelope and a
+  non-numeric `usage.input_tokens`, each producing exactly one `error` frame.
 - end of stream without a terminal event -> `StreamFailed('Responses stream ended without completion')` (`:81-88`).
 - Every other event type is ignored (`:76-78`).
 - **Kinds.** Every failure above is `ProxyErrorKind.TranslationFailure` (the only kind the encoder writes verbatim); a
@@ -580,8 +601,8 @@ recorded here rather than a surprise in review:
 >   `[{table, row, outcome}]` from the two tables **and** the Unsupported list (three items). Each parsed row is
 >   `table ∈ {exact, policy, unsupported}`; `MessagesToResponsesMatrixCoverageTests` asserts the oracle has 24 rows
 >   (11/10/3), that every row has exactly one fixture whose `meta.matrixRow` names it, that no fixture names a row
->   outside the oracle plus the 23 declared extras (which carry `matrixRow:null`), and that the request suite's case
->   count equals 24 + 23.
+>   outside the oracle plus the 25 declared extras (which carry `matrixRow:null`), and that the request suite's case
+>   count equals 24 + 25.
 
 > **Self-test results (R-SELFTEST).** For each named case `N`, `dotnet fsi build.fsx self-test --filter N --json
 > <path>` exits 0 and the JSON parses (STJ) to `{schema:1, cases:[…]}` with exactly one case named `N` and
@@ -658,9 +679,9 @@ recorded here rather than a surprise in review:
 
    | Class | Project | Threshold | Composition |
    |---|---|---|---|
-   | `MessagesToResponsesRequest` | `Ghcp.CodecTests` | 47 | the 24 parsed rows (11 exact, 10 policy, 3 unsupported) of scope C plus the 23 declared extras, one case per row or extra |
+   | `MessagesToResponsesRequest` | `Ghcp.CodecTests` | 49 | the 24 parsed rows (11 exact, 10 policy, 3 unsupported) of scope C plus the 25 declared extras, one case per row or extra; the extras include `tool-addition-definition` (U4), `ignored-fields-counted` (which now also covers the typed IR drops) and `empty-string-content` |
    | `MessagesToResponsesResponse` | `Ghcp.CodecTests` | 19 | reasoning carrier, reasoning without summary, empty summary text drops the block, function call, array arguments, invalid arguments, empty arguments, text+refusal combine, text only, compaction, `completed`->`end_turn`, `completed` with a function call->`tool_use`, `incomplete`+`max_output_tokens`->`max_tokens`, `incomplete`+`content_filter`->`end_turn`, `incomplete` other->no stop reason, cache read/write split, usage absent, output-text fallback, function call without an id |
-   | `MessagesToResponsesStream` | `Ghcp.CodecTests` | 25 | message start, item added with arguments, item added without arguments, argument delta, arguments done with a delta, arguments done without a delta, text delta, text done only, summary delta, summary done only, multi-part summary, reasoning signature, reasoning without summary, compaction, function-call close, `completed` closes all blocks, `incomplete`, `failed` closes nothing, `error` closes nothing, EOF, duplicate terminal, ping, empty data skipped, malformed JSON, reopen of a completed block |
+   | `MessagesToResponsesStream` | `Ghcp.CodecTests` | 29 | message start, item added with arguments, item added without arguments, argument delta, arguments done with a delta, arguments done without a delta, an empty argument delta before `.done` (the reference returns early on a falsy delta), text delta, text done only, summary delta, summary done only, multi-part summary, reasoning signature, reasoning without summary, compaction, function-call close, `completed` closes all blocks, `incomplete`, `failed` closes nothing, `error` closes nothing, EOF, duplicate terminal, ping, empty data skipped, malformed JSON, a trailing-comma frame, a terminal frame with no envelope, a non-numeric `usage.input_tokens`, reopen of a completed block |
    | `MessagesToResponsesGuard` | `Ghcp.CodecTests` | 11 | structural 20 / 21, a run across deltas, string 256 / 257, escaped quote reset, backslash reset, quote toggles context, CR/LF/TAB, other whitespace vs non-whitespace, trip closes blocks and nothing follows |
    | `ResponsesCarrier` | `Ghcp.CodecTests` | 9 | reasoning round trip, compaction round trip, last-`@` reasoning split, first-`@` compaction split, non-carrier signature, empty encrypted content, compaction missing a side, redacted replay without an id, `Thinking...` round trip |
    | `ResponsesStructuredOutput` | `Ghcp.CodecTests` | 5 | json_schema mapping, name default, description+strict carried, strict absent, Chat fallback 400 |
@@ -670,11 +691,11 @@ recorded here rather than a surprise in review:
    | `MessagesToResponsesThresholds` | `Ghcp.CodecTests` | 1 | committed thresholds equal the parsed contract |
    | `MessagesToResponsesMutationPlan` | `Ghcp.CodecTests` | 1 | every mutation row has an id and `caught` |
    | `MessagesToResponsesBench` | `Ghcp.CodecTests` | 2 | S6 fixture integrity; S6 runs the translated Responses cell |
-   | `MessagesResponsesParity` | `Ghcp.HostTests` | 9 | selection dispatch, non-stream 200, stream event list, `stop_sequences` 400, `service_tier` 400, built-in tool 400, format routing, guard error frame at route level, same-wire overload fallback for a translated Responses source |
+   | `MessagesResponsesParity` | `Ghcp.HostTests` | 10 | selection dispatch (the S6 request and its captured body against `upstream.responses.json`, plus `X-Initiator` in both directions), non-stream 200, stream event list, `stop_sequences` 400, `service_tier` 400, built-in tool 400, inline `tool_addition` definition 400 (U4), format routing, guard error frame at route level (the guard actually trips and the block closes first), same-wire overload fallback for a translated Responses source (a real 529 onto a `/responses` target, and a Chat-only target that is refused) |
 
    **AOT parity.** The CodecTests `@total` and `@passed` from the JIT TRX equal those from the TRX the AOT executable
    writes under `test --aot`, on every tier-1 RID the matrix runs. Every suite above is CodecTests except
-   `MessagesResponsesParity`; the Codec total is 131.
+   `MessagesResponsesParity`; the Codec total is 137.
 4. **Behavior checks behind the counts.**
    - Every request row or extra of scope C produces its `out.responses.json` (canonical equality after
      `BuildTranslated`'s ops), its `error.json` (status, dialect, `type:"translation_error"`, `code`, no `param`), or
@@ -761,7 +782,7 @@ recorded here rather than a surprise in review:
    | F: selection flip, runner branches, `GenerationOutput` member, same-wire fallback pin | 0.75 |
    | H: 0007a pins, provenance regeneration, smoke rework | 2.0 |
    | I: oracle generator driving the strategy, ~290 fixtures, manifests, S6 | 2.75 |
-   | Suites: 131 Codec cases and 9 Host cases | 1.5 |
+   | Suites: 137 Codec cases and 10 Host cases | 1.5 |
    | J: probes and the four evidence tests | 1.0 |
    | Mutations: 9 ids with logs | 0.75 |
    | Design edits, `ci.yml` step, smoke cases, evidence assembly, green gate, AOT | 1.0 |

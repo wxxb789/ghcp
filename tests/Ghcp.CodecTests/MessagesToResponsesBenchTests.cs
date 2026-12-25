@@ -58,18 +58,14 @@ public sealed class MessagesToResponsesBenchTests
             cases[check.GetProperty("name").GetString()!] = check.GetProperty("status").GetString()!;
         }
 
-        // An artifact written before this goal's smoke cases existed proves nothing about them; the
-        // gate's own smoke check owns the run it just made, and `test` runs before it.
-        if (!cases.ContainsKey("messages-responses-only-translated")
-            || !cases.ContainsKey("messages-chat-responses-translated"))
-        {
-            return;
-        }
-
+        // The gate's `smoke` check owns the run that wrote this artifact, and `test` runs before it,
+        // so an artifact without these rows fails here rather than silently proving nothing.
         foreach (string name in new[]
                  {
                      "messages-responses-only-translated",
                      "messages-chat-responses-translated",
+                     "messages-responses-only-translated-upstream-body",
+                     "messages-chat-responses-translated-upstream-body",
                  })
         {
             await Assert.That(cases.TryGetValue(name, out string? status) ? status : "missing")

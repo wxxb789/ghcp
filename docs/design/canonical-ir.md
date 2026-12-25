@@ -42,6 +42,18 @@ M365 is a route target, not a wire: it serves the Messages and Responses wires w
 URL, credential source, header profile and gates. Targets and wires are orthogonal (`RouteTarget`
 x `UpstreamWire`), so M365 adds zero translators.
 
+The six adapter entry points the counts above rely on (`IInboundConversationAdapter` x 3 inbound,
+`IOutboundConversationWire` x 3 outbound):
+
+| Side | Type | Protocol / wire | Entry points |
+|---|---|---|---|
+| Inbound | `OpenAiChatAdapter` | OpenAI Chat | request decoder, response encoder, stream encoder, error encoder |
+| Inbound | `AnthropicMessagesAdapter` | Anthropic Messages | the same four, with the Anthropic SSE encoder (`messages-sse-multiline` framing) |
+| Inbound | `OpenAiResponsesAdapter` | OpenAI Responses | passthrough decode/encode only; the Responses IR decoder/encoder land in 0010 |
+| Outbound | `CopilotChatAdapter` | Copilot `/chat/completions` | request encoder, patch plan, JSON decoder, SSE decoder |
+| Outbound | `CopilotMessagesAdapter` | Copilot `/v1/messages` | the same four, with the Messages stream decoder |
+| Outbound | `CopilotResponsesAdapter` | Copilot `/responses` | the same four, plus `BuildTranslated`/`Encode` for the translated Messages cell (section 5) |
+
 Embeddings, images, models, token and usage have one client protocol and one upstream wire with the
 same shapes. They are explicit passthrough slices (model admission + body normalization) and do not
 use the IR.
@@ -152,9 +164,10 @@ instead of omitting the key.
 `UsageUpdated{TokenUsage}`, `ResponseCompleted{StopReason, TokenUsage}`, `StreamFailed{ProxyError}`,
 `KeepAlive`. Builtin-tool items (`web_search_call`, `custom_tool_call`) travel as
 `OpaqueItem{WireTag, raw}` and are encodable only to the protocol they came from.
-The Responses wire's planned `ToolArgumentsWhitespaceGuard` (structural whitespace run > 20,
-in-string run > 256, as in ghc-proxy's `function-call-stream-guard.ts`) turns a runaway into
-`StreamFailed`. The translated Chat wire preserves fragments as emitted by the reference.
+The Responses wire's `ToolArgumentsWhitespaceGuard` (structural whitespace run > 20 bytes, in-string
+run > 256 bytes, as in ghc-proxy's `function-call-stream-guard.ts`) turns a runaway into
+`StreamFailed`; `CopilotResponsesSseDecoder` runs it per tool-argument fragment, and a trip emits
+exactly one `error` frame. The translated Chat wire preserves fragments as emitted by the reference.
 
 **OpaqueCarrier**: `ConversationOpaqueCarrier{Signature, Kind (Reasoning, Compaction, Redacted),
 EncryptedContent?, ItemId?}` (`ConversationOpaqueCarrierCodec`). It reproduces ghc-proxy's
@@ -262,7 +275,7 @@ facts are kept separate, and the selector consults both.
      `structured_outputs`, is in `MODELS_BLOCKING_NATIVE_STRUCTURED_OUTPUT`, or is in
      `MODELS_REJECTING_OUTPUT_CONFIG` (ghc-proxy `supportsOutputConfig`: op 3 of
      `CopilotMessagesWire` would remove the schema there, so the request moves to the next wire).
-   - On Responses, structured output is `Exact` (implementation in 0009); on Chat it is
+   - On Responses, structured output is `Exact` (landed in 0009); on Chat it is
      `Unsupported`, including legacy `output_format` after upgrade. Reject it with `400`,
      `param:"output_config.format"`, before dispatch.
 4. `Lossy` mappings must be listed in the table with a code (e.g.
@@ -770,6 +783,24 @@ an object `response`; `status:"failed"` or a truthy `error` -> `Upstream HTTP 20
 (response_failed)`; EOF without terminal and without client abort -> `Upstream HTTP 200
 (response_stream_eof)`; client abort -> nothing; non-stream JSON body uses the same check).
 
+Translated tier (`CopilotResponsesAdapter.Encode` + `BuildTranslated`), Messages -> Responses. The
+encoder writes the pre-plan body (`input` items, `instructions`, `max_output_tokens`,
+`parallel_tool_calls: false`, `store: false`, `temperature`/`top_p` as `null`) and defines the request
+facts; `BuildTranslated` then emits only ops 8-11 of the list above, in that order — phase strip,
+the reasoning-model `temperature`/`top_p` removal (key presence, because the encoder always writes
+both keys), the `max_output_tokens >= 16` floor and the `stream: null` removal. Ops 0-7 and 12 are
+not run on this cell: the encoder owns the legacy upgrade, the marker strip, the model write-back,
+tool normalization, `store`, unresolvable items, the remote-image decision, the model decision and
+the effort clamp. `CopilotResponsesTranslatedFacts` carries only the five inputs those ops needs
+(phase count, `temperature`/`top_p` presence, requested output tokens, `stream: null`).
+
+Carriers on this cell: a `reasoning` item becomes an Anthropic `thinking` block whose `signature` is
+`<encrypted>@<id>`, a `compaction` item becomes a `thinking` block whose signature is
+`cm1#<encrypted>@<id>`, and a redacted item's `data` is carried verbatim. On the way back the
+decoder classifies by prefix (`cm1#` first, then the last `@`), which is the same rule the
+`ConversationOpaqueCarrierCodec` applies, so a Messages client can replay a Responses reasoning
+item unchanged.
+
 The translated Chat encoder and the Chat patch plan share `CopilotChatRequestShaping`:
 `ThinkingProfile`, `CacheCheckpoints`, `StreamOptions` and `Headers`. The last delegates to
 `InitiatorResolution.BuildChatHeaders` for initiator inference, interaction defaults, UUID
@@ -805,6 +836,18 @@ arrays, and both alternating object/array shapes (Goal 0007c). "Effect" covers t
 header map, because `HeaderSet`/`HeaderRemove` never change a body. A member that neither executor
 implements throws `NotSupportedException` on both; one executor implementing a member the other
 throws on is a defect, not a documented delta.
+
+For the translated Responses cell the frame decoder is `CopilotResponsesSseDecoder`: it maps
+`response.output_item.added`/`.done`, `response.output_text.delta`, per-item reasoning and signature
+deltas, `response.function_call_arguments.delta`/`.done` (an empty delta is skipped, so `done` still
+carries the arguments) and the terminal `response.completed|incomplete|failed` onto
+`ConversationStreamEvent`. Upstream `ping` frames are forwarded to the client as Anthropic
+`event: ping`. A tool-argument fragment that trips `ToolArgumentsWhitespaceGuard` (a structural run
+> 20 bytes or an in-string run > 256 bytes) produces exactly one `StreamFailed`, which the Messages
+stream encoder writes as one `event: error` frame with the pinned text, then closes every open block;
+a malformed frame — a JSON syntax error, a non-object frame, a frame without `type`, or a
+non-numeric `usage.*_tokens` — takes the same one-`error`-frame path instead of aborting the
+connection.
 
 For translated Chat streams, tool lanes emit a start only after both id and name arrive. Earlier
 argument fragments are buffered and emitted in order. The client stream can close blocks out of
@@ -862,6 +905,22 @@ passthrough keeps its existing `Spec` framing until 0007d adds cross-tier field-
   `Fixtures/AnthropicMessagesProtocol/invalid/boundary`, `Fixtures/OpenAiChatProtocol/invalid/boundary`
   and `Fixtures/ValidatorBoundaries/responses` (13 inputs x 11 fields), and `JsNumberSitesTests` pins
   the JavaScript number bytes of the three migrated formatting sites.
+- Messages -> Responses (Goal 0009) keeps the 0006/0007a layout under
+  `tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/`: request cases are `<case>.in.json` (the
+  Anthropic client request), `.oracle.json` (the reference's dispatched body), `.out.responses.json`
+  (the ghcp expected body, byte-equal to the oracle), `.effects.json` (the expected counters) or
+  `.error.json` (a 400 pre-dispatch rejection), and `.meta.json` (matrix row, catalog, inbound
+  headers, expected status and `notApplicable` for validator/unreachable cases). Response cases live
+  under `response/`, stream cases under `stream/` (`.upstream.sse`, `.oracle.sse`, `.client.sse`,
+  `.meta.json`). Suites: `MessagesToResponsesRequestTests` (49 rows: the 24 parsed mapping rows plus
+  25 extras), `MessagesToResponsesResponseTests` (19), `MessagesToResponsesStreamTests` (29),
+  `MessagesToResponsesGuardTests` (11), `MessagesToResponsesMatrixCoverageTests` (3: the fixture to
+  table-row bijection with the outcome both sides declare),
+  `MessagesToResponsesProvenanceTests` (3: sha256 of every claimed file, probe pins hashed with LF
+  line endings), `MessagesToResponsesThresholdsTests` (1), `MessagesToResponsesMutationPlanTests`
+  (1) and `MessagesToResponsesBenchTests` (2). Route-level behaviour is
+  `tests/Ghcp.HostTests/MessagesResponsesParityTests` (9), and the S6 scenario is asserted by
+  `smoke`.
 - Cross-protocol tests are generated, not hand-written per pair: the same canonical scenarios
   (text, tools, images, reasoning, structured output, errors, streaming with tool-arg fragments)
   run through each decoder -> encoder pair; adding a protocol adds one fixture column.

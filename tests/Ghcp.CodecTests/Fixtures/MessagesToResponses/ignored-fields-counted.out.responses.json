@@ -8,13 +8,35 @@
         {
           "type": "input_text",
           "text": "Fixture document text."
+        },
+        {
+          "type": "input_text",
+          "text": "Fixture text."
         }
       ]
     }
   ],
-  "instructions": null,
+  "instructions": "Fixture system.",
   "max_output_tokens": 32,
-  "tools": null,
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A query."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "description": "Look a fixture up."
+    }
+  ],
   "tool_choice": "auto",
   "metadata": {
     "user_id": "plain-fixture",
@@ -23,5 +45,12 @@
   "safety_identifier": null,
   "prompt_cache_key": null,
   "store": false,
-  "parallel_tool_calls": true
+  "parallel_tool_calls": true,
+  "reasoning": {
+    "effort": "none",
+    "summary": null
+  },
+  "include": [
+    "reasoning.encrypted_content"
+  ]
 }

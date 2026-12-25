@@ -179,7 +179,7 @@ performance threshold for these four cases.
 | S3 | messages -> messages (passthrough-patched: native sanitizers) | 200 KB (30 tools, 40 turns, cache_control, thinking) | non-stream |
 | S4 | messages -> messages | as S3 | stream, 200 events |
 | S5 | messages -> chat (translated) | as S3 | stream |
-| S6 | messages -> responses (translated) | as S3, with reasoning carriers | stream |
+| S6 | messages -> responses (translated, landed in 0009) | as S3, with reasoning carriers | stream |
 | S7 | responses -> responses (passthrough-patched: store, item stripping, id stabilization) | 20 KB | stream |
 
 S3 and S4 fixtures land with Goal 0006: each directory has `request.json` (200 KB Claude
@@ -192,7 +192,9 @@ Goal 0007a adds S5 as `stage: "pre-parity"`. Its `request.json` uses the S3 payl
 model, `response.sse` contains 200 Chat chunks with tool-argument fragments and a usage trailer,
 and `upstream.chat.{json,oracle.json,meta.json}` and `client.messages.sse` pin the translated
 request and response. `smoke` compares the captured upstream JSON and the ordered Anthropic
-SSE events, and verifies that models advertising `/responses` return the pending 400 when they cannot use native Messages.
+SSE events. Since Goal 0009 a model that advertises `/responses` and not `/v1/messages` is
+dispatched through the translated Responses cell (no pending 400 exists any more); the S6 row
+below covers that cell.
 
 S7 fixtures land with Goal 0008 under `bench/scenarios/s7/`: `request.json` (20 KB Codex-shaped:
 annotated function tools, a custom `apply_patch`, `item_reference` + orphan output, a subagent
@@ -201,6 +203,14 @@ marker, `store:true`), `response.sse` with drifting `response.id`/`item_id`, the
 under the section 7 integrity rule; the S7 row carries `stage: "pre-parity"` until 0022 and is
 asserted passthrough-patched (upstream shaping, ids stabilized, mock-captured body equals
 `upstream.responses.json`).
+
+Goal 0009 adds S6 under `bench/scenarios/s6/`: `request.json` is the S3 payload with reasoning
+carriers, `response.sse` carries the Copilot Responses events, `response.client.sse` is the
+ghc-proxy expected Anthropic stream, and `upstream.responses.{json,oracle.json,meta.json}` pin the
+translated body. `smoke` asserts each of the two S6 cases twice — the client surface (status,
+`text/event-stream`, the ordered events) and that the captured `/responses` body is byte-identical
+to `upstream.responses.json` — so a shaping drift on the translated cell fails the smoke run, not
+only the codec fixtures.
 
 Mock settings: `ttfb=0ms, interEvent=0ms` for overhead; `interEvent=5ms` for M2(c). The mock stamps
 a monotonic send timestamp into a designated text field of each event for M2(c); the field is

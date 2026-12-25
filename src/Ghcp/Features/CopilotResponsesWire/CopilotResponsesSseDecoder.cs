@@ -21,6 +21,8 @@ public sealed partial class CopilotResponsesSseDecoder
 
     public const string MalformedFrameMessage = "Responses stream carried a frame whose data was not JSON.";
 
+    public const string MalformedShapeMessage = "Responses stream carried a frame whose shape was unexpected.";
+
     public const string FailedDefaultMessage = "The response failed due to an unknown error.";
 
     public const string ErrorDefaultMessage = "An unexpected error occurred during streaming.";
@@ -67,50 +69,49 @@ public sealed partial class CopilotResponsesSseDecoder
             return true;
         }
 
+        // The reference wraps the whole chunk translation, JSON.parse included, in the strategy's
+        // catch, so every malformed or wrongly shaped frame becomes one error frame. Guarding only
+        // the handlers that read arrays or throw on their own left the envelope and usage reads
+        // outside the conversion, and an exception escaping here aborts the response instead.
         ConversationJson frame = ConversationJson.BorrowFrame(data);
-        string? type;
         try
         {
-            type = CopilotResponsesResponseDecoder.ReadString(frame, "type"u8);
+            return Dispatch(frame, emit);
+        }
+        catch (ResponsesShapeException)
+        {
+            return Fail(MalformedShapeMessage, emit);
         }
         catch (JsonException)
         {
             return Fail(MalformedFrameMessage, emit);
         }
-
-        switch (type)
+        catch (InvalidOperationException exception)
         {
-            case "response.created":
-                return HandleResponseCreated(frame, emit);
-            case "response.output_item.added":
-                return Guarded(emit, () => HandleOutputItemAdded(frame, emit));
-            case "response.output_item.done":
-                return Guarded(emit, () => HandleOutputItemDone(frame, emit));
-            case "response.output_text.delta":
-                return HandleOutputTextDelta(frame, emit);
-            case "response.output_text.done":
-                return HandleOutputTextDone(frame, emit);
-            case "response.reasoning_summary_text.delta":
-                return HandleSummaryDelta(frame, emit);
-            case "response.reasoning_summary_text.done":
-                return HandleSummaryDone(frame, emit);
-            case "response.function_call_arguments.delta":
-                return Guarded(emit, () => HandleArgumentsDelta(frame, emit));
-            case "response.function_call_arguments.done":
-                return Guarded(emit, () => HandleArgumentsDone(frame, emit));
-            case "response.completed":
-            case "response.incomplete":
-                return HandleCompleted(frame, emit);
-            case "response.failed":
-                return HandleFailed(frame, emit);
-            case "error":
-                return Fail(FieldText(frame, "message"u8) is { IsEmpty: false } message
-                    ? message.Decode()
-                    : ErrorDefaultMessage, emit);
-            default:
-                return true;
+            // The guard's reopen transition: the reference's throw carries its own text.
+            return Fail(exception.Message, emit);
         }
     }
+
+    private bool Dispatch(ConversationJson frame, Action<ConversationStreamEvent> emit) =>
+        CopilotResponsesResponseDecoder.ReadString(frame, "type"u8) switch
+        {
+            "response.created" => HandleResponseCreated(frame, emit),
+            "response.output_item.added" => HandleOutputItemAdded(frame, emit),
+            "response.output_item.done" => HandleOutputItemDone(frame, emit),
+            "response.output_text.delta" => HandleOutputTextDelta(frame, emit),
+            "response.output_text.done" => HandleOutputTextDone(frame, emit),
+            "response.reasoning_summary_text.delta" => HandleSummaryDelta(frame, emit),
+            "response.reasoning_summary_text.done" => HandleSummaryDone(frame, emit),
+            "response.function_call_arguments.delta" => HandleArgumentsDelta(frame, emit),
+            "response.function_call_arguments.done" => HandleArgumentsDone(frame, emit),
+            "response.completed" or "response.incomplete" => HandleCompleted(frame, emit),
+            "response.failed" => HandleFailed(frame, emit),
+            "error" => Fail(FieldText(frame, "message"u8) is { IsEmpty: false } message
+                ? message.Decode()
+                : ErrorDefaultMessage, emit),
+            _ => true,
+        };
 
     /// <summary>Finalizes on the upstream's end of stream: a stream with no terminal event fails.</summary>
     public void Complete(Action<ConversationStreamEvent> emit)
@@ -145,22 +146,6 @@ public sealed partial class CopilotResponsesSseDecoder
         _completed = true;
         emit(new ConversationStreamEvent.StreamFailedEvent(TranslationFailure(message)));
         return false;
-    }
-
-    private bool Guarded(Action<ConversationStreamEvent> emit, Func<bool> handle)
-    {
-        try
-        {
-            return handle();
-        }
-        catch (JsonException)
-        {
-            return Fail(MalformedFrameMessage, emit);
-        }
-        catch (InvalidOperationException exception)
-        {
-            return Fail(exception.Message, emit);
-        }
     }
 
     private static bool HandleResponseCreated(ConversationJson frame, Action<ConversationStreamEvent> emit)
@@ -345,7 +330,9 @@ public sealed partial class CopilotResponsesSseDecoder
 
     private bool HandleArgumentsDelta(ConversationJson frame, Action<ConversationStreamEvent> emit)
     {
-        if (FieldText(frame, "delta"u8) is not { } delta)
+        // The reference returns early on a falsy delta, so an empty delta neither opens the lane
+        // nor marks it as having a payload: the following `.done` still carries the arguments.
+        if (FieldText(frame, "delta"u8) is not { IsEmpty: false } delta)
         {
             return true;
         }

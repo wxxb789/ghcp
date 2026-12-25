@@ -35,9 +35,9 @@ Committed in `count-thresholds.json`, parsed from the goal's contract table by
 
 | Class | Project | Threshold |
 |---|---|---|
-| `MessagesToResponsesRequest` | `Ghcp.CodecTests` | 47 |
+| `MessagesToResponsesRequest` | `Ghcp.CodecTests` | 49 |
 | `MessagesToResponsesResponse` | `Ghcp.CodecTests` | 19 |
-| `MessagesToResponsesStream` | `Ghcp.CodecTests` | 25 |
+| `MessagesToResponsesStream` | `Ghcp.CodecTests` | 29 |
 | `MessagesToResponsesGuard` | `Ghcp.CodecTests` | 11 |
 | `ResponsesCarrier` | `Ghcp.CodecTests` | 9 |
 | `ResponsesStructuredOutput` | `Ghcp.CodecTests` | 5 |
@@ -48,6 +48,56 @@ Committed in `count-thresholds.json`, parsed from the goal's contract table by
 | `MessagesToResponsesMutationPlan` | `Ghcp.CodecTests` | 1 |
 | `MessagesToResponsesBench` | `Ghcp.CodecTests` | 2 |
 | `MessagesResponsesParity` | `Ghcp.HostTests` | 9 |
+
+## Base-red must-fail
+
+The new suites do not exist on the base, and the route-level parity test fails there, so every
+assertion in this goal has a red starting point. Both runs use the base commit `c53abc98` in a
+detached worktree; the TRX files are local (git-ignored `artifacts/`) and are cited here.
+
+| Proof | Command | Result |
+|---|---|---|
+| the suites are new | `dotnet test tests/Ghcp.CodecTests --treenode-filter "/*/*/MessagesToResponses*/*" --report-trx --results-directory artifacts/0009/base` on `c53abc98` | exit **8**, `@total = 0`, `succeeded: 0` — no such class exists on the base |
+| the route-level cell is new | the head's `MessagesTranslatedParityTests`/`MessagesTranslatedParityDispatchTests`/`MessagesResponsesParityTests` and the head's `Fixtures/WireSelection/messages.oracle.json` copied onto `c53abc98`, then `dotnet test tests/Ghcp.HostTests --treenode-filter "/*/*/MessagesTranslatedParity*/*"` | `@failed = 7`, exactly the rows the contract names: `SelectionDispatchesOnTheExpectedWireOrRejectsBeforeDispatch(4),(5),(8),(9),(10),(11),(19)`; `@passed = 31` |
+
+## Line endings of the probe pins
+
+`check-generators.ts` hashes each probe's text with its line endings normalized to `\n`, and
+`TranslationOracleProvenanceTests` applies the same normalization (`TranslationOracleFiles.Sha256Text`)
+before comparing. `.gitattributes` keeps `* text=auto eol=lf` in the index, but a Windows worktree can
+hold CRLF, so a raw-byte pin could only ever match the machine that wrote it. The normalization is the
+whole fix: the recorded hashes are the LF form, which is what a Linux CI checkout contains and what a
+CRLF checkout normalizes to.
+
+## Round 2 (review of `90f29f79`)
+
+| Item | Finding | Resolution |
+|---|---|---|
+| P1-1 | an empty `function_call_arguments.delta` opened the lane and suppressed the real `done` payload | `CopilotResponsesSseDecoder` now skips an empty delta; stream case `arguments-empty-delta` (upstream empty delta + real `done`) asserts the `tool_use` input survives |
+| P1-2 | malformed frames aborted the connection instead of emitting one `error` frame | every handler plus the envelope and usage reads run inside `Guarded`; stream cases `malformed-frame-trailing-comma`, `malformed-frame-missing-envelope` and `usage-not-a-number` assert exactly one `error` frame with the pinned text |
+| P1-3 | typed IR fields were dropped silently on the Responses cell | `tools[*].strict`, `tool_choice.disable_parallel_tool_use`, `cache_control`, `citations` and `output_config.effort` with `thinking:disabled` are counted as `lossy_field_ignored`, and `ignored-fields-counted` asserts the counters |
+| P1-4 | `MessagesResponsesParity` cases were partly vacuous | the guard case trips a real whitespace run, the overload case sends a 529 through the route with an `OverloadFallbackEligibility` assertion, `service_tier` goes through the validator, `X-Initiator` is asserted per 0008 and the captured body is compared to `upstream.responses.json` |
+| P1-5 | nothing proved the S6 upstream body | `smoke` asserts the captured `/responses` body equals `upstream.responses.json` for both S6 cases (46 checks), and `SmokeChat` sends `s6/request.json` |
+| P1-6 | design edits were incomplete or wrong | `slice-map.md` no longer lists `AnthropicMessagesProtocol` under `CopilotResponsesWire`; `performance.md` marks S6 landed and drops the pending-400 sentence; `canonical-ir.md` gains the six-adapter table (§2), the implemented guard wording (§3), the `BuildTranslated` ops 8-11 paragraph and carrier table (§5), the decoder/guard/ping/error frame description (§6) and the fixture roots plus suites (§7); `parity-matrix.md` notes `messages-sse-multiline` also applies to this cell |
+| P2-1 | no base-red evidence | the section above |
+| P2-2 | the claim that the reference emits an item for empty string content | falsified against the pinned reference *service*: its dispatched body for `[user "hi", assistant "", user ""]` has exactly one `input` item, which is why the committed `empty-string-content` fixture pins one item. Calling `translateAnthropicToResponsesPayload` directly keeps three, so the divergence the reviewer saw is one layer below the service, not a cell behavior |
+| P2-3 | `RewriteInto` ran with zero ops | the runner returns the encoded body unchanged when `Ops` is empty |
+| P2-4 | the matrix outcome check restated itself | each fixture's declared `outcome` is compared with the parsed row's (the probe now records the parsed `Lossy` for the ten policy rows), and the extras count is 25 |
+| P2-5 | no U4 fixture | `tool-addition-definition` sends an inline definition and asserts the 400 plus `unsupported_tool_addition_definition` |
+| P2-6 | PR title and body | title is the contract squash title; the body no longer claims the goal reads `Provisional`, no longer claims `OpenAiResponsesAdapter` gained IR entry points, and names the Host-fixture deviation |
+| P2-7 | non-ASCII ellipsis | replaced with `...` |
+
+## CI round 2
+
+The merge `fa101f9c` turned the guards job green and left two real failures:
+
+- `windows-latest` banned API: a `LoggerMessage.Define` call is banned by
+  `banned-api-guard`; every logging site now uses the source-generated `[LoggerMessage]` partial
+  method, with no analyzer suppression.
+- `ubuntu-latest` codec JIT/AOT: `TranslationOracleProvenanceTests.GeneratorsCallThePinnedReference`
+  compared a CRLF-hashed pin with the LF bytes a Linux checkout has. Fixed by hashing the
+  normalized text on both sides (see "Line endings of the probe pins").
+- `egress-deny` failed as a derivative of the same codec test.
 
 ## Mutation proofs
 
