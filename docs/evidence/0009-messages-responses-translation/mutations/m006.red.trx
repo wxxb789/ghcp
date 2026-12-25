@@ -1,29 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="6b5bc6ad-a45b-4f95-b2bd-8ef6b0c2b155" name="lhan@CPC-lhan-AWGGLB 2026-12-25 04:23:59.6519407" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-25T04:23:58.5795133Z" queuing="2026-12-25T04:23:58.5795133Z" start="2026-12-25T04:23:58.5795133Z" finish="2026-12-25T04:23:59.6528585Z" />
-  <TestSettings name="default" id="87c2c9c3-7cb0-481c-9966-e149282874d6">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_04_23_59.6519407" />
+<TestRun id="1703a3bb-f74e-4cf5-a957-fb766317605c" name="lhan@CPC-lhan-AWGGLB 2026-12-25 04:50:01.0117478" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-25T04:50:00.0619454Z" queuing="2026-12-25T04:50:00.0619454Z" start="2026-12-25T04:50:00.0619454Z" finish="2026-12-25T04:50:01.0124992Z" />
+  <TestSettings name="default" id="e5e6efde-9733-4d2d-8be7-5916c6deeac4">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_04_50_01.0117478" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="776d9756-1a0c-42f5-81a6-6a6f5a582503" testId="7492a790-7b8b-552b-c0a0-9e9279c61840" testName="InStringRunOfTwoHundredFiftySevenTrips" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0219075" startTime="2026-12-25T04:23:59.0945489+00:00" endTime="2026-12-25T04:23:59.1164564+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="776d9756-1a0c-42f5-81a6-6a6f5a582503" />
-    <UnitTestResult executionId="4973dad5-53a6-4994-901d-920cc1da8fe2" testId="41116ba3-d4ad-b274-565f-4460936f5af1" testName="InStringRunOfTwoHundredFiftySixDoesNotTrip" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0218094" startTime="2026-12-25T04:23:59.0946308+00:00" endTime="2026-12-25T04:23:59.1164402+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4973dad5-53a6-4994-901d-920cc1da8fe2" />
-    <UnitTestResult executionId="6d01cf1f-f899-4ce1-9804-4e66da889d7a" testId="a1d63600-c1dc-5055-a6b8-0728058086c5" testName="BackslashResetsTheRun" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0278616" startTime="2026-12-25T04:23:59.0946149+00:00" endTime="2026-12-25T04:23:59.1224765+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6d01cf1f-f899-4ce1-9804-4e66da889d7a" />
-    <UnitTestResult executionId="f8092576-b290-47da-b090-38f6d8fde198" testId="62a815cb-0673-0057-143f-e7c3e2e4d4bd" testName="EscapedQuoteKeepsTheStringAndResetsTheRun" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0275026" startTime="2026-12-25T04:23:59.0949733+00:00" endTime="2026-12-25T04:23:59.1224759+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f8092576-b290-47da-b090-38f6d8fde198" />
-    <UnitTestResult executionId="19727c8a-4e76-4a9a-a767-120ed846b4ce" testId="9f77cb44-2941-9c61-6d4a-03a17c022731" testName="OtherWhitespaceIsContentNotWhitespace" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0275342" startTime="2026-12-25T04:23:59.0949417+00:00" endTime="2026-12-25T04:23:59.1224759+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="19727c8a-4e76-4a9a-a767-120ed846b4ce" />
-    <UnitTestResult executionId="7d3edadd-85a5-47c7-a3dd-bff047ec8f4c" testId="e315bf16-039e-c772-94ee-896730a78a8b" testName="StructuralRunOfTwentyDoesNotTrip" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0275561" startTime="2026-12-25T04:23:59.0949202+00:00" endTime="2026-12-25T04:23:59.1224763+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7d3edadd-85a5-47c7-a3dd-bff047ec8f4c" />
-    <UnitTestResult executionId="50149da4-674d-40bf-b7aa-3f967ab6c80c" testId="57d2751a-33bc-da63-f8e4-350147b1f287" testName="CarriageReturnLineFeedAndTabAreStructuralWhitespace" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0557538" startTime="2026-12-25T04:23:59.0945764+00:00" endTime="2026-12-25T04:23:59.1503302+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="50149da4-674d-40bf-b7aa-3f967ab6c80c">
-      <Output>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be true
-but found False
-
-at Assert.That(ResponsesFunctionCallGuard.UpdateWhitespaceRunState(ref state, "\t")).IsTrue()</Message>
-          <StackTrace>   at Ghcp.CodecTests.MessagesToResponsesGuardTests.CarriageReturnLineFeedAndTabAreStructuralWhitespace(CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesGuardTests.cs:line 111
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="e4f746f1-3b3e-4030-ad9f-94f20c6fb3f4" testId="e7308a82-7b76-0e3e-d72f-4dbc3da0a01e" testName="StructuralRunOfTwentyOneTrips" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0556926" startTime="2026-12-25T04:23:59.0946387+00:00" endTime="2026-12-25T04:23:59.1503313+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e4f746f1-3b3e-4030-ad9f-94f20c6fb3f4">
+    <UnitTestResult executionId="664c94f9-5051-4654-b40e-5a00be935d51" testId="e315bf16-039e-c772-94ee-896730a78a8b" testName="StructuralRunOfTwentyDoesNotTrip" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0236538" startTime="2026-12-25T04:50:00.4974305+00:00" endTime="2026-12-25T04:50:00.5210843+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="664c94f9-5051-4654-b40e-5a00be935d51" />
+    <UnitTestResult executionId="4d536f78-7f14-401d-8c6f-d85c1e44740a" testId="62a815cb-0673-0057-143f-e7c3e2e4d4bd" testName="EscapedQuoteKeepsTheStringAndResetsTheRun" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0242826" startTime="2026-12-25T04:50:00.4967696+00:00" endTime="2026-12-25T04:50:00.5210522+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4d536f78-7f14-401d-8c6f-d85c1e44740a" />
+    <UnitTestResult executionId="03e22471-659f-4c64-b7ed-79142df8d64d" testId="9f77cb44-2941-9c61-6d4a-03a17c022731" testName="OtherWhitespaceIsContentNotWhitespace" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0235905" startTime="2026-12-25T04:50:00.4974305+00:00" endTime="2026-12-25T04:50:00.5210210+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="03e22471-659f-4c64-b7ed-79142df8d64d" />
+    <UnitTestResult executionId="87c57322-7dbd-4655-96de-9747bdfb0d1f" testId="41116ba3-d4ad-b274-565f-4460936f5af1" testName="InStringRunOfTwoHundredFiftySixDoesNotTrip" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0176087" startTime="2026-12-25T04:50:00.4975301+00:00" endTime="2026-12-25T04:50:00.5151388+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="87c57322-7dbd-4655-96de-9747bdfb0d1f" />
+    <UnitTestResult executionId="51c1b5bc-7300-4116-aaf0-2a03fff65b44" testId="a1d63600-c1dc-5055-a6b8-0728058086c5" testName="BackslashResetsTheRun" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0243151" startTime="2026-12-25T04:50:00.4968067+00:00" endTime="2026-12-25T04:50:00.5211218+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="51c1b5bc-7300-4116-aaf0-2a03fff65b44" />
+    <UnitTestResult executionId="319b7868-d6e2-4515-93e7-64c8af03c9d0" testId="7492a790-7b8b-552b-c0a0-9e9279c61840" testName="InStringRunOfTwoHundredFiftySevenTrips" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0182971" startTime="2026-12-25T04:50:00.4968580+00:00" endTime="2026-12-25T04:50:00.5151551+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="319b7868-d6e2-4515-93e7-64c8af03c9d0" />
+    <UnitTestResult executionId="cac99c67-9a2a-40c6-aae0-c37c274eaf57" testId="e7308a82-7b76-0e3e-d72f-4dbc3da0a01e" testName="StructuralRunOfTwentyOneTrips" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0495824" startTime="2026-12-25T04:50:00.4967455+00:00" endTime="2026-12-25T04:50:00.5463279+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cac99c67-9a2a-40c6-aae0-c37c274eaf57">
       <Output>
         <ErrorInfo>
           <Message>AssertionException: Expected to be true
@@ -35,19 +23,7 @@ at Assert.That(ResponsesFunctionCallGuard.UpdateWhitespaceRunState(ref state, ne
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="a0673ed2-ed7b-4590-9dd6-4ad77162f0f7" testId="6e450cfb-1745-37d0-cd7f-794d0a2010c0" testName="RunAcrossDeltasTrips" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0554347" startTime="2026-12-25T04:23:59.0949006+00:00" endTime="2026-12-25T04:23:59.1503353+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a0673ed2-ed7b-4590-9dd6-4ad77162f0f7">
-      <Output>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be true
-but found False
-
-at Assert.That(decoder.IsCompleted).IsTrue()</Message>
-          <StackTrace>   at Ghcp.CodecTests.MessagesToResponsesGuardTests.RunAcrossDeltasTrips(CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesGuardTests.cs:line 49
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="93ccd74e-29d2-4774-b0b2-b9642b4016bb" testId="788b0554-8f1e-cc7a-263d-45522794b947" testName="QuoteTogglesTheWhitespaceContext" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0559851" startTime="2026-12-25T04:23:59.0945079+00:00" endTime="2026-12-25T04:23:59.1504930+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="93ccd74e-29d2-4774-b0b2-b9642b4016bb">
+    <UnitTestResult executionId="fb200df3-5da4-4198-be7a-83d5d92107b6" testId="788b0554-8f1e-cc7a-263d-45522794b947" testName="QuoteTogglesTheWhitespaceContext" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0488398" startTime="2026-12-25T04:50:00.4974640+00:00" endTime="2026-12-25T04:50:00.5463038+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fb200df3-5da4-4198-be7a-83d5d92107b6">
       <Output>
         <ErrorInfo>
           <Message>AssertionException: Expected to be true
@@ -59,7 +35,31 @@ at Assert.That(ResponsesFunctionCallGuard.UpdateWhitespaceRunState(ref state, " 
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="e966dd68-5d41-4e63-b5ee-b8c5dae3a5eb" testId="5e5f47d0-9c06-98e8-b998-fc0c8dd796b1" testName="TripClosesEveryOpenBlockAndNothingFollows" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0681135" startTime="2026-12-25T04:23:59.0950272+00:00" endTime="2026-12-25T04:23:59.1631407+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e966dd68-5d41-4e63-b5ee-b8c5dae3a5eb">
+    <UnitTestResult executionId="2e98bafe-1dde-4f20-afc4-d06767a87193" testId="57d2751a-33bc-da63-f8e4-350147b1f287" testName="CarriageReturnLineFeedAndTabAreStructuralWhitespace" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0494536" startTime="2026-12-25T04:50:00.4968744+00:00" endTime="2026-12-25T04:50:00.5463280+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2e98bafe-1dde-4f20-afc4-d06767a87193">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true
+but found False
+
+at Assert.That(ResponsesFunctionCallGuard.UpdateWhitespaceRunState(ref state, "\t")).IsTrue()</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesToResponsesGuardTests.CarriageReturnLineFeedAndTabAreStructuralWhitespace(CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesGuardTests.cs:line 111
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="aa6ffc30-cc59-4dc9-88fa-9065908ee5f7" testId="6e450cfb-1745-37d0-cd7f-794d0a2010c0" testName="RunAcrossDeltasTrips" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0496908" startTime="2026-12-25T04:50:00.4968354+00:00" endTime="2026-12-25T04:50:00.5465262+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="aa6ffc30-cc59-4dc9-88fa-9065908ee5f7">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true
+but found False
+
+at Assert.That(decoder.IsCompleted).IsTrue()</Message>
+          <StackTrace>   at Ghcp.CodecTests.MessagesToResponsesGuardTests.RunAcrossDeltasTrips(CancellationToken ct) in /_/tests/Ghcp.CodecTests/MessagesToResponsesGuardTests.cs:line 49
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="12ff472a-c856-4aa0-b673-b9db1d0e1fe2" testId="5e5f47d0-9c06-98e8-b998-fc0c8dd796b1" testName="TripClosesEveryOpenBlockAndNothingFollows" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0622675" startTime="2026-12-25T04:50:00.4975200+00:00" endTime="2026-12-25T04:50:00.5597875+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="12ff472a-c856-4aa0-b673-b9db1d0e1fe2">
       <Output>
         <ErrorInfo>
           <Message>AssertionException: Expected to be greater than or equal to 0
@@ -73,63 +73,63 @@ at Assert.That(stop).IsGreaterThanOrEqualTo(0)</Message>
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="InStringRunOfTwoHundredFiftySevenTrips" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7492a790-7b8b-552b-c0a0-9e9279c61840">
-      <Execution id="776d9756-1a0c-42f5-81a6-6a6f5a582503" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="InStringRunOfTwoHundredFiftySevenTrips" />
-    </UnitTest>
-    <UnitTest name="InStringRunOfTwoHundredFiftySixDoesNotTrip" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="41116ba3-d4ad-b274-565f-4460936f5af1">
-      <Execution id="4973dad5-53a6-4994-901d-920cc1da8fe2" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="InStringRunOfTwoHundredFiftySixDoesNotTrip" />
-    </UnitTest>
-    <UnitTest name="BackslashResetsTheRun" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a1d63600-c1dc-5055-a6b8-0728058086c5">
-      <Execution id="6d01cf1f-f899-4ce1-9804-4e66da889d7a" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="BackslashResetsTheRun" />
+    <UnitTest name="StructuralRunOfTwentyDoesNotTrip" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e315bf16-039e-c772-94ee-896730a78a8b">
+      <Execution id="664c94f9-5051-4654-b40e-5a00be935d51" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="StructuralRunOfTwentyDoesNotTrip" />
     </UnitTest>
     <UnitTest name="EscapedQuoteKeepsTheStringAndResetsTheRun" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="62a815cb-0673-0057-143f-e7c3e2e4d4bd">
-      <Execution id="f8092576-b290-47da-b090-38f6d8fde198" />
+      <Execution id="4d536f78-7f14-401d-8c6f-d85c1e44740a" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="EscapedQuoteKeepsTheStringAndResetsTheRun" />
     </UnitTest>
     <UnitTest name="OtherWhitespaceIsContentNotWhitespace" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9f77cb44-2941-9c61-6d4a-03a17c022731">
-      <Execution id="19727c8a-4e76-4a9a-a767-120ed846b4ce" />
+      <Execution id="03e22471-659f-4c64-b7ed-79142df8d64d" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="OtherWhitespaceIsContentNotWhitespace" />
     </UnitTest>
-    <UnitTest name="StructuralRunOfTwentyDoesNotTrip" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e315bf16-039e-c772-94ee-896730a78a8b">
-      <Execution id="7d3edadd-85a5-47c7-a3dd-bff047ec8f4c" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="StructuralRunOfTwentyDoesNotTrip" />
+    <UnitTest name="InStringRunOfTwoHundredFiftySixDoesNotTrip" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="41116ba3-d4ad-b274-565f-4460936f5af1">
+      <Execution id="87c57322-7dbd-4655-96de-9747bdfb0d1f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="InStringRunOfTwoHundredFiftySixDoesNotTrip" />
     </UnitTest>
-    <UnitTest name="CarriageReturnLineFeedAndTabAreStructuralWhitespace" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="57d2751a-33bc-da63-f8e4-350147b1f287">
-      <Execution id="50149da4-674d-40bf-b7aa-3f967ab6c80c" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="CarriageReturnLineFeedAndTabAreStructuralWhitespace" />
+    <UnitTest name="BackslashResetsTheRun" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a1d63600-c1dc-5055-a6b8-0728058086c5">
+      <Execution id="51c1b5bc-7300-4116-aaf0-2a03fff65b44" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="BackslashResetsTheRun" />
+    </UnitTest>
+    <UnitTest name="InStringRunOfTwoHundredFiftySevenTrips" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7492a790-7b8b-552b-c0a0-9e9279c61840">
+      <Execution id="319b7868-d6e2-4515-93e7-64c8af03c9d0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="InStringRunOfTwoHundredFiftySevenTrips" />
     </UnitTest>
     <UnitTest name="StructuralRunOfTwentyOneTrips" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e7308a82-7b76-0e3e-d72f-4dbc3da0a01e">
-      <Execution id="e4f746f1-3b3e-4030-ad9f-94f20c6fb3f4" />
+      <Execution id="cac99c67-9a2a-40c6-aae0-c37c274eaf57" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="StructuralRunOfTwentyOneTrips" />
     </UnitTest>
-    <UnitTest name="RunAcrossDeltasTrips" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6e450cfb-1745-37d0-cd7f-794d0a2010c0">
-      <Execution id="a0673ed2-ed7b-4590-9dd6-4ad77162f0f7" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="RunAcrossDeltasTrips" />
-    </UnitTest>
     <UnitTest name="QuoteTogglesTheWhitespaceContext" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="788b0554-8f1e-cc7a-263d-45522794b947">
-      <Execution id="93ccd74e-29d2-4774-b0b2-b9642b4016bb" />
+      <Execution id="fb200df3-5da4-4198-be7a-83d5d92107b6" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="QuoteTogglesTheWhitespaceContext" />
     </UnitTest>
+    <UnitTest name="CarriageReturnLineFeedAndTabAreStructuralWhitespace" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="57d2751a-33bc-da63-f8e4-350147b1f287">
+      <Execution id="2e98bafe-1dde-4f20-afc4-d06767a87193" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="CarriageReturnLineFeedAndTabAreStructuralWhitespace" />
+    </UnitTest>
+    <UnitTest name="RunAcrossDeltasTrips" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6e450cfb-1745-37d0-cd7f-794d0a2010c0">
+      <Execution id="aa6ffc30-cc59-4dc9-88fa-9065908ee5f7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="RunAcrossDeltasTrips" />
+    </UnitTest>
     <UnitTest name="TripClosesEveryOpenBlockAndNothingFollows" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5e5f47d0-9c06-98e8-b998-fc0c8dd796b1">
-      <Execution id="e966dd68-5d41-4e63-b5ee-b8c5dae3a5eb" />
+      <Execution id="12ff472a-c856-4aa0-b673-b9db1d0e1fe2" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.MessagesToResponsesGuardTests" name="TripClosesEveryOpenBlockAndNothingFollows" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="7492a790-7b8b-552b-c0a0-9e9279c61840" executionId="776d9756-1a0c-42f5-81a6-6a6f5a582503" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="41116ba3-d4ad-b274-565f-4460936f5af1" executionId="4973dad5-53a6-4994-901d-920cc1da8fe2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="a1d63600-c1dc-5055-a6b8-0728058086c5" executionId="6d01cf1f-f899-4ce1-9804-4e66da889d7a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="62a815cb-0673-0057-143f-e7c3e2e4d4bd" executionId="f8092576-b290-47da-b090-38f6d8fde198" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="9f77cb44-2941-9c61-6d4a-03a17c022731" executionId="19727c8a-4e76-4a9a-a767-120ed846b4ce" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="e315bf16-039e-c772-94ee-896730a78a8b" executionId="7d3edadd-85a5-47c7-a3dd-bff047ec8f4c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="57d2751a-33bc-da63-f8e4-350147b1f287" executionId="50149da4-674d-40bf-b7aa-3f967ab6c80c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="e7308a82-7b76-0e3e-d72f-4dbc3da0a01e" executionId="e4f746f1-3b3e-4030-ad9f-94f20c6fb3f4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="6e450cfb-1745-37d0-cd7f-794d0a2010c0" executionId="a0673ed2-ed7b-4590-9dd6-4ad77162f0f7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="788b0554-8f1e-cc7a-263d-45522794b947" executionId="93ccd74e-29d2-4774-b0b2-b9642b4016bb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="5e5f47d0-9c06-98e8-b998-fc0c8dd796b1" executionId="e966dd68-5d41-4e63-b5ee-b8c5dae3a5eb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e315bf16-039e-c772-94ee-896730a78a8b" executionId="664c94f9-5051-4654-b40e-5a00be935d51" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="62a815cb-0673-0057-143f-e7c3e2e4d4bd" executionId="4d536f78-7f14-401d-8c6f-d85c1e44740a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9f77cb44-2941-9c61-6d4a-03a17c022731" executionId="03e22471-659f-4c64-b7ed-79142df8d64d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="41116ba3-d4ad-b274-565f-4460936f5af1" executionId="87c57322-7dbd-4655-96de-9747bdfb0d1f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a1d63600-c1dc-5055-a6b8-0728058086c5" executionId="51c1b5bc-7300-4116-aaf0-2a03fff65b44" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7492a790-7b8b-552b-c0a0-9e9279c61840" executionId="319b7868-d6e2-4515-93e7-64c8af03c9d0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e7308a82-7b76-0e3e-d72f-4dbc3da0a01e" executionId="cac99c67-9a2a-40c6-aae0-c37c274eaf57" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="788b0554-8f1e-cc7a-263d-45522794b947" executionId="fb200df3-5da4-4198-be7a-83d5d92107b6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="57d2751a-33bc-da63-f8e4-350147b1f287" executionId="2e98bafe-1dde-4f20-afc4-d06767a87193" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6e450cfb-1745-37d0-cd7f-794d0a2010c0" executionId="aa6ffc30-cc59-4dc9-88fa-9065908ee5f7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5e5f47d0-9c06-98e8-b998-fc0c8dd796b1" executionId="12ff472a-c856-4aa0-b673-b9db1d0e1fe2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -138,7 +138,7 @@ at Assert.That(stop).IsGreaterThanOrEqualTo(0)</Message>
   <ResultSummary outcome="Failed">
     <Counters total="11" executed="11" passed="6" failed="5" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T04:23:59.6705664">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T04:50:01.02726">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>

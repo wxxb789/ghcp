@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"source-literal-guard.clean","passed":false,"notRun":false,"rule":"","ms":139951,"rules":[],"detail":"source-literal-guard.adapter-count src/Ghcp/Features/CopilotResponsesWire:0 unexpected IOutboundConversationWire implementations: 1"}]}
+{"schema":1,"cases":[{"name":"source-literal-guard.clean","passed":false,"notRun":false,"rule":"","ms":121200,"rules":[],"detail":"source-literal-guard.adapter-count src/Ghcp/Features/CopilotResponsesWire:0 unexpected IOutboundConversationWire implementations: 1"}]}

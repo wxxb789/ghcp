@@ -1,15 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="10dcc07d-34bf-45a7-bfb3-8323a8295f4a" name="lhan@CPC-lhan-AWGGLB 2026-12-25 04:24:29.6253022" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-25T04:24:28.7311605Z" queuing="2026-12-25T04:24:28.7311605Z" start="2026-12-25T04:24:28.7311605Z" finish="2026-12-25T04:24:29.6258707Z" />
-  <TestSettings name="default" id="70a88608-4b85-4553-a9a3-54e90b0bb895">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_04_24_29.6253022" />
+<TestRun id="060d963b-5958-4091-90ac-8fab00917a97" name="lhan@CPC-lhan-AWGGLB 2026-12-25 04:50:30.0486101" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-25T04:50:28.4714362Z" queuing="2026-12-25T04:50:28.4714362Z" start="2026-12-25T04:50:28.4714362Z" finish="2026-12-25T04:50:30.0493791Z" />
+  <TestSettings name="default" id="a9f9f178-7e28-4032-8f02-43e8ca066e65">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_04_50_30.0486101" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="906a6c7d-9d0e-41b4-acd9-66b6acc74a94" testId="b6549a2d-2a49-1037-286c-859b4c3ccf84" testName="MissingCacheDetailsOmitsCacheRead" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0405503" startTime="2026-12-25T04:24:29.1023113+00:00" endTime="2026-12-25T04:24:29.1428616+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="906a6c7d-9d0e-41b4-acd9-66b6acc74a94" />
-    <UnitTestResult executionId="a6fb993d-6ada-4381-ad70-243e76bd4473" testId="695440ed-6822-0309-05f6-03eed7430a09" testName="ZeroCacheWriteIsOmittedAndPositiveIsCarried" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0404889" startTime="2026-12-25T04:24:29.1024271+00:00" endTime="2026-12-25T04:24:29.1429160+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a6fb993d-6ada-4381-ad70-243e76bd4473" />
-    <UnitTestResult executionId="ea790972-c6c7-49c1-84b1-0220e5efc0ff" testId="43a6188a-765f-674a-9f3d-50dc2eba4bd2" testName="AbsentUsageReportsZeros" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0405449" startTime="2026-12-25T04:24:29.1023581+00:00" endTime="2026-12-25T04:24:29.1429030+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ea790972-c6c7-49c1-84b1-0220e5efc0ff" />
-    <UnitTestResult executionId="08f81a48-7059-426f-9486-a0bab9264d9d" testId="040446ae-8eff-da34-10e2-5ddff11b64ee" testName="StreamingStartUsageIsProvisionalAndReasoningTokensStayBehind" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0447374" startTime="2026-12-25T04:24:29.1022837+00:00" endTime="2026-12-25T04:24:29.1470211+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="08f81a48-7059-426f-9486-a0bab9264d9d" />
-    <UnitTestResult executionId="33f37508-0c4e-4ead-af9c-299f4596890b" testId="6a31e45c-1b32-18df-0113-6c354ef83df4" testName="CachedInputSplitsFromInputTokens" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0655724" startTime="2026-12-25T04:24:29.1023841+00:00" endTime="2026-12-25T04:24:29.1679565+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="33f37508-0c4e-4ead-af9c-299f4596890b">
+    <UnitTestResult executionId="d4f5ec00-c407-406b-a034-73ff4ee3a6ce" testId="040446ae-8eff-da34-10e2-5ddff11b64ee" testName="StreamingStartUsageIsProvisionalAndReasoningTokensStayBehind" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0473998" startTime="2026-12-25T04:50:29.3167633+00:00" endTime="2026-12-25T04:50:29.3641631+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d4f5ec00-c407-406b-a034-73ff4ee3a6ce" />
+    <UnitTestResult executionId="4aaa14d7-5479-4f29-a320-a3d5bc2ba57c" testId="b6549a2d-2a49-1037-286c-859b4c3ccf84" testName="MissingCacheDetailsOmitsCacheRead" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0392511" startTime="2026-12-25T04:50:29.3221092+00:00" endTime="2026-12-25T04:50:29.3613603+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4aaa14d7-5479-4f29-a320-a3d5bc2ba57c" />
+    <UnitTestResult executionId="b88145bb-1c84-42cd-bc36-2fdce165aed6" testId="43a6188a-765f-674a-9f3d-50dc2eba4bd2" testName="AbsentUsageReportsZeros" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0446485" startTime="2026-12-25T04:50:29.3167613+00:00" endTime="2026-12-25T04:50:29.3614098+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b88145bb-1c84-42cd-bc36-2fdce165aed6" />
+    <UnitTestResult executionId="d827a46f-9988-4c89-b757-d5c7e7d2e141" testId="695440ed-6822-0309-05f6-03eed7430a09" testName="ZeroCacheWriteIsOmittedAndPositiveIsCarried" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0446325" startTime="2026-12-25T04:50:29.3167646+00:00" endTime="2026-12-25T04:50:29.3613971+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d827a46f-9988-4c89-b757-d5c7e7d2e141" />
+    <UnitTestResult executionId="40d207ed-2c96-4da9-9edc-6f4875628940" testId="6a31e45c-1b32-18df-0113-6c354ef83df4" testName="CachedInputSplitsFromInputTokens" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1044290" startTime="2026-12-25T04:50:29.3217156+00:00" endTime="2026-12-25T04:50:29.4261446+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="40d207ed-2c96-4da9-9edc-6f4875628940">
       <Output>
         <ErrorInfo>
           <Message>AssertionException: Expected to be 60
@@ -23,33 +23,33 @@ at Assert.That(usage.GetProperty("input_tokens").GetDouble()).IsEqualTo(60d)</Me
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="MissingCacheDetailsOmitsCacheRead" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b6549a2d-2a49-1037-286c-859b4c3ccf84">
-      <Execution id="906a6c7d-9d0e-41b4-acd9-66b6acc74a94" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesUsageTests" name="MissingCacheDetailsOmitsCacheRead" />
-    </UnitTest>
-    <UnitTest name="ZeroCacheWriteIsOmittedAndPositiveIsCarried" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="695440ed-6822-0309-05f6-03eed7430a09">
-      <Execution id="a6fb993d-6ada-4381-ad70-243e76bd4473" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesUsageTests" name="ZeroCacheWriteIsOmittedAndPositiveIsCarried" />
-    </UnitTest>
-    <UnitTest name="AbsentUsageReportsZeros" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="43a6188a-765f-674a-9f3d-50dc2eba4bd2">
-      <Execution id="ea790972-c6c7-49c1-84b1-0220e5efc0ff" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesUsageTests" name="AbsentUsageReportsZeros" />
-    </UnitTest>
     <UnitTest name="StreamingStartUsageIsProvisionalAndReasoningTokensStayBehind" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="040446ae-8eff-da34-10e2-5ddff11b64ee">
-      <Execution id="08f81a48-7059-426f-9486-a0bab9264d9d" />
+      <Execution id="d4f5ec00-c407-406b-a034-73ff4ee3a6ce" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesUsageTests" name="StreamingStartUsageIsProvisionalAndReasoningTokensStayBehind" />
     </UnitTest>
+    <UnitTest name="MissingCacheDetailsOmitsCacheRead" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b6549a2d-2a49-1037-286c-859b4c3ccf84">
+      <Execution id="4aaa14d7-5479-4f29-a320-a3d5bc2ba57c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesUsageTests" name="MissingCacheDetailsOmitsCacheRead" />
+    </UnitTest>
+    <UnitTest name="AbsentUsageReportsZeros" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="43a6188a-765f-674a-9f3d-50dc2eba4bd2">
+      <Execution id="b88145bb-1c84-42cd-bc36-2fdce165aed6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesUsageTests" name="AbsentUsageReportsZeros" />
+    </UnitTest>
+    <UnitTest name="ZeroCacheWriteIsOmittedAndPositiveIsCarried" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="695440ed-6822-0309-05f6-03eed7430a09">
+      <Execution id="d827a46f-9988-4c89-b757-d5c7e7d2e141" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesUsageTests" name="ZeroCacheWriteIsOmittedAndPositiveIsCarried" />
+    </UnitTest>
     <UnitTest name="CachedInputSplitsFromInputTokens" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6a31e45c-1b32-18df-0113-6c354ef83df4">
-      <Execution id="33f37508-0c4e-4ead-af9c-299f4596890b" />
+      <Execution id="40d207ed-2c96-4da9-9edc-6f4875628940" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesUsageTests" name="CachedInputSplitsFromInputTokens" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="b6549a2d-2a49-1037-286c-859b4c3ccf84" executionId="906a6c7d-9d0e-41b4-acd9-66b6acc74a94" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="695440ed-6822-0309-05f6-03eed7430a09" executionId="a6fb993d-6ada-4381-ad70-243e76bd4473" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="43a6188a-765f-674a-9f3d-50dc2eba4bd2" executionId="ea790972-c6c7-49c1-84b1-0220e5efc0ff" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="040446ae-8eff-da34-10e2-5ddff11b64ee" executionId="08f81a48-7059-426f-9486-a0bab9264d9d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="6a31e45c-1b32-18df-0113-6c354ef83df4" executionId="33f37508-0c4e-4ead-af9c-299f4596890b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="040446ae-8eff-da34-10e2-5ddff11b64ee" executionId="d4f5ec00-c407-406b-a034-73ff4ee3a6ce" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b6549a2d-2a49-1037-286c-859b4c3ccf84" executionId="4aaa14d7-5479-4f29-a320-a3d5bc2ba57c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="43a6188a-765f-674a-9f3d-50dc2eba4bd2" executionId="b88145bb-1c84-42cd-bc36-2fdce165aed6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="695440ed-6822-0309-05f6-03eed7430a09" executionId="d827a46f-9988-4c89-b757-d5c7e7d2e141" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6a31e45c-1b32-18df-0113-6c354ef83df4" executionId="40d207ed-2c96-4da9-9edc-6f4875628940" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -58,7 +58,7 @@ at Assert.That(usage.GetProperty("input_tokens").GetDouble()).IsEqualTo(60d)</Me
   <ResultSummary outcome="Failed">
     <Counters total="5" executed="5" passed="4" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T04:24:29.6382303">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T04:50:30.0809468">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>

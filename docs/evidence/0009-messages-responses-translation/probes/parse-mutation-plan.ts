@@ -119,7 +119,8 @@ const plan = planned.map(({ area, entry, id }) => {
   const result = recorded.get(id)
   if (result === undefined) throw new Error(`Missing evidence row ${id}`)
   recorded.delete(id)
-  if (result !== 'caught') throw new Error(`Mutation ${id} result must be 'caught', got '${result}'`)
+  // The evidence table records the guard's own word for a red-then-green run.
+  if (result !== 'red') throw new Error(`Mutation ${id} result must be 'red', got '${result}'`)
   return { area, entry, id, result: 'caught' }
 })
 if (recorded.size) throw new Error(`Unplanned evidence ids: ${[...recorded.keys()].join(', ')}`)

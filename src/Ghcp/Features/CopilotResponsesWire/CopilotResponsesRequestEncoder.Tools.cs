@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Kernel.Conversation;
-using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.JsJson;
+using Ghcp.Kernel.JsonRewrite;
 
 namespace Ghcp.Features.CopilotResponsesWire;
 

@@ -30,9 +30,18 @@ public sealed class MessagesToResponsesMutationPlanTests
             string result = entry.GetProperty("result").GetString()!;
             await Assert.That(result is "caught" or "not run").IsTrue().Because($"{id}: {result}");
             notRun += result == "not run" ? 1 : 0;
-            foreach (string suffix in new[] { ".red.txt", ".green.txt" })
+
+            // The guard's v2 layout: a descriptor plus exactly one log kind, TUnit TRX or harness JSON.
+            await Assert.That(File.Exists(Path.Combine(mutations, id + ".json"))).IsTrue().Because(id + ".json");
+            string kind = File.Exists(Path.Combine(mutations, id + ".red.trx")) ? "trx" : "json";
+            await Assert.That(File.Exists(Path.Combine(mutations, id + ".red." + kind)))
+                .IsTrue()
+                .Because($"{id}: no red log of kind {kind}");
+            foreach (string color in new[] { "red", "green" })
             {
-                await Assert.That(File.Exists(Path.Combine(mutations, id + suffix))).IsTrue().Because(id + suffix);
+                await Assert.That(File.Exists(Path.Combine(mutations, $"{id}.{color}.{kind}")))
+                    .IsTrue()
+                    .Because($"{id}.{color}.{kind}");
             }
         }
 

@@ -1,12 +1,12 @@
 {
   "schema": 2,
-  "commit": "3c57b8823949f8f7e7c061dc4fb60fecde54cb53",
+  "commit": "e3b69ccfffbb4fbd80e3a344da48fe88ea3a2fce",
   "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed -- --treenode-filter \"/*/*/MessagesToResponsesRequest*/*\" --report-trx --report-trx-filename m002.red.trx --results-directory docs/evidence/0009-messages-responses-translation/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs",
     "line": 399,
-    "old": "writer.WriteString(\"phase\", phase);",
-    "new": "_ = phase;"
+    "old": "            writer.WriteString(\"phase\", phase);",
+    "new": "            _ = phase;"
   },
   "restored": {
     "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs",

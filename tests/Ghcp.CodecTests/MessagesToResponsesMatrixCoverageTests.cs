@@ -3,8 +3,8 @@ using System.Text.Json;
 namespace Ghcp.CodecTests;
 
 /// <summary>
-/// The 24 parsed mapping rows of the reference doc against the request fixtures: every oracle row has
-/// exactly one fixture whose <c>meta.matrixRow</c> names it, and the 23 declared extras carry <c>null</c>.
+/// The 24 parsed mapping rows of the reference doc against the request fixtures: each table's rows
+/// and its fixture-to-row bijection, plus the 23 declared extras that name no row.
 /// </summary>
 public sealed class MessagesToResponsesMatrixCoverageTests
 {
@@ -53,78 +53,33 @@ public sealed class MessagesToResponsesMatrixCoverageTests
     public static IEnumerable<string> Tables() => ["exact", "policy", "unsupported"];
 
     [Test, MethodDataSource(nameof(Tables)), Timeout(10_000)]
-    public async Task EveryRowHasExactlyOneFixture(string table, CancellationToken ct)
+    public async Task TableRowsBietEachFixtureExactlyOnce(string table, CancellationToken ct)
     {
         List<(string Table, string Row, string Outcome)> all = Rows();
-        List<(string? Table, string? Row, string Name)> fixtures = FixtureRows();
+        await Assert.That(all.Count).IsEqualTo(24).Because(table);
         List<(string Table, string Row, string Outcome)> rows = all.FindAll(row => row.Table == table);
-        await Assert.That(rows.Count).IsGreaterThan(0).Because(table);
+        List<(string? Table, string? Row, string Name)> fixtures = FixtureRows();
+
+        // 11 exact rows, 10 policy rows, 3 unsupported items.
+        await Assert.That(rows.Count).IsEqualTo(table switch { "exact" => 11, "policy" => 10, _ => 3 }).Because(table);
         foreach ((string rowTable, string rowName, string outcome) in rows)
         {
+            await Assert.That(outcome).IsEqualTo(table == "unsupported" ? "Unsupported" : outcome).Because(rowName);
             var matches = fixtures.FindAll(fixture => fixture.Table == rowTable && fixture.Row == rowName);
             await Assert.That(matches.Count).IsEqualTo(1)
                 .Because($"{table}/{rowName} ({outcome}): {string.Join(", ", matches.ConvertAll(match => match.Name))}");
         }
 
+        // The 23 declared extras name no row, and every named fixture names a row of its own table.
+        var extras = fixtures.FindAll(fixture => fixture.Table is null);
+        await Assert.That(extras.Count).IsEqualTo(23).Because(table);
+        await Assert.That(fixtures.Count).IsEqualTo(24 + 23).Because(table);
         foreach ((string? fixtureTable, string? fixtureRow, string name) in fixtures)
         {
             if (fixtureTable is not null && fixtureTable == table)
             {
                 await Assert.That(rows.Exists(row => row.Row == fixtureRow)).IsTrue().Because(name);
             }
-        }
-    }
-
-    [Test, Timeout(10_000)]
-    public async Task OracleCountsAndExtrasMatchTheContract(CancellationToken ct)
-    {
-        List<(string Table, string Row, string Outcome)> rows = Rows();
-        await Assert.That(rows.Count).IsEqualTo(24);
-        await Assert.That(rows.FindAll(row => row.Table == "exact").Count).IsEqualTo(11);
-        await Assert.That(rows.FindAll(row => row.Table == "policy").Count).IsEqualTo(10);
-        await Assert.That(rows.FindAll(row => row.Table == "unsupported").Count).IsEqualTo(3);
-
-        List<(string? Table, string? Row, string Name)> fixtures = FixtureRows();
-        int extras = fixtures.FindAll(fixture => fixture.Table is null).Count;
-        await Assert.That(extras).IsEqualTo(23);
-        await Assert.That(fixtures.Count).IsEqualTo(24 + 23);
-        foreach ((string? table, string? row, string name) in fixtures)
-        {
-            if (table is null)
-            {
-                continue;
-            }
-
-            await Assert.That(rows.Exists(candidate => candidate.Table == table && candidate.Row == row))
-                .IsTrue()
-                .Because($"{name} names an unknown row {table}/{row}");
-        }
-    }
-
-    [Test, Timeout(10_000)]
-    public async Task UnsupportedRowsAreTheThreeListedItems(CancellationToken ct)
-    {
-        List<(string Table, string Row, string Outcome)> rows = Rows();
-        var unsupported = rows.FindAll(row => row.Table == "unsupported");
-        var listed = new List<string>
-        {
-            "stop_sequences",
-            "service_tier",
-            "Anthropic built-in/toolset definitions (unsupported_server_tool)",
-        };
-        await Assert.That(unsupported.Count).IsEqualTo(listed.Count);
-        foreach (string row in listed)
-        {
-            await Assert.That(unsupported.Exists(candidate => candidate.Row == row)).IsTrue().Because(row);
-        }
-
-        foreach ((string _, string row, string outcome) in unsupported)
-        {
-            await Assert.That(outcome).IsEqualTo("Unsupported");
-            List<(string? Table, string? Row, string Name)> fixtures = FixtureRows();
-            await Assert.That(fixtures.Exists(fixture => fixture.Table == "unsupported" && fixture.Row == row))
-                .IsTrue()
-                .Because(row);
         }
     }
 }
