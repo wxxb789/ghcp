@@ -6,8 +6,6 @@ open System.Collections.Generic
 open System.Collections.Immutable
 open System.IO
 open System.Reflection
-open System.Reflection.Metadata
-open System.Reflection.PortableExecutable
 open System.Runtime.Loader
 open System.Text
 open System.Text.Json
@@ -305,9 +303,6 @@ module ProjectCompilation =
 
     let analyzerReference path = AnalyzerFileReference(Path.GetFullPath path, analyzerLoader)
 
-    let private metadataCache = Dictionary<string, struct (string * PortableExecutableReference)>(StringComparer.Ordinal)
-    let private metadataGate = obj()
-
     let private analyzerComponents path =
         let failures = ResizeArray<string>()
         let generators, suppressors =
@@ -326,28 +321,6 @@ module ProjectCompilation =
                           | _ -> () ]
                 generators, suppressors
         generators, suppressors, List.ofSeq failures
-
-    let private requireIdentity path expected identity =
-        if expected <> Some identity then
-            failwithf "metadata reference '%s' changed since the MSBuild query or has no captured identity" path
-
-    let private readMetadataReference path =
-        use stream = File.OpenRead path
-        use pe = new PEReader(stream, PEStreamOptions.LeaveOpen)
-        let reader = pe.GetMetadataReader()
-        let stamp mvid = sprintf "%O/%d/%d" mvid stream.Length (File.GetLastWriteTimeUtc(stream.SafeFileHandle).Ticks)
-        let identity = stamp (reader.GetGuid(reader.GetModuleDefinition().Mvid))
-        lock metadataGate (fun () ->
-            match metadataCache.TryGetValue path with
-            | true, struct (cachedIdentity, _) when cachedIdentity = identity -> ()
-            | _ ->
-                stream.Position <- 0L
-                let metadata = AssemblyMetadata.CreateFromStream(stream, PEStreamOptions.LeaveOpen ||| PEStreamOptions.PrefetchMetadata)
-                if stamp (metadata.GetModules().[0].GetModuleVersionId()) <> identity then
-                    metadata.Dispose()
-                    failwithf "metadata reference '%s' changed while it was being read" path
-                metadataCache.[path] <- struct (identity, metadata.GetReference(filePath = path)))
-        identity
 
     type private CompiledProject =
         { Compilation: CSharpCompilation
@@ -483,11 +456,7 @@ module ProjectCompilation =
             match reference with
             | Project(dependency, aliases) -> references.Add(dependency.ToMetadataReference(aliases = ImmutableArray.CreateRange aliases))
             | Metadata(path, identity, aliases) ->
-                let reference =
-                    lock metadataGate (fun () ->
-                        match metadataCache.TryGetValue path with
-                        | true, struct (cachedIdentity, reference) when cachedIdentity = identity -> reference
-                        | _ -> failwithf "metadata reference '%s' has no cached identity %s" path identity)
+                let reference = MetadataReferences.reference path identity
                 references.Add(if aliases.IsEmpty then reference else reference.WithAliases aliases)
             | Unresolved(_, Some source) -> report "SCAN.host" project.RelativePath (sprintf "project reference '%s' has no scanned compilation" source)
             | Unresolved(path, None) -> report "SCAN.host" project.RelativePath (sprintf "ProjectReference '%s' lacks MSBuildSourceProjectFile" path)
@@ -656,9 +625,9 @@ module ProjectCompilation =
           MetadataInputs: ConcurrentDictionary<string, Lazy<string>> }
 
     let private readScanMetadata (reads: ScanReads) path expected =
-        let identity = reads.MetadataInputs.GetOrAdd(path, fun key -> lazy (readMetadataReference key)).Value
+        let identity = reads.MetadataInputs.GetOrAdd(path, fun key -> lazy (MetadataReferences.read key)).Value
         // A cell's stale expectation must not poison the shared disk observation.
-        requireIdentity path expected identity
+        MetadataReferences.require path expected identity
         identity
 
     let private readScanFile (reads: ScanReads) path =

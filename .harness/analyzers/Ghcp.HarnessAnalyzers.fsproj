@@ -40,6 +40,7 @@
     <Compile Include="ParsedTextProducers.fs" />
     <Compile Include="HostMemory.fs" />
     <Compile Include="FindingJson.fs" />
+    <Compile Include="MetadataReferences.fs" />
     <Compile Include="ProjectCompilation.fs" />
     <Compile Include="FixtureCompilation.fs" />
     <Compile Include="RuleOperations.fs" />
