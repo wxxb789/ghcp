@@ -1,11 +1,11 @@
 using System.Text;
 using System.Text.Json;
+using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.WireSelection;
-using Ghcp.Kernel.ProxyErrors;
-using Ghcp.Features.GenerativePipeline;
 using Ghcp.Kernel.Conversation;
+using Ghcp.Kernel.ProxyErrors;
 
 namespace Ghcp.CodecTests;
 
