@@ -4,6 +4,7 @@
   "bunVersion": "1.5.0",
   "normalization": {
     "chatTokenField": "max_tokens -> max_completion_tokens",
+    "interactionId": "x-interaction-id -> trace-fixture-1",
     "generatedIds": "resp_/msg_/fc_/ctc_ <24hex> -> <prefix>_fixture_<n>; created_at -> 1700000000"
   },
   "files": [
@@ -245,7 +246,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/context-management-empty.meta.json",
-      "sha256": "4fd05dc396965b7a44756fe03d3436c6ef10bb841fac5b6e8450171373e66a1b"
+      "sha256": "acc9cdb3896c88c0e2230a464a76b542a39f60d386f028a2d5804fc7dbf218fa"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/service-tier.in.json",
@@ -281,7 +282,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/client-metadata.meta.json",
-      "sha256": "6419a759a7fd5c8637f35c5609a0a1f17357444525c678e90ac5bd3ebbe561c7"
+      "sha256": "f024b6550397dae7ef289aa59a5d457269d15c98f94fca1f4819d13bb040dd27"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/prompt-cache-key.in.json",
@@ -301,7 +302,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/prompt-cache-key.meta.json",
-      "sha256": "d2fcda4a947296e620ff272988efff377154f486d5b96d0434584a32d590b674"
+      "sha256": "60365e6c0190a78290e64a789d908e77416ff1ad5226e62112e8f9c091cb5813"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/stream-options-include-obfuscation.in.json",
@@ -321,7 +322,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/stream-options-include-obfuscation.meta.json",
-      "sha256": "9e7b19ed2f8e5a8746384655923b4a0dd50ac479942dc03427013e35d3fbd8a8"
+      "sha256": "079ea200ab406a6af59210969f455dab31a0abee81fad40e4da7fdfa7024a1a1"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/stream-options-unknown-key.in.json",
@@ -357,7 +358,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/reasoning-summary.meta.json",
-      "sha256": "d1b176cee5297f436ff21a24a67e79ace1e67a8b051f20f83db93f63a89d275c"
+      "sha256": "de1cdd9c88ab69df85e85bc3eb48a8c91e961fa2679f35a53dff9972751c9f7e"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/reasoning-generate-summary.in.json",
@@ -377,7 +378,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/reasoning-generate-summary.meta.json",
-      "sha256": "fa0ce1d8d156cb24de77cd5a71a20d39a1a5d9024f4f97396ca05de285e723a4"
+      "sha256": "e029d6ba6777d01f9398a61941dc3618d1f8c51551b8d8c21eeafd1b044c70a2"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/reasoning-unknown-key.in.json",
@@ -413,7 +414,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/include-encrypted-content.meta.json",
-      "sha256": "5b11ef481e000a8de2d47cdd5067ac2682f93e8bb1be8aa17fd752c1cba83b41"
+      "sha256": "72536e9806dd8e24d3ec11074edb15824b10501720f7d2a9552fcb5585c4c0be"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/include-other.in.json",
@@ -449,7 +450,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-verbosity.meta.json",
-      "sha256": "c0ff63df7d682288d67a6ec70fe616ccd2d0ac0efa36bc2270f5fa8a9b22c344"
+      "sha256": "ef2d8bf9cde47f93b4255f8afe8da59dcded7d87382b56e18c970f26d9377f8b"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-unknown-key.in.json",
@@ -497,7 +498,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/metadata-echo.meta.json",
-      "sha256": "454c03af2ff98c84784c570020faa819671210b9ec676b4528aa8afde060e814"
+      "sha256": "eabb018cd2492a93a82124061d6916a8cd7abfec973b3435633b2cb37cffec2b"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/user-forwarded.in.json",
@@ -513,7 +514,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/user-forwarded.meta.json",
-      "sha256": "7354e5e30743b1eff6757d3980c376116e97123beb55b4393a70371975069a41"
+      "sha256": "1b458b13faa5f47194d7a64ae8fc729a18f353e5cb518aaec88ca9543fd83916"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/temperature-top-p.in.json",
@@ -529,7 +530,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/temperature-top-p.meta.json",
-      "sha256": "4fcd9379a15c349800157b5475df631919e27574886fe0302b9b2995670faa2a"
+      "sha256": "ff61f737a1b9cb441e5708211aff4aa3c4c09a2b210515a12320aeacd095a2d2"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/max-output-tokens-value.in.json",
@@ -545,7 +546,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/max-output-tokens-value.meta.json",
-      "sha256": "bff8eb2f616adb04e0146d02bc44b61fb8851ec1e86da4e6fef025a50b6517ee"
+      "sha256": "cae25bf4f4f77d18b7b3abd76473ffdc46ee1860fd54d386032da30680fb1408"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/max-output-tokens-absent.in.json",
@@ -561,7 +562,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/max-output-tokens-absent.meta.json",
-      "sha256": "79979f7eebe738c9e8b8f957cb266e71827a2bc711c84ce48d80605d886d23ee"
+      "sha256": "1a7dfe5e4942c9b50a7a84f5af9922b6044aca7939aa29ee1d0da409a1ee47ec"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/max-output-tokens-null.in.json",
@@ -577,7 +578,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/max-output-tokens-null.meta.json",
-      "sha256": "eb94bf17a005bdb8f4a437ee6e6122b9cf18df5c37b0131fd329e2594a5c584d"
+      "sha256": "0a38a78f21156118e745aa936f1c2c9cb328351a86a2616b37a76f0d1105ef4a"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/parallel-tool-calls-false.in.json",
@@ -593,7 +594,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/parallel-tool-calls-false.meta.json",
-      "sha256": "be879dbfb81b5a0dd71e07b802d2df107c3c562fe3205913b310049a041fff40"
+      "sha256": "5ed26b6f4ec7d39fd37c0bd7b81509befb1a825269d6a8ea30e8545cb80096de"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/stream-null.in.json",
@@ -609,7 +610,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/stream-null.meta.json",
-      "sha256": "d9f2426ddaedf04bf54380b49fd2175e10d87d893fcc2a09e81e6f9d23800123"
+      "sha256": "a6b55682b57890cfe4a4fc4e02dce19e193ef1a3778219eda1d406265a434e4e"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/model-resolved-writeback.in.json",
@@ -625,7 +626,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/model-resolved-writeback.meta.json",
-      "sha256": "8cb163c4dd717614223610a12133738c97c738dd902a7c48eec6db6cec328470"
+      "sha256": "30d5885519478df4e09321dbb16dd1803a6ec02201231c88a229cfc0bbda0d8a"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/effort-advertised.in.json",
@@ -641,7 +642,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/effort-advertised.meta.json",
-      "sha256": "9fa7d4bf35de62d94b8c5ff9cf685864b7517e44d49cb731d66724b7a3c16c4b"
+      "sha256": "531412b46cfdb0c7f054585432eff94f8eeb0fd6d2863684dd5d4d10006b8b08"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/effort-clamped.in.json",
@@ -661,7 +662,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/effort-clamped.meta.json",
-      "sha256": "6b082130367c2bcd0addcbcb8617968ebc58563b8e1dd62d68050124dfa5a460"
+      "sha256": "e8e1c4156f82df80eee98e41fc2e053dcd643edf7aae91e8a03e899ae8f9cfb6"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/effort-unadvertised.in.json",
@@ -693,7 +694,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/effort-none-advertised.meta.json",
-      "sha256": "068b15df436d26246b036076c619dda7383c766a62e06a72cccf2e38e219d73c"
+      "sha256": "edc0966a22b933dfbe2b252b37c98b4a039d3e56a65156c51144986eae8691b2"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/effort-grok-none.in.json",
@@ -713,7 +714,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/effort-grok-none.meta.json",
-      "sha256": "f3991ba1e4b4f1e1a6733f0a261d4b3910e174b97ed242d7b837e4b49cbab281"
+      "sha256": "1b89a0538d1f900417fcd8c63759899983ebd3b3cc2156860e193ac7087986cd"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/unsupported-tool-calls.in.json",
@@ -841,7 +842,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/json-object-without-structured-outputs.meta.json",
-      "sha256": "1223ef9484aebde5343d70965867cc89379f186e01abebf25bb9683375267ac6"
+      "sha256": "024b4cb991d004a7753a75ccba2467a870d07b15b976c3bd2ba704f670677099"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-format-text.in.json",
@@ -857,7 +858,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-format-text.meta.json",
-      "sha256": "d2f2861f672864ce87e5d7d646c0cd200978c69be6fa0f07dd2ec0a905d5d655"
+      "sha256": "409f8f9928ea898a0deab3e70ec3a16d253120a459198af2c77cf2fce029e379"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-format-json-object.in.json",
@@ -873,7 +874,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-format-json-object.meta.json",
-      "sha256": "0ccf68afe2358539aaef9cdbfed2d9dd1766d2e624cfd55d945d4a0a29dc01c6"
+      "sha256": "b509a6b2ae3193c8f740d3dd5388721af23bfbf0d1e486f4e0890e07b44f4824"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-format-json-schema.in.json",
@@ -889,7 +890,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-format-json-schema.meta.json",
-      "sha256": "92ee78b3d4a63a7828b88d05f00371086926932ec09e0bceb3ba0511a0ef4cc2"
+      "sha256": "b55c6698193cdc6ebecbb22d655ab230ca29c1ded59603896c88f5137e8c1a9f"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-format-json-schema-description-strict.in.json",
@@ -905,7 +906,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-format-json-schema-description-strict.meta.json",
-      "sha256": "5250292cf4c1e6fdef3486417860c1d050b90e84f9510fd6d5c267ae4b4cad3d"
+      "sha256": "9415c0d06e0275ea2c8c131244ce6bcfad42be0466010134ef7d7f9e450f3b5b"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/text-format-json-schema-missing-name.in.json",
@@ -953,7 +954,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/input-absent.meta.json",
-      "sha256": "7344d456a9104ff8729230c2014cb6eae5f7760c9d46891db91be9d14b43cbbc"
+      "sha256": "1b2360a2ce9622b2d14b6816b321e90502fa5e43da9d5807134358adaeaeb21f"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/input-string.in.json",
@@ -969,7 +970,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/input-string.meta.json",
-      "sha256": "d87fbb27820f70ba153271a4049472dc202e0a8076536121a63bd93d5de7d42a"
+      "sha256": "68f5aaf4fb98b6c0dcf6a6af7b048a6a5139259b501cecbfb2c995b7440db640"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/subagent-marker-stripped.in.json",
@@ -985,7 +986,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/subagent-marker-stripped.meta.json",
-      "sha256": "715e8cbf1efe3bcc024d4dc7bfd69f06e91bbca7b7eb94c7424bbaf614bd0d38"
+      "sha256": "d751dc6746501fdf14dd5d25e465bdffe88fa96c2f7aa1acbe820252a3a76aab"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/subagent-marker-headers.in.json",
@@ -1001,7 +1002,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/subagent-marker-headers.meta.json",
-      "sha256": "e6fd787656bcdfa2c9e4995c0e92371cf3bbe8542a6feadd5bef24ffc792b481"
+      "sha256": "5b936bdea7478ae54a8997ef87937f10ea4f225b4d44093ed362b514b8950089"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-text.in.json",
@@ -1017,7 +1018,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-text.meta.json",
-      "sha256": "f5ba32fa11930bd03f6455bdb4d10445384f5ca7d1be9abed9a1429e32770a8d"
+      "sha256": "38aff405fb2ba5077b59ce80aa750c8b19d1db07e556cd452eabb1bfd4cccddc"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-content-blocks.in.json",
@@ -1033,7 +1034,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-content-blocks.meta.json",
-      "sha256": "68ffed87f131ee38bf1831e31f5c6f2787c9d55cbfd4500387e7b90c2075b3dd"
+      "sha256": "c8befa4c5cf4e823842e8761a470c10e4bb4386267465e615dfc05a4caf91d3b"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-empty-content.in.json",
@@ -1049,7 +1050,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-empty-content.meta.json",
-      "sha256": "0fd7f058bff082af8efe61fda4d77bbac65f5b0096c6088c61ceccf253e4d350"
+      "sha256": "e66d3d4e0da0a790bc7bf443ec38e7d458437dc7dbdd9d00b4479795ed63f78f"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-status-in-progress.in.json",
@@ -1101,7 +1102,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-status-other.meta.json",
-      "sha256": "63cde3ef812c414d122f192ae17e267a80b875b19d138df08abd1259ba242a1f"
+      "sha256": "fcf723dcd09e86c43b6b23dca9311e75ce336a7aadc81cbf05435744961780c5"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-id.in.json",
@@ -1121,7 +1122,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-id.meta.json",
-      "sha256": "3137e921f5f164edeb2e0dcf315591f6c0b135446432abfeee39ca4d11926319"
+      "sha256": "4f453fc31ed1b9d7c417634085d0c73d3ce7629e4e509b9e0253ab173d6863f8"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-annotations-logprobs.in.json",
@@ -1141,7 +1142,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-annotations-logprobs.meta.json",
-      "sha256": "2324730737ff993cbceb6985e00e33eda96837c1bb65e4ce343d0a687d5b5185"
+      "sha256": "caef6d12c396693249c61f45db31e55af7d60791c0c06136d46cc1050b64e594"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-phase-assistant.in.json",
@@ -1157,7 +1158,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-phase-assistant.meta.json",
-      "sha256": "8c0986bb3bb0ce32dcc75ac3e9ef7aff76c6052c151da552ba9cbec84c37b15d"
+      "sha256": "cf2ee0d3ec3f7c36293412e4a0e10415a514ad3a46513610a95d32204b1d17d8"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-phase-user.in.json",
@@ -1177,7 +1178,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-phase-user.meta.json",
-      "sha256": "722936fddc1703c2288b7e73f5ef11dab40f48b18e443461a55d81a8a87984a1"
+      "sha256": "799997676260bf545991eceac51a2cfde86a131da0f9295a7170383ec51d5c03"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-role-developer.in.json",
@@ -1193,7 +1194,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-role-developer.meta.json",
-      "sha256": "084bb7a3a1ba7799287283bc0e3c78d9d7543fd54f173eade13117c19a3188c2"
+      "sha256": "11647649e606aebe796189a33d460e3e2bea67fde602fbb17b0042dae6d6b300"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-role-system.in.json",
@@ -1209,7 +1210,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-role-system.meta.json",
-      "sha256": "0ccfe47a9c4cc1c99086ae5c93d4e506db302812cb2d643cc4a3431f1ef5a57d"
+      "sha256": "d1b7d54d181521f20cdfd4c871ff7f077363947d7eb3d2d076cf9e6006e90d9a"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-refusal.in.json",
@@ -1229,7 +1230,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-refusal.meta.json",
-      "sha256": "4d798f4a414d3829b06427126f30f56db915c0d926b25279129775618449c31b"
+      "sha256": "02e24984a43ef27137e15c870718fcfacff571a9c7f7ae19f1e89ee328bcc317"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/message-unknown-key.in.json",
@@ -1261,7 +1262,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/image-data-url.meta.json",
-      "sha256": "a38133185f5a307bfd26a4d0bdb9e5610822d473115c9c4bc0a12188302447a7"
+      "sha256": "440301b6aa51e2d561232e7a6ba51e25ffc7b3d3702cb9f3c8ca2db58ff10adc"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/image-http-url.in.json",
@@ -1277,7 +1278,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/image-http-url.meta.json",
-      "sha256": "24814ba300799ce52544a14bba8fbd2cd62adcb7da5cdaf1e7451e975f7c4f28"
+      "sha256": "f62eb5e9e3073c972b4848dd78ea722af23f06e25f333679650f900fa24ff868"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/image-file-id.in.json",
@@ -1325,7 +1326,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/image-detail-carried.meta.json",
-      "sha256": "c95a1ee8a814c2556234a6e1ad137246a3a4a8c667301e7b05f5c7ef38024057"
+      "sha256": "23238bb9331773fa40c3ea875b9573b1d95555d7c8fbd1659b1d0f30b2d50a6f"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/image-detail-original-400.in.json",
@@ -1361,7 +1362,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/image-breakpoint.meta.json",
-      "sha256": "bdad12a51c4ca3867c4678a27ba69a02461b4055f904cfacfe7fa58f44539382"
+      "sha256": "b663254cf33a8507a12bebe91e4e6d65418ae085e08e31f99ef289dc8caf5325"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/image-breakpoint-bad-mode.in.json",
@@ -1445,7 +1446,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-call.meta.json",
-      "sha256": "807daa289f2beaff90bdd6458847b160ad0c2ebc752810bb4ce56bf89be681fb"
+      "sha256": "a98e66746172bcaf3993c16da050a837e1d65560212cd87d51f84eacbc6c56ae"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-call-arguments-invalid-json.in.json",
@@ -1525,7 +1526,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/custom-tool-call.meta.json",
-      "sha256": "2a0d3aff98eaf12c9ad9dea8b3c259561be1f1bc395a3fbb087bf70dee008657"
+      "sha256": "e4e80cde24cc2902f114ff12095cff07f3a8595ded47ac890f036fbd8d734e66"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-call-output.in.json",
@@ -1545,7 +1546,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-call-output.meta.json",
-      "sha256": "104ce1576e326465b0eae0b4c44f4b43ebb2a01f9b41ea7d403826673728003a"
+      "sha256": "0c20ea249dc2e64c10a679ab50b68b2cc4082bf099b2dbabdb09994eef353664"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-call-output-blocks.in.json",
@@ -1565,7 +1566,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-call-output-blocks.meta.json",
-      "sha256": "e6ac3a241f890f9f72093686d8ff9fffc6821ae576fff6d62b4e1833022c9365"
+      "sha256": "f6e524fd33245a2abe85ff50be0df02fc36515791cd1b11153b9cf1d1b6d90a6"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/output-orphan.in.json",
@@ -1661,7 +1662,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/custom-tool-call-output.meta.json",
-      "sha256": "a6aaa50d9c7e3d2e340c69ae4326d7058ba347b1ef9dc896778487116b355dd1"
+      "sha256": "1ab889264251f400fa1b9a3ebdfb3fab8a46b55d18ef49b6972594396e18643e"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/reasoning-plain.in.json",
@@ -1681,7 +1682,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/reasoning-plain.meta.json",
-      "sha256": "78f841a570d67c69d075ea93aae2fefca1a6af1ec735ec206277488bfc70153f"
+      "sha256": "f9af78dadfc4fbab327df9996ab6a651a0e0bb12b9b7255f6622c1a0ad7085b0"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/reasoning-encrypted.in.json",
@@ -1761,7 +1762,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/instructions-string.meta.json",
-      "sha256": "afe1d8d4794cd5f5729b5e8ee6ac88aab834c115a4785ad396bae150ff0a7e3a"
+      "sha256": "bcc49f32bd4e2b3c3606097b2c11e47e8121ad39f7f86fb78af84d2e2b50f2ef"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/instructions-empty.in.json",
@@ -1777,7 +1778,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/instructions-empty.meta.json",
-      "sha256": "3943e04fdf9d6a28f52a4629ee5db924d5d264e5f50d6c1f7f5e6147e7910e05"
+      "sha256": "1fc39c38c3f733273815b81a949bec10da5c0c4a1cf60426e3dd9b7433e672f9"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/unresolved-calls-at-end.in.json",
@@ -1841,7 +1842,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/parallel-batch-roundtrip.meta.json",
-      "sha256": "79d1458ad1da336a4882f0e31806e415fe96178062eb91af536ad0c65950795c"
+      "sha256": "eed489802b4cd7b5954fc80bd0cb7466a76e3b45f3633df10780cab157ebb30e"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-result-ordering.in.json",
@@ -1857,7 +1858,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-result-ordering.meta.json",
-      "sha256": "e8724623748b18adfdb2a55c326ea20d32da03e8a1f98339c323b5c2d34f3aa2"
+      "sha256": "9eb99ada859128bea2e0ed7ba9367525db9aef2609f91b8e142d04999c72ac54"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/unsupported-message-role.in.json",
@@ -1889,7 +1890,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tools-absent.meta.json",
-      "sha256": "04240e30c6c7a1d041d4521c38bbd3391fba6a960dcd6176000181b93ac0be33"
+      "sha256": "46bed4e9e314264553ed4dbdeaa68dc600f27b34d7c8aa3da2f9af49f7be9d57"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool.in.json",
@@ -1909,7 +1910,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool.meta.json",
-      "sha256": "8c913bca02e40b860485b9495bcaa3ab2fed2c30193e7b149e5ead5ce06a46fe"
+      "sha256": "636b6e4590d49d2559698d6fa80c485da046bdb3c291e77b80461a27a21a8eca"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-strict-omitted.in.json",
@@ -1929,7 +1930,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-strict-omitted.meta.json",
-      "sha256": "ffe29d4d9245ed8956d979f95fc6c2a3adec2586d8ad182737826899bac08c41"
+      "sha256": "f8f0881e0ea4b1d6fc8eac640385c614a62cbaa6c484f130008bfd2814fd3ca0"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-strict-true.in.json",
@@ -1945,7 +1946,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-strict-true.meta.json",
-      "sha256": "83f69d574db29fb24afc6d9cc314e22fa55fb3f5ab26a82b28f21b17dcf0242d"
+      "sha256": "8ac4b0596031ddf8dff9ee920312327021cd64b58500e3165e977b766b7778ec"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-strict-false.in.json",
@@ -1961,7 +1962,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-strict-false.meta.json",
-      "sha256": "04a565b086e2c9ba9cfa6dde5c4d3e4813d1e0aed2047e26524a3e2c49b00d28"
+      "sha256": "b8c2986c10843efc38d63e5f1bebe75b6e309d35b7a73397418bfe30a24dc60a"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-parameters-absent-default.in.json",
@@ -1981,7 +1982,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-parameters-absent-default.meta.json",
-      "sha256": "b6a127ab4a279e128f311ce15acd604bee73d24af8a65a08119a754b31c7b6c9"
+      "sha256": "c8b73146250c764a39348074c39443cacf38c4c953135b8425a24335a91481c8"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-schema-verbatim.in.json",
@@ -2001,7 +2002,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-schema-verbatim.meta.json",
-      "sha256": "4d699e1218f403cc44afe8e78ba7a06f9855707b69c3649534d404007cfe1f3b"
+      "sha256": "755980298be06e9261e7bbbb3e45266c29dd17ef98f927bfe49ee1bff13b1e14"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-description.in.json",
@@ -2053,7 +2054,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/function-tool-namespace-alias.meta.json",
-      "sha256": "3bb9a60ee5fa03646440eab5dc1794b23b342df7f353a6df07b57e0bf76e6dbc"
+      "sha256": "85a2c83b9164b2ab526960a7d335fd961ddee15d2f4bca39dff739643cc743c7"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/alias-sanitize-64-bound.in.json",
@@ -2073,7 +2074,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/alias-sanitize-64-bound.meta.json",
-      "sha256": "b3909e543a9fe1a69928f99f0d270c5518b42ccfd8145d49d0f27ec4e099e1fd"
+      "sha256": "2750df7209e841fabc71f3c5b3b3d89d75096c0500ab34c47f7b5c0c1f3e48cd"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/alias-collision-second-hash.in.json",
@@ -2089,7 +2090,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/alias-collision-second-hash.meta.json",
-      "sha256": "71aea2bf213b886269f850731c43e18b5533ef60e67b7a1e36664cf486d44068"
+      "sha256": "01fd13de483cb75e00208b242e97bcf20d5a846f0f8df8d843ab99053b4e4591"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/custom-tool-text.in.json",
@@ -2105,7 +2106,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/custom-tool-text.meta.json",
-      "sha256": "76997b39d6cdc0eeae5c73c116be02a95bba4e4c76c6de7c9516a2360e07951c"
+      "sha256": "2b38ffd9f1372b7501ffa977a0297bfa7be16b102a21151415f793a8b8382e9f"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/custom-tool-apply-patch-grammar.in.json",
@@ -2125,7 +2126,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/custom-tool-apply-patch-grammar.meta.json",
-      "sha256": "45827aace26766fc9e0eadcb070df0d02e3d1da3a733b660a31af994be39f70d"
+      "sha256": "e282e51590b481007edd89480bd1f3caed1117ebff82647918f2aa4c43794936"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/custom-tool-apply-patch-grammar-disabled.in.json",
@@ -2189,7 +2190,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/custom-tool-format-text.meta.json",
-      "sha256": "9cee996945aec3e0bccb292b45962bb637b05e6bc3128f5eb887ee7e11d36493"
+      "sha256": "dcd8cb6abc2015a832a661fcc59fa266f292dfb614e9da2c784fccc74fbb2ce0"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/hosted-tool.in.json",
@@ -2241,7 +2242,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-absent.meta.json",
-      "sha256": "39ce117a6455ad7b8b40c4a6087e5b411f5c8335733c38c31a01a2c6354bffed"
+      "sha256": "9deb201c08b4f532d6debd1b5fbe24a3c619374b74fc3f73572969cdc3c09587"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-none.in.json",
@@ -2261,7 +2262,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-none.meta.json",
-      "sha256": "510d3c7fb30d21b7e3b0cc55a1d02c2b8460154d8bf34e4bb12d3263e275aa40"
+      "sha256": "231c0c00a2da96bd5821ebbedc78d3115e3db6bc27d91802cd6213d6e904f138"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-auto.in.json",
@@ -2281,7 +2282,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-auto.meta.json",
-      "sha256": "153bd31d4d14bf31b7c6fbb2c3c2181806e77eaf88b5368231c1340f4568bf0f"
+      "sha256": "da0869b275f6024c2aaf9ec487c43e38a6cee2dacb218f9c479fcf77074d3091"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-required.in.json",
@@ -2301,7 +2302,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-required.meta.json",
-      "sha256": "e8b88b2c3e7cb7027bd837e940d487f0c771f12aa1c9bc50b78929e65eb180d4"
+      "sha256": "fcf26a6d8cf53a7a979d0629c6065813d31ea82d2f77d48f9958cc847d94564d"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-invalid-string.in.json",
@@ -2337,7 +2338,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-function-named.meta.json",
-      "sha256": "8fc8a1195f9a7ef4db44fd83423feb629b0501b45910862f6ce468e5fd6398b1"
+      "sha256": "a0a6dc272ee2f783f987514b4c96fda1abbe525f96b9adf9a9384ba5e9d2c1a6"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-custom-named.in.json",
@@ -2353,7 +2354,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-custom-named.meta.json",
-      "sha256": "d8b94fffd48d82d903b964190cd9314bf7979408d36149902ca65b62980d2f9e"
+      "sha256": "7fb114496eb2f4502579dc3440995899878d26e804fa8175605f050972f06e35"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-function-apply-patch-custom-fallback.in.json",
@@ -2369,7 +2370,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-function-apply-patch-custom-fallback.meta.json",
-      "sha256": "ad16eca37cbc53a269bca33f3f0cfb69f571fcea1074ee2be393f4c12e3901e5"
+      "sha256": "ce225efdfee6fce44857a20a9318772cde2261ceafbf699750b65fd831a25db7"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-undeclared.in.json",
@@ -2421,7 +2422,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-allowed-tools-auto.meta.json",
-      "sha256": "82c10990dd410f392a296f63f1c8343e4628fcbcb7ede43a2abf75d64cf490de"
+      "sha256": "d2fb9fd225d44259600b86f365525e90f9b7eaafdd2703bd392d04295bcdc6b0"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-allowed-tools-required.in.json",
@@ -2441,7 +2442,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-allowed-tools-required.meta.json",
-      "sha256": "926fbebff9bfcdc15f45c9fac203fb8d8880f42ec1dc2c0063d3c3b26c80cad4"
+      "sha256": "bf62ade20a4b5cba47780b4736375f798501a077fcda3906979f97df559c3d13"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-allowed-tools-empty.in.json",
@@ -2505,7 +2506,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-apply-patch-object.meta.json",
-      "sha256": "3d24ff66d66816ee11d9ee2af3667e4bdebdb8b19a9af6723a6681956f31b322"
+      "sha256": "6a20a21742c1196be0b5c1240188540eadbd04baa4e045cccea614214f133f02"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/tool-choice-apply-patch-without-shim.in.json",
@@ -2569,7 +2570,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/historical-tool-descriptor.meta.json",
-      "sha256": "f8367edab9f2ddd4507a9bebac0f0bb266e3cabe561959f2f9bc88b45e5e3c65"
+      "sha256": "2c4fab020063056e7d83e45dcb3f408deba0c213bd4129c9f2bbc4749a4fe978"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/invalid-tool-schema.in.json",

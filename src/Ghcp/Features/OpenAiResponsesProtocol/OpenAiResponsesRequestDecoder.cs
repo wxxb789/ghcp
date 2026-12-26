@@ -2,7 +2,6 @@ using System.Buffers;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.CopilotRequestHeaders;
-using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsJson;
@@ -83,14 +82,13 @@ public static partial class OpenAiResponsesRequestDecoder
         string? instructions = StripInstructions(root, ref marker);
         PreparedInput input = PrepareInput(root, ref marker);
         string? modelId = resolvedModel;
-        CopilotModel model = profile.Model!;
 
         ValidatePayloadIntent(root, effects);
 
-        ParsedTools parsedTools = ParseToolDeclarations(root, model, modelId, useFunctionApplyPatch, effects);
+        ParsedTools parsedTools = ParseToolDeclarations(root, profile, modelId, useFunctionApplyPatch, effects);
         List<ParsedItem> items = ParseInputItems(input, facts, ref marker);
         AddHistoricalDescriptors(items, parsedTools.ByKey);
-        ValidateModelCapabilities(root, model, modelId, parsedTools, items);
+        ValidateModelCapabilities(root, profile, modelId, parsedTools, items);
         AliasRegistry aliases = CreateAliasRegistry(parsedTools.ByKey);
         ToolChoiceResult toolChoice = TranslateToolChoice(
             root.FindProperty("tool_choice"), parsedTools.ByKey, aliases, useFunctionApplyPatch);
@@ -99,7 +97,7 @@ public static partial class OpenAiResponsesRequestDecoder
         string? effort = effectiveEffort;
         if (!string.IsNullOrEmpty(effort))
         {
-            IReadOnlyList<string>? advertised = model.Capabilities?.Supports?.ReasoningEffort;
+            IReadOnlyList<string>? advertised = profile.AdvertisedReasoningEffort;
             if (advertised is null || !advertised.Contains(effort, StringComparer.Ordinal))
             {
                 throw TranslationFail(
@@ -108,9 +106,9 @@ public static partial class OpenAiResponsesRequestDecoder
             }
         }
 
-        ConversationOutputFormat? outputFormat = ResponseFormatFor(root, model, modelId);
+        ConversationOutputFormat? outputFormat = ResponseFormatFor(root, profile, modelId);
 
-        double? maxOutputTokens = ResolveMaxOutputTokens(root, model);
+        double? maxOutputTokens = ResolveMaxOutputTokens(root, profile);
         bool? stream = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.True } ? true
             : root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.False } ? false
             : null;
@@ -328,7 +326,7 @@ public static partial class OpenAiResponsesRequestDecoder
         }
     }
 
-    private static ConversationOutputFormat? ResponseFormatFor(JsonRewriteNode root, CopilotModel model, string modelId)
+    private static ConversationOutputFormat? ResponseFormatFor(JsonRewriteNode root, ModelProfile model, string modelId)
     {
         JsonRewriteNode? text = root.FindProperty("text");
         if (text is not { Kind: JsonRewriteNodeKind.ObjectValue })
@@ -364,7 +362,7 @@ public static partial class OpenAiResponsesRequestDecoder
             throw TranslationFail("unsupported_structured_output", $"text.format.type={type} is not supported by Chat.");
         }
 
-        if (model.Capabilities?.Supports?.StructuredOutputs != true)
+        if (model.AdvertisesStructuredOutputs != true)
         {
             throw TranslationFail(
                 "unsupported_structured_output",
@@ -404,7 +402,7 @@ public static partial class OpenAiResponsesRequestDecoder
             strict);
     }
 
-    private static double? ResolveMaxOutputTokens(JsonRewriteNode root, CopilotModel model)
+    private static double? ResolveMaxOutputTokens(JsonRewriteNode root, ModelProfile model)
     {
         JsonRewriteNode? node = root.FindProperty("max_output_tokens");
         if (node is not null)
@@ -412,8 +410,7 @@ public static partial class OpenAiResponsesRequestDecoder
             return node.Kind == JsonRewriteNodeKind.Number && node.TryGetNumber(out double value) ? value : null;
         }
 
-        JsonElement limit = model.Capabilities?.Limits?.MaxOutputTokens ?? default;
-        return limit.ValueKind == JsonValueKind.Number && limit.TryGetDouble(out double fallback) ? fallback : null;
+        return model.MaxOutputTokens;
     }
 
     private static double? ReadOptionalNumber(JsonRewriteNode? node) =>
@@ -582,20 +579,19 @@ public static partial class OpenAiResponsesRequestDecoder
 
     internal static void ValidateModelCapabilities(
         JsonRewriteNode root,
-        CopilotModel model,
+        ModelProfile model,
         string modelId,
         ParsedTools tools,
         List<ParsedItem> items)
     {
-        CopilotModelSupports? supports = model.Capabilities?.Supports;
-        if (supports?.ToolCalls != true
+        if (model.AdvertisesToolCalls != true
             && (tools.Ordered.Count > 0 || items.Any(static item => item is ParsedCall or ParsedOutput)))
         {
             throw TranslationFail("unsupported_tool_calls", $"Model {modelId} does not advertise Chat tool calls.");
         }
 
         bool parallelTrue = root.FindProperty("parallel_tool_calls") is { Kind: JsonRewriteNodeKind.True };
-        if (supports?.ParallelToolCalls != true && (parallelTrue || HasParallelBatch(items)))
+        if (model.AdvertisesParallelToolCalls != true && (parallelTrue || HasParallelBatch(items)))
         {
             throw TranslationFail(
                 "unsupported_parallel_tool_calls",
@@ -603,12 +599,12 @@ public static partial class OpenAiResponsesRequestDecoder
         }
 
         bool streamTrue = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.True };
-        if (streamTrue && supports?.Streaming == false)
+        if (streamTrue && model.AdvertisesStreaming == false)
         {
             throw TranslationFail("unsupported_streaming", $"Model {modelId} does not advertise streaming.");
         }
 
-        if (supports?.Vision != true && ContainsImage(items))
+        if (model.AdvertisesVision != true && ContainsImage(items))
         {
             throw TranslationFail("unsupported_vision", $"Model {modelId} does not advertise vision input.");
         }

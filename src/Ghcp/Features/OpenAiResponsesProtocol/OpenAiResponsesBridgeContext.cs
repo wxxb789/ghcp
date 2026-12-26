@@ -1,20 +1,5 @@
 namespace Ghcp.Features.OpenAiResponsesProtocol;
 
-public enum OpenAiResponsesBridgeToolKind
-{
-    Function,
-    Custom,
-}
-
-/// <summary>One alias in the bridge tool map: the canonical Responses identity behind the Chat name.</summary>
-public sealed record OpenAiResponsesBridgeTool(
-    OpenAiResponsesBridgeToolKind Kind,
-    string Name,
-    string? Namespace);
-
-/// <summary>A declared tool_choice reference kept for the response-side choice validation.</summary>
-public sealed record OpenAiResponsesBridgeToolReference(string Type, string Name, string? Namespace);
-
 /// <summary>Everything the Responses response/stream encoders need from the original request.</summary>
 public sealed class OpenAiResponsesBridgeContext
 {

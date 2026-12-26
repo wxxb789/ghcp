@@ -270,6 +270,6 @@
   "upstreamHeaders": {
     "x-initiator": "user",
     "x-interaction-type": "conversation-user",
-    "x-interaction-id": "7c6a3a2e-8d36-476b-8b6f-a8b968fbc155"
+    "x-interaction-id": "trace-fixture-1"
   }
 }

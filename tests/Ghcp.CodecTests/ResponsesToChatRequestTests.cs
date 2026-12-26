@@ -88,7 +88,7 @@ public sealed class ResponsesToChatRequestTests
         string expectedBody = await File.ReadAllTextAsync(basePath + ".out.chat.json", ct);
         await Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(actual), JsonElement.Parse(expectedBody)))
             .IsTrue()
-            .Because($"{caseName}: actual {actual} expected {expectedBody}");
+            .Because($"{caseName}: Chat body differs from the oracle");
 
         string effectsPath = basePath + ".effects.json";
         var expectedEffects = new Dictionary<string, int>(StringComparer.Ordinal);

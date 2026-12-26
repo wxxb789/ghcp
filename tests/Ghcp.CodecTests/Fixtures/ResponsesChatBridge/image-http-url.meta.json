@@ -270,7 +270,7 @@
   "upstreamHeaders": {
     "x-initiator": "user",
     "x-interaction-type": "conversation-user",
-    "x-interaction-id": "b1d80e5d-590f-43e5-8286-0b5b89742c62",
+    "x-interaction-id": "trace-fixture-1",
     "copilot-vision-request": "true"
   }
 }

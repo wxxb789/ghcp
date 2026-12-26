@@ -1,5 +1,5 @@
 using System.Text;
-using Ghcp.Features.ModelCatalog;
+using Ghcp.Features.ModelResolution;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
 
@@ -221,7 +221,7 @@ public static partial class OpenAiResponsesRequestDecoder
 
     private static ParsedTools ParseToolDeclarations(
         JsonRewriteNode root,
-        CopilotModel model,
+        ModelProfile model,
         string modelId,
         bool allowApplyPatchGrammar,
         List<string> effects)
@@ -268,7 +268,7 @@ public static partial class OpenAiResponsesRequestDecoder
                     strict = strictNode.Kind == JsonRewriteNodeKind.True;
                 }
 
-                if (strict == true && model.Capabilities?.Supports?.StructuredOutputs != true)
+                if (strict == true && model.AdvertisesStructuredOutputs != true)
                 {
                     throw TranslationFail(
                         "unsupported_structured_output",
