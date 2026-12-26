@@ -66,6 +66,14 @@ public sealed class CorpusSelfTestCoverageTests
                 .ToArray();
             await Assert.That(string.Join(",", listed)).IsEqualTo(string.Join(",", changed))
                 .Because("the parsers-only literal must name every changed harness, test and tool source file");
+
+            using JsonDocument parsers = FixtureJson.ReadDocument(Path.Combine(evidence, "selftest-parsers-only.json"));
+            string[] harnessFiles = parsers.RootElement.EnumerateArray()
+                .Select(static item => "parsers-only." + item.GetString()!)
+                .Order(StringComparer.Ordinal)
+                .ToArray();
+            await Assert.That(string.Join(",", harnessFiles)).IsEqualTo(string.Join(",", listed))
+                .Because("the harness parsers-only file list must equal the contract literal");
         }
 
         string resultsPath = Environment.GetEnvironmentVariable("GHCP_SELFTEST_RESULTS")
