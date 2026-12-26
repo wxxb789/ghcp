@@ -6,6 +6,6 @@ tests/Ghcp.CodecTests/Fixtures/CopilotChatWire/response/*.sse -text -eol whitesp
 tests/Ghcp.CodecTests/Fixtures/CopilotMessagesWire/response/*.sse -text -eol whitespace=cr-at-eol
 tests/Ghcp.CodecTests/Fixtures/CopilotResponsesWire/response/*.sse -text -eol whitespace=cr-at-eol
 tests/Ghcp.CodecTests/Fixtures/AnthropicToChat/response/*.sse -text -eol whitespace=cr-at-eol
-tests/Ghcp.CodecTests/Fixtures/CrossWire/**/*.sse -text -eol whitespace=cr-at-eol
-tests/Ghcp.HostTests/Fixtures/CrossWire/**/*.sse -text -eol whitespace=cr-at-eol
-docs/evidence/**/mutations/*.trx -text whitespace=cr-at-eol
+tests/Ghcp.CodecTests/Fixtures/CrossWire/**/*.sse -text -eol whitespace=cr-at-eol,-blank-at-eof
+tests/Ghcp.HostTests/Fixtures/CrossWire/**/*.sse -text -eol whitespace=cr-at-eol,-blank-at-eof
+docs/evidence/**/mutations/*.trx -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof

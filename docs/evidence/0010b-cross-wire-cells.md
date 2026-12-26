@@ -96,16 +96,16 @@ is a completed clean run with the cited test passed.
 | n002 | Chat `/v1/messages` branch negated `src/Ghcp/Features/WireSelection/WireSelector.cs:42` | `Ghcp.CodecTests.ThreeByThreeMatrixTests.SelectionMatchesPinnedReference(chat-messages-minimal)` | [red](0010b-cross-wire-cells/mutations/n002.red.trx) | [green](0010b-cross-wire-cells/mutations/n002.green.trx) | red |
 | n003 | Responses `/v1/messages` branch negated `src/Ghcp/Features/WireSelection/WireSelector.cs:95` | `Ghcp.CodecTests.ThreeByThreeMatrixTests.SelectionMatchesPinnedReference(responses-messages-minimal)` | [red](0010b-cross-wire-cells/mutations/n003.red.trx) | [green](0010b-cross-wire-cells/mutations/n003.green.trx) | red |
 | n004 | default inverted `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:45` | `Ghcp.CodecTests.CrossWireSelectionConfigTests.DefaultsCrossWireOn` | [red](0010b-cross-wire-cells/mutations/n004.red.trx) | [green](0010b-cross-wire-cells/mutations/n004.green.trx) | red |
-| n005 | assistant `function_call` branch skipped `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestDecoder.cs:261` | `Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(legacy-assistant-function-call-upgraded)` | [red](0010b-cross-wire-cells/mutations/n005.red.trx) | [green](0010b-cross-wire-cells/mutations/n005.green.trx) | red |
-| n006 | `n:1` rejected instead of counted `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestDecoder.cs:645` | `Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(neutral-sampling-values-dropped)` | [red](0010b-cross-wire-cells/mutations/n006.red.trx) | [green](0010b-cross-wire-cells/mutations/n006.green.trx) | red |
+| n005 | assistant `function_call` branch skipped `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestDecoder.cs:262` | `Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(legacy-assistant-function-call-upgraded)` | [red](0010b-cross-wire-cells/mutations/n005.red.trx) | [green](0010b-cross-wire-cells/mutations/n005.green.trx) | red |
+| n006 | `n:1` rejected instead of counted `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestDecoder.cs:580` | `Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(neutral-sampling-values-dropped)` | [red](0010b-cross-wire-cells/mutations/n006.red.trx) | [green](0010b-cross-wire-cells/mutations/n006.green.trx) | red |
 | n007 | `parallel_tool_calls` forced true `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs:103` | `Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(parallel-tool-calls)` | [red](0010b-cross-wire-cells/mutations/n007.red.trx) | [green](0010b-cross-wire-cells/mutations/n007.green.trx) | red |
 | n008 | carried strict dropped `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.Tools.cs:47` | `Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(tool-calling-function-tools)` | [red](0010b-cross-wire-cells/mutations/n008.red.trx) | [green](0010b-cross-wire-cells/mutations/n008.green.trx) | red |
 | n009 | `max_tokens` written as `max_completion_tokens` `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesRequestEncoder.cs:62` | `Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(max-completion-tokens-to-max-tokens)` | [red](0010b-cross-wire-cells/mutations/n009.red.trx) | [green](0010b-cross-wire-cells/mutations/n009.green.trx) | red |
 | n010 | `disable_parallel_tool_use` omitted `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesRequestEncoder.cs:490` | `Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(parallel-tool-calls-false)` | [red](0010b-cross-wire-cells/mutations/n010.red.trx) | [green](0010b-cross-wire-cells/mutations/n010.green.trx) | red |
-| n011 | cached tokens omitted `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseEncoder.cs:189` | `Ghcp.CodecTests.CrossWireUsageTests.UsageCaseMatchesTheReference(chat-to-responses-nonstream)` | [red](0010b-cross-wire-cells/mutations/n011.red.trx) | [green](0010b-cross-wire-cells/mutations/n011.green.trx) | red |
+| n011 | cached tokens omitted `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseEncoder.cs:187` | `Ghcp.CodecTests.CrossWireUsageTests.UsageCaseMatchesTheReference(chat-to-responses-nonstream)` | [red](0010b-cross-wire-cells/mutations/n011.red.trx) | [green](0010b-cross-wire-cells/mutations/n011.green.trx) | red |
 | n012 | `max_tokens` stop mapped to end turn `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesResponseDecoder.cs:62` | `Ghcp.CodecTests.ChatToMessagesResponseTests.ResponseCaseMatchesTheReference(stop-reasons)` | [red](0010b-cross-wire-cells/mutations/n012.red.trx) | [green](0010b-cross-wire-cells/mutations/n012.green.trx) | red |
 | n013 | terminal stop reason ignored `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesSseDecoder.cs:220` | `Ghcp.CodecTests.ChatToMessagesStreamTests.StreamCaseMatchesTheReference(stream-usage-and-stop)` | [red](0010b-cross-wire-cells/mutations/n013.red.trx) | [green](0010b-cross-wire-cells/mutations/n013.green.trx) | red |
-| n014 | usage-chunk emission disabled `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatStreamEncoder.cs:188` | `Ghcp.CodecTests.ChatToResponsesStreamTests.StreamCaseMatchesTheReference(stream-usage-tail)` | [red](0010b-cross-wire-cells/mutations/n014.red.trx) | [green](0010b-cross-wire-cells/mutations/n014.green.trx) | red |
+| n014 | usage-chunk emission disabled `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatStreamEncoder.cs:224` | `Ghcp.CodecTests.ChatToResponsesStreamTests.StreamCaseMatchesTheReference(stream-usage-tail)` | [red](0010b-cross-wire-cells/mutations/n014.red.trx) | [green](0010b-cross-wire-cells/mutations/n014.green.trx) | red |
 
 ## Design and constraints
 
@@ -146,5 +146,15 @@ Completed local verification (post-change, on this branch):
   `MsalRuntimeLoaderDaclTests.NativeDirectoryOwnedByAnotherSidIsRefusedNeverAdopted` (JIT/AOT
   5971 passed, 1 NotExecuted, 0 failed, TRX outcome Completed); `smoke` 53/53, `test` Codec
   5972/5972 and Host 1114/1114, `self-test` 891 cases pass.
+- Review-fix round (same 157+14 case counts): corrected streamed tool-call `choices[].delta.tool_calls`,
+  dense 0-based tool lane ordinals, zero-argument tool opening chunks, per-selection Chat
+  `response_format` validation (`json_object`-only native passthrough; `text`/`json_object`/`json_schema`
+  translated; `json_schema` error paths; ignored `json_object` extra counted once), reasoning summary
+  completion/status, Messages-target structured-output capability, Chat provisional usage, first-seen
+  fixture ID normalization, and review nits; added decode-back/Host chunk-schema and request-policy
+  assertions inside existing test rows. `fixtures.manifest.json` still claims 424 fixture files;
+  `git diff --check` passes with the CrossWire SSE and TRX whitespace attributes. The re-recorded
+  `docs/evidence/0010a-responses-chat-bridge/probes/generate-responses-bridge.out.txt` is
+  byte-identical (no churn).
 
 The gate, self-test, AOT, filtered-count capture and base-red artifacts are recorded in the PR body.
