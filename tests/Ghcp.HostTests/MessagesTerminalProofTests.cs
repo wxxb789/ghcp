@@ -165,10 +165,10 @@ public sealed class MessagesTerminalProofTests
         var bearer = new StaticMessagesBearer();
         var catalog = new ModelCatalog(dispatcher, bearer);
         await catalog.InitializeAsync(ct);
+        var accessor = HostRuntimeFixture.Accessor(bearer, catalog, dispatcher);
         var runner = new GenerativePipelineRunner(
-            dispatcher,
-            bearer,
-            new ModelResolver(catalog),
+            accessor,
+            new ModelResolver(accessor),
             loggerFactory.CreateLogger<GenerativePipelineRunner>());
         var handler = new MessagesHandler(runner);
 

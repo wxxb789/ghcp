@@ -1,5 +1,4 @@
 using Ghcp.Features.AccountRouting;
-using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.UpstreamDispatch;
 
 namespace Ghcp.Features.UsageStatus;
@@ -33,12 +32,6 @@ public sealed class CopilotUsageClient
     {
         ArgumentNullException.ThrowIfNull(accessor);
         _accessor = accessor;
-    }
-
-    public static CopilotUsageClient FromOptions(GhcpRuntimeOptions options, UpstreamDispatcher dispatcher)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        return new CopilotUsageClient(dispatcher, options.GitHubApiBaseUrl, options.GitHubToken);
     }
 
     public Task<HttpResponseMessage> GetAsync(CancellationToken cancellationToken)

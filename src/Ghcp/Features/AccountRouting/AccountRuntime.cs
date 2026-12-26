@@ -1,7 +1,8 @@
-using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.InboundGuard;
+using Ghcp.Kernel.UpstreamCredentials;
 using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
 
 namespace Ghcp.Features.AccountRouting;
@@ -25,7 +26,7 @@ public sealed class AccountRuntime
 
     public required Uri GitHubApiBaseUrl { get; init; }
 
-    public required CopilotBearerSource Bearer { get; init; }
+    public required IUpstreamBearerSource Bearer { get; init; }
 
     public required ModelCatalogCache Catalog { get; init; }
 
@@ -35,7 +36,7 @@ public sealed class AccountRuntime
 
     public RequestRateLimiter? Limiter { get; init; }
 
-    public required RequestGuardChain Guard { get; init; }
+    public IRequestGuard? Guard { get; init; }
 
     /// <summary>Reserved for Goal 0015's per-target Responses emulator state; unused in 0013a.</summary>
     public object? ResponsesEmulator { get; init; }

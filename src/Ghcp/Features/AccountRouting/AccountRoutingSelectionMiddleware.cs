@@ -47,7 +47,7 @@ public sealed class AccountRoutingSelectionMiddleware
         byte[] body = Encode(message, anthropic);
 
         context.Response.StatusCode = 421;
-        context.Response.ContentType = "application/json; charset=utf-8";
+        context.Response.ContentType = "application/json;charset=utf-8";
         await context.Response.Body.WriteAsync(body, context.RequestAborted);
     }
 

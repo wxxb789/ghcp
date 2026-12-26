@@ -2,7 +2,7 @@
   {
     "file": "generate-account-routing-oracle.ts",
     "kind": "reference",
-    "sha256": "01ffe7a86e403a1e548b84847a16ed75f9b0ce11533ea56d81f1177f1137b338",
+    "sha256": "025fc73d8d2222db2b5892152c7633ab0864d4d4f4352a971dc155e5f22e1566",
     "imports": [
       "./oracle-run",
       "ghc-proxy/src/lib/account-routing.ts"

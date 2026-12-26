@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Features.RequestGuard;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.MockUpstream;
 using Ghcp.Platform;
@@ -372,10 +373,13 @@ public sealed class MultiAccountIsolationTests
         await Assert.That((int)firstResponse.StatusCode).IsEqualTo(200);
         await Assert.That((int)secondResponse.StatusCode).IsEqualTo(200);
         await Assert.That(console.Prompts).IsEqualTo(2);
-        await Assert.That(app.Table.Runtimes["a"].Guard.ApprovalGate).IsNotNull();
+        await Assert.That(app.Table.Runtimes["a"].Guard).IsNotNull();
+        var firstGuard = (RequestGuardChain)app.Table.Runtimes["a"].Guard!;
+        var secondGuard = (RequestGuardChain)app.Table.Runtimes["b"].Guard!;
+        await Assert.That(firstGuard.ApprovalGate).IsNotNull();
         await Assert.That(ReferenceEquals(
-            app.Table.Runtimes["a"].Guard.ApprovalGate,
-            app.Table.Runtimes["b"].Guard.ApprovalGate)).IsTrue();
+            firstGuard.ApprovalGate,
+            secondGuard.ApprovalGate)).IsTrue();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

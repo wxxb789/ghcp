@@ -11,16 +11,8 @@ namespace Ghcp.Features.ModelResolution;
 /// </summary>
 public sealed class ModelResolver
 {
-    private readonly Catalog? _catalog;
-    private readonly AccountRuntimeAccessor? _accessor;
+    private readonly AccountRuntimeAccessor _accessor;
     private readonly ModelFallbackSelection _fallback;
-
-    public ModelResolver(Catalog catalog, ModelFallbackSelection? fallback = null)
-    {
-        ArgumentNullException.ThrowIfNull(catalog);
-        _catalog = catalog;
-        _fallback = fallback ?? ModelFallbackSelection.CreateDefault();
-    }
 
     public ModelResolver(AccountRuntimeAccessor accessor, ModelFallbackSelection? fallback = null)
     {
@@ -34,7 +26,7 @@ public sealed class ModelResolver
         ModelResolutionScope scope = ModelResolutionScope.Chat)
     {
         ArgumentNullException.ThrowIfNull(requestedModel);
-        Catalog catalog = _accessor?.Current.Catalog ?? _catalog!;
+        Catalog catalog = _accessor.Current.Catalog;
 
         CopilotModel? exact = catalog.FindById(requestedModel);
         if (exact is not null)

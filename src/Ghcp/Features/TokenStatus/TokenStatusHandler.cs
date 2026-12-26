@@ -8,14 +8,7 @@ namespace Ghcp.Features.TokenStatus;
 /// <summary>ghc-proxy token/handler.ts: the Copilot token currently held, with no refresh.</summary>
 public sealed class TokenStatusHandler
 {
-    private readonly IUpstreamBearerSource? _bearerSource;
-    private readonly AccountRuntimeAccessor? _accessor;
-
-    public TokenStatusHandler(IUpstreamBearerSource bearerSource)
-    {
-        ArgumentNullException.ThrowIfNull(bearerSource);
-        _bearerSource = bearerSource;
-    }
+    private readonly AccountRuntimeAccessor _accessor;
 
     public TokenStatusHandler(AccountRuntimeAccessor accessor)
     {
@@ -25,7 +18,7 @@ public sealed class TokenStatusHandler
 
     public async Task HandleAsync(HttpContext context)
     {
-        IUpstreamBearerSource bearerSource = _accessor?.Current.Bearer ?? _bearerSource!;
+        IUpstreamBearerSource bearerSource = _accessor.Current.Bearer;
         var buffer = new ArrayBufferWriter<byte>(96);
         using (var writer = new Utf8JsonWriter(buffer))
         {

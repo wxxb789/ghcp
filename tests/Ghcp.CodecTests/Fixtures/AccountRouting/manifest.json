@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AccountRouting/selection-oracle.json",
-      "sha256": "c1521fbb62bf6aa4ea11f2aa7f47301e48d2697919b4b34efc086be9e9702e1b"
+      "sha256": "eaea1a4fa6f3543d063b3b1a25874773580413894a288eff179ca2e46cbedfe0"
     }
   ]
 }

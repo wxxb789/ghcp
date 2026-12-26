@@ -2,7 +2,7 @@
   {
     "class": "AccountHostnameRoutingTests",
     "project": "Ghcp.CodecTests",
-    "threshold": 23
+    "threshold": 27
   },
   {
     "class": "AccountRoutingRuntimeTableTests",
@@ -27,7 +27,7 @@
   {
     "class": "AccountRoutingRouteTests",
     "project": "Ghcp.HostTests",
-    "threshold": 23
+    "threshold": 25
   },
   {
     "class": "MultiAccountIsolationTests",

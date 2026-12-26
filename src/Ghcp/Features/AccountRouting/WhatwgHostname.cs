@@ -7,7 +7,8 @@ namespace Ghcp.Features.AccountRouting;
 /// WHATWG <c>URL.hostname</c> serialization for the request authority host: percent-decoding,
 /// ASCII lowercasing, IPv6 bracket preservation and the WHATWG IPv4 host parser. Kestrel exposes
 /// the raw authority, so the selection middleware canonicalizes before the <c>127.0.0.1</c> alias
-/// check (ghc-proxy uses <c>new URL(request.url).hostname</c>).
+/// check (ghc-proxy uses <c>new URL(request.url).hostname</c>). Percent escapes are decoded here,
+/// as <c>URL.hostname</c> does, before the resolver's ASCII-only DNS fallback runs.
 /// </summary>
 public static class WhatwgHostname
 {
@@ -142,7 +143,7 @@ public static class WhatwgHostname
             return true;
         }
 
-        return last.Length > 2
+        return last.Length >= 2
             && last.StartsWith("0x", StringComparison.Ordinal)
             && last[2..].All(char.IsAsciiHexDigit);
     }
@@ -173,6 +174,11 @@ public static class WhatwgHostname
         var numbers = new ulong[parts.Length];
         for (int i = 0; i < parts.Length; i++)
         {
+            if (parts[i].Length == 0)
+            {
+                return false;
+            }
+
             if (!TryParseIpv4Number(parts[i], out numbers[i]))
             {
                 return false;
@@ -209,8 +215,7 @@ public static class WhatwgHostname
         number = 0;
         if (part.Length == 0)
         {
-            number = 0;
-            return true;
+            return false;
         }
 
         int radix;

@@ -61,6 +61,26 @@
       "expected": null
     },
     {
+      "name": "ipv4-empty-part",
+      "input": "127..1",
+      "expected": null
+    },
+    {
+      "name": "ipv4-leading-empty-part",
+      "input": ".1",
+      "expected": null
+    },
+    {
+      "name": "ipv4-short-hex",
+      "input": "0x",
+      "expected": null
+    },
+    {
+      "name": "ipv4-five-parts",
+      "input": "1.2.3.4.5",
+      "expected": null
+    },
+    {
       "name": "ipv6",
       "input": "[::1]",
       "expected": null

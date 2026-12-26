@@ -6,5 +6,5 @@ namespace Ghcp.Features.AccountRouting;
 
 /// <summary>Per-target dispatcher and rate-limiter factories built by Hosting from resolved options.</summary>
 public sealed record RoutedHostingFactories(
-    Func<string, UpstreamAdmissionQueue, UpstreamDispatcher> CreateDispatcher,
-    Func<string, RequestRateLimiter> CreateRateLimiter);
+    Func<UpstreamAdmissionQueue, UpstreamDispatcher> CreateDispatcher,
+    Func<RequestRateLimiter> CreateRateLimiter);

@@ -364,7 +364,7 @@ public sealed class CopilotChatWireRequestTests
             new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion),
             new CatalogBearerSource());
         await catalogModel.InitializeAsync(ct);
-        return new ModelResolver(catalogModel);
+        return new ModelResolver(CodecRuntimeFixture.Accessor(catalogModel));
     }
 
     private static string FindRepoRoot()

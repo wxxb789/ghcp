@@ -10,17 +10,7 @@ namespace Ghcp.Features.Health;
 
 public sealed class HealthHandler
 {
-    private readonly IUpstreamBearerSource? _bearerSource;
-    private readonly ModelCatalogCache? _catalog;
-    private readonly AccountRuntimeAccessor? _accessor;
-
-    public HealthHandler(IUpstreamBearerSource bearerSource, ModelCatalogCache catalog)
-    {
-        ArgumentNullException.ThrowIfNull(bearerSource);
-        ArgumentNullException.ThrowIfNull(catalog);
-        _bearerSource = bearerSource;
-        _catalog = catalog;
-    }
+    private readonly AccountRuntimeAccessor _accessor;
 
     public HealthHandler(AccountRuntimeAccessor accessor)
     {
@@ -32,9 +22,9 @@ public sealed class HealthHandler
 
     public async Task HandleAsync(HttpContext context)
     {
-        AccountRuntime? runtime = _accessor?.Current;
-        IUpstreamBearerSource bearerSource = runtime?.Bearer ?? _bearerSource!;
-        ModelCatalogCache catalog = runtime?.Catalog ?? _catalog!;
+        AccountRuntime runtime = _accessor.Current;
+        IUpstreamBearerSource bearerSource = runtime.Bearer;
+        ModelCatalogCache catalog = runtime.Catalog;
         var buffer = new ArrayBufferWriter<byte>(160);
         using (var writer = new Utf8JsonWriter(buffer))
         {

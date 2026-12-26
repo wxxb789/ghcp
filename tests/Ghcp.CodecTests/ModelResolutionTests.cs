@@ -40,7 +40,7 @@ public sealed class ModelResolutionTests
             await catalog.InitializeAsync(ct);
         }
 
-        return (new ModelResolver(catalog), catalog, handler);
+        return (new ModelResolver(CodecRuntimeFixture.Accessor(catalog)), catalog, handler);
     }
 
     [Test, Timeout(10_000)]

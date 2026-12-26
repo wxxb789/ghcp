@@ -1,4 +1,3 @@
-using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.UpstreamAdmission;
 using Microsoft.Extensions.Logging;
@@ -15,9 +14,7 @@ public sealed record RoutedHostingContext(
     ILoggerFactory LoggerFactory,
     TimeProvider TimeProvider,
     string EditorVersion,
-    CopilotAccountType AccountType,
     bool ShowToken,
     TextWriter ConsoleOut,
-    TextWriter ConsoleError,
     IUpstreamAdmissionObserver? AdmissionObserver,
     ManualApprovalGate? ApprovalGate);

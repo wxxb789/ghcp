@@ -258,7 +258,7 @@ public sealed class CopilotMessagesWireRequestTests
         });
         var catalogModel = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion), new CatalogBearerSource());
         await catalogModel.InitializeAsync(ct);
-        return new ModelResolver(catalogModel);
+        return new ModelResolver(CodecRuntimeFixture.Accessor(catalogModel));
     }
 
     private static bool ContainsProperty(JsonElement element, string name) =>

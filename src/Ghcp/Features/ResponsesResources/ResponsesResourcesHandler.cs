@@ -25,25 +25,8 @@ public sealed class ResponsesResourcesHandler
 
     private static readonly CopilotResponsesAdapter ResponsesWire = new();
 
-    private readonly UpstreamDispatcher? _dispatcher;
-    private readonly IUpstreamBearerSource? _bearerSource;
-    private readonly AccountRuntimeAccessor? _accessor;
+    private readonly AccountRuntimeAccessor _accessor;
     private readonly bool _useFunctionApplyPatch;
-    private readonly IRequestGuard? _guard;
-
-    public ResponsesResourcesHandler(
-        UpstreamDispatcher dispatcher,
-        IUpstreamBearerSource bearerSource,
-        ResponsesShapingOptions? shapingOptions = null,
-        IRequestGuard? guard = null)
-    {
-        ArgumentNullException.ThrowIfNull(dispatcher);
-        ArgumentNullException.ThrowIfNull(bearerSource);
-        _dispatcher = dispatcher;
-        _bearerSource = bearerSource;
-        _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
-        _guard = guard;
-    }
 
     public ResponsesResourcesHandler(AccountRuntimeAccessor accessor, ResponsesShapingOptions? shapingOptions = null)
     {
@@ -148,11 +131,6 @@ public sealed class ResponsesResourcesHandler
 
     private ActiveRuntime Capture()
     {
-        if (_accessor is null)
-        {
-            return new ActiveRuntime(_dispatcher!, _bearerSource!, _guard);
-        }
-
         AccountRuntime runtime = _accessor.Current;
         return new ActiveRuntime(runtime.Dispatcher, runtime.Bearer, runtime.Guard);
     }

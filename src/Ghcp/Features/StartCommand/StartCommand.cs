@@ -635,7 +635,8 @@ public static class StartCommand
         AccountRuntimeTable table = app.Services.GetRequiredService<AccountRuntimeTable>();
         AccountRuntime runtime = table.DefaultRuntime;
         ModelFallbackValues fallbacks = options.ModelFallback.Resolve(runtime.Catalog.ModelIdSet);
-        string endpoint = (runtime.Bearer.ApiBase?.AbsoluteUri ?? runtime.GitHubApiBaseUrl.AbsoluteUri).TrimEnd('/');
+        Uri? bearerBase = (runtime.Bearer as CopilotBearerSource)?.ApiBase;
+        string endpoint = (bearerBase?.AbsoluteUri ?? runtime.GitHubApiBaseUrl.AbsoluteUri).TrimEnd('/');
         string account = table.RoutingEnabled && table.Routing is { } routing
             ? routing.DefaultAccount
             : origin?.Login ?? "default";

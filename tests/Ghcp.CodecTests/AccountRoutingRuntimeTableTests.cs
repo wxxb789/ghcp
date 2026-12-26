@@ -26,7 +26,7 @@ public sealed class AccountRoutingRuntimeTableTests
         Catalog = null!,
         Queue = null!,
         Dispatcher = null!,
-        Guard = null!,
+        Guard = null,
     };
 
     [Test, Timeout(10_000)]

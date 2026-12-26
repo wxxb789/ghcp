@@ -3,6 +3,7 @@ using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.UpstreamCredentials;
 using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
 
 namespace Ghcp.Features.AccountRouting;
@@ -57,11 +58,7 @@ public sealed class RoutedAccountStartup
         var targets = new List<RoutedAccountDescriptor>();
         foreach (string target in compiled.Kinds.Keys)
         {
-            if (!credentials.TryGetValue(target, out RoutedAccountCredential? credential))
-            {
-                throw new InvalidOperationException(
-                    $"accountRouting selects missing account {AccountRoutingCompiler.Quote(target)}.");
-            }
+            RoutedAccountCredential credential = credentials[target];
 
             if (!string.IsNullOrEmpty(credential.GheDomain))
             {
@@ -72,8 +69,7 @@ public sealed class RoutedAccountStartup
                 target,
                 credential.GitHubToken,
                 gitHubApiBaseUrl,
-                accountType,
-                credential.GheDomain));
+                accountType));
         }
 
         return new RoutedAccountStartupInput(compiled, targets);
@@ -95,8 +91,7 @@ public sealed class RoutedAccountStartup
             "default",
             options.GitHubToken,
             options.GitHubApiBaseUrl,
-            options.AccountType,
-            GheDomain: null);
+            options.AccountType);
         RequestRateLimiter? limiter = CreateRateLimiter(target, options);
         var runtime = new AccountRuntime
         {
@@ -111,7 +106,7 @@ public sealed class RoutedAccountStartup
             Queue = legacy.Queue,
             Dispatcher = legacy.Dispatcher,
             Limiter = limiter,
-            Guard = new RequestGuardChain(limiter, _context.ApprovalGate),
+            Guard = CreateGuard(limiter),
         };
         try
         {
@@ -119,7 +114,7 @@ public sealed class RoutedAccountStartup
         }
         catch
         {
-            await runtime.Bearer.DisposeAsync();
+            await DisposeBearerAsync(runtime);
             throw;
         }
 
@@ -150,11 +145,6 @@ public sealed class RoutedAccountStartup
         {
             foreach ((string accountName, AccountTargetKind kind) in input.Routing.Kinds)
             {
-                if (kind == AccountTargetKind.M365)
-                {
-                    throw new InvalidOperationException(M365NotAvailableMessage);
-                }
-
                 if (!descriptors.TryGetValue(accountName, out RoutedAccountDescriptor? target))
                 {
                     throw new InvalidOperationException(
@@ -177,7 +167,7 @@ public sealed class RoutedAccountStartup
         {
             foreach (AccountRuntime runtime in runtimes)
             {
-                await runtime.Bearer.DisposeAsync();
+                await DisposeBearerAsync(runtime);
             }
 
             throw;
@@ -194,9 +184,9 @@ public sealed class RoutedAccountStartup
         GhcpRuntimeOptions options,
         AccountRuntime? firstRuntime)
     {
-        CopilotBearerSource bearer = CreateBearer(target);
+        IUpstreamBearerSource bearer = CreateBearer(target);
         UpstreamAdmissionQueue queue = CreateQueue(target, options);
-        UpstreamDispatcher dispatcher = CreateDispatcher(target, queue);
+        UpstreamDispatcher dispatcher = CreateDispatcher(queue);
         ModelCatalogCache catalog = CreateCatalog(target, bearer, dispatcher);
         RequestRateLimiter? limiter = CreateRateLimiter(target, options);
         return new AccountRuntime
@@ -212,7 +202,7 @@ public sealed class RoutedAccountStartup
             Queue = queue,
             Dispatcher = dispatcher,
             Limiter = limiter,
-            Guard = new RequestGuardChain(limiter, _context.ApprovalGate),
+            Guard = CreateGuard(limiter),
         };
     }
 
@@ -222,16 +212,23 @@ public sealed class RoutedAccountStartup
         CancellationToken cancellationToken)
     {
         using IDisposable scope = accessor.Bind(runtime);
-        await runtime.Bearer.InitializeAsync(cancellationToken);
+        await ((CopilotBearerSource)runtime.Bearer).InitializeAsync(cancellationToken);
         await runtime.Catalog.InitializeAsync(cancellationToken);
     }
 
+    private static ValueTask DisposeBearerAsync(AccountRuntime runtime) =>
+        runtime.Bearer is IAsyncDisposable disposable ? disposable.DisposeAsync() : ValueTask.CompletedTask;
+
+    private RequestGuardChain? CreateGuard(RequestRateLimiter? limiter) =>
+        limiter is null && _context.ApprovalGate is null ? null : new RequestGuardChain(limiter, _context.ApprovalGate);
+
     private CopilotBearerSource CreateBearer(RoutedAccountDescriptor target)
     {
+        var accountType = CopilotTokenExchange.CopilotAccountTypeDefaults.ParseOrDefault(target.AccountType, onInvalidWarning: null);
         return new CopilotBearerSource(
             target.GitHubApiBaseUrl,
             target.GitHubToken,
-            _context.AccountType,
+            accountType,
             _context.EditorVersion,
             _context.HttpClientFactory,
             _context.TimeProvider,
@@ -242,17 +239,17 @@ public sealed class RoutedAccountStartup
 
     private static ModelCatalogCache CreateCatalog(
         RoutedAccountDescriptor target,
-        CopilotBearerSource bearer,
+        IUpstreamBearerSource bearer,
         UpstreamDispatcher dispatcher) => new(dispatcher, bearer);
 
     private UpstreamAdmissionQueue CreateQueue(RoutedAccountDescriptor target, GhcpRuntimeOptions options) =>
         new(_context.TimeProvider, options.UpstreamQueueConcurrency, 1000, _context.AdmissionObserver);
 
-    private UpstreamDispatcher CreateDispatcher(RoutedAccountDescriptor target, UpstreamAdmissionQueue queue) =>
-        _factories.CreateDispatcher(target.AccountName, queue);
+    private UpstreamDispatcher CreateDispatcher(UpstreamAdmissionQueue queue) =>
+        _factories.CreateDispatcher(queue);
 
     private RequestRateLimiter? CreateRateLimiter(RoutedAccountDescriptor target, GhcpRuntimeOptions options) =>
-        options.RateLimitSeconds > 0 ? _factories.CreateRateLimiter(target.AccountName) : null;
+        options.RateLimitSeconds > 0 ? _factories.CreateRateLimiter() : null;
 
     private static string? DedicatedHostname(CompiledAccountRouting routing, string accountName)
     {

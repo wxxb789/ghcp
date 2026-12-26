@@ -34,36 +34,11 @@ public sealed partial class GenerativePipelineRunner
     private static readonly CopilotMessagesAdapter MessagesWire = new();
     private static readonly CopilotResponsesAdapter ResponsesWire = new();
 
-    private readonly UpstreamDispatcher? _dispatcher;
-    private readonly IUpstreamBearerSource? _bearerSource;
-    private readonly ModelResolver? _modelResolver;
-    private readonly AccountRuntimeAccessor? _accessor;
+    private readonly ModelResolver _modelResolver;
+    private readonly AccountRuntimeAccessor _accessor;
     private readonly ILogger<GenerativePipelineRunner>? _logger;
-    private readonly IRequestGuard? _guard;
     private readonly OverloadFallbackMap _overloadFallbacks;
     private readonly bool _useFunctionApplyPatch;
-
-    public GenerativePipelineRunner(
-        UpstreamDispatcher dispatcher,
-        IUpstreamBearerSource bearerSource,
-        ModelResolver modelResolver,
-        ILogger<GenerativePipelineRunner>? logger = null,
-        ResponsesShapingOptions? shapingOptions = null,
-        IRequestGuard? guard = null,
-        OverloadFallbackMap? overloadFallbacks = null)
-    {
-        ArgumentNullException.ThrowIfNull(dispatcher);
-        ArgumentNullException.ThrowIfNull(bearerSource);
-        ArgumentNullException.ThrowIfNull(modelResolver);
-
-        _dispatcher = dispatcher;
-        _bearerSource = bearerSource;
-        _modelResolver = modelResolver;
-        _logger = logger;
-        _guard = guard;
-        _overloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty;
-        _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
-    }
 
     public GenerativePipelineRunner(
         AccountRuntimeAccessor accessor,
@@ -655,13 +630,8 @@ public sealed partial class GenerativePipelineRunner
 
     private PipelineActiveRuntime Capture()
     {
-        if (_accessor is null)
-        {
-            return new PipelineActiveRuntime(_dispatcher!, _bearerSource!, _modelResolver!, _guard);
-        }
-
         AccountRuntime runtime = _accessor.Current;
-        return new PipelineActiveRuntime(runtime.Dispatcher, runtime.Bearer, _modelResolver!, runtime.Guard);
+        return new PipelineActiveRuntime(runtime.Dispatcher, runtime.Bearer, _modelResolver, runtime.Guard);
     }
 
     private sealed record PipelineActiveRuntime(

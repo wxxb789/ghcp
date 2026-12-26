@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.AccountRouting;
+using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
 using Ghcp.MockUpstream;
@@ -44,7 +46,7 @@ public sealed class AccountRoutingRouteTests
         HttpContent? content = null)
     {
         var request = new HttpRequestMessage(method, "http://localhost" + path) { Content = content };
-        request.Headers.Host = host;
+        request.Headers.TryAddWithoutValidation("Host", host);
         if (forwardedHost is not null)
         {
             request.Headers.TryAddWithoutValidation("X-Forwarded-Host", forwardedHost);
@@ -226,11 +228,22 @@ public sealed class AccountRoutingRouteTests
     public async Task NonLoopbackNumericIpv4Is421QuotingTheCanonicalHostname(CancellationToken ct)
     {
         await using RoutedHostApp app = await StartAsync();
-        RouteResult result = await SendAsync(app, HttpMethod.Get, "/health", "127.2");
-        const string expected =
-            "{\"error\":{\"message\":\"No account is configured for hostname \\\"127.0.0.2\\\".\",\"type\":\"invalid_request_error\"}}";
-        await Assert.That(result.Status).IsEqualTo(421);
-        await Assert.That(result.Body).IsEqualTo(expected);
+        foreach ((string host, string canonical) in new[]
+                 {
+                     ("127.2", "127.0.0.2"),
+                     ("0x", "0.0.0.0"),
+                     ("127..1", "127..1"),
+                     (".1", ".1"),
+                     ("1.2.3.4.5", "1.2.3.4.5"),
+                 })
+        {
+            RouteResult result = await SendAsync(app, HttpMethod.Get, "/health", host);
+            string expected =
+                $"{{\"error\":{{\"message\":\"No account is configured for hostname \\\"{canonical}\\\".\",\"type\":\"invalid_request_error\"}}}}";
+            await Assert.That(result.Status).IsEqualTo(421).Because(host);
+            await Assert.That(result.Body).IsEqualTo(expected).Because(host);
+        }
+
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
@@ -241,6 +254,37 @@ public sealed class AccountRoutingRouteTests
         using HttpResponseMessage response = await app.Client.SendAsync(
             Request(HttpMethod.Get, "/health", "weird.invalid"), ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test]
+    public async Task NoFlagRuntimesSkipTheGuardSoChatUsesTheScannerValidator(CancellationToken ct)
+    {
+        await using TestApp legacy = await HostFixture.StartAsync();
+        await Assert.That(legacy.Services.GetRequiredService<AccountRuntimeTable>().DefaultRuntime.Guard).IsNull();
+
+        await using RoutedHostApp routed = await StartAsync();
+        foreach (AccountRuntime runtime in routed.Table.Runtimes.Values)
+        {
+            await Assert.That(runtime.Guard).IsNull().Because(runtime.Name);
+        }
+
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
+    }
+
+    [Test]
+    public async Task RoutedBearersAreDisposedWhenTheHostDisposes(CancellationToken ct)
+    {
+        RoutedHostApp app = await StartAsync();
+        AccountRuntime[] runtimes = [.. app.Table.Runtimes.Values];
+        FieldInfo disposed = typeof(CopilotBearerSource)
+            .GetField("_disposed", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        await Assert.That(runtimes.All(runtime => runtime.Bearer is CopilotBearerSource)).IsTrue();
+        await Assert.That(runtimes.All(runtime => !(bool)disposed.GetValue(runtime.Bearer)!)).IsTrue();
+
+        await app.DisposeAsync();
+
+        await Assert.That(runtimes.All(runtime => (bool)disposed.GetValue(runtime.Bearer)!)).IsTrue();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

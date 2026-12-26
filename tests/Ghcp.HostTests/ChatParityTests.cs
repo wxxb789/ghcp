@@ -603,7 +603,8 @@ public sealed class ChatParityTests
                 recovery: new UpstreamRecoveryOptions(maxRetries: 0));
             var catalog = new ModelCatalog(dispatcher, harness);
             await catalog.InitializeAsync(ct);
-            harness.Handler = new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, harness, new ModelResolver(catalog)));
+            var accessor = HostRuntimeFixture.Accessor(harness, catalog, dispatcher);
+            harness.Handler = new ChatCompletionsHandler(new GenerativePipelineRunner(accessor, new ModelResolver(accessor)));
             return harness;
         }
 

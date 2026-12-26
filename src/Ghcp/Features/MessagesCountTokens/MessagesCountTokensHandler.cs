@@ -30,20 +30,13 @@ public sealed class MessagesCountTokensHandler
     private static readonly AnthropicMessagesAdapter Adapter = new();
 
     private readonly ModelResolver _resolver;
-    private readonly IRequestGuard? _guard;
-    private readonly AccountRuntimeAccessor? _accessor;
-
-    public MessagesCountTokensHandler(ModelResolver resolver, IRequestGuard? guard = null)
-    {
-        ArgumentNullException.ThrowIfNull(resolver);
-        _resolver = resolver;
-        _guard = guard;
-    }
+    private readonly AccountRuntimeAccessor _accessor;
 
     public MessagesCountTokensHandler(ModelResolver resolver, AccountRuntimeAccessor accessor)
-        : this(resolver)
     {
+        ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(accessor);
+        _resolver = resolver;
         _accessor = accessor;
     }
 
@@ -92,7 +85,7 @@ public sealed class MessagesCountTokensHandler
 
     private async Task HandleCoreAsync(HttpContext context, CancellationToken cancellationToken)
     {
-        IRequestGuard? guard = _accessor?.Current.Guard ?? _guard;
+        IRequestGuard? guard = _accessor.Current.Guard;
         using RequestBufferLease lease = await RequestBufferLease.ReadAsync(context.Request.BodyReader, cancellationToken);
         ReadOnlyMemory<byte> body = lease.Memory;
         string? contentType = context.Request.ContentType;

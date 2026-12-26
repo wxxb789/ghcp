@@ -9,16 +9,7 @@ namespace Ghcp.Features.ModelsList;
 
 public sealed class ModelsListHandler
 {
-    private readonly ModelCatalogCache? _catalog;
-    private readonly IRequestGuard? _guard;
-    private readonly AccountRuntimeAccessor? _accessor;
-
-    public ModelsListHandler(ModelCatalogCache catalog, IRequestGuard? guard = null)
-    {
-        ArgumentNullException.ThrowIfNull(catalog);
-        _catalog = catalog;
-        _guard = guard;
-    }
+    private readonly AccountRuntimeAccessor _accessor;
 
     public ModelsListHandler(AccountRuntimeAccessor accessor)
     {
@@ -28,9 +19,9 @@ public sealed class ModelsListHandler
 
     public async Task HandleAsync(HttpContext context)
     {
-        AccountRuntime? runtime = _accessor?.Current;
-        ModelCatalogCache catalog = runtime?.Catalog ?? _catalog!;
-        IRequestGuard? guard = runtime?.Guard ?? _guard;
+        AccountRuntime runtime = _accessor.Current;
+        ModelCatalogCache catalog = runtime.Catalog;
+        IRequestGuard? guard = runtime.Guard;
         try
         {
             if (guard is not null)

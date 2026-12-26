@@ -20,6 +20,14 @@ pinned probe `probes/generate-account-routing-oracle.ts` and claimed by
 `selection-oracle.json` and `manifest.json`. `probes/check-generators.ts` verifies the generator
 closure reaches the pinned ghc-proxy `src/` and that the parsers declare `mdast`/GFM inputs.
 
+The direct `AccountRoutingCompiler.ResolveAccountName` oracle keeps `%41.localhost` as a
+`routing-idna-ascii` delta (the ASCII-only DNS fallback rejects `%` in the raw request-hostname
+argument). On the HTTP path the selection middleware first applies WHATWG `URL.hostname`
+percent-decoding, so a request `Host: %41.localhost` canonicalizes to `a.localhost` before
+selection, matching ghc-proxy's `new URL(request.url).hostname`; Kestrel rejects a raw `%` in a
+real `Host` header with 400 before middleware, while TestServer can exercise the canonicalizer
+directly.
+
 ## Verification
 
 Local checks ran on Windows x64 against the implementation commit with `NuGetAudit=false`,
@@ -39,12 +47,12 @@ The filtered count thresholds are the contract literals in
 
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
-| `AccountHostnameRoutingTests` | `Ghcp.CodecTests` | 23 | 8 compile/refusal cases + 15 selection-oracle rows |
+| `AccountHostnameRoutingTests` | `Ghcp.CodecTests` | 27 | 8 compile/refusal cases + 19 selection-oracle rows |
 | `AccountRoutingRuntimeTableTests` | `Ghcp.CodecTests` | 3 | configure empty, missing default, missing hostname |
 | `AccountRoutingThresholdsTests` | `Ghcp.CodecTests` | 1 | committed thresholds equal the parsed oracle |
 | `AccountRoutingMutationPlanTests` | `Ghcp.CodecTests` | 1 | mutation plan ids unique, caught, logs exist |
 | `AccountRoutingProvenanceTests` | `Ghcp.CodecTests` | 1 | fixture/manifest/probe provenance and smoke checks |
-| `AccountRoutingRouteTests` | `Ghcp.HostTests` | 23 | routing selection, 421 dialects, forwarded host, IPv4, startup refusals |
+| `AccountRoutingRouteTests` | `Ghcp.HostTests` | 25 | routing selection, 421 dialects, forwarded host, IPv4 edge forms, no-flag guard, shutdown disposal, startup refusals |
 | `MultiAccountIsolationTests` | `Ghcp.HostTests` | 12 | per-account token/catalog/cooldown/queue/rate-limit/refresh/isolation |
 
 ## Base-red proofs
@@ -55,11 +63,11 @@ The filtered count thresholds are the contract literals in
   --treenode-filter "/*/*/AccountHostnameRouting*/*" --report-trx
   --report-trx-filename base-routing.trx --results-directory artifacts/0013a/base` exits 8 and its
   TRX has `Counters/@total = 0` (the filter reaches no test on `fa372972`); on the head the same
-  command exits 0 with `@passed = 23`.
+  command exits 0 with `@passed = 27`.
 - `base-route.trx` — `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --
   --treenode-filter "/*/*/AccountRoutingRoute*/*" --report-trx
   --report-trx-filename base-route.trx --results-directory artifacts/0013a/base` exits 8 with
-  `@total = 0` on `fa372972`; on the head it exits 0 with `@passed = 23`.
+  `@total = 0` on `fa372972`; on the head it exits 0 with `@passed = 25`.
 - `smoke.json` — `dotnet fsi build.fsx smoke --json artifacts/0013a/base/smoke.json` on
   `fa372972` produces `{schema_version:1, rid, ok, checks:[…]}` with neither
   `Goal 0013a hostname routing and 421` nor

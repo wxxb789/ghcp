@@ -147,7 +147,7 @@ public static class GhcpApplication
         IHttpClientFactory httpClientFactory = app.Services.GetRequiredService<IHttpClientFactory>();
         ILoggerFactory loggerFactory = app.Services.GetRequiredService<ILoggerFactory>();
         var hostingFactories = new RoutedHostingFactories(
-            (_, queue) => new UpstreamDispatcher(
+            queue => new UpstreamDispatcher(
                 httpClientFactory,
                 options.EditorVersion,
                 timeProvider,
@@ -160,7 +160,7 @@ public static class GhcpApplication
                     options.UpstreamJitter),
                 ConfiguredDuration(options.UpstreamTimeoutSeconds),
                 loggerFactory.CreateLogger<UpstreamDispatcher>()),
-            _ => new RequestRateLimiter(
+            () => new RequestRateLimiter(
                 options.RateLimitSeconds,
                 options.Wait,
                 timeProvider,
@@ -170,10 +170,8 @@ public static class GhcpApplication
             loggerFactory,
             timeProvider,
             options.EditorVersion,
-            accountType,
             ShowToken: routed is null && options.ShowToken,
             consoleOut,
-            consoleError,
             app.Services.GetService<IUpstreamAdmissionObserver>(),
             options.Manual
                 ? new ManualApprovalGate(
@@ -203,6 +201,20 @@ public static class GhcpApplication
         {
             await app.DisposeAsync();
             throw;
+        }
+
+        if (routed is not null)
+        {
+            app.Lifetime.ApplicationStopped.Register(() =>
+            {
+                foreach (AccountRuntime runtime in runtimeTable.Runtimes.Values)
+                {
+                    if (runtime.Bearer is IAsyncDisposable disposable)
+                    {
+                        disposable.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                    }
+                }
+            });
         }
 
         var drainTracker = new ShutdownDrainTracker(shutdownTimeout, timeProvider, consoleError);

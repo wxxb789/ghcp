@@ -1,8 +1,8 @@
 import { oracle, fixtures, proxyCommit } from './oracle-run'
 
 /**
- * Drives ghc-proxy's `src/lib/account-routing.ts` at the pinned commit and writes the 15-row
- * selection oracle (13 parity rows plus the two `routing-idna-ascii` delta rows).
+ * Drives ghc-proxy's `src/lib/account-routing.ts` at the pinned commit and writes the 19-row
+ * selection oracle (17 parity rows plus the two `routing-idna-ascii` delta rows).
  */
 const run = oracle(import.meta.url)
 const { compileAccountRouting, resolveAccountName } = await import(run.ghcProxy('src/lib/account-routing.ts'))
@@ -24,6 +24,10 @@ const inputs: { name: string; input: string; delta?: string }[] = [
   { name: 'localhost-under-non-localhost-base', input: 'localhost' },
   { name: 'unknown', input: 'unknown.localhost' },
   { name: 'ipv4', input: '127.0.0.2' },
+  { name: 'ipv4-empty-part', input: '127..1' },
+  { name: 'ipv4-leading-empty-part', input: '.1' },
+  { name: 'ipv4-short-hex', input: '0x' },
+  { name: 'ipv4-five-parts', input: '1.2.3.4.5' },
   { name: 'ipv6', input: '[::1]' },
   { name: 'bad-label', input: 'bad_label.localhost' },
   { name: 'ends-in-number', input: 'host.123' },

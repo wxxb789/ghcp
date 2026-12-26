@@ -9,11 +9,11 @@
   "files": [
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AccountRouting/selection-oracle.json",
-      "sha256": "c1521fbb62bf6aa4ea11f2aa7f47301e48d2697919b4b34efc086be9e9702e1b"
+      "sha256": "eaea1a4fa6f3543d063b3b1a25874773580413894a288eff179ca2e46cbedfe0"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/AccountRouting/manifest.json",
-      "sha256": "cb047a7d0b285e638d615050fdce6bf147a40d14a6c61b8552d975883903c56e"
+      "sha256": "e2575fce0d1679b83a248fbd752acfc7a68bb5ace892ee411719883cf16ac70b"
     }
   ]
 }

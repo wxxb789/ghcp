@@ -27,7 +27,7 @@ public static class ResponsesTestKit
             new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion),
             new CatalogBearerSource());
         await catalog.InitializeAsync(ct);
-        return new ModelResolver(catalog);
+        return new ModelResolver(CodecRuntimeFixture.Accessor(catalog));
     }
 
     public static async Task<PlanResult> CreatePlanAsync(
