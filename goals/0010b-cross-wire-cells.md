@@ -7,9 +7,10 @@ the rest of this file is the activated contract body.
 
 Prerequisites, stated as they are today.
 
-- **0009 is merged on `main` (`fa372972`, PR #34); 0010a is merged on `main` (`2de43cb9`, PR #39).** Verified
-  2026-12-26 on `2de43cb957b2e121f253e2744dc06f1a2c6e64db`; merged goals on `main` include 0009 and 0010a. No stacking.
-- **Base for implementation:** `main` at or after `2de43cb9`. The 0009 surface 0010b edits is listed in scope B:
+- **0009 is merged on `main` (`fa372972`, PR #34); 0010a is merged on `main` (`2de43cb9`, PR #39); 0013a is merged on
+  `main` (`66f342b1`, PR #38).** Verified 2026-12-26 on `2de43cb9` and re-pinned on `66f342b1`; merged goals on
+  `main` include 0009, 0010a and 0013a. No stacking.
+- **Base for implementation:** `main` at or after `66f342b1`. The 0009 surface 0010b edits is listed in scope B:
   `CopilotResponsesRequestEncoder` (`parallel_tool_calls` at `:103`; `WriteFunctionTool` strict at
   `Tools.cs:47-50`; `WriteTurn` role switch at `:185-199`; `WriteTextFormat` at `OutputFormat.cs:9-35`) and the
   target-aware `CopilotResponsesResponseDecoder`/`CopilotResponsesSseDecoder` rules (stop map, refusal parts/deltas,
@@ -21,7 +22,7 @@ Prerequisites, stated as they are today.
   `ParallelToolCalls` null, `StrictCarried` false, never emits Developer/JsonObjectFormat, and 0009 call sites omit
   the decoder target parameter (default `AnthropicMessages`), so the scope B edits keep every 0009 byte and effect
   unchanged.
-- **0010a surface consumed (verified on `2de43cb9`):** `WireSelectionOptions` (`WireSelectionOptions.cs:4`,
+- **0010a surface consumed (verified on `2de43cb9`; anchors re-pinned on `66f342b1`):** `WireSelectionOptions` (`WireSelectionOptions.cs:4`,
   `ResponsesChatCompletionsFallback = false`; 0010b adds `DisableCrossWireReach = false`); `WireSelector.Select`
   3-arg/4-arg (`WireSelector.cs:13-87`, Chat branch
   `:32-35`, Responses ladder `:61-81`); `OpenAiResponsesAdapter` (`OpenAiResponsesAdapter.cs:9-53`: `Validate`,
@@ -69,7 +70,7 @@ behavior), so all nine cells are served. It adds the Chat client decoder/respons
 `OpenAiChatProtocol` lacks and the Messages-wire IR translated tier (request encoder, response decoder, SSE decoder)
 that 0009 left out, plus the usage mapping matrix `CrossWireUsage`.
 
-## Starting point (verified on `main` `2de43cb9`)
+## Starting point (verified on `main` `66f342b1`, after 0013a; 0009/0010a surface verified on `2de43cb9`)
 
 - **WireSelector** (`WireSelector.cs:13-87`): `OpenAiChat` is always passthrough-patched `CopilotChat` (`:32-35`);
   image-only 400 precedes it (`:27-30`). `SelectResponses` (`:61-81`): unresolved 400, `/responses` passthrough,
@@ -77,17 +78,19 @@ that 0009 left out, plus the usage mapping matrix `CrossWireUsage`.
   `CopilotMessages` branch exists.
 - **Config.** `responsesChatCompletionsFallback` is applied: registry owner `"0010a"`
   (`GhcpConfigKeyRegistry.cs:103`, binding `:65`), `GhcpConfigFile` `:37,40`, `GhcpRuntimeOptions.cs:61`,
-  `StartCommand.cs:359`, `GhcpApplication.cs:98-101`. `GhcpConfigResilienceTests.cs:205,247` already has the
+  `StartCommand.cs:403`, `GhcpApplication.cs:87-89,97-101`. `GhcpConfigResilienceTests.cs:205,247` already has the
   JSON and `Check` row. `crossWireReach` does not exist yet.
-- **Runner.** `GenerativePipelineRunner.Prepare` (`GenerativePipelineRunner.cs:343-441`) calls
-  `WireSelector.Select(..., new WireSelectionOptions(_responsesChatCompletionsFallback))` at `:351-355`; Chat always
+- **Runner.** `GenerativePipelineRunner.Prepare` (`GenerativePipelineRunner.cs:341-441`) calls
+  `WireSelector.Select(..., new WireSelectionOptions(_responsesChatCompletionsFallback))` at `:349-353`; Chat always
   takes `ChatWire.BuildPassthrough` at `:358-373`; Messages translated branch `:380-387`; Responses bridge branch
   `:408-430`. `GenerationOutput` is `Passthrough`, `TranslatedMessages`, `TranslatedMessagesResponses`,
-  `TranslatedResponsesBridge` (`:642-648`). `FindFallbackTarget` (`Fallback.cs:45-56`) passes options only for a
-  translated Responses bridge source; Chat overload has no selection check (`OverloadFallbackEligibility.cs:12-21`),
-  translated Responses overload accepts only `sourceWire == CopilotChat` (`:83-109`). `TryDispatchFallbackAsync`
-  re-prepares the target through `Prepare` (`Fallback.cs:78`), which is why scope A pins a reach-off target prepare
-  for a passthrough Chat source (scope A, H4).
+  `TranslatedResponsesBridge` (`:642-648`). `FindFallbackTarget(ModelResolver, sourceModel, request, selection)`
+  (`Fallback.cs:18-23`) passes options only for a translated Responses bridge source (`:44-58`); Chat overload has no
+  selection check (`OverloadFallbackEligibility.cs:12-21`), translated Responses overload accepts only
+  `sourceWire == CopilotChat` (`:83-109`). `TryDispatchFallbackAsync(PipelineActiveRuntime active, request, target,
+  ...)` (`Fallback.cs:63-74`) re-prepares the target through `Prepare` (`:80`); the runner passes `active` and
+  `plan.Selection` is already in scope at the call (`GenerativePipelineRunner.cs:188-204`), which is why scope A pins
+  a reach-off target prepare for a passthrough Chat source (scope A, H4).
 - **Inbound codecs.** `OpenAiChatProtocol` has validator/scanner/facts and `OpenAiChatAdapter` with only `Validate`
   (`OpenAiChatAdapter.cs:1-11`); no IR decoder, no response/stream encoder. `OpenAiResponsesProtocol` has the 0010a
   decoder and response/stream encoders (they handle text, refusal, tool calls, phase, usage; they do **not** emit
@@ -120,12 +123,13 @@ that 0009 left out, plus the usage mapping matrix `CrossWireUsage`.
   `claude-sonnet-4.5` messages-only, `claude-haiku-4.5` chat+messages, `gpt-4.1`/`grok-4.5`/`mock-responses-only`
   responses-only, `mock-chat-responses` chat+responses, `claude-opus-5.5` all three. `/responses` keys streaming off
   model (`MockEndpointMap.Responses.cs:56-64`: `mock-responses-only`/`mock-chat-responses` -> S6, else S7); `/v1/messages`
-  serves S4 stream / S3 non-stream for every model (`MockEndpointMap.cs:538-545`), so no model-keyed Messages branch is
+  serves S4 stream / S3 non-stream for every model (`MockEndpointMap.cs:572-576`), so no model-keyed Messages branch is
   needed (see section F). `SmokeChat.fs:275-350` has the 0010a `responses-chat-bridge` case; `ci.yml:191-194` has the
-  0010a capture step. `NamingGuard.fs:245-253` `crossSliceFixtures`; `HostFixture.cs:103,127,198,233`
-  `responsesChatCompletionsFallback`; `HostTestTimeoutPolicyTests.cs:19-45` `OtherChangedTests`.
+  0010a capture step, followed by the 0013a step at `:195-198`. `NamingGuard.fs:245-253` `crossSliceFixtures`;
+  `HostFixture.cs:103,127,198,233` `responsesChatCompletionsFallback`; `HostTestTimeoutPolicyTests.cs:19-47`
+  `OtherChangedTests`.
 
-## Reference map (pinned `2de43cb9`; ghc-proxy `ee0b3d56`, `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f`)
+## Reference map (pinned `66f342b1`; 0009/0010a surface verified on `2de43cb9`; ghc-proxy `ee0b3d56`, `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f`)
 
 No ghc-proxy cell exists for Chat -> Responses, Chat -> Messages or Responses -> Messages, and ghc-proxy has no
 `crossWireReach` key (`src/lib/config.ts:47`, `src/state/config-store.ts:16-18`: only
@@ -143,15 +147,15 @@ reference modules (read-only checkout `Q:/.tools/temp/ghc-proxy-ee0b3d56`, clean
 | `src/translator/anthropic/anthropic-normalizer.ts` | 260 | Messages request normalization |
 | `src/translator/anthropic/anthropic-stream-transducer.ts` | 412 | Messages SSE event set and stream state |
 
-**Repo map pinned on `2de43cb9` (line anchors verified 2026-12-26):**
+**Repo map pinned on `66f342b1` (line anchors re-verified 2026-12-26 after the 0013a merge):**
 
 - `src/Ghcp/Features/WireSelection/WireSelector.cs:13-87`; `WireSelectionOptions.cs:4`.
 - `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:65,103`; `GhcpConfigFile.cs:37,40`;
   `GhcpRuntimeOptions.cs:61`; `GhcpConfiguration/GhcpOptionsResolver.cs` (returns `GhcpOptions.File`);
-  `StartCommand/StartCommand.cs:358-359`; `Hosting/GhcpApplication.cs:98-101`;
+  `StartCommand/StartCommand.cs:403`; `Hosting/GhcpApplication.cs:87-89,97-101`;
   `Kernel/Wire/ResponsesShapingOptions.cs:4`.
-- `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:343-441,642-648`;
-  `GenerativePipelineRunner.Fallback.cs:45-56`; `GenerativePipelineRunner.Streams.cs:24-110`;
+- `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:341-441,642-648`;
+  `GenerativePipelineRunner.Fallback.cs:18-23,44-58,63-74`; `GenerativePipelineRunner.Streams.cs:24-110`;
   `ResponsesChatBridgeRequest.cs`; `OverloadFallbackEligibility.cs:12-21,26-64,66-77,83-109`.
 - `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesAdapter.cs:9-53`;
   `OpenAiResponsesRequestDecoder.cs:38-152,405-414,580-611`; `OpenAiResponsesRequestDecoder.Items.cs:318,524-547`;
@@ -171,10 +175,10 @@ reference modules (read-only checkout `Q:/.tools/temp/ghc-proxy-ee0b3d56`, clean
 - `tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/` (1032 files; `selection.oracle.json` cells
   `chat-messages-*`, `chat-responses-*`, `responses-messages-*`); `Fixtures/MessagesToResponses/` (421 files);
   `tests/Ghcp.HostTests/Fixtures/ResponsesChatBridge/`.
-- `tools/Ghcp.MockUpstream/MockEndpointMap.cs:56-65,538-545`; `MockEndpointMap.Responses.cs:56-64`;
+- `tools/Ghcp.MockUpstream/MockEndpointMap.cs:56-65,572-576`; `MockEndpointMap.Responses.cs:56-64`;
   `MockEndpointMap.Script.cs:131-186`; `MockControlState.cs:193`.
-- `.harness/NamingGuard.fs:244-255`; `HostTestTimeoutPolicyTests.cs:19-45`; `HostFixture.cs:90-128,185-234`;
-  `ci.yml:191-194`; `SmokeChat.fs:275-350`; `Smoke.fs:568-585`.
+- `.harness/NamingGuard.fs:244-255`; `HostTestTimeoutPolicyTests.cs:19-47`; `HostFixture.cs:90-128,185-234`;
+  `ci.yml:191-198`; `SmokeChat.fs:275-350`; `Smoke.fs:568-585`.
 
 ## Scope
 
@@ -186,8 +190,9 @@ reference modules (read-only checkout `Q:/.tools/temp/ghc-proxy-ee0b3d56`, clean
   (mirroring `responsesChatCompletionsFallback` at `:65,103`); `GhcpConfigFile`:
   `public bool? CrossWireReach { get; init; }` and `public bool EffectiveCrossWireReach => CrossWireReach ?? true;`
   (the one production default line); `GhcpRuntimeOptions`: `public bool CrossWireReach { get; init; } = true;`;
-  `StartCommand` mapping `CrossWireReach = options.File.EffectiveCrossWireReach` (after `:359`);
-  `GhcpApplication` passes it into `ResponsesShapingOptions` as a third parameter;
+  `StartCommand` mapping `CrossWireReach = options.File.EffectiveCrossWireReach` (after `:403`);
+  `GhcpApplication` builds `ResponsesShapingOptions` at `:87-89` (third parameter for `CrossWireReach`) and its
+  `GenerativePipelineRunner` factory at `:97-101` consumes it;
   `ResponsesShapingOptions` becomes
   `public sealed record ResponsesShapingOptions(bool UseFunctionApplyPatch, bool ResponsesChatCompletionsFallback = false, bool CrossWireReach = true);`
   existing 2-arg callers and positional `new WireSelectionOptions(bool)` stay source-compatible.
@@ -243,16 +248,19 @@ fallback on + reach on):
 **Overload fallback eligibility.**
 - Passthrough Chat source (`OpenAiChatRequestFacts` existing overload `:12-21`) keeps its endpoint-agnostic
   eligibility, but its fallback hop **must not** become a cross-wire translated hop (0011 owns cross-wire overload
-  fallback). The caller (`GenerativePipelineRunner.cs:192-208`) passes `plan.Selection` as a new `SelectedWire
-  sourceSelection` parameter to `TryDispatchFallbackAsync` (`Fallback.cs:62-98`), which forwards it to `Prepare`;
-  `Prepare` gains an optional `bool enableCrossWireReach = true` parameter. When the source is passthrough Chat
+  fallback). The runner already holds `plan.Selection` at the call (`GenerativePipelineRunner.cs:188-204`) and passes
+  it as a new `SelectedWire sourceSelection` parameter to
+  `TryDispatchFallbackAsync(PipelineActiveRuntime active, SelectedWire sourceSelection, ...)` (`Fallback.cs:63-74`),
+  which forwards it to `Prepare` (`Fallback.cs:80`); `Prepare` (`GenerativePipelineRunner.cs:341`) gains an optional
+  `bool enableCrossWireReach = true` parameter. When the source is passthrough Chat
   (`request.ProtocolFacts is OpenAiChatRequestFacts` and
   `sourceSelection.Decision.Tier == PassthroughTier.PassthroughPatched`), the fallback hop calls `Prepare(...,
   enableCrossWireReach: false)`, which selects with
   `new WireSelectionOptions(_responsesChatCompletionsFallback, DisableCrossWireReach: true)`. A passthrough Chat
   source therefore keeps pre-0010b target preparation: target selection is step 4 passthrough Chat for any
-  endpoint advertisement, and no translated target is dispatched. The existing Chat overload eligibility and
-  `FindFallbackTarget` Chat arm stay unchanged. In particular, `OverloadFallbackRouteTests.DashSpelledRequestUsesResolvedKeyAndChatDoesNotCheckEndpoints`
+  endpoint advertisement, and no translated target is dispatched. The existing Chat overload eligibility and the
+  passthrough Chat arm of `FindFallbackTarget` are unchanged; translated Chat sources take the new overload. In
+  particular, `OverloadFallbackRouteTests.DashSpelledRequestUsesResolvedKeyAndChatDoesNotCheckEndpoints`
   (source `gpt-4.1` -> target `thin-responses`) still dispatches two captures to `/chat/completions`; no edit to
   that test or to the 0012 mutation logs that cite it (`docs/evidence/0012-upstream-queue-recovery.md:172`, f05,
   and the passing citations in f04/f05/b02/f01/f03 logs). The 0012 `eligibility.oracle.json` stays green with no
@@ -269,7 +277,7 @@ fallback on + reach on):
   `WireSelector.Select(ClientProtocol.OpenAiResponses, request.GenericFacts, target, options)`, requires no rejection
   and equal wire (else `"cross-wire-pending"`), then `CheckCapabilities` + `CheckStructuredOutput(request.StructuredOutputRequested, target)`
   (no `JsonObjectFormat` exemption: that cell rejects `json_object`). Other source wires keep the passthrough Responses
-  overload. `FindFallbackTarget` (`Fallback.cs:45-56`) passes `new WireSelectionOptions(_responsesChatCompletionsFallback, DisableCrossWireReach: !_crossWireReach)`
+  overload. `FindFallbackTarget` (`Fallback.cs:18-23,44-58`) passes `new WireSelectionOptions(_responsesChatCompletionsFallback, DisableCrossWireReach: !_crossWireReach)`
   for translated Chat and translated Responses sources.
 - The 0012 oracle `Fixtures/GenerativePipeline/OverloadFallback/eligibility.oracle.json` and
   `OverloadFallbackEligibilityTests` stay green with no edit (see the reach-off rationale above); 0011 still
@@ -322,12 +330,12 @@ so every 0009 fixture stays byte-identical. The edits are:
 - `CopilotResponsesRequestEncoder.cs:103`: `writer.WriteBoolean("parallel_tool_calls", request.ParallelToolCalls ?? true);`.
   Messages -> Responses IR leaves `ParallelToolCalls` null -> `true` (43 fixtures unchanged); Chat -> Responses
   `parallel_tool_calls:false` writes `false`; absent/null writes `true`.
-- `CopilotResponsesRequestEncoder.Tools.cs:47-50`: count `lossy_field_ignored:tools[*].strict` only when
-  `tool.Strict is not null && !tool.StrictCarried`; when `tool.Strict is not null && tool.StrictCarried`, write
-  `"strict": <bool>` after `description` (before `parameters` or after; fixed as after `description`). 0009
-  `StrictCarried` is false -> effect and bytes unchanged; Chat decoder sets `StrictCarried=true` for every declared
-  Chat function (including `strict:false`/absent? `StrictCarried = tool.Strict is not null`; strict false is not
-  counted because `Strict` is false; write `"strict":false`; absent -> no strict field and no effect).
+- `CopilotResponsesRequestEncoder.Tools.cs:47-50`: `StrictCarried = Strict is not null`; count
+  `lossy_field_ignored:tools[*].strict` only when `Strict is not null && !StrictCarried`, and when
+  `Strict is not null && StrictCarried` write `strict` right after `description`. 0009 `StrictCarried` is false, so
+  its effect and bytes are unchanged; the Chat decoder sets `StrictCarried = Strict is not null` (so `strict:false`
+  is written as `"strict":false` with no effect and absent writes nothing). The 0010a Chat encoder
+  (`CopilotChatRequestEncoder.cs:129-132`) writes `strict` after `parameters`; that output order is Chat-wire-only.
   `OpenAiResponsesRequestDecoder.Tools.cs:554-556` already sets `StrictCarried=true` when a Responses tool carries
   strict; Responses -> Messages handles that in the Messages encoder (`strict:true` -> 400; `strict:false` omitted).
 - `CopilotResponsesRequestEncoder.cs:185-199`: add `case ConversationRole.Developer:` writing a Responses message with
@@ -344,7 +352,8 @@ so every 0009 fixture stays byte-identical. The edits are:
 - **`user` lossy count lives in the Chat decoder, not the encoder.** 0009's `CopilotResponsesRequestEncoder` already
   parses `Metadata.User` into `safety_identifier`/`prompt_cache_key` when it matches the pattern and silently ignores
   an unmatched value (`metadata-copy` and `ignored-fields-counted` carry `user_id:"plain-fixture"` with no `user`
-  effect). On the Chat -> Responses target the Chat decoder applies the same parse; an unmatched `user` adds
+  effect). On the Chat -> Responses target the Chat decoder mirrors the `user_<a>_account…_session_<s>` parse
+  locally (no `OpenAiChatProtocol -> CopilotResponsesWire` edge); an unmatched `user` adds
   `lossy_field_ignored:user` to the Chat decoder's effects (`C` row 27) and a matched `user` adds no effect (`C` row
   19). On Chat -> Messages `user` is carried as `Metadata.User` -> `metadata.user_id` with no loss. 0009 bytes and
   effects are untouched.
@@ -352,7 +361,7 @@ so every 0009 fixture stays byte-identical. The edits are:
   `ClientProtocol client = ClientProtocol.AnthropicMessages` parameter to `Decode`, internal `MapResult`/`MapTerminal`
   and the SSE decoder constructor/`DecodeAsync` (or an equivalent defaulted parameter). The 0009 call sites
   (`MessagesToResponsesResponseTests`, `MessagesToResponsesStreamTests`, runner stream path) omit it and keep every
-  0009 byte. `ClientProtocol.OpenAiChat` (the 0010b Chat client) changes these four rules:
+  0009 byte. `ClientProtocol.OpenAiChat` (the 0010b Chat client) changes these six rules:
   - **Stop map:** `incomplete` + `content_filter` -> `ContentFilter` for Chat, `EndTurn` for the 0009 default
     (0009 `incomplete-content-filter.client.json` stays `end_turn`); `status:"failed"` -> `Failed` for Chat and
     `None` for the 0009 default (nothing else produces `Failed`; the Chat encoder maps `Failed` to the 502
@@ -374,6 +383,16 @@ so every 0009 fixture stays byte-identical. The edits are:
     `reasoning_tokens=ReasoningTokens`. The 0009 default keeps the existing exclusive
     `InputTokens = input_tokens - cached` (0009 `usage-cache-split` expects `60`), and does not read
     `total_tokens`/`reasoning_tokens`; `MapTerminal` used by SSE follows the same target split.
+  - **Tool arguments verbatim:** finite decode for Chat sets `ToolCallPart.ArgumentsText` to the upstream
+    `arguments` string verbatim (no `ParseArguments` canonicalization/wrapping); `ArgumentsJson` still carries a
+    valid parse result (or `{}`), which the Chat encoder ignores because `ArgumentsText` wins, so a
+    whitespace-bearing, array, or invalid-JSON upstream `arguments` string reaches the Chat client unchanged. The
+    0009 default keeps `ParseArguments` (`ArgumentsJson`, `ArgumentsText` null), so 0009 bytes are unchanged; the
+    SSE path already forwards `input_json_delta` fragments verbatim.
+  - **No reasoning placeholder for Chat:** finite decode and SSE for Chat omit reasoning items (and compaction items)
+    that have no/empty summary instead of emitting 0009's `"Thinking..."` placeholder text/deltas; items with a
+    non-empty summary emit their summary text as before. The 0009 default keeps the placeholder unchanged. The Chat
+    encoder omits `reasoning_text` when no summary text exists.
 
 **Chat client codecs (`OpenAiChatProtocol`).**
 - New `OpenAiChatDecoded(ConversationRequest Request, IReadOnlyList<string> Effects)`; `OpenAiChatAdapter` gains
@@ -393,8 +412,7 @@ so every 0009 fixture stays byte-identical. The edits are:
     Parts)])` with `ContentText` for string content, array content parts decoded as above; `role:"assistant"`
     `ContentIsString` false when tool_calls are present (`content:null` produces `[]` parts or text parts).
   - `tools`: function tools -> `FunctionTool(Name, Description, ParametersSchema, Strict)` with
-    `StrictCarried = true` when `strict` is non-null (strict false carried too); unknown tool type is validator-first
-    rejected.
+    `StrictCarried = Strict is not null`; unknown tool type is validator-first rejected.
   - `tool_choice`: string `auto|none|required` or `{type:"function",function:{name}}` -> `ConversationToolChoice`
     (`Named`).
   - `max_completion_tokens` -> `Generation.MaxOutputTokens` (absent/null -> null); `temperature`, `top_p`, `stop` ->
@@ -403,9 +421,9 @@ so every 0009 fixture stays byte-identical. The edits are:
     `ConversationOutputFormat` (`text` -> `TextFormat`; `json_object` -> `JsonObjectFormat`; `json_schema` ->
     `JsonSchemaFormat(Schema, Name, Description, Strict)`); `reasoning_effort` -> `Reasoning.Effort`;
     `thinking_budget` -> `Reasoning.BudgetTokens` and `Reasoning.Mode = Enabled` when > 0; `user` ->
-    `Metadata.User` (target Responses parses it with the 0009 `ParseUserId` rule and adds `lossy_field_ignored:user`
-    when it yields neither `safety_identifier` nor `prompt_cache_key`; target Messages carries it as
-    `metadata.user_id` with no loss); `parallel_tool_calls` -> `ConversationRequest.ParallelToolCalls`.
+    `Metadata.User` (target Responses mirrors the 0009 `user_<a>_account…_session_<s>` parse locally and adds
+    `lossy_field_ignored:user` when it yields neither `safety_identifier` nor `prompt_cache_key`; target Messages
+    carries it as `metadata.user_id` with no loss); `parallel_tool_calls` -> `ConversationRequest.ParallelToolCalls`.
   - **Legacy upgrade owned here** (0005 op 0 semantics; the passthrough op 0 does not run on a translated path):
     `max_tokens` -> `MaxOutputTokens` (when `max_completion_tokens` absent/null), effect
     `deprecated_field_upgraded:max_tokens`; `functions` -> tools when `tools` absent/null, effect
@@ -692,8 +710,8 @@ field explicitly; `unknown-field-lossy-counted` pins both a root extension and t
 | # | Case | Fixture (under `ChatToResponses/response/`) | Upstream -> expected Chat |
 |---|---|---|---|
 | 1 | `non-stream-text` | `non-stream-text.upstream.json` / `.expected.chat.json` | Responses text output -> `message.content` string, `finish_reason:"stop"` |
-| 2 | `non-stream-tool-calls` | `non-stream-tool-calls.upstream.json` / `.expected.chat.json` | Responses `function_call` item -> Chat `tool_calls` with `id`/`name`/`arguments`, `finish_reason:"tool_calls"` |
-| 3 | `non-stream-reasoning-text` | `non-stream-reasoning-text.upstream.json` / `.expected.chat.json` | Responses `reasoning` item summary -> `message.reasoning_text` (no `content` when only reasoning) |
+| 2 | `non-stream-tool-calls` | `non-stream-tool-calls.upstream.json` / `.expected.chat.json` | Responses `function_call` item -> Chat `tool_calls` with `id`/`name`/`arguments`, `finish_reason:"tool_calls"`; the upstream `arguments` string is whitespace-bearing and copied verbatim (not canonicalized) |
+| 3 | `non-stream-reasoning-text` | `non-stream-reasoning-text.upstream.json` / `.expected.chat.json` | Responses `reasoning` item summary -> `message.reasoning_text` (no `content` when only reasoning); a second reasoning item with no/empty summary is omitted (no `"Thinking..."` placeholder) |
 | 4 | `non-stream-refusal` | `non-stream-refusal.upstream.json` / `.expected.chat.json` | Responses `refusal` content part -> Chat `RefusalPart` -> `message.refusal`, `content:null`, `finish_reason:"stop"` |
 | 5 | `finish-stop` | `finish-stop.upstream.json` / `.expected.chat.json` | `status:"completed"` -> `finish_reason:"stop"` |
 | 6 | `finish-length` | `finish-length.upstream.json` / `.expected.chat.json` | `status:"incomplete"`, `incomplete_details.reason:"max_output_tokens"` -> `finish_reason:"length"` |
@@ -709,8 +727,8 @@ field explicitly; `unknown-field-lossy-counted` pins both a root extension and t
 | # | Case | Fixture (under `ChatToResponses/stream/`) | Upstream -> expected Chat SSE |
 |---|---|---|---|
 | 1 | `stream-text-deltas` | `stream-text-deltas.upstream.sse` / `.expected.chat.sse` | Responses text deltas -> role chunk then content delta chunks, final stop, `[DONE]` |
-| 2 | `stream-reasoning-deltas` | `stream-reasoning-deltas.upstream.sse` / `.expected.chat.sse` | Responses reasoning summary deltas -> `reasoning_text` deltas (role first) |
-| 3 | `stream-tool-args` | `stream-tool-args.upstream.sse` / `.expected.chat.sse` | Responses function-call argument deltas -> Chat `tool_calls` deltas, `finish_reason:"tool_calls"` |
+| 2 | `stream-reasoning-deltas` | `stream-reasoning-deltas.upstream.sse` / `.expected.chat.sse` | Responses reasoning summary deltas -> `reasoning_text` deltas (role first); a second reasoning item with no/empty summary emits no `reasoning_text` delta (no `"Thinking..."` placeholder) |
+| 3 | `stream-tool-args` | `stream-tool-args.upstream.sse` / `.expected.chat.sse` | Responses function-call argument deltas -> Chat `tool_calls` deltas verbatim, `finish_reason:"tool_calls"` |
 | 4 | `stream-refusal-delta` | `stream-refusal-delta.upstream.sse` / `.expected.chat.sse` | Responses `response.refusal.delta`/`done` -> `PartStarted(Refusal)`/`RefusalDeltaEvent`/`PartCompleted` -> Chat `refusal` deltas, finish stop |
 | 5 | `stream-usage-tail` | `stream-usage-tail.upstream.sse` / `.expected.chat.sse` | usage only in `response.completed` held until final; with `include_usage:true` usage chunk after finish, then `[DONE]` |
 | 6 | `stream-done-marker` | `stream-done-marker.upstream.sse` / `.expected.chat.sse` | terminal `[DONE]` after final chunk; no frames after |
@@ -774,7 +792,7 @@ Root: `tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/`. Same file conv
 | 1 | `stream-text` | `stream-text.upstream.sse` / `.expected.chat.sse` | message_start/content deltas/message_delta/message_stop -> role chunk, content deltas, finish, optional usage, `[DONE]` |
 | 2 | `stream-thinking` | `stream-thinking.upstream.sse` / `.expected.chat.sse` | thinking_delta -> `reasoning_text` deltas, signature_delta ignored, finish |
 | 3 | `stream-tool-use` | `stream-tool-use.upstream.sse` / `.expected.chat.sse` | input_json_delta fragments -> Chat `tool_calls` deltas, `finish_reason:"tool_calls"` |
-| 4 | `stream-usage-and-stop` | `stream-usage-and-stop.upstream.sse` / `.expected.chat.sse` | message_delta stop_reason + output usage, message_stop -> finish then usage chunk (`include_usage:true`), `[DONE]` |
+| 4 | `stream-usage-and-stop` | `stream-usage-and-stop.upstream.sse` / `.expected.chat.sse` | message_delta `stop_reason:"max_tokens"` + output usage, message_stop -> finish `"length"` then usage chunk (`include_usage:true`), `[DONE]` |
 | 5 | `stream-error-event` | `stream-error-event.upstream.sse` / `.expected.error.sse` | Messages `event: error` -> one Chat `data: {"error":{"message":...,"type":"translation_error","code":<error.type>}}` frame, no `[DONE]` |
 
 ### E. Responses -> Messages (31 cases: 21 request + 5 response + 5 stream)
@@ -821,7 +839,7 @@ the cell-specific rows below pin the Messages wire outcomes.
 | 1 | `non-stream-text` | `non-stream-text.upstream.json` / `.expected.responses.json` | text -> Responses `message` output, `status:"completed"` |
 | 2 | `non-stream-tool-call` | `non-stream-tool-call.upstream.json` / `.expected.responses.json` | `tool_use` -> Responses `function_call` item with reverse-mapped name/namespace and `status:"completed"` |
 | 3 | `non-stream-thinking` | `non-stream-thinking.upstream.json` / `.expected.responses.json` | `thinking` block -> Responses `reasoning` item `{id:"rs_...",type:"reasoning",summary:[{type:"summary_text",text}],status:"completed"}` before message |
-| 4 | `stop-reasons` | `stop-reasons.cases.json` | multi-subcase `end_turn`/`stop_sequence`/`tool_use`/`pause_turn`/`refusal` -> completed; `max_tokens`/`model_context_window_exceeded` -> incomplete `max_output_tokens`; `content_filter` -> incomplete `content_filter`; unknown -> 502 `unknown_finish_reason` |
+| 4 | `stop-reasons` | `stop-reasons.cases.json` | multi-subcase `end_turn`/`stop_sequence`/`tool_use`/`pause_turn`/`refusal` -> completed; `max_tokens`/`model_context_window_exceeded` -> incomplete `max_output_tokens`; unknown -> 502 `unknown_finish_reason` |
 | 5 | `usage-mapping` | `usage-mapping.upstream.json` / `.expected.responses.json` | Messages usage -> Responses `input_tokens` (sum), `input_tokens_details.cached_tokens`, `output_tokens`, `total_tokens` per scope F |
 
 **Stream rows (5; `ResponsesToMessagesStreamTests.StreamCaseMatchesTheReference`).**
@@ -844,7 +862,7 @@ client usage object (or its absence/null) and full client envelope.
 
 | # | Case | Fixture (under `Usage/`) | Direction / expectation |
 |---|---|---|---|
-| 1 | `chat-to-responses-nonstream` | `chat-to-responses-nonstream.upstream.json` / `.expected.chat.json` | Responses upstream -> Chat client: `prompt_tokens=input_tokens`, `completion_tokens=output_tokens`, `total_tokens=total_tokens ?? input+output`, cached/reasoning details when reported |
+| 1 | `chat-to-responses-nonstream` | `chat-to-responses-nonstream.upstream.json` / `.expected.chat.json` | Responses upstream -> Chat client: `prompt_tokens=input_tokens`, `completion_tokens=output_tokens`, `total_tokens=total_tokens ?? input+output`; the fixture reports `input_tokens_details.cached_tokens` -> `prompt_tokens_details.cached_tokens` and `output_tokens_details.reasoning_tokens` -> `completion_tokens_details.reasoning_tokens` |
 | 2 | `chat-to-responses-stream` | `chat-to-responses-stream.upstream.sse` / `.expected.chat.sse` | usage only in `response.completed` -> held to final Chat usage chunk then `[DONE]` |
 | 3 | `chat-to-messages-nonstream` | `chat-to-messages-nonstream.upstream.json` / `.expected.chat.json` | Messages upstream -> Chat client: `prompt_tokens=input+cache_read+cache_creation`, cached= cache_read, completion=output, total=prompt+completion; absent usage -> no `usage` |
 | 4 | `chat-to-messages-stream` | `chat-to-messages-stream.upstream.sse` / `.expected.chat.sse` | Messages stream usage merged from message_start/message_delta -> Chat usage chunk |
@@ -852,6 +870,10 @@ client usage object (or its absence/null) and full client envelope.
 | 6 | `responses-to-chat-stream` | `responses-to-chat-stream.upstream.sse` / `.expected.responses.sse` | 0010a bridge streaming usage-only tail -> `response.completed` usage |
 | 7 | `responses-to-messages-nonstream` | `responses-to-messages-nonstream.upstream.json` / `.expected.responses.json` | Messages upstream -> Responses client: input=sum, cached=cache_read, output, total=input+output; no reasoning detail |
 | 8 | `responses-to-messages-stream` | `responses-to-messages-stream.upstream.sse` / `.expected.responses.sse` | Messages stream usage -> `response.completed` usage with the same sums |
+
+`chat-to-responses-nonstream` explicitly reports `input_tokens_details.cached_tokens` (and
+`output_tokens_details.reasoning_tokens`), so `n011` removes a non-zero `prompt_tokens_details.cached_tokens` from
+that fixture's expected Chat usage and fails the row.
 
 **Matrix / selection / harness classes (Codec).** `ThreeByThreeMatrixTests` is inherited from 0010a, threshold 18;
 its six cross-wire rows in `Fixtures/ResponsesChatBridge/selection.oracle.json` are updated in place by the 0010a
@@ -871,7 +893,7 @@ are above. `CrossWireProvenanceTests` 3: `FixtureManifestClaimsEveryFile`, `Prob
 (becomes `["/chat/completions","/responses"]`, the S1/S2 baseline shape; `0008` Responses cases still take `/responses`
 before the cross-wire steps; 0007a/0010a native tests use explicit models). Do **not** add a model-keyed
 `/v1/messages` branch: S3 (non-stream) and S4 (stream) are deterministic text bodies for every `/v1/messages` model
-(`MockEndpointMap.cs:538-545`), and the new Host/smoke cases assert the captured request model `claude-sonnet-4.5`,
+(`MockEndpointMap.cs:572-576`), and the new Host/smoke cases assert the captured request model `claude-sonnet-4.5`,
 path `/v1/messages`, and the decoded S3/S4 text; tool cases assert the captured request body and use S3's text response.
 Do **not** add `limits.max_output_tokens` to the mock's `claude-sonnet-4.5` (`MockEndpointMap.cs:59`): the mock
 catalogue keeps its pre-0010b shape (no native clamp-op change for existing Messages tests/smoke), and every
@@ -939,7 +961,8 @@ existing 0010a bridge case unchanged.
 **Shared clauses.** Every item below uses these clauses.
 
 > **Counts (R-COUNTS).** Counts come from TRX, never console text.
-> - One `ci.yml` tier-1 step, immediately after the 0010a capture step (`ci.yml:191-194`):
+> - One `ci.yml` tier-1 step, immediately after the 0010a capture step (`ci.yml:191-194`) and before the 0013a step
+>   (`ci.yml:195-198`):
 >   `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0010b --thresholds
 >   docs/evidence/0010b-cross-wire-cells/count-thresholds.json`.
 >   `--capture` runs every threshold with `/*/*/<Class>*/*` and fails on a missing TRX, missing `Counters`,
@@ -962,7 +985,7 @@ existing 0010a bridge case unchanged.
 > The `deprecated-field-guard.fail-fixture` plant remains `.harness/fixtures/deprecated-field-guard/fail-fixture`,
 > not in the fixture tree; the new fixture scan is proved by the gate's `deprecated-field-guard` check.
 >
-> **Behavior must-fail.** Against the 0010b base (`main` at `2de43cb9` or the head the implementation PR branches
+> **Behavior must-fail.** Against the 0010b base (`main` at or after `66f342b1` or the head the implementation PR branches
 > from; the implementation PR records the base SHA in evidence), as commands whose judgement is a TRX (`XDocument`) or
 > smoke JSON artifact (STJ), never console text and never a docs-only change (environment for every local run:
 > `NuGetAudit=false`, `CI` unset, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`):
@@ -1001,7 +1024,9 @@ existing 0010a bridge case unchanged.
 >   `Ghcp.HostTests.ResponsesParityTests`) and are the two existing tests whose assertions move on the head as section H
 >   pins. The base TRX artifacts are recorded under `artifacts/0010b/base/` by the implementation PR; no head product
 >   code is copied for them.
-> - **Start check (failure control).** Before code, run the Chat-model start check on `2de43cb9`: enumerate every
+> - **Start check (failure control).** Before code, run the Chat-model start check on the base (`66f342b1` or later):
+>   it was re-run after 0013a merged; 0013a's routed catalogs advertise all three endpoints (`RoutedHostApp.cs:193`),
+>   and `SmokeAccountRouting.fs` sends only `/models`, so the pin list below is unchanged. Enumerate every
 >   Chat-client request in `tests/`, `.harness/` and `bench/` whose model resolves in the mock catalogue without
 >   `/chat/completions` (catalogue models: `claude-sonnet-4.5` messages-only, `gpt-4.1`/`grok-4.5`/`mock-responses-only`
 >   responses-only; `claude-sonnet-5` chat-only). The pinned list is the `gpt-4.1` baseline only:
@@ -1099,7 +1124,9 @@ existing 0010a bridge case unchanged.
    below (`n005`, `n006`, `n009`-`n014`) is resolved at implementation to the exact `<path>:<line>` of the one-line
    change and recorded in that mutation's `<id>.json` (`mutation:{path,line,old,new}`); the numeric lines on
    `n001`-`n004`, `n007` and `n008` are planned targets and `<id>.json` records the committed line. `n003` is a
-   one-line condition negation, not a multi-line branch deletion.
+   one-line condition negation, not a multi-line branch deletion. `n013`: D stream row 4 is pinned to
+   `stop_reason:"max_tokens"` -> Chat `finish_reason:"length"`, so ignoring `delta.stop_reason` (`Unmapped` -> `"stop"`)
+   fails it; the Responses stream row maps `EndTurn` and fails with 502 on `Unmapped`.
 
    | Area | Proof tests (display names, inputs) | Mutation (one physical line) |
    |---|---|---|
@@ -1113,9 +1140,9 @@ existing 0010a bridge case unchanged.
    | Responses tool strict | `Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(tool-calling-function-tools)` | `n008`: `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.Tools.cs:47` - drop `&& !tool.StrictCarried` so carried strict is still dropped/counted |
    | Messages `max_tokens` name | `Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(max-completion-tokens-to-max-tokens)` | `n009`: `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesRequestEncoder.cs:<max_tokens write>` - write `max_completion_tokens` instead of `max_tokens` |
    | Messages parallel tool use | `Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(parallel-tool-calls-false)` | `n010`: `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesRequestEncoder.cs:<tool_choice write>` - omit `disable_parallel_tool_use` when `ParallelToolCalls == false` |
-   | Chat cached usage | `Ghcp.CodecTests.CrossWireUsageTests.UsageCaseMatchesTheReference(chat-to-responses-nonstream)` | `n011`: `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseEncoder.cs:<prompt_tokens_details>` - omit `prompt_tokens_details.cached_tokens` |
+   | Chat cached usage | `Ghcp.CodecTests.CrossWireUsageTests.UsageCaseMatchesTheReference(chat-to-responses-nonstream)` (`input_tokens_details.cached_tokens` is reported) | `n011`: `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseEncoder.cs:<prompt_tokens_details>` - omit `prompt_tokens_details.cached_tokens` |
    | Messages response stop map | `Ghcp.CodecTests.ResponsesToMessagesResponseTests.ResponseCaseMatchesTheReference(stop-reasons)`, `Ghcp.CodecTests.ChatToMessagesResponseTests.ResponseCaseMatchesTheReference(stop-reasons)` | `n012`: `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesResponseDecoder.cs:<max_tokens stop case>` - map `"max_tokens"` -> `EndTurn` |
-   | Messages SSE stop/usage | `Ghcp.CodecTests.ChatToMessagesStreamTests.StreamCaseMatchesTheReference(stream-usage-and-stop)`, `Ghcp.CodecTests.ResponsesToMessagesStreamTests.StreamCaseMatchesTheReference(stream-usage-stop)` | `n013`: `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesSseDecoder.cs:<message_delta stop>` - ignore `delta.stop_reason` when recording the terminal stop |
+   | Messages SSE stop/usage | `Ghcp.CodecTests.ChatToMessagesStreamTests.StreamCaseMatchesTheReference(stream-usage-and-stop)` (`stop_reason:"max_tokens"` -> `"length"`), `Ghcp.CodecTests.ResponsesToMessagesStreamTests.StreamCaseMatchesTheReference(stream-usage-stop)` | `n013`: `src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesSseDecoder.cs:<message_delta stop>` - ignore `delta.stop_reason` when recording the terminal stop |
    | Chat stream usage tail | `Ghcp.CodecTests.ChatToResponsesStreamTests.StreamCaseMatchesTheReference(stream-usage-tail)`, `Ghcp.CodecTests.CrossWireUsageTests.UsageCaseMatchesTheReference(chat-to-responses-stream)` | `n014`: `src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatStreamEncoder.cs:<usage chunk gate>` - drop the `IncludeUsage && HasUsage` usage-chunk emission |
 
    **How the table is judged.** `probes/parse-mutation-plan.ts` parses this table and the evidence mutation table with
@@ -1139,7 +1166,7 @@ existing 0010a bridge case unchanged.
    decoder/response encoders + the new Messages wire codecs); no silent drops (`lossy_field_ignored`/`deprecated_field_upgraded`
    rows pinned; invalid request features 400 before dispatch); no new slice, guard, package or adapter pair; no
    `bench/scenarios` or 0007b corpus work; `FunctionTool.Namespace` not added.
-7. **Failure control.** Stop and report before code if the base (`main` at or after `2de43cb9`) lacks the named
+7. **Failure control.** Stop and report before code if the base (`main` at or after `66f342b1`) lacks the named
    0009/0010a surface or the 0009 byte-identity check fails; if the start check finds a Chat-client baseline request
    outside the `gpt-4.1` pin list; if any existing default-config test, smoke case or bench scenario changes selection
    after only the `gpt-4.1` endpoint pin (the pinned `WireSelectorTests`/0008/ResponsesParity assertions change only
@@ -1192,10 +1219,10 @@ existing 0010a bridge case unchanged.
      ChatToMessages (38) + ResponsesToMessages (31) + Messages wire codecs + remaining selection/Host/smoke rows.*
      0010b1 = A partial 1.75-2.0 + Chat codecs 4.0-4.5 + 0009 edits 1.0 + C 2.0-2.5 + F/H share 2.25 (49 rows +
      shared probe/Host scaffolding + own goal/evidence overhead) + 8 mutations/CI/evidence 1.75 =
-     **~12.75-13.75 h** (over 12, at the ceiling and above). 0010b2 = three Messages codecs 3.0-3.5 + Responses
+     **~12.75-14.0 h** (over 12). 0010b2 = three Messages codecs 3.0-3.5 + Responses
      encoder/decoder target 1.0-1.25 + D 1.75-2.0 + E 1.5-2.0 + A 0.5-0.75 + F 2.0 + G 1.75 + goal/evidence
-     overhead ~0.5 = **~11.5-13.0 h**. Both halves are at or above the 12 h rule; the split total is **~25-26 h**
-     (+~3 h). It also re-records the 0010a generator delta/selection oracle/manifest/`generators.check.json` twice
+     overhead ~0.5 = **~12.0-13.75 h**. Both halves are at or above the 12 h rule; the split total is
+     **~24.75-27.75 h** (~+3-5 h). It also re-records the 0010a generator delta/selection oracle/manifest/`generators.check.json` twice
      (0010b1 2 rows, 0010b2 4 rows), widens `crossWireReach`'s meaning from one cell to three, and splits
      `CrossWireUsage` and the Host classes across two goals/evidence roots/CI steps. Not clean; not written as a
      split at activation.
@@ -1210,8 +1237,8 @@ existing 0010a bridge case unchanged.
      oracle/manifest/smoke churn, or a halved Messages tier. 0010b stays one contract at **22.0 h** (band 20-26 h).
      **Owner decision needed (2026-12-26, activation, re-costed after H2/H4):** waive the 12 h rule for 0010b as one
      contract at 22.0 h on the 0009 (22.0 h) / 0010a (21.25 h) precedent (recommended: one PR, one evidence set, one
-     generator-delta oracle re-record), or choose the two-contract split (0010b1 ~12.75-13.75 h / 0010b2
-     ~11.5-13.0 h, total ~25-26 h) and authorize two goal files/evidence roots/CI steps and the double re-record.
+     generator-delta oracle re-record), or choose the two-contract split (0010b1 ~12.75-14.0 h / 0010b2
+     ~12.0-13.75 h, total ~24.75-27.75 h) and authorize two goal files/evidence roots/CI steps and the double re-record.
      Status stays `Provisional` (blocked on this owner size decision) until recorded; do not dispatch on the 22.0 h
      figure without the waiver or split. Stop clause ("If the goal overruns, stop and report") stays in force.
 
@@ -1257,7 +1284,8 @@ existing 0010a bridge case unchanged.
   `ModelProfile`); `CopilotMessagesWire` already has `ModelResolution`/`AnthropicMessagesProtocol`; `Any ->
   CopilotRequestHeaders` covers `InitiatorResolution.BuildMessagesHeaders`. Do not add `OpenAiChatProtocol ->
   CopilotChatWire`: `OpenAiChatResponseEncoder` mirrors the response field/sha shaping locally, so no reverse
-  internal-type reference exists. No new slice or adapter count.
+  internal-type reference exists. Do not add `OpenAiChatProtocol -> CopilotResponsesWire`: the Chat decoder mirrors
+  the `ParseUserId` parse locally. No new slice or adapter count.
 - **`docs/design.md`:** goal-table row stays `Provisional` while the owner size decision is pending; at implementation
   merge `Done` is the first word and the goal-table cell; `0010b-cross-wire-cells` appended to
   `.harness/evidence-frozen.txt` by the merging PR; `0010c` prerequisite/`0011` prerequisite stay `0010b` (or the
@@ -1309,8 +1337,11 @@ existing 0010a bridge case unchanged.
 5. `tests/Ghcp.CodecTests/CopilotResponsesWireRequestTests.cs:53-56`: pass
    `new WireSelectionOptions(ResponsesChatCompletionsFallback: false, DisableCrossWireReach: true)` for the 0008
    `messages-only.*` 400 oracle; no 0008 fixture/manifest/evidence edit.
-6. `tests/Ghcp.HostTests/ResponsesParityTests.cs:608-620`: the `claude-sonnet-4.5` messages-only 400 assertion moves to
-   `CrossWireParityTests` (the `claude-sonnet-5` chat-only and unknown-model assertions stay); test name and count kept.
+6. `tests/Ghcp.HostTests/ResponsesParityTests.cs:608-620`: the `claude-sonnet-4.5` messages-only 400 assertion leaves
+   `ResponsesParityTests` (the `claude-sonnet-5` chat-only and unknown-model assertions stay); test name and count
+   kept. The reach-off 400 (`store:false`, `param:"model"`) is
+   `CrossWireReachOffTests.ResponsesOnMessagesOnlyModelReturns400WithReachOff`; under default config the existing
+   request (no `store`) instead hits the `param:"store"` 400.
 7. `tests/Ghcp.CodecTests/BridgeSelectionConfigTests.cs` (5 cases), `ResponsesChatBridgeParityTests` (12),
    `ResponsesChatBridgeConfigTests` (2): stay green with no edit — flag-off 400 cases use chat-only
    `claude-sonnet-5` (no upstream call, capture 0); flag-on cases use `claude-haiku-4.5` and the bridge precedes the
@@ -1328,12 +1359,13 @@ existing 0010a bridge case unchanged.
 10. `tests/Ghcp.HostTests/HostFixture.cs:103,127,198,233`: add `bool crossWireReach = true` (forwarded to
     `GhcpRuntimeOptions` through `BuildOptions`) for `CrossWireReachOffTests`; default true keeps every existing Host
     test unchanged. `GhcpRuntimeOptions`/`ResponsesShapingOptions` defaults true.
-11. `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:19-45` `OtherChangedTests`: add `typeof(CrossWireParityTests)`
+11. `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:19-47` `OtherChangedTests`: add `typeof(CrossWireParityTests)`
     and `typeof(CrossWireReachOffTests)`.
 12. `.harness/NamingGuard.fs:245-253` `crossSliceFixtures`: add `tests/Ghcp.CodecTests/Fixtures/CrossWire` and
     `tests/Ghcp.HostTests/Fixtures/CrossWire`.
-13. `.github/workflows/ci.yml:191-194`: add one 0010b capture step immediately after the 0010a step, with the
-    command in R-COUNTS.
+13. `.github/workflows/ci.yml:191-194`: add one 0010b capture step immediately after the 0010a step and before the
+    0013a step (`:195-198`), with the command in R-COUNTS; the 0013a step moves down one position with no content
+    edit.
 14. `.harness/SmokeChat.fs:275-350` (and `Smoke.fs` call if a new child config is needed; default-config cross-wire
     smoke needs no flag): add the three `cross-wire-*` cases; `docs/evidence/0010b-cross-wire-cells/smoke-expected.json`
     holds the three names; no edit to `docs/evidence/0010a-responses-chat-bridge/smoke-expected.json` or the 0010a
@@ -1360,8 +1392,8 @@ existing 0010a bridge case unchanged.
   inclusive+total+reasoning Chat), and the `user` lossy count in the Chat decoder; Messages -> Responses leaves
   `ParallelToolCalls` null, `StrictCarried` false and never emits Developer/JsonObjectFormat; 0009 call sites omit
   the target parameter, so every 0009 byte/effect is unchanged.
-- **Chat-model failure-control start check:** performed on `2de43cb9`; final pin list and enumeration method are in
-  Done-when. One mock pin (`gpt-4.1`); no bench-scenario edit.
+- **Chat-model failure-control start check:** performed on `2de43cb9`, re-run on `66f342b1` after 0013a; final pin
+  list (unchanged) and enumeration method are in Done-when. One mock pin (`gpt-4.1`); no bench-scenario edit.
 - **0015 store-rule note:** 0015 not merged on `2de43cb9`; stateless `store !== false` 400 applies; conditional
   emulator wording in scope B.
 - **`FunctionTool.Namespace` decision:** not added; no activated row needs a consumer beyond the 0010a
@@ -1415,7 +1447,7 @@ existing 0010a bridge case unchanged.
     `@failed=0`). Base-red artifacts plan in Done-when.
   - Size re-costed to **22.0 h** (band 20-26 h) against the 0009 yardstick and 0010a precedent, with seam analysis of
     five seams; no clean <=12 h two-way split; owner decision requested (waive 12 h for one 22.0 h PR or choose the
-    0010b1/0010b2 split at ~12.75-13.75 h/~11.5-13.0 h with double oracle re-record); Status remains `Provisional`
+    0010b1/0010b2 split at ~12.75-14.0 h/~12.0-13.75 h, total ~24.75-27.75 h with double oracle re-record); Status remains `Provisional`
     blocked on that decision; the old placeholder figure is withdrawn and not cited as a claimed figure.
   - Section H pins every existing file/test edit (selection-oracle generator delta + 0010a manifest/`.out.txt`/
     `generators.check.json`/evidence note, `WireSelectorTests`, 0008
@@ -1439,7 +1471,35 @@ existing 0010a bridge case unchanged.
     M3: exact Messages-target message table and shared Chat-worded code list; M4: `n003` one-line negation and the
     placeholder `<path>:<line>` rule for every placeholder row; M5: Chat response encoder mirrors Chat fields/sha
     locally, no `OpenAiChatProtocol -> CopilotChatWire` reuse edge.
-  - Size re-costed to **22.0 h** (band 20-26 h): B 7.5 (7.0-8.0), C+D+E 6.0 (6.0-7.0), A 2.5, F 3.75, G 2.25;
-    split halves recomputed to ~12.75-13.75 h / ~11.5-13.0 h (total ~25-26 h, double oracle/manifest/smoke churn), so
+  - Size re-costed to **22.0 h** (band 20-26 h): B 7.5 (7.0-8.0), C+D+E 6.0 central (item bands 5.25-6.75), A 2.5,
+    F 3.75, G 2.25; split halves recomputed to ~12.75-14.0 h / ~12.0-13.75 h (total ~24.75-27.75 h, double
+    oracle/manifest/smoke churn), so
     no clean split; recommendation: waive 12 h for one 22.0 h contract on the 0009/0010a precedent; Status stays
     `Provisional` blocked on the owner decision.
+- **Contract review r2 fixes (2026-12-26, PR #40, base `66f342b1` after the 0013a merge).**
+  - N1: E response `stop-reasons` drops the `content_filter` subcase; the Messages stop map has no such entry
+    (`Unmapped`), and the row count stays 5.
+  - N2: scope B adds two more target-aware 0009 Chat rules: `ToolCallPart.ArgumentsText` is the upstream `arguments`
+    string verbatim (0009 default keeps `ParseArguments`/`ArgumentsJson`), and no `"Thinking..."` placeholder
+    reasoning text/deltas for summary-less reasoning or compaction items (0009 default keeps them). Fixture pins:
+    whitespace-bearing `arguments` in `non-stream-tool-calls`; a second summary-less reasoning item in
+    `non-stream-reasoning-text` and `stream-reasoning-deltas`; counts unchanged.
+  - N3: split arithmetic corrected: 0010b1 **~12.75-14.0 h**, 0010b2 **~12.0-13.75 h**, total
+    **~24.75-27.75 h** (~+3-5 h); change log C+D+E central 6.0 with item bands 5.25-6.75. Conclusion unchanged
+    (do not split; recommend waive for one 22.0 h contract, band 20-26 h).
+  - N4: D stream row 4 `stream-usage-and-stop` pins `stop_reason:"max_tokens"` -> Chat `finish_reason:"length"`
+    (so `n013` fails in red); `n011` states the `chat-to-responses-nonstream` fixture reports
+    `input_tokens_details.cached_tokens`.
+  - N5: Chat decoder mirrors the `user_<a>_account…_session_<s>` parse locally; no
+    `OpenAiChatProtocol -> CopilotResponsesWire` edge.
+  - N6: anchors re-pinned on `66f342b1` (`StartCommand.cs:403`, `GhcpApplication.cs:87-89,97-101`,
+    `GenerativePipelineRunner.cs:341,349-353`, `Fallback.cs:18-23,63-74`, `MockEndpointMap.cs:572-576`,
+    `HostTestTimeoutPolicyTests.cs:19-47`); base is `main` at or after `66f342b1`; H4 fits the
+    `PipelineActiveRuntime` runner shape (`plan.Selection` passed into `TryDispatchFallbackAsync(active, ...)`); CI
+    step lands after 0010a (`:191-194`) and before 0013a (`:195-198`); start check re-run after 0013a, pin list
+    unchanged.
+  - L1: `ResponsesParityTests` `claude-sonnet-4.5` assertion destination is
+    `CrossWireReachOffTests.ResponsesOnMessagesOnlyModelReturns400WithReachOff`; under default config the existing
+    no-`store` request hits the `param:"store"` 400. L2: strict bullet is one rule (`StrictCarried = Strict is not
+    null`; `strict` right after `description`; 0010a Chat encoder writes it after `parameters`). L3: passthrough
+    Chat arm unchanged; translated Chat sources take the new overload.
