@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-guard.manifest.workflowRunId","passed":true,"notRun":false,"rule":"","ms":144,"rules":[],"detail":"corpus-guard.manifest.workflowRunId, corpus-guard.manifest.files, corpus-guard.manifest.counts (real 41, all 51) ok"}]}

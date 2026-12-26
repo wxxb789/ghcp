@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "words": [
+    "sample",
+    "project",
+    "greeting",
+    "line",
+    "one",
+    "two",
+    "three",
+    "words",
+    "hello",
+    "world",
+    "goodbye",
+    "gamma",
+    "alpha",
+    "beta",
+    "delta",
+    "summary",
+    "note",
+    "value",
+    "count",
+    "file",
+    "text",
+    "item",
+    "result",
+    "data",
+    "plain",
+    "ok",
+    "green",
+    "pixel",
+    "src",
+    "notes",
+    "assets",
+    "namespace",
+    "static",
+    "class",
+    "program",
+    "public",
+    "void",
+    "console",
+    "write",
+    "writeline",
+    "readme"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "lines": ["sample project", "greeting line one", "greeting line two"]
+    },
+    {
+      "path": "src/main.cs",
+      "lines": [
+        "namespace sample;",
+        "public static class program",
+        "{",
+        "    public static void main()",
+        "    {",
+        "        console.writeline(\"hello world\");",
+        "    }",
+        "}"
+      ]
+    }
+  ],
+  "largeFile": {
+    "path": "big/large.txt",
+    "lines": 2600,
+    "wordsPerLine": 8
+  },
+  "image": {
+    "path": "assets/pixel.png",
+    "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  }
+}

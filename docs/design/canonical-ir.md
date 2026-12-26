@@ -304,9 +304,13 @@ facts are kept separate, and the selector consults both.
    `SemanticFieldList` are `Unsupported` (400): the ones ghc-proxy rejects explicitly
    (`service_tier`, `stop_sequences` on the Responses path, Anthropic built-in/toolset tools,
    inline `tool_addition` definitions, unsupported structured output). The `IgnoredFieldList`
-   covers Messages fields known to be lossy. Goal 0007a uses synthetic Messages cases; the
-   recorded corpus lands in 0007b. Responses-client captures land with 0009 (Messages) and
-   0010a/0010b (the Responses -> Chat bridge and the cross-wire cells).
+   covers Messages fields known to be lossy. The corpus has two halves: 0007a's synthetic
+   Messages cases under `Fixtures/Corpus/messages/synthetic/`, and the recorded Claude Code
+   corpus under `Fixtures/Corpus/messages/claude-code/`, captured at the CLI version pinned in
+   `Fixtures/Corpus/capture/cli-pin.json` by `corpus-capture.yml` (redacted inside the sandbox,
+   provenance in `corpus-manifest.json`, minimum 40 distinct recorded bodies checked by
+   `corpus-guard`). Both halves are replayed by the same oracle test. Responses-client captures
+   land with 0009 (Messages) and 0010a/0010b (the Responses -> Chat bridge and the cross-wire cells).
 7. **Responses -> Chat bridge selection.** `WireSelector.Select` takes
    `WireSelectionOptions(bool ResponsesChatCompletionsFallback = false)` (3-arg callers keep
    `false`, the resolver default). For a Responses client: unresolved model -> 400; model

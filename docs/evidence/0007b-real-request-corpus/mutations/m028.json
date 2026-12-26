@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "2486bf3ac738de3d09d4941d9598d40e6164b5ef",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.manifest.scratchDeleted --json docs/evidence/0007b-real-request-corpus/mutations/m028.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 52,
+    "old": "            if not deleted then",
+    "new": "            if false then"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 52
+  }
+}

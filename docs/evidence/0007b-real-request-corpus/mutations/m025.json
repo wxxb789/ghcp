@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "2486bf3ac738de3d09d4941d9598d40e6164b5ef",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.prose-unlisted --json docs/evidence/0007b-real-request-corpus/mutations/m025.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.Prose.fs",
+    "line": 126,
+    "old": "                            if byteLength value.Raw > 200 && not (isFiller value.Raw) && not (allowed.Contains value.Raw) then",
+    "new": "                            if false then"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.Prose.fs",
+    "line": 126
+  }
+}

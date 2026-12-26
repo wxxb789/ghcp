@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.minimum.at-threshold --json docs/evidence/0007b-real-request-corpus/mutations/m001.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.fs",
+    "line": 162,
+    "old": "            if realUnique < 40 then",
+    "new": "            if realUnique <= 40 then"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.fs",
+    "line": 162
+  }
+}

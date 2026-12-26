@@ -184,6 +184,10 @@ jobs:
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0009 --thresholds docs/evidence/0009-messages-responses-translation/count-thresholds.json
+      - name: Capture Goal 0007b filtered test counts
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007b --thresholds docs/evidence/0007b-real-request-corpus/count-thresholds.json
       - name: Capture Goal 0010a filtered test counts
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}

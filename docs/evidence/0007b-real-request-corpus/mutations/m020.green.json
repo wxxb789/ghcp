@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-guard.email-escaped-nested","passed":true,"notRun":false,"rule":"","ms":159,"rules":[],"detail":"corpus-guard.manifest.files, corpus-guard.manifest.counts, corpus-guard.email (real 41, all 51) ok"}]}

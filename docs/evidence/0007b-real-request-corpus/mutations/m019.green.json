@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-guard.email","passed":true,"notRun":false,"rule":"","ms":152,"rules":[],"detail":"corpus-guard.manifest.files, corpus-guard.manifest.counts, corpus-guard.email, corpus-guard.host (real 41, all 51) ok"}]}

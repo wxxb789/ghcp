@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-guard.minimum.duplicates","passed":false,"notRun":false,"rule":"","ms":149,"rules":[],"detail":"real 39, all 69, corpus-guard.minimum"}]}

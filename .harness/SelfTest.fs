@@ -583,7 +583,8 @@ module SelfTest =
             @ SelfTestScrape.primitiveCaseNames
             @ SelfTestSecurity.primitiveCaseNames
             @ SelfTestCli.caseNames
-            @ SelfTestEvidence.primitiveCaseNames)
+            @ SelfTestEvidence.primitiveCaseNames
+            @ SelfTestCorpus.caseNames)
 
     let configureCatalog () = AnalyzerHost.setSelfTestCases catalog
 
@@ -690,10 +691,12 @@ module SelfTest =
                       "evidence-clauses.trx-provenance", lazy (let _, passed, detail = EvidenceClauses.reportMatrixProof () in passed, detail)
                       "evidence-clauses.receipt", lazy (let _, passed, detail = EvidenceClauses.receiptProof () in passed, detail) ]
                   yield true, evidenceExtraCases root
+                  yield false, withoutRules (SelfTestCorpus.cases root)
                   yield false, SelfTestMore.cases root
                   yield false, SelfTestScrape.cases root priorScrapeScan
                   yield false, SelfTestHost.cases root
                   yield false, SelfTestSecurity.cases root
+                  yield false, withoutRules (SelfTestParsersOnly.cases root)
                   yield false, bannedCases
                   yield false, withoutRules (SelfTestCli.cases root includeProductProcesses splitList)
                   yield true, evidenceCases ]

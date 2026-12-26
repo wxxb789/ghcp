@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "method": "npm install --global --ignore-scripts --prefix <job-local prefix> @anthropic-ai/claude-code@<version> against the default public registry, then <prefix>/bin/claude --version",
+  "source": "probe run 51569471291 (workflow_dispatch of corpus-capture.yml with a temporary candidate loop; the loop job was removed before the capture run)",
+  "pinned": "2.1.100",
+  "candidates": [
+    { "version": "2.1.358", "installExit": 0, "versionExit": 126, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.356", "installExit": 0, "versionExit": 126, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.354", "installExit": 0, "versionExit": 126, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.352", "installExit": 0, "versionExit": 126, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.350", "installExit": 0, "versionExit": 126, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.345", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.340", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.330", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.320", "installExit": 1, "versionExit": 127, "outcome": "npm-install-failed" },
+    { "version": "2.1.310", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.300", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.280", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.260", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.240", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.220", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.200", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.180", "installExit": 1, "versionExit": 127, "outcome": "npm-install-failed" },
+    { "version": "2.1.160", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.140", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.120", "installExit": 0, "versionExit": 1, "outcome": "clean-install-failed: claude native binary not installed" },
+    { "version": "2.1.100", "installExit": 0, "versionExit": 0, "outcome": "clean-install-passed; capture run 51577962229 succeeded" }
+  ]
+}

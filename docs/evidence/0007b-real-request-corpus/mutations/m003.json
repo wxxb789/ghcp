@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.minimum.39-real --json docs/evidence/0007b-real-request-corpus/mutations/m003.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.fs",
+    "line": 157,
+    "old": "            let realUnique = distinctDigests recorded",
+    "new": "            let realUnique = distinctDigests (recorded @ synthetic)"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.fs",
+    "line": 157
+  }
+}

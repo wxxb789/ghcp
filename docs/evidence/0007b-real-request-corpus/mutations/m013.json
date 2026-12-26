@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.manifest.enforcement.method --json docs/evidence/0007b-real-request-corpus/mutations/m013.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 83,
+    "old": "        if method <> \"unshare-net\" && method <> \"container-network-none\" then",
+    "new": "        if false then"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 83
+  }
+}

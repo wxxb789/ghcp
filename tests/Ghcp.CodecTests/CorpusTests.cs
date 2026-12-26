@@ -17,38 +17,95 @@ public sealed class CorpusTests
 {
     internal static string SyntheticDirectory => FixtureJson.FixtureDirectory("Corpus", "messages", "synthetic");
 
+    internal static string ClaudeCodeDirectory => FixtureJson.FixtureDirectory("Corpus", "messages", "claude-code");
+
+    internal static string DirectoryFor(string kind) => kind == "claude-code" ? ClaudeCodeDirectory : SyntheticDirectory;
+
+    /// Design deltas that explain why a recorded key does not survive into the Chat body under the same name.
+    /// Any other missing key must be counted by an effect; KeepNoRecordedDropSilent asserts that.
+    private static readonly Dictionary<string, string> RecordedKeyDeltas = new(StringComparer.Ordinal)
+    {
+        ["stream"] = "the wire carries streaming; the Chat body has stream and stream_options",
+        ["max_tokens"] = "decision 15: the Chat body sends max_completion_tokens",
+        ["system"] = "the system prompt is carried as the leading system message",
+        ["metadata"] = "metadata.user_id becomes the Chat user field",
+        ["thinking"] = "thinking becomes reasoning_effort and thinking_budget",
+        ["image"] = "a Messages image block becomes a Chat image_url part inside the message content",
+    };
+
     public static IEnumerable<(string Kind, string Name)> Cases()
     {
+        return AllCases();
+    }
+
+    public static IEnumerable<string> ClaudeCodeCases() =>
+        AllCases().Where(static item => item.Kind == "claude-code").Select(static item => item.Name);
+
+    private static List<(string Kind, string Name)> AllCases()
+    {
         const string suffix = ".oracle.json";
-        string directory = SyntheticDirectory;
-        string[] paths = Directory.GetFiles(directory, "*" + suffix, SearchOption.AllDirectories);
-        if (paths.Length == 0)
+        var cases = new List<(string Kind, string Name)>();
+
+        foreach (string kind in new[] { "synthetic", "claude-code" })
         {
-            throw new InvalidDataException("No synthetic corpus cases were found.");
+            string directory = DirectoryFor(kind);
+            if (!Directory.Exists(directory))
+            {
+                continue;
+            }
+
+            string[] paths = Directory.GetFiles(directory, "*" + suffix, SearchOption.AllDirectories);
+            Array.Sort(paths, StringComparer.Ordinal);
+            cases.AddRange(paths.Select(path => (kind, Path.GetRelativePath(directory, path)[..^suffix.Length])));
         }
 
-        Array.Sort(paths, StringComparer.Ordinal);
-        return paths.Select(path => ("synthetic", Path.GetRelativePath(directory, path)[..^suffix.Length]));
+        if (cases.Count == 0)
+        {
+            throw new InvalidDataException("No corpus cases were found.");
+        }
+
+        return cases;
     }
 
     [Test, Timeout(10_000)]
-    public async Task ReplaysEverySyntheticRequest(CancellationToken ct)
+    public async Task ReplaysEveryCommittedRequest(CancellationToken ct)
     {
-        string directory = SyntheticDirectory;
-        string[] requests = Directory.EnumerateFiles(directory, "*.json", SearchOption.AllDirectories)
-            .Where(static path => !Path.HasExtension(Path.GetFileNameWithoutExtension(path)))
-            .Select(path => Path.ChangeExtension(Path.GetRelativePath(directory, path), null))
-            .Order(StringComparer.Ordinal).ToArray();
-        string[] replayed = Cases().Select(static item => item.Name).Order(StringComparer.Ordinal).ToArray();
-        await Assert.That(replayed.Length).IsGreaterThanOrEqualTo(28);
-        await Assert.That(replayed.Length).IsEqualTo(requests.Length);
-        await Assert.That(replayed.SequenceEqual(requests, StringComparer.Ordinal)).IsTrue();
+        await Task.CompletedTask;
+
+        foreach (string kind in new[] { "synthetic", "claude-code" })
+        {
+            string directory = DirectoryFor(kind);
+            if (!Directory.Exists(directory))
+            {
+                continue;
+            }
+
+            string[] requests = Directory.EnumerateFiles(directory, "*.json", SearchOption.AllDirectories)
+                .Where(static path => !Path.GetFileName(path).Contains(".meta.", StringComparison.Ordinal)
+                    && !Path.GetFileName(path).Contains(".oracle.", StringComparison.Ordinal)
+                    && !Path.GetFileName(path).Contains(".out.", StringComparison.Ordinal))
+                .Select(path => Path.GetRelativePath(directory, path)[..^".json".Length])
+                .Order(StringComparer.Ordinal).ToArray();
+            string[] replayed = Cases().Where(item => item.Kind == kind).Select(static item => item.Name)
+                .Order(StringComparer.Ordinal).ToArray();
+            await Assert.That(replayed.SequenceEqual(requests, StringComparer.Ordinal)).IsTrue().Because(kind);
+        }
+
+        int synthetic = Cases().Count(static item => item.Kind == "synthetic");
+        int recorded = Cases().Count(static item => item.Kind == "claude-code");
+        await Assert.That(synthetic).IsGreaterThanOrEqualTo(28);
+        await Assert.That(recorded).IsGreaterThanOrEqualTo(40);
+
+        using JsonDocument manifest = FixtureJson.ReadDocument(
+            Path.Combine(FixtureJson.FixtureDirectory("Corpus"), "corpus-manifest.json"));
+        await Assert.That(recorded)
+            .IsEqualTo(manifest.RootElement.GetProperty("counts").GetProperty("messages/claude-code").GetInt32());
     }
 
     [Test, MethodDataSource(nameof(Cases)), Timeout(10_000)]
     public async Task RequestMatchesOracle(string kind, string name, CancellationToken ct)
     {
-        string prefix = Path.Combine(SyntheticDirectory, name);
+        string prefix = Path.Combine(DirectoryFor(kind), name);
         using JsonDocument metadata = FixtureJson.ReadDocument(prefix + ".meta.json");
         using JsonDocument oracle = FixtureJson.ReadDocument(prefix + ".oracle.json");
         JsonElement meta = metadata.RootElement;
@@ -69,7 +126,13 @@ public sealed class CorpusTests
             if (error is null)
             {
                 AnthropicMessagesRequestFacts facts = validation.Facts!;
-                var profile = new ModelProfile(new CopilotModel { SupportedEndpoints = ["/chat/completions"] });
+                // The recorded request names its model; the real catalog lists that model, so resolve it as itself.
+                var profile = new ModelProfile(
+                    new CopilotModel
+                    {
+                        Id = JsonElement.Parse("\"" + facts.Model + "\""),
+                        SupportedEndpoints = ["/chat/completions"],
+                    });
                 WireSelection selected = WireSelector.Select(ClientProtocol.AnthropicMessages, facts.GenericFacts, profile);
                 await Assert.That(selected.Decision.Wire).IsEqualTo(UpstreamWire.CopilotChat);
                 await Assert.That(selected.Decision.Tier).IsEqualTo(PassthroughTier.Translated);
@@ -119,12 +182,34 @@ public sealed class CorpusTests
             using JsonDocument actual = JsonDocument.Parse(upstream.Body);
             await Assert.That(FixtureJson.CanonicalEqual(actual.RootElement, checkedIn.RootElement)).IsTrue().Because(name);
 
-            string[] expectedEffects = meta.GetProperty("effects").EnumerateObject()
-                .SelectMany(static entry => Enumerable.Repeat(entry.Name, entry.Value.GetInt32()))
-                .Order(StringComparer.Ordinal).ToArray();
+            // A recorded case has no independently authored effect counts: ghc-proxy does not emit our effect
+            // strings. Its meta says so, and the no-silent-drop check below carries the fidelity assertion.
+            bool effectsAuthored = !(meta.TryGetProperty("effectsSource", out JsonElement source)
+                && source.GetString() == "pipeline");
+            string[] expectedEffects = effectsAuthored
+                ? meta.GetProperty("effects").EnumerateObject()
+                    .SelectMany(static entry => Enumerable.Repeat(entry.Name, entry.Value.GetInt32()))
+                    .Order(StringComparer.Ordinal).ToArray()
+                : [];
             string[] actualEffects = upstream.Effects.Order(StringComparer.Ordinal).ToArray();
-            await Assert.That(actualEffects.SequenceEqual(expectedEffects, StringComparer.Ordinal)).IsTrue()
-                .Because($"{name}: expected [{string.Join(", ", expectedEffects)}], got [{string.Join(", ", actualEffects)}]");
+            if (effectsAuthored)
+            {
+                await Assert.That(actualEffects.SequenceEqual(expectedEffects, StringComparer.Ordinal)).IsTrue()
+                    .Because($"{name}: expected [{string.Join(", ", expectedEffects)}], got [{string.Join(", ", actualEffects)}]");
+            }
+
+            if (kind == "claude-code")
+            {
+                // A recorded key that the Chat body does not carry must be counted by an effect or be a committed
+                // design delta: a recorded drop is never silent.
+                foreach (JsonElement entry in meta.GetProperty("dropped").EnumerateArray())
+                {
+                    string key = entry.GetString()!;
+                    bool counted = actualEffects.Any(effect => effect.Contains(key, StringComparison.Ordinal));
+                    await Assert.That(counted || RecordedKeyDeltas.ContainsKey(key)).IsTrue()
+                        .Because($"{name}: {key} is neither carried by the Chat body nor counted by an effect");
+                }
+            }
         }
         finally
         {

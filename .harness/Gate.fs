@@ -90,6 +90,9 @@ module Gate =
           { Id = "source-literal-guard"
             Title = "SDK compiler rules for protocol and wire boundaries"
             Group = "guards" }
+          { Id = "corpus-guard"
+            Title = "Recorded corpus manifest, prose, content classes and minimum"
+            Group = "guards" }
           { Id = "secrets"
             Title = "gitleaks over the tracked tree"
             Group = "guards" }
@@ -374,6 +377,18 @@ module Gate =
                     let results, scope = GuardRegistry.evaluate root guard
                     findings <- results
                     runGuard scope findings
+                | "corpus-guard" ->
+                    let report = CorpusGuard.inspect root
+
+                    findings <-
+                        report.Findings
+                        |> List.map (fun item ->
+                            { GuardRegistry.Rule = item.Rule
+                              Path = item.Path
+                              Line = 0
+                              Message = item.Pointer + " " + item.Message })
+
+                    runGuard (CorpusGuard.summary report) findings
                 | other -> Fail, "unknown check: " + other, []
             with ex ->
                 Fail, ex.Message, []

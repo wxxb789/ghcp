@@ -29,6 +29,13 @@ public static class MockUpstreamApplication
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
         builder.Services.AddSingleton(options);
+
+        if (options.MessagesScriptPath is string messagesScript)
+        {
+            builder.Services.AddSingleton(MockMessagesScript.Load(messagesScript));
+            builder.Services.AddSingleton(new MockIgnoredWriter(options.CaptureDirectory));
+        }
+
         builder.Services.AddSingleton(MockScenarioStore.Load(options.ScenariosDirectory));
         builder.Services.AddSingleton(new MockControlState(
             options.ErrorStatus,
@@ -49,6 +56,13 @@ public static class MockUpstreamApplication
         }
 
         WebApplication app = builder.Build();
+
+        if (options.MessagesScriptPath is not null)
+        {
+            // The script mode is terminal: the endpoint map below never sees a request.
+            app.Use(MockMessagesScript.ServeAsync);
+        }
+
         if (proxy is not null)
         {
             app.Lifetime.ApplicationStopping.Register(() => _ = proxy.DisposeAsync().AsTask());

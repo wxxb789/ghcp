@@ -237,6 +237,8 @@ module ScrapeModel =
             | "ParsedText.ofJsonString", "JsonElement -> ParsedText", "JsonProperty -> ParsedText"
             | "ParsedText.ofSyntaxValueText", "SyntaxToken -> ParsedText", "ISymbol -> ParsedText" -> true
             | "ParsedText.tokens", "ParsedText * RuleText -> ParsedText list", "ParsedText * MsBuildItemSeparators -> ParsedText list" -> true
+            // The renderer flattens a nested tuple, so the declared `(string * string) list` prints unparenthesised.
+            | "ParsedText.replacedNeedles", "ParsedText * (string * string) list -> string", "ParsedText * string * string list -> string" -> true
             | _ -> false)
 
     let primitiveTypes =
@@ -405,7 +407,7 @@ module ScrapeModel =
         set [ "ParsedText.tokens"; "ParsedText.trimmed"; "ParsedText.scannedTokens"; "ParsedText.containsNeedle"
               "ParsedText.replacedNeedles"; "ParsedText.ofJsonString"; "ParsedText.ofCapturedLine"; "ParsedText.contains"
               "ParsedText.startsWith"; "ParsedText.containsIgnoreCase"; "ParsedText.equals"; "ParsedText.toParserInput"
-              "ParsedText.display"; "PathText.relative"; "PathText.segments" ]
+              "ParsedText.display"; "ParsedText.isCredentialBlob"; "PathText.relative"; "PathText.segments" ]
 
     /// Narrower than the file set: goal 0007b's capture-line producer is called only where a CLI capture is read.
     let goal0007bBindingFiles =

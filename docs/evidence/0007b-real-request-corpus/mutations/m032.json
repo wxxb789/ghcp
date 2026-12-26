@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "2486bf3ac738de3d09d4941d9598d40e6164b5ef",
+  "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --results-directory docs/evidence/0007b-real-request-corpus/mutations -- --treenode-filter \"/*/*/CorpusCountThresholdsTests/*\" --report-trx --report-trx-filename m032.red.trx --output detailed --progress off",
+  "mutation": {
+    "path": "tests/Ghcp.CodecTests/CorpusCountThresholdsTests.cs",
+    "line": 28,
+    "old": "    private static bool SameThreshold(int committed, int oracle) => committed == oracle;",
+    "new": "    private static bool SameThreshold(int committed, int oracle) => true;"
+  },
+  "restored": {
+    "path": "tests/Ghcp.CodecTests/CorpusCountThresholdsTests.cs",
+    "line": 28
+  }
+}

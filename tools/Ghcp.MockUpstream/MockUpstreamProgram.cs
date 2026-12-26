@@ -15,7 +15,7 @@ public static class MockUpstreamProgram
         + "[--nuget-package <path>] [--nuget-primary-status <code>] [--nuget-redirect-count <n>] "
         + "[--nuget-redirect-scheme <scheme>] [--nuget-redirect-host <host>] [--nuget-truncate] "
         + "[--nuget-reset] [--nuget-oversize-bytes <n>] [--nuget-lying-length] [--nuget-stall] "
-        + "[--nuget-log <path>]";
+        + "[--nuget-log <path>] [--messages-script <path>] [--capture <dir>]";
 
     public static async Task<int> Main(string[] args)
     {
@@ -49,6 +49,8 @@ public static class MockUpstreamProgram
         bool nugetLyingLength = false;
         bool nugetStall = false;
         string? nugetLogPath = null;
+        string? messagesScriptPath = null;
+        string? captureDirectory = null;
 
         try
         {
@@ -147,6 +149,12 @@ public static class MockUpstreamProgram
                     case "--nuget-log":
                         nugetLogPath = args[++i];
                         break;
+                    case "--messages-script":
+                        messagesScriptPath = args[++i];
+                        break;
+                    case "--capture":
+                        captureDirectory = args[++i];
+                        break;
                     default:
                         Console.Error.WriteLine($"ghcp-mock: unknown option {args[i]}");
                         return 2;
@@ -220,8 +228,9 @@ public static class MockUpstreamProgram
             NuGetLyingLength = nugetLyingLength,
             NuGetStall = nugetStall,
             NuGetLogPath = nugetLogPath,
+            MessagesScriptPath = messagesScriptPath,
             ScenariosDirectory = scenariosDirectory,
-            CaptureDirectory = Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
+            CaptureDirectory = captureDirectory ?? Environment.GetEnvironmentVariable("GHCP_MOCK_CAPTURE_DIR"),
         };
 
         using X509Certificate2? tlsLeaf = tlsDirectory is null ? null : TestCertificateAuthority.CreateTlsBundle(tlsDirectory);
