@@ -32,4 +32,35 @@ public sealed class PlainFileStore : Ghcp.Platform.IOwnerOnlyFileStore
         await using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
         await writeContent(stream, cancellationToken);
     }
+
+    public async Task<bool> TryWriteAtomicallyIfAbsentAsync(
+        string filePath,
+        Func<Stream, CancellationToken, Task> writeContent,
+        CancellationToken cancellationToken)
+    {
+        if (File.Exists(filePath))
+        {
+            return false;
+        }
+
+        string? directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        await using var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        await writeContent(stream, cancellationToken);
+        return true;
+    }
+
+    public Task DeleteIfExistsAsync(string filePath, CancellationToken cancellationToken)
+    {
+        if (File.Exists(filePath))
+        {
+            File.Delete(filePath);
+        }
+
+        return Task.CompletedTask;
+    }
 }

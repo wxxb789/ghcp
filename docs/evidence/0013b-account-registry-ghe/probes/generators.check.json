@@ -1,0 +1,119 @@
+[
+  {
+    "file": "generate-ghe-oracle.ts",
+    "kind": "reference",
+    "sha256": "23f1af48bf4695e211988c0f3a0ecdc04903488c7674778f70c249e317df39dc",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/clients/ghe-domain.ts"
+    ],
+    "calls": [
+      "Error",
+      "String",
+      "inputs.map",
+      "normalizeGheDomain",
+      "oracle",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "parse-count-thresholds.ts",
+    "kind": "markdown",
+    "sha256": "882922a0448c088b1f25e619cdcfd325fdb47bde2c7f6a42716a5910d0b3efa1",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs"
+    ],
+    "calls": [
+      "Error",
+      "Number.isInteger",
+      "Number.parseInt",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "name.trim",
+      "oracle",
+      "parse",
+      "project.trim",
+      "readFileSync",
+      "rows.map",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "section.push",
+      "tablesIn",
+      "textOf",
+      "threshold.replaceAll"
+    ],
+    "inputs": [
+      "docs/evidence/0013b-account-registry-ghe.md",
+      "goals/0013b-account-registry-ghe.md"
+    ]
+  },
+  {
+    "file": "parse-mutation-plan.ts",
+    "kind": "markdown",
+    "sha256": "eca3942f823cb69e2cb501e730e4a7ab1012aab96b104d63d87ad42257da02cf",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs",
+      "node:path"
+    ],
+    "calls": [
+      "Error",
+      "Map",
+      "blocks.push",
+      "cell.trim",
+      "children.findIndex",
+      "children.slice",
+      "current.push",
+      "deriveResult",
+      "entries.filter",
+      "entries.push",
+      "entryNodes.find",
+      "existsSync",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "hasLog",
+      "heads.every",
+      "link.includes",
+      "links.push",
+      "nodes.forEach",
+      "oracle",
+      "parse",
+      "planned.map",
+      "planned.push",
+      "planned.some",
+      "readFileSync",
+      "recorded.get",
+      "recorded.has",
+      "recorded.keys",
+      "recorded.set",
+      "resolve",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "section",
+      "splitEntries",
+      "tablesIn",
+      "textOf",
+      "walk"
+    ],
+    "inputs": [
+      "docs/evidence/0013b-account-registry-ghe.md",
+      "goals/0013b-account-registry-ghe.md"
+    ]
+  }
+]

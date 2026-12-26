@@ -1,0 +1,212 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="5ae5a050-4001-45a6-87eb-78f7c7efd4f1" name="lhan@CPC-lhan-AWGGLB 2026-12-26 14:39:38.4876688" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T14:39:37.6486731Z" queuing="2026-12-26T14:39:37.6486731Z" start="2026-12-26T14:39:37.6486731Z" finish="2026-12-26T14:39:38.488223Z" />
+  <TestSettings name="default" id="2678f64a-5f05-4347-afd0-cc773262001b">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_14_39_38.4876688" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="3edade82-7f90-4f19-bd49-2cd24435f815" testId="7485551e-478d-8d84-71a2-325e47e4956d" testName="ApplyPromotesIndividualToEnterprise" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0220228" startTime="2026-12-26T14:39:38.0085568+00:00" endTime="2026-12-26T14:39:38.0305796+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3edade82-7f90-4f19-bd49-2cd24435f815" />
+    <UnitTestResult executionId="46613882-a3ca-472a-b6b9-980c294af1a7" testId="75941997-6a56-3489-2e66-ae8f3cd95b66" testName="NormalizeMatchesGheOracle(bucher-delta)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0218801" startTime="2026-12-26T14:39:38.0087568+00:00" endTime="2026-12-26T14:39:38.0306369+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="46613882-a3ca-472a-b6b9-980c294af1a7" />
+    <UnitTestResult executionId="8ac43680-651a-4c17-b524-bb82f0b8267b" testId="1a8c46c3-3d0a-4a4e-c433-334641eefb22" testName="NormalizeMatchesGheOracle(percent-delta)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0216182" startTime="2026-12-26T14:39:38.0090036+00:00" endTime="2026-12-26T14:39:38.0306218+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8ac43680-651a-4c17-b524-bb82f0b8267b" />
+    <UnitTestResult executionId="ee5395c8-c4bf-4625-b635-7a6b097a8b16" testId="c8d03c68-28d3-dc45-0b0d-2aba28866141" testName="NormalizeMatchesGheOracle(company-bare)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0218312" startTime="2026-12-26T14:39:38.0087301+00:00" endTime="2026-12-26T14:39:38.0305613+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ee5395c8-c4bf-4625-b635-7a6b097a8b16" />
+    <UnitTestResult executionId="11acba1c-22c5-4eb5-b382-8d718d38ce81" testId="762f6c58-ea33-9e44-780a-20b97efab39d" testName="NormalizeMatchesGheOracle(trailing-dot)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0220171" startTime="2026-12-26T14:39:38.0085647+00:00" endTime="2026-12-26T14:39:38.0305818+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="11acba1c-22c5-4eb5-b382-8d718d38ce81" />
+    <UnitTestResult executionId="c22f9840-6817-450c-b2f8-28d98e176fb4" testId="4d250e47-14a5-de63-6cea-ed392206580e" testName="BuildReturnsPublicDefaults" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0216448" startTime="2026-12-26T14:39:38.0089787+00:00" endTime="2026-12-26T14:39:38.0306235+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c22f9840-6817-450c-b2f8-28d98e176fb4" />
+    <UnitTestResult executionId="ae4afa4a-9bff-42ae-aea6-20358669f2ca" testId="aa598cc6-bccd-1922-3d44-33997f4f7d33" testName="NormalizeMatchesGheOracle(empty)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0217379" startTime="2026-12-26T14:39:38.0088451+00:00" endTime="2026-12-26T14:39:38.0305830+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ae4afa4a-9bff-42ae-aea6-20358669f2ca" />
+    <UnitTestResult executionId="32bfe45a-0cb0-4e9c-b770-c1e1382633a0" testId="108796f6-1ef0-896b-576c-02b5068b0c9d" testName="NormalizeMatchesGheOracle(spaces)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0219425" startTime="2026-12-26T14:39:38.0086397+00:00" endTime="2026-12-26T14:39:38.0305822+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="32bfe45a-0cb0-4e9c-b770-c1e1382633a0" />
+    <UnitTestResult executionId="d56abe59-8c78-404e-a845-0b944bb94935" testId="6d4144f6-087b-3a78-012e-a00ee0dc6935" testName="ApplyOverrideNormalizesAndEmptyClears" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0219838" startTime="2026-12-26T14:39:38.0086562+00:00" endTime="2026-12-26T14:39:38.0306400+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d56abe59-8c78-404e-a845-0b944bb94935" />
+    <UnitTestResult executionId="c3482406-b214-44b1-8b5a-86e7a474f794" testId="871d1fb5-94a1-16cd-ec42-8046de8d57cd" testName="NormalizeMatchesGheOracle(ipv6-literal)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0217639" startTime="2026-12-26T14:39:38.0089010+00:00" endTime="2026-12-26T14:39:38.0306649+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c3482406-b214-44b1-8b5a-86e7a474f794" />
+    <UnitTestResult executionId="8423a9a1-7ac7-4e10-bab7-ba5beab0bd41" testId="21dc1dda-38ff-9dad-73e6-86bdd87dd8c6" testName="NormalizeMatchesGheOracle(github-com)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0219442" startTime="2026-12-26T14:39:38.0086837+00:00" endTime="2026-12-26T14:39:38.0306279+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8423a9a1-7ac7-4e10-bab7-ba5beab0bd41" />
+    <UnitTestResult executionId="7e382b7a-4f0f-43e6-b41c-3f7d155c0494" testId="6c0babf8-af7f-ebba-7a94-baf93c97ce27" testName="ApplyKeepsBusinessAndEnterprise" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0215957" startTime="2026-12-26T14:39:38.0089954+00:00" endTime="2026-12-26T14:39:38.0305911+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7e382b7a-4f0f-43e6-b41c-3f7d155c0494" />
+    <UnitTestResult executionId="bbe356b3-945a-4d2b-b3f6-4ffec772c5a6" testId="70d1ef24-f2cb-3241-81b0-04c77a4d8c02" testName="NormalizeMatchesGheOracle(ghe-com)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0217823" startTime="2026-12-26T14:39:38.0088709+00:00" endTime="2026-12-26T14:39:38.0306532+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bbe356b3-945a-4d2b-b3f6-4ffec772c5a6" />
+    <UnitTestResult executionId="0ffd82da-fec0-4a41-8198-a4da13026fd8" testId="d2dcf6f9-ee90-317e-9270-9360493b1e8b" testName="NormalizeMatchesGheOracle(bad-host)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0216749" startTime="2026-12-26T14:39:38.0089247+00:00" endTime="2026-12-26T14:39:38.0305996+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0ffd82da-fec0-4a41-8198-a4da13026fd8" />
+    <UnitTestResult executionId="495b8daf-8ca4-4832-8243-47f3c2f05c22" testId="d673026b-d147-c4fc-0ae0-2c59ebaccbe2" testName="NormalizeMatchesGheOracle(evil-suffix)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0220419" startTime="2026-12-26T14:39:38.0086206+00:00" endTime="2026-12-26T14:39:38.0306625+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="495b8daf-8ca4-4832-8243-47f3c2f05c22" />
+    <UnitTestResult executionId="48840eab-8435-4aec-a30d-5e8be9df4861" testId="8c0b07d8-cdb7-23e6-399c-ecb686252986" testName="NormalizeMatchesGheOracle(path-query)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0009967" startTime="2026-12-26T14:39:38.0587249+00:00" endTime="2026-12-26T14:39:38.0597216+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="48840eab-8435-4aec-a30d-5e8be9df4861" />
+    <UnitTestResult executionId="a0347662-fe39-48ee-a442-0b2751055c65" testId="c7042716-067d-8bb9-abff-a04f34f44b34" testName="NormalizeMatchesGheOracle(userinfo)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0010047" startTime="2026-12-26T14:39:38.0589152+00:00" endTime="2026-12-26T14:39:38.0599199+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a0347662-fe39-48ee-a442-0b2751055c65" />
+    <UnitTestResult executionId="1c5f17e7-1eab-4b18-b4dd-37904e90839d" testId="ad027f6b-dfa2-487b-8b68-4f22b8ffb344" testName="NormalizeMatchesGheOracle(http-scheme)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0010729" startTime="2026-12-26T14:39:38.0596670+00:00" endTime="2026-12-26T14:39:38.0607399+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1c5f17e7-1eab-4b18-b4dd-37904e90839d" />
+    <UnitTestResult executionId="4ec9253c-85d7-4f48-b57c-e0918d94dd3d" testId="b92cae1f-b16a-6e59-2f32-ee74a8ba8b98" testName="NormalizeMatchesGheOracle(company-https-uppercase-trailing-slash)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0013561" startTime="2026-12-26T14:39:38.0597111+00:00" endTime="2026-12-26T14:39:38.0610672+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4ec9253c-85d7-4f48-b57c-e0918d94dd3d" />
+    <UnitTestResult executionId="9a93e91c-e73d-4205-a8df-de52805bba33" testId="c98f98b9-cbe7-5310-80ab-858dda9ec09e" testName="NormalizeMatchesGheOracle(company-https)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0013721" startTime="2026-12-26T14:39:38.0597216+00:00" endTime="2026-12-26T14:39:38.0610937+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9a93e91c-e73d-4205-a8df-de52805bba33" />
+    <UnitTestResult executionId="dcdcb1ea-095f-4950-bf28-c68e0c6510ac" testId="ec3dfefb-99a9-2716-5b7a-0333a31c1b8d" testName="BuildRejectsInvalidWithNormalizeMessage" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0013232" startTime="2026-12-26T14:39:38.0597702+00:00" endTime="2026-12-26T14:39:38.0610934+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dcdcb1ea-095f-4950-bf28-c68e0c6510ac" />
+    <UnitTestResult executionId="a57679f0-5543-4e79-8007-1095f069f86b" testId="aac5f712-bdf7-5b5c-21de-6cf84d22f971" testName="NormalizeMatchesGheOracle(company-padded)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0010753" startTime="2026-12-26T14:39:38.0601549+00:00" endTime="2026-12-26T14:39:38.0612302+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a57679f0-5543-4e79-8007-1095f069f86b" />
+    <UnitTestResult executionId="b9fb788a-859e-47a0-99d6-0a639b70b509" testId="c8e7a4f1-b81d-5e81-bc51-c1f75cd04e22" testName="BuildRejectsEmptyAndMalformed" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0016249" startTime="2026-12-26T14:39:38.0597156+00:00" endTime="2026-12-26T14:39:38.0613405+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b9fb788a-859e-47a0-99d6-0a639b70b509" />
+    <UnitTestResult executionId="9f4638bb-c4e7-4325-a1c2-a597855c8e16" testId="a296192d-7988-7bee-25a2-61535b926ebf" testName="BuildReturnsCompanyDomain" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0434965" startTime="2026-12-26T14:39:38.0087913+00:00" endTime="2026-12-26T14:39:38.0522878+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9f4638bb-c4e7-4325-a1c2-a597855c8e16">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "https://api.company.ghe.com/"
+but received "https://company.ghe.com/"
+
+at Assert.That(urls.ApiBaseUrl.AbsoluteUri).IsEqualTo("https://api.company.ghe.com/")</Message>
+          <StackTrace>   at Ghcp.CodecTests.GheDomainTests.BuildReturnsCompanyDomain(CancellationToken ct) in /_/tests/Ghcp.CodecTests/GheDomainTests.cs:line 118
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="444939fa-ec9a-47bc-b2e0-2d2c62ab3db5" testId="35c93936-8794-2286-69de-bf1713951988" testName="BuildNormalizesInput" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0436975" startTime="2026-12-26T14:39:38.0085842+00:00" endTime="2026-12-26T14:39:38.0522817+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="444939fa-ec9a-47bc-b2e0-2d2c62ab3db5">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "https://api.company.ghe.com/"
+but received "https://company.ghe.com/"
+
+at Assert.That(urls.ApiBaseUrl.AbsoluteUri).IsEqualTo("https://api.company.ghe.com/")</Message>
+          <StackTrace>   at Ghcp.CodecTests.GheDomainTests.BuildNormalizesInput(CancellationToken ct) in /_/tests/Ghcp.CodecTests/GheDomainTests.cs:line 128
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="485ebbac-f489-4a67-b3bb-3021d716b794" testId="3eb820bf-3693-0843-222f-d626fb1ba3f2" testName="NormalizeMatchesGheOracle(port)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0018170" startTime="2026-12-26T14:39:38.0595369+00:00" endTime="2026-12-26T14:39:38.0613539+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="485ebbac-f489-4a67-b3bb-3021d716b794" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ApplyPromotesIndividualToEnterprise" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7485551e-478d-8d84-71a2-325e47e4956d">
+      <Execution id="3edade82-7f90-4f19-bd49-2cd24435f815" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="ApplyPromotesIndividualToEnterprise" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(bucher-delta)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="75941997-6a56-3489-2e66-ae8f3cd95b66">
+      <Execution id="46613882-a3ca-472a-b6b9-980c294af1a7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(percent-delta)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1a8c46c3-3d0a-4a4e-c433-334641eefb22">
+      <Execution id="8ac43680-651a-4c17-b524-bb82f0b8267b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(company-bare)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c8d03c68-28d3-dc45-0b0d-2aba28866141">
+      <Execution id="ee5395c8-c4bf-4625-b635-7a6b097a8b16" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(trailing-dot)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="762f6c58-ea33-9e44-780a-20b97efab39d">
+      <Execution id="11acba1c-22c5-4eb5-b382-8d718d38ce81" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="BuildReturnsPublicDefaults" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4d250e47-14a5-de63-6cea-ed392206580e">
+      <Execution id="c22f9840-6817-450c-b2f8-28d98e176fb4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="BuildReturnsPublicDefaults" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(empty)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="aa598cc6-bccd-1922-3d44-33997f4f7d33">
+      <Execution id="ae4afa4a-9bff-42ae-aea6-20358669f2ca" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(spaces)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="108796f6-1ef0-896b-576c-02b5068b0c9d">
+      <Execution id="32bfe45a-0cb0-4e9c-b770-c1e1382633a0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="ApplyOverrideNormalizesAndEmptyClears" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6d4144f6-087b-3a78-012e-a00ee0dc6935">
+      <Execution id="d56abe59-8c78-404e-a845-0b944bb94935" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="ApplyOverrideNormalizesAndEmptyClears" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(ipv6-literal)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="871d1fb5-94a1-16cd-ec42-8046de8d57cd">
+      <Execution id="c3482406-b214-44b1-8b5a-86e7a474f794" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(github-com)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="21dc1dda-38ff-9dad-73e6-86bdd87dd8c6">
+      <Execution id="8423a9a1-7ac7-4e10-bab7-ba5beab0bd41" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="ApplyKeepsBusinessAndEnterprise" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6c0babf8-af7f-ebba-7a94-baf93c97ce27">
+      <Execution id="7e382b7a-4f0f-43e6-b41c-3f7d155c0494" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="ApplyKeepsBusinessAndEnterprise" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(ghe-com)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="70d1ef24-f2cb-3241-81b0-04c77a4d8c02">
+      <Execution id="bbe356b3-945a-4d2b-b3f6-4ffec772c5a6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(bad-host)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d2dcf6f9-ee90-317e-9270-9360493b1e8b">
+      <Execution id="0ffd82da-fec0-4a41-8198-a4da13026fd8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(evil-suffix)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d673026b-d147-c4fc-0ae0-2c59ebaccbe2">
+      <Execution id="495b8daf-8ca4-4832-8243-47f3c2f05c22" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(path-query)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8c0b07d8-cdb7-23e6-399c-ecb686252986">
+      <Execution id="48840eab-8435-4aec-a30d-5e8be9df4861" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(userinfo)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c7042716-067d-8bb9-abff-a04f34f44b34">
+      <Execution id="a0347662-fe39-48ee-a442-0b2751055c65" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(http-scheme)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ad027f6b-dfa2-487b-8b68-4f22b8ffb344">
+      <Execution id="1c5f17e7-1eab-4b18-b4dd-37904e90839d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(company-https-uppercase-trailing-slash)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b92cae1f-b16a-6e59-2f32-ee74a8ba8b98">
+      <Execution id="4ec9253c-85d7-4f48-b57c-e0918d94dd3d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(company-https)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c98f98b9-cbe7-5310-80ab-858dda9ec09e">
+      <Execution id="9a93e91c-e73d-4205-a8df-de52805bba33" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="BuildRejectsInvalidWithNormalizeMessage" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ec3dfefb-99a9-2716-5b7a-0333a31c1b8d">
+      <Execution id="dcdcb1ea-095f-4950-bf28-c68e0c6510ac" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="BuildRejectsInvalidWithNormalizeMessage" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(company-padded)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="aac5f712-bdf7-5b5c-21de-6cf84d22f971">
+      <Execution id="a57679f0-5543-4e79-8007-1095f069f86b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+    <UnitTest name="BuildRejectsEmptyAndMalformed" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c8e7a4f1-b81d-5e81-bc51-c1f75cd04e22">
+      <Execution id="b9fb788a-859e-47a0-99d6-0a639b70b509" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="BuildRejectsEmptyAndMalformed" />
+    </UnitTest>
+    <UnitTest name="BuildReturnsCompanyDomain" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a296192d-7988-7bee-25a2-61535b926ebf">
+      <Execution id="9f4638bb-c4e7-4325-a1c2-a597855c8e16" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="BuildReturnsCompanyDomain" />
+    </UnitTest>
+    <UnitTest name="BuildNormalizesInput" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="35c93936-8794-2286-69de-bf1713951988">
+      <Execution id="444939fa-ec9a-47bc-b2e0-2d2c62ab3db5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="BuildNormalizesInput" />
+    </UnitTest>
+    <UnitTest name="NormalizeMatchesGheOracle(port)" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3eb820bf-3693-0843-222f-d626fb1ba3f2">
+      <Execution id="485ebbac-f489-4a67-b3bb-3021d716b794" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.GheDomainTests" name="NormalizeMatchesGheOracle" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="7485551e-478d-8d84-71a2-325e47e4956d" executionId="3edade82-7f90-4f19-bd49-2cd24435f815" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="75941997-6a56-3489-2e66-ae8f3cd95b66" executionId="46613882-a3ca-472a-b6b9-980c294af1a7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1a8c46c3-3d0a-4a4e-c433-334641eefb22" executionId="8ac43680-651a-4c17-b524-bb82f0b8267b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c8d03c68-28d3-dc45-0b0d-2aba28866141" executionId="ee5395c8-c4bf-4625-b635-7a6b097a8b16" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="762f6c58-ea33-9e44-780a-20b97efab39d" executionId="11acba1c-22c5-4eb5-b382-8d718d38ce81" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4d250e47-14a5-de63-6cea-ed392206580e" executionId="c22f9840-6817-450c-b2f8-28d98e176fb4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aa598cc6-bccd-1922-3d44-33997f4f7d33" executionId="ae4afa4a-9bff-42ae-aea6-20358669f2ca" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="108796f6-1ef0-896b-576c-02b5068b0c9d" executionId="32bfe45a-0cb0-4e9c-b770-c1e1382633a0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6d4144f6-087b-3a78-012e-a00ee0dc6935" executionId="d56abe59-8c78-404e-a845-0b944bb94935" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="871d1fb5-94a1-16cd-ec42-8046de8d57cd" executionId="c3482406-b214-44b1-8b5a-86e7a474f794" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="21dc1dda-38ff-9dad-73e6-86bdd87dd8c6" executionId="8423a9a1-7ac7-4e10-bab7-ba5beab0bd41" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6c0babf8-af7f-ebba-7a94-baf93c97ce27" executionId="7e382b7a-4f0f-43e6-b41c-3f7d155c0494" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="70d1ef24-f2cb-3241-81b0-04c77a4d8c02" executionId="bbe356b3-945a-4d2b-b3f6-4ffec772c5a6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d2dcf6f9-ee90-317e-9270-9360493b1e8b" executionId="0ffd82da-fec0-4a41-8198-a4da13026fd8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d673026b-d147-c4fc-0ae0-2c59ebaccbe2" executionId="495b8daf-8ca4-4832-8243-47f3c2f05c22" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8c0b07d8-cdb7-23e6-399c-ecb686252986" executionId="48840eab-8435-4aec-a30d-5e8be9df4861" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c7042716-067d-8bb9-abff-a04f34f44b34" executionId="a0347662-fe39-48ee-a442-0b2751055c65" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ad027f6b-dfa2-487b-8b68-4f22b8ffb344" executionId="1c5f17e7-1eab-4b18-b4dd-37904e90839d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b92cae1f-b16a-6e59-2f32-ee74a8ba8b98" executionId="4ec9253c-85d7-4f48-b57c-e0918d94dd3d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c98f98b9-cbe7-5310-80ab-858dda9ec09e" executionId="9a93e91c-e73d-4205-a8df-de52805bba33" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ec3dfefb-99a9-2716-5b7a-0333a31c1b8d" executionId="dcdcb1ea-095f-4950-bf28-c68e0c6510ac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aac5f712-bdf7-5b5c-21de-6cf84d22f971" executionId="a57679f0-5543-4e79-8007-1095f069f86b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c8e7a4f1-b81d-5e81-bc51-c1f75cd04e22" executionId="b9fb788a-859e-47a0-99d6-0a639b70b509" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a296192d-7988-7bee-25a2-61535b926ebf" executionId="9f4638bb-c4e7-4325-a1c2-a597855c8e16" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="35c93936-8794-2286-69de-bf1713951988" executionId="444939fa-ec9a-47bc-b2e0-2d2c62ab3db5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3eb820bf-3693-0843-222f-d626fb1ba3f2" executionId="485ebbac-f489-4a67-b3bb-3021d716b794" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="26" executed="26" passed="24" failed="2" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T14:39:38.4980165">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

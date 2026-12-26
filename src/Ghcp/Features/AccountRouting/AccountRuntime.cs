@@ -26,6 +26,8 @@ public sealed class AccountRuntime
 
     public required Uri GitHubApiBaseUrl { get; init; }
 
+    public string? GheDomain { get; init; }
+
     public required IUpstreamBearerSource Bearer { get; init; }
 
     public required ModelCatalogCache Catalog { get; init; }

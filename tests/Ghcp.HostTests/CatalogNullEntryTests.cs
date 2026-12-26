@@ -41,7 +41,9 @@ public sealed class CatalogNullEntryTests
 
             await Assert.That(exitCode).IsEqualTo(1);
             await Assert.That(error.ToString()).IsEqualTo(
-                "ghcp: the model catalog has a null entry" + Environment.NewLine);
+                "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active."
+                + Environment.NewLine
+                + "ghcp: the model catalog has a null entry" + Environment.NewLine);
             await Assert.That(output.ToString()).IsEmpty();
         }
         finally

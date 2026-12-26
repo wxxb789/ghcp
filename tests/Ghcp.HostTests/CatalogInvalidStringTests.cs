@@ -28,7 +28,9 @@ public sealed class CatalogInvalidStringTests
 
         await Assert.That(exitCode).IsEqualTo(1);
         await Assert.That(error).IsEqualTo(
-            "ghcp: the model catalog has an id that is not valid UTF-16" + Environment.NewLine);
+            "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active."
+            + Environment.NewLine
+            + "ghcp: the model catalog has an id that is not valid UTF-16" + Environment.NewLine);
     }
 
     [Test]
@@ -42,7 +44,9 @@ public sealed class CatalogInvalidStringTests
 
         await Assert.That(exitCode).IsEqualTo(1);
         await Assert.That(error).IsEqualTo(
-            "ghcp: the model catalog has a vendor that is not valid UTF-16" + Environment.NewLine);
+            "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active."
+            + Environment.NewLine
+            + "ghcp: the model catalog has a vendor that is not valid UTF-16" + Environment.NewLine);
     }
 
     [Test]

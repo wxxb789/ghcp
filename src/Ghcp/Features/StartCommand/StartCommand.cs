@@ -1,10 +1,13 @@
 using System.CommandLine;
 using System.Net;
 using System.Net.Sockets;
+using System.Text.Json.Nodes;
+using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
+using Ghcp.Features.GitHubEnterpriseDomain;
 using Ghcp.Features.GitHubTokenStore;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.UpstreamDispatch;
@@ -17,10 +20,11 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using EnvProxy = Ghcp.Features.UpstreamProxyFromEnv.UpstreamProxyFromEnv;
+using Registry = Ghcp.Features.AccountRegistry.AccountRegistry;
 
 namespace Ghcp.Features.StartCommand;
 
-public static class StartCommand
+public static partial class StartCommand
 {
     public static Command Create(
         TextWriter consoleOut,
@@ -131,6 +135,11 @@ public static class StartCommand
             Description = "Ask for approval of guarded requests.",
         };
 
+        var gheDomain = new Option<string?>("--ghe-domain", "--ghe")
+        {
+            Description = "Company GHE domain for GitHub Enterprise Cloud (e.g. company.ghe.com).",
+        };
+
         var command = new Command("start", "Start the local proxy.");
         command.Options.Add(host);
         command.Options.Add(port);
@@ -152,6 +161,7 @@ public static class StartCommand
         command.Options.Add(rateLimit);
         command.Options.Add(wait);
         command.Options.Add(manual);
+        command.Options.Add(gheDomain);
 
         command.SetAction((parseResult, cancellationToken) => RunAsync(
             new StartCommandOptions(
@@ -177,6 +187,7 @@ public static class StartCommand
                 RateLimitSeconds = parseResult.GetValue(rateLimit),
                 Wait = parseResult.GetValue(wait),
                 Manual = parseResult.GetValue(manual),
+                GheDomain = parseResult.GetValue(gheDomain),
             },
             environment,
             timeProvider ?? TimeProvider.System,
@@ -198,19 +209,40 @@ public static class StartCommand
         CancellationToken cancellationToken,
         Func<HttpMessageHandler>? bootstrapPrimaryHandlerFactory = null,
         ILogger? configurationLogger = null,
-        TextWriter? approvalError = null)
+        TextWriter? approvalError = null,
+        IOwnerOnlyFileStore? ownerOnlyFileStoreOverride = null,
+        IProcessLiveness? processLivenessOverride = null)
     {
         ArgumentNullException.ThrowIfNull(requested);
         ArgumentNullException.ThrowIfNull(environment);
 
         GhcpOptions options;
+        string appDirectory;
+        IOwnerOnlyFileStore platformFileStore;
+        IProcessLiveness processLiveness;
+        AccountManagementPaths paths;
         try
         {
             var platformServices = new ServiceCollection();
             PlatformRegistration.AddGhcpPlatform(platformServices, environment, timeProvider);
+            if (ownerOnlyFileStoreOverride is not null)
+            {
+                platformServices.AddSingleton(ownerOnlyFileStoreOverride);
+            }
+
+            if (processLivenessOverride is not null)
+            {
+                platformServices.AddSingleton(processLivenessOverride);
+            }
+
             await using ServiceProvider platform = platformServices.BuildServiceProvider();
 
-            string appDirectory = platform.GetRequiredService<IAppDataLocation>().GetAppDirectory();
+            appDirectory = platform.GetRequiredService<IAppDataLocation>().GetAppDirectory();
+            platformFileStore = platform.GetRequiredService<IOwnerOnlyFileStore>();
+            processLiveness = platform.GetRequiredService<IProcessLiveness>();
+            paths = AccountManagementPaths.FromAppDirectory(appDirectory);
+            await new AccountManagementTransaction(platformFileStore, processLiveness)
+                .RecoverAsync(paths, cancellationToken);
             options = await GhcpOptionsResolver.ResolveAsync(
                 new GhcpOptionInputs
                 {
@@ -233,13 +265,12 @@ public static class StartCommand
                     Manual = requested.Manual,
                 },
                 environment,
-                platform.GetRequiredService<IOwnerOnlyFileStore>(),
+                platformFileStore,
                 Path.Combine(appDirectory, "config.json"),
                 Warning(consoleError),
                 cancellationToken,
                 configurationLogger);
 
-            RefuseUnsupportedSettings(options);
             if (options.File.AccountRouting is not null)
             {
                 if (!string.IsNullOrWhiteSpace(requested.GitHubToken))
@@ -253,6 +284,23 @@ public static class StartCommand
                     throw new GhcpConfigurationException(
                         "GHCP_GITHUB_TOKEN cannot be used with accountRouting because it is not bound to a named account.");
                 }
+
+                if (requested.GheDomain is not null)
+                {
+                    throw new GhcpConfigurationException(
+                        "--ghe-domain cannot be used with accountRouting; configure the tenant on each named credential.");
+                }
+            }
+            else if (requested.GheDomain is { Length: > 0 } gheValue)
+            {
+                try
+                {
+                    GheDomainNormalizer.Normalize(gheValue);
+                }
+                catch (GheDomainException ex)
+                {
+                    throw new GhcpUsageException(ex.Message);
+                }
             }
         }
         catch (GhcpUsageException ex)
@@ -261,6 +309,11 @@ public static class StartCommand
             return 2;
         }
         catch (GhcpConfigurationException ex)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
+        }
+        catch (AccountManagementException ex)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
@@ -309,9 +362,10 @@ public static class StartCommand
         string editorVersion;
         GitHubTokenOrigin? origin = null;
         RoutedAccountStartupInput? routedInput = null;
+        LegacyStartResolved? legacyResolved = null;
+        ServiceProvider provider = bootstrapServices.BuildServiceProvider();
         try
         {
-            await using ServiceProvider provider = bootstrapServices.BuildServiceProvider();
             if (options.File.AccountRouting is { } routing)
             {
                 string credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(
@@ -335,33 +389,45 @@ public static class StartCommand
                     routing,
                     credentials,
                     options.GitHubApiBaseUrl.Value,
-                    options.AccountType.Value);
+                    options.AccountType.Value,
+                    gitHubApiBaseUrlOverridden: options.GitHubApiBaseUrl.Source != GhcpOptionSource.Default);
                 editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
             }
             else
             {
                 editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
-                origin = await ResolveOriginAsync(
+                IAppDataLocation appDataLocation = provider.GetRequiredService<IAppDataLocation>();
+                var configStore = new ConfigFileStore(
+                    paths.ConfigPath,
+                    platformFileStore,
+                    Warning(consoleError),
+                    provider.GetRequiredService<ILoggerFactory>().CreateLogger<ConfigFileStore>(),
+                    options.File);
+                legacyResolved = await ResolveLegacyStartAsync(
                     requested,
                     environment,
-                    options.GitHubBaseUrl.Value,
-                    options.GitHubApiBaseUrl.Value,
-                    provider.GetRequiredService<IAppDataLocation>(),
+                    options,
+                    appDataLocation,
                     provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>(),
                     provider.GetRequiredService<GitHubDeviceFlowClient>(),
+                    configStore,
+                    paths,
                     consoleOut,
                     consoleError,
                     cancellationToken);
+                origin = legacyResolved.Origin;
             }
         }
         catch (Exception ex) when (ex is AppDataLocationException or StartOriginUsageException)
         {
+            await provider.DisposeAsync();
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 2;
         }
         catch (Exception ex)
-            when (ex is CopilotTokenExchangeException or GitHubDeviceFlowException or GitHubTokenStoreException or IOException or UnauthorizedAccessException or InvalidOperationException or FormatException or SocketException)
+            when (ex is CopilotTokenExchangeException or GitHubDeviceFlowException or GitHubTokenStoreException or GheDomainException or IOException or UnauthorizedAccessException or InvalidOperationException or FormatException or SocketException)
         {
+            await provider.DisposeAsync();
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
@@ -378,14 +444,19 @@ public static class StartCommand
         // Test seam: an ephemeral bind overrides the resolved port here, after the resolver has validated
         // --port (0 stays exit 2 at the CLI).
         int listenPort = requested.BindEphemeralPort is null ? options.Port.Value : 0;
+        Uri gitHubApiBaseUrl = legacyResolved?.GitHubApiBaseUrl ?? options.GitHubApiBaseUrl.Value;
+        string accountType = legacyResolved?.AccountType ?? options.AccountType.Value;
+        string? gheDomain = legacyResolved?.GheDomain;
 
         var resolved = new GhcpRuntimeOptions
         {
             Host = options.Host.Value,
             Port = listenPort,
             GitHubToken = origin?.Token ?? string.Empty,
-            GitHubApiBaseUrl = options.GitHubApiBaseUrl.Value,
-            AccountType = options.AccountType.Value,
+            GitHubApiBaseUrl = gitHubApiBaseUrl,
+            AccountType = accountType,
+            GheDomain = gheDomain,
+            LegacyAccountName = legacyResolved?.RuntimeAccountName,
             EditorVersion = editorVersion,
             ModelFallback = options.ModelFallback,
             OverloadFallbacks = options.OverloadFallbacks,
@@ -415,6 +486,7 @@ public static class StartCommand
             ConfigureSocketsHandler = requested.ConfigureSocketsHandler,
         };
 
+        Registry? migratedRegistry = null;
         try
         {
             await using WebApplication app = await GhcpApplication.CreateAsync(
@@ -422,20 +494,49 @@ public static class StartCommand
                 routedInput,
                 configureBuilder: null,
                 cancellationToken);
+            if (legacyResolved?.Migration is { } initialMigration && legacyResolved.ConfigStore is { } legacyConfigStore)
+            {
+                GitHubTokenStore.GitHubTokenStore tokenStore = provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>();
+                GitHubCredentialSnapshot? credentialsAfterSetup = await tokenStore.ReadAsync(
+                    paths.CredentialsPath,
+                    Warning(consoleError),
+                    cancellationToken);
+                LegacyAccountMigration validated = LegacyAccountMigration.ValidateAfterSetup(
+                    initialMigration,
+                    credentialsAfterSetup);
+                AccountRuntimeTable table = app.Services.GetRequiredService<AccountRuntimeTable>();
+                migratedRegistry = await LegacyAccountMigration.BootstrapAsync(
+                    validated,
+                    table.DefaultRuntime,
+                    table,
+                    paths,
+                    platformFileStore,
+                    processLiveness,
+                    legacyConfigStore,
+                    tokenStore,
+                    Warning(consoleError),
+                    cancellationToken);
+            }
+
+            await provider.DisposeAsync();
             await app.StartAsync(cancellationToken);
             string localProxy = GhcpApplication.BuildUrl(options.Host.Value, listenPort);
-            if (routedInput is not null)
+            string? routingBaseHostname = routedInput?.Routing.BaseHostname
+                ?? (migratedRegistry is { } migrated
+                    ? migrated.GetRoutingSummary() is { RoutingEnabled: true } summary ? summary.BaseHostname : null
+                    : null);
+            if (routingBaseHostname is not null)
             {
-                localProxy = GhcpApplication.BuildUrl(routedInput.Routing.BaseHostname, listenPort);
+                localProxy = GhcpApplication.BuildUrl(routingBaseHostname, listenPort);
             }
 
             if (requested.BindEphemeralPort is { } reportBoundPort)
             {
                 string? bound = BoundListenUrl(app);
                 localProxy = bound is not null
-                    && routedInput is not null
+                    && routingBaseHostname is not null
                     && Uri.TryCreate(bound, UriKind.Absolute, out Uri? boundUri)
-                    ? GhcpApplication.BuildUrl(routedInput.Routing.BaseHostname, boundUri.Port)
+                    ? GhcpApplication.BuildUrl(routingBaseHostname, boundUri.Port)
                     : bound ?? localProxy;
                 reportBoundPort(localProxy);
             }
@@ -446,11 +547,13 @@ public static class StartCommand
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            await provider.DisposeAsync();
             return 0;
         }
         catch (Exception ex)
-            when (ex is UpstreamFailureException or ModelCatalogException or CopilotTokenExchangeException or InvalidOperationException or IOException or HttpRequestException or SocketException or UnauthorizedAccessException or FormatException)
+            when (ex is UpstreamFailureException or ModelCatalogException or CopilotTokenExchangeException or AccountManagementException or InvalidOperationException or IOException or HttpRequestException or SocketException or UnauthorizedAccessException or FormatException)
         {
+            await provider.DisposeAsync();
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
@@ -501,16 +604,6 @@ public static class StartCommand
         return resolver.ResolveAsync(cancellationToken);
     }
 
-    public static void RefuseUnsupportedSettings(GhcpOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-
-        if (options.File.GheDomain is { } gheDomain && gheDomain.Trim().Length > 0)
-        {
-            throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
-        }
-    }
-
     public static async Task<GitHubTokenOrigin> ResolveOriginAsync(
         StartCommandOptions requested,
         IPlatformEnvironment environment,
@@ -521,7 +614,8 @@ public static class StartCommand
         GitHubDeviceFlowClient deviceFlow,
         TextWriter consoleOut,
         TextWriter consoleError,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        LegacyOriginGhe? ghe = null)
     {
         ArgumentNullException.ThrowIfNull(requested);
         ArgumentNullException.ThrowIfNull(environment);
@@ -562,27 +656,31 @@ public static class StartCommand
 
         if (stored is not null)
         {
-            if (!string.IsNullOrEmpty(stored.GheDomain))
+            bool domainChanged = ghe is not null && !SameDomain(stored.GheDomain, ghe.EffectiveDomain);
+            if (domainChanged)
             {
-                throw new InvalidOperationException("GHE accounts need Goal 0013.");
+                consoleError.WriteLine(
+                    "ghcp: warning: GHE domain changed — cached token is for a different GitHub instance. Re-authenticating...");
             }
-
-            try
+            else
             {
-                GitHubUserIdentity identity = await deviceFlow.GetUserAsync(
-                    githubApiBaseUrl,
-                    stored.GitHubToken,
-                    cancellationToken);
-                if (requested.ShowToken)
+                try
                 {
-                    consoleOut.WriteLine($"GitHub token: {stored.GitHubToken}");
-                }
+                    GitHubUserIdentity identity = await deviceFlow.GetUserAsync(
+                        githubApiBaseUrl,
+                        stored.GitHubToken,
+                        cancellationToken);
+                    if (requested.ShowToken)
+                    {
+                        consoleOut.WriteLine($"GitHub token: {stored.GitHubToken}");
+                    }
 
-                return new GitHubTokenOrigin(stored.GitHubToken, identity.Login, GhcpOptionSource.Store);
-            }
-            catch (GitHubDeviceFlowException ex) when (ex.IsAuthError)
-            {
-                consoleError.WriteLine("ghcp: warning: stored GitHub token was rejected; starting device authorization.");
+                    return new GitHubTokenOrigin(stored.GitHubToken, identity.Login, GhcpOptionSource.Store);
+                }
+                catch (GitHubDeviceFlowException ex) when (ex.IsAuthError)
+                {
+                    consoleError.WriteLine("ghcp: warning: stored GitHub token was rejected; starting device authorization.");
+                }
             }
         }
 
@@ -604,14 +702,25 @@ public static class StartCommand
 
         await tokenStore.SaveAccountAsync(
             credentialsPath,
-            accountName: stored?.AccountName,
+            accountName: null,
             authorizedToken,
-            gheDomain: null,
+            gheDomain: ghe?.EffectiveDomain,
             warning => consoleError.WriteLine("ghcp: warning: " + warning),
             cancellationToken);
+        if (ghe?.ConfigStore is { } configStore)
+        {
+            JsonNode? value = ghe.EffectiveDomain is null ? null : JsonValue.Create(ghe.EffectiveDomain);
+            await configStore.WriteFieldAsync("gheDomain", value, failOnReadError: false, cancellationToken);
+        }
 
         return new GitHubTokenOrigin(authorizedToken, authorizedIdentity.Login, GhcpOptionSource.DeviceFlow);
     }
+
+    private static bool SameDomain(string? left, string? right) =>
+        string.Equals(
+            string.IsNullOrEmpty(left) ? null : left,
+            string.IsNullOrEmpty(right) ? null : right,
+            StringComparison.Ordinal);
 
     // security.md "Network exposure": a non-loopback bind needs a warning that the Copilot quota is shared.
     public static void WriteExposureWarningIfNeeded(string host, TextWriter writer)
@@ -638,9 +747,8 @@ public static class StartCommand
         ModelFallbackValues fallbacks = options.ModelFallback.Resolve(runtime.Catalog.ModelIdSet);
         Uri? bearerBase = (runtime.Bearer as CopilotBearerSource)?.ApiBase;
         string endpoint = (bearerBase?.AbsoluteUri ?? runtime.GitHubApiBaseUrl.AbsoluteUri).TrimEnd('/');
-        string account = table.RoutingEnabled && table.Routing is { } routing
-            ? routing.DefaultAccount
-            : origin?.Login ?? "default";
+        string account = origin?.Login
+            ?? (table.RoutingEnabled && table.Routing is { } routing ? routing.DefaultAccount : "default");
 
         var input = new StartupBannerInput(
             GhcpVersion.Informational,

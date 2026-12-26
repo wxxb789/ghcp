@@ -1,0 +1,128 @@
+[
+  {
+    "area": "Transaction and journal rollback",
+    "entry": "skip restoring the credentials snapshot in recovery/rollback",
+    "id": "t01",
+    "result": "caught"
+  },
+  {
+    "area": "Transaction and journal rollback",
+    "entry": "overwrite an existing journal instead of create-if-absent in begin",
+    "id": "t02",
+    "result": "caught"
+  },
+  {
+    "area": "Transaction and journal rollback",
+    "entry": "skip the ownership check in commit",
+    "id": "t03",
+    "result": "caught"
+  },
+  {
+    "area": "Transaction and journal rollback",
+    "entry": "skip IProcessLiveness in recover (allow live-owner recovery)",
+    "id": "t04",
+    "result": "caught"
+  },
+  {
+    "area": "Transaction and journal rollback",
+    "entry": "swallow a rollback failure instead of throwing the recovery message",
+    "id": "t05",
+    "result": "caught"
+  },
+  {
+    "area": "Legacy migration",
+    "entry": "accept a multi-account store in prepareLegacySingleAccountRoutingMigration",
+    "id": "m01",
+    "result": "caught"
+  },
+  {
+    "area": "Legacy migration",
+    "entry": "set the migrated dedicated hostname to default.localhost instead of default-account.localhost",
+    "id": "m02",
+    "result": "caught"
+  },
+  {
+    "area": "Legacy migration",
+    "entry": "use the first sorted account instead of activeAccount as the migrated default",
+    "id": "m03",
+    "result": "caught"
+  },
+  {
+    "area": "Legacy migration",
+    "entry": "run migration when --github-token/GHCP_GITHUB_TOKEN/--ghe-domain is present",
+    "id": "m04",
+    "result": "caught"
+  },
+  {
+    "area": "Legacy migration",
+    "entry": "catch and continue after a bootstrap persistence failure instead of rolling back and failing startup",
+    "id": "m05",
+    "result": "caught"
+  },
+  {
+    "area": "GHE derivation and rejection",
+    "entry": "drop the domain == \"ghe.com\" guard (accept bare ghe.com)",
+    "id": "g01",
+    "result": "caught"
+  },
+  {
+    "area": "GHE derivation and rejection",
+    "entry": "derive https://<domain> as the API base instead of https://api.<domain>",
+    "id": "g02",
+    "result": "caught"
+  },
+  {
+    "area": "GHE derivation and rejection",
+    "entry": "omit individual->enterprise promotion in applyGheDomain",
+    "id": "g03",
+    "result": "caught"
+  },
+  {
+    "area": "GHE derivation and rejection",
+    "entry": "remove the --ghe-domain+accountRouting rejection",
+    "id": "g04",
+    "result": "caught"
+  },
+  {
+    "area": "GHE derivation and rejection",
+    "entry": "drop the ASCII fallback so a non-ASCII host is punycoded instead of rejected",
+    "id": "g05",
+    "result": "caught"
+  },
+  {
+    "area": "ConfigFileStore semantics",
+    "entry": "append a trailing newline to the written config",
+    "id": "c01",
+    "result": "caught"
+  },
+  {
+    "area": "ConfigFileStore semantics",
+    "entry": "append new keys at the start or reorder existing keys",
+    "id": "c02",
+    "result": "caught"
+  },
+  {
+    "area": "ConfigFileStore semantics",
+    "entry": "write null for an absent update instead of removing the key",
+    "id": "c03",
+    "result": "caught"
+  },
+  {
+    "area": "ConfigFileStore semantics",
+    "entry": "ignore failOnReadError and start fresh on every read error",
+    "id": "c04",
+    "result": "caught"
+  },
+  {
+    "area": "ConfigFileStore semantics",
+    "entry": "re-serialize unknown top-level values through JsonNode/JsJsonWriter, normalizing lexemes/escapes",
+    "id": "c05",
+    "result": "caught"
+  },
+  {
+    "area": "ConfigFileStore semantics",
+    "entry": "remove the per-path in-process write gate so concurrent updates lose writes",
+    "id": "c06",
+    "result": "caught"
+  }
+]

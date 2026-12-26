@@ -1,0 +1,19 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0013b-account-registry-ghe.md",
+    "docs/evidence/0013b-account-registry-ghe.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GitHubEnterpriseDomain/ghe-oracle.json",
+      "sha256": "8cac298f468f601ceb3faeaced1f133695f7de9f1a15a8bc166978071dd50bfb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GitHubEnterpriseDomain/manifest.json",
+      "sha256": "e8344a94e7e82fcc31963c9127efe511441b86ecd21b0dda8442c43ab22b1cc4"
+    }
+  ]
+}

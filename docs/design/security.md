@@ -11,7 +11,7 @@ backends on Windows, D16), selected at startup.
 | App dir | Linux: `$XDG_DATA_HOME/ghcp` else `~/.local/share/ghcp` (empty or relative `XDG_DATA_HOME` ignored); macOS: `~/Library/Application Support/ghcp`; Windows: `%LOCALAPPDATA%\ghcp`; override `GHCP_HOME` (must be absolute, else exit 2) | Unix: created `0700`; Windows: protected DACL (current user + `SYSTEM`, inheritance disabled) |
 | `credentials.json` (GitHub OAuth tokens per account) | app dir | Same JSON schema and value encoding as ghc-proxy: `accounts[*].githubToken` is the **canonical Base64 of the UTF-8 token**. The reader enforces the same rules as ghc-proxy's `decodeToken`: Base64 alphabet, non-empty, no surrounding whitespace, re-encoding round-trips. Unix: file `0600`, temp file + fsync + rename (a `dpapi:v1:` value fails naming the account). Windows (delta D9): the value is `"dpapi:v1:" + Base64(DPAPI-CurrentUser(ASCII canonical Base64 bytes))` with a protected DACL (current user + `SYSTEM`, no inheritance); the reader also accepts a plain canonical Base64 value, and the next write protects every account |
 | `config.json` | app dir | same schema as ghc-proxy; atomic, `0600`; no secrets |
-| Account journal | app dir | atomic, `0600` |
+| Account journal (`account-management-transaction.json`) | app dir | atomic, `0600`/protected DACL; created exclusively if absent, recovered at `start` before `config.json`; a live or unknown owner is refused and an invalid journal fails closed with managed files and journal untouched (Goal 0013b) |
 | Copilot tokens (short-lived) | memory only | refreshed before expiry and on 401 |
 | M365 gateway tokens | memory only, from the in-process WAM backends (D15-D17) | never persisted, logged or returned by any route; see "M365 broker" below |
 | `msalruntime.dll` fetched by backend A (Windows) | `<app dir>/native/msalruntime/<version>/<rid>/` | not secret, integrity-critical: owner = current user, protected DACL (user + SYSTEM, no inheritance); path walk, hash and Authenticode re-verified on held handles at every load |
@@ -134,8 +134,19 @@ and a `gho_` token would silently replace the device-flow credential. Only the P
 configured, a non-whitespace `--github-token` or `GHCP_GITHUB_TOKEN` fails startup (exit 1) because
 neither is bound to a named account; empty/whitespace values count as absent. Routed mode reads each
 routed target's named credential from `credentials.json`, applies `--account-type/-a` to every target,
-never prints routed tokens even with `--show-token`, and refuses a routed credential with a non-empty
-`gheDomain` before any token exchange or catalog fetch until Goal 0013b.
+never prints routed tokens even with `--show-token`, and derives that credential's GitHub URLs and
+account type from its `gheDomain` (Goal 0013b); config `gheDomain` is ignored in routed mode.
+Legacy mode is credential-first: a stored credential's `gheDomain` (including absent, meaning public
+GitHub) wins over config `gheDomain`; config is used only when no credential exists. A process-wide
+`--ghe-domain`/`--ghe` flag overrides or clears it for the run, and with a non-whitespace token override
+config `gheDomain` applies before the flag. `githubBaseUrl`/`githubApiBaseUrl` overrides win over derived
+GHE URLs. Every legacy unnamed device-flow persistence (`auth` without `--account`, `start`'s origin and
+stored-domain-change re-auth, `check-usage`'s origin) writes the credential `gheDomain` and updates
+`config.json` `gheDomain` through `ConfigFileStore` with `failOnReadError=false`: it creates `{}` when
+the file is absent (with the field when a domain is effective, plain `{}` otherwise), removes the key
+when no domain is effective, and on a malformed config warns `Could not read existing config.json:
+<reason>. Starting fresh.` after the reader's `Failed to parse config.json: <reason>. Using defaults.`
+and replaces the file.
 
 ## Logs and observability
 

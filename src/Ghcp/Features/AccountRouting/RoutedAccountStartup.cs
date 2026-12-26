@@ -1,5 +1,6 @@
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.GitHubEnterpriseDomain;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
@@ -17,8 +18,6 @@ public sealed class RoutedAccountStartup
 {
     public const string M365NotAvailableMessage =
         "accountRouting target \"m365\" is not available until Goal 0019b.";
-
-    public const string GheAccountRefusalMessage = "GHE accounts need Goal 0013.";
 
     private readonly RoutedHostingContext _context;
     private readonly RoutedHostingFactories _factories;
@@ -40,7 +39,8 @@ public sealed class RoutedAccountStartup
         AccountRoutingConfig routing,
         IReadOnlyDictionary<string, RoutedAccountCredential> credentials,
         Uri gitHubApiBaseUrl,
-        string accountType)
+        string accountType,
+        bool gitHubApiBaseUrlOverridden = true)
     {
         ArgumentNullException.ThrowIfNull(routing);
         ArgumentNullException.ThrowIfNull(credentials);
@@ -59,17 +59,25 @@ public sealed class RoutedAccountStartup
         foreach (string target in compiled.Kinds.Keys)
         {
             RoutedAccountCredential credential = credentials[target];
-
-            if (!string.IsNullOrEmpty(credential.GheDomain))
+            CopilotAccountType parsedAccountType =
+                CopilotAccountTypeDefaults.ParseOrDefault(accountType, onInvalidWarning: null);
+            var gheTarget = new GheDomainTarget
             {
-                throw new InvalidOperationException(GheAccountRefusalMessage);
-            }
+                GheDomain = credential.GheDomain,
+                AccountType = ToGheAccountType(parsedAccountType),
+            };
+            GheDomainApplication.Apply(gheTarget, credential.GheDomain);
+            GitHubEnterpriseUrls urls = GitHubEnterpriseUrls.Resolve(
+                credential.GheDomain,
+                baseUrlOverride: null,
+                apiBaseUrlOverride: gitHubApiBaseUrlOverridden ? gitHubApiBaseUrl : null);
 
             targets.Add(new RoutedAccountDescriptor(
                 target,
                 credential.GitHubToken,
-                gitHubApiBaseUrl,
-                accountType));
+                urls.ApiBaseUrl,
+                FromGheAccountType(gheTarget.AccountType),
+                credential.GheDomain));
         }
 
         return new RoutedAccountStartupInput(compiled, targets);
@@ -88,10 +96,11 @@ public sealed class RoutedAccountStartup
         ArgumentNullException.ThrowIfNull(table);
 
         var target = new RoutedAccountDescriptor(
-            "default",
+            string.IsNullOrEmpty(options.LegacyAccountName) ? "default" : options.LegacyAccountName,
             options.GitHubToken,
             options.GitHubApiBaseUrl,
-            options.AccountType);
+            options.AccountType,
+            options.GheDomain);
         RequestRateLimiter? limiter = CreateRateLimiter(target, options);
         var runtime = new AccountRuntime
         {
@@ -101,6 +110,7 @@ public sealed class RoutedAccountStartup
             IsDefault = true,
             GitHubToken = target.GitHubToken,
             GitHubApiBaseUrl = target.GitHubApiBaseUrl,
+            GheDomain = target.GheDomain,
             Bearer = legacy.Bearer,
             Catalog = legacy.Catalog,
             Queue = legacy.Queue,
@@ -197,6 +207,7 @@ public sealed class RoutedAccountStartup
             IsDefault = isDefault,
             GitHubToken = target.GitHubToken,
             GitHubApiBaseUrl = target.GitHubApiBaseUrl,
+            GheDomain = target.GheDomain,
             Bearer = bearer,
             Catalog = catalog,
             Queue = queue,
@@ -263,4 +274,18 @@ public sealed class RoutedAccountStartup
 
         return null;
     }
+
+    private static GheAccountType ToGheAccountType(CopilotAccountType accountType) => accountType switch
+    {
+        CopilotAccountType.Business => GheAccountType.Business,
+        CopilotAccountType.Enterprise => GheAccountType.Enterprise,
+        _ => GheAccountType.Individual,
+    };
+
+    private static string FromGheAccountType(GheAccountType accountType) => accountType switch
+    {
+        GheAccountType.Business => "business",
+        GheAccountType.Enterprise => "enterprise",
+        _ => "individual",
+    };
 }

@@ -2,6 +2,7 @@ using System.CommandLine;
 using System.Net;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
+using Ghcp.Features.GitHubEnterpriseDomain;
 using Ghcp.Features.GitHubTokenStore;
 using Ghcp.Features.StartCommand;
 using Ghcp.Features.UpstreamDispatch;
@@ -69,22 +70,20 @@ public static class CheckUsageCommand
         PlatformRegistration.AddGhcpPlatform(platformServices, environment, timeProvider);
 
         GhcpOptions options;
+        string appDirectory;
+        IOwnerOnlyFileStore platformFileStore;
         try
         {
             await using ServiceProvider platform = platformServices.BuildServiceProvider();
-            string appDirectory = platform.GetRequiredService<IAppDataLocation>().GetAppDirectory();
+            appDirectory = platform.GetRequiredService<IAppDataLocation>().GetAppDirectory();
+            platformFileStore = platform.GetRequiredService<IOwnerOnlyFileStore>();
             options = await GhcpOptionsResolver.ResolveAsync(
                 new GhcpOptionInputs(),
                 environment,
-                platform.GetRequiredService<IOwnerOnlyFileStore>(),
+                platformFileStore,
                 Path.Combine(appDirectory, "config.json"),
                 warning => consoleError.WriteLine("ghcp: warning: " + warning),
                 cancellationToken);
-
-            if (options.File.GheDomain is { } gheDomain && gheDomain.Trim().Length > 0)
-            {
-                throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
-            }
         }
         catch (GhcpUsageException ex)
         {
@@ -143,8 +142,33 @@ public static class CheckUsageCommand
 
         string editorVersion;
         GitHubTokenOrigin origin;
+        GitHubEnterpriseUrls urls;
         try
         {
+            GitHubStoredCredential? storedCredential = await provider
+                .GetRequiredService<GitHubTokenStore.GitHubTokenStore>()
+                .ReadActiveAsync(
+                    GitHubTokenStore.GitHubTokenStore.CredentialsPath(appDirectory),
+                    warning => consoleError.WriteLine("ghcp: warning: " + warning),
+                    cancellationToken);
+            var gheTarget = new GheDomainTarget();
+            GheDomainApplication.Apply(
+                gheTarget,
+                storedCredential is not null ? storedCredential.GheDomain : options.File.GheDomain);
+            Uri? baseOverride = options.GitHubBaseUrl.Source == GhcpOptionSource.Default
+                ? null
+                : options.GitHubBaseUrl.Value;
+            Uri? apiOverride = options.GitHubApiBaseUrl.Source == GhcpOptionSource.Default
+                ? null
+                : options.GitHubApiBaseUrl.Value;
+            urls = GitHubEnterpriseUrls.Resolve(gheTarget.GheDomain, baseOverride, apiOverride);
+            var configStore = new ConfigFileStore(
+                Path.Combine(appDirectory, "config.json"),
+                platformFileStore,
+                warning => consoleError.WriteLine("ghcp: warning: " + warning),
+                provider.GetRequiredService<ILoggerFactory>().CreateLogger<ConfigFileStore>(),
+                options.File);
+
             editorVersion = await StartCommandRun.ResolveEditorVersionAsync(
                 options,
                 provider,
@@ -154,23 +178,29 @@ public static class CheckUsageCommand
             origin = await StartCommandRun.ResolveOriginAsync(
                 new StartCommandOptions(Host: null, Port: null, GitHubToken: null, GitHubApiBaseUrl: null),
                 environment,
-                options.GitHubBaseUrl.Value,
-                options.GitHubApiBaseUrl.Value,
+                urls.BaseUrl,
+                urls.ApiBaseUrl,
                 provider.GetRequiredService<IAppDataLocation>(),
                 provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>(),
                 provider.GetRequiredService<GitHubDeviceFlowClient>(),
                 consoleOut,
                 consoleError,
-                cancellationToken);
+                cancellationToken,
+                new LegacyOriginGhe(gheTarget.GheDomain, configStore));
         }
         catch (Exception ex) when (ex is AppDataLocationException or StartOriginUsageException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 2;
         }
+        catch (GheDomainException ex)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
+        }
         catch (Exception ex)
             when (ex is GitHubDeviceFlowException or GitHubTokenStoreException
-                or IOException or UnauthorizedAccessException or InvalidOperationException or FormatException)
+                or ConfigFileStoreException or IOException or UnauthorizedAccessException or InvalidOperationException or FormatException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
@@ -179,7 +209,7 @@ public static class CheckUsageCommand
         var dispatcher = new UpstreamDispatcher(
             provider.GetRequiredService<IHttpClientFactory>(),
             editorVersion);
-        var usageClient = new CopilotUsageClient(dispatcher, options.GitHubApiBaseUrl.Value, origin.Token);
+        var usageClient = new CopilotUsageClient(dispatcher, urls.ApiBaseUrl, origin.Token);
 
         try
         {

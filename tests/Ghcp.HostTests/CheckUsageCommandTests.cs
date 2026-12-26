@@ -221,14 +221,14 @@ public sealed class CheckUsageCommandTests
     [Test, Timeout(15_000)]
     public async Task AConfigGheDomainExitsOne(CancellationToken ct)
     {
-        string home = NewHome("""{"gheDomain":"x.ghe.com","editorVersionUrl":"off"}""");
+        string home = NewHome("""{"gheDomain":"x.com","editorVersionUrl":"off"}""");
 
         try
         {
             (int exit, _, string stderr) = await RunAsync(home, server: null, ct);
 
             await Assert.That(exit).IsEqualTo(1);
-            await Assert.That(stderr).Contains("config.json gheDomain needs Goal 0013");
+            await Assert.That(stderr).Contains("GHE domain must end with .ghe.com (got \"x.com\")");
         }
         finally
         {
@@ -254,7 +254,7 @@ public sealed class CheckUsageCommandTests
                     GitHubTokenStore.CredentialsPath(appDirectory),
                     accountName: null,
                     "ghu_FAKE_ghe_0001",
-                    gheDomain: "x.ghe.com",
+                    gheDomain: "x.com",
                     onRepairWarning: null,
                     ct);
             }
@@ -262,7 +262,7 @@ public sealed class CheckUsageCommandTests
             (int exit, _, string stderr) = await RunAsync(home, server: null, ct, githubToken: null);
 
             await Assert.That(exit).IsEqualTo(1);
-            await Assert.That(stderr).Contains("GHE accounts need Goal 0013");
+            await Assert.That(stderr).Contains("GHE domain must end with .ghe.com (got \"x.com\")");
         }
         finally
         {

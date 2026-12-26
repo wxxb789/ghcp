@@ -32,7 +32,9 @@ public sealed class HostMockServer : IAsyncDisposable
         string? apiBaseOverrideSuffix = null,
         string? acceptedGitHubToken = null,
         IReadOnlyList<MockAccount>? accounts = null,
-        string? captureDirectory = null)
+        string? captureDirectory = null,
+        string? deviceScript = null,
+        bool omitEndpointsApi = false)
     {
         var options = new MockUpstreamOptions
         {
@@ -43,6 +45,8 @@ public sealed class HostMockServer : IAsyncDisposable
             AcceptedGitHubToken = acceptedGitHubToken,
             Accounts = accounts ?? [],
             CaptureDirectory = captureDirectory,
+            DeviceScript = deviceScript,
+            OmitEndpointsApi = omitEndpointsApi,
         };
 
         WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null);

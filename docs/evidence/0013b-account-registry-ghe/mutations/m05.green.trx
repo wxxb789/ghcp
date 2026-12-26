@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="4543033f-a3dc-4be1-b093-260d4bf392cc" name="lhan@CPC-lhan-AWGGLB 2026-12-26 14:38:56.3001225" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T14:38:55.4880678Z" queuing="2026-12-26T14:38:55.4880678Z" start="2026-12-26T14:38:55.4880678Z" finish="2026-12-26T14:38:56.3008043Z" />
+  <TestSettings name="default" id="d53130ae-2f82-40fa-bb97-86ca3f8c1c35">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_14_38_56.3001225" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="3d9bee03-a1bb-49e5-94e2-8afb37a65318" testId="1aea219a-b77c-e92d-094b-746422f8e4b6" testName="PrepareDefaultAccountRouting" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0289395" startTime="2026-12-26T14:38:55.7793088+00:00" endTime="2026-12-26T14:38:55.8082483+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3d9bee03-a1bb-49e5-94e2-8afb37a65318" />
+    <UnitTestResult executionId="d684f221-1184-412a-8ca3-efcc6a8f6127" testId="66243fae-acbc-0bac-f64b-01cfdb702ba7" testName="PrepareNamedAccountRouting" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0234259" startTime="2026-12-26T14:38:55.7792646+00:00" endTime="2026-12-26T14:38:55.8026905+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d684f221-1184-412a-8ca3-efcc6a8f6127" />
+    <UnitTestResult executionId="15323989-8cec-4b99-b9fd-724ff7b3021e" testId="ab81a4bd-7fbe-f099-ff2b-be7f1d310371" testName="PrepareRejectsIncompatibleAccountName" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0233631" startTime="2026-12-26T14:38:55.7793636+00:00" endTime="2026-12-26T14:38:55.8027267+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="15323989-8cec-4b99-b9fd-724ff7b3021e" />
+    <UnitTestResult executionId="5f4479c3-aeb7-4984-a593-2bb4c4e68b01" testId="09b4ebbc-2708-3b94-0ffc-9b0d71bc1571" testName="PrepareRejectsZeroAndMultipleAccounts" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0233562" startTime="2026-12-26T14:38:55.7793594+00:00" endTime="2026-12-26T14:38:55.8027156+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5f4479c3-aeb7-4984-a593-2bb4c4e68b01" />
+    <UnitTestResult executionId="69afe09f-12f8-483b-b593-69feca460ca8" testId="b94ddb7c-d2f3-beb0-d818-25c613366f19" testName="BootstrapFailureRollsBackConfigAndLeavesLegacyTable" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1205492" startTime="2026-12-26T14:38:55.7793318+00:00" endTime="2026-12-26T14:38:55.8998810+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="69afe09f-12f8-483b-b593-69feca460ca8" />
+    <UnitTestResult executionId="17af5ba3-b85d-42c0-895b-8c2dec774751" testId="020d3216-883b-3804-d1b5-b3e55802fc77" testName="BootstrapPersistsAccountRoutingInJournalAndConfiguresRoutedTable" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1205807" startTime="2026-12-26T14:38:55.7792868+00:00" endTime="2026-12-26T14:38:55.8998675+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="17af5ba3-b85d-42c0-895b-8c2dec774751" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="PrepareDefaultAccountRouting" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1aea219a-b77c-e92d-094b-746422f8e4b6">
+      <Execution id="3d9bee03-a1bb-49e5-94e2-8afb37a65318" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.LegacyAccountMigrationTests" name="PrepareDefaultAccountRouting" />
+    </UnitTest>
+    <UnitTest name="PrepareNamedAccountRouting" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="66243fae-acbc-0bac-f64b-01cfdb702ba7">
+      <Execution id="d684f221-1184-412a-8ca3-efcc6a8f6127" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.LegacyAccountMigrationTests" name="PrepareNamedAccountRouting" />
+    </UnitTest>
+    <UnitTest name="PrepareRejectsIncompatibleAccountName" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ab81a4bd-7fbe-f099-ff2b-be7f1d310371">
+      <Execution id="15323989-8cec-4b99-b9fd-724ff7b3021e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.LegacyAccountMigrationTests" name="PrepareRejectsIncompatibleAccountName" />
+    </UnitTest>
+    <UnitTest name="PrepareRejectsZeroAndMultipleAccounts" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="09b4ebbc-2708-3b94-0ffc-9b0d71bc1571">
+      <Execution id="5f4479c3-aeb7-4984-a593-2bb4c4e68b01" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.LegacyAccountMigrationTests" name="PrepareRejectsZeroAndMultipleAccounts" />
+    </UnitTest>
+    <UnitTest name="BootstrapFailureRollsBackConfigAndLeavesLegacyTable" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b94ddb7c-d2f3-beb0-d818-25c613366f19">
+      <Execution id="69afe09f-12f8-483b-b593-69feca460ca8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.LegacyAccountMigrationTests" name="BootstrapFailureRollsBackConfigAndLeavesLegacyTable" />
+    </UnitTest>
+    <UnitTest name="BootstrapPersistsAccountRoutingInJournalAndConfiguresRoutedTable" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="020d3216-883b-3804-d1b5-b3e55802fc77">
+      <Execution id="17af5ba3-b85d-42c0-895b-8c2dec774751" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.LegacyAccountMigrationTests" name="BootstrapPersistsAccountRoutingInJournalAndConfiguresRoutedTable" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="1aea219a-b77c-e92d-094b-746422f8e4b6" executionId="3d9bee03-a1bb-49e5-94e2-8afb37a65318" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="66243fae-acbc-0bac-f64b-01cfdb702ba7" executionId="d684f221-1184-412a-8ca3-efcc6a8f6127" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ab81a4bd-7fbe-f099-ff2b-be7f1d310371" executionId="15323989-8cec-4b99-b9fd-724ff7b3021e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="09b4ebbc-2708-3b94-0ffc-9b0d71bc1571" executionId="5f4479c3-aeb7-4984-a593-2bb4c4e68b01" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b94ddb7c-d2f3-beb0-d818-25c613366f19" executionId="69afe09f-12f8-483b-b593-69feca460ca8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="020d3216-883b-3804-d1b5-b3e55802fc77" executionId="17af5ba3-b85d-42c0-895b-8c2dec774751" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="6" executed="6" passed="6" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>
