@@ -272,31 +272,25 @@ module SmokeChat =
             let text =
                 events
                 |> Array.choose (fun item ->
-                    if item.Data.StartsWith("{", StringComparison.Ordinal) then
-                        try
-                            use document = JsonDocument.Parse item.Data
-                            match document.RootElement.TryGetProperty("choices") with
-                            | true, choices when choices.ValueKind = JsonValueKind.Array ->
-                                let mutable chunk = ""
-                                for choice in choices.EnumerateArray() do
-                                    match choice.TryGetProperty("delta") with
-                                    | true, delta ->
-                                        match delta.TryGetProperty("content") with
-                                        | true, content when content.ValueKind = JsonValueKind.String ->
-                                            chunk <- chunk + content.GetString()
-                                        | _ -> ()
+                    try
+                        use document = JsonDocument.Parse item.Data
+                        match document.RootElement.TryGetProperty("choices") with
+                        | true, choices when choices.ValueKind = JsonValueKind.Array ->
+                            let mutable chunk = ""
+                            for choice in choices.EnumerateArray() do
+                                match choice.TryGetProperty("delta") with
+                                | true, delta ->
+                                    match delta.TryGetProperty("content") with
+                                    | true, content when content.ValueKind = JsonValueKind.String ->
+                                        chunk <- chunk + content.GetString()
                                     | _ -> ()
-                                if chunk.Length > 0 then Some chunk else None
-                            | _ -> None
-                        with _ -> None
-                    else
-                        None)
+                                | _ -> ()
+                            if chunk.Length > 0 then Some chunk else None
+                        | _ -> None
+                    with _ -> None)
                 |> String.concat ""
             hasDone, text
         with _ -> false, ""
-
-    let private truncateText (text: string) : string =
-        if text.Length <= 160 then text else text.Substring(0, 160) + "..."
 
     let runCrossWireCases
         (root: string)
@@ -341,14 +335,14 @@ module SmokeChat =
             (chatResponsesStatus = 200
              && chatResponsesType = "text/event-stream"
              && chatResponsesDone
-             && chatResponsesText.Contains("Calling the tool.", StringComparison.Ordinal)
+             && chatResponsesText = "Calling the tool."
              && fst chatResponsesCapture)
             (sprintf
                 "status %d, type %s, done %b, text %s, upstream %b (%s)"
                 chatResponsesStatus
                 chatResponsesType
                 chatResponsesDone
-                (truncateText chatResponsesText)
+                chatResponsesText
                 (fst chatResponsesCapture)
                 (snd chatResponsesCapture))
 
@@ -391,7 +385,7 @@ module SmokeChat =
                 chatMessagesStatus
                 chatMessagesType
                 chatMessagesDone
-                (truncateText chatMessagesText)
+                chatMessagesText
                 (fst chatMessagesCapture)
                 (snd chatMessagesCapture))
 
