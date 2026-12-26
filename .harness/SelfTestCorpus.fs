@@ -527,8 +527,9 @@ module SelfTestCorpus =
           guardCase "corpus-guard.machine-name" "corpus-guard.machine-name" (classPlant(sprintf """{"note":"%s"}""" Environment.MachineName))
           guardCase "corpus-guard.prose" "corpus-guard.prose" (fun () ->
               build [ proseBody ("x" + filler 299); body 1 ] 10 None [ ("messages/claude-code/case-01.json", "/system/0/text", 300) ] ignore)
-          guardCase "corpus-guard.prose-unlisted" "corpus-guard.prose-unlisted" (fun () ->
-              build [ proseBody fillerText; body 1 ] 10 None [] ignore)
+          // A 201-byte non-filler leaf outside every prose pointer, so the >200-byte unlisted-leaf branch
+          // (not the missing-prose-entry branch) is the proof that must fail when the threshold check goes.
+          guardCase "corpus-guard.prose-unlisted" "corpus-guard.prose-unlisted" (classPlant (sprintf """{"note":"unlisted prose leaf %s"}""" (System.String('x', 181))))
           guardCase "corpus-guard.prose-user-text" "corpus-guard.prose-user-text" (fun () ->
               build [ sprintf """{"model":"claude-sonnet-5","max_tokens":32,"messages":[{"role":"user","content":[{"type":"text","text":"unlisted user text that is far longer than forty bytes"}]}]}""" ] 10 None [] ignore)
           guardCase "corpus-guard.prose-tool-result" "corpus-guard.prose-tool-result" (fun () ->
