@@ -1,0 +1,124 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "container": "fixture-container",
+  "metadata": {
+    "user_id": "plain-fixture",
+    "fixture_extension": "kept"
+  },
+  "system": [
+    {
+      "type": "text",
+      "text": "Fixture system.",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "type": "text",
+      "text": "Second fixture system.",
+      "cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "thinking": {
+    "type": "disabled"
+  },
+  "output_config": {
+    "effort": "high"
+  },
+  "tools": [
+    {
+      "name": "lookup",
+      "description": "Look a fixture up.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A query.",
+            "title": "Ignored title"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": true
+    },
+    {
+      "name": "lookup2",
+      "description": "Look a fixture up.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A query.",
+            "title": "Ignored title"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "strict": true
+    }
+  ],
+  "tool_choice": {
+    "type": "auto",
+    "disable_parallel_tool_use": true
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "document",
+          "title": "Ignored title",
+          "source": {
+            "type": "text",
+            "data": "Fixture document text."
+          }
+        },
+        {
+          "type": "document",
+          "title": "Second ignored title",
+          "source": {
+            "type": "text",
+            "data": "Second fixture document text."
+          }
+        },
+        {
+          "type": "text",
+          "text": "Fixture text.",
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "citations": [
+            {
+              "type": "citation",
+              "cited_text": "Fixture."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Second fixture text.",
+          "cache_control": {
+            "type": "ephemeral"
+          },
+          "citations": [
+            {
+              "type": "citation",
+              "cited_text": "Second fixture."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

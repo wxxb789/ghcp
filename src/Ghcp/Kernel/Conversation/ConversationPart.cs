@@ -21,7 +21,10 @@ public abstract record ConversationPart
         ConversationText SourceType,
         ConversationText? Title = null,
         ConversationText? Text = null,
-        ConversationText? Reference = null) : ConversationPart;
+        ConversationText? Url = null,
+        ConversationText? FileId = null,
+        ConversationText? Data = null,
+        ConversationText? MediaType = null) : ConversationPart;
 
     public sealed record SearchResultPart(
         ConversationText Source, ConversationText Title, ConversationText[] Content) : ConversationPart;
@@ -36,9 +39,20 @@ public abstract record ConversationPart
         ConversationText CallId,
         ConversationPart[] Parts,
         bool? IsError = null,
-        ConversationJson? ContentJson = null) : ConversationPart;
+        ConversationJson? ContentJson = null) : ConversationPart
+    {
+        /// <summary>
+        /// The result content when the client sent it as one JSON string rather than content
+        /// blocks: a wire that forwards the string itself needs the distinction (Responses
+        /// `function_call_output.output` is a string there and an array of blocks otherwise).
+        /// </summary>
+        public ConversationText? ContentText { get; init; }
+    }
 
-    public sealed record ReasoningPart(ConversationText? SummaryText = null) : ConversationPart;
+    public sealed record ReasoningPart(ConversationText? SummaryText = null) : ConversationPart
+    {
+        public ConversationOpaqueCarrier? Carrier { get; init; }
+    }
 
     public sealed record ToolAdditionPart(
         ConversationText Name, ConversationText? ServerName = null, ConversationJson? Definition = null) : ConversationPart;

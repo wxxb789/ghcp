@@ -9,6 +9,7 @@ module SmokeChat =
     open System.Net.ServerSentEvents
     open System.Text
     open System.Text.Json
+    open System.Text.Json.Nodes
 
     let rec private canonicalJsonEqual (left: JsonElement) (right: JsonElement) : bool =
         if left.ValueKind <> right.ValueKind then
@@ -46,6 +47,20 @@ module SmokeChat =
             | JsonValueKind.False
             | JsonValueKind.Null -> true
             | _ -> false
+
+    /// Compares two scenario bodies while ignoring the root `model` member: that is the one field the
+    /// two translated smoke rows legitimately differ on.
+    let private sameBodyIgnoringModel (left: JsonElement) (right: JsonElement) : bool =
+        let fields (element: JsonElement) =
+            [ for property in element.EnumerateObject() do
+                if property.Name <> "model" then
+                    yield property.Name, property.Value ]
+
+        let leftFields = fields left
+        let rightFields = fields right
+
+        List.map fst leftFields = List.map fst rightFields
+        && List.forall2 (fun (_, leftValue) (_, rightValue) -> canonicalJsonEqual leftValue rightValue) leftFields rightFields
 
     let private readCapturedByPath (path: string) (captureDirectory: string) : (string * Map<string, string> * Set<string>) option =
         if not (Directory.Exists captureDirectory) then
@@ -276,34 +291,61 @@ module SmokeChat =
                     false, sprintf "invalid captured Chat JSON (%s)" (ex.GetType().Name)
         addResult "s5-messages-chat-only-upstream-body" shapePassed shapeDetail
 
-    let private checkPendingMessages (client: HttpClient) url captureDirectory addResult =
-        let upstreamCount () =
-            [ "/chat/completions"; "/responses"; "/v1/messages" ]
-            |> List.sumBy (SmokeSupport.countCapturedPaths captureDirectory)
+    let private checkTranslatedMessagesResponses
+        (root: string)
+        (client: HttpClient)
+        url
+        captureDirectory
+        addResult
+        =
+        let expectedPath = SmokeSupport.scenePath root "s6" "client.messages.sse"
+        let upstreamPath = SmokeSupport.scenePath root "s6" "upstream.responses.json"
+        let requestTemplate = File.ReadAllText(SmokeSupport.scenePath root "s6" "request.json")
+
+        // The scenario's own request, with only the model swapped: the captured body must then be the
+        // oracle's translated payload, not merely a shape the translator happens to produce.
+        let scenarioRequest (model: string) : byte[] =
+            let node = JsonNode.Parse requestTemplate
+            node.["model"] <- JsonValue.Create model
+            Encoding.UTF8.GetBytes(node.ToJsonString())
+
         for model, caseName in
-            [ "mock-responses-only", "messages-responses-only-pending-400"
-              "mock-chat-responses", "messages-chat-responses-pending-400" ] do
-            let request =
-                sprintf """{"model":"%s","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""" model
-            let before = upstreamCount ()
-            let status, body, mediaType = postBytes client url (Encoding.UTF8.GetBytes request)
-            let dispatched = upstreamCount () <> before
-            let passed =
+            [ "mock-responses-only", "messages-responses-only-translated"
+              "mock-chat-responses", "messages-chat-responses-translated" ] do
+            let status, body, mediaType = postBytes client url (scenarioRequest model)
+            let captured = readCapturedByPath "/responses" captureDirectory
+
+            let upstreamOk, upstreamDetail =
+                match captured with
+                | None -> false, "no captured /responses request"
+                | Some(capturedBody, _, _) ->
+                    try
+                        use actual = JsonDocument.Parse capturedBody
+                        use expected = JsonDocument.Parse(File.ReadAllBytes upstreamPath)
+                        let root = actual.RootElement
+                        // The model is the one field the two smoke rows legitimately differ on; every
+                        // other field must be byte-equal to the scenario's oracle body.
+                        let modelOk = root.GetProperty("model").GetString() = model
+                        let shaped = sameBodyIgnoringModel root expected.RootElement
+                        modelOk && shaped, sprintf "model %b, oracle body %b" modelOk shaped
+                    with ex ->
+                        false, sprintf "invalid captured Responses JSON (%s)" (ex.GetType().Name)
+
+            let eventsMatch =
                 try
-                    use actual = JsonDocument.Parse(ReadOnlyMemory<byte>(body))
-                    let envelope = actual.RootElement
-                    let error = envelope.GetProperty("error")
-                    status = 400 && mediaType = "application/json" && not dispatched
-                    && envelope.GetProperty("type").GetString() = "error"
-                    && error.GetProperty("type").GetString() = "invalid_request_error"
-                    && error.GetProperty("param").GetString() = "model"
-                    && error.GetProperty("message").GetString() =
-                        "Messages for this model are not supported until the Responses path exists (Goal 0009)."
+                    use actual = new MemoryStream(body, writable = false)
+                    use expected = File.OpenRead expectedPath
+                    sseEventsEqual actual expected
                 with _ -> false
+
             addResult
                 caseName
-                passed
-                (sprintf "status %d, type %s, dispatched %b" status mediaType dispatched)
+                (status = 200 && mediaType = "text/event-stream" && eventsMatch && upstreamOk)
+                (sprintf "status %d, type %s, events %b, upstream %b" status mediaType eventsMatch upstreamOk)
+            addResult
+                (caseName + "-upstream-body")
+                upstreamOk
+                upstreamDetail
 
     let runMessagesCases
         (root: string)
@@ -337,7 +379,7 @@ module SmokeChat =
         addResult "S4 upstream shape /v1/messages" (fst s4Shape) (snd s4Shape)
 
         checkTranslatedMessages root client url captureDirectory addResult
-        checkPendingMessages client url captureDirectory addResult
+        checkTranslatedMessagesResponses root client url captureDirectory addResult
 
         let check404 path anthropic =
             let status, body = getBytes client (sprintf "http://127.0.0.1:%d%s" ghcpPort path)

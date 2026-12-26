@@ -27,14 +27,17 @@ public sealed partial class GenerativePipelineRunner
         OverloadFallbackModelDisclosure? disclosure,
         CancellationToken clientAbort)
     {
-        if (protocol == ClientProtocol.AnthropicMessages && output == GenerationOutput.TranslatedMessages)
+        if (protocol == ClientProtocol.AnthropicMessages
+            && output is GenerationOutput.TranslatedMessages or GenerationOutput.TranslatedMessagesResponses)
         {
             byte[] translated = await ReadBodyBytesAsync(exchange, clientAbort);
             exchange.Token.ThrowIfCancellationRequested();
             ConversationResponse result;
             try
             {
-                result = CopilotChatResponseDecoder.Decode(translated, effects);
+                result = output == GenerationOutput.TranslatedMessages
+                    ? CopilotChatResponseDecoder.Decode(translated, effects)
+                    : CopilotResponsesResponseDecoder.Decode(translated, effects);
             }
             catch (ProxyErrorException error) when (exchange.Token.IsCancellationRequested)
             {
@@ -138,6 +141,18 @@ public sealed partial class GenerativePipelineRunner
                     clientAbort);
             }
 
+            if (protocol == ClientProtocol.AnthropicMessages && output == GenerationOutput.TranslatedMessagesResponses)
+            {
+                return await WriteTranslatedResponsesStreamAsync(
+                    exchange,
+                    response,
+                    effects,
+                    disclosure,
+                    deadlineAbort,
+                    token,
+                    clientAbort);
+            }
+
             Stream upstream = await exchange.Response.Content.ReadAsStreamAsync(token);
             switch (protocol)
             {
@@ -224,6 +239,58 @@ public sealed partial class GenerativePipelineRunner
         // A decoder that finished on its own end of stream is not an upstream failure, even when
         // the deadline fires just after the final frame; only a delivered failure or an aborted
         // flush counts.
+        if (failed || deadlineAbort.Requested)
+        {
+            effects.Add("stream_upstream_failed");
+        }
+
+        return PatchTerminal.None;
+    }
+
+    private static async Task<PatchTerminal> WriteTranslatedResponsesStreamAsync(
+        UpstreamExchange exchange,
+        HttpResponse response,
+        List<string> effects,
+        OverloadFallbackModelDisclosure? disclosure,
+        SseOutput.DeadlineAbort deadlineAbort,
+        CancellationToken token,
+        CancellationToken clientAbort)
+    {
+        PipeWriter output = response.BodyWriter;
+        using var encoder = new AnthropicMessagesStreamEncoder(output);
+        bool emitted = false;
+        bool failed = await CopilotResponsesSseDecoder.DecodeAsync(
+            ct => exchange.Response.Content.ReadAsStreamAsync(ct),
+            item =>
+            {
+                if (!emitted)
+                {
+                    emitted = true;
+                    response.StatusCode = 200;
+                    response.ContentType = "text/event-stream";
+                    response.Headers.CacheControl = "no-cache";
+                }
+
+                if (disclosure is not null && item.Kind == ConversationStreamEventKind.ResponseStarted)
+                {
+                    item = new ConversationStreamEvent.ResponseStartedEvent(
+                        item.Id!.Value,
+                        ConversationText.FromOwned(disclosure.Model),
+                        item.Usage);
+                }
+
+                encoder.Write(item);
+            },
+            _ => SseOutput.FlushAsync(output, deadlineAbort, clientAbort, token),
+            token,
+            // The upstream's own terminal event already framed the end of the message, so only the
+            // client may interrupt that final flush.
+            flushFinal: () => SseOutput.FlushEndAsync(output, clientAbort));
+        if (!emitted)
+        {
+            response.StatusCode = 200;
+        }
+
         if (failed || deadlineAbort.Requested)
         {
             effects.Add("stream_upstream_failed");

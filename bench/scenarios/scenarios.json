@@ -50,6 +50,16 @@
       "stage": "pre-parity"
     },
     {
+      "id": "S6",
+      "title": "messages translated to responses, reasoning carriers",
+      "client_protocol": "anthropic-messages",
+      "upstream_wire": "copilot-responses",
+      "mode": "stream",
+      "request": "s6/request.json",
+      "response": "s6/response.sse",
+      "stage": "pre-parity"
+    },
+    {
       "id": "S7",
       "title": "responses passthrough stream, 20 KB request",
       "client_protocol": "openai-responses",

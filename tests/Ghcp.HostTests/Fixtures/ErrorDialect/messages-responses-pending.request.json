@@ -1,8 +1,0 @@
-{
-  "method": "POST",
-  "path": "/v1/messages",
-  "headers": {
-    "content-type": "application/json"
-  },
-  "body": "{\"model\":\"mock-responses-only\",\"max_tokens\":32,\"messages\":[{\"role\":\"user\",\"content\":\"hello\"}]}"
-}

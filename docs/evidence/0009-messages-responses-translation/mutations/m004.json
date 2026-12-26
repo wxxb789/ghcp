@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "e3b69ccfffbb4fbd80e3a344da48fe88ea3a2fce",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed -- --treenode-filter \"/*/*/ResponsesCarrier*/*\" --report-trx --report-trx-filename m004.red.trx --results-directory docs/evidence/0009-messages-responses-translation/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Kernel/Conversation/ConversationOpaqueCarrierCodec.cs",
+    "line": 58,
+    "old": "        int reasoningSplit = text.LastIndexOf(Separator);",
+    "new": "        int reasoningSplit = text.IndexOf(Separator, StringComparison.Ordinal);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Kernel/Conversation/ConversationOpaqueCarrierCodec.cs",
+    "line": 58
+  }
+}

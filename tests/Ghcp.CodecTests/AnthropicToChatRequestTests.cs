@@ -547,7 +547,7 @@ public sealed class AnthropicToChatRequestTests
             }
             catch (ConversationTranslationException exception)
             {
-                return (null, new AnthropicMessagesAdapter().MapTranslationFailure(exception));
+                return (null, new AnthropicMessagesAdapter().MapTranslationFailure(exception, UpstreamWire.CopilotChat));
             }
             catch (ProxyErrorException exception)
             {
@@ -606,7 +606,7 @@ public sealed class AnthropicToChatRequestTests
             }
             catch (ConversationTranslationException exception)
             {
-                return (null, new AnthropicMessagesAdapter().MapTranslationFailure(exception), request);
+                return (null, new AnthropicMessagesAdapter().MapTranslationFailure(exception, UpstreamWire.CopilotChat), request);
             }
         }
         finally
@@ -623,7 +623,7 @@ public sealed class AnthropicToChatRequestTests
         }
         catch (ConversationTranslationException exception)
         {
-            ProxyError error = new AnthropicMessagesAdapter().MapTranslationFailure(exception);
+            ProxyError error = new AnthropicMessagesAdapter().MapTranslationFailure(exception, UpstreamWire.CopilotChat);
             await Assert.That(error.HttpStatus).IsEqualTo(400).Because(name);
             await Assert.That(error.Code).IsEqualTo(expectedCode).Because(name);
             return;

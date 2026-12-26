@@ -1,0 +1,9 @@
+{
+  "requestStream": true,
+  "upstreamStatus": 200,
+  "deltas": [
+    {
+      "id": "messages-responses-stream-shape-error"
+    }
+  ]
+}

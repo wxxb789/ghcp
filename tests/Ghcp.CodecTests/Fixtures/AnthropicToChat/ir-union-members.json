@@ -24,6 +24,7 @@
     "ReasoningDeltaEvent",
     "ResponseCompletedEvent",
     "ResponseStartedEvent",
+    "SignatureDeltaEvent",
     "StreamFailedEvent",
     "TextDeltaEvent",
     "ToolArgumentsDeltaEvent",

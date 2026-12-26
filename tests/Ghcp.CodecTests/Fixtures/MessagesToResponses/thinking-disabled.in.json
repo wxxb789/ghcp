@@ -1,0 +1,13 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "thinking": {
+    "type": "disabled"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

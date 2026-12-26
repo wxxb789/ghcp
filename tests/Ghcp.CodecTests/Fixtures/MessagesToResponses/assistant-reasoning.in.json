@@ -1,0 +1,16 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "Fixture reasoning.",
+          "signature": "ZmFrZS1ibG9i@rs_fixture"
+        }
+      ]
+    }
+  ]
+}

@@ -24,6 +24,7 @@ public sealed class MessagesTranslatedParityTests
 {
     private const string ChatResponse = """{"id":"completion","model":"served","choices":[{"index":0,"message":{"role":"assistant","content":"answer"},"finish_reason":"stop"}],"usage":{"prompt_tokens":12,"completion_tokens":3,"prompt_tokens_details":{"cached_tokens":2}}}""";
     private const string NativeResponse = """{"type":"message","id":"native","content":[]}""";
+    private const string ResponsesResponse = """{"id":"resp-parity","object":"response","status":"completed","model":"served","output":[{"type":"message","content":[{"type":"output_text","text":"answer"}]}],"usage":{"input_tokens":12,"output_tokens":3,"input_tokens_details":{"cached_tokens":2}}}""";
 
     private static JsonDocument ReadSelectionOracle() => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(
         HostFixture.RepoRoot(), "tests", "Ghcp.CodecTests", "Fixtures", "WireSelection", "messages.oracle.json")));
@@ -57,9 +58,6 @@ public sealed class MessagesTranslatedParityTests
                 case "messages-family-native":
                     wire = "/v1/messages";
                     break;
-                case "messages-responses-pending":
-                    error = delta.GetProperty("patch")[0].GetProperty("value");
-                    break;
             }
         }
 
@@ -82,7 +80,12 @@ public sealed class MessagesTranslatedParityTests
                 actualPath = path;
                 capturedBody = await request.Content!.ReadAsStringAsync(token);
                 capturedInitiator = request.Headers.GetValues("X-Initiator").Single();
-                return JsonResponse(HttpStatusCode.OK, path == MockEndpointMap.MessagesPath ? NativeResponse : ChatResponse);
+                return JsonResponse(HttpStatusCode.OK, path switch
+                {
+                    MockEndpointMap.MessagesPath => NativeResponse,
+                    "/responses" => ResponsesResponse,
+                    _ => ChatResponse,
+                });
             }));
 
         using var content = new StringContent(row.GetProperty("input").GetRawText(), Encoding.UTF8, "application/json");
@@ -109,6 +112,15 @@ public sealed class MessagesTranslatedParityTests
                 .IsEqualTo(row.GetProperty("input").GetProperty("max_tokens").GetInt32());
             await Assert.That(capturedInitiator).IsEqualTo("user");
             await Assert.That(body.RootElement.GetProperty("id").GetString()).IsEqualTo("completion");
+            await Assert.That(body.RootElement.GetProperty("type").GetString()).IsEqualTo("message");
+            await Assert.That(body.RootElement.GetProperty("content")[0].GetProperty("text").GetString()).IsEqualTo("answer");
+            await Assert.That(body.RootElement.GetProperty("usage").GetProperty("input_tokens").GetInt32()).IsEqualTo(10);
+        }
+        else if (wire == "/responses")
+        {
+            // The selection oracle's inputs are a single user message, so the initiator is `user`.
+            await Assert.That(capturedInitiator).IsEqualTo("user");
+            await Assert.That(body.RootElement.GetProperty("id").GetString()).IsEqualTo("resp-parity");
             await Assert.That(body.RootElement.GetProperty("type").GetString()).IsEqualTo("message");
             await Assert.That(body.RootElement.GetProperty("content")[0].GetProperty("text").GetString()).IsEqualTo("answer");
             await Assert.That(body.RootElement.GetProperty("usage").GetProperty("input_tokens").GetInt32()).IsEqualTo(10);

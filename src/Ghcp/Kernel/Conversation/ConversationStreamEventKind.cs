@@ -14,4 +14,5 @@ public enum ConversationStreamEventKind
     ResponseCompleted,
     StreamFailed,
     KeepAlive,
+    SignatureDelta,
 }

@@ -29,6 +29,9 @@ function requireLiteral(node: typescript.Node | undefined, context: string): str
 
 const reports = readdirSync(directory).filter(name => isGenerator(name) || isDocParser(name)).sort().map(file => {
   const bytes = readFileSync(join(directory, file))
+  // The pin covers the probe text with LF endings: `.gitattributes` normalizes the index to LF, but a
+  // Windows worktree can hold CRLF, and a raw-byte hash would then only match the machine that wrote it.
+  const normalized = Buffer.from(bytes.toString('utf8').replaceAll('\r\n', '\n'), 'utf8')
   const tree = ts.createSourceFile(file, bytes.toString('utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
   const imports = new Set<string>()
   const calls = new Set<string>()
@@ -69,7 +72,7 @@ const reports = readdirSync(directory).filter(name => isGenerator(name) || isDoc
       if (!calls.has('String') || !calls.has('JSON.stringify')) throw new Error(`${file}: must evaluate Bun's JS serialization`)
       break
   }
-  return { file, kind, sha256: createHash('sha256').update(bytes).digest('hex'), imports: [...imports].sort(), calls: [...calls].sort(), inputs: [...inputs].sort() }
+  return { file, kind, sha256: createHash('sha256').update(normalized).digest('hex'), imports: [...imports].sort(), calls: [...calls].sort(), inputs: [...inputs].sort() }
 })
 run.json(`${probes}/generators.check.json`, reports)
 run.finish()

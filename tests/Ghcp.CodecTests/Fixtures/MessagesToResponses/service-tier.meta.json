@@ -1,0 +1,31 @@
+{
+  "matrixRow": {
+    "table": "unsupported",
+    "row": "service_tier",
+    "outcome": "Unsupported"
+  },
+  "catalog": [
+    {
+      "id": "mock-responses-only",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {}
+      }
+    }
+  ],
+  "inboundHeaders": {
+    "content-type": "application/json"
+  },
+  "oracleStatus": 400,
+  "expectedStatus": 400,
+  "upstreamCalls": 0
+}

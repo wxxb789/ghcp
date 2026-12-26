@@ -51,7 +51,11 @@ public sealed class TranslationOracleProvenanceTests
         {
             string file = node.GetProperty("file").GetString()!;
             await Assert.That(sources.Remove(file)).IsTrue().Because(file);
-            await Assert.That(Sha256(Path.Combine(root, Probes, file))).IsEqualTo(node.GetProperty("sha256").GetString()).Because(file);
+            // The probe pin hashes LF-normalized text: `check-generators.ts` records the same form, so
+            // the pin holds on a CRLF worktree and on an LF CI checkout alike.
+            await Assert.That(Sha256Text(Path.Combine(root, Probes, file)))
+                .IsEqualTo(node.GetProperty("sha256").GetString())
+                .Because(file);
             HashSet<string> imports = Strings(node.GetProperty("imports"));
             HashSet<string> calls = Strings(node.GetProperty("calls"));
             if (file == "generate-js-json.ts")

@@ -1,0 +1,34 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "server_tool_use",
+          "id": "srv_fixture",
+          "name": "web_search",
+          "input": {
+            "query": "fixture"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "web_search_tool_result",
+          "tool_use_id": "srv_fixture",
+          "content": [
+            {
+              "type": "text",
+              "text": "Fixture result."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

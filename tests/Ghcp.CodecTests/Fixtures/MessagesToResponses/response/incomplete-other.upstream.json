@@ -1,0 +1,14 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "incomplete",
+  "output": [],
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5
+  },
+  "incomplete_details": {
+    "reason": "other"
+  }
+}

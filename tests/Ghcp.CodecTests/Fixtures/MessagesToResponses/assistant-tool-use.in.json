@@ -1,0 +1,39 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "tools": [
+    {
+      "name": "lookup",
+      "description": "Look a fixture up.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A query.",
+            "title": "Ignored title"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_fixture",
+          "name": "lookup",
+          "input": {
+            "query": "fixture"
+          }
+        }
+      ]
+    }
+  ]
+}

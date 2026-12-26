@@ -34,7 +34,5 @@
   "Goal 0004c extra CA",
   "Goal 0004c SOCKS5",
   "s5-messages-chat-only-upstream-body",
-  "s5-messages-chat-only-client-events",
-  "messages-responses-only-pending-400",
-  "messages-chat-responses-pending-400"
+  "s5-messages-chat-only-client-events"
 ]
