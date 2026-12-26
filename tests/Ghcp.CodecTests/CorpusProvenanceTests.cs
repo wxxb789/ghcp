@@ -14,6 +14,18 @@ public sealed class CorpusProvenanceTests
 
     private static string CorpusDirectory => Path.Combine(RepoRoot(), "tests", "Ghcp.CodecTests", "Fixtures", "Corpus");
 
+    private static bool IsExpectedArtifactName(string name) =>
+        name is "corpus-capture-cli" or "corpus-capture-log" or "corpus-capture-redacted";
+
+    private static bool IsRedactedLayoutEntry(string entry) =>
+        entry == "capture-record.json"
+        || entry == "ignored.json"
+        || entry.StartsWith("messages/claude-code/", StringComparison.Ordinal)
+        || entry.StartsWith("count_tokens/claude-code/", StringComparison.Ordinal);
+
+    private static bool VersionsAgree(string? left, string? right) =>
+        string.Equals(left, right, StringComparison.Ordinal);
+
     [Test, Timeout(10_000)]
     public async Task ArtifactsAreExactlyTheThreeExpected(CancellationToken ct)
     {
@@ -22,10 +34,13 @@ public sealed class CorpusProvenanceTests
 
         string[] names = artifacts.EnumerateArray().Select(static entry => entry.GetProperty("name").GetString()!).Order(StringComparer.Ordinal).ToArray();
         await Assert.That(string.Join(",", names)).IsEqualTo("corpus-capture-cli,corpus-capture-log,corpus-capture-redacted");
+        await Assert.That(IsExpectedArtifactName("corpus-capture-extra")).IsFalse().Because("an extra artifact name must be rejected");
+        await Assert.That(IsRedactedLayoutEntry("outside/payload.json")).IsFalse().Because("an outside-layout entry must be rejected");
 
         foreach (JsonElement artifact in artifacts.EnumerateArray())
         {
             string name = artifact.GetProperty("name").GetString()!;
+            await Assert.That(IsExpectedArtifactName(name)).IsTrue().Because(name);
             string[] entries = artifact.GetProperty("entries").EnumerateArray().Select(static entry => entry.GetString()!).ToArray();
 
             switch (name)
@@ -41,10 +56,7 @@ public sealed class CorpusProvenanceTests
                     await Assert.That(entries.Contains("capture-record.json")).IsTrue();
                     foreach (string entry in entries.Where(static entry => entry != "capture-record.json"))
                     {
-                        bool layoutEntry = entry == "ignored.json"
-                            || entry.StartsWith("messages/claude-code/", StringComparison.Ordinal)
-                            || entry.StartsWith("count_tokens/claude-code/", StringComparison.Ordinal);
-                        await Assert.That(layoutEntry).IsTrue().Because(entry);
+                        await Assert.That(IsRedactedLayoutEntry(entry)).IsTrue().Because(entry);
                     }
 
                     break;
@@ -64,8 +76,14 @@ public sealed class CorpusProvenanceTests
         using JsonDocument manifest = Read(Path.Combine(CorpusDirectory, "corpus-manifest.json"));
         JsonElement cliPackage = manifest.RootElement.GetProperty("cliPackage");
 
-        await Assert.That(root.GetProperty("version").GetString()).IsEqualTo(pin.RootElement.GetProperty("version").GetString());
-        await Assert.That(cliPackage.GetProperty("version").GetString()).IsEqualTo(pin.RootElement.GetProperty("version").GetString());
+        string installVersion = root.GetProperty("version").GetString()!;
+        string pinVersion = pin.RootElement.GetProperty("version").GetString()!;
+        await Assert.That(VersionsAgree(installVersion, pinVersion)).IsTrue()
+            .Because("the installed package.json version must equal cli-pin.json");
+        await Assert.That(VersionsAgree(cliPackage.GetProperty("version").GetString(), pinVersion)).IsTrue()
+            .Because("the manifest cliPackage.version must equal cli-pin.json");
+        await Assert.That(VersionsAgree("2.1.100", "2.1.101")).IsFalse()
+            .Because("a mismatched package.json version must be rejected");
         await Assert.That(cliPackage.GetProperty("name").GetString()).IsEqualTo(root.GetProperty("name").GetString());
         await Assert.That(cliPackage.GetProperty("integrity").GetString()).IsEqualTo(root.GetProperty("integrity").GetString());
 
@@ -179,4 +197,39 @@ public sealed class CorpusProvenanceTests
     private static JsonDocument Read(string path) => JsonDocument.Parse(File.ReadAllBytes(path));
 
     private static string RepoRoot() => TranslationOracleFiles.RepoRoot();
+
+    [Test, Timeout(10_000)]
+    public async Task OracleManifestCoversTheGeneratedSidecars(CancellationToken ct)
+    {
+        _ = ct;
+        string manifestPath = Path.Combine(EvidenceDirectory, "probes", "generate-corpus-oracles.manifest.json");
+        using JsonDocument manifest = Read(manifestPath);
+        JsonElement root = manifest.RootElement;
+        await Assert.That(root.GetProperty("ghcProxyCommit").GetString())
+            .IsEqualTo("ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f");
+        await Assert.That(root.GetProperty("ghcProxyClean").GetBoolean()).IsTrue();
+
+        var claimed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (JsonElement entry in root.GetProperty("files").EnumerateArray())
+        {
+            string path = entry.GetProperty("path").GetString()!;
+            string digest = entry.GetProperty("sha256").GetString()!;
+            await Assert.That(claimed.Add(path)).IsTrue().Because(path);
+            string full = Path.Combine(RepoRoot(), path.Replace('/', Path.DirectorySeparatorChar));
+            await Assert.That(File.Exists(full)).IsTrue().Because(path);
+            await Assert.That(TranslationOracleFiles.Sha256(full)).IsEqualTo(digest).Because(path);
+        }
+
+        string messages = Path.Combine(CorpusDirectory, "messages", "claude-code");
+        string prefix = "tests/Ghcp.CodecTests/Fixtures/Corpus/";
+        string[] sidecars = Directory.GetFiles(messages, "*.json")
+            .Where(static file => Path.GetFileName(file).Contains(".meta.", StringComparison.Ordinal)
+                || Path.GetFileName(file).Contains(".oracle.", StringComparison.Ordinal)
+                || Path.GetFileName(file).Contains(".out.", StringComparison.Ordinal))
+            .Select(file => prefix + Path.GetRelativePath(CorpusDirectory, file).Replace('\\', '/'))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        await Assert.That(sidecars.Length).IsEqualTo(138);
+        await Assert.That(claimed.SetEquals(sidecars)).IsTrue().Because("the oracle manifest must claim every generated sidecar exactly once");
+    }
 }

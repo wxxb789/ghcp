@@ -35,6 +35,8 @@ module SelfTestCorpus =
 
     let private pinJson = """{"name":"@anthropic-ai/claude-code","version":"2.1.100"}"""
 
+    let private mismatchedPinJson = """{"name":"@anthropic-ai/claude-code","version":"2.1.101"}"""
+
     let private vocabularyJson =
         """{"schema":1,"words":["plain","prompt","filler"],"files":[],"largeFile":{"path":"big/large.txt","lines":1,"wordsPerLine":1},"image":{"path":"assets/pixel.png","base64":"AA=="}}"""
 
@@ -169,7 +171,10 @@ module SelfTestCorpus =
             let capture = Path.Combine(corpus, "capture")
             Directory.CreateDirectory capture |> ignore
             File.WriteAllText(Path.Combine(capture, "prompts.json"), promptsJson)
-            File.WriteAllText(Path.Combine(capture, "cli-pin.json"), pinJson)
+            File.WriteAllText(
+                Path.Combine(capture, "cli-pin.json"),
+                (if defect = Some "cliPinMismatch" then mismatchedPinJson else pinJson)
+            )
             File.WriteAllText(Path.Combine(capture, "scratch-vocabulary.json"), vocabularyJson)
 
             let written = ResizeArray<string * string>()
@@ -198,7 +203,11 @@ module SelfTestCorpus =
 
             if defect <> Some "no-manifest" then
                 writeManifest corpus (written.ToArray()) defect prose
-                File.WriteAllText(Path.Combine(corpus, "ignored.json"), ignoredJson defect, UTF8Encoding(false))
+                File.WriteAllText(
+                    Path.Combine(corpus, "ignored.json"),
+                    (if defect = Some "ignoredMalformed" then "{ not json" else ignoredJson defect),
+                    UTF8Encoding(false)
+                )
 
             mutate corpus
             root
@@ -376,6 +385,8 @@ module SelfTestCorpus =
           "corpus-guard.manifest.root-probes"
           "corpus-guard.manifest.files"
           "corpus-guard.manifest.capture-byte"
+          "corpus-guard.manifest.cliPackage.version"
+          "corpus-guard.manifest.ignored-malformed"
           "corpus-guard.scratch-deleted"
           "corpus-guard.machine-name"
           "corpus-guard.prose"
@@ -399,6 +410,8 @@ module SelfTestCorpus =
           "corpus-capture.only-get-root"
           "corpus-capture.multi-object-file"
           "corpus-capture.scratch-git-failure"
+          "corpus-capture.scratch-abort-cleanup"
+          "corpus-capture.stdout-to-file"
           "corpus-manifest.missing-outfile" ]
 
     let cases (root: string) : (string * Lazy<bool * string>) list =
@@ -479,6 +492,10 @@ module SelfTestCorpus =
               "corpus-guard.manifest.ignoredRequests-method"
               "ignoredRequestsMethod"
               "corpus-guard.manifest.ignoredRequests"
+          guardCase "corpus-guard.manifest.cliPackage.version" "corpus-guard.manifest.cliPackage.version" (fun () ->
+              build (List.init 40 body) 10 (Some "cliPinMismatch") [] ignore)
+          guardCase "corpus-guard.manifest.ignored-malformed" "corpus-guard.manifest.ignoredRequests" (fun () ->
+              build (List.init 40 body) 10 (Some "ignoredMalformed") [] ignore)
           cleanCase "corpus-guard.manifest.root-probes" (fun () -> build (List.init 40 body) 10 (Some "ignoredRequestsRootProbes") [] ignore)
           "corpus-json.pointer-escapes",
           lazy (
@@ -568,6 +585,43 @@ module SelfTestCorpus =
                 match CorpusCapturePrompts.scratchShas missing with
                 | Ok keys -> false, sprintf "%d key(s) from a missing directory" keys.Length
                 | Error message -> not (String.IsNullOrEmpty message), message);
+            "corpus-capture.scratch-abort-cleanup",
+            lazy (
+                // An aborted run removes the scratch tree as well, so raw capture JSONL never stays in temp.
+                let directory = temporaryRoot ()
+                Directory.CreateDirectory(Path.Combine(directory, "capture")) |> ignore
+                File.WriteAllText(Path.Combine(directory, "capture", "requests.jsonl"), servedLine + "\n")
+                let gone = CorpusCapture.deleteScratchRoot directory
+                gone && not (Directory.Exists directory) && CorpusCapture.deleteScratchRoot directory,
+                sprintf "deleted=%b exists=%b" gone (Directory.Exists directory));
+            "corpus-capture.stdout-to-file",
+            lazy (
+                // Binary stdout is streamed straight into a file: the text path is never involved.
+                let directory = temporaryRoot ()
+                let target = Path.Combine(directory, "out.bin")
+
+                try
+                    Directory.CreateDirectory directory |> ignore
+                    let executable, arguments, expected =
+                        if OperatingSystem.IsWindows() then
+                            "cmd", [ "/c"; "echo hello" ], "hello\r\n"
+                        else
+                            "sh", [ "-c"; "printf 'hello\\n'" ], "hello\n"
+
+                    let ok = CorpusArtifacts.runCommandToFile executable directory arguments target
+                    let bytes = Encoding.UTF8.GetString(File.ReadAllBytes target)
+                    let failingArguments =
+                        if OperatingSystem.IsWindows() then [ "/c"; "exit 3" ] else [ "-c"; "exit 3" ]
+                    let missing = CorpusArtifacts.runCommandToFile executable directory failingArguments (Path.Combine(directory, "missing.bin"))
+
+                    match ok, missing with
+                    | Ok(), Error _ -> bytes = expected, sprintf "captured %d bytes" bytes.Length
+                    | _ -> false, sprintf "ok=%A missing=%A" ok missing
+                finally
+                    try
+                        Directory.Delete(directory, recursive = true)
+                    with _ ->
+                        ());
             "corpus-manifest.missing-outfile",
             lazy (
                 // A file the capture record lists but the artifact tree lacks makes the import fail; the manifest may

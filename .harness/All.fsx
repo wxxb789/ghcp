@@ -94,6 +94,7 @@
 #load "SelfTestDeprecated.fs"
 #load "SelfTestBench.fs"
 #load "SelfTestTrx.fs"
+#load "SelfTestParsersOnly.fs"
 #load "SelfTest.fs"
 #load "Gate.fs"
 #load "CliUsage.fs"

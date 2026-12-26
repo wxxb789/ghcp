@@ -1,0 +1,57 @@
+[
+  {
+    "class": "CorpusTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 75
+  },
+  {
+    "class": "CorpusLayout",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "CorpusProvenance",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "TranslationOracleProvenance",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "FidelityLists",
+    "project": "Ghcp.CodecTests",
+    "threshold": 6
+  },
+  {
+    "class": "CaptureMockException",
+    "project": "Ghcp.HostTests",
+    "threshold": 15
+  },
+  {
+    "class": "CaptureWorkflow",
+    "project": "Ghcp.HostTests",
+    "threshold": 1
+  },
+  {
+    "class": "CorpusCountThresholds",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CorpusSelfTestCoverage",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CorpusClauses",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "RedactorStructure",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  }
+]

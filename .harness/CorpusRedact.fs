@@ -81,16 +81,24 @@ module CorpusRedact =
                 | Some original, Some filled -> not (String.Equals(original.Raw, filled.Raw, StringComparison.Ordinal))
                 | _ -> false
 
+            // The structural check itself must reject a mismatched tree, not merely be present in the source.
+            let structuralRejection =
+                match structureErrors (parse (bytes """{"a":"1"}""")) (parse (bytes """{"a":2}""")) with
+                | _ :: _ -> true
+                | [] -> false
+
             let passed =
-                structurallyEqual raw redacted && cachePlacement && filled && toolResultFilled && redaction.ProseBlocks >= 3
+                structurallyEqual raw redacted && cachePlacement && filled && toolResultFilled
+                && structuralRejection && redaction.ProseBlocks >= 3
 
             passed,
             sprintf
-                "%d prose blocks, cache_control kept=%b, description 200 bytes=%b, tab-and-newline tool_result filled=%b"
+                "%d prose blocks, cache_control kept=%b, description 200 bytes=%b, tab-and-newline tool_result filled=%b, structural rejection=%b"
                 redaction.ProseBlocks
                 cachePlacement
                 filled
                 toolResultFilled
+                structuralRejection
 
     let private substitution () =
         let body =

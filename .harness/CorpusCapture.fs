@@ -78,6 +78,16 @@ module CorpusCapture =
 
     let sha256 (bytes: byte[]) : string = Convert.ToHexStringLower(Security.Cryptography.SHA256.HashData bytes)
 
+    /// Deletes the scratch tree whether the run published or aborted, so raw capture JSONL never stays in temp.
+    let deleteScratchRoot (path: string) : bool =
+        if Directory.Exists path then
+            try
+                Directory.Delete(path, recursive = true)
+            with _ ->
+                ()
+
+        not (Directory.Exists path)
+
     let writeEnforcement (path: string) (enforcement: Enforcement) : unit =
         let buffer = new MemoryStream()
 
@@ -458,8 +468,7 @@ module CorpusCapture =
                             if File.Exists ignoredPath then
                                 copyFile ignoredPath (Path.Combine(outputDirectory, "ignored.json"))
 
-                            Directory.Delete(scratchRoot, recursive = true)
-                            let scratchDeleted = not (Directory.Exists scratchRoot)
+                            let scratchDeleted = deleteScratchRoot scratchRoot
                             writeCaptureRecord outputDirectory enforcement (List.ofSeq prose) (blocks |> Seq.map (fun pair -> pair.Key, pair.Value) |> List.ofSeq) scratchDeleted
                             writeEnforcement (Path.Combine(root, "artifacts", "logs", "corpus-enforcement.json")) enforcement
 
@@ -493,6 +502,7 @@ module CorpusCapture =
                 | Some child -> Proc.stopChild child
                 | None -> ()
 
+                deleteScratchRoot scratchRoot |> ignore
                 exitCode
 
     let run (root: string) (arguments: string list) : int =

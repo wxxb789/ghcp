@@ -494,7 +494,9 @@ The guard uses no regex and no gitleaks.
    - CodecTests `FidelityLists*` **6**.
    - HostTests `CaptureMockException*` **15**.
    - HostTests `CaptureWorkflow*` **1**.
-   - CodecTests `CountThresholds*` **1**.
+   - CodecTests `CorpusCountThresholds*` **1**.
+   - CodecTests `CorpusSelfTestCoverage*` **1**.
+   - CodecTests `CorpusClauses*` **1**.
    - CodecTests `RedactorStructure*` **3**: identity on a clean body, structural equality after prose fill, and
      run-time value substitution.
 

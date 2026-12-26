@@ -21,16 +21,19 @@ module CorpusArtifacts =
         else
             Ok result
 
-    /// An artifact zip is binary: `gh api` writes it on stdout and `Proc` streams that straight into the file.
-    let private runGhToFile (root: string) (arguments: string list) (path: string) : Result<unit, string> =
-        let result = Proc.runCaptureToFile root "gh" arguments path
+    /// An artifact zip is binary: the child writes it on stdout and `Proc` streams that straight into the file.
+    let runCommandToFile (executable: string) (root: string) (arguments: string list) (path: string) : Result<unit, string> =
+        let result = Proc.runCaptureToFile root executable arguments path
 
         if result.ExitCode <> 0 then
-            Error(sprintf "gh %s failed: %s" (String.Join(" ", arguments)) result.Stderr)
+            Error(sprintf "%s %s failed: %s" executable (String.Join(" ", arguments)) result.Stderr)
         elif not (File.Exists path) then
-            Error(sprintf "gh %s wrote no file" (String.Join(" ", arguments)))
+            Error(sprintf "%s %s wrote no file" executable (String.Join(" ", arguments)))
         else
             Ok()
+
+    let private runGhToFile (root: string) (arguments: string list) (path: string) : Result<unit, string> =
+        runCommandToFile "gh" root arguments path
 
     let private repository (root: string) : Result<string, string> =
         // The slug is a key for the api paths, so it comes out of `gh`'s JSON rather than a scanned token.

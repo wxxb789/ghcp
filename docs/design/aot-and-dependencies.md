@@ -36,6 +36,7 @@ packages to nuget.org only (`packageSourceMapping`).
 | `YamlDotNet` | `tests/Ghcp.HostTests` only | Test-only parser for `CaptureWorkflowTests`, which reads `.github/workflows/corpus-capture.yml` through YamlDotNet's representation model (no regex, no string scraping); never referenced by an AOT executable or by CodecTests. Operator decision 2026-12-19. `18.1.2` clears advisory GHSA-r5w3-c3gf-w53h (CVE-2026-142212, recursive node hashing stack exhaustion, affected < 18.1.2), 2026-12-24. |
 | `BenchmarkDotNet` | `bench/Ghcp.Benchmarks` | Micro benchmarks (JIT and NativeAOT toolchains); never referenced by product code. |
 | `Markdig` | `.harness/analyzers/Ghcp.HarnessAnalyzers.fsproj` (analyzer child only) | Markdown parser for `SCRAPE.primitive-doc`, `SCRAPE.rule-doc` and the parser-rule tables; never referenced by product code. |
+| `Microsoft.CodeAnalysis.BannedApiAnalyzers` | every C# project via `Directory.Build.props` (`PrivateAssets=all`) | Enforces `BannedSymbols.txt` (production) and `tests/BannedSymbols.txt` (tests) with RS0030. The build exempts generated code so `[LoggerMessage]` partial methods can use the generator's logging factories; the guard also checks original compile inputs even when marked as generated. Build-time analyzer only, never shipped. |
 
 The analyzer host uses the selected SDK's own copies of Roslyn (`<RoslynTargetsPath>/bincore/Microsoft.CodeAnalysis*.dll`)
 and FSharp.Compiler.Service (`<sdk>/FSharp/FSharp.Compiler.Service.dll`); neither is a NuGet package.

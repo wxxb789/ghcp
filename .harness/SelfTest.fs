@@ -696,6 +696,7 @@ module SelfTest =
                   yield false, SelfTestScrape.cases root priorScrapeScan
                   yield false, SelfTestHost.cases root
                   yield false, SelfTestSecurity.cases root
+                  yield false, withoutRules (SelfTestParsersOnly.cases root)
                   yield false, bannedCases
                   yield false, withoutRules (SelfTestCli.cases root includeProductProcesses splitList)
                   yield true, evidenceCases ]

@@ -155,6 +155,11 @@ module CorpusRedaction =
         let substitutions = rules.Substitutions |> List.filter (fun (search, _) -> search.Length > 0)
         ParsedText.replacedNeedles (value, substitutions)
 
+    /// The structural check shared by the redactor and its proof: the raw and redacted trees must have the same
+    /// property names in the same order, the same array lengths and the same leaf kinds.
+    let structureErrors (raw: Node) (redacted: Node) : string list =
+        if structurallyEqual raw redacted then [] else [ "the redacted tree is not structurally identical to the raw tree" ]
+
     /// Redacts one recorded body. `file` is the corpus-relative path the prose entries name.
     let redact (rules: Rules) (file: string) (raw: byte[]) : Result<Redaction, string list> =
         let root = parse raw
@@ -216,8 +221,10 @@ module CorpusRedaction =
 
         let redacted = walk [] root
 
-        if not (structurallyEqual root redacted) then
-            Error [ sprintf "%s: the redacted tree is not structurally identical to the raw tree" file ]
+        let errors = structureErrors root redacted
+
+        if not (List.isEmpty errors) then
+            Error [ for message in errors -> sprintf "%s: %s" file message ]
         else
             // The check reads the bytes that will be written, not the tree that was walked: re-parsing the encoded
             // body makes every leaf carry the text the corpus will hold.

@@ -225,10 +225,12 @@ module CorpusGuardContent =
                 then
                     findings.Add(finding "corpus-guard.machine-name" path pointer "a leaf carries the host machine name")
 
+                let unescaped = unescape value.Text
+
                 for token in (if manifestPathMember then [] else ParsedText.scannedTokens value.Text) do
                     // An escaped leaf is checked both as written and after unescaping once.
                     let variants =
-                        match unescape value.Text with
+                        match unescaped with
                         | Some decoded -> [ token; decoded ]
                         | _ -> [ token ]
 

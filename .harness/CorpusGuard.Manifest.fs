@@ -328,9 +328,17 @@ module CorpusGuardManifest =
                                     | Some method, Some path, Some count -> Some(method, path, count)
                                     | _ -> None
                                 | _ -> None)
-                        | _ -> []
-                    | _ -> []
-                with _ ->
+                        | Some _ ->
+                            add "ignoredRequests" "ignored.json ignored is not an array"
+                            []
+                        | None ->
+                            add "ignoredRequests" "ignored.json has no ignored array"
+                            []
+                    | _ ->
+                        add "ignoredRequests" "ignored.json is not an object"
+                        []
+                with error ->
+                    add "ignoredRequests" (sprintf "ignored.json cannot be parsed: %s" error.Message)
                     []
 
             let listed =
