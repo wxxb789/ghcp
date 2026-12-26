@@ -6,13 +6,15 @@ using Ghcp.Kernel.ProxyErrors;
 namespace Ghcp.Features.OpenAiChatProtocol;
 
 /// <summary>Writes one translated stream's OpenAI Chat Completions SSE chunks.</summary>
-public sealed class OpenAiChatStreamEncoder : IDisposable
+public sealed class OpenAiChatStreamEncoder
 {
     private sealed class ChatStreamToolLane
     {
         public string Id { get; init; } = string.Empty;
 
         public string Name { get; init; } = string.Empty;
+
+        public int Ordinal { get; init; }
 
         public bool Started { get; set; }
     }
@@ -23,6 +25,7 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
     private readonly string? _modelOverride;
     private readonly TimeProvider _timeProvider;
     private readonly Dictionary<int, ChatStreamToolLane> _tools = [];
+    private int _nextToolOrdinal;
     private ConversationText _id;
     private ConversationText _model;
     private long _created;
@@ -42,10 +45,6 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
         _modelOverride = modelOverride;
         _timeProvider = timeProvider ?? TimeProvider.System;
         _created = _timeProvider.GetUtcNow().ToUnixTimeSeconds();
-    }
-
-    public void Dispose()
-    {
     }
 
     public void Write(ConversationStreamEvent item)
@@ -78,7 +77,9 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
             case ConversationStreamEventKind.SignatureDelta:
             case ConversationStreamEventKind.PhaseChanged:
             case ConversationStreamEventKind.KeepAlive:
+                break;
             case ConversationStreamEventKind.PartCompleted:
+                OnPartCompleted(item);
                 break;
             case ConversationStreamEventKind.UsageUpdated:
                 _usage = item.Usage ?? _usage;
@@ -110,7 +111,7 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
 
     private void OnPartStarted(ConversationStreamEvent item)
     {
-        if (item.PartKind != ConversationStreamPartKind.ToolCall)
+        if (item.PartKind != ConversationStreamPartKind.ToolCall || _tools.ContainsKey(item.Index))
         {
             return;
         }
@@ -119,6 +120,7 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
         {
             Id = item.CallId is { IsEmpty: false } id ? id.Decode() : string.Empty,
             Name = item.Name is { IsEmpty: false } name ? name.Decode() : string.Empty,
+            Ordinal = _nextToolOrdinal++,
         };
     }
 
@@ -126,34 +128,63 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
     {
         if (!_tools.TryGetValue(item.Index, out ChatStreamToolLane? lane))
         {
-            lane = new ChatStreamToolLane();
+            lane = new ChatStreamToolLane { Ordinal = _nextToolOrdinal++ };
             _tools[item.Index] = lane;
         }
 
         bool first = !lane.Started;
         lane.Started = true;
+        WriteToolDeltaChunk(lane, first, writer => item.Text.WriteTo(writer));
+    }
+
+    private void OnPartCompleted(ConversationStreamEvent item)
+    {
+        if (_tools.TryGetValue(item.Index, out ChatStreamToolLane? lane))
+        {
+            FlushToolLane(lane);
+        }
+    }
+
+    private void FlushToolLane(ChatStreamToolLane lane)
+    {
+        if (lane.Started)
+        {
+            return;
+        }
+
+        lane.Started = true;
+        WriteToolDeltaChunk(lane, includeHeader: true, static writer => writer.WriteStringValue(string.Empty));
+    }
+
+    private void WriteToolDeltaChunk(
+        ChatStreamToolLane lane,
+        bool includeHeader,
+        Action<Utf8JsonWriter> writeArguments)
+    {
         WriteChunk(writer =>
         {
+            writer.WriteStartObject("delta");
             writer.WriteStartArray("tool_calls");
             writer.WriteStartObject();
-            writer.WriteNumber("index", item.Index);
-            if (first)
+            writer.WriteNumber("index", lane.Ordinal);
+            if (includeHeader)
             {
                 writer.WriteString("id", lane.Id);
                 writer.WriteString("type", "function");
             }
 
             writer.WriteStartObject("function");
-            if (first)
+            if (includeHeader)
             {
                 writer.WriteString("name", lane.Name);
             }
 
             writer.WritePropertyName("arguments");
-            item.Text.WriteTo(writer);
+            writeArguments(writer);
             writer.WriteEndObject();
             writer.WriteEndObject();
             writer.WriteEndArray();
+            writer.WriteEndObject();
         }, finishReason: null, usage: null);
     }
 
@@ -177,7 +208,12 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
             return;
         }
 
-        string finishReason = OpenAiChatResponseEncoder.MapFinishReason(item.StopReason, streaming: true);
+        string finishReason = OpenAiChatResponseEncoder.MapFinishReason(item.StopReason);
+        foreach (ChatStreamToolLane lane in _tools.Values.OrderBy(static lane => lane.Ordinal))
+        {
+            FlushToolLane(lane);
+        }
+
         WriteChunk(writer =>
         {
             writer.WriteStartObject("delta");

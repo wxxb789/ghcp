@@ -397,7 +397,7 @@ public static partial class OpenAiResponsesRequestDecoder
                     : $"text.format.type={type} is not supported by Chat.");
         }
 
-        if (model.AdvertisesStructuredOutputs != true)
+        if (target != OpenAiResponsesTranslationTarget.Messages && model.AdvertisesStructuredOutputs != true)
         {
             throw TranslationFail(
                 "unsupported_structured_output",

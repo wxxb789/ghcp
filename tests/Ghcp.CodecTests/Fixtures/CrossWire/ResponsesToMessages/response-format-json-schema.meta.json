@@ -13,7 +13,7 @@
           "parallel_tool_calls": true,
           "streaming": true,
           "vision": true,
-          "structured_outputs": true,
+          "structured_outputs": false,
           "reasoning_effort": [
             "low",
             "medium",

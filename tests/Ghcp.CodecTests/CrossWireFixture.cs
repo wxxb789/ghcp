@@ -3,6 +3,7 @@ using System.IO.Pipelines;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
@@ -209,7 +210,7 @@ internal static class CrossWireFixture
         JsonElement meta,
         CancellationToken ct)
     {
-        OpenAiChatValidationResult validation = OpenAiChatRequestValidator.Validate(body, "application/json");
+        OpenAiChatValidationResult validation = OpenAiChatRequestValidator.ValidateTranslated(body, "application/json");
         if (validation.Error is { } validationError)
         {
             return new CrossWireRequestRun(null, new Dictionary<string, string>(), [], validationError);
@@ -265,7 +266,7 @@ internal static class CrossWireFixture
         JsonElement meta,
         CancellationToken ct)
     {
-        OpenAiChatValidationResult validation = OpenAiChatRequestValidator.Validate(body, "application/json");
+        OpenAiChatValidationResult validation = OpenAiChatRequestValidator.ValidateTranslated(body, "application/json");
         if (validation.Error is { } validationError)
         {
             return new CrossWireRequestRun(null, new Dictionary<string, string>(), [], validationError);
@@ -380,20 +381,18 @@ internal static class CrossWireFixture
         var output = new ArrayBufferWriter<byte>(1024);
         bool includeUsage = meta.TryGetProperty("includeUsage", out JsonElement include) && include.GetBoolean();
         ProxyError? error = null;
-        using (var encoder = ChatClient.CreateStreamEncoder(output, new OpenAiChatResponseContext(includeUsage)))
-        {
-            _ = await CopilotResponsesSseDecoder.DecodeAsync(
-                _ => Task.FromResult<Stream>(new MemoryStream(upstream)),
-                item =>
-                {
-                    error ??= item.Kind == ConversationStreamEventKind.StreamFailed ? item.Error : null;
-                    encoder.Write(item);
-                },
-                _ => ValueTask.FromResult(new FlushResult(false, false)),
-                CancellationToken.None,
-                flushFinal: null,
-                client: ClientProtocol.OpenAiChat);
-        }
+        var encoder = ChatClient.CreateStreamEncoder(output, new OpenAiChatResponseContext(includeUsage));
+        _ = await CopilotResponsesSseDecoder.DecodeAsync(
+            _ => Task.FromResult<Stream>(new MemoryStream(upstream)),
+            item =>
+            {
+                error ??= item.Kind == ConversationStreamEventKind.StreamFailed ? item.Error : null;
+                encoder.Write(item);
+            },
+            _ => ValueTask.FromResult(new FlushResult(false, false)),
+            CancellationToken.None,
+            flushFinal: null,
+            client: ClientProtocol.OpenAiChat);
 
         return (output.WrittenSpan.ToArray(), error, effects);
     }
@@ -429,18 +428,16 @@ internal static class CrossWireFixture
         var output = new ArrayBufferWriter<byte>(1024);
         bool includeUsage = meta.TryGetProperty("includeUsage", out JsonElement include) && include.GetBoolean();
         ProxyError? error = null;
-        using (var encoder = ChatClient.CreateStreamEncoder(output, new OpenAiChatResponseContext(includeUsage)))
-        {
-            _ = await CopilotMessagesSseDecoder.DecodeAsync(
-                _ => Task.FromResult<Stream>(new MemoryStream(upstream)),
-                item =>
-                {
-                    error ??= item.Kind == ConversationStreamEventKind.StreamFailed ? item.Error : null;
-                    encoder.Write(item);
-                },
-                _ => ValueTask.FromResult(new FlushResult(false, false)),
-                CancellationToken.None);
-        }
+        var encoder = ChatClient.CreateStreamEncoder(output, new OpenAiChatResponseContext(includeUsage));
+        _ = await CopilotMessagesSseDecoder.DecodeAsync(
+            _ => Task.FromResult<Stream>(new MemoryStream(upstream)),
+            item =>
+            {
+                error ??= item.Kind == ConversationStreamEventKind.StreamFailed ? item.Error : null;
+                encoder.Write(item);
+            },
+            _ => ValueTask.FromResult(new FlushResult(false, false)),
+            CancellationToken.None);
 
         return (output.WrittenSpan.ToArray(), error, effects);
     }
@@ -503,12 +500,13 @@ internal static class CrossWireFixture
 
     internal static string Normalize(string text)
     {
+        var replacements = new Dictionary<string, string>(StringComparer.Ordinal);
         var counters = new Dictionary<string, int>(StringComparer.Ordinal);
         string trimmed = text.TrimStart();
         if (trimmed.StartsWith('{') || trimmed.StartsWith('['))
         {
             JsonNode node = JsonNode.Parse(text)!;
-            NormalizeNode(node, counters);
+            NormalizeNode(node, replacements, counters);
             return node.ToJsonString();
         }
 
@@ -530,7 +528,7 @@ internal static class CrossWireFixture
                     {
                         if (JsonNode.Parse(payload) is { } node)
                         {
-                            NormalizeNode(node, counters);
+                            NormalizeNode(node, replacements, counters);
                             normalized = prefix + node.ToJsonString();
                         }
                     }
@@ -546,7 +544,10 @@ internal static class CrossWireFixture
         return string.Join('\n', lines);
     }
 
-    private static void NormalizeNode(JsonNode node, Dictionary<string, int> counters)
+    private static void NormalizeNode(
+        JsonNode node,
+        Dictionary<string, string> replacements,
+        Dictionary<string, int> counters)
     {
         if (node is JsonObject obj)
         {
@@ -562,16 +563,13 @@ internal static class CrossWireFixture
                 if (value is JsonValue scalar && scalar.TryGetValue<string>(out string? text)
                     && GeneratedIdPrefix(text) is { } prefix)
                 {
-                    counters.TryGetValue(prefix, out int next);
-                    next++;
-                    counters[prefix] = next;
-                    obj[name] = $"{prefix}_fixture_{next}";
+                    obj[name] = NormalizeGeneratedId(text, prefix, replacements, counters);
                     continue;
                 }
 
                 if (value is not null)
                 {
-                    NormalizeNode(value, counters);
+                    NormalizeNode(value, replacements, counters);
                 }
             }
 
@@ -586,17 +584,33 @@ internal static class CrossWireFixture
                 if (value is JsonValue scalar && scalar.TryGetValue<string>(out string? text)
                     && GeneratedIdPrefix(text) is { } prefix)
                 {
-                    counters.TryGetValue(prefix, out int next);
-                    next++;
-                    counters[prefix] = next;
-                    array[index] = $"{prefix}_fixture_{next}";
+                    array[index] = NormalizeGeneratedId(text, prefix, replacements, counters);
                 }
                 else if (value is not null)
                 {
-                    NormalizeNode(value, counters);
+                    NormalizeNode(value, replacements, counters);
                 }
             }
         }
+    }
+
+    private static string NormalizeGeneratedId(
+        string raw,
+        string prefix,
+        Dictionary<string, string> replacements,
+        Dictionary<string, int> counters)
+    {
+        if (replacements.TryGetValue(raw, out string? existing))
+        {
+            return existing;
+        }
+
+        counters.TryGetValue(prefix, out int next);
+        next++;
+        counters[prefix] = next;
+        string placeholder = $"{prefix}_fixture_{next}";
+        replacements[raw] = placeholder;
+        return placeholder;
     }
 
     private static string? GeneratedIdPrefix(string text)
@@ -640,10 +654,95 @@ internal static class CrossWireFixture
 
     internal static async Task AssertSameStreamAsync(string caseName, string actual, string expectedPath, CancellationToken ct)
     {
+        if (expectedPath.EndsWith(".expected.chat.sse", StringComparison.Ordinal))
+        {
+            await AssertChatStreamChunksAsync(caseName, actual);
+        }
+
         string expected = await File.ReadAllTextAsync(expectedPath, ct);
         List<(string Event, string Data)> actualEvents = Events(Encoding.UTF8.GetBytes(Normalize(actual)));
         List<(string Event, string Data)> expectedEvents = Events(Encoding.UTF8.GetBytes(Normalize(expected)));
         await AssertSameEventsAsync(caseName, actualEvents, expectedEvents);
+    }
+
+    internal static async Task AssertChatStreamChunksAsync(string caseName, string actual)
+    {
+        var seenOrdinals = new HashSet<int>();
+        int nextOrdinal = 0;
+        int toolLanes = 0;
+        string? finishReason = null;
+        var decoder = new CopilotChatSseDecoder();
+        var events = new List<ConversationStreamEvent>();
+        foreach ((_, string data) in Events(Encoding.UTF8.GetBytes(actual)))
+        {
+            if (data == "[DONE]")
+            {
+                decoder.Complete(events.Add);
+                continue;
+            }
+
+            using JsonDocument document = JsonDocument.Parse(data);
+            JsonElement root = document.RootElement;
+            if (root.TryGetProperty("choices", out JsonElement choices))
+            {
+                await Assert.That(choices.GetArrayLength()).IsLessThanOrEqualTo(1).Because(caseName + ": choices");
+                if (choices.GetArrayLength() == 1)
+                {
+                    JsonElement choice = choices[0];
+                    await Assert.That(choice.TryGetProperty("tool_calls", out _)).IsFalse()
+                        .Because(caseName + ": tool_calls must be inside delta");
+                    await Assert.That(choice.TryGetProperty("delta", out JsonElement delta)).IsTrue()
+                        .Because(caseName + ": chunk has no delta");
+                    await Assert.That(delta.ValueKind).IsEqualTo(JsonValueKind.Object)
+                        .Because(caseName + ": delta must be an object");
+                    if (delta.TryGetProperty("tool_calls", out JsonElement toolCalls))
+                    {
+                        await Assert.That(toolCalls.ValueKind).IsEqualTo(JsonValueKind.Array)
+                            .Because(caseName + ": delta.tool_calls must be an array");
+                        foreach (JsonElement tool in toolCalls.EnumerateArray())
+                        {
+                            int index = tool.GetProperty("index").GetInt32();
+                            if (seenOrdinals.Add(index))
+                            {
+                                await Assert.That(index).IsEqualTo(nextOrdinal)
+                                    .Because(caseName + ": tool lanes must be dense 0-based ordinals");
+                                nextOrdinal++;
+                                toolLanes++;
+                                await Assert.That(tool.TryGetProperty("id", out JsonElement id) && id.GetString() is { Length: > 0 })
+                                    .IsTrue().Because(caseName + ": opening tool delta must carry id");
+                                await Assert.That(tool.GetProperty("type").GetString()).IsEqualTo("function")
+                                    .Because(caseName + ": tool type");
+                                JsonElement function = tool.GetProperty("function");
+                                await Assert.That(function.GetProperty("name").GetString() is { Length: > 0 })
+                                    .IsTrue().Because(caseName + ": opening tool delta must carry name");
+                                await Assert.That(function.GetProperty("arguments").ValueKind).IsEqualTo(JsonValueKind.String)
+                                    .Because(caseName + ": opening tool delta must carry arguments");
+                            }
+                        }
+                    }
+
+                    if (choice.TryGetProperty("finish_reason", out JsonElement finish) && finish.ValueKind == JsonValueKind.String)
+                    {
+                        finishReason = finish.GetString();
+                    }
+                }
+            }
+
+            decoder.DecodeFrame(Encoding.UTF8.GetBytes(data), events.Add);
+        }
+
+        decoder.Complete(events.Add);
+        await Assert.That(events.Any(static item => item.Kind == ConversationStreamEventKind.StreamFailed)).IsFalse()
+            .Because(caseName + ": Chat decoder rejected the emitted stream");
+        if (finishReason == "tool_calls")
+        {
+            await Assert.That(toolLanes).IsGreaterThan(0).Because(caseName + ": finish tool_calls with no tool chunk");
+            await Assert.That(events.Any(static item => item.Kind == ConversationStreamEventKind.ToolArgumentsDelta))
+                .IsTrue().Because(caseName + ": Chat decoder lost streamed tool arguments");
+            await Assert.That(events.Any(static item => item.Kind == ConversationStreamEventKind.PartStarted
+                && item.PartKind == ConversationStreamPartKind.ToolCall))
+                .IsTrue().Because(caseName + ": Chat decoder lost tool lane");
+        }
     }
 
     internal static async Task AssertSameEventsAsync(

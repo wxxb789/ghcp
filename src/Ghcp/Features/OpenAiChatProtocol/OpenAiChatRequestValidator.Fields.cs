@@ -294,7 +294,10 @@ public sealed partial class OpenAiChatRequestValidator
     private static void ValidateLogprobs(JsonRewriteNode root, List<OpenAiIssue> issues) =>
         ValidateNullableBoolean(root.FindProperty("logprobs"), ["logprobs"], issues);
 
-    private static void ValidateResponseFormat(JsonRewriteNode root, List<OpenAiIssue> issues)
+    private static void ValidateResponseFormat(
+        JsonRewriteNode root,
+        List<OpenAiIssue> issues,
+        bool allowTranslatedResponseFormat)
     {
         JsonRewriteNode? node = root.FindProperty("response_format");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -317,28 +320,67 @@ public sealed partial class OpenAiChatRequestValidator
         string? typeText = type is { Kind: JsonRewriteNodeKind.StringValue } && type.TryGetString(out string? text)
             ? text
             : null;
-        if (typeText == "json_schema" && IsValidChatJsonSchema(node.FindProperty("json_schema")))
+        if (!allowTranslatedResponseFormat)
         {
+            if (typeText != "json_object")
+            {
+                AddIssue(issues, ["response_format", "type"], "invalid_value", "Invalid input: expected \"json_object\"");
+            }
+
             return;
         }
 
-        if (typeText != "json_object")
+        if (typeText == "json_schema")
         {
-            AddIssue(issues, ["response_format", "type"], "invalid_value", "Invalid input: expected \"json_object\"");
+            ValidateChatJsonSchema(node.FindProperty("json_schema"), issues);
+            return;
+        }
+
+        if (typeText is not ("text" or "json_object"))
+        {
+            AddIssue(
+                issues,
+                ["response_format", "type"],
+                "invalid_value",
+                "Invalid input: expected \"text\", \"json_object\", or \"json_schema\"");
         }
     }
 
-    private static bool IsValidChatJsonSchema(JsonRewriteNode? schema)
+    private static void ValidateChatJsonSchema(JsonRewriteNode? schema, List<OpenAiIssue> issues)
     {
         if (schema is not { Kind: JsonRewriteNodeKind.ObjectValue } value)
         {
-            return false;
+            AddIssue(
+                issues,
+                ["response_format", "json_schema"],
+                "invalid_type",
+                $"Invalid input: expected json_schema object, received {DescribeType(schema)}",
+                "object");
+            return;
         }
 
-        return value.FindProperty("name") is { Kind: JsonRewriteNodeKind.StringValue } name
-            && name.TryGetString(out string? nameText)
-            && !string.IsNullOrEmpty(nameText)
-            && value.FindProperty("schema") is { Kind: JsonRewriteNodeKind.ObjectValue };
+        JsonRewriteNode? name = value.FindProperty("name");
+        if (name is not { Kind: JsonRewriteNodeKind.StringValue }
+            || !name.TryGetString(out string? nameText)
+            || string.IsNullOrEmpty(nameText))
+        {
+            AddIssue(
+                issues,
+                ["response_format", "json_schema", "name"],
+                "invalid_value",
+                "Invalid input: expected non-empty string for json_schema.name");
+        }
+
+        JsonRewriteNode? rootSchema = value.FindProperty("schema");
+        if (rootSchema is not { Kind: JsonRewriteNodeKind.ObjectValue })
+        {
+            AddIssue(
+                issues,
+                ["response_format", "json_schema", "schema"],
+                "invalid_type",
+                $"Invalid input: expected object for json_schema.schema, received {DescribeType(rootSchema)}",
+                "object");
+        }
     }
 
     private static void ValidateSeed(JsonRewriteNode root, List<OpenAiIssue> issues) =>

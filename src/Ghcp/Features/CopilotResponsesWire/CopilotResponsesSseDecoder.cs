@@ -189,13 +189,28 @@ public sealed partial class CopilotResponsesSseDecoder
         ConversationText id = CopilotResponsesResponseDecoder.ReadTextField(response, "id"u8) ?? default;
         ConversationText model = CopilotResponsesResponseDecoder.ReadTextField(response, "model"u8) ?? default;
         var (_, usage) = CopilotResponsesResponseDecoder.MapTerminal(response, _client);
-        var provisional = new ConversationTokenUsage(
-            InputTokens: usage.InputTokens ?? 0,
-            CacheReadInputTokens: usage.CacheReadInputTokens ?? 0)
+        ConversationTokenUsage? provisional;
+        if (_client == ClientProtocol.OpenAiChat)
         {
-            // `message_start` always reports the cache-read field, 0 when the upstream omitted it.
-            CacheReadInputTokensPresent = true,
-        };
+            bool hasUsage = usage.InputTokens is not null
+                || usage.OutputTokens is not null
+                || usage.CacheReadInputTokens is not null
+                || usage.CacheCreationInputTokens is not null
+                || usage.ReasoningTokens is not null
+                || usage.TotalTokens is not null;
+            provisional = hasUsage ? usage : null;
+        }
+        else
+        {
+            provisional = new ConversationTokenUsage(
+                InputTokens: usage.InputTokens ?? 0,
+                CacheReadInputTokens: usage.CacheReadInputTokens ?? 0)
+            {
+                // `message_start` always reports the cache-read field, 0 when the upstream omitted it.
+                CacheReadInputTokensPresent = true,
+            };
+        }
+
         emit(new ConversationStreamEvent.ResponseStartedEvent(id, model, provisional));
         return true;
     }

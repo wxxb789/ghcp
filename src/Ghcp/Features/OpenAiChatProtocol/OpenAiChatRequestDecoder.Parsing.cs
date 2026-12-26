@@ -13,7 +13,6 @@ public static partial class OpenAiChatRequestDecoder
     private static void ApplyTargetRejections(
         ConversationRequest request,
         UpstreamWire targetWire,
-        List<string> effects,
         List<(int Message, int Content, string Url)> remoteImages,
         bool invalidToolArguments)
     {
@@ -60,7 +59,79 @@ public static partial class OpenAiChatRequestDecoder
             }
         }
 
-        _ = effects;
+    }
+
+    private static ConversationOutputFormat? DecodeOutputFormat(
+        JsonRewriteNode root,
+        List<string> effects,
+        List<ConversationExtension> extensions)
+    {
+        JsonRewriteNode? node = root.FindProperty("response_format");
+        if (node is null || node.Kind != JsonRewriteNodeKind.ObjectValue)
+        {
+            return null;
+        }
+
+        string type = ReadString(node, "type") ?? string.Empty;
+        foreach (JsonRewriteProperty property in node.Properties!)
+        {
+            if (property.Name is "type")
+            {
+                continue;
+            }
+
+            if (type == "json_schema" && property.Name == "json_schema")
+            {
+                continue;
+            }
+
+            if (type == "json_object" && property.Name == "json_schema")
+            {
+                if (property.Value.Kind != JsonRewriteNodeKind.Null)
+                {
+                    effects.Add("lossy_field_ignored:response_format.json_schema");
+                }
+
+                continue;
+            }
+
+            AddExtension(extensions, "response_format." + property.Name, property.Value);
+        }
+
+        return type switch
+        {
+            "text" => new ConversationOutputFormat.TextFormat(),
+            "json_object" => new ConversationOutputFormat.JsonObjectFormat(),
+            "json_schema" => DecodeJsonSchema(node.FindProperty("json_schema"), extensions),
+            _ => null,
+        };
+    }
+
+    private static ConversationOutputFormat.JsonSchemaFormat? DecodeJsonSchema(
+        JsonRewriteNode? node,
+        List<ConversationExtension> extensions)
+    {
+        if (node is not { Kind: JsonRewriteNodeKind.ObjectValue } schemaNode)
+        {
+            return null;
+        }
+
+        foreach (JsonRewriteProperty property in schemaNode.Properties!)
+        {
+            if (property.Name is not ("name" or "schema" or "description" or "strict"))
+            {
+                AddExtension(extensions, "response_format.json_schema." + property.Name, property.Value);
+            }
+        }
+
+        ConversationJson schema = schemaNode.FindProperty("schema") is { Kind: JsonRewriteNodeKind.ObjectValue } schemaObject
+            ? ConversationJson.FromOwned(schemaObject.RawSpan().ToArray())
+            : ConversationJson.FromOwned("{}"u8.ToArray());
+        return new ConversationOutputFormat.JsonSchemaFormat(
+            schema,
+            ReadText(schemaNode, "name"),
+            ReadText(schemaNode, "description"),
+            ReadBoolean(schemaNode, "strict"));
     }
 
     private static (ConversationJson Json, bool ValidObject) ParseArguments(string arguments)

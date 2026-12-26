@@ -2,6 +2,8 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Ghcp.Features.CopilotChatWire;
+using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.Wire;
 using Ghcp.MockUpstream;
 
@@ -114,6 +116,10 @@ public sealed class CrossWireParityTests
             string actual = NormalizeSse(Encoding.UTF8.GetString(responseBody));
             string expected = expectedRoot.GetProperty("sse").GetString()!;
             await Assert.That(actual).IsEqualTo(expected).Because(name + ": SSE body");
+            if (clientPath == "/chat/completions")
+            {
+                await AssertChatStreamSchemaAsync(name, responseBody, ct);
+            }
         }
         else
         {
@@ -129,16 +135,146 @@ public sealed class CrossWireParityTests
     internal static Task RunCaseAsync(string group, string name, CancellationToken ct) =>
         RunCaseAsync(group, name, start: null, ct);
 
+    internal static async Task AssertTranslatedChatAcceptsResponseFormatsAsync(CancellationToken ct)
+    {
+        var capturedBodies = new List<string>();
+        await using TestApp app = await HostFixture.StartAsync(
+            upstreamQueueMaxRetries: 0,
+            wrapPrimary: inner => new DelegateHttpHandler(async (outgoing, token) =>
+            {
+                if (outgoing.RequestUri?.AbsolutePath == "/responses" && outgoing.Content is not null)
+                {
+                    string captured = await outgoing.Content.ReadAsStringAsync(token);
+                    lock (capturedBodies)
+                    {
+                        capturedBodies.Add(captured);
+                    }
+                }
+
+                using var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                return await invoker.SendAsync(outgoing, token);
+            }));
+        const string prefix =
+            """{"model":"mock-responses-only","messages":[{"role":"user","content":"hello"}],"response_format":""";
+        foreach ((string format, string expected) in new[]
+        {
+            ("""{"type":"text"}""", "none"),
+            ("""{"type":"json_object"}""", "json_object"),
+            ("""{"type":"json_schema","json_schema":{"name":"out","schema":{"type":"object"}}}""", "json_schema"),
+        })
+        {
+            using var content = new ByteArrayContent(Encoding.UTF8.GetBytes(prefix + format + "}"));
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+            using HttpResponseMessage response = await app.Client.PostAsync("/chat/completions", content, ct);
+            await Assert.That((int)response.StatusCode).IsEqualTo(200).Because("translated Chat " + expected);
+            string upstreamBody;
+            lock (capturedBodies)
+            {
+                upstreamBody = capturedBodies[^1];
+            }
+
+            using JsonDocument document = JsonDocument.Parse(upstreamBody);
+            if (expected == "none")
+            {
+                await Assert.That(document.RootElement.TryGetProperty("text", out _)).IsFalse()
+                    .Because("Chat text response_format maps to default Responses text");
+            }
+            else
+            {
+                await Assert.That(document.RootElement.GetProperty("text").GetProperty("format").GetProperty("type").GetString())
+                    .IsEqualTo(expected);
+            }
+        }
+    }
+
+    private static async Task AssertChatStreamSchemaAsync(string name, byte[] body, CancellationToken ct)
+    {
+        var seenOrdinals = new HashSet<int>();
+        int nextOrdinal = 0;
+        int toolLanes = 0;
+        string? finishReason = null;
+        var decoder = new CopilotChatSseDecoder();
+        var events = new List<ConversationStreamEvent>();
+        foreach (string block in Encoding.UTF8.GetString(body).Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+        {
+            string? data = null;
+            foreach (string line in block.Split('\n'))
+            {
+                if (line.StartsWith("data: ", StringComparison.Ordinal))
+                {
+                    data = line["data: ".Length..];
+                }
+            }
+
+            if (data is null)
+            {
+                continue;
+            }
+
+            if (data != "[DONE]")
+            {
+                using JsonDocument document = JsonDocument.Parse(data);
+                JsonElement root = document.RootElement;
+                if (root.TryGetProperty("choices", out JsonElement choices) && choices.GetArrayLength() == 1)
+                {
+                    JsonElement choice = choices[0];
+                    await Assert.That(choice.TryGetProperty("tool_calls", out _)).IsFalse()
+                        .Because(name + ": streamed tool_calls must be inside delta");
+                    await Assert.That(choice.TryGetProperty("delta", out JsonElement delta)).IsTrue()
+                        .Because(name + ": chunk must carry delta");
+                    if (delta.TryGetProperty("tool_calls", out JsonElement toolCalls))
+                    {
+                        foreach (JsonElement tool in toolCalls.EnumerateArray())
+                        {
+                            int index = tool.GetProperty("index").GetInt32();
+                            if (seenOrdinals.Add(index))
+                            {
+                                await Assert.That(index).IsEqualTo(nextOrdinal)
+                                    .Because(name + ": tool lanes must be dense 0-based ordinals");
+                                nextOrdinal++;
+                                toolLanes++;
+                                await Assert.That(tool.GetProperty("id").GetString() is { Length: > 0 }).IsTrue();
+                                await Assert.That(tool.GetProperty("type").GetString()).IsEqualTo("function");
+                                await Assert.That(tool.GetProperty("function").GetProperty("name").GetString() is { Length: > 0 }).IsTrue();
+                            }
+                        }
+                    }
+
+                    if (choice.TryGetProperty("finish_reason", out JsonElement finish) && finish.ValueKind == JsonValueKind.String)
+                    {
+                        finishReason = finish.GetString();
+                    }
+                }
+            }
+
+            decoder.DecodeFrame(Encoding.UTF8.GetBytes(data), events.Add);
+        }
+
+        decoder.Complete(events.Add);
+        await Assert.That(events.Any(static item => item.Kind == ConversationStreamEventKind.StreamFailed)).IsFalse()
+            .Because(name + ": Chat stream did not decode");
+        if (finishReason == "tool_calls")
+        {
+            await Assert.That(toolLanes).IsGreaterThan(0).Because(name + ": finish tool_calls without tool chunk");
+            await Assert.That(events.Any(static item => item.Kind == ConversationStreamEventKind.ToolArgumentsDelta))
+                .IsTrue().Because(name + ": decoded Chat stream lost tool arguments");
+        }
+
+        ct.ThrowIfCancellationRequested();
+    }
+
     internal static string NormalizeJson(string text)
     {
+        var replacements = new Dictionary<string, string>(StringComparer.Ordinal);
         var counters = new Dictionary<string, int>(StringComparer.Ordinal);
         JsonNode node = JsonNode.Parse(text)!;
-        NormalizeNode(node, counters);
+        NormalizeNode(node, replacements, counters);
         return node.ToJsonString();
     }
 
     internal static string NormalizeSse(string text)
     {
+        var replacements = new Dictionary<string, string>(StringComparer.Ordinal);
         var counters = new Dictionary<string, int>(StringComparer.Ordinal);
         var blocks = new List<string>();
         foreach (string block in text.Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
@@ -172,7 +308,7 @@ public sealed class CrossWireParityTests
                 }
 
                 JsonNode node = JsonNode.Parse(data)!;
-                NormalizeNode(node, counters);
+                NormalizeNode(node, replacements, counters);
                 blocks.Add((eventName ?? string.Empty) + " " + Canonical(JsonElement.Parse(node.ToJsonString())));
             }
             catch (JsonException)
@@ -184,7 +320,10 @@ public sealed class CrossWireParityTests
         return string.Join('\n', blocks);
     }
 
-    private static void NormalizeNode(JsonNode node, Dictionary<string, int> counters)
+    private static void NormalizeNode(
+        JsonNode node,
+        Dictionary<string, string> replacements,
+        Dictionary<string, int> counters)
     {
         if (node is JsonObject obj)
         {
@@ -199,14 +338,11 @@ public sealed class CrossWireParityTests
 
                 if (value is JsonValue scalar && scalar.TryGetValue<string>(out string? text) && GeneratedIdPrefix(text) is { } prefix)
                 {
-                    counters.TryGetValue(prefix, out int next);
-                    next++;
-                    counters[prefix] = next;
-                    obj[name] = $"{prefix}_fixture_{next}";
+                    obj[name] = NormalizeGeneratedId(text, prefix, replacements, counters);
                 }
                 else if (value is not null)
                 {
-                    NormalizeNode(value, counters);
+                    NormalizeNode(value, replacements, counters);
                 }
             }
 
@@ -220,17 +356,33 @@ public sealed class CrossWireParityTests
                 JsonNode? value = array[index];
                 if (value is JsonValue scalar && scalar.TryGetValue<string>(out string? text) && GeneratedIdPrefix(text) is { } prefix)
                 {
-                    counters.TryGetValue(prefix, out int next);
-                    next++;
-                    counters[prefix] = next;
-                    array[index] = $"{prefix}_fixture_{next}";
+                    array[index] = NormalizeGeneratedId(text, prefix, replacements, counters);
                 }
                 else if (value is not null)
                 {
-                    NormalizeNode(value, counters);
+                    NormalizeNode(value, replacements, counters);
                 }
             }
         }
+    }
+
+    private static string NormalizeGeneratedId(
+        string raw,
+        string prefix,
+        Dictionary<string, string> replacements,
+        Dictionary<string, int> counters)
+    {
+        if (replacements.TryGetValue(raw, out string? existing))
+        {
+            return existing;
+        }
+
+        counters.TryGetValue(prefix, out int next);
+        next++;
+        counters[prefix] = next;
+        string placeholder = $"{prefix}_fixture_{next}";
+        replacements[raw] = placeholder;
+        return placeholder;
     }
 
     private static string? GeneratedIdPrefix(string text)
@@ -309,8 +461,11 @@ public sealed class CrossWireParityTests
     }
 
     [Test, Timeout(10_000)]
-    public Task ChatToResponsesMinimal(CancellationToken ct) =>
-        RunCaseAsync("Parity", "chat-to-responses-minimal", ct);
+    public async Task ChatToResponsesMinimal(CancellationToken ct)
+    {
+        await RunCaseAsync("Parity", "chat-to-responses-minimal", ct);
+        await AssertTranslatedChatAcceptsResponseFormatsAsync(ct);
+    }
 
     [Test, Timeout(10_000)]
     public Task ChatToResponsesTool(CancellationToken ct) =>

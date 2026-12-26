@@ -231,6 +231,7 @@ internal static partial class OpenAiChatRequestScanner
         bool hasType = false;
         bool validType = false;
         bool isJsonSchema = false;
+        bool hasJsonSchemaField = false;
         bool jsonSchemaValid = false;
         int mark = scanner.Mark();
         while (reader.Read())
@@ -238,9 +239,16 @@ internal static partial class OpenAiChatRequestScanner
             if (reader.TokenType == JsonTokenType.EndObject)
             {
                 scanner.Restore(mark);
-                if (!hasType || !validType || (isJsonSchema && !jsonSchemaValid))
+                if (!hasType
+                    || !validType
+                    || (state.AllowTranslatedResponseFormat && isJsonSchema && (!hasJsonSchemaField || !jsonSchemaValid)))
                 {
                     state.SchemaValid = false;
+                }
+
+                if (state.AllowTranslatedResponseFormat && hasJsonSchemaField && !isJsonSchema)
+                {
+                    AddLossyEffect(ref state, "lossy_field_ignored:response_format.json_schema");
                 }
 
                 return;
@@ -259,9 +267,12 @@ internal static partial class OpenAiChatRequestScanner
             {
                 hasType = true;
                 state.StructuredOutputRequested = reader.TokenType != JsonTokenType.String || !reader.ValueTextEquals("text"u8);
+                bool isText = reader.TokenType == JsonTokenType.String && reader.ValueTextEquals("text"u8);
                 bool isJsonObject = reader.TokenType == JsonTokenType.String && reader.ValueTextEquals("json_object"u8);
                 isJsonSchema = reader.TokenType == JsonTokenType.String && reader.ValueTextEquals("json_schema"u8);
-                validType = isJsonObject || isJsonSchema;
+                validType = state.AllowTranslatedResponseFormat
+                    ? isText || isJsonObject || isJsonSchema
+                    : isJsonObject;
                 if (!validType)
                 {
                     state.SchemaValid = false;
@@ -271,8 +282,9 @@ internal static partial class OpenAiChatRequestScanner
                 continue;
             }
 
-            if (extraName == "json_schema" && reader.TokenType == JsonTokenType.StartObject)
+            if (state.AllowTranslatedResponseFormat && extraName == "json_schema" && reader.TokenType == JsonTokenType.StartObject)
             {
+                hasJsonSchemaField = true;
                 jsonSchemaValid = ValidateJsonSchemaObject(ref reader);
                 continue;
             }

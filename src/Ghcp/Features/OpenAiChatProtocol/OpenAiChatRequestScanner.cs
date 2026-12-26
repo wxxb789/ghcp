@@ -66,14 +66,18 @@ internal static partial class OpenAiChatRequestScanner
         public bool StreamOptionsNonNull;
         public int ToolsCount;
         public int FunctionsCount;
+        public bool AllowTranslatedResponseFormat;
     }
 
     internal static ScanStatus Scan(ReadOnlyMemory<byte> body, out OpenAiChatRequestFacts? facts)
-        => ScanCore(body, enforceSchema: true, out facts);
+        => ScanCore(body, enforceSchema: true, allowTranslatedResponseFormat: false, out facts);
+
+    internal static ScanStatus ScanTranslated(ReadOnlyMemory<byte> body, out OpenAiChatRequestFacts? facts)
+        => ScanCore(body, enforceSchema: true, allowTranslatedResponseFormat: true, out facts);
 
     internal static OpenAiChatRequestFacts ExtractFacts(ReadOnlyMemory<byte> body)
     {
-        ScanStatus status = ScanCore(body, enforceSchema: false, out OpenAiChatRequestFacts? facts);
+        ScanStatus status = ScanCore(body, enforceSchema: false, allowTranslatedResponseFormat: false, out OpenAiChatRequestFacts? facts);
         if (status != ScanStatus.Valid || facts is null)
         {
             throw new InvalidOperationException("request body could not be scanned for facts");
@@ -82,7 +86,11 @@ internal static partial class OpenAiChatRequestScanner
         return facts;
     }
 
-    private static ScanStatus ScanCore(ReadOnlyMemory<byte> body, bool enforceSchema, out OpenAiChatRequestFacts? facts)
+    private static ScanStatus ScanCore(
+        ReadOnlyMemory<byte> body,
+        bool enforceSchema,
+        bool allowTranslatedResponseFormat,
+        out OpenAiChatRequestFacts? facts)
     {
         facts = null;
         var state = new ScanState
@@ -91,6 +99,7 @@ internal static partial class OpenAiChatRequestScanner
             GenericFacts = new RequestFacts(),
             ToolsCount = -1,
             FunctionsCount = -1,
+            AllowTranslatedResponseFormat = allowTranslatedResponseFormat,
         };
 
         var scanner = default(RequestFactsScanner);

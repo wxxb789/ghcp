@@ -20,7 +20,7 @@ public static class OpenAiChatResponseEncoder
         ArgumentNullException.ThrowIfNull(response);
         ArgumentNullException.ThrowIfNull(context);
 
-        string finishReason = MapFinishReason(response.StopReason, streaming: false);
+        string finishReason = MapFinishReason(response.StopReason);
         var buffer = new ArrayBufferWriter<byte>(512);
         using (var writer = new Utf8JsonWriter(buffer))
         {
@@ -49,7 +49,7 @@ public static class OpenAiChatResponseEncoder
         return buffer.WrittenSpan.ToArray();
     }
 
-    internal static string MapFinishReason(ConversationStopReason reason, bool streaming)
+    internal static string MapFinishReason(ConversationStopReason reason)
     {
         return reason switch
         {
@@ -61,9 +61,7 @@ public static class OpenAiChatResponseEncoder
             ConversationStopReason.StopSequence => "stop",
             ConversationStopReason.Incomplete => "stop",
             ConversationStopReason.None => "stop",
-            ConversationStopReason.Unmapped when streaming => "stop",
             ConversationStopReason.Unmapped => "stop",
-            ConversationStopReason.Failed when streaming => "stop",
             ConversationStopReason.Failed => throw FailedFinish(),
             _ => "stop",
         };

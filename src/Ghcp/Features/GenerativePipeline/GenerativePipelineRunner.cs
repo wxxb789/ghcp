@@ -152,8 +152,15 @@ public sealed partial class GenerativePipelineRunner
 
         cancellationToken.ThrowIfCancellationRequested();
         using UpstreamTimeoutPolicy timeout = active.Dispatcher.CreateTimeout(cancellationToken);
-        GenerationRequest request = ValidateRequest(clientProtocol, requestBody, contentType, parsed, active.Guard);
-        ModelResolutionResult source = active.ModelResolver.Resolve(request.Model, request.ResolutionScope);
+        GenerationRequest request = ValidateRequest(
+            clientProtocol,
+            requestBody,
+            contentType,
+            parsed,
+            active.Guard,
+            active.ModelResolver,
+            out ModelResolutionResult? resolvedSource);
+        ModelResolutionResult source = resolvedSource ?? active.ModelResolver.Resolve(request.Model, request.ResolutionScope);
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
         GenerationPlan plan = Prepare(request, source, context, clientContext, lease);
         bool offerLocalModelCooldown = FindFallbackTarget(
@@ -277,21 +284,46 @@ public sealed partial class GenerativePipelineRunner
         ReadOnlyMemory<byte> body,
         string? contentType,
         JsonRewriteParseResult? parsed,
-        IRequestGuard? guard)
+        IRequestGuard? guard,
+        ModelResolver modelResolver,
+        out ModelResolutionResult? resolvedSource)
     {
+        resolvedSource = null;
         switch (protocol)
         {
             case ClientProtocol.OpenAiChat:
-                OpenAiChatValidationResult chat = guard is null
+                OpenAiChatValidationResult strict = guard is null
                     ? OpenAiChatRequestValidator.Validate(body, contentType)
                     : OpenAiChatRequestValidator.ValidateSchema(body, contentType, parsed);
-                if (chat.Error is { } chatError)
+                OpenAiChatValidationResult translated = guard is null
+                    ? OpenAiChatRequestValidator.ValidateTranslated(body, contentType)
+                    : OpenAiChatRequestValidator.ValidateSchemaTranslated(body, contentType, parsed);
+                string? model = strict.Facts?.Model
+                    ?? translated.Facts?.Model
+                    ?? OpenAiChatRequestValidator.TryReadModel(body, parsed);
+                OpenAiChatValidationResult selected = strict;
+                if (model is not null)
+                {
+                    ModelResolutionResult resolved = modelResolver.Resolve(model, ModelResolutionScope.Chat);
+                    var profile = new ModelProfile(resolved.Model, resolved.Reason);
+                    SelectedWire wireSelection = WireSelector.Select(
+                        ClientProtocol.OpenAiChat,
+                        new RequestFacts(),
+                        profile,
+                        new WireSelectionOptions(
+                            _responsesChatCompletionsFallback,
+                            DisableCrossWireReach: !_crossWireReach));
+                    selected = wireSelection.Decision.Tier == PassthroughTier.Translated ? translated : strict;
+                    resolvedSource = resolved;
+                }
+
+                if (selected.Error is { } chatError)
                 {
                     throw new ProxyErrorException(chatError);
                 }
 
-                OpenAiChatRequestFacts chatFacts = chat.Facts!;
-                return new(
+                OpenAiChatRequestFacts chatFacts = selected.Facts!;
+                return new GenerationRequest(
                     chatFacts,
                     chatFacts.Model,
                     chatFacts.GenericFacts,

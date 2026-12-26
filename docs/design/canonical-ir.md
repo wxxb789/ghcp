@@ -940,7 +940,11 @@ cancel the upstream request and never synthesize `error`/`response.failed`.
 For the 0010b cross-wire cells, the Chat client stream encoder emits OpenAI Chat chunks
 (`role`, `content`, `reasoning_text`, `refusal`, `tool_calls` deltas, finish chunk, optional
 `include_usage` usage chunk and `[DONE]`; a failure writes one OpenAI error frame and closes
-without `[DONE]`). The Messages wire upstream SSE decoder emits the same `ConversationStreamEvent`
+without `[DONE]`). Tool-call chunks carry `choices[].delta.tool_calls` with dense 0-based lane
+indexes (not upstream block indexes) and flush a zero-argument tool lane's opening chunk with
+`arguments:""`. Native Chat passthrough keeps the base `response_format` validation (`json_object`
+only); the translated Chat cells validate `text`/`json_object`/`json_schema` and count a non-null
+`response_format.json_schema` ignored beside `json_object`. The Messages wire upstream SSE decoder emits the same `ConversationStreamEvent`
 monoid from `message_start`/content/message_delta/message_stop (usage merged across events and held
 for the terminal chunk, error events as `StreamFailed`) and maps stop reasons through the Messages
 table; the Responses client stream encoder emits reasoning items

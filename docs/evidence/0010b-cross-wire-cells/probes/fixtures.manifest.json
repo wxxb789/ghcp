@@ -319,7 +319,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-tool-use.expected.chat.sse",
-      "sha256": "cc7dfc081face8704363debd20f2e686bd2ec392580a43d80626f940151a43db"
+      "sha256": "44a5a56d34b94779a3d5195c9251151ca78f6c9f326319a8a08916286abf8b01"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-tool-use.meta.json",
@@ -327,7 +327,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-tool-use.upstream.sse",
-      "sha256": "90845eeeb48d6624fbbd472fbe48c54797bbceda747f256eb7fe08348c24fab0"
+      "sha256": "2acd6162510be012c01f32eedd84a99df0ac28e0b657a0941496886a8416e97c"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-usage-and-stop.expected.chat.sse",
@@ -931,7 +931,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-tool-args.expected.chat.sse",
-      "sha256": "e3c7b4f8cd493d303d3a8331f1fec6f89c5c77bc1ebe4b0c45747c5c443da036"
+      "sha256": "91fcc2d369e582c7bcbcadee9756e00eaa4e3bab2a961d8d9979c36c450fa1db"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-tool-args.meta.json",
@@ -939,7 +939,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-tool-args.upstream.sse",
-      "sha256": "d8b557cb5dc5b7e948a4219811adadd879e7814bd3770d7aaadfb05efbab3f3e"
+      "sha256": "49d28f56dcee4376142d9979008c529f0677224ab0dbcb555d12041317c30b36"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-upstream-error.expected.error.sse",
@@ -1251,7 +1251,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response-format-json-schema.meta.json",
-      "sha256": "b8885cfe297d0f66fdd34c5a016dd8ebad803d0bbd1c043e4bc7f22e5be128f5"
+      "sha256": "217f0f34a0f6477e0160133ab89335ca9ce88c9c763aebd717aa3edc27a3d548"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response-format-json-schema.request.json",
@@ -1323,7 +1323,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-error.expected.responses.sse",
-      "sha256": "1ca48618cf81a807c87c7d5e4222bb3a048c25328a29d938c4781dd60d859583"
+      "sha256": "53ff1049fb577ee4c48b23c76d2dda6f540fa20029c30faf1da89a20150ee518"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-error.meta.json",
@@ -1335,7 +1335,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-text.expected.responses.sse",
-      "sha256": "40b7c46d49cfae451da6c82f6989cdcc268fedacae5081f9caa1bba6616881b5"
+      "sha256": "ae90107803e9b2af874b01ef142f6f946c8135a7d1f7b1f917b6487ee164dbe8"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-text.meta.json",
@@ -1347,7 +1347,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-thinking.expected.responses.sse",
-      "sha256": "d277621ec3da82d053f4ed93411c62d2f92464625395d56937c5c88d1a8ec55a"
+      "sha256": "7568b93df27aa5653363fe7e559560cb8e4e9597deb5312383f865a84bb50c6f"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-thinking.meta.json",
@@ -1359,7 +1359,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-tool-use.expected.responses.sse",
-      "sha256": "8a66da68e9b61f315c33cc5386e873b572ed9a7915f604bf076af60bc55e2560"
+      "sha256": "3fe068554c313c6c5b4f98dc544e76ed4135e5e5a9601f62db1eaa355cb48478"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-tool-use.meta.json",
@@ -1371,7 +1371,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-usage-stop.expected.responses.sse",
-      "sha256": "aeb25fe7064eb18995ad934ab9dd709accfceb2f3177384c530eb4b77c993622"
+      "sha256": "12e9c36bf7bad047c996603f8dbe9de7348da31da2d430cc6ba562437e0887a7"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-usage-stop.meta.json",
@@ -1507,7 +1507,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-chat-stream.expected.responses.sse",
-      "sha256": "71b5d60069f2ace9bdc46821ec1f6613579ba8be43d396e50749713699e356da"
+      "sha256": "77fe2048056951eef783323d54076732571948d9f3b9b8b1420d77356315e0cf"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-chat-stream.upstream.sse",
@@ -1523,7 +1523,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-messages-stream.expected.responses.sse",
-      "sha256": "3f9de4ae89d2f0394c6ab6b0ebf97f5d7a0deca55a961942afe8be4845925912"
+      "sha256": "907704227aea47315faeaeeefa397028922a882ab72ca588009a5316da57bea3"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-messages-stream.upstream.sse",
@@ -1579,7 +1579,7 @@
     },
     {
       "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-stream.expected.json",
-      "sha256": "416e48c62e549a886c905b222cb9422806f011142d0f84047915cb0efcbd3612"
+      "sha256": "c86acd8714f582c3751f3ce18ff55bd4ec77b38c2ce6b99aa59ee4c2d49a1eb6"
     },
     {
       "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-stream.meta.json",
@@ -1639,7 +1639,7 @@
     },
     {
       "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-stream.expected.json",
-      "sha256": "bd1c69f2822b879cbc53d74390ca21a45d4dc4b5b3a2d86e8c213f86de6bb69b"
+      "sha256": "e4d8ee855aec5f6d8514f24dd6a5d080822ebde54839e3e4f7f2009ce5df88e7"
     },
     {
       "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-stream.meta.json",

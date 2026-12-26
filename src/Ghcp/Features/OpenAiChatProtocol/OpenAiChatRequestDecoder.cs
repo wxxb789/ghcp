@@ -114,7 +114,7 @@ public static partial class OpenAiChatRequestDecoder
             Extensions = new ConversationExtensions { Fields = extensions.ToArray() },
         };
 
-        ApplyTargetRejections(request, targetWire, effects, remoteImages, invalidToolArguments);
+        ApplyTargetRejections(request, targetWire, remoteImages, invalidToolArguments);
         return new OpenAiChatDecoded(request, effects);
     }
 
@@ -146,7 +146,9 @@ public static partial class OpenAiChatRequestDecoder
             JsonRewriteNode? toolCallsNode = message.FindProperty("tool_calls");
             bool hasToolCalls = toolCallsNode is not null && toolCallsNode.Kind != JsonRewriteNodeKind.Null;
             JsonRewriteNode? functionCallNode = message.FindProperty("function_call");
-            bool functionCallObject = role == "assistant" && functionCallNode is { Kind: JsonRewriteNodeKind.ObjectValue };
+            bool functionCallObject = role == "assistant"
+                && !hasToolCalls
+                && functionCallNode is { Kind: JsonRewriteNodeKind.ObjectValue };
 
             foreach (JsonRewriteProperty property in message.Properties!)
             {
@@ -166,7 +168,6 @@ public static partial class OpenAiChatRequestDecoder
                 message.FindProperty("content"),
                 path,
                 index,
-                effects,
                 extensions,
                 foundImages);
 
@@ -292,11 +293,9 @@ public static partial class OpenAiChatRequestDecoder
         JsonRewriteNode? content,
         string messagePath,
         int messageIndex,
-        List<string> effects,
         List<ConversationExtension> extensions,
         List<(int Message, int Content, string Url)> remoteImages)
     {
-        _ = effects;
         if (content is null || content.Kind == JsonRewriteNodeKind.Null)
         {
             return [];
@@ -534,70 +533,6 @@ public static partial class OpenAiChatRequestDecoder
 
         bool? parallel = ReadBoolean(root, "parallel_tool_calls");
         return (choice, parallel);
-    }
-
-    private static ConversationOutputFormat? DecodeOutputFormat(
-        JsonRewriteNode root,
-        List<string> effects,
-        List<ConversationExtension> extensions)
-    {
-        _ = effects;
-        JsonRewriteNode? node = root.FindProperty("response_format");
-        if (node is null || node.Kind != JsonRewriteNodeKind.ObjectValue)
-        {
-            return null;
-        }
-
-        string type = ReadString(node, "type") ?? string.Empty;
-        foreach (JsonRewriteProperty property in node.Properties!)
-        {
-            if (property.Name is "type")
-            {
-                continue;
-            }
-
-            if (type == "json_schema" && property.Name == "json_schema")
-            {
-                continue;
-            }
-
-            AddExtension(extensions, "response_format." + property.Name, property.Value);
-        }
-
-        return type switch
-        {
-            "text" => new ConversationOutputFormat.TextFormat(),
-            "json_object" => new ConversationOutputFormat.JsonObjectFormat(),
-            "json_schema" => DecodeJsonSchema(node.FindProperty("json_schema"), extensions),
-            _ => null,
-        };
-    }
-
-    private static ConversationOutputFormat.JsonSchemaFormat? DecodeJsonSchema(
-        JsonRewriteNode? node,
-        List<ConversationExtension> extensions)
-    {
-        if (node is not { Kind: JsonRewriteNodeKind.ObjectValue } schemaNode)
-        {
-            return null;
-        }
-
-        foreach (JsonRewriteProperty property in schemaNode.Properties!)
-        {
-            if (property.Name is not ("name" or "schema" or "description" or "strict"))
-            {
-                AddExtension(extensions, "response_format.json_schema." + property.Name, property.Value);
-            }
-        }
-
-        ConversationJson schema = schemaNode.FindProperty("schema") is { Kind: JsonRewriteNodeKind.ObjectValue } schemaObject
-            ? ConversationJson.FromOwned(schemaObject.RawSpan().ToArray())
-            : ConversationJson.FromOwned("{}"u8.ToArray());
-        return new ConversationOutputFormat.JsonSchemaFormat(
-            schema,
-            ReadText(schemaNode, "name"),
-            ReadText(schemaNode, "description"),
-            ReadBoolean(schemaNode, "strict"));
     }
 
     private static (ConversationReasoningMode Mode, double? Budget) DecodeReasoning(JsonRewriteNode root)

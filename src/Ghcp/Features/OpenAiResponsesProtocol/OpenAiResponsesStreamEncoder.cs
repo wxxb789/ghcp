@@ -260,7 +260,7 @@ public sealed partial class OpenAiResponsesStreamEncoder : IDisposable
         }
     }
 
-    private void CompleteReasoning(ReasoningState state)
+    private void CompleteReasoning(ReasoningState state, string itemStatus = "completed")
     {
         if (state.Completed)
         {
@@ -268,28 +268,32 @@ public sealed partial class OpenAiResponsesStreamEncoder : IDisposable
         }
 
         state.Completed = true;
-        EmitEvent("response.reasoning_summary_text.done", writer =>
+        if (state.PartAdded)
         {
-            writer.WriteString("item_id", state.Id);
-            writer.WriteNumber("output_index", state.OutputIndex);
-            writer.WriteNumber("summary_index", 0);
-            writer.WriteString("text", state.TextValue);
-        });
-        EmitEvent("response.reasoning_summary_part.done", writer =>
-        {
-            writer.WriteString("item_id", state.Id);
-            writer.WriteNumber("output_index", state.OutputIndex);
-            writer.WriteNumber("summary_index", 0);
-            writer.WriteStartObject("part");
-            writer.WriteString("type", "summary_text");
-            writer.WriteString("text", state.TextValue);
-            writer.WriteEndObject();
-        });
+            EmitEvent("response.reasoning_summary_text.done", writer =>
+            {
+                writer.WriteString("item_id", state.Id);
+                writer.WriteNumber("output_index", state.OutputIndex);
+                writer.WriteNumber("summary_index", 0);
+                writer.WriteString("text", state.TextValue);
+            });
+            EmitEvent("response.reasoning_summary_part.done", writer =>
+            {
+                writer.WriteString("item_id", state.Id);
+                writer.WriteNumber("output_index", state.OutputIndex);
+                writer.WriteNumber("summary_index", 0);
+                writer.WriteStartObject("part");
+                writer.WriteString("type", "summary_text");
+                writer.WriteString("text", state.TextValue);
+                writer.WriteEndObject();
+            });
+        }
+
         EmitEvent("response.output_item.done", writer =>
         {
             writer.WriteNumber("output_index", state.OutputIndex);
             writer.WritePropertyName("item");
-            OpenAiResponsesResponseEncoder.WriteReasoningItem(writer, state.Id, state.TextValue, "completed");
+            OpenAiResponsesResponseEncoder.WriteReasoningItem(writer, state.Id, state.TextValue, itemStatus);
         });
     }
 
@@ -616,7 +620,7 @@ public sealed partial class OpenAiResponsesStreamEncoder : IDisposable
         {
             if (state is ReasoningState reasoning)
             {
-                CompleteReasoning(reasoning);
+                CompleteReasoning(reasoning, itemStatus);
                 continue;
             }
 

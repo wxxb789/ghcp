@@ -400,10 +400,14 @@ so every 0009 fixture stays byte-identical. The edits are:
   CopilotRequestContext clientContext, UpstreamWire targetWire)`, `EncodeResponse(ConversationResponse, OpenAiChatResponseContext,
   string? modelOverride = null, TimeProvider? timeProvider = null)` and `CreateStreamEncoder(IBufferWriter<byte>,
   OpenAiChatResponseContext, string? modelOverride = null, TimeProvider? timeProvider = null)`.
-- New `OpenAiChatRequestDecoder`. The request is validator-first (the existing `OpenAiChatRequestValidator` accepts it;
-  an orphan `role:"function"` message is already rejected by the validator's existing 400 `invalid_request_error`
-  `function messages require a preceding assistant function_call`, so no new orphan error shape is invented). It
-  decodes `OpenAiChatRequestFacts`/leased JSON into IR:
+- New `OpenAiChatRequestDecoder`. Validation is target-aware: the strict Chat validator is unchanged for native
+  passthrough Chat (`response_format.type` remains `json_object` only, so a passthrough `json_schema`/`text` stays the
+  same 400 as base/ghc-proxy), while the translated Chat cells validate through a translated response_format policy
+  accepting `text`, `json_object`, and `json_schema` (an invalid or missing `json_schema` error names
+  `response_format.json_schema*`, and `json_object` with an extra non-null `json_schema` records
+  `lossy_field_ignored:response_format.json_schema` once). An orphan `role:"function"` message is already rejected by
+  the validator's existing 400 `invalid_request_error` `function messages require a preceding assistant function_call`,
+  so no new orphan error shape is invented. It decodes `OpenAiChatRequestFacts`/leased JSON into IR:
   - `messages`: System/Developer/User/Assistant/Tool turns; string content sets `ContentIsString=true`; array content
     decodes `text` -> `TextPart`, `image_url` string or `{url,detail}` -> parse `data:<media;base64,<data>` into
     `ImagePart(Base64, MediaType, Detail)` or keep `Url` for `http(s)`; assistant `tool_calls` -> `ToolCallPart` with
@@ -473,10 +477,12 @@ so every 0009 fixture stays byte-identical. The edits are:
     `OpenAiErrorEncoder`, no `param`).
   - Stream `OpenAiChatStreamEncoder`: `ResponseStarted` records id/model/created and emits one first chunk
     `choices:[{index:0,delta:{role:"assistant"},finish_reason:null}]`; `TextDelta` -> `delta:{content}`;
-    `ReasoningDelta` -> `delta:{reasoning_text}`; `RefusalDelta` -> `delta:{refusal}`; tool lanes: first
-    `ToolArgumentsDelta` for a part emits `tool_calls:[{index,id,type:"function",function:{name,arguments:<delta>}}]`,
-    later deltas emit `tool_calls:[{index,function:{arguments:<delta>}}]`; `SignatureDelta`, `PhaseChanged`,
-    `KeepAlive`, `PartStarted`/`PartCompleted` content parts emit no Chat frame (no lossy effect on output);
+    `ReasoningDelta` -> `delta:{reasoning_text}`; `RefusalDelta` -> `delta:{refusal}`; tool lanes: each tool lane gets a
+    dense 0-based ordinal in first-seen order (independent of upstream block indexes), the first `ToolArgumentsDelta`
+    for a part emits `delta:{tool_calls:[{index,id,type:"function",function:{name,arguments:<delta>}}]}`, later deltas
+    emit `delta:{tool_calls:[{index,function:{arguments:<delta>}}]}`, and a tool part with no argument delta emits its
+    opening chunk with `arguments:""` at `PartCompleted` (or before the finish chunk); `SignatureDelta`, `PhaseChanged`,
+    `KeepAlive`, and non-tool `PartStarted`/`PartCompleted` parts emit no Chat frame (no lossy effect on output);
     `UsageUpdated` holds the latest usage. Every intermediate chunk is `object:"chat.completion.chunk"` with
     `finish_reason:null`; `ResponseCompleted` emits a final chunk with `finish_reason` (same map; `Failed`/`Unmapped`
     handled as below; `Unmapped` maps to `"stop"` for Chat), then when `IncludeUsage` and usage `HasUsage`, a usage

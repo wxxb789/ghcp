@@ -34,6 +34,39 @@ public sealed class ChatToMessagesRequestTests
         byte[] body = await File.ReadAllBytesAsync(basePath + ".request.json", ct);
         CrossWireRequestRun result = await CrossWireFixture.RunChatToMessagesRequestAsync(body, meta, ct);
         await AssertSubcaseAsync(caseName, result, null, ct, basePath);
+        if (caseName == "response-format-json-schema")
+        {
+            await AssertTranslatedResponseFormatAsync(meta, ct);
+        }
+    }
+
+    private static async Task AssertTranslatedResponseFormatAsync(JsonElement meta, CancellationToken ct)
+    {
+        const string prefix =
+            """{"model":"messages-target","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":16,"response_format":""";
+        byte[] textRequest = Encoding.UTF8.GetBytes(prefix + """{"type":"text"}}""");
+        CrossWireRequestRun textRun = await CrossWireFixture.RunChatToMessagesRequestAsync(textRequest, meta, ct);
+        await Assert.That(textRun.Error).IsNull().Because("Chat -> Messages accepts response_format text");
+        JsonElement textRoot = CrossWireFixture.Parse(Encoding.UTF8.GetString(textRun.Body!));
+        await Assert.That(textRoot.TryGetProperty("output_config", out _)).IsFalse()
+            .Because("TextFormat emits no output_config.format");
+
+        byte[] invalid = Encoding.UTF8.GetBytes(
+            prefix + """{"type":"json_schema","json_schema":{"name":"out"}}""" + "}");
+        CrossWireRequestRun invalidRun = await CrossWireFixture.RunChatToMessagesRequestAsync(invalid, meta, ct);
+        await Assert.That(invalidRun.Error).IsNotNull();
+        await Assert.That(invalidRun.Error!.Details is { Count: > 0 }).IsTrue();
+        await Assert.That(invalidRun.Error.Details!.Any(static detail =>
+            detail.Path.Any(static segment => segment is string value && value == "json_schema")
+            && detail.Message.Contains("json_schema", StringComparison.Ordinal))).IsTrue();
+
+        byte[] extra = Encoding.UTF8.GetBytes(
+            prefix + """{"type":"json_object","json_schema":{"name":"out","schema":{"type":"object"}}}""" + "}");
+        CrossWireRequestRun extraRun = await CrossWireFixture.RunChatToMessagesRequestAsync(extra, meta, ct);
+        await Assert.That(extraRun.Error).IsNotNull().Because("Chat -> Messages rejects json_object");
+        await Assert.That(extraRun.Effects.Count(static effect =>
+            effect == "lossy_field_ignored:response_format.json_schema")).IsEqualTo(1)
+            .Because("json_object with extra json_schema must still be counted once");
     }
 
     private static async Task AssertSubcaseAsync(

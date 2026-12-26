@@ -483,7 +483,7 @@ public sealed partial class GenerativePipelineRunner
         CancellationToken clientAbort)
     {
         PipeWriter output = response.BodyWriter;
-        using var encoder = ChatClient.CreateStreamEncoder(output, chatContext, disclosure?.Model);
+        var encoder = ChatClient.CreateStreamEncoder(output, chatContext, disclosure?.Model);
         bool emitted = false;
         Action<ConversationStreamEvent> emit = item =>
         {
