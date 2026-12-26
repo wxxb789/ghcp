@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
-  "command": "dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/CaptureMockExceptionTests/*\" --report-trx --report-trx-filename m013.red.trx --output detailed --progress off",
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.manifest.enforcement.method --json docs/evidence/0007b-real-request-corpus/mutations/m013.red.json",
   "mutation": {
-    "path": "tools/Ghcp.MockUpstream/MockIgnoredWriter.cs",
-    "line": 54,
-    "old": "            _counts[method] = (_counts.TryGetValue(method, out int current) ? current : 0) + 1;",
-    "new": "            _counts[\"GET\"] = (_counts.TryGetValue(\"GET\", out int current) ? current : 0) + 1;"
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 83,
+    "old": "        if method <> \"unshare-net\" && method <> \"container-network-none\" then",
+    "new": "        if false then"
   },
   "restored": {
-    "path": "tools/Ghcp.MockUpstream/MockIgnoredWriter.cs",
-    "line": 54
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 83
   }
 }

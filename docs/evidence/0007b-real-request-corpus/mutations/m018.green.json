@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"corpus-guard.manifest.ignoredRequests-count","passed":true,"notRun":false,"rule":"","ms":258,"rules":[],"detail":"corpus-guard.manifest.ignoredRequests, corpus-guard.manifest.files, corpus-guard.manifest.counts (real 41, all 51) ok"}]}
+{"schema":1,"cases":[{"name":"corpus-guard.filler-long","passed":true,"notRun":false,"rule":"","ms":158,"rules":[],"detail":" (real 40, all 50)"}]}

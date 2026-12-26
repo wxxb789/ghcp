@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"corpus-guard.minimum.39-real","passed":false,"notRun":false,"rule":"","ms":592,"rules":[],"detail":"real 39, all 67, "}]}
+{"schema":1,"cases":[{"name":"corpus-guard.minimum.at-threshold","passed":false,"notRun":false,"rule":"","ms":152,"rules":[],"detail":"real 40, all 50, corpus-guard.minimum"}]}

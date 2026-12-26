@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
-  "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.manifest.workflowRunId --json docs/evidence/0007b-real-request-corpus/mutations/m005.red.json",
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore --results-directory docs/evidence/0007b-real-request-corpus/mutations -- --treenode-filter \"/*/*/CaptureMockExceptionTests/*\" --report-trx --report-trx-filename m005.red.trx --output detailed --progress off",
   "mutation": {
-    "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 113,
-    "old": "        | Some runId when runId > 0 -> ()",
-    "new": "        | _ -> ()"
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 51,
+    "old": "        ((string.Equals(method, \"GET\", StringComparison.Ordinal) || string.Equals(method, \"HEAD\", StringComparison.Ordinal))",
+    "new": "        ((string.Equals(method, \"GET\", StringComparison.Ordinal))"
   },
   "restored": {
-    "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 113
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 51
   }
 }

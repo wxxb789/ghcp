@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"corpus-guard.filler-long","passed":false,"notRun":false,"rule":"","ms":234,"rules":[],"detail":"corpus-guard.prose-unlisted (real 40, all 50)"}]}
+{"schema":1,"cases":[{"name":"corpus-guard.manifest.ignoredRequests-duplicate","passed":false,"notRun":false,"rule":"","ms":171,"rules":[],"detail":"corpus-guard.manifest.files, corpus-guard.manifest.counts (real 41, all 51) missing corpus-guard.manifest.ignoredRequests"}]}

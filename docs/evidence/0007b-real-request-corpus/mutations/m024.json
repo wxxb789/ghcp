@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --results-directory docs/evidence/0007b-real-request-corpus/mutations -- --treenode-filter \"/*/*/RedactorStructureTests/*\" --report-trx --report-trx-filename m024.red.trx --output detailed --progress off",
+  "mutation": {
+    "path": ".harness/CorpusRedaction.fs",
+    "line": 117,
+    "old": "        | [ \"tools\"; _; \"description\" ] -> true",
+    "new": "        | [ \"tools\"; _; \"description\" ] -> false"
+  },
+  "restored": {
+    "path": ".harness/CorpusRedaction.fs",
+    "line": 117
+  }
+}

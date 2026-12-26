@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
-  "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.filler-long --json docs/evidence/0007b-real-request-corpus/mutations/m016.red.json",
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.manifest.ignoredRequests-duplicate --json docs/evidence/0007b-real-request-corpus/mutations/m016.red.json",
   "mutation": {
-    "path": ".harness/CorpusGuard.Prose.fs",
-    "line": 126,
-    "old": "                            if byteLength value.Raw > 200 && not (isFiller value.Raw) && not (allowed.Contains value.Raw) then",
-    "new": "                            if byteLength value.Raw > 200 && not (allowed.Contains value.Raw) then"
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 194,
+    "old": "                        if occurrences > 1 then",
+    "new": "                        if false then"
   },
   "restored": {
-    "path": ".harness/CorpusGuard.Prose.fs",
-    "line": 126
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 194
   }
 }

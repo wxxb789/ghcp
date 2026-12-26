@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="964d7d8e-a9ae-4384-8f17-97d1b45e2a21" name="lhan@CPC-lhan-AWGGLB 2026-12-26 06:36:18.2861651" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T06:36:17.4690051Z" queuing="2026-12-26T06:36:17.4690051Z" start="2026-12-26T06:36:17.4690051Z" finish="2026-12-26T06:36:18.2868619Z" />
+  <TestSettings name="default" id="b209354d-d482-4992-83a7-5a08230ed392">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_06_36_18.2861651" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="9a1e4e40-a2e7-49fd-907c-e514bc8e1b72" testId="4351e3f8-1a1e-a036-86b9-df9de3f5c1d2" testName="InstallMetadataMatchesThePinnedCorpus" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0307389" startTime="2026-12-26T06:36:17.7577720+00:00" endTime="2026-12-26T06:36:17.7885109+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9a1e4e40-a2e7-49fd-907c-e514bc8e1b72" />
+    <UnitTestResult executionId="fd75ccda-e65c-4078-90cb-322151e421fb" testId="6674d04f-da60-f697-fbe3-36113b0d555f" testName="ArtifactsAreExactlyTheThreeExpected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0241774" startTime="2026-12-26T06:36:17.7578279+00:00" endTime="2026-12-26T06:36:17.7820053+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fd75ccda-e65c-4078-90cb-322151e421fb" />
+    <UnitTestResult executionId="09dd206d-f81b-4c56-a8a3-06719c3f88ae" testId="76a4babb-22fc-73f0-1ec8-90b1fb33f4a4" testName="CaptureRecordMatchesTheCommittedCorpus" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0876974" startTime="2026-12-26T06:36:17.7577869+00:00" endTime="2026-12-26T06:36:17.8454843+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="09dd206d-f81b-4c56-a8a3-06719c3f88ae" />
+    <UnitTestResult executionId="34de58d3-7de5-4bde-916c-13e187f4d65b" testId="5c67930c-e2d5-b57c-244d-993d437fdd3f" testName="OracleManifestCoversTheGeneratedSidecars" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1124575" startTime="2026-12-26T06:36:17.7578168+00:00" endTime="2026-12-26T06:36:17.8702743+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="34de58d3-7de5-4bde-916c-13e187f4d65b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "e75e09af005d98acc2d4bb5b4fcc7753adaa64742445bfa6eb3b8a26ea158952", because tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.oracle.json
+but received "e9e53b346e2d671f454b72ee42a98ebc7bef41d82ba69e3c5c6ead2367442ffa"
+
+at Assert.That(TranslationOracleFiles.Sha256(full)).IsEqualTo(digest).Because("tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.oracle.json")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CorpusProvenanceTests.OracleManifestCoversTheGeneratedSidecars(CancellationToken ct) in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\CorpusProvenanceTests.cs:line 220
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="InstallMetadataMatchesThePinnedCorpus" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4351e3f8-1a1e-a036-86b9-df9de3f5c1d2">
+      <Execution id="9a1e4e40-a2e7-49fd-907c-e514bc8e1b72" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CorpusProvenanceTests" name="InstallMetadataMatchesThePinnedCorpus" />
+    </UnitTest>
+    <UnitTest name="ArtifactsAreExactlyTheThreeExpected" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6674d04f-da60-f697-fbe3-36113b0d555f">
+      <Execution id="fd75ccda-e65c-4078-90cb-322151e421fb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CorpusProvenanceTests" name="ArtifactsAreExactlyTheThreeExpected" />
+    </UnitTest>
+    <UnitTest name="CaptureRecordMatchesTheCommittedCorpus" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="76a4babb-22fc-73f0-1ec8-90b1fb33f4a4">
+      <Execution id="09dd206d-f81b-4c56-a8a3-06719c3f88ae" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CorpusProvenanceTests" name="CaptureRecordMatchesTheCommittedCorpus" />
+    </UnitTest>
+    <UnitTest name="OracleManifestCoversTheGeneratedSidecars" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5c67930c-e2d5-b57c-244d-993d437fdd3f">
+      <Execution id="34de58d3-7de5-4bde-916c-13e187f4d65b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CorpusProvenanceTests" name="OracleManifestCoversTheGeneratedSidecars" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="4351e3f8-1a1e-a036-86b9-df9de3f5c1d2" executionId="9a1e4e40-a2e7-49fd-907c-e514bc8e1b72" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6674d04f-da60-f697-fbe3-36113b0d555f" executionId="fd75ccda-e65c-4078-90cb-322151e421fb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="76a4babb-22fc-73f0-1ec8-90b1fb33f4a4" executionId="09dd206d-f81b-4c56-a8a3-06719c3f88ae" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5c67930c-e2d5-b57c-244d-993d437fdd3f" executionId="34de58d3-7de5-4bde-916c-13e187f4d65b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="4" executed="4" passed="3" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T06:36:18.2996468">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

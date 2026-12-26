@@ -1,1 +1,1 @@
-{"schema":1,"cases":[{"name":"corpus-capture.only-get-root","passed":false,"notRun":false,"rule":"","ms":11,"rules":[],"detail":"[(\u0022POST\u0022, \u0022/v1/messages\u0022); (\u0022POST\u0022, \u0022/v1/messages\u0022)]"}]}
+{"schema":1,"cases":[{"name":"corpus-guard.email","passed":false,"notRun":false,"rule":"","ms":165,"rules":[],"detail":"corpus-guard.manifest.files, corpus-guard.manifest.counts, corpus-guard.host (real 41, all 51) missing corpus-guard.email"}]}

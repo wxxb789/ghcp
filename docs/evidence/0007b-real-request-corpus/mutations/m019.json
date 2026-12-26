@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
-  "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-capture.only-get-root --json docs/evidence/0007b-real-request-corpus/mutations/m019.red.json",
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.email --json docs/evidence/0007b-real-request-corpus/mutations/m019.red.json",
   "mutation": {
-    "path": ".harness/CorpusCapture.fs",
-    "line": 64,
-    "old": "            if served then",
-    "new": "            if false then"
+    "path": ".harness/CorpusGuard.Content.fs",
+    "line": 257,
+    "old": "                                if address.Address <> \"user@example.invalid\" then",
+    "new": "                                if false then"
   },
   "restored": {
-    "path": ".harness/CorpusCapture.fs",
-    "line": 64
+    "path": ".harness/CorpusGuard.Content.fs",
+    "line": 257
   }
 }

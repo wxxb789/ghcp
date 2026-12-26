@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
-  "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/CorpusTests/*\" --report-trx --report-trx-filename m012.red.trx --output detailed --progress off",
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-capture.unlisted.get-subpath --json docs/evidence/0007b-real-request-corpus/mutations/m012.red.json",
   "mutation": {
-    "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.out.chat.json",
-    "line": 42,
-    "old": "  \"stream\": true,",
-    "new": "  \"stream\": false,"
+    "path": ".harness/CorpusCapture.fs",
+    "line": 64,
+    "old": "            if served then",
+    "new": "            if true then"
   },
   "restored": {
-    "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.out.chat.json",
-    "line": 42
+    "path": ".harness/CorpusCapture.fs",
+    "line": 64
   }
 }

@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
-  "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.manifest.scratchDeleted --json docs/evidence/0007b-real-request-corpus/mutations/m010.red.json",
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore --results-directory docs/evidence/0007b-real-request-corpus/mutations -- --treenode-filter \"/*/*/CaptureMockExceptionTests/*\" --report-trx --report-trx-filename m010.red.trx --output detailed --progress off",
   "mutation": {
-    "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 52,
-    "old": "            if not deleted then",
-    "new": "            if false then"
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 115,
+    "old": "            ignored.Record(method);",
+    "new": "            ignored.Record(method); capture.AppendServed(method, path, []);"
   },
   "restored": {
-    "path": ".harness/CorpusGuard.Manifest.fs",
-    "line": 52
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 115
   }
 }

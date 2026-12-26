@@ -559,6 +559,36 @@ The guard uses no regex and no gitleaks.
 
 ## Change log
 
+- **r6 (2026-12-26, PR #28 fix round 3).** Completed Done-when items 5-8 and cleared the r2 review blockers:
+  - P1-B: restored 0007a's `CountThresholdsTests.ThresholdsMatchContract` unchanged and added the separate
+    `CorpusCountThresholdsTests` with its own `CorpusCountThresholds` row, comparing 0007b's
+    `count-thresholds.json` to the mdast-extracted `probes/count-thresholds.oracle.json`.
+  - P1-A item 5: `selftest-expected.json` lists `parsers-only.<file>` for every changed harness, test and tool
+    file; `CorpusSelfTestCoverageTests` checks 0007b's literal and its changed-source set; `selftest.json` is
+    regenerated from the full passing run. `corpus-json.pointer-escapes` joins `SelfTestCorpus.caseNames`.
+  - P1-A item 6: `.github/workflows/ci.yml` has the `Capture Goal 0007b filtered test counts` step; the oracle
+    and local `counts.json` are committed.
+  - P1-A item 7: `probes/parse-mutation-plan.ts` emits `mutation-plan.json` with all 34 goal rows; the evidence
+    table records all 34 ids with red/green logs and descriptors, and `MutationPlanTests` checks both goals' plans.
+  - P1-A item 8: `clauses.json` and the local `clauses.check.json` receipt are committed; `CorpusClausesTests`
+    checks the map and receipt.
+  - P2-1 disclosure: the 0007a probe files `probes/aot-rows.json` (adding `YamlDotNet`) and
+    `parse-aot-rows.manifest.json` changed vs `fa372972` through the documented package mechanism in `cb61d6c`;
+    `cb61d6c` regenerated `aot-rows.json` byte-identically and the manifest differs only in the host `bunVersion`
+    field. `YamlDotNet` is documented in `docs/design/aot-and-dependencies.md`; no unrelated row was removed.
+    Because this round restored main's duplicate `Microsoft.CodeAnalysis.BannedApiAnalyzers` row (P2-1), the
+    stock `parse-aot-rows.ts` now stops on that pre-existing duplicate ID; `parse-mutation-plan.ts` and
+    `generate-corpus-oracles.ts` regenerate byte-identically.
+  - P2-2: `ProjectCompilation.fs` retains the recorded primitive digests; the two added digests need the #29
+    authorizer's acknowledgement.
+  - P3: abort-path scratch cleanup, malformed `ignored.json` as a guard finding, per-leaf unescape, and the
+    redactor's per-proof failure report are fixed and covered. 0007a's frozen clause/test name
+    `SyntheticCorpusLayoutTests.FilesAreOnlyUnderMessagesSynthetic` no longer applies to a real corpus; the
+    frozen name is left with its 0007d precedent note, and `SyntheticCorpusLayoutTests` keeps two tests (the
+    duplicate `EveryMetadataFileDeclaresSyntheticSource` is retained so 0007a's frozen threshold of 2 holds).
+  - The evidence document is refreshed to base `fa372972`, repo `github.com/wxxb789/ghcp`, and the current run
+    numbers; the local host still cannot fetch `MsalRuntime`, so the full Codec run has the 46 pre-existing
+    `MsalRuntime` failures noted there.
 - **r5 (2026-12-26, operator Option A after PR #28 CI).** 0007a's frozen `SyntheticCorpusLayout*` count threshold
   (2) stays enforced in CI, so `SyntheticCorpusLayoutTests` is restored alongside `CorpusLayoutTests` (2 tests
   scoped to the synthetic tree and its delegation) instead of being replaced; `CorpusLayoutTests` keeps its 3

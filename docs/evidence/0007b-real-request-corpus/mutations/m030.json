@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "2486bf3ac738de3d09d4941d9598d40e6164b5ef",
+  "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --results-directory docs/evidence/0007b-real-request-corpus/mutations -- --treenode-filter \"/*/*/CorpusProvenanceTests/*\" --report-trx --report-trx-filename m030.red.trx --output detailed --progress off",
+  "mutation": {
+    "path": "tests/Ghcp.CodecTests/CorpusProvenanceTests.cs",
+    "line": 18,
+    "old": "        name is \"corpus-capture-cli\" or \"corpus-capture-log\" or \"corpus-capture-redacted\";",
+    "new": "        true;"
+  },
+  "restored": {
+    "path": "tests/Ghcp.CodecTests/CorpusProvenanceTests.cs",
+    "line": 18
+  }
+}

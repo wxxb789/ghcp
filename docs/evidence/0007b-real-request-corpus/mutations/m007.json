@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
-  "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.email-escaped-nested --json docs/evidence/0007b-real-request-corpus/mutations/m007.red.json",
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore --results-directory docs/evidence/0007b-real-request-corpus/mutations -- --treenode-filter \"/*/*/CaptureMockExceptionTests/*\" --report-trx --report-trx-filename m007.red.trx --output detailed --progress off",
   "mutation": {
-    "path": ".harness/CorpusGuard.Content.fs",
-    "line": 231,
-    "old": "                        match unescape value.Text with",
-    "new": "                        match Some value.Text with"
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 54,
+    "old": "            && !hasQuery)",
+    "new": "            && true)"
   },
   "restored": {
-    "path": ".harness/CorpusGuard.Content.fs",
-    "line": 231
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 54
   }
 }

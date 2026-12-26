@@ -1,0 +1,195 @@
+{
+  "commit": "4b6726cae6a97f48e81b79d0375f034922679069",
+  "runId": null,
+  "runAttempt": null,
+  "reports": [],
+  "entries": [
+    {
+      "clause": "R-COUNTS",
+      "testFqn": "Ghcp.CodecTests.CorpusCountThresholdsTests.ThresholdsMatchTheGoalLiterals",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "R-SELFTEST",
+      "testFqn": "Ghcp.CodecTests.CorpusSelfTestCoverageTests.EveryContractCasePassed",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.1.workflow",
+      "testFqn": "Ghcp.HostTests.CaptureWorkflowTests.WorkflowShapeMatchesTheContract",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.1.artifacts",
+      "testFqn": "Ghcp.CodecTests.CorpusProvenanceTests.ArtifactsAreExactlyTheThreeExpected",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.3.mock",
+      "testFqn": "Ghcp.HostTests.CaptureMockExceptionTests.UnlistedRequestsAreRecordedUnservedAndNotCounted",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.3.mock",
+      "testFqn": "Ghcp.HostTests.CaptureMockExceptionTests.MessagesAndCountTokensAreServedAndRecorded",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.3.redlog",
+      "testFqn": "Ghcp.HostTests.CaptureMockExceptionTests.GetRootIsServedAndCountedButNotRecorded",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.4.provenance",
+      "testFqn": "Ghcp.CodecTests.CorpusProvenanceTests.InstallMetadataMatchesThePinnedCorpus",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.4.provenance",
+      "testFqn": "Ghcp.CodecTests.CorpusProvenanceTests.CaptureRecordMatchesTheCommittedCorpus",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.5.selftest",
+      "testFqn": "Ghcp.CodecTests.CorpusSelfTestCoverageTests.EveryContractCasePassed",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.6.counts",
+      "testFqn": "Ghcp.CodecTests.CorpusTests.ReplaysEveryCommittedRequest",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.6.counts",
+      "testFqn": "Ghcp.CodecTests.CorpusLayoutTests.FilesAreOnlyUnderLayoutFolders",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.6.counts",
+      "testFqn": "Ghcp.CodecTests.FidelityListsTests.EveryRecordedKeyHasADisposition",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.6.counts",
+      "testFqn": "Ghcp.CodecTests.CountThresholdsTests.ThresholdsMatchContract",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.6.counts",
+      "testFqn": "Ghcp.CodecTests.RedactorStructureTests.CleanBodyRedactsToIdenticalBytes",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.6.counts",
+      "testFqn": "Ghcp.CodecTests.RedactorStructureTests.ProseFillKeepsStructureBlockOrderAndCacheControl",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.6.counts",
+      "testFqn": "Ghcp.CodecTests.RedactorStructureTests.RunTimeValuesAreSubstitutedAndNeverLeak",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.7.mutations",
+      "testFqn": "Ghcp.CodecTests.MutationPlanTests.EveryCorpusPlannedMutationHasAnEvidenceDisposition",
+      "outcome": "Passed"
+    },
+    {
+      "clause": "Done.8.evidence",
+      "testFqn": "Ghcp.CodecTests.CorpusClausesTests.MapCoversDoneWhenClausesAndCheckReceiptMatches",
+      "outcome": "Passed"
+    }
+  ],
+  "commands": [
+    {
+      "clause": "R-COUNTS",
+      "command": "dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007b --thresholds docs/evidence/0007b-real-request-corpus/count-thresholds.json"
+    },
+    {
+      "clause": "R-SELFTEST",
+      "command": "dotnet fsi build.fsx self-test --json artifacts/selftest.json"
+    },
+    {
+      "clause": "Done.1.gate",
+      "command": "dotnet fsi build.fsx gate --json"
+    },
+    {
+      "clause": "Done.1.corpus-guard",
+      "command": "dotnet fsi build.fsx corpus-guard --json artifacts/corpus-guard.json"
+    },
+    {
+      "clause": "Done.1.ci",
+      "command": "gh run view <id> --json jobs,conclusion"
+    },
+    {
+      "clause": "Done.1.capture-run",
+      "command": "gh run view 51577962229 --json conclusion,headSha,event"
+    },
+    {
+      "clause": "Done.2.minimum",
+      "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.minimum"
+    },
+    {
+      "clause": "Done.3.driver",
+      "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-capture.unlisted"
+    },
+    {
+      "clause": "Done.6.counts",
+      "command": "dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0007b --thresholds docs/evidence/0007b-real-request-corpus/count-thresholds.json"
+    },
+    {
+      "clause": "Done.7.mutations",
+      "command": "dotnet fsi build.fsx evidence-guard"
+    },
+    {
+      "clause": "Done.8.evidence",
+      "command": "dotnet fsi build.fsx evidence-guard"
+    },
+    {
+      "clause": "Done.9.design",
+      "command": "dotnet fsi build.fsx gate --group guards --json"
+    },
+    {
+      "clause": "Done.10.failure",
+      "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.minimum.synthetic-only"
+    }
+  ],
+  "checks": [
+    {
+      "name": "self-test-full",
+      "passed": true
+    },
+    {
+      "name": "codec-filtered-tests",
+      "passed": true
+    },
+    {
+      "name": "host-filtered-tests",
+      "passed": true
+    },
+    {
+      "name": "corpus-guard",
+      "passed": true
+    },
+    {
+      "name": "evidence-guard",
+      "passed": true
+    },
+    {
+      "name": "loc-guard",
+      "passed": true
+    },
+    {
+      "name": "naming-guard",
+      "passed": true
+    },
+    {
+      "name": "scrape-guard",
+      "passed": true
+    },
+    {
+      "name": "mutation-plan-probe",
+      "passed": true
+    }
+  ]
+}

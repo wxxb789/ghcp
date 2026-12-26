@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "b5b4691a13883b6c8ce0f3a189a217c962993134",
-  "command": "dotnet fsi build.fsx self-test --filter-prefix corpus-guard.email --json docs/evidence/0007b-real-request-corpus/mutations/m006.red.json",
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet test --project tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore --results-directory docs/evidence/0007b-real-request-corpus/mutations -- --treenode-filter \"/*/*/CaptureMockExceptionTests/*\" --report-trx --report-trx-filename m006.red.trx --output detailed --progress off",
   "mutation": {
-    "path": ".harness/CorpusGuard.Content.fs",
-    "line": 255,
-    "old": "                                if address.Address <> \"user@example.invalid\" then",
-    "new": "                                if false then"
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 51,
+    "old": "        ((string.Equals(method, \"GET\", StringComparison.Ordinal) || string.Equals(method, \"HEAD\", StringComparison.Ordinal))",
+    "new": "        ((string.Equals(method, \"GET\", StringComparison.OrdinalIgnoreCase) || string.Equals(method, \"HEAD\", StringComparison.OrdinalIgnoreCase))"
   },
   "restored": {
-    "path": ".harness/CorpusGuard.Content.fs",
-    "line": 255
+    "path": "tools/Ghcp.MockUpstream/MockMessagesScript.cs",
+    "line": 51
   }
 }
