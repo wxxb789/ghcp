@@ -180,13 +180,13 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         string name,
         string? modelsBody = null,
         IReadOnlyDictionary<string, MockScriptStep[]>? script = null) => new()
-    {
-        Name = name,
-        GitHubToken = "ghu_FAKE_" + name,
-        CopilotToken = "mock-copilot-" + name,
-        ModelsBody = modelsBody ?? Catalog("model-" + name),
-        Script = script,
-    };
+        {
+            Name = name,
+            GitHubToken = "ghu_FAKE_" + name,
+            CopilotToken = "mock-copilot-" + name,
+            ModelsBody = modelsBody ?? Catalog("model-" + name),
+            Script = script,
+        };
 
     public static string Catalog(string modelId) =>
         "{\"data\":[{\"id\":\"" + modelId + "\",\"name\":\"" + modelId
