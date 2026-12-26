@@ -150,7 +150,7 @@ src/Ghcp/
     # --- observability & dashboard ---
     RequestCorrelation/  RequestActivity/  RequestConsoleLog/  LoopbackCors/  DashboardAccessGuard/
     DashboardShell/                    DashboardAssetEndpoint DashboardAssetIndex (built from manifest resource names)
-    DashboardOverview/  DashboardRequests/  DashboardModels/  DashboardBehavior/  DashboardAccounts/  DashboardM365/
+    DashboardOverview/  DashboardRequests/  DashboardModels/  DashboardBehavior/  DashboardAccounts/  DashboardContract/  DashboardM365/
     # --- CLI commands ---
     StartCommand/  AuthCommand/  M365Command/  CheckUsageCommand/  DebugCommand/  SelfcheckCommand/
     ClaudeCodeLaunchLine/  FailedPayloadDump/
@@ -182,8 +182,8 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `Hosting` | all slices for the endpoint map, the unknown-route fallback, the first-pipeline hostname-selection middleware, the process-wide `AccountRuntimeTable`/`AccountRuntimeAccessor` and the per-target dispatcher/rate-limiter factories passed to `AccountRouting`'s routed startup composition |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `AccountRuntime`) |
 | `AccountRouting` (0013a) | `GhcpConfiguration`, `CopilotTokenExchange`, `ModelCatalog`, `UpstreamAdmission`, `RequestGuard` (`UpstreamDispatch` through the existing `Any -> UpstreamDispatch` row; `Hosting` supplies per-target dispatcher/limiter factories, so no `UpstreamRecovery` edge is needed); 0013b adds `GitHubEnterpriseDomain` (per-account GHE URLs/account-type promotion). `GenerativePipeline`, `ModelResolution` and `UsageStatus` reach the current runtime through the `Any -> AccountRouting` row |
-| `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal); `AccountRouting` through the `Any -> AccountRouting` row. The add/remove/default mutations, in-journal publish/republish and credential write operations are 0016's; the `m365` methods are 0019b's |
-| `Dashboard*` | read-only snapshot types published by the slice they project |
+| `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal); `AccountRouting` through the `Any -> AccountRouting` row. The add/remove/default mutations, in-journal publish/republish and credential write operations are 0016b's; the `m365` methods are 0019b's |
+| `Dashboard*` | read-only snapshot types published by the slice they project; `DashboardAccounts` (0016b) owns account API routes and device-auth session orchestration; `DashboardContract` (0016b) exports the schema snapshots |
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
 | `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant); `AccountRegistry` (journal recovery and migration bootstrap, 0013b); `GitHubEnterpriseDomain` (0013b) |

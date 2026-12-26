@@ -188,14 +188,15 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0013b](../goals/0013b-account-registry-ghe.md) | Account registry, ConfigFileStore, legacy migration and GHE Cloud (split from 0013) | Done (PR #41) | 0013a |
 | [0014](../goals/0014-embeddings-images-decisions.md) | Embeddings, images, Decisions, System One | Provisional | 0012 |
 | [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Provisional | 0010a |
-| [0016](../goals/0016-observability-dashboard-api.md) | Observability, dashboard API, CORS, correlation, contract export | Provisional | 0013a, 0013b |
-| [0017](../goals/0017-dashboard-ui-foundation.md) | Dashboard UI foundation: embed on all RIDs, shell, Overview, Requests | Provisional | 0016 |
+| [0016a](../goals/0016a-observability-dashboard-api.md) | Observability, correlation, CORS and dashboard monitor API (split from 0016) | Ready | 0013a, 0013b |
+| [0016b](../goals/0016b-dashboard-account-api-contract.md) | Dashboard account API and mutations, device auth and contract export (split from 0016) | Ready | 0016a |
+| [0017](../goals/0017-dashboard-ui-foundation.md) | Dashboard UI foundation: embed on all RIDs, shell, Overview, Requests | Provisional | 0016b |
 | [0018](../goals/0018-dashboard-ui-configure-views.md) | Dashboard UI: Accounts, Models, Behavior | Provisional | 0017 |
 | [0019](../goals/0019-m365-broker-chain-winrt.md) | M365 broker chain, credential core, backend B (WinRT WAM), `ghcp m365` CLI ([evidence](evidence/0019-m365-broker-chain-winrt.md)) | Done | 0003 |
 | [0019a](../goals/0019a-m365-broker-msalruntime.md) | M365 backend A (msalruntime C API, verified on-demand download), `m365 install` ([evidence](evidence/0019a-m365-broker-msalruntime.md)) | Done (PR #13) | 0019, 0004 |
 | [0019b](../goals/0019b-m365-target.md) | M365 gateway route target (gates, traffic, config, API) | Provisional | 0013a, 0013b, 0019 |
 | [0020](../goals/0020-m365-dashboard-panel.md) | M365 dashboard panel | Provisional | 0018, 0019a, 0019b |
 | [0021](../goals/0021-cli-ops-distribution.md) | CLI completeness and release distribution | Provisional | 0013a, 0013b, 0019a |
-| [0022](../goals/0022-benchmark-baseline-matrix.md) | Benchmark: ghc-proxy baseline, equivalence check, full matrix | Provisional | 0011, 0012, 0016 |
+| [0022](../goals/0022-benchmark-baseline-matrix.md) | Benchmark: ghc-proxy baseline, equivalence check, full matrix | Provisional | 0011, 0012, 0016a |
 | [0023](../goals/0023-performance-tuning.md) | Performance tuning toward 100x | Provisional | 0022 |
 | [0024](../goals/0024-benchmark-report.md) | Final benchmark report vs ghc-proxy (owner gate) | Provisional | 0023 and 0001-0021 (incl. 0019a, 0019b) |

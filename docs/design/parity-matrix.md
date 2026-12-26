@@ -27,9 +27,9 @@ Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2**
 | `GET /token` (loopback peer only) | `src/routes/token/*` | `TokenStatus` | P1 | 0004 |
 | `GET /usage` (loopback peer only) | `src/routes/usage/*` | `UsageStatus` | P1 | 0004 |
 | `GET /dashboard`, fixed paths `/dashboard/assets/{app.js,app.css}`, `/dashboard/theme-init.js`; base headers (`no-store` etc.) on every response, CSP on HTML (security.md) | `src/routes/dashboard/{route,embedded-ui}.ts` | `DashboardShell` | P0 | 0017 |
-| `GET /dashboard/api/{overview,requests,models?target=,behavior}` | `src/routes/dashboard/handler.ts` | `DashboardOverview` ... `DashboardBehavior` | P0/P1 | 0016 |
-| `POST /dashboard/api/refresh` (metadata refresh) | `src/routes/dashboard/metadata-refresh.ts` | `DashboardModels` | P1 | 0016 |
-| `GET/POST /dashboard/api/accounts`, `POST .../accounts/bootstrap`, `GET .../account-auth/:id`, `POST .../accounts/default`, `DELETE .../accounts/:name` | `src/routes/dashboard/route.ts`, `src/accounts/*` | `DashboardAccounts` | P1 | 0016 (API, dashboard bootstrap route and its guards, add/remove/default mutations, mutation serialization queue, registry snapshot, credential create/remove on the 0013b transaction/registry) |
+| `GET /dashboard/api/{overview,requests,models?target=,behavior}` | `src/routes/dashboard/handler.ts` | `DashboardOverview` ... `DashboardBehavior` | P0/P1 | 0016a |
+| `POST /dashboard/api/refresh` (metadata refresh) | `src/routes/dashboard/metadata-refresh.ts` | `DashboardModels` | P1 | 0016a |
+| `GET/POST /dashboard/api/accounts`, `POST .../accounts/bootstrap`, `GET .../account-auth/:id`, `POST .../accounts/default`, `DELETE .../accounts/:name` | `src/routes/dashboard/route.ts`, `src/accounts/*` | `DashboardAccounts` | P1 | 0016b (API, dashboard bootstrap route and its guards, add/remove/default mutations, mutation serialization queue, credential create/remove on the 0013b transaction/registry); registry snapshot is 0016a |
 | `GET /dashboard/api/m365`, `POST .../m365/{probe,sign-in,register,account,hostname,endpoint}` | `src/routes/dashboard/m365.ts` | `DashboardM365` | P1 | 0019b |
 | Unknown path -> `404 not_found_error` ("Unknown endpoint. Check the request path.") in the route's dialect | `src/server.ts` (`localErrorType`, `NOT_FOUND_MESSAGE`) | `Hosting` | P0 | 0006 |
 | Unknown hostname with routing -> `421` `invalid_request_error` in the route's dialect, before any route | `src/server.ts` (`accountRoutingWrapper`) | `AccountRouting` | P1 | 0013a |
@@ -90,7 +90,7 @@ path's dialect. `ChatCompletionsHandlerTests` pins the 413 response as `invalid_
 | Responses -> Chat create bridge (`responsesChatCompletionsFallback`; requires `store=false` unless emulator) | `src/translator/responses/{chat-to-responses*,responses-to-chat*}.ts`, `src/routes/responses/handler.ts` | `OpenAiResponsesProtocol` + `CopilotChatWire` via IR | P1 | 0010a |
 | Chat client -> Responses-only / Messages-only models | not in ghc-proxy | `WireSelection` | P1 (delta D6, on by default) | 0010b |
 | **Responses request shaping, unconditional** (implemented in 0008): function-tool schema normalization (13 annotations, scoped traversal delta, `strict: null` omitted), `apply_patch` shim when enabled, `store` forced `false`, `item_reference`/orphan `function_call_output` stripped, remote image URLs rejected, `phase` strip, default reasoning-model `temperature`/`top_p` filter, `max_output_tokens >= 16`, `stream: null` removed, effort clamp | `src/routes/responses/handler.ts`, `src/translator/responses/function-schema.ts`, `src/transform/{responses-upstream,responses-input,parameter-filter}.ts` | `CopilotResponsesWire` (patch ops) | P0 | 0008 |
-| Responses terminal observation (implemented in 0008): HTTP 200 with terminal `failed`/`error` -> `response_failed`; EOF without terminal (no client abort) -> `response_stream_eof` | `src/transform/responses-upstream.ts#createResponsesTerminalObservers` | `ResponsesTerminalObserver` (frame observer) | P0 | 0008 (observer), 0016 (activity record) |
+| Responses terminal observation (implemented in 0008): HTTP 200 with terminal `failed`/`error` -> `response_failed`; EOF without terminal (no client abort) -> `response_stream_eof` | `src/transform/responses-upstream.ts#createResponsesTerminalObservers` | `ResponsesTerminalObserver` (frame observer) | P0 | 0008 (observer), 0016a (activity record) |
 | Responses stream identity stabilization (implemented in 0008): `response.id`/`item_id`, seeded from the SSE event name | `src/routes/responses/strategy.ts` | `CopilotResponsesWire` (frame patch) | P0 | 0008 |
 | Built-in tools forwarded on `/responses` (implemented in 0008) (`web_search*`, `x_search`): the `ghc-search` surface | `src/ingest/validation/responses.ts` | `OpenAiResponsesProtocol` (opaque builtin tool) | P0 | 0008 |
 | Responses request policies, configurable: compaction slicing (`responsesApiAutoCompactInput`), context management (`responsesApiAutoContextManagement`, `...Models`), configured parameter filters (`responsesApiParameterFilters`, `...ReplaceDefault`) | `src/transform/{parameter-filter,context-management,responses-upstream,responses-input}.ts` | `CopilotResponsesWire` + `ModelRoutingPolicy` | P0 | 0011 |
@@ -102,8 +102,8 @@ path's dialect. `ChatCompletionsHandlerTests` pins the 413 response as `invalid_
 | Timeouts (`--upstream-timeout`, `--idle-timeout`), client-abort propagation | `src/lib/request-timeout.ts`, `src/lib/upstream-signal.ts` | `UpstreamDispatch`, `Hosting` | P0 | 0012 |
 | Local rate limit (`--rate-limit/-r`, `--wait/-w`; `--wait` waiters capped at 1000 -> 503 `Rate limit queue full`) | `src/state/rate-limiter.ts` | `RequestGuard` | P1 | 0012 |
 | Manual approval (`--manual`; pending prompts capped at 1000 -> 503 `Approval queue full`) | `src/guard/approval.ts` | `RequestGuard` | P1 (D4) | 0012 |
-| CORS (loopback origins only, no credentials; operator routes excluded) | `src/lib/cors-policy.ts` | `LoopbackCors` | P0 | 0016 |
-| `x-request-id` correlation (preserve or generate) | `src/lib/request-logger.ts` | `RequestCorrelation` | P0 | 0016 |
+| CORS (loopback origins only, no credentials; operator routes excluded) | `src/lib/cors-policy.ts` | `LoopbackCors` | P0 | 0016a |
+| `x-request-id` correlation (preserve or generate) | `src/lib/request-logger.ts` | `RequestCorrelation` | P0 | 0016a |
 
 ## Auth, accounts, upstream targets
 
@@ -117,7 +117,7 @@ path's dialect. `ChatCompletionsHandlerTests` pins the 413 response as `invalid_
 | GHE Cloud domain (`--ghe-domain`/`--ghe` on `start` and `auth`, `gheDomain`; rejected with `accountRouting`) | `src/clients/ghe-domain.ts`, `src/start.ts` | `GitHubEnterpriseDomain` | P1 | 0013b |
 | VS Code version header: remote PKGBUILD in parallel with the local probe (`code`/`code-insiders --version`, then the VS Code `package.json` candidate paths under `/usr/share`, flatpak, `/Applications`, `~/Applications`, `%LOCALAPPDATA%`, `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`), constant fallback | `src/clients/vscode-client.ts` | `StartCommand` (`EditorVersionResolver`, + `Platform` process launcher; Windows runs no version command, matching ghc-proxy under Node, which refuses `code.cmd`); `CopilotRequestHeaders` keeps `FallbackEditorVersion` and header application | P1 | 0004b |
 | Multi-account hostname routing, default alias, `127.0.0.1` alias, dedicated `*.localhost` names | `src/lib/account-routing.ts`, `src/state/account-runtime.ts` | `AccountRouting` | P1 | 0013a |
-| Account management transaction (journal, rollback), legacy single-account migration | `src/lib/account-management-transaction.ts`, `src/accounts/{manager,persistence}.ts` | `AccountRegistry` | P1 | 0013b (journal, migration), 0016 (dashboard bootstrap route and its guards, add/remove/default mutations, mutation serialization queue, in-journal publish/republish, snapshot, credential create/remove) |
+| Account management transaction (journal, rollback), legacy single-account migration | `src/lib/account-management-transaction.ts`, `src/accounts/{manager,persistence}.ts` | `AccountRegistry` | P1 | 0013b (journal, migration), 0016a (snapshot), 0016b (dashboard bootstrap route and its guards, add/remove/default mutations, mutation serialization queue, in-journal publish/republish, credential create/remove) |
 | Per-target model catalog cache, capabilities, endpoint map | `src/state/model-cache.ts` | `ModelCatalog` | P0 | 0004 |
 | M365 gateway target (endpoint allowlist, Messages + Responses wires, catalog at `<endpoint>/models`) | `src/clients/m365-*.ts`, `docs/design/m365-upstream.md` | `M365Target` | P1 | 0019b |
 | M365 broker credential, in-process (D15-D17). Two Windows backends in one ordered chain (`m365.authBackends`, default `["winrt","msal"]`): B = WinRT `WebAuthenticationCoreManager` (primary); A = `msalruntime` C API with the DLL fetched and verified on demand (fallback). Shared parameters: client `0ec893e0-...`, scope `api://42c8f7bd-.../.default`, tenant `72f988bf-...`. Behavior: WAM silent token per account; account listing (deduplicated by `oid.tid`, `environment` from the authority host on B); interactive sign-in with the selected account or an `@` login hint, clearing the token cache; selector precedence, matching `Username` or home account id, with the selected home account id pinned across backends; 5-min refresh skew; single flight; 30 s / 120 s call deadlines (msc-auth's process timeouts); error classes 2/3. Non-Windows: unavailable with a clear message. win-arm64: tier-2 best effort | `src/clients/{msc-auth,m365-credential}.ts`, `msc-auth/Program.cs` | `M365BrokerCredential` (`M365BrokerChain`) + `Platform` `IM365TokenBroker` | P1 | 0019 (chain, B), 0019a (A) |
@@ -160,16 +160,16 @@ path's dialect. `ChatCompletionsHandlerTests` pins the 413 response as `invalid_
 | Models view (catalog, routing decisions, prices, target picker, copy endpoint) | `ui/src/views/Models.svelte` | `ui/src/views/models` | P1 | 0018 |
 | Behavior view (config, strategy order, effect counters) | `ui/src/views/Behavior.svelte` | `ui/src/views/behavior` | P1 | 0018 |
 | Accounts -> M365 panel (probe, sign-in, endpoint picker) | `ui/src/lib/m365-*.svelte.ts` | `ui/src/views/accounts/m365` | P1 | 0020 |
-| Loopback-guarded serving (peer, host, `Sec-Fetch-Site`, Origin; non-JSON `Content-Type` rejected on every mutation, JSON required only on JSON-body routes, bodyless mutations allowed) | `src/routes/dashboard/route.ts` | `DashboardAccessGuard` | P0 | 0016 |
+| Loopback-guarded serving (peer, host, `Sec-Fetch-Site`, Origin; non-JSON `Content-Type` rejected on every mutation, JSON required only on JSON-body routes, bodyless mutations allowed) | `src/routes/dashboard/route.ts` | `DashboardAccessGuard` | P0 | 0016a |
 
 ## Observability
 
 | Surface | ghc-proxy source | ghcp slice | Pri | Goal |
 |---|---|---|---|---|
-| Request activity store: active + 256-entry ring; requested/effective model, transform trace, selected path, effects, sanitized error, status, duration | `src/observability/*` | `RequestActivity` | P0 | 0016 |
-| Console request log (`logRequests`), recovery summaries | `src/lib/request-logger.ts` | `RequestConsoleLog` | P0 | 0016 |
-| Effect counters (lossy translations, ignored fields, recovery events) | `src/observability/effects.ts` | `RequestActivity` | P1 | 0016 |
-| Quota projection with cache | `src/routes/dashboard/handler.ts` | `DashboardOverview` | P1 | 0016 |
+| Request activity store: active + 256-entry ring; requested/effective model, transform trace, selected path, effects, sanitized error, status, duration | `src/observability/*` | `RequestActivity` | P0 | 0016a |
+| Console request log (`logRequests`), recovery summaries | `src/lib/request-logger.ts` | `RequestConsoleLog` | P0 | 0016a |
+| Effect counters (lossy translations, ignored fields, recovery events) | `src/observability/effects.ts` | `RequestActivity` | P1 | 0016a |
+| Quota projection with cache | `src/routes/dashboard/handler.ts` | `DashboardOverview` | P1 | 0016a |
 
 ## Intentional behavior deltas (complete list)
 
