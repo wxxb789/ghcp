@@ -111,6 +111,16 @@ public sealed class CaptureMockExceptionTests
         await Assert.That(File.Exists(Path.Combine(run.CaptureDirectory, "ignored.json"))).IsFalse();
     }
 
+    [Test, Timeout(10_000)]
+    public async Task RootProbeRequiresNoQueryAndExactRootPathAndRawTarget(CancellationToken ct)
+    {
+        _ = ct;
+        await Assert.That(MockMessagesScript.Serves("GET", "/", "/", hasQuery: true)).IsFalse()
+            .Because("the query-string check rejects a query even when path and raw target are both root");
+        await Assert.That(MockMessagesScript.Serves("HEAD", "/x", "/", hasQuery: false)).IsFalse()
+            .Because("HEAD /x must stay unlisted on the path check even when the raw target is root");
+    }
+
     private sealed class CaptureMockRun : IAsyncDisposable
     {
         public const string ToolRequestBody =
