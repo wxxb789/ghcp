@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0013 and 0019 accepted
+Prerequisite: 0013a and 0013b and 0019 accepted
 Design: [canonical-ir section 2](../docs/design/canonical-ir.md) (targets orthogonal to wires), [security](../docs/design/security.md) (gates, allowlist),
 [slice-map](../docs/design/slice-map.md) (`M365BrokerCredential`, `M365Target`, `M365TargetGate`); D15-D17
 Parity rows: M365 target (endpoint allowlist, catalog at `<endpoint>/models`, Messages + Responses wires), M365 target gates,
@@ -39,6 +39,16 @@ one more `IUpstreamBearerSource` for an M365 route target. No wire adapter is ad
      "M365 requires the Windows token broker" (from `UnsupportedM365TokenBroker`; no OS check outside `Platform/`);
    - the dashboard M365 API routes work; the serving backend (rule 7) and backend A's install state appear in
      `/dashboard/api/m365`, read through the `M365BrokerCredential` entry point (`GetInstallState` only);
+   - the `ConfigFileStore` `m365` merge (moved from 0013b by the P2-1 owner ruling) keeps unknown sub-keys:
+     replace an existing stored property in place, append a new one, remove a stored property when the update
+     value is JSON `null`, preserve untouched properties such as `upn` and ghcp-only `authBackends`, validate the
+     merged known fields (including the Microsoft-host endpoint allowlist), leave the file unchanged on an invalid
+     merged object, and delete the key on an absent update — delta `config-m365-merge` (Bytes: none), plus the
+     3 moved `ConfigFileStoreTests` rows and the moved `m365`-merge mutation (r2's `c05`): parse the stored
+     `m365` object through the typed schema so unknown sub-keys (`authBackends`) are dropped on merge;
+   - the M365 `persistOrFail` messages `Could not update the M365 target.`, `Could not register the M365 target.`
+     and `Could not remove the M365 target.` and the `Invalid M365 target settings.` 400 message land with the M365
+     target methods (`registerM365Target`, `removeM365Target`, `configureM365Target`, `persistM365Target`);
    - M365 Messages requests carry the `anthropic-version` recorded in the canonical-ir.md version
      table: a dated probe at activation tries `2026-10-21` and falls back to `2023-06-01`
      (ghc-proxy `m365-upstream.ts:17`). Adoption follows the same rule as 0006: all three
