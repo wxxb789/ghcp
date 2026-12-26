@@ -275,10 +275,14 @@ public static class OpenAiResponsesResponseEncoder
         {
             case ConversationStopReason.EndTurn:
             case ConversationStopReason.ToolUse:
+            case ConversationStopReason.StopSequence:
+            case ConversationStopReason.PauseTurn:
+            case ConversationStopReason.Refusal:
                 status = "completed";
                 incompleteReason = null;
                 break;
             case ConversationStopReason.MaxTokens:
+            case ConversationStopReason.Incomplete:
                 status = "incomplete";
                 incompleteReason = "max_output_tokens";
                 break;
@@ -298,6 +302,7 @@ public static class OpenAiResponsesResponseEncoder
 
         var messageParts = new List<(bool Refusal, string Text)>();
         var lanes = new List<ToolState>();
+        var reasoningParts = new List<ConversationPart.ReasoningPart>();
         foreach (ConversationPart part in response.Output)
         {
             if (part is ConversationPart.TextPart text)
@@ -307,6 +312,10 @@ public static class OpenAiResponsesResponseEncoder
             else if (part is ConversationPart.RefusalPart refusal)
             {
                 messageParts.Add((true, refusal.Text.Decode()));
+            }
+            else if (part is ConversationPart.ReasoningPart reasoning)
+            {
+                reasoningParts.Add(reasoning);
             }
         }
 
@@ -363,6 +372,15 @@ public static class OpenAiResponsesResponseEncoder
                 response.Created ?? (timeProvider ?? TimeProvider.System).GetUtcNow().ToUnixTimeSeconds(),
                 status);
             writer.WriteStartArray("output");
+            foreach (ConversationPart.ReasoningPart reasoning in reasoningParts)
+            {
+                WriteReasoningItem(
+                    writer,
+                    ResponseId("rs"),
+                    reasoning.SummaryText is { IsEmpty: false } summary ? summary.Decode() : null,
+                    "completed");
+            }
+
             if (hasMessage)
             {
                 WriteMessageItem(
@@ -398,6 +416,29 @@ public static class OpenAiResponsesResponseEncoder
 
         _ = messageOutputIndex;
         return buffer.WrittenSpan.ToArray();
+    }
+
+    internal static void WriteReasoningItem(
+        Utf8JsonWriter writer,
+        string id,
+        string? summaryText,
+        string status)
+    {
+        writer.WriteStartObject();
+        writer.WriteString("id", id);
+        writer.WriteString("type", "reasoning");
+        writer.WriteStartArray("summary");
+        if (!string.IsNullOrEmpty(summaryText))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("type", "summary_text");
+            writer.WriteString("text", summaryText);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        writer.WriteString("status", status);
+        writer.WriteEndObject();
     }
 
     internal static bool HasUsage(ConversationTokenUsage usage) =>

@@ -605,7 +605,7 @@ public sealed class ResponsesParityTests
             await Assert.That(unknownError.GetProperty("param").GetString()).IsEqualTo("model");
             await Assert.That(unknownError.TryGetProperty("code", out _)).IsFalse();
 
-            foreach (string model in new[] { "claude-sonnet-5", "claude-sonnet-4.5" })
+            foreach (string model in new[] { "claude-sonnet-5" })
             {
                 using HttpResponseMessage endpoint = await PostResponsesAsync(
                     app.Client,

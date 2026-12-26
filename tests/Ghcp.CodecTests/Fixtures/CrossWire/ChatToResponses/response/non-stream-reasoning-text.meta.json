@@ -1,0 +1,5 @@
+{
+  "row": "non-stream-reasoning-text",
+  "includeUsage": false,
+  "expectedStatus": 200
+}

@@ -1,0 +1,6 @@
+{
+  "clientPath": "/responses",
+  "expectedStatus": 400,
+  "media": "application/json",
+  "crossWireReach": false
+}

@@ -1,0 +1,10 @@
+{
+  "model": "mock-responses-only",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "user": "user_abc_account_session_s1"
+}

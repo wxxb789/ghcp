@@ -1,0 +1,24 @@
+{
+  "model": "messages-target",
+  "messages": [
+    {
+      "role": "system",
+      "content": [
+        {
+          "type": "text",
+          "text": "sys"
+        },
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "data:image/png;base64,AA=="
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

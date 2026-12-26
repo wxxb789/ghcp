@@ -250,7 +250,9 @@ module NamingGuard =
                   "tests/Ghcp.CodecTests/Fixtures/MessagesToResponses"
                   "tests/Ghcp.HostTests/Fixtures/MessagesResponses"
                   "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge"
-                  "tests/Ghcp.HostTests/Fixtures/ResponsesChatBridge" ]
+                  "tests/Ghcp.HostTests/Fixtures/ResponsesChatBridge"
+                  "tests/Ghcp.CodecTests/Fixtures/CrossWire"
+                  "tests/Ghcp.HostTests/Fixtures/CrossWire" ]
         for finding in testNamingFindings root do
             if finding.Rule <> "R7.fixture-mirror" || not (crossSliceFixtures.Contains finding.Path) then
                 findings.Add finding

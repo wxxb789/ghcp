@@ -314,10 +314,31 @@ public sealed partial class OpenAiChatRequestValidator
         }
 
         JsonRewriteNode? type = node.FindProperty("type");
-        if (type is null || type.Kind != JsonRewriteNodeKind.StringValue || !type.TryGetString(out string? value) || value != "json_object")
+        string? typeText = type is { Kind: JsonRewriteNodeKind.StringValue } && type.TryGetString(out string? text)
+            ? text
+            : null;
+        if (typeText == "json_schema" && IsValidChatJsonSchema(node.FindProperty("json_schema")))
+        {
+            return;
+        }
+
+        if (typeText != "json_object")
         {
             AddIssue(issues, ["response_format", "type"], "invalid_value", "Invalid input: expected \"json_object\"");
         }
+    }
+
+    private static bool IsValidChatJsonSchema(JsonRewriteNode? schema)
+    {
+        if (schema is not { Kind: JsonRewriteNodeKind.ObjectValue } value)
+        {
+            return false;
+        }
+
+        return value.FindProperty("name") is { Kind: JsonRewriteNodeKind.StringValue } name
+            && name.TryGetString(out string? nameText)
+            && !string.IsNullOrEmpty(nameText)
+            && value.FindProperty("schema") is { Kind: JsonRewriteNodeKind.ObjectValue };
     }
 
     private static void ValidateSeed(JsonRewriteNode root, List<OpenAiIssue> issues) =>

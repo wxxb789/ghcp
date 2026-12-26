@@ -1,0 +1,1 @@
+{"status":400,"type":"translation_error","code":"unsupported_stop_sequences","message":"Chat stop cannot be forwarded through the Responses execution path."}

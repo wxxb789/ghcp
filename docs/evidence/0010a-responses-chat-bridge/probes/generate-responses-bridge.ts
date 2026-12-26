@@ -551,6 +551,7 @@ function decisionFromPath(client: SelectionSpec['client'], path: string | null) 
 
 const selectionOracle: Record<string, unknown> = { catalog, cells: {} }
 const selectionCellsOut: Record<string, unknown> = {}
+const crossWireReachDeltaCells: string[] = []
 for (const [client, wireCell] of selectionCells) {
   for (const variant of ['minimal', 'tool']) {
     const name = `${client}-${wireCell}-${variant}`
@@ -583,10 +584,35 @@ for (const [client, wireCell] of selectionCells) {
     const defaultOutcome = await runOnce({ responsesChatCompletionsFallback: false, useFunctionApplyPatch: true })
     const flaggedOutcome = client === 'responses' || wireCell === 'chat' && client === 'messages'
       ? await runOnce(fallbackConfig) : null
+    // Goal 0010b: ghcp-only crossWireReach delta applied after the ghc-proxy reference run.
+    // The six cross-wire cells select the translated Messages/Responses wire under reach on.
+    const crossWireTargets: Record<string, { path: string; wire: string }> = {
+      'chat-messages': { path: '/v1/messages', wire: 'CopilotMessages' },
+      'chat-responses': { path: '/responses', wire: 'CopilotResponses' },
+      'responses-messages': { path: '/v1/messages', wire: 'CopilotMessages' },
+    }
+    const ghcpDelta = (outcome: Record<string, unknown>) => {
+      const target = crossWireTargets[`${client}-${wireCell}`]
+      if (!target) return outcome
+      return {
+        status: 200,
+        dispatchPath: target.path,
+        pathLabel: target.path,
+        tier: 'Translated',
+        wire: target.wire,
+        clientProtocol: outcome.clientProtocol,
+        rejection: null,
+      }
+    }
+    const defaultCell = ghcpDelta(defaultOutcome)
+    const flaggedCell = flaggedOutcome ? ghcpDelta(flaggedOutcome) : null
+    if (crossWireTargets[`${client}-${wireCell}`]) {
+      crossWireReachDeltaCells.push(name)
+    }
     selectionCellsOut[name] = {
       client, model: modelId, payload, stream: false,
-      default: defaultOutcome,
-      ...(flaggedOutcome ? { flagged: flaggedOutcome } : {}),
+      default: defaultCell,
+      ...(flaggedCell ? { flagged: flaggedCell } : {}),
     }
   }
 }
@@ -686,4 +712,5 @@ run.finish({
     interactionId: 'x-interaction-id -> trace-fixture-1',
     generatedIds: 'resp_/msg_/fc_/ctc_ <24hex> -> <prefix>_fixture_<n>; created_at -> 1700000000',
   },
+  deltas: [{ id: 'cross-wire-reach', goal: '0010b', cells: crossWireReachDeltaCells }],
 })

@@ -60,6 +60,8 @@ public sealed class GhcpRuntimeOptions
 
     public bool ResponsesChatCompletionsFallback { get; init; }
 
+    public bool CrossWireReach { get; init; } = true;
+
     public long UpstreamQueueConcurrency { get; init; } = DefaultUpstreamQueueConcurrency;
 
     public int UpstreamQueueMaxRetries { get; init; } = DefaultUpstreamQueueMaxRetries;

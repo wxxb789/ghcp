@@ -40,6 +40,21 @@ public sealed class OpenAiResponsesStreamEncoder : IDisposable
         public int EmittedArgumentLength { get; set; }
     }
 
+    private sealed class ReasoningState
+    {
+        public string Id { get; init; } = string.Empty;
+
+        public int OutputIndex { get; init; }
+
+        public StringBuilder Text { get; } = new();
+
+        public bool PartAdded { get; set; }
+
+        public bool Completed { get; set; }
+
+        public string TextValue => Text.ToString();
+    }
+
     private readonly OpenAiResponsesBridgeContext _context;
     private readonly string? _modelOverride;
     private readonly IBufferWriter<byte> _output;
@@ -48,6 +63,7 @@ public sealed class OpenAiResponsesStreamEncoder : IDisposable
     private readonly List<object> _outputStates = [];
     private readonly List<StreamLane> _allLanes = [];
     private readonly Dictionary<int, StreamLane> _lanesByKey = [];
+    private readonly Dictionary<int, ReasoningState> _reasoningByIndex = [];
     private MessageState? _message;
     private string _model;
     private long _createdAt;
@@ -91,6 +107,12 @@ public sealed class OpenAiResponsesStreamEncoder : IDisposable
                     break;
                 case ConversationStreamEventKind.PartStarted:
                     OnPartStarted(item);
+                    break;
+                case ConversationStreamEventKind.ReasoningDelta:
+                    OnReasoningDelta(item.Index, item.Text);
+                    break;
+                case ConversationStreamEventKind.PartCompleted:
+                    OnPartCompleted(item.Index);
                     break;
                 case ConversationStreamEventKind.TextDelta:
                     OnMessageDelta(item.Index, false, item.Text);
@@ -169,7 +191,106 @@ public sealed class OpenAiResponsesStreamEncoder : IDisposable
             case ConversationStreamPartKind.ToolCall:
                 OnToolStarted(item);
                 break;
+            case ConversationStreamPartKind.Reasoning:
+                OnReasoningStarted(item.Index);
+                break;
         }
+    }
+
+    private void OnReasoningStarted(int partIndex)
+    {
+        if (_reasoningByIndex.ContainsKey(partIndex))
+        {
+            return;
+        }
+
+        var state = new ReasoningState
+        {
+            Id = OpenAiResponsesResponseEncoder.ResponseId("rs"),
+            OutputIndex = _nextOutputIndex++,
+        };
+        _reasoningByIndex[partIndex] = state;
+        _outputStates.Add(state);
+        EmitEvent("response.output_item.added", writer =>
+        {
+            writer.WriteNumber("output_index", state.OutputIndex);
+            writer.WritePropertyName("item");
+            OpenAiResponsesResponseEncoder.WriteReasoningItem(writer, state.Id, null, "in_progress");
+        });
+    }
+
+    private void OnReasoningDelta(int partIndex, ConversationText text)
+    {
+        if (!_reasoningByIndex.TryGetValue(partIndex, out ReasoningState? state))
+        {
+            return;
+        }
+
+        string delta = text.Decode();
+        if (!state.PartAdded)
+        {
+            state.PartAdded = true;
+            EmitEvent("response.reasoning_summary_part.added", writer =>
+            {
+                writer.WriteString("item_id", state.Id);
+                writer.WriteNumber("output_index", state.OutputIndex);
+                writer.WriteNumber("summary_index", 0);
+                writer.WriteStartObject("part");
+                writer.WriteString("type", "summary_text");
+                writer.WriteString("text", string.Empty);
+                writer.WriteEndObject();
+            });
+        }
+
+        state.Text.Append(delta);
+        EmitEvent("response.reasoning_summary_text.delta", writer =>
+        {
+            writer.WriteString("item_id", state.Id);
+            writer.WriteNumber("output_index", state.OutputIndex);
+            writer.WriteNumber("summary_index", 0);
+            writer.WriteString("delta", delta);
+        });
+    }
+
+    private void OnPartCompleted(int partIndex)
+    {
+        if (_reasoningByIndex.TryGetValue(partIndex, out ReasoningState? state))
+        {
+            CompleteReasoning(state);
+        }
+    }
+
+    private void CompleteReasoning(ReasoningState state)
+    {
+        if (state.Completed)
+        {
+            return;
+        }
+
+        state.Completed = true;
+        EmitEvent("response.reasoning_summary_text.done", writer =>
+        {
+            writer.WriteString("item_id", state.Id);
+            writer.WriteNumber("output_index", state.OutputIndex);
+            writer.WriteNumber("summary_index", 0);
+            writer.WriteString("text", state.TextValue);
+        });
+        EmitEvent("response.reasoning_summary_part.done", writer =>
+        {
+            writer.WriteString("item_id", state.Id);
+            writer.WriteNumber("output_index", state.OutputIndex);
+            writer.WriteNumber("summary_index", 0);
+            writer.WriteStartObject("part");
+            writer.WriteString("type", "summary_text");
+            writer.WriteString("text", state.TextValue);
+            writer.WriteEndObject();
+        });
+        EmitEvent("response.output_item.done", writer =>
+        {
+            writer.WriteNumber("output_index", state.OutputIndex);
+            writer.WritePropertyName("item");
+            OpenAiResponsesResponseEncoder.WriteReasoningItem(writer, state.Id, state.TextValue, "completed");
+        });
     }
 
     private void OnMessagePartStarted(int contentIndex, bool refusal)
@@ -341,10 +462,14 @@ public sealed class OpenAiResponsesStreamEncoder : IDisposable
         {
             case ConversationStopReason.EndTurn:
             case ConversationStopReason.ToolUse:
+            case ConversationStopReason.StopSequence:
+            case ConversationStopReason.PauseTurn:
+            case ConversationStopReason.Refusal:
                 status = "completed";
                 incompleteReason = null;
                 break;
             case ConversationStopReason.MaxTokens:
+            case ConversationStopReason.Incomplete:
                 status = "incomplete";
                 incompleteReason = "max_output_tokens";
                 break;
@@ -445,6 +570,16 @@ public sealed class OpenAiResponsesStreamEncoder : IDisposable
         {
             foreach (object state in _outputStates)
             {
+                if (state is ReasoningState reasoning)
+                {
+                    OpenAiResponsesResponseEncoder.WriteReasoningItem(
+                        writer,
+                        reasoning.Id,
+                        reasoning.TextValue,
+                        itemStatus);
+                    continue;
+                }
+
                 if (state is MessageState message)
                 {
                     WriteMessageItem(writer, message, itemStatus);
@@ -479,6 +614,12 @@ public sealed class OpenAiResponsesStreamEncoder : IDisposable
         string itemStatus = status == "completed" ? "completed" : "incomplete";
         foreach (object state in _outputStates)
         {
+            if (state is ReasoningState reasoning)
+            {
+                CompleteReasoning(reasoning);
+                continue;
+            }
+
             if (state is MessageState message)
             {
                 foreach (MessagePartState part in message.Parts)

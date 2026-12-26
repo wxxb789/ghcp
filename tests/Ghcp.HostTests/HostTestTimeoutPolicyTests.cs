@@ -39,6 +39,8 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(MessagesResponsesParityTests),
         typeof(ResponsesChatBridgeParityTests),
         typeof(ResponsesChatBridgeConfigTests),
+        typeof(CrossWireParityTests),
+        typeof(CrossWireReachOffTests),
         typeof(ResponsesParityTests),
         typeof(CopilotHttpClientDrainTests),
         typeof(UpstreamStreamTerminalTests),

@@ -224,7 +224,8 @@ public static partial class OpenAiResponsesRequestDecoder
         ModelProfile model,
         string modelId,
         bool allowApplyPatchGrammar,
-        List<string> effects)
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
         var result = new ParsedTools();
         JsonRewriteNode? tools = root.FindProperty("tools");
@@ -246,7 +247,7 @@ public static partial class OpenAiResponsesRequestDecoder
             ToolDescriptor descriptor;
             if (type == "function")
             {
-                AssertKnownKeys(rawTool, FunctionToolKeys, path);
+                AssertKnownKeys(rawTool, FunctionToolKeys, path, target);
                 string name = RequiredString(rawTool.FindProperty("name"), $"{path}.name");
                 string? ns = OptionalString(rawTool.FindProperty("namespace"), $"{path}.namespace");
                 string? description = null;
@@ -268,7 +269,9 @@ public static partial class OpenAiResponsesRequestDecoder
                     strict = strictNode.Kind == JsonRewriteNodeKind.True;
                 }
 
-                if (strict == true && model.AdvertisesStructuredOutputs != true)
+                if (strict == true
+                    && target != OpenAiResponsesTranslationTarget.Messages
+                    && model.AdvertisesStructuredOutputs != true)
                 {
                     throw TranslationFail(
                         "unsupported_structured_output",
@@ -294,7 +297,7 @@ public static partial class OpenAiResponsesRequestDecoder
             }
             else if (type == "custom")
             {
-                AssertKnownKeys(rawTool, CustomToolKeys, path);
+                AssertKnownKeys(rawTool, CustomToolKeys, path, target);
                 string name = RequiredString(rawTool.FindProperty("name"), $"{path}.name");
                 string? ns = OptionalString(rawTool.FindProperty("namespace"), $"{path}.namespace");
                 string? description = null;
@@ -315,18 +318,20 @@ public static partial class OpenAiResponsesRequestDecoder
                     string formatType = RequiredString(format.FindProperty("type"), $"{path}.format.type");
                     if (formatType == "text")
                     {
-                        AssertKnownKeys(format, SimpleFormatKeys, $"{path}.format");
+                        AssertKnownKeys(format, SimpleFormatKeys, $"{path}.format", target);
                     }
                     else
                     {
-                        AssertKnownKeys(format, GrammarKeys, $"{path}.format");
+                        AssertKnownKeys(format, GrammarKeys, $"{path}.format", target);
                         string syntax = RequiredString(format.FindProperty("syntax"), $"{path}.format.syntax");
                         string definition = RequiredString(format.FindProperty("definition"), $"{path}.format.definition");
                         if (name != "apply_patch" || syntax != "lark" || formatType != "grammar")
                         {
                             throw TranslationFail(
                                 "unsupported_apply_patch_grammar",
-                                $"Custom grammar for {name} cannot be represented by Chat Completions.");
+                                target == OpenAiResponsesTranslationTarget.Messages
+                                    ? $"Custom grammar for {name} cannot be represented by the Messages bridge."
+                                    : $"Custom grammar for {name} cannot be represented by Chat Completions.");
                         }
 
                         if (!allowApplyPatchGrammar || definition != ApplyPatchLarkGrammar)
@@ -356,7 +361,9 @@ public static partial class OpenAiResponsesRequestDecoder
             {
                 throw TranslationFail(
                     "unsupported_hosted_tool",
-                    $"Tool type {type} cannot be executed through Chat Completions.");
+                    target == OpenAiResponsesTranslationTarget.Messages
+                        ? $"Tool type {type} cannot be executed through the Messages bridge."
+                        : $"Tool type {type} cannot be executed through Chat Completions.");
             }
 
             if (result.ByKey.ContainsKey(descriptor.Key))
@@ -425,7 +432,8 @@ public static partial class OpenAiResponsesRequestDecoder
         JsonRewriteNode? choice,
         Dictionary<string, ToolDescriptor> descriptors,
         AliasRegistry aliases,
-        bool allowApplyPatchGrammar)
+        bool allowApplyPatchGrammar,
+        OpenAiResponsesTranslationTarget target)
     {
         if (choice is null || choice.Kind == JsonRewriteNodeKind.Null)
         {
@@ -454,11 +462,11 @@ public static partial class OpenAiResponsesRequestDecoder
             throw TranslationFail("unsupported_tool_choice", "tool_choice must be a supported string or object.");
         }
 
-        AssertKnownKeys(choice, ToolChoiceKeys, "tool_choice");
+        AssertKnownKeys(choice, ToolChoiceKeys, "tool_choice", target);
         string type = RequiredString(choice.FindProperty("type"), "tool_choice.type");
         if (type is "function" or "custom")
         {
-            AssertKnownKeys(choice, AllowedToolKeys, "tool_choice");
+            AssertKnownKeys(choice, AllowedToolKeys, "tool_choice", target);
             string name = RequiredString(choice.FindProperty("name"), "tool_choice.name");
             string? ns = OptionalString(choice.FindProperty("namespace"), "tool_choice.namespace");
             ToolDescriptor descriptor = ResolveToolChoiceDescriptor(name, ns, type, descriptors, allowApplyPatchGrammar);
@@ -469,7 +477,7 @@ public static partial class OpenAiResponsesRequestDecoder
 
         if (type == "allowed_tools")
         {
-            AssertKnownKeys(choice, new HashSet<string>(StringComparer.Ordinal) { "type", "mode", "tools" }, "tool_choice");
+            AssertKnownKeys(choice, new HashSet<string>(StringComparer.Ordinal) { "type", "mode", "tools" }, "tool_choice", target);
             string mode = RequiredString(choice.FindProperty("mode"), "tool_choice.mode");
             if (mode is not ("auto" or "required"))
             {
@@ -494,7 +502,7 @@ public static partial class OpenAiResponsesRequestDecoder
                     throw TranslationFail("unsupported_tool_choice", $"{path} must be an object.");
                 }
 
-                AssertKnownKeys(rawAllowed, AllowedToolKeys, path);
+                AssertKnownKeys(rawAllowed, AllowedToolKeys, path, target);
                 string allowedType = RequiredString(rawAllowed.FindProperty("type"), $"{path}.type");
                 if (allowedType is not ("function" or "custom"))
                 {
@@ -517,7 +525,7 @@ public static partial class OpenAiResponsesRequestDecoder
 
         if (type == "apply_patch")
         {
-            AssertKnownKeys(choice, new HashSet<string>(StringComparer.Ordinal) { "type" }, "tool_choice");
+            AssertKnownKeys(choice, new HashSet<string>(StringComparer.Ordinal) { "type" }, "tool_choice", target);
             if (!allowApplyPatchGrammar)
             {
                 throw TranslationFail("unsupported_tool_choice", "tool_choice.apply_patch requires the function apply_patch shim.");
@@ -531,7 +539,9 @@ public static partial class OpenAiResponsesRequestDecoder
 
         throw TranslationFail(
             "unsupported_tool_choice",
-            $"Hosted tool choice {type} cannot be represented by Chat Completions.");
+            target == OpenAiResponsesTranslationTarget.Messages
+                ? $"Hosted tool choice {type} cannot be represented by the Messages bridge."
+                : $"Hosted tool choice {type} cannot be represented by Chat Completions.");
     }
 
     private static ConversationToolDeclaration[] BuildConversationTools(

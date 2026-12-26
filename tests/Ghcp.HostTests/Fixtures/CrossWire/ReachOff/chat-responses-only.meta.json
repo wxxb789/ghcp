@@ -1,0 +1,6 @@
+{
+  "clientPath": "/chat/completions",
+  "expectedStatus": 200,
+  "media": "application/json",
+  "crossWireReach": false
+}

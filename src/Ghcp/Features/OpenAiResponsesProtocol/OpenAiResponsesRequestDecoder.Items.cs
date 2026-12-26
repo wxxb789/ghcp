@@ -242,7 +242,8 @@ public static partial class OpenAiResponsesRequestDecoder
         PreparedInput input,
         OpenAiResponsesRequestFacts facts,
         ref SubagentMarkerPayload? marker,
-        List<string> effects)
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
         _ = facts;
         var result = new List<ParsedItem>();
@@ -279,7 +280,7 @@ public static partial class OpenAiResponsesRequestDecoder
             string? type = typeNode is null || typeNode.Kind == JsonRewriteNodeKind.Null ? null : StringValue(typeNode);
             if (typeNode is null || typeNode.Kind == JsonRewriteNodeKind.Null || type == "message")
             {
-                result.Add(new ParsedMessage(ParseMessageItem(prepared, path, effects)));
+                result.Add(new ParsedMessage(ParseMessageItem(prepared, path, effects, target)));
                 continue;
             }
 
@@ -287,40 +288,48 @@ public static partial class OpenAiResponsesRequestDecoder
             {
                 throw TranslationFail(
                     "unsupported_hosted_tool",
-                    $"Input item type {JsValueText(typeNode)} cannot be represented by Chat Completions.");
+                    target == OpenAiResponsesTranslationTarget.Messages
+                        ? $"Input item type {JsValueText(typeNode)} cannot be represented by the Messages bridge."
+                        : $"Input item type {JsValueText(typeNode)} cannot be represented by Chat Completions.");
             }
 
             ParsedItem parsed;
             switch (type)
             {
                 case "function_call":
-                    parsed = ParseFunctionCallItem(item, path, effects);
+                    parsed = ParseFunctionCallItem(item, path, effects, target);
                     break;
                 case "custom_tool_call":
-                    parsed = ParseCustomCallItem(item, path, effects);
+                    parsed = ParseCustomCallItem(item, path, effects, target);
                     break;
                 case "function_call_output":
-                    parsed = ParseOutputItem(item, path, isCustom: false, effects);
+                    parsed = ParseOutputItem(item, path, isCustom: false, effects, target);
                     break;
                 case "custom_tool_call_output":
-                    parsed = ParseOutputItem(item, path, isCustom: true, effects);
+                    parsed = ParseOutputItem(item, path, isCustom: true, effects, target);
                     break;
                 case "reasoning":
-                    ParseReasoningItem(item, path, effects);
+                    ParseReasoningItem(item, path, effects, target);
                     continue;
                 case "compaction":
-                    AssertKnownKeys(item, CompactionKeys, path);
+                    AssertKnownKeys(item, CompactionKeys, path, target);
                     throw TranslationFail(
                         "unsupported_responses_compaction",
-                        "Compaction history cannot be replayed through Chat Completions.");
+                        target == OpenAiResponsesTranslationTarget.Messages
+                            ? "Compaction history cannot be replayed through the Messages bridge."
+                            : "Compaction history cannot be replayed through Chat Completions.");
                 case "item_reference":
                     throw TranslationFail(
                         "unsupported_responses_state",
-                        "item_reference requires server-side Responses state and is not resolvable by Chat.");
+                        target == OpenAiResponsesTranslationTarget.Messages
+                            ? "item_reference requires server-side Responses state and is not resolvable by the Messages bridge."
+                            : "item_reference requires server-side Responses state and is not resolvable by Chat.");
                 default:
                     throw TranslationFail(
                         "unsupported_hosted_tool",
-                        $"Input item type {type} cannot be represented by Chat Completions.");
+                        target == OpenAiResponsesTranslationTarget.Messages
+                            ? $"Input item type {type} cannot be represented by the Messages bridge."
+                            : $"Input item type {type} cannot be represented by Chat Completions.");
             }
 
             if (parsed is ParsedCall call && !callIds.Add(call.CallId))
@@ -335,10 +344,14 @@ public static partial class OpenAiResponsesRequestDecoder
         return result;
     }
 
-    private static ConversationTurn ParseMessageItem(PreparedItem prepared, string path, List<string> effects)
+    private static ConversationTurn ParseMessageItem(
+        PreparedItem prepared,
+        string path,
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
         JsonRewriteNode item = prepared.Node;
-        AssertKnownKeys(item, MessageKeys, path);
+        AssertKnownKeys(item, MessageKeys, path, target);
         string roleText = RequiredString(item.FindProperty("role"), $"{path}.role");
         ConversationRole role = roleText switch
         {
@@ -401,7 +414,7 @@ public static partial class OpenAiResponsesRequestDecoder
             for (int index = 0; index < prepared.ContentParts.Count; index++)
             {
                 PreparedPart part = prepared.ContentParts[index];
-                parsedParts.Add(ParseContentPart(part.Node, $"{path}.content[{index}]", part.StrippedText, effects));
+                parsedParts.Add(ParseContentPart(part.Node, $"{path}.content[{index}]", part.StrippedText, effects, target));
             }
 
             blocks = [.. parsedParts];
@@ -412,7 +425,7 @@ public static partial class OpenAiResponsesRequestDecoder
         }
         else
         {
-            blocks = ParseContentBlocks(item.FindProperty("content"), $"{path}.content", effects);
+            blocks = ParseContentBlocks(item.FindProperty("content"), $"{path}.content", effects, target);
         }
 
         return new ConversationTurn(role, blocks) { Phase = phase };
@@ -436,7 +449,11 @@ public static partial class OpenAiResponsesRequestDecoder
         }
     }
 
-    private static void RecordPromptCacheBreakpoint(JsonRewriteNode? value, string path, List<string> effects)
+    private static void RecordPromptCacheBreakpoint(
+        JsonRewriteNode? value,
+        string path,
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
         if (value is null || value.Kind == JsonRewriteNodeKind.Null)
         {
@@ -448,7 +465,7 @@ public static partial class OpenAiResponsesRequestDecoder
             throw TranslationFail("unsupported_responses_field", $"{path}.prompt_cache_breakpoint must be an object.");
         }
 
-        AssertKnownKeys(value, BreakpointKeys, $"{path}.prompt_cache_breakpoint");
+        AssertKnownKeys(value, BreakpointKeys, $"{path}.prompt_cache_breakpoint", target);
         if (StringValue(value.FindProperty("mode")) != "explicit")
         {
             throw TranslationFail(
@@ -459,7 +476,11 @@ public static partial class OpenAiResponsesRequestDecoder
         effects.Add("lossy_prompt_cache_breakpoint");
     }
 
-    private static ConversationPart[] ParseContentBlocks(JsonRewriteNode? content, string path, List<string> effects)
+    private static ConversationPart[] ParseContentBlocks(
+        JsonRewriteNode? content,
+        string path,
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
         if (content is null || content.Kind == JsonRewriteNodeKind.Null)
         {
@@ -484,7 +505,7 @@ public static partial class OpenAiResponsesRequestDecoder
         var blocks = new List<ConversationPart>(content.Elements.Count);
         for (int index = 0; index < content.Elements.Count; index++)
         {
-            blocks.Add(ParseContentPart(content.Elements[index], $"{path}[{index}]", null, effects));
+            blocks.Add(ParseContentPart(content.Elements[index], $"{path}[{index}]", null, effects, target));
         }
 
         return [.. blocks];
@@ -494,7 +515,8 @@ public static partial class OpenAiResponsesRequestDecoder
         JsonRewriteNode rawBlock,
         string path,
         string? strippedText,
-        List<string> effects)
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
         if (rawBlock.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -507,35 +529,49 @@ public static partial class OpenAiResponsesRequestDecoder
         {
             case "input_text":
             case "output_text":
-                AssertKnownKeys(rawBlock, TextContentKeys, path);
+                AssertKnownKeys(rawBlock, TextContentKeys, path, target);
                 RecordOutputMetadata(rawBlock.FindProperty("annotations"), effects);
                 RecordOutputMetadata(rawBlock.FindProperty("logprobs"), effects);
-                RecordPromptCacheBreakpoint(rawBlock.FindProperty("prompt_cache_breakpoint"), path, effects);
+                RecordPromptCacheBreakpoint(rawBlock.FindProperty("prompt_cache_breakpoint"), path, effects, target);
                 string text = strippedText ?? RequiredText(rawBlock.FindProperty("text"), $"{path}.text");
                 return new ConversationPart.TextPart(ConversationText.FromOwned(text));
             case "refusal":
-                AssertKnownKeys(rawBlock, RefusalContentKeys, path);
+                AssertKnownKeys(rawBlock, RefusalContentKeys, path, target);
                 effects.Add("lossy_refusal_content");
                 return new ConversationPart.TextPart(
                     ConversationText.FromOwned(RequiredText(rawBlock.FindProperty("refusal"), $"{path}.refusal")));
             case "input_image":
-                return ParseImageContent(rawBlock, path, effects);
+                return ParseImageContent(rawBlock, path, effects, target);
             case "input_file":
-                throw TranslationFail("unsupported_input_file", $"{path} file attachments are not supported by the Chat bridge.");
+                throw TranslationFail(
+                    "unsupported_input_file",
+                    target == OpenAiResponsesTranslationTarget.Messages
+                        ? $"{path} file attachments are not supported by the Messages bridge."
+                        : $"{path} file attachments are not supported by the Chat bridge.");
             default:
                 throw TranslationFail(
                     "unsupported_input_content",
-                    $"{path}.type={type} is not supported by the Chat bridge.");
+                    target == OpenAiResponsesTranslationTarget.Messages
+                        ? $"{path}.type={type} is not supported by the Messages bridge."
+                        : $"{path}.type={type} is not supported by the Chat bridge.");
         }
     }
 
-    private static ConversationPart.ImagePart ParseImageContent(JsonRewriteNode content, string path, List<string> effects)
+    private static ConversationPart.ImagePart ParseImageContent(
+        JsonRewriteNode content,
+        string path,
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
-        AssertKnownKeys(content, ImageContentKeys, path);
+        AssertKnownKeys(content, ImageContentKeys, path, target);
         JsonRewriteNode? fileId = content.FindProperty("file_id");
         if (IsNonNull(fileId))
         {
-            throw TranslationFail("unsupported_input_file", $"{path}.file_id cannot be resolved by the Chat bridge.");
+            throw TranslationFail(
+                "unsupported_input_file",
+                target == OpenAiResponsesTranslationTarget.Messages
+                    ? $"{path}.file_id cannot be resolved by the Messages bridge."
+                    : $"{path}.file_id cannot be resolved by the Chat bridge.");
         }
 
         string url = RequiredString(content.FindProperty("image_url"), $"{path}.image_url");
@@ -562,7 +598,7 @@ public static partial class OpenAiResponsesRequestDecoder
             detail = ConversationText.FromOwned(detailText);
         }
 
-        RecordPromptCacheBreakpoint(content.FindProperty("prompt_cache_breakpoint"), path, effects);
+        RecordPromptCacheBreakpoint(content.FindProperty("prompt_cache_breakpoint"), path, effects, target);
         RecordOutputMetadata(content.FindProperty("annotations"), effects);
         RecordOutputMetadata(content.FindProperty("logprobs"), effects);
         return new ConversationPart.ImagePart(ConversationText.FromOwned(url), null, null, detail);

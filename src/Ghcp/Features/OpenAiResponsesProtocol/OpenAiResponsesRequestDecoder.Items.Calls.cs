@@ -9,9 +9,13 @@ namespace Ghcp.Features.OpenAiResponsesProtocol;
 
 public static partial class OpenAiResponsesRequestDecoder
 {
-    private static ParsedCall ParseFunctionCallItem(JsonRewriteNode item, string path, List<string> effects)
+    private static ParsedCall ParseFunctionCallItem(
+        JsonRewriteNode item,
+        string path,
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
-        AssertKnownKeys(item, FunctionCallKeys, path);
+        AssertKnownKeys(item, FunctionCallKeys, path, target);
         string callId = RequiredString(item.FindProperty("call_id"), $"{path}.call_id");
         string name = RequiredString(item.FindProperty("name"), $"{path}.name");
         string? ns = OptionalString(item.FindProperty("namespace"), $"{path}.namespace");
@@ -58,9 +62,13 @@ public static partial class OpenAiResponsesRequestDecoder
         return new ParsedCall(false, callId, name, ns, arguments ?? string.Empty, bytes);
     }
 
-    private static ParsedCall ParseCustomCallItem(JsonRewriteNode item, string path, List<string> effects)
+    private static ParsedCall ParseCustomCallItem(
+        JsonRewriteNode item,
+        string path,
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
-        AssertKnownKeys(item, CustomCallKeys, path);
+        AssertKnownKeys(item, CustomCallKeys, path, target);
         string callId = RequiredString(item.FindProperty("call_id"), $"{path}.call_id");
         string name = RequiredString(item.FindProperty("name"), $"{path}.name");
         string? ns = OptionalString(item.FindProperty("namespace"), $"{path}.namespace");
@@ -100,9 +108,10 @@ public static partial class OpenAiResponsesRequestDecoder
         JsonRewriteNode item,
         string path,
         bool isCustom,
-        List<string> effects)
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
-        AssertKnownKeys(item, ToolOutputKeys, path);
+        AssertKnownKeys(item, ToolOutputKeys, path, target);
         string callId = RequiredString(item.FindProperty("call_id"), $"{path}.call_id");
         JsonRewriteNode? nameNode = item.FindProperty("name");
         string? name = nameNode is null || nameNode.Kind == JsonRewriteNodeKind.Null
@@ -134,12 +143,16 @@ public static partial class OpenAiResponsesRequestDecoder
             throw TranslationFail("invalid_function_call_history", $"{path}.output is required.");
         }
 
-        return new ParsedOutput(false, callId, name, ns, ParseContentBlocks(output, $"{path}.output", effects));
+        return new ParsedOutput(false, callId, name, ns, ParseContentBlocks(output, $"{path}.output", effects, target));
     }
 
-    private static void ParseReasoningItem(JsonRewriteNode item, string path, List<string> effects)
+    private static void ParseReasoningItem(
+        JsonRewriteNode item,
+        string path,
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
-        AssertKnownKeys(item, ReasoningKeys, path);
+        AssertKnownKeys(item, ReasoningKeys, path, target);
         JsonRewriteNode? encrypted = item.FindProperty("encrypted_content");
         if (IsNonNull(encrypted))
         {
@@ -165,7 +178,7 @@ public static partial class OpenAiResponsesRequestDecoder
                     throw TranslationFail("unsupported_responses_field", $"{summaryPath} must be an object.");
                 }
 
-                AssertKnownKeys(value, SummaryItemKeys, summaryPath);
+                AssertKnownKeys(value, SummaryItemKeys, summaryPath, target);
                 if (StringValue(value.FindProperty("type")) != "summary_text"
                     || value.FindProperty("text") is not { Kind: JsonRewriteNodeKind.StringValue })
                 {

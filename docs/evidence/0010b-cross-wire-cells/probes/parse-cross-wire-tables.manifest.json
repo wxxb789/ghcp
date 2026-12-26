@@ -1,0 +1,26 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0010b-cross-wire-cells/probes/matrix-rows.oracle.json",
+      "sha256": "77a332722dc0a719cdb280a0caadd3121b9ee0d3a52d1304ab4050a985c207cc"
+    },
+    {
+      "path": "docs/evidence/0010b-cross-wire-cells/probes/count-thresholds.oracle.json",
+      "sha256": "4d914a5df870147f090ffa5582c2ade647d9acb41840a4193e9425cb1501326f"
+    },
+    {
+      "path": "docs/evidence/0010b-cross-wire-cells/count-thresholds.json",
+      "sha256": "4d914a5df870147f090ffa5582c2ade647d9acb41840a4193e9425cb1501326f"
+    },
+    {
+      "path": "docs/evidence/0010b-cross-wire-cells/probes/parse-cross-wire-tables.out.txt",
+      "sha256": "958ea8493ce938c943d4fa0b90306732592b87c960be792791d1ce3af6b71c09"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "goals/0010b-cross-wire-cells.md",
+      "sha256": "41ae10cb093e8a6dbb8a820ed09884d39b8a8c5ba05259eceaf0f93ebf28ddad"
+    }
+  ]
+}

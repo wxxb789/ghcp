@@ -1,0 +1,4 @@
+data: {"id":"resp_1","object":"chat.completion.chunk","created":1700000000,"model":"m","choices":[{"index":0,"delta":{"role":"assistant"},"finish_reason":null}]}
+
+data: {"error":{"message":"boom","type":"error"}}
+

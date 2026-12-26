@@ -1,0 +1,11 @@
+{
+  "id": "resp_1",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "failed",
+  "output": [],
+  "error": {
+    "message": "boom",
+    "code": "server_error"
+  }
+}

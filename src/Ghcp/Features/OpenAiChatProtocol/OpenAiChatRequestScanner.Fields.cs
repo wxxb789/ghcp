@@ -230,13 +230,15 @@ internal static partial class OpenAiChatRequestScanner
 
         bool hasType = false;
         bool validType = false;
+        bool isJsonSchema = false;
+        bool jsonSchemaValid = false;
         int mark = scanner.Mark();
         while (reader.Read())
         {
             if (reader.TokenType == JsonTokenType.EndObject)
             {
                 scanner.Restore(mark);
-                if (!hasType || !validType)
+                if (!hasType || !validType || (isJsonSchema && !jsonSchemaValid))
                 {
                     state.SchemaValid = false;
                 }
@@ -257,13 +259,21 @@ internal static partial class OpenAiChatRequestScanner
             {
                 hasType = true;
                 state.StructuredOutputRequested = reader.TokenType != JsonTokenType.String || !reader.ValueTextEquals("text"u8);
-                validType = reader.TokenType == JsonTokenType.String && reader.ValueTextEquals("json_object"u8);
+                bool isJsonObject = reader.TokenType == JsonTokenType.String && reader.ValueTextEquals("json_object"u8);
+                isJsonSchema = reader.TokenType == JsonTokenType.String && reader.ValueTextEquals("json_schema"u8);
+                validType = isJsonObject || isJsonSchema;
                 if (!validType)
                 {
                     state.SchemaValid = false;
                 }
 
                 scanner.SkipValue(ref reader);
+                continue;
+            }
+
+            if (extraName == "json_schema" && reader.TokenType == JsonTokenType.StartObject)
+            {
+                jsonSchemaValid = ValidateJsonSchemaObject(ref reader);
                 continue;
             }
 
@@ -276,6 +286,67 @@ internal static partial class OpenAiChatRequestScanner
         }
 
         throw new JsonException("truncated response_format");
+    }
+
+    private static bool ValidateJsonSchemaObject(ref Utf8JsonReader reader)
+    {
+        bool hasName = false;
+        bool validName = false;
+        bool hasSchema = false;
+        bool validSchema = false;
+        while (reader.Read())
+        {
+            if (reader.TokenType == JsonTokenType.EndObject)
+            {
+                return hasName && validName && hasSchema && validSchema;
+            }
+
+            if (reader.TokenType == JsonTokenType.PropertyName)
+            {
+                bool isName = reader.ValueTextEquals("name"u8);
+                bool isSchema = reader.ValueTextEquals("schema"u8);
+                if (!reader.Read())
+                {
+                    throw new JsonException("truncated json_schema");
+                }
+
+                if (isName)
+                {
+                    hasName = true;
+                    validName = reader.TokenType == JsonTokenType.String && !reader.ValueSpan.IsEmpty;
+                }
+                else if (isSchema)
+                {
+                    hasSchema = true;
+                    validSchema = reader.TokenType == JsonTokenType.StartObject;
+                }
+
+                if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+                {
+                    SkipContainer(ref reader);
+                }
+
+                continue;
+            }
+        }
+
+        throw new JsonException("truncated json_schema");
+
+        static void SkipContainer(ref Utf8JsonReader reader)
+        {
+            int nested = 1;
+            while (nested > 0 && reader.Read())
+            {
+                if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+                {
+                    nested++;
+                }
+                else if (reader.TokenType is JsonTokenType.EndObject or JsonTokenType.EndArray)
+                {
+                    nested--;
+                }
+            }
+        }
     }
 
     private static void ValidateObjectSchemaType(

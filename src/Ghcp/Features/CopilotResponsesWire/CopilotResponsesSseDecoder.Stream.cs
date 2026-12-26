@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.Sse;
+using Ghcp.Kernel.Wire;
 
 namespace Ghcp.Features.CopilotResponsesWire;
 
@@ -15,9 +16,10 @@ public sealed partial class CopilotResponsesSseDecoder
         Action<ConversationStreamEvent> emit,
         Func<CancellationToken, ValueTask<FlushResult>> flush,
         CancellationToken cancellationToken,
-        Func<ValueTask<FlushResult>>? flushFinal = null)
+        Func<ValueTask<FlushResult>>? flushFinal = null,
+        ClientProtocol client = ClientProtocol.AnthropicMessages)
     {
-        var decoder = new CopilotResponsesSseDecoder();
+        var decoder = new CopilotResponsesSseDecoder(client);
         Stream upstream;
         try
         {

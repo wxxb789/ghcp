@@ -1,0 +1,1701 @@
+{
+  "oracleSource": "hand-authored",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/image-data-url.expected.messages.json",
+      "sha256": "b7ee252a1d6fabb0c992da3e61cfdb13113afecde360dfe7eeca41cea57bc595"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/image-data-url.meta.json",
+      "sha256": "7db7da17be85717cae7136c26c5e91d839ed22826ad917ed57dd0c2db362d6fb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/image-data-url.request.json",
+      "sha256": "f0130ea31ba5a959717e07fe2e582f6120d7f87806909835ddc353997f149e28"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/image-remote-url-400.error.json",
+      "sha256": "d08cea22b20d59667b669856b3f444a0c5d6e029f04c7eb2e10e88f275a04f56"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/image-remote-url-400.meta.json",
+      "sha256": "a3d99d97903933f31de7bd64f87a28ffab99f957c92a3ca02091b0b1eeaf6f17"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/image-remote-url-400.request.json",
+      "sha256": "2d37cdbb123a82719bf1e869eb934a3505433ad4577a9caea0e172ddcd2c3972"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-assistant-function-call-upgraded.effects.json",
+      "sha256": "7776dbb5c6a24ea0b8cda0a6d58ae6af72fe1638bc2ce10bbef7dcb502b5b290"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-assistant-function-call-upgraded.expected.messages.json",
+      "sha256": "51024425b006ca837570f7c8c2e18fa39266832bc155b04f4d93cfddfd8eff72"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-assistant-function-call-upgraded.meta.json",
+      "sha256": "ea9a09d835d9453793ee53ea5f48902cddf026ce72797d8b3ac059921ec26e1d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-assistant-function-call-upgraded.request.json",
+      "sha256": "94e65e56207280a56c413d23bb50d68db584956dd06c7a9d68747e0c782d7a04"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-max-tokens-upgraded.effects.json",
+      "sha256": "22c65d3e51103c24f9dcc95f6c91d3ce15dc8806a3a8528dc2ef19f64d10c8b2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-max-tokens-upgraded.expected.messages.json",
+      "sha256": "9e139bcb10ee42b0cacd6977ce38cca30b8a8368d34624823c8ada1a8ba964c1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-max-tokens-upgraded.meta.json",
+      "sha256": "acce82cff9070286c27de5bfe074798839b847f9b95a0d65b900d673cc976e6f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-max-tokens-upgraded.request.json",
+      "sha256": "1da2e2611c2778bfee694bf5e12b8f71c70c134fa1a83b523ed24adeba0a3d31"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-role-function-upgraded.effects.json",
+      "sha256": "5cd8fc48fa7b0c1bf1b8702763bc9fb0e3da31146c6201f282f326fddad689fe"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-role-function-upgraded.expected.messages.json",
+      "sha256": "27d67115a777806d485359de81ee1a11d6f2ef75ee20ca33af6b378fc47e104b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-role-function-upgraded.meta.json",
+      "sha256": "002458c48df686573619e9eca1738d29d366fcb43038293316870cd300bbc2cb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/legacy-role-function-upgraded.request.json",
+      "sha256": "33bce7b3dbd5daa4f4105a07b0b44f4ea9b6708baab047e063331d9f8894a0ce"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/max-completion-tokens-absent-catalog-default.expected.messages.json",
+      "sha256": "e175cc9495779c272845ddc54a1c4d528a6f7c7cc677555865af40d84de9923f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/max-completion-tokens-absent-catalog-default.meta.json",
+      "sha256": "cd2ea08a641c522693d78a389bb306b124bfbedaa5391e1c276efde777d00609"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/max-completion-tokens-absent-catalog-default.request.json",
+      "sha256": "452d0330b73fd772ecf30655e91282872285deaeab16dfc8bf0cee169b8648b8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/max-completion-tokens-absent-no-limit-400.error.json",
+      "sha256": "966f7bd3f99e0c042359e357f7d8cfce688bcdf539374e30d6884429ee2f6d6a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/max-completion-tokens-absent-no-limit-400.meta.json",
+      "sha256": "cb8194f5214e385b912da42a07115599c55b1320702ad9b8695884807726200a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/max-completion-tokens-absent-no-limit-400.request.json",
+      "sha256": "5da048c34967677d9beaf8c36d68402f22bd1881db83a702c65651d452b213d3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/max-completion-tokens-to-max-tokens.expected.messages.json",
+      "sha256": "ef8c61165573affab39978ddd06109203c4d9525970c202a19bd19e588156e1a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/max-completion-tokens-to-max-tokens.meta.json",
+      "sha256": "07896f64f2be6bf4fc81f536299b71c66f43011d0484204eee8dbe664df7c30f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/max-completion-tokens-to-max-tokens.request.json",
+      "sha256": "2d6f5aa15f4f6fe0939356208e40bcaa833be628e1f77c5de3dc5aa79c86fc1e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/minimal-text.expected.messages.json",
+      "sha256": "e175cc9495779c272845ddc54a1c4d528a6f7c7cc677555865af40d84de9923f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/minimal-text.meta.json",
+      "sha256": "53e2bf3cbfeb6e1841d3108802c430ea3dc42cafea08c777ffcf2ee5596da71c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/minimal-text.request.json",
+      "sha256": "452d0330b73fd772ecf30655e91282872285deaeab16dfc8bf0cee169b8648b8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/neutral-sampling-values-dropped.effects.json",
+      "sha256": "e1ed7bb49fd09f1640c7e844e5f909a3d3a53c9729b023b238f0e2ae3030421c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/neutral-sampling-values-dropped.expected.messages.json",
+      "sha256": "e175cc9495779c272845ddc54a1c4d528a6f7c7cc677555865af40d84de9923f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/neutral-sampling-values-dropped.meta.json",
+      "sha256": "0f4e9e0de794ecbf3b2ac4e6d5fc22f834c4ba3b30e4d754c575afaa3f85decb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/neutral-sampling-values-dropped.request.json",
+      "sha256": "cac0088c575ad0a8cb9de00173fce38b3727049707755d4b88c379a3f25c18f7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/parallel-tool-calls-false.expected.messages.json",
+      "sha256": "ad3a710ec384930b8b6b5550aaa1986dcafd5a4000111da2999d6fcc77ce48bf"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/parallel-tool-calls-false.meta.json",
+      "sha256": "1d3ff81a06adf697abcfe7fcc7179b99a7ad4dc1313d3caaa557bca8bb0e5865"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/parallel-tool-calls-false.request.json",
+      "sha256": "30f065503f06413ab7bbf32c6070a1b860bd3d5c42370ebee482cec799c7e398"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/reasoning-effort.expected.messages.json",
+      "sha256": "90f587ff15574bd09fdf0d69a260ea7f54cf7205a8ea5571eda6bb43614718a5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/reasoning-effort.meta.json",
+      "sha256": "a23587d133fd123836bc20aafc2bb011f258a0e647da6769b8705521ab31ca0b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/reasoning-effort.request.json",
+      "sha256": "ce43507b16f586e116080c6ef029197b982bebc598cd22d37f0436980f4c2355"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response-format-description-strict-400.error.json",
+      "sha256": "2238f66c40ff40c3b070c0d94e0770e92a80bf121e5c45ac47445ac44b62baee"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response-format-description-strict-400.meta.json",
+      "sha256": "e10ef261c1217cb4d5cd4dc37b2a04d843bd34193f985e702eb40b45ddcdba4c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response-format-description-strict-400.request.json",
+      "sha256": "4bce9bd1239874caf83e1c69bac53e0ebb71d40dc82632e5052e5488ea430d97"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response-format-json-object-400.error.json",
+      "sha256": "2238f66c40ff40c3b070c0d94e0770e92a80bf121e5c45ac47445ac44b62baee"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response-format-json-object-400.meta.json",
+      "sha256": "8791aff303fbc2f88215672510c2acc09735cc6f144f653b0ceb5f77f8c8cc24"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response-format-json-object-400.request.json",
+      "sha256": "917f274e640595cc740c7f9126a51f466ded0cc07fdaf7d0bdd4f7fab6feb46d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response-format-json-schema.expected.messages.json",
+      "sha256": "2534fa825b0d21d5f976fd88955aa976c47be42743295683f310ac58cd0ed10a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response-format-json-schema.meta.json",
+      "sha256": "d833d9c8ac30b85e7b994c557ee92707bddde2ddc8d3e879fb4ef391feeff0ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response-format-json-schema.request.json",
+      "sha256": "ce7d62aa7f9aee0fe2630047c75b6f6cd7785e7534149543e9f8d7dc1dbafc98"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/non-stream-text.expected.chat.json",
+      "sha256": "4a3e5e39993cf5a8207c6ae1f5028a31efe0cf7baee70b2c60f3481f079b9b45"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/non-stream-text.meta.json",
+      "sha256": "8a86b819c4a3cd41b2f1bf12a5429ad1430d2dc4a51b08b2815db401ea7ba9f4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/non-stream-text.upstream.json",
+      "sha256": "6c1cfa4b1f134fffe984840c2f35daa89d6540df763bdf374d5d6e2404066d65"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/non-stream-thinking.expected.chat.json",
+      "sha256": "18b2d75e69dfdbcdb0f2178e675ad09641a058a855871591224abb6412e425f5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/non-stream-thinking.meta.json",
+      "sha256": "13c9ea03277e2442d2d3e3090c993836f0a914df82013b793f67f706a264257b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/non-stream-thinking.upstream.json",
+      "sha256": "60ac453f0f462b9588816cc65f814af5d8175f69b5b0da9552a54d96bbc6ce35"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/non-stream-tool-use.expected.chat.json",
+      "sha256": "fa10b79ff18cd59b80a99c03d17514ef378acd93559051d27aa2f87ae9ed5639"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/non-stream-tool-use.meta.json",
+      "sha256": "cb8176ccb566de1ecd53f656f0d9c31b3f8be9b872a2753deafb5afdd6ce453f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/non-stream-tool-use.upstream.json",
+      "sha256": "b65549f15dd95b40faef1897744d9ba567bd1c730db28caada9fdf048fc53e40"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/stop-reasons.cases.json",
+      "sha256": "c861755a40b8a1bdd7d3413bdd71de315687a20514aaf3c51e682d9f519ad3dd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/stop-reasons.meta.json",
+      "sha256": "3c82f65b79d213ad05987adee625bec6a4466f6118b4f306bbd883eded2151a8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/usage-mapping.expected.chat.json",
+      "sha256": "00685fa644df9b2233e9bb5358d4715151d2a290e2ec57b6c137eac1f67de565"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/usage-mapping.meta.json",
+      "sha256": "73ae76b1ed6addb0be890fd845ff6dfeacaf6d17a3b7efc3f393d8df488bcd59"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/response/usage-mapping.upstream.json",
+      "sha256": "0a78443dc9848a8ca9ae8e7d1fc362772bb1b4243463085f671a02715710dacd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stop-to-stop-sequences.expected.messages.json",
+      "sha256": "a5e52c9e1bf1c9a996465d3424386abb4a75511880936e2549e548f34d0626ef"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stop-to-stop-sequences.meta.json",
+      "sha256": "1bf65d9240200266fa7d92ab6a2573fadad87672ae269a1cfcc2342b37665087"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stop-to-stop-sequences.request.json",
+      "sha256": "bd97820cfb55041703e27a37954001b79ec1ee00f576447abf1003768b2add52"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream-options-lossy.effects.json",
+      "sha256": "b253daa5946eb8518eef4dd65236df8e144e9078dc7ec525a6d837a0364cc1c2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream-options-lossy.expected.messages.json",
+      "sha256": "ead65e9aed05d50e2ade93aae476290dbd9bdbd5706bb48507a0404d163139a5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream-options-lossy.meta.json",
+      "sha256": "8fdd1c1e92bb1840ad0a6f5788d92ea4867906b4cae5cad9d396b8e7c7137bc7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream-options-lossy.request.json",
+      "sha256": "cbc7046ac8d3a637de35d93ef3f0827dee24c60011e1a01cb8debbc596f5ba33"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-error-event.expected.error.sse",
+      "sha256": "4a25a021205a60fd2eb66064bbf528b6f7cc2e5d43c1bca9b085f046bfe76867"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-error-event.meta.json",
+      "sha256": "b1cbb11b7acf288dae54b19f889355c0930a1378ef73ba713344bc984c81f799"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-error-event.upstream.sse",
+      "sha256": "24fbd60d9be118d9df8e11a9b4889cd6ccb0eeb011fd3f73a58075a56b75db47"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-text.expected.chat.sse",
+      "sha256": "c7ad2844cc9b443d4a854a94cb8e5105a9f64eee35ee3f05ca9137ceee1b4cc9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-text.meta.json",
+      "sha256": "a6b148b0e156747e13f73cafd04107fd934456a1b8c749f371f820e8349ed562"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-text.upstream.sse",
+      "sha256": "08a89a291a10e3479b9e3fc1fc22e8d705890e70b41dcede50175a07d81b40f6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-thinking.expected.chat.sse",
+      "sha256": "6b123823d3af7524bbf79c53390f38f112e164208db38f5aea89088b5aea9165"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-thinking.meta.json",
+      "sha256": "dd247ad45ba10439ddcb6a3f7d1dbe62eeb52b4f9fc110a2cb2e3ecf0ae23e90"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-thinking.upstream.sse",
+      "sha256": "fbd6841be36840c9485b16d3e023595aac03458647499fd94882bf21aadc6bbd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-tool-use.expected.chat.sse",
+      "sha256": "cc7dfc081face8704363debd20f2e686bd2ec392580a43d80626f940151a43db"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-tool-use.meta.json",
+      "sha256": "1be36c00b1ea9ed5280e21a2da29bbf8b46baa712c5e579582f04cbaf424e8bb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-tool-use.upstream.sse",
+      "sha256": "90845eeeb48d6624fbbd472fbe48c54797bbceda747f256eb7fe08348c24fab0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-usage-and-stop.expected.chat.sse",
+      "sha256": "cada41bf9e43b9c0775ec9747aaaddae288de2b90393676bb41ad295138e0289"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-usage-and-stop.meta.json",
+      "sha256": "60790cb3a6b7a581e2672e42841a2dcd3fd1b1a009f6779eaa45bec8561d964b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/stream/stream-usage-and-stop.upstream.sse",
+      "sha256": "6c2e77cf1d7904739ab9b0e8ec5ff2c24c58ec5cf37f3d79a0342f857121e230"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/system-developer-to-system.expected.messages.json",
+      "sha256": "80b77a93ba48c96f56ddce82421976c5a2754c8e3ebfaaa1ece601291af15b29"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/system-developer-to-system.meta.json",
+      "sha256": "24544fb560e8e47fbbe33f4bcd5da5de02d21e988f8ab5609753bbe5e21d07d9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/system-developer-to-system.request.json",
+      "sha256": "d283451178c775ba77f8bb1067f8b9a000a67399a11400d10fe24519864360c8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/system-non-text-400.error.json",
+      "sha256": "dff617d88e477c4fbee290bbdb834f9c11d01241f8bca0b9d94b2e3ed6267fd9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/system-non-text-400.meta.json",
+      "sha256": "1f5e6fec0918ef062efb292f31a2ef4050dc2ebc233008b680382036f0f79edd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/system-non-text-400.request.json",
+      "sha256": "30434371db6fb03fdf025eccbc3863f25a506f70111c1bb86cf1bb6ab5e0e251"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/thinking-budget.expected.messages.json",
+      "sha256": "0323ccb2a288ec47b7dd7eebe77a9131db0d65fdf888534450ee9cf410f50be2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/thinking-budget.meta.json",
+      "sha256": "0db44750c118f892ed0554ca1eedac462c074102e63c98514aa84096a44ec1b3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/thinking-budget.request.json",
+      "sha256": "592fe3ee5492709aec7d71c8bd5d3122932fa7d82b10c127872354e0c57d9069"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-arguments-invalid-400.error.json",
+      "sha256": "d38fd7ec25862d80c18c199bd541828d2a76b05fc1049c62a94ec9c1b282e9c6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-arguments-invalid-400.meta.json",
+      "sha256": "57125f27da8b77ddbee0b759ac57b32605248b889ff3a56c22ec4b6d649cfce9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-arguments-invalid-400.request.json",
+      "sha256": "2dc34a742fbb551246a7fb8972bcb7bcdcd65179693f314291ea0ae1ab3c3274"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-calling-tools.expected.messages.json",
+      "sha256": "787804f73b15cccbfb60794c248206edc90a70a83810853e79229179763d9477"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-calling-tools.meta.json",
+      "sha256": "76ca1eee2aeb32f61e18eacb8674b11e365f0be3896a1f69ee3f68116cbdd9fe"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-calling-tools.request.json",
+      "sha256": "12800bcf73cb414e9452f74166dad3df5e345745362773ad89eedfc60af3064a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-choice-mapping.cases.json",
+      "sha256": "d960da613d1fdbb0a27490ec44e21fcdab4d585fb9e5085426554ec850d8b1e1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-choice-mapping.meta.json",
+      "sha256": "3b5397c34689771c803458eeb9601c93214b0332f5d202746f49e194eddbe3be"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-result-history.expected.messages.json",
+      "sha256": "b7d605b1877e98a57751a086f544ba2a6f7d8f40582621b67f0613c4d0e25cdb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-result-history.meta.json",
+      "sha256": "973311913216c120a288e718bede2933390f2d9d39ca16e16813b7bfde5814f0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-result-history.request.json",
+      "sha256": "4e0c851e428396a9f4576e15b0bf609a3fbfbc92a9268df0a3b887e55602fdd2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-strict-400.error.json",
+      "sha256": "7e45d69c45ad2ca9a9561d58060548dde6268609909aced0861bbc1c9bd85a4e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-strict-400.meta.json",
+      "sha256": "52b2561aa8c2c7e3241aeaed635ec578a3df96754fb8554e6fbc2bf3d5be6085"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/tool-strict-400.request.json",
+      "sha256": "228122590fc206ccb29c99e1dea4fe23475ed59828726e1df802537d8b4f3124"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/unknown-field-lossy.effects.json",
+      "sha256": "ffbcaa5190c5f189b1f524fef8bd778b469647009179e065fdd7a592ac9122d8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/unknown-field-lossy.expected.messages.json",
+      "sha256": "e175cc9495779c272845ddc54a1c4d528a6f7c7cc677555865af40d84de9923f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/unknown-field-lossy.meta.json",
+      "sha256": "482be000321f47b9ba4dc34f5c84728fd0aa93f8d67249674b26c2e0894f3ba1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/unknown-field-lossy.request.json",
+      "sha256": "c6753096f2401e4de6260307db3ed39939c0cbe7de3d9fa3017c7649eebd22ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/unsupported-n-400.cases.json",
+      "sha256": "b3fda1baed15d2aa120d9c5ecfb334d78261b538fc727555ed1b151ec2ddd055"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/unsupported-n-400.meta.json",
+      "sha256": "3987cf12f1e41672a763e8ac7c3b4959fdfa79ade2ea41774d6163b191e88ad0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/user-to-metadata-user-id.expected.messages.json",
+      "sha256": "937e775bd0a65879b9c7be3362d1273fe7546733a9f509656db061afbcba2366"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/user-to-metadata-user-id.meta.json",
+      "sha256": "c3eb0acfd9fb1ecf33f363a458f9ee1ac46d758eb2ff3937a1303c4e3d9870c0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToMessages/user-to-metadata-user-id.request.json",
+      "sha256": "fcf5fc39183cbfbfa6a3275bcab8543e55b34f8b9e63ee940c7d3b58b944cbb6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/image-data-url.expected.responses.json",
+      "sha256": "a5b9a9c669a3dc813164eaa310b4d8d85373dcec168d490ed8a340a1a5111337"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/image-data-url.meta.json",
+      "sha256": "d2a02e83705a3dfab5f9c72248f4b2eeeb12f90e959f48bcd45a6c8f258fb3eb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/image-data-url.request.json",
+      "sha256": "00ee7b1a9f1f162d607f2f7da60b7ad1c5d2f1c21330fbc554a926c37be79c5f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/image-remote-url-400.error.json",
+      "sha256": "8687452027ee4d6679297c40a147033914e65f3c5eeeca77b368e7b1cc9a6da8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/image-remote-url-400.meta.json",
+      "sha256": "b4de95d6509b93610c035310518f289ae562b92c3bcb7686e5ac20266c5b2ad7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/image-remote-url-400.request.json",
+      "sha256": "6b2c470b4a7587719e0706ac69434e08d73f545d80fc90e07d3aeb0c08390e13"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-assistant-function-call-upgraded.effects.json",
+      "sha256": "7776dbb5c6a24ea0b8cda0a6d58ae6af72fe1638bc2ce10bbef7dcb502b5b290"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-assistant-function-call-upgraded.expected.responses.json",
+      "sha256": "cea9f7fa7fce4638fefa3935f117bdeb8e2ac74d27e741ae50ce6fb338f60d30"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-assistant-function-call-upgraded.meta.json",
+      "sha256": "1d5e1c9f12ec2ab253b2e5a7b9f5ccccb61a001e0b1bc0ad7595c74959999894"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-assistant-function-call-upgraded.request.json",
+      "sha256": "0c4cba53c6ad54c38d8d9f4d6a9be9f981c55e545186e40d2573b5a328c78026"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-functions-upgraded.effects.json",
+      "sha256": "38abc5ee8ed54338178a8d8bf4f8e927c2fe1768d6e512795865e61abf8666de"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-functions-upgraded.expected.responses.json",
+      "sha256": "06cdefdf6120c736649e888170a08040bbd72759d2020d13d5b18c3466fb25dc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-functions-upgraded.meta.json",
+      "sha256": "c136c45aebafd05230da58ce0c8b256642f8e662b6492a5a865ab625577e788a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-functions-upgraded.request.json",
+      "sha256": "8c3c226cdf3c785827ba8bdd05cb4513bc6e8a109b0270c7927ffc7d1716f23d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-max-tokens-upgraded.effects.json",
+      "sha256": "22c65d3e51103c24f9dcc95f6c91d3ce15dc8806a3a8528dc2ef19f64d10c8b2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-max-tokens-upgraded.expected.responses.json",
+      "sha256": "e003e30d26d1180feddaf17dd54a6b435a5a81ed100341afd72dfc0d7c4be81e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-max-tokens-upgraded.meta.json",
+      "sha256": "f0ce26be83e291e0c6a7b42a77ab740c9a84b4c581f81774e36bae5b2ff88ca4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-max-tokens-upgraded.request.json",
+      "sha256": "a44f8d28c30fbf2ea34821b8a636fd62503aa4314d4c87d6278ef7830e401d74"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-role-function-upgraded.effects.json",
+      "sha256": "5cd8fc48fa7b0c1bf1b8702763bc9fb0e3da31146c6201f282f326fddad689fe"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-role-function-upgraded.expected.responses.json",
+      "sha256": "c73f8e74274575547c8f1efb2e2a73ee2cd60c6cbeebab9824ec6d6f1cc0b56c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-role-function-upgraded.meta.json",
+      "sha256": "30f50e2913f61042ce458a4e2bfc65a220e4aec7afa44124d8a3a33711e3333b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/legacy-role-function-upgraded.request.json",
+      "sha256": "3f04917cba037d92e5d1d1e928eaab7f4b1058639e416a72a3c9ba94e65abb3c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/max-completion-tokens-absent.expected.responses.json",
+      "sha256": "6da5acfc8e5e6249d43f18caae32c30d9cc86b1bf72244b28afb6851f6030f47"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/max-completion-tokens-absent.meta.json",
+      "sha256": "0ef4776c170e1ae66c0860a69b09bdd725c3d7481f42c93f229c2263f5b93bc4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/max-completion-tokens-absent.request.json",
+      "sha256": "5a0ea3dbab3044ebe68e9e477fcaaf015ed0b8b397c4319b07992341e88a1944"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/max-completion-tokens-to-max-output-tokens.expected.responses.json",
+      "sha256": "489f910e9683f85bf1851fa4af1666d7e54478dbd94e7593fd62e1f1bb6fb832"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/max-completion-tokens-to-max-output-tokens.meta.json",
+      "sha256": "399534268c4282930d3f34893fa663c2fcdb4d3b854a80c7fc84786580e7d032"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/max-completion-tokens-to-max-output-tokens.request.json",
+      "sha256": "9e6a07a3c98cf8afccedce76de4512216122563497b7b0171591cbcadf939edb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/minimal-text.expected.responses.json",
+      "sha256": "6da5acfc8e5e6249d43f18caae32c30d9cc86b1bf72244b28afb6851f6030f47"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/minimal-text.meta.json",
+      "sha256": "9e31d1c26995b5ebb1c418eeeea4bb6822256925568dc731d9967518904b7181"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/minimal-text.request.json",
+      "sha256": "5a0ea3dbab3044ebe68e9e477fcaaf015ed0b8b397c4319b07992341e88a1944"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/n-400.error.json",
+      "sha256": "221bfbb47064088f5b8f8c01583e0251f5aa8098d177ab72a25dde7258792913"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/n-400.meta.json",
+      "sha256": "9a0ae6b3fa81f14836818e88ded2c676fd5c5e748e908b88e77b2ad491df3a90"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/n-400.request.json",
+      "sha256": "4b6e36de9ad44388789455989396ac460cb5d1c61c916029fdb1b66ccd45ad66"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/neutral-sampling-values-dropped.effects.json",
+      "sha256": "e1ed7bb49fd09f1640c7e844e5f909a3d3a53c9729b023b238f0e2ae3030421c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/neutral-sampling-values-dropped.expected.responses.json",
+      "sha256": "6da5acfc8e5e6249d43f18caae32c30d9cc86b1bf72244b28afb6851f6030f47"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/neutral-sampling-values-dropped.meta.json",
+      "sha256": "a3d46d6727f988d355f8ac25407561d5de74f1963a53492486966ba4263affe8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/neutral-sampling-values-dropped.request.json",
+      "sha256": "c1254ab05ed5892dbd165e01437f24809dffab707b5a2a18fc3dab9c75e80799"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/parallel-tool-calls.expected.responses.json",
+      "sha256": "ddf8f8b4f90780d7a0fe9fe226a0bb9f86be6d17fbf763b693e8bb7ebbea4b7c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/parallel-tool-calls.meta.json",
+      "sha256": "370e153993275a513f0dc61ffb6620af502eaa0e0ad0efcc963687b5cdb5ff79"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/parallel-tool-calls.request.json",
+      "sha256": "9c1d5dce5176a867b1322ce41ae1a9e5a9c8323903e754dd95ae5dcc28d544ab"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/penalties-logprobs-logit-bias-seed-400.cases.json",
+      "sha256": "a1b09ecd3ef2cdfd8d50aa3dfd9adb7be48e6dc50e81d706c973a67976d8d88e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/penalties-logprobs-logit-bias-seed-400.meta.json",
+      "sha256": "c09201543e67e4412008fc2a559b3b889c72f0645cbc6fecd55a718ce65310b6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/reasoning-effort.expected.responses.json",
+      "sha256": "74dfd45171aad767eda0c1f7125bde09ed48d1976ff99ff5ae5fe6946dd386ff"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/reasoning-effort.meta.json",
+      "sha256": "3cbf122214665857b22aabc9110af5cbd01806707ed957614ee7b284bc06eeff"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/reasoning-effort.request.json",
+      "sha256": "1ad6a184fa54dd349891f95629c148d1afbf09b349cf229f478ba2e9e357cfa1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response-format-description-strict.expected.responses.json",
+      "sha256": "13037b90276e868bed54783545f08d640b86f1762241edc585d04ff9279bcd83"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response-format-description-strict.meta.json",
+      "sha256": "cde9c42bd809aa62a84ef778ad4e503abeaffed0b53eb06bffc111501479cabb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response-format-description-strict.request.json",
+      "sha256": "4478d49a5100c565a27bd6b326d93a779ee4ee2c2eb7ac9765487949389fa3fd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response-format-json-object.expected.responses.json",
+      "sha256": "7ae4f8a59fe9a5219f940224fbec29c85fb76409f1c30ca050ac3324b3e7feba"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response-format-json-object.meta.json",
+      "sha256": "75f3ad235339401465f909362e8703ef396924504fb01d3474f301fe01726cf1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response-format-json-object.request.json",
+      "sha256": "4cca0c6288e87b8867e9f66139e97e26da2da1340463a79395319848ed55414e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response-format-json-schema.expected.responses.json",
+      "sha256": "9c3cb29946dd5a41759487312a25ee96cac60fdaa8097ed2ea4cf3734285e2a7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response-format-json-schema.meta.json",
+      "sha256": "0852203a4ed5af21a6312644aa8cad1281043f07e3a4c0bf5b77ed824e2250a1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response-format-json-schema.request.json",
+      "sha256": "e2aba44ff94a5e3d4ec34c8cb7d385b82910626abef1e76bbd7d298b93d9511c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/envelope-fields.expected.chat.json",
+      "sha256": "5eb3715c3a496b7cbf0a4543586964d4c9159770721d2b5e636960d3c231089c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/envelope-fields.meta.json",
+      "sha256": "e1c6d7ddb8586ca82857279e55f2ecc993ba48a1559edfc1db3b7f55cf8b0113"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/envelope-fields.upstream.json",
+      "sha256": "18a86f38db71596ee77373ccd584836ba0f9ccbd50677d71f823db212ed09fc9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-content-filter.expected.chat.json",
+      "sha256": "5dd2263647792cf038c31e6c29f5bc901fcebf82dba8681e0a336ad78bd56d2a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-content-filter.meta.json",
+      "sha256": "59d500873ab3d5ffb2618c5b2b0d3afb7e785f846ad3a9a02e5fe0bd3ffd5f71"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-content-filter.upstream.json",
+      "sha256": "7ec8753bf8b42db7f2925ffe24c32bfd1d66d5986f95f022bada4fe8b610b07f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-failed-error.expected.error.json",
+      "sha256": "cabf4fec0e7ce8b97dba2b08039fd6cbc879afa28e396def5201429b711f5b33"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-failed-error.meta.json",
+      "sha256": "ddc1b14ad95a43b5ea302561a5f3232ef55bc3f34b108a71406092704376516f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-failed-error.upstream.json",
+      "sha256": "3dd55efda2ee57d9ef1ab7df0846d01da7e6593b1e39f9440e3d68742575d5c8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-length.expected.chat.json",
+      "sha256": "4693c4fc23dc863cf10d6b493af662b692fa02e8999378587d66a74bae4f0b2c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-length.meta.json",
+      "sha256": "46fc21034a3332ccf6467c887547c57ceaeb72dd41b7e0d2fcaeb52f4afa4c90"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-length.upstream.json",
+      "sha256": "2046ce4ac478513925d497178b0f17bfb09923c982a72764be09f74a03df455b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-stop.expected.chat.json",
+      "sha256": "092a6ee080c749967f95795d04684c67ef9238ae40a84957a71bee550aac209b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-stop.meta.json",
+      "sha256": "e25f72e5d5e9bcd40e826d93c2d48de386dbe85590407de8b9d65bb48a3c8bbd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-stop.upstream.json",
+      "sha256": "ba58c321b764834757ef8e55bcd8baf3faae20169860e591588af2d2bdbea583"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-tool-calls.expected.chat.json",
+      "sha256": "99508c121327ac2c9511a5e7b38861c38cf477fc44a72d72517257697ae5299b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-tool-calls.meta.json",
+      "sha256": "424e8c1d62db19e4f7f3d70bd77e583ca16905f578fc84200312979537bc7b57"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/finish-tool-calls.upstream.json",
+      "sha256": "bb2573279e524bedd76374251dfb134ce909d5f32b02999e2a4092cf60e831f3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-reasoning-text.expected.chat.json",
+      "sha256": "cda48f55a08ad1cf4c25261f87b36b9bc4f8ac90b31f1c8dda3b99f56f2fea3a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-reasoning-text.meta.json",
+      "sha256": "843afa0a2cd7ae19140f1da6d29cf5a13b4d6e3bc7c255e01037ce96a3fb0493"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-reasoning-text.upstream.json",
+      "sha256": "14ee9dba346b6f4482e89a71c8bcc0b16c2be3fa7695230143dd441f6eb253f5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-refusal.expected.chat.json",
+      "sha256": "74f9a858b0dc1cd7417491a3792fa293f9a6c983b7f681fb5451a6b96f54c5b7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-refusal.meta.json",
+      "sha256": "f8a915cf0043a53bd323f312860ce06ad80f7816c31aee0e554312102fa81a4d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-refusal.upstream.json",
+      "sha256": "423df6aac3ba9a9b1cb9832c3e29df7052df302d890876b3587ec4e79b477ccd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-text.expected.chat.json",
+      "sha256": "a14018b258694c6b7b3617f8b1ccda7ba9955bc56f28b0dbf10038602fad9675"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-text.meta.json",
+      "sha256": "60ce73594057d2ebb02b36aae291d7abbefed241f9a4145a1a77a2d4068c8d1e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-text.upstream.json",
+      "sha256": "9997d72d395b679e41ddaf13ca11ec91d1b796eaff49c84f1fe4e8963cd0e9ad"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-tool-calls.expected.chat.json",
+      "sha256": "66334ba04826ac71e54263c1559265bbbba0405246487fee7fd3fe8b1dd588ae"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-tool-calls.meta.json",
+      "sha256": "31c1e986810231d407312683a6eb51fd5f6bd075f0eb635dae91185387fcdebf"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/non-stream-tool-calls.upstream.json",
+      "sha256": "6a4d4af9de2930f679321d58cfc41779aa105df20b0b59ff1e8c3e0e5c0cee24"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/upstream-invalid-json-500.expected.error.json",
+      "sha256": "13f0722c059d553f866b9c4a98ed715d471c9195836da0253882ec92b3ad4354"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/upstream-invalid-json-500.meta.json",
+      "sha256": "1ff4fe1825d93691fa16b1b2825836a1958ff333f22f0b384fd609353ffcab27"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/upstream-invalid-json-500.upstream.json",
+      "sha256": "360641d773f58b012de6b173544de4170a01435caed95bf67d81deb348ce9de1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/usage-mapping.expected.chat.json",
+      "sha256": "9e0301c4ac5e83ed61f2e7b44c7ff40fb9b7714063cee5911e28a24626b21ce6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/usage-mapping.meta.json",
+      "sha256": "5d343834fab3d593dd20189392402f9d0852507ea173b8a5816114b6e65419e5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/response/usage-mapping.upstream.json",
+      "sha256": "f8d2648bca32c1335232e80df6124db88a339ed450cbfc6b56122edb2ce891f6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stop-400.error.json",
+      "sha256": "d32085cb8b7f12c50f58169d4d011665de6a21ef57c19120de95b6c014157525"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stop-400.meta.json",
+      "sha256": "bf29ed37555bee72bb3ba20cfb543876d0ac4431763c09c25f773ce296a8a732"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stop-400.request.json",
+      "sha256": "7db858e5a33f93d02e9edfaa79ff0a8c68d746305f3a1e8dce9a485d99834e8d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-done-marker.expected.chat.sse",
+      "sha256": "61f9c5c1b204af15f55594446e7d95b9244c8c521d135c905d9804da28d21d50"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-done-marker.meta.json",
+      "sha256": "90e8fa28e6fe54915b73483fc2ec51f3aa67991acc9821824651793d04f9b94e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-done-marker.upstream.sse",
+      "sha256": "b8cc01ed6d8655bdd97cb3e6578dd7ad324773ff21da8de17bdbf3f761bb6781"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-failed-error.expected.error.sse",
+      "sha256": "63d0141baf19f1b782fbaadda2b55182a640d051c0473fd0a49237aabe1d4191"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-failed-error.meta.json",
+      "sha256": "2490706feb0bbb53ccd4e5cb242b7608f472cf6c3274930f0424b2922136a702"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-failed-error.upstream.sse",
+      "sha256": "09f5c4c7d97795bf79ba1112ffd47eef06b86c987d941b755b984c9e758e598e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-keepalive-ignored.expected.chat.sse",
+      "sha256": "61f9c5c1b204af15f55594446e7d95b9244c8c521d135c905d9804da28d21d50"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-keepalive-ignored.meta.json",
+      "sha256": "89bbd7bff476da74f12ccaf915db0abe8073c45afb0ec09aec0945f0a58a2358"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-keepalive-ignored.upstream.sse",
+      "sha256": "c2eb304537d58b61c052fa71a611f5d6115781ab381587984e6b85adcc455259"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-length-incomplete.expected.chat.sse",
+      "sha256": "f0f2e804a0ed153fbf5e2cd942f46d4cd6c1705d536d3b785b9df9e51885f863"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-length-incomplete.meta.json",
+      "sha256": "04983b6e0605209783dc3b928680610dcd1281296bde04fcfd56ad12a5002760"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-length-incomplete.upstream.sse",
+      "sha256": "2ef8c5cfd96db42d43e7b09eeacaae3e01445ba7f380c05831d18a338e340976"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-reasoning-deltas.expected.chat.sse",
+      "sha256": "69462fb0af0fb708d10aad2c9e60e952db05a2101d6a2011276b23c4d7dce5b2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-reasoning-deltas.meta.json",
+      "sha256": "8663068593721fbd3fbfa5f1b31964abf5b9789ec3c7fe8640647841bc2fcdc6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-reasoning-deltas.upstream.sse",
+      "sha256": "7bcc3af3052567a8d35df8afbcba3b48e583a1124f58f19e7d83a9b692053042"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-refusal-delta.expected.chat.sse",
+      "sha256": "fa83190a50e886cf022681d8fa15ba396f5ed528ce3696fbeac63b609349118e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-refusal-delta.meta.json",
+      "sha256": "330580ea4a1c9fe60a531c4cda35da417d9ea30d2f28681f2434c60c4f6c4dd4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-refusal-delta.upstream.sse",
+      "sha256": "19f883c28ae9abe2561f4ebcfd2037c3b9bdd708adac0f63d30e7cae866777c8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-text-deltas.expected.chat.sse",
+      "sha256": "d90d7cc1a910b6b0187e575e76bfa692553899d8ac23556e2afbbee762aa4ac9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-text-deltas.meta.json",
+      "sha256": "52965b219d1fcc36cd76fb7d979619a293ff097ecf44870da53b6f8322c5d51b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-text-deltas.upstream.sse",
+      "sha256": "8be649de7d015f921f3e4f875ad889f253a95a7348e9c3677464a6d29c3fee64"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-tool-args.expected.chat.sse",
+      "sha256": "e3c7b4f8cd493d303d3a8331f1fec6f89c5c77bc1ebe4b0c45747c5c443da036"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-tool-args.meta.json",
+      "sha256": "da366af093afab101bc0651c78edc41e38fedff242073da900b946af9ccd6e5e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-tool-args.upstream.sse",
+      "sha256": "d8b557cb5dc5b7e948a4219811adadd879e7814bd3770d7aaadfb05efbab3f3e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-upstream-error.expected.error.sse",
+      "sha256": "bcee51f74c24142dba056939641ed7f1a16d669b8d14adedd7d60d365edadbfe"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-upstream-error.meta.json",
+      "sha256": "1b0d9709942f48c22d8f7fb6ee38cfeb0487457c92ed158266c7e532331d0b8f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-upstream-error.upstream.sse",
+      "sha256": "f5151e07219c3437e692c4a68e4e25b6feb1d03bd11f536a2cbcbb523b716ccc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-usage-tail.expected.chat.sse",
+      "sha256": "9124ab0b2be62b9c999ba5c8f15d797c6096a623f77789ba74082aa8511bb191"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-usage-tail.meta.json",
+      "sha256": "3bf76826865deac91c96020d07bb69a9cd915a8ccf7b7eb0b2faf441c0b3bb03"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/stream/stream-usage-tail.upstream.sse",
+      "sha256": "816615f081b6089b2f54b313cb241b3b27a5297ee3d5a545da56154b2e49eae7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/system-developer-user-assistant.effects.json",
+      "sha256": "45c633000f1e58551d59f012fc6eb69fa290fa538269a691f4356bd92d624e31"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/system-developer-user-assistant.expected.responses.json",
+      "sha256": "cbefc37ebcb863c4d45028bfb2e20880ef0cb896ca5d3a36c4c2da1ad9427bab"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/system-developer-user-assistant.meta.json",
+      "sha256": "b7a7f17eab79212031c1f52a8cdae6f6368fe37ede755e6596531e397ed63bd3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/system-developer-user-assistant.request.json",
+      "sha256": "c99ae9c09f1157866faeb96cac4d428e262d888c03ec17f2793b6ece7186ac76"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/temperature-top-p.expected.responses.json",
+      "sha256": "40a48e2206e114e186e135f12c3bff526a02deead26cb96878b950b9ad413fea"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/temperature-top-p.meta.json",
+      "sha256": "e9d531d8bc2b45c5c0f821a7b540e634d50161aaccdbee45fe6f6d2985924238"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/temperature-top-p.request.json",
+      "sha256": "de6f2c95125a835a739a5a5a1505b72e3f1e6da6bf33078c9673dc05e5918d6b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-calling-function-tools.expected.responses.json",
+      "sha256": "4fd7601549869f3a51478387f52740be1169d71ab49c012ae74182935e4ebc0b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-calling-function-tools.meta.json",
+      "sha256": "8ede22aab652ca41d00e18f7d51ab7fcda109f9d01263154bb746686466dd4d3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-calling-function-tools.request.json",
+      "sha256": "176c011b5e96973382ed9bacb119fdfaa69d050fbc6057c10a7fe5fcd61dfecb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-choice-named.expected.responses.json",
+      "sha256": "9a25396afdaa7511f2f1c1805d0551978229a58628a302f5e915e5ac600522c5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-choice-named.meta.json",
+      "sha256": "2a344a55bca2f22f5ac4ab7c25c5645f8ef90e716441235f97f705fd58a0b84e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-choice-named.request.json",
+      "sha256": "89d5ee7dfbf545d334e3d8d6424f91fa2692586d1df97d84e56643be1169b4e7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-choice-none.expected.responses.json",
+      "sha256": "51485de64326cb22858a3c038e89719b6a78751a017a6594fd5cde0bd66e69a0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-choice-none.meta.json",
+      "sha256": "641362714d4ce508e65c7f6f86279205c2afe454bd5a5f40a70178f7f68f3452"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-choice-none.request.json",
+      "sha256": "98eedbee3ce48a4ddff27eac04ce2e0b9931516b571083a33f009563b3ca3698"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-choice-required.expected.responses.json",
+      "sha256": "8f94f7037ddbb92155bf72c3d9342ed19fd40241bc85c0f7b9a50364b7e4bd42"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-choice-required.meta.json",
+      "sha256": "ad8d236406c443d28d4a1d9f0c731fe4c94b8165b0a7b6216e08a811cd1ceb37"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-choice-required.request.json",
+      "sha256": "7486d6a77f83752013e3c4daba0f9a9511bc7b2f02f5514b31734a78bd589bd5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-result-and-tool-call-history.expected.responses.json",
+      "sha256": "ddc384d8c159202c6a761f7bd494200b8d6f7a2c2cf84f43663b6d8274f239ff"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-result-and-tool-call-history.meta.json",
+      "sha256": "b9d9fb43dee96f079e24b8b29bdaef40ede64bb2048709a4ec2c74e9ea34c1aa"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/tool-result-and-tool-call-history.request.json",
+      "sha256": "1dfedaf820d32d2d77d9392894f6cc2a75af5ae49e5cb88f6f271fb7dd1be442"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/unknown-field-lossy-counted.effects.json",
+      "sha256": "b4837a64dfe55174a95e1b6e72a0cf178962f866ed19327f252049009c2ca607"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/unknown-field-lossy-counted.expected.responses.json",
+      "sha256": "6da5acfc8e5e6249d43f18caae32c30d9cc86b1bf72244b28afb6851f6030f47"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/unknown-field-lossy-counted.meta.json",
+      "sha256": "df8cc272e8750174df277256673af770a11504a0d50d7d2f64621c412c76a2d3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/unknown-field-lossy-counted.request.json",
+      "sha256": "f52aa51f10df84511c511f690b5367b1852eb630b80053b51777514d80a59dd6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/user-and-metadata.expected.responses.json",
+      "sha256": "244cf56cd097f83fe7fd6640c72a30040dd03a148096822d8279c4e645b2fefd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/user-and-metadata.meta.json",
+      "sha256": "b0d2b098783beeb5fe86389e06ae62c69cc1d972e9a10bcbb2a86e57a01eaadd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ChatToResponses/user-and-metadata.request.json",
+      "sha256": "1b2c6b1905053af201cff11d68fed4458c0af73b5778bf8af7e7b007cd3db31e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/custom-tool-alias.expected.messages.json",
+      "sha256": "03d39b673beff0ad2090d458fb74d1038773fa4b8d1ee38566bd483e2b2af3a9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/custom-tool-alias.meta.json",
+      "sha256": "ca09e9d07980005cc865d646381c4569f25aa495b26ab62276241590fd06d421"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/custom-tool-alias.request.json",
+      "sha256": "3e0ae8497769726ad369d32ca15456e38b3a45a12a575e946d10f68789d242c1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/hosted-item-400.error.json",
+      "sha256": "bc9aa8ce411afd14954e9301a460d69aa7d608c747748e3a6e3e02b38638b8d0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/hosted-item-400.meta.json",
+      "sha256": "394a710ca571fd997a8cc31e700d23df068e27c9353dee0a2aeb9c60dac711bf"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/hosted-item-400.request.json",
+      "sha256": "4862cdf8564b75b1d5f2b553ec8ad87c61b1f3e1a79787cd873fa2fefb81559a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/image-data-url.expected.messages.json",
+      "sha256": "b7ee252a1d6fabb0c992da3e61cfdb13113afecde360dfe7eeca41cea57bc595"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/image-data-url.meta.json",
+      "sha256": "1faa40011dadb781030fe434f3fae82032d5f850b51e90c8bf9d1fac72e373be"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/image-data-url.request.json",
+      "sha256": "1f4ffa90e16ee76894f4e705cd3f8d8dd34eeb2c8d7cbb6a6e07d98026f3d377"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/image-http-url-400.error.json",
+      "sha256": "79277d79da2c5c2ed49f4fc6b58553ab85e79275ba0c7dcce9fe7d0e58fa2ceb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/image-http-url-400.meta.json",
+      "sha256": "4b4e4f96de30f5bbe329452b96ad48a2e237417a3244e96a60c63a0ba109ee4f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/image-http-url-400.request.json",
+      "sha256": "ea7cb1e6c087b5262a5e4e7b0cb9b713a47c83a35d1e28f82d42ef97b1f876c1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/instructions-system.expected.messages.json",
+      "sha256": "5731ab91450c69dc13867a8583bbef522fae1cf6239a06df837651655a970c6a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/instructions-system.meta.json",
+      "sha256": "6074a57d774516a7d900532d6445c3ce67927fe701818d7435e8b76bd421f57a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/instructions-system.request.json",
+      "sha256": "627eb0b4b0b886976a73b3aef8746441b9b74dfe95b58d2771e150924d380f9d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/lossy-fields-counted.effects.json",
+      "sha256": "ac275c4d6500a5608ec530259be81216c9eef2aadcae2487fe009882d2b88be9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/lossy-fields-counted.expected.messages.json",
+      "sha256": "90f587ff15574bd09fdf0d69a260ea7f54cf7205a8ea5571eda6bb43614718a5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/lossy-fields-counted.meta.json",
+      "sha256": "9984b6b693a506759a4440f54b9f3c1929e1c2af9e4e2d7fdb1a6f4c005cb4da"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/lossy-fields-counted.request.json",
+      "sha256": "c89c881b9d39a1e00828cbe3d93ce8960addfc247f27432aa75376700fa06980"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/max-output-tokens-absent-default.expected.messages.json",
+      "sha256": "e175cc9495779c272845ddc54a1c4d528a6f7c7cc677555865af40d84de9923f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/max-output-tokens-absent-default.meta.json",
+      "sha256": "8e831de6021ffc724b25b85868557f1410b6552b59c6775fe288bd26f99dd509"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/max-output-tokens-absent-default.request.json",
+      "sha256": "e6e5d88625b999f7e76d8b71f199103a782ea15d4bd74417c8960b905d33bf0d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/max-output-tokens-to-max-tokens.expected.messages.json",
+      "sha256": "ef8c61165573affab39978ddd06109203c4d9525970c202a19bd19e588156e1a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/max-output-tokens-to-max-tokens.meta.json",
+      "sha256": "51712bb4fce10479eb44e04d7f91384b21e5eb6bf87bc47736c6f5170a2c4d70"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/max-output-tokens-to-max-tokens.request.json",
+      "sha256": "633c5b3dc8bff3cacba94257f0d2061ef76c6bd6c421122df2916aac256952e8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/minimal-text.expected.messages.json",
+      "sha256": "464cb2272a4125579d223e902f7d37bc0aafdef2488e7aefceba55de844a99d0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/minimal-text.meta.json",
+      "sha256": "d9addda99f7a7dc68d6039a18996344cab68f0925a5e3ca42de2ae9b257f0218"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/minimal-text.request.json",
+      "sha256": "d4ba3e187be493840b27ea883c4c2f8a029968fe0c5b4b074ec466ef682a2b1c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/parallel-tool-calls.effects.json",
+      "sha256": "f8e6b5aa820697562136d41a92881d360e2068a3054ef1bfce6345a064bed8b4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/parallel-tool-calls.expected.messages.json",
+      "sha256": "60f3b466688aeb64a080222ecfb05bc8f8afd714c7ca37f533f9f85db6d67949"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/parallel-tool-calls.meta.json",
+      "sha256": "179c4e23ff930b2aea886ce81969db0ce0e9048f84f364fdce6a2777349ae044"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/parallel-tool-calls.request.json",
+      "sha256": "955e9794829740b843eb67b9e2bfdac7e3ed12f6ca8263287634e7b0125abfb9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/prompt-cache-retention-400.error.json",
+      "sha256": "eb9edb9fa6c824790187b4a7b4fe8501507ed8741a6105855b22bef4e20f9501"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/prompt-cache-retention-400.meta.json",
+      "sha256": "563ce867329c91ae5c19d126c38e43550b79ebebd24547d5b26b3096378243e6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/prompt-cache-retention-400.request.json",
+      "sha256": "067c2dd9cdb2ba0c4a1cca66186df624c7d82d7fa37752a2f89a5c397547bdec"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/reasoning-effort.expected.messages.json",
+      "sha256": "90f587ff15574bd09fdf0d69a260ea7f54cf7205a8ea5571eda6bb43614718a5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/reasoning-effort.meta.json",
+      "sha256": "98fbc1e5459a409fa56d66cff96c983c5ff64a74076349fcbef252d0234d5e61"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/reasoning-effort.request.json",
+      "sha256": "9fa372c86463434fb166390107921d0354242b6a1dfb61292fa600383c28a651"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response-format-json-object-400.error.json",
+      "sha256": "67b69869f7b6bf17a339cc25753a3f498e8716d5781489afa96b0d9684407a97"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response-format-json-object-400.meta.json",
+      "sha256": "576a4aa1897a6d42675259636ef670d45d2ecb679eb741781f7fed0ac67835f4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response-format-json-object-400.request.json",
+      "sha256": "2a54baaca3839eb6e43cca6670c07b167ae50a353fb3a5b0fee067bfe7d44a6d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response-format-json-schema.expected.messages.json",
+      "sha256": "2534fa825b0d21d5f976fd88955aa976c47be42743295683f310ac58cd0ed10a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response-format-json-schema.meta.json",
+      "sha256": "b8885cfe297d0f66fdd34c5a016dd8ebad803d0bbd1c043e4bc7f22e5be128f5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response-format-json-schema.request.json",
+      "sha256": "e3051865aecd3fb410767ea7e54b56f6b94351f23fc60ff0a4d0385c80993543"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/non-stream-text.expected.responses.json",
+      "sha256": "98fb54207e884c8addff30eca21b2c60257bfb097f8eeec1b37e5a2bf299d1bd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/non-stream-text.meta.json",
+      "sha256": "1873ff0f998d052361dcb4cdb87cd9008a3dc4e50e5afb99c17809d07ec4214b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/non-stream-text.upstream.json",
+      "sha256": "6c1cfa4b1f134fffe984840c2f35daa89d6540df763bdf374d5d6e2404066d65"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/non-stream-thinking.expected.responses.json",
+      "sha256": "7fc33af66f31cf816f0ae9a2af82abe071704325779b1cf105bdb5cbbfe0a6b8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/non-stream-thinking.meta.json",
+      "sha256": "2cdcc00e9c77952f4801b9cd761f1715501ea9d3a6df7a21d52b2378af19fdf2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/non-stream-thinking.upstream.json",
+      "sha256": "60ac453f0f462b9588816cc65f814af5d8175f69b5b0da9552a54d96bbc6ce35"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/non-stream-tool-call.expected.responses.json",
+      "sha256": "324b4e929a6044a17b1269c448f3ea7dbfc309a34cbc68b67081f9a13847f1b5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/non-stream-tool-call.meta.json",
+      "sha256": "2bb68dabce09c4cd7a72bb1fd8630fe9d5e16c80abf5c54f745965be42086b7c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/non-stream-tool-call.upstream.json",
+      "sha256": "b65549f15dd95b40faef1897744d9ba567bd1c730db28caada9fdf048fc53e40"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/stop-reasons.cases.json",
+      "sha256": "39c690d31413aab52087e1ad9c572155b5513907ed3d3954541296d1a75da109"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/stop-reasons.meta.json",
+      "sha256": "d6a91e46aff1329e7995bd2cc7e84a2987bba243199766ed0872a441ecc8464f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/usage-mapping.expected.responses.json",
+      "sha256": "1f2470d66ab0e34236bfcdc5eb526afdcf8eca1df3706c02b29ef6419d68e3f4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/usage-mapping.meta.json",
+      "sha256": "136c5c73b76fb8a540c032a1d5f66a2d25c8c176900a812e6d294dbd36a116f1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/response/usage-mapping.upstream.json",
+      "sha256": "0a78443dc9848a8ca9ae8e7d1fc362772bb1b4243463085f671a02715710dacd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/store-not-false-400.cases.json",
+      "sha256": "52fbb2559c68ed49d0a66bde6826e93fe5c3244e7433bdc4afb1e69735256639"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/store-not-false-400.meta.json",
+      "sha256": "7f9e42d6e0fddad7d90363d02b41def9007a894b71291a322fed5eecf5594491"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-error.expected.responses.sse",
+      "sha256": "1ca48618cf81a807c87c7d5e4222bb3a048c25328a29d938c4781dd60d859583"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-error.meta.json",
+      "sha256": "3e192540d778bd6c752955782ba294f6e6713ebbb5f2d8cf2b37d2e0ce59a0c7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-error.upstream.sse",
+      "sha256": "24fbd60d9be118d9df8e11a9b4889cd6ccb0eeb011fd3f73a58075a56b75db47"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-text.expected.responses.sse",
+      "sha256": "40b7c46d49cfae451da6c82f6989cdcc268fedacae5081f9caa1bba6616881b5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-text.meta.json",
+      "sha256": "01d3773004560262c1c3059cf11488bcdd3545cfb69cf0332e5df6cd26c3bb07"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-text.upstream.sse",
+      "sha256": "08a89a291a10e3479b9e3fc1fc22e8d705890e70b41dcede50175a07d81b40f6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-thinking.expected.responses.sse",
+      "sha256": "d277621ec3da82d053f4ed93411c62d2f92464625395d56937c5c88d1a8ec55a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-thinking.meta.json",
+      "sha256": "c6b13707c33a4c09fbd6cae29d7304834ed64ffc33f112e77be0da5b73b512ac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-thinking.upstream.sse",
+      "sha256": "fbd6841be36840c9485b16d3e023595aac03458647499fd94882bf21aadc6bbd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-tool-use.expected.responses.sse",
+      "sha256": "8a66da68e9b61f315c33cc5386e873b572ed9a7915f604bf076af60bc55e2560"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-tool-use.meta.json",
+      "sha256": "24cb23abaf214f98054fe11e3ea36b5a26c8706c82ca78c10abf7766e1b09ec1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-tool-use.upstream.sse",
+      "sha256": "90845eeeb48d6624fbbd472fbe48c54797bbceda747f256eb7fe08348c24fab0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-usage-stop.expected.responses.sse",
+      "sha256": "aeb25fe7064eb18995ad934ab9dd709accfceb2f3177384c530eb4b77c993622"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-usage-stop.meta.json",
+      "sha256": "a2c5b2a8a1d7410a249afe75c2cf6b27760dd0f634b92e57e9c4973f35282837"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/stream/stream-usage-stop.upstream.sse",
+      "sha256": "9179931ff00e087907ba5f72620f3eb8886a213ed61f1282b6f00e933d1292ba"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-calling-tools.effects.json",
+      "sha256": "f8e6b5aa820697562136d41a92881d360e2068a3054ef1bfce6345a064bed8b4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-calling-tools.expected.messages.json",
+      "sha256": "6e7ccd672eac48ec81dd614896930adacbdc8781e4b6de6f5803244d2a8f01a9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-calling-tools.meta.json",
+      "sha256": "603766fcfd242137b24ffd3fb689478dcb8ff64554e7c9afcb352d89c6a870e1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-calling-tools.request.json",
+      "sha256": "d74641dfe783c6dbae07a080306ca88155ebba72da5cc4405c42442ef3ab8d7b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-choice-mapping.cases.json",
+      "sha256": "361e20d5df57a57a393b8b97754af3104d4de0e5e9a04d370a29351fda905609"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-choice-mapping.meta.json",
+      "sha256": "fd5065ce9844d42b6b980f76ca5dc46a300b7bf740137a2f49205a80fe268af0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-namespace-alias.effects.json",
+      "sha256": "f8e6b5aa820697562136d41a92881d360e2068a3054ef1bfce6345a064bed8b4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-namespace-alias.expected.messages.json",
+      "sha256": "4c48004ddc57fd572e4fd01d60a17b73d59bf11b5aab31ffba1674f725615126"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-namespace-alias.meta.json",
+      "sha256": "d687be086def75997151cf76e2e2657ff9a20453d188326ccda75cd72318ea13"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-namespace-alias.request.json",
+      "sha256": "de8d87df356d920855fc47dd2e23bbb0e700415d1660be6b1d89b18ed368a74a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-result-history.effects.json",
+      "sha256": "f8e6b5aa820697562136d41a92881d360e2068a3054ef1bfce6345a064bed8b4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-result-history.expected.messages.json",
+      "sha256": "aad0d75022f0cd016ba70fa5b6a887c9bdb8730051d2434840e51d0068409960"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-result-history.meta.json",
+      "sha256": "c8157848a741ecaeaaabad42570fbe6b050c4cd7679b284af746f88b3ccf81f7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-result-history.request.json",
+      "sha256": "e580f02750781cfcee206056ca88ade9cc2764ce7cf3427ca407036b07a33dac"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-strict-400.error.json",
+      "sha256": "469f661057aac2f832e831c7edeff6553232c1a585058e1b2cd69f9baf01dcf8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-strict-400.meta.json",
+      "sha256": "b29b0ef8b8e084169adfcd30c42b2266ba5212b01b2539c602f88de99e5e78e3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/tool-strict-400.request.json",
+      "sha256": "f90f454538ccb3511c44a7e2ca013795d4e7c4ffa77f8798ae716a5eb8e12af4"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/unknown-field-400.error.json",
+      "sha256": "bd1689e5a6d835641ed031c3621cf225533f9d528172b499e39ed9945c017cfb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/unknown-field-400.meta.json",
+      "sha256": "a1aab3d76def39c3aad28dcb7080bdb1b8c99ca07cc56d66ef41a14d0b7a0570"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/ResponsesToMessages/unknown-field-400.request.json",
+      "sha256": "32063064656ad39eb14eff996675dec393cbdf3b214b2d5f23a94696e54f9728"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Selection/config-cases.json",
+      "sha256": "9dfa8f085da39bdde12a6f49fd8155c45fc9b46611990de0e50cb5d891d5a583"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/chat-to-messages-nonstream.expected.chat.json",
+      "sha256": "00685fa644df9b2233e9bb5358d4715151d2a290e2ec57b6c137eac1f67de565"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/chat-to-messages-nonstream.upstream.json",
+      "sha256": "41f3a47ece2336f5d0a21461504701690801ee1841ca02ff0637bf471647f602"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/chat-to-messages-stream.expected.chat.sse",
+      "sha256": "d7fa23b8c34faaab14053b353f94aa5cb6c8287adffa7a6b16c504005a1ddf46"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/chat-to-messages-stream.upstream.sse",
+      "sha256": "7bd9032a732ed7ac9d2dce103343d74834422043915197db33fda644be983156"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/chat-to-responses-nonstream.expected.chat.json",
+      "sha256": "7ffe62fef4fa5fa0a97a22ede782805e255bae7b358ab2f51aa416f093181f02"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/chat-to-responses-nonstream.upstream.json",
+      "sha256": "9ec858fbf1c2fb0a44d7945c73ae727c3aa3b86b8e1204c7b6818ca6abad9c82"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/chat-to-responses-stream.expected.chat.sse",
+      "sha256": "32bf76cf338a2903e05ad43b8d5578ac79f6881fc0cbd8cc8dffed8abeed2a21"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/chat-to-responses-stream.upstream.sse",
+      "sha256": "3cc7bc490af2fcfc9152c85e2e1271171ee7c9d94fdacfcf72bff7fe0cc3af01"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-chat-nonstream.expected.responses.json",
+      "sha256": "cc802412b39888922abe827643c88b92a49bce7555f939e71b1457968c6b1a1b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-chat-nonstream.upstream.json",
+      "sha256": "2a21b8ff6e9b3e90278e5ffe9d2959e0db99ee0ee354d98d5d762074e1bca75e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-chat-stream.expected.responses.sse",
+      "sha256": "71b5d60069f2ace9bdc46821ec1f6613579ba8be43d396e50749713699e356da"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-chat-stream.upstream.sse",
+      "sha256": "b2acef9ddade5a3bcc9cc4efcb3373fcd30dcbe0988d56615118a579ffce63a6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-messages-nonstream.expected.responses.json",
+      "sha256": "0d046074b67ac709010ea136f2801ed5143ebb1af9c17798599b3bbc06081485"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-messages-nonstream.upstream.json",
+      "sha256": "41f3a47ece2336f5d0a21461504701690801ee1841ca02ff0637bf471647f602"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-messages-stream.expected.responses.sse",
+      "sha256": "3f9de4ae89d2f0394c6ab6b0ebf97f5d7a0deca55a961942afe8be4845925912"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/CrossWire/Usage/responses-to-messages-stream.upstream.sse",
+      "sha256": "67f899294c01eed01091c653b09aa7859819aa7031e2a1c55760b4775ec05eb2"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-messages-minimal.expected.json",
+      "sha256": "50bfba631769ce1b977ef88e26c74dc0e1600d44f69181ce5b3e6b80c268afbf"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-messages-minimal.meta.json",
+      "sha256": "30d8622547329d4c212a122ae1d100e891c4a1d7dfcc8fa6314573be572f28c0"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-messages-minimal.request.json",
+      "sha256": "5f1365afa19001e11fd2dc32a861a0813f54c0a4e4971755b016c7ee645a8236"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-messages-stream.expected.json",
+      "sha256": "16851f4949336c9526a5764adf648264f9f14f068988829fac044e6c884d9686"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-messages-stream.meta.json",
+      "sha256": "4f9007edc3f8f94bf08d6631be0784e5dc74ad4ad27e942effe1b05a23056a90"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-messages-stream.request.json",
+      "sha256": "0301989172e880b163e844d8d222934311862bb5b655a08d68e7396961116ee6"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-messages-tool.expected.json",
+      "sha256": "0aa60dc01977612a7d5ad32a3ee1b7834f53b5b70f97bbc6822aad5079ae97b0"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-messages-tool.meta.json",
+      "sha256": "30d8622547329d4c212a122ae1d100e891c4a1d7dfcc8fa6314573be572f28c0"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-messages-tool.request.json",
+      "sha256": "2c79e49c4d43fcc17c55fe396ae93c42ed4df029e252fa37fea5ab9484d7092e"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-minimal.expected.json",
+      "sha256": "6ff613922777d49a01297f68b2d27be87d8288bbd51f99667f73f0dbdb951947"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-minimal.meta.json",
+      "sha256": "30d8622547329d4c212a122ae1d100e891c4a1d7dfcc8fa6314573be572f28c0"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-minimal.request.json",
+      "sha256": "5a0ea3dbab3044ebe68e9e477fcaaf015ed0b8b397c4319b07992341e88a1944"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-stream.expected.json",
+      "sha256": "416e48c62e549a886c905b222cb9422806f011142d0f84047915cb0efcbd3612"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-stream.meta.json",
+      "sha256": "4f9007edc3f8f94bf08d6631be0784e5dc74ad4ad27e942effe1b05a23056a90"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-stream.request.json",
+      "sha256": "d6640ec67cc3192f63cce6b8fad87024acda9353fb77521c3f90a46e6f0089e1"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-tool.expected.json",
+      "sha256": "3e6ba354fe5892312d231813a4f92313373b6666e738dd2678cdde17f0ccc185"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-tool.meta.json",
+      "sha256": "30d8622547329d4c212a122ae1d100e891c4a1d7dfcc8fa6314573be572f28c0"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/chat-to-responses-tool.request.json",
+      "sha256": "6a4498e5a572afafb0b6ec8ec39b4269db1f1a6dd84cbb14a0c8d6c3f63e81d8"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/fallback-different-wire.expected.json",
+      "sha256": "61d173639c7f66c4c28ea7ff35c7e8907cbf45885284e7a512fec3d6dd1dbede"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/fallback-different-wire.meta.json",
+      "sha256": "5f50cb89b257660f4c73182d855c1ceca2b3d8b05cf715dcc350b4467b2c678a"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/fallback-different-wire.request.json",
+      "sha256": "5a0ea3dbab3044ebe68e9e477fcaaf015ed0b8b397c4319b07992341e88a1944"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/fallback-same-wire.expected.json",
+      "sha256": "cc5dcfd3e5c3431b2e3cfa8424691204e92ee6f4988b21638d2e68f052e51c7c"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/fallback-same-wire.meta.json",
+      "sha256": "81222b1017a74d16653cf81f02c8fcdaa8bcbb678daa7b60437143bf311503bc"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/fallback-same-wire.request.json",
+      "sha256": "5a0ea3dbab3044ebe68e9e477fcaaf015ed0b8b397c4319b07992341e88a1944"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-minimal.expected.json",
+      "sha256": "a9207be8f49ab796db1628eab9be18806ab139fea30615480b5c106ab3a99df4"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-minimal.meta.json",
+      "sha256": "c55f59de9abb7d017bf2461be89d6eadd1525c3ec291c1ca71c1d4b13c31ac36"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-minimal.request.json",
+      "sha256": "00ba8c9aae1d0a0f513169c784bc561c3a6a56d3bb7041c1fa26f04dc3a7aeca"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-stream.expected.json",
+      "sha256": "bd1c69f2822b879cbc53d74390ca21a45d4dc4b5b3a2d86e8c213f86de6bb69b"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-stream.meta.json",
+      "sha256": "20fc0ec26693711135ce8cf443b36a0d9618fa279f51953db8dc2d74ecf9afd6"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-stream.request.json",
+      "sha256": "0ea6e2719b93f5dd598f9d935dd1b25a64e2dcb03658d6add4f39eac575925c1"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-tool.expected.json",
+      "sha256": "4bc5d8ffdf5dc7ffb10ed6e634c7b4849aa0d8712901a915930ad126604fd2f3"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-tool.meta.json",
+      "sha256": "c55f59de9abb7d017bf2461be89d6eadd1525c3ec291c1ca71c1d4b13c31ac36"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/responses-to-messages-tool.request.json",
+      "sha256": "351322f7915e9d46d8666d07a758dfec27352dbca39cba56e8a39e3fa95588ae"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/ReachOff/chat-messages-only.expected.json",
+      "sha256": "ef34e615842ee1d56808aaf0494b9ae462e6d3baeda3d99a70cd39a08ade613a"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/ReachOff/chat-messages-only.meta.json",
+      "sha256": "7a215eb047e90eed73200c0c08eaf8d6df8dbb558320265920b76e1d8a968a9c"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/ReachOff/chat-messages-only.request.json",
+      "sha256": "83fe8f3e41d4d5b968da801d3f05057e8f9e4a3b113f2cec24f9b1ecd46526a8"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/ReachOff/chat-responses-only.expected.json",
+      "sha256": "469264be646cf7eac87678c131885c28ab3076a0c5db9170549fd8788fd4c4bb"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/ReachOff/chat-responses-only.meta.json",
+      "sha256": "7a215eb047e90eed73200c0c08eaf8d6df8dbb558320265920b76e1d8a968a9c"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/ReachOff/chat-responses-only.request.json",
+      "sha256": "5a0ea3dbab3044ebe68e9e477fcaaf015ed0b8b397c4319b07992341e88a1944"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/ReachOff/responses-messages-only.expected.json",
+      "sha256": "9781ea5cea69337d2adfdf33d7ba85a61008eab9360ed9a002b548ffcdec0db3"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/ReachOff/responses-messages-only.meta.json",
+      "sha256": "743b896e9ac3d219f79be789b14dba08606584266d71e49760886a13b12b3bd4"
+    },
+    {
+      "path": "tests/Ghcp.HostTests/Fixtures/CrossWire/ReachOff/responses-messages-only.request.json",
+      "sha256": "77a6ae761f51404737608885170225d2c48fd0e24f87a8bbf2e9afe24570e3cb"
+    }
+  ]
+}

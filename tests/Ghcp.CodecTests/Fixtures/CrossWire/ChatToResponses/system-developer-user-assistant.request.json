@@ -1,0 +1,21 @@
+{
+  "model": "mock-responses-only",
+  "messages": [
+    {
+      "role": "system",
+      "content": "sys"
+    },
+    {
+      "role": "developer",
+      "content": "dev"
+    },
+    {
+      "role": "user",
+      "content": "hi"
+    },
+    {
+      "role": "assistant",
+      "content": "yo"
+    }
+  ]
+}

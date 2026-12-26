@@ -1,0 +1,1 @@
+{"status":400,"type":"translation_error","code":"unsupported_responses_field","message":"payload.custom_payload_key is not supported by the Responses-to-Messages bridge."}

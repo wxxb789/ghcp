@@ -42,7 +42,8 @@ public static partial class OpenAiResponsesRequestDecoder
         string resolvedModel,
         CopilotRequestContext clientContext,
         bool useFunctionApplyPatch,
-        string? effectiveEffort = null)
+        string? effectiveEffort = null,
+        OpenAiResponsesTranslationTarget target = OpenAiResponsesTranslationTarget.Chat)
     {
         ArgumentNullException.ThrowIfNull(lease);
         ArgumentNullException.ThrowIfNull(facts);
@@ -55,7 +56,17 @@ public static partial class OpenAiResponsesRequestDecoder
 
         JsonRewriteNode root = facts.Root;
         var effects = new List<string>();
-        return DecodeCore(lease, root, facts, profile, resolvedModel, clientContext, useFunctionApplyPatch, effectiveEffort, effects);
+        return DecodeCore(
+            lease,
+            root,
+            facts,
+            profile,
+            resolvedModel,
+            clientContext,
+            useFunctionApplyPatch,
+            effectiveEffort,
+            effects,
+            target);
     }
 
     private static OpenAiResponsesBridgeDecoded DecodeCore(
@@ -67,7 +78,8 @@ public static partial class OpenAiResponsesRequestDecoder
         CopilotRequestContext clientContext,
         bool useFunctionApplyPatch,
         string? effectiveEffort,
-        List<string> effects)
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
         _ = lease;
         SubagentMarkerPayload? marker = null;
@@ -75,15 +87,19 @@ public static partial class OpenAiResponsesRequestDecoder
         PreparedInput input = PrepareInput(root, ref marker);
         string? modelId = resolvedModel;
 
-        ValidatePayloadIntent(root, effects);
+        ValidatePayloadIntent(root, effects, target);
 
-        ParsedTools parsedTools = ParseToolDeclarations(root, profile, modelId, useFunctionApplyPatch, effects);
-        List<ParsedItem> items = ParseInputItems(input, facts, ref marker, effects);
+        ParsedTools parsedTools = ParseToolDeclarations(root, profile, modelId, useFunctionApplyPatch, effects, target);
+        List<ParsedItem> items = ParseInputItems(input, facts, ref marker, effects, target);
         AddHistoricalDescriptors(items, parsedTools.ByKey);
-        ValidateModelCapabilities(root, profile, modelId, parsedTools, items);
+        if (target != OpenAiResponsesTranslationTarget.Messages)
+        {
+            ValidateModelCapabilities(root, profile, modelId, parsedTools, items);
+        }
+
         AliasRegistry aliases = CreateAliasRegistry(parsedTools.ByKey);
         ToolChoiceResult toolChoice = TranslateToolChoice(
-            root.FindProperty("tool_choice"), parsedTools.ByKey, aliases, useFunctionApplyPatch);
+            root.FindProperty("tool_choice"), parsedTools.ByKey, aliases, useFunctionApplyPatch, target);
         ConversationTurn[] turns = BuildTurns(instructions, items, aliases, parsedTools.ByKey);
 
         string? effort = effectiveEffort;
@@ -98,7 +114,7 @@ public static partial class OpenAiResponsesRequestDecoder
             }
         }
 
-        ConversationOutputFormat? outputFormat = ResponseFormatFor(root, profile, modelId);
+        ConversationOutputFormat? outputFormat = ResponseFormatFor(root, profile, modelId, target);
 
         double? maxOutputTokens = ResolveMaxOutputTokens(root, profile);
         bool? stream = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.True } ? true
@@ -205,12 +221,19 @@ public static partial class OpenAiResponsesRequestDecoder
         return buffer.WrittenSpan.ToArray();
     }
 
-    private static void ValidatePayloadIntent(JsonRewriteNode root, List<string> effects)
+    private static void ValidatePayloadIntent(
+        JsonRewriteNode root,
+        List<string> effects,
+        OpenAiResponsesTranslationTarget target)
     {
-        AssertKnownKeys(root, PayloadKeys, "payload");
+        AssertKnownKeys(root, PayloadKeys, "payload", target);
         if (root.FindProperty("background") is { Kind: JsonRewriteNodeKind.True })
         {
-            throw TranslationFail("unsupported_background", "background=true is not supported by the Chat bridge.");
+            throw TranslationFail(
+                "unsupported_background",
+                target == OpenAiResponsesTranslationTarget.Messages
+                    ? "background=true is not supported by the Messages bridge."
+                    : "background=true is not supported by the Chat bridge.");
         }
 
         if (IsTruthy(root.FindProperty("conversation")) || IsTruthy(root.FindProperty("previous_response_id")))
@@ -222,7 +245,11 @@ public static partial class OpenAiResponsesRequestDecoder
 
         if (IsTruthy(root.FindProperty("prompt")))
         {
-            throw TranslationFail("unsupported_prompt", "Server-side prompt templates are not resolved by the Chat bridge.");
+            throw TranslationFail(
+                "unsupported_prompt",
+                target == OpenAiResponsesTranslationTarget.Messages
+                    ? "Server-side prompt templates are not resolved by the Messages bridge."
+                    : "Server-side prompt templates are not resolved by the Chat bridge.");
         }
 
         RejectNonNull(root, "max_tool_calls", "unsupported_max_tool_calls", "max_tool_calls has no Chat Completions equivalent.");
@@ -309,7 +336,7 @@ public static partial class OpenAiResponsesRequestDecoder
                 throw TranslationFail("unsupported_responses_field", "text must be an object when provided.");
             }
 
-            AssertKnownKeys(text, TextKeys, "text");
+            AssertKnownKeys(text, TextKeys, "text", target);
             if (IsNonNull(text.FindProperty("verbosity")))
             {
                 effects.Add("lossy_text_verbosity");
@@ -326,7 +353,11 @@ public static partial class OpenAiResponsesRequestDecoder
         }
     }
 
-    private static ConversationOutputFormat? ResponseFormatFor(JsonRewriteNode root, ModelProfile model, string modelId)
+    private static ConversationOutputFormat? ResponseFormatFor(
+        JsonRewriteNode root,
+        ModelProfile model,
+        string modelId,
+        OpenAiResponsesTranslationTarget target)
     {
         JsonRewriteNode? text = root.FindProperty("text");
         if (text is not { Kind: JsonRewriteNodeKind.ObjectValue })
@@ -346,7 +377,7 @@ public static partial class OpenAiResponsesRequestDecoder
         }
 
         string type = RequiredString(format.FindProperty("type"), "text.format.type");
-        AssertKnownKeys(format, type == "json_schema" ? JsonSchemaKeys : SimpleFormatKeys, "text.format");
+        AssertKnownKeys(format, type == "json_schema" ? JsonSchemaKeys : SimpleFormatKeys, "text.format", target);
         if (type == "text")
         {
             return new ConversationOutputFormat.TextFormat();
@@ -359,7 +390,11 @@ public static partial class OpenAiResponsesRequestDecoder
 
         if (type != "json_schema")
         {
-            throw TranslationFail("unsupported_structured_output", $"text.format.type={type} is not supported by Chat.");
+            throw TranslationFail(
+                "unsupported_structured_output",
+                target == OpenAiResponsesTranslationTarget.Messages
+                    ? $"text.format.type={type} is not supported by Messages."
+                    : $"text.format.type={type} is not supported by Chat.");
         }
 
         if (model.AdvertisesStructuredOutputs != true)
@@ -559,7 +594,11 @@ public static partial class OpenAiResponsesRequestDecoder
         return node.TryGetString(out string? value) ? value ?? string.Empty : string.Empty;
     }
 
-    internal static void AssertKnownKeys(JsonRewriteNode value, HashSet<string> keys, string path)
+    internal static void AssertKnownKeys(
+        JsonRewriteNode value,
+        HashSet<string> keys,
+        string path,
+        OpenAiResponsesTranslationTarget target = OpenAiResponsesTranslationTarget.Chat)
     {
         if (value.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -572,7 +611,9 @@ public static partial class OpenAiResponsesRequestDecoder
             {
                 throw TranslationFail(
                     "unsupported_responses_field",
-                    $"{path}.{property.Name} is not supported by the Responses-to-Chat bridge.");
+                    target == OpenAiResponsesTranslationTarget.Messages
+                        ? $"{path}.{property.Name} is not supported by the Responses-to-Messages bridge."
+                        : $"{path}.{property.Name} is not supported by the Responses-to-Chat bridge.");
             }
         }
     }

@@ -1,0 +1,10 @@
+{
+  "model": "messages-target",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "reasoning_effort": "high"
+}

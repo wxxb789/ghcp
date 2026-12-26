@@ -2,7 +2,7 @@
   {
     "file": "generate-responses-bridge.ts",
     "kind": "reference",
-    "sha256": "8fe3caad3ab44ba459f8634bd9580abae117282bc24af46c8e7dcc9d42786ee8",
+    "sha256": "526ba32791d5bcf9356b7e40ae4e154d09fca4d6603fd6275b910dee44870c83",
     "imports": [
       "./bridge-request-cases",
       "./oracle-run",
@@ -31,12 +31,14 @@
       "counters.get",
       "counters.set",
       "createServer",
+      "crossWireReachDeltaCells.push",
       "customTool",
       "decisionFromPath",
       "doneChunk",
       "emptyChoices",
       "exchange",
       "fnTool",
+      "ghcpDelta",
       "hostCase",
       "join",
       "model",

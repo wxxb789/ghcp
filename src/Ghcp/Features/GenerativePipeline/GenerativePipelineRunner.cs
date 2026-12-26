@@ -40,6 +40,7 @@ public sealed partial class GenerativePipelineRunner
     private readonly OverloadFallbackMap _overloadFallbacks;
     private readonly bool _useFunctionApplyPatch;
     private readonly bool _responsesChatCompletionsFallback;
+    private readonly bool _crossWireReach;
 
     public GenerativePipelineRunner(
         AccountRuntimeAccessor accessor,
@@ -56,6 +57,7 @@ public sealed partial class GenerativePipelineRunner
         _overloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty;
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
         _responsesChatCompletionsFallback = shapingOptions?.ResponsesChatCompletionsFallback ?? false;
+        _crossWireReach = shapingOptions?.CrossWireReach ?? true;
     }
 
     public Task<PatchOutcome?> ExecuteAsync(
@@ -193,6 +195,7 @@ public sealed partial class GenerativePipelineRunner
 
                 var served = await TryDispatchFallbackAsync(
                     active,
+                    plan.Selection,
                     request,
                     target,
                     context,
@@ -229,6 +232,7 @@ public sealed partial class GenerativePipelineRunner
                     clientProtocol,
                     plan.Output,
                     plan.BridgeContext,
+                    plan.ChatContext,
                     exchange,
                     response,
                     effects,
@@ -241,6 +245,7 @@ public sealed partial class GenerativePipelineRunner
                     clientProtocol,
                     plan.Output,
                     plan.BridgeContext,
+                    plan.ChatContext,
                     exchange,
                     response,
                     effects,
@@ -343,20 +348,32 @@ public sealed partial class GenerativePipelineRunner
         ModelResolutionResult resolution,
         HttpContext context,
         CopilotRequestContext clientContext,
-        RequestBufferLease lease)
+        RequestBufferLease lease,
+        bool enableCrossWireReach = true)
     {
         var profile = new ModelProfile(resolution.Model, resolution.Reason);
         SelectedWire selection = WireSelector.Select(
             request.Protocol,
             request.Facts,
             profile,
-            new WireSelectionOptions(_responsesChatCompletionsFallback));
+            new WireSelectionOptions(
+                _responsesChatCompletionsFallback,
+                DisableCrossWireReach: !_crossWireReach || !enableCrossWireReach));
         switch (request.ProtocolFacts)
         {
             case OpenAiChatRequestFacts chatFacts:
                 if (selection.Rejection is { } chatRejection)
                 {
                     throw new ProxyErrorException(chatRejection);
+                }
+
+                if (selection.Decision.Tier == PassthroughTier.Translated)
+                {
+                    return selection.Decision.Wire == UpstreamWire.CopilotResponses
+                        ? PrepareTranslatedChatResponses(
+                            chatFacts, resolution, profile, clientContext, lease, selection)
+                        : PrepareTranslatedChatMessages(
+                            chatFacts, resolution, profile, clientContext, lease, selection);
                 }
 
                 CopilotChatPatchPlan chat = ChatWire.BuildPassthrough(chatFacts, resolution, clientContext);
@@ -367,6 +384,7 @@ public sealed partial class GenerativePipelineRunner
                     selection,
                     "Failed to create chat completions",
                     GenerationOutput.Passthrough,
+                    null,
                     null,
                     null);
             case AnthropicMessagesRequestFacts messagesFacts:
@@ -402,6 +420,7 @@ public sealed partial class GenerativePipelineRunner
                     "Failed to create messages",
                     GenerationOutput.Passthrough,
                     null,
+                    null,
                     null);
             case OpenAiResponsesRequestFacts responsesFacts:
                 if (selection.Rejection is null
@@ -424,7 +443,32 @@ public sealed partial class GenerativePipelineRunner
                         "Failed to create chat completions",
                         GenerationOutput.TranslatedResponsesBridge,
                         bridge.Encoded.Body,
-                        bridge.Context);
+                        bridge.Context,
+                        null);
+                }
+
+                if (selection.Rejection is null
+                    && selection.Decision.Tier == PassthroughTier.Translated
+                    && selection.Decision.Wire == UpstreamWire.CopilotMessages)
+                {
+                    ResponsesMessagesEncoded bridge = ResponsesMessagesRequest.Encode(
+                        ResponsesClient,
+                        lease,
+                        responsesFacts,
+                        profile,
+                        resolution,
+                        clientContext,
+                        _useFunctionApplyPatch);
+                    return new(
+                        [],
+                        bridge.Encoded.Headers,
+                        bridge.Effects,
+                        selection,
+                        "Failed to create messages",
+                        GenerationOutput.TranslatedResponsesMessages,
+                        bridge.Encoded.Body,
+                        bridge.Context,
+                        null);
                 }
 
                 CopilotResponsesPatchPlan responses = ResponsesWire.BuildPassthrough(
@@ -444,6 +488,7 @@ public sealed partial class GenerativePipelineRunner
                     selection,
                     "Failed to create responses",
                     GenerationOutput.Passthrough,
+                    null,
                     null,
                     null);
             default:
@@ -479,6 +524,7 @@ public sealed partial class GenerativePipelineRunner
             "Failed to create chat completions",
             GenerationOutput.TranslatedMessages,
             encoded.Body,
+            null,
             null);
     }
 
@@ -518,7 +564,88 @@ public sealed partial class GenerativePipelineRunner
             "Failed to create responses",
             GenerationOutput.TranslatedMessagesResponses,
             encoded.Body,
+            null,
             null);
+    }
+
+    private static GenerationPlan PrepareTranslatedChatResponses(
+        OpenAiChatRequestFacts facts,
+        ModelResolutionResult resolution,
+        ModelProfile profile,
+        CopilotRequestContext clientContext,
+        RequestBufferLease lease,
+        SelectedWire selection)
+    {
+        OpenAiChatDecoded decoded;
+        CopilotResponsesEncodedRequest encoded;
+        CopilotResponsesPatchPlan plan;
+        try
+        {
+            decoded = ChatClient.Decode(
+                lease,
+                facts,
+                profile,
+                resolution.ResolvedModel,
+                clientContext,
+                UpstreamWire.CopilotResponses);
+            encoded = ResponsesWire.Encode(decoded.Request, profile);
+            plan = ResponsesWire.BuildTranslated(encoded.Facts, profile, clientContext);
+        }
+        catch (ConversationTranslationException exception)
+        {
+            throw new ProxyErrorException(
+                ChatClient.MapTranslationFailure(exception, UpstreamWire.CopilotResponses));
+        }
+
+        return new(
+            plan.RequestOps,
+            plan.Headers,
+            [.. decoded.Effects, .. encoded.Effects, .. plan.Effects],
+            selection,
+            "Failed to create responses",
+            GenerationOutput.TranslatedChatResponses,
+            encoded.Body,
+            null,
+            new OpenAiChatResponseContext(decoded.Request.Streaming.IncludeUsage));
+    }
+
+    private static GenerationPlan PrepareTranslatedChatMessages(
+        OpenAiChatRequestFacts facts,
+        ModelResolutionResult resolution,
+        ModelProfile profile,
+        CopilotRequestContext clientContext,
+        RequestBufferLease lease,
+        SelectedWire selection)
+    {
+        OpenAiChatDecoded decoded;
+        CopilotMessagesEncodedRequest encoded;
+        try
+        {
+            decoded = ChatClient.Decode(
+                lease,
+                facts,
+                profile,
+                resolution.ResolvedModel,
+                clientContext,
+                UpstreamWire.CopilotMessages);
+            encoded = MessagesWire.Encode(decoded.Request, profile);
+        }
+        catch (ConversationTranslationException exception)
+        {
+            throw new ProxyErrorException(
+                ChatClient.MapTranslationFailure(exception, UpstreamWire.CopilotMessages));
+        }
+
+        return new(
+            [],
+            encoded.Headers,
+            [.. decoded.Effects, .. encoded.Effects],
+            selection,
+            "Failed to create messages",
+            GenerationOutput.TranslatedChatMessages,
+            encoded.Body,
+            null,
+            new OpenAiChatResponseContext(decoded.Request.Streaming.IncludeUsage));
     }
 
     private static ReadOnlyMemory<byte> Encode(
@@ -644,6 +771,9 @@ public sealed partial class GenerativePipelineRunner
         TranslatedMessages,
         TranslatedMessagesResponses,
         TranslatedResponsesBridge,
+        TranslatedChatResponses,
+        TranslatedChatMessages,
+        TranslatedResponsesMessages,
     }
 
     private readonly record struct GenerationRequest(
@@ -664,7 +794,8 @@ public sealed partial class GenerativePipelineRunner
         string DefaultError,
         GenerationOutput Output,
         ReadOnlyMemory<byte>? PreEncodedBody,
-        OpenAiResponsesBridgeContext? BridgeContext);
+        OpenAiResponsesBridgeContext? BridgeContext,
+        OpenAiChatResponseContext? ChatContext);
 
     private PipelineActiveRuntime Capture()
     {

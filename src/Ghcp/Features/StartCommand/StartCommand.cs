@@ -401,6 +401,7 @@ public static class StartCommand
             Manual = options.Manual.Value,
             UseFunctionApplyPatch = options.File.EffectiveUseFunctionApplyPatch,
             ResponsesChatCompletionsFallback = options.File.EffectiveResponsesChatCompletionsFallback,
+            CrossWireReach = options.File.EffectiveCrossWireReach,
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,

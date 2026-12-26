@@ -1,0 +1,1 @@
+{"status":400,"type":"translation_error","code":"unsupported_structured_output","message":"Chat response_format cannot be represented on the Messages execution path."}
