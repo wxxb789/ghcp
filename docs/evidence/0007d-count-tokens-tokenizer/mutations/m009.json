@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "838e17b713a8e924161bfc19fdb23ab07e761e17",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/MessagesCountTokensTests/* --report-trx --report-trx-filename m009.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
+  "line": 107,
+  "old": "        long total = (long)scaled + parameters.CalibratedBuiltinTokens;",
+  "new": "        long total = (long)Math.Floor(((inputTokens + outputTokens + parameters.CalibratedBuiltinTokens) * TokenCountFamilyTable.Factor(family)) + 0.5);"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenCounter.cs",
+  "line": 107
+ }
+}

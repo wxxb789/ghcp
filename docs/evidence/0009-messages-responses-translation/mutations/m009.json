@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "e3b69ccfffbb4fbd80e3a344da48fe88ea3a2fce",
+  "command": "dotnet fsi build.fsx self-test --filter source-literal-guard.clean --json docs/evidence/0009-messages-responses-translation/mutations/m009.red.json",
+  "mutation": {
+    "path": ".harness/analyzers/SourceRules.fs",
+    "line": 347,
+    "old": "               \"IOutboundConversationWire\", \"CopilotResponsesWire\" |]",
+    "new": "               \"IOutboundConversationWire\", \"CopilotChatWire\" |]"
+  },
+  "restored": {
+    "path": ".harness/analyzers/SourceRules.fs",
+    "line": 347
+  }
+}

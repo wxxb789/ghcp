@@ -147,4 +147,43 @@ public static partial class MockEndpointMap
 
         return streaming;
     }
+
+    /// <summary>
+    /// Reads `stream` and whether the request targets one of the two translated-cell fixture models:
+    /// both Messages -> Responses smoke cases need the S6 frame set, exactly as S5 keys off its model.
+    /// </summary>
+    private static bool IsStreaming(byte[] body, out bool s6Model)
+    {
+        var reader = new Utf8JsonReader(body);
+        s6Model = false;
+
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
+        {
+            return false;
+        }
+
+        bool streaming = false;
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            if (reader.ValueTextEquals("stream"u8))
+            {
+                streaming = reader.Read() && reader.TokenType == JsonTokenType.True;
+                continue;
+            }
+
+            if (reader.ValueTextEquals("model"u8))
+            {
+                s6Model = reader.Read()
+                    && reader.TokenType == JsonTokenType.String
+                    && (reader.ValueTextEquals("mock-responses-only"u8)
+                        || reader.ValueTextEquals("mock-chat-responses"u8));
+                continue;
+            }
+
+            reader.Read();
+            reader.Skip();
+        }
+
+        return streaming;
+    }
 }

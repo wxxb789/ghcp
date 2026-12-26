@@ -1,0 +1,14 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "thinking": {
+    "type": "enabled",
+    "budget_tokens": 2048
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

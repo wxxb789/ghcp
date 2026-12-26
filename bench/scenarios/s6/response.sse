@@ -1,0 +1,36 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_fixture","model":"mock-responses-only","status":"in_progress","usage":{"input_tokens":10,"output_tokens":0}}}
+
+event: response.reasoning_summary_text.delta
+data: {"type":"response.reasoning_summary_text.delta","output_index":0,"summary_index":0,"delta":"Fixture prelude."}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":0,"item":{"type":"reasoning","id":"rs_s6","summary":[{"type":"summary_text","text":"Fixture prelude."}],"encrypted_content":"enc_s6"}}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":1,"item":{"type":"function_call","call_id":"call-s6","name":"read","arguments":""}}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","output_index":1,"delta":"{\"data\":"}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","output_index":1,"delta":"\"fixture\"}"}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":1,"item":{"type":"function_call","call_id":"call-s6","name":"read","arguments":"{\"data\":\"fixture\"}"}}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":2,"item":{"type":"message","role":"assistant","content":[]}}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":2,"content_index":0,"delta":"Calling the tool."}
+
+event: response.output_text.done
+data: {"type":"response.output_text.done","output_index":2,"content_index":0,"text":"Calling the tool."}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":2,"item":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Calling the tool."}]}}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_fixture","model":"mock-responses-only","status":"completed","output":[{"type":"reasoning","id":"rs_s6","summary":[{"type":"summary_text","text":"Fixture prelude."}],"encrypted_content":"enc_s6"},{"type":"function_call","call_id":"call-s6","name":"read","arguments":"{\"data\":\"fixture\"}"}],"usage":{"input_tokens":3100,"output_tokens":250,"input_tokens_details":{"cached_tokens":1000}}}}
+

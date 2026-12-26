@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Anthropic service_tier cannot be translated to Chat Completions.",
+    "type": "translation_error",
+    "code": "unsupported_service_tier"
+  }
+}

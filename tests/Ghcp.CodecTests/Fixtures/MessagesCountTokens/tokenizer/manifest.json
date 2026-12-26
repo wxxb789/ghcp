@@ -1,0 +1,19 @@
+{
+  "gptTokenizer": "3.4.0",
+  "call": "encode(text, { disallowedSpecial: new Set() })",
+  "encodings": [
+    "o200k_base",
+    "cl100k_base"
+  ],
+  "samples": 46,
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/o200k_base.oracle.json",
+      "sha256": "5d11185192d107d19adc433d7f9299a65c44b059fbf4fc1fc3c22d913944e9f7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/MessagesCountTokens/tokenizer/cl100k_base.oracle.json",
+      "sha256": "7666eea9a58bf482f8d3ab9ef6b19cf1883436c97547d07c7588015a0df486c5"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "model": "claude-sonnet-5.5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 200,
+  "oracleStatus": 200,
+  "deltas": [],
+  "effects": [],
+  "note": "an object enum item is JSON.stringify-ed item by item",
+  "sources": [
+    "tokenizer.ts:196-205"
+  ]
+}

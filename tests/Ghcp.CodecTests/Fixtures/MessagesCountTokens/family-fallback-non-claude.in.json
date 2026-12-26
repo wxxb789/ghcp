@@ -1,0 +1,10 @@
+{
+  "model": "claude-opus-9-9",
+  "max_tokens": 256,
+  "messages": [
+    {
+      "role": "user",
+      "content": "The quick brown fox jumps over the lazy dog while the tokenizer counts every word of this paragraph, and the family of the requested id decides the multiplier that scales the raw total."
+    }
+  ]
+}

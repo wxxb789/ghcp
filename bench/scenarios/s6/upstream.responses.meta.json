@@ -1,0 +1,6 @@
+{
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "deltas": [],
+  "upstreamCalls": 1
+}

@@ -188,17 +188,9 @@ public sealed class ErrorRouteTests
         {
             await Assert.That(CanonicalEqual(actualText, expectedText)).IsTrue()
                 .Because($"{caseName}: actual {actualText} expected {expectedText}");
-            if (deltaIds.Contains("messages-responses-pending"))
-            {
-                await Assert.That(oracle.GetProperty("status").GetInt32()).IsEqualTo(200).Because(caseName);
-                await Assert.That(upstreamCalls).IsEqualTo(0).Because(caseName);
-            }
-            else
-            {
-                await Assert.That(oracle.GetProperty("status").GetInt32()).IsEqualTo(expectedStatus).Because(caseName);
-                await Assert.That(CanonicalEqual(oracle.GetProperty("body").GetString()!, expectedText)).IsTrue()
-                    .Because(caseName);
-            }
+            await Assert.That(oracle.GetProperty("status").GetInt32()).IsEqualTo(expectedStatus).Because(caseName);
+            await Assert.That(CanonicalEqual(oracle.GetProperty("body").GetString()!, expectedText)).IsTrue()
+                .Because(caseName);
         }
 
         await Assert.That(ct.IsCancellationRequested).IsFalse();

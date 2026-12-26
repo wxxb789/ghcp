@@ -1,0 +1,22 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "search_result",
+          "source": "fixture-source",
+          "title": "Fixture title",
+          "content": [
+            {
+              "type": "text",
+              "text": "Fixture body."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+ "schema": 2,
+ "commit": "838e17b713a8e924161bfc19fdb23ab07e761e17",
+ "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --results-directory docs/evidence/0007d-count-tokens-tokenizer/mutations -- --treenode-filter /*/*/TokenizerTests/* --report-trx --report-trx-filename m015.red.trx --output detailed",
+ "mutation": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs",
+  "line": 26,
+  "old": "        Name = encoding == TokenizerEncoding.Cl100kBase ? \"cl100k_base\" : \"o200k_base\";",
+  "new": "        Name = encoding == TokenizerEncoding.Cl100kBase ? \"cl100k_base\" : \"o200k_base\"; _ = Count(\" \");"
+ },
+ "restored": {
+  "path": "src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs",
+  "line": 26
+ }
+}

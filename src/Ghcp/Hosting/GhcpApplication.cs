@@ -4,6 +4,7 @@ using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
 using Ghcp.Features.Messages;
+using Ghcp.Features.MessagesCountTokens;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.ModelsList;
@@ -105,6 +106,7 @@ public static class GhcpApplication
         builder.Services.AddSingleton<GenerativePipelineRunner>();
         builder.Services.AddSingleton<ChatCompletionsHandler>();
         builder.Services.AddSingleton<MessagesHandler>();
+        builder.Services.AddSingleton<MessagesCountTokensHandler>();
         builder.Services.AddSingleton<ResponsesHandler>();
         builder.Services.AddSingleton<ResponsesResourcesHandler>();
         builder.Services.AddSingleton<ModelsListHandler>();
@@ -201,10 +203,12 @@ public static class GhcpApplication
         string normalizedDecoded = TrimTrailingSlash(decodedPath);
         bool generativeShape = IsResponsesShape(normalizedDecoded)
             || normalizedDecoded.Equals("/v1/messages", StringComparison.OrdinalIgnoreCase)
+            || normalizedDecoded.Equals("/v1/messages/count_tokens", StringComparison.OrdinalIgnoreCase)
             || normalizedDecoded.Equals("/chat/completions", StringComparison.OrdinalIgnoreCase)
             || normalizedDecoded.Equals("/v1/chat/completions", StringComparison.OrdinalIgnoreCase)
             || IsResponsesShape(normalizedRaw)
             || normalizedRaw.Equals("/v1/messages", StringComparison.OrdinalIgnoreCase)
+            || normalizedRaw.Equals("/v1/messages/count_tokens", StringComparison.OrdinalIgnoreCase)
             || normalizedRaw.Equals("/chat/completions", StringComparison.OrdinalIgnoreCase)
             || normalizedRaw.Equals("/v1/chat/completions", StringComparison.OrdinalIgnoreCase);
         return generativeShape && !IsCanonicalGenerativeRawPath(normalizedRaw, method);
@@ -214,7 +218,7 @@ public static class GhcpApplication
         path.Length > 1 && path.EndsWith('/') ? path[..^1] : path;
 
     private static bool IsCanonicalGenerativeRawPath(string normalized, string method) =>
-        normalized is "/v1/messages" or "/chat/completions" or "/v1/chat/completions"
+        normalized is "/v1/messages" or "/v1/messages/count_tokens" or "/chat/completions" or "/v1/chat/completions"
         || IsCanonicalResponsesRawPath(normalized, method);
 
     private static bool IsCanonicalResponsesRawPath(string normalized, string method)

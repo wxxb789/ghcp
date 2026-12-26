@@ -1,0 +1,5 @@
+[
+  "Microsoft.ML.Tokenizers",
+  "Microsoft.ML.Tokenizers.Data.Cl100kBase",
+  "Microsoft.ML.Tokenizers.Data.O200kBase"
+]

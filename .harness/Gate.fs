@@ -99,6 +99,9 @@ module Gate =
           { Id = "self-test"
             Title = "Guard self-tests (fixtures, scanner, bench compare/report)"
             Group = "guards" }
+          { Id = "analyzer-memory"
+            Title = "Analyzer host peak memory within budget"
+            Group = "guards" }
           { Id = "smoke"
             Title = "AOT smoke (publish, forwards, errors)"
             Group = "tests" }
@@ -357,6 +360,19 @@ module Gate =
                     let verdict = DeprecatedFieldGuard.evaluateCaptureRun captureRun.Value
                     findings <- GuardRegistry.deprecatedFindings verdict.Scan.Findings
                     captureOutcome captureRun.Value verdict
+                | "analyzer-memory" ->
+                    // The guards and self-test above already ran every analyzer request this
+                    // invocation makes; measure that child instead of scanning a second time.
+                    let servers = AnalyzerHost.memoryReport ()
+                    let value = AnalyzerHostMemory.verdict servers
+                    let lines = AnalyzerHostMemory.describeServers servers
+
+                    if servers.IsEmpty then
+                        Skip, "no analyzer server request in this run", []
+                    elif value.Ok then
+                        Pass, AnalyzerHostMemory.describe value, lines
+                    else
+                        Fail, AnalyzerHostMemory.describe value, lines
                 | guard when List.contains guard GuardRegistry.names ->
                     let results, scope = GuardRegistry.evaluate root guard
                     findings <- results
@@ -407,6 +423,9 @@ module Gate =
         writer.WriteNumber("schema_version", 1)
         writer.WriteBoolean("ok", report.Ok)
         GuardRegistry.writeFindings writer (report.Checks |> Seq.collect (fun check -> check.Findings))
+        match AnalyzerHost.memoryReport () with
+        | [] -> ()
+        | servers -> AnalyzerHostMemory.writeJson writer servers
         writer.WriteStartArray("partial")
 
         for item in report.Partial do

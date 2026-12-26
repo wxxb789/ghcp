@@ -128,6 +128,9 @@
       "ghcp": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.ML.Tokenizers": "[3.0.0, )",
+          "Microsoft.ML.Tokenizers.Data.Cl100kBase": "[3.0.0, )",
+          "Microsoft.ML.Tokenizers.Data.O200kBase": "[3.0.0, )",
           "System.CommandLine": "[2.0.16, )",
           "System.Security.Cryptography.ProtectedData": "[11.0.1, )"
         }
@@ -136,6 +139,30 @@
         "type": "Project",
         "dependencies": {
           "TUnit.Core": "[1.94.1, )"
+        }
+      },
+      "Microsoft.ML.Tokenizers": {
+        "type": "CentralTransitive",
+        "requested": "[3.0.0, )",
+        "resolved": "3.0.0",
+        "contentHash": "0fee9Ydsd6zmq2ofM5cKeV/CzvEjzPbgwuqWyU3+imlDgbGA6DjnxTK13Gb0IyS9PPYdGphq+mILBcQvF+Z95A=="
+      },
+      "Microsoft.ML.Tokenizers.Data.Cl100kBase": {
+        "type": "CentralTransitive",
+        "requested": "[3.0.0, )",
+        "resolved": "3.0.0",
+        "contentHash": "TQ+T5fjsfyWczZ2Wgyu1GpI2EdHeu2OSAHPWArCEWiDDeGy1f85HIcYqTYP/QiF3fyVjVeVpuX6+yw/gHD7/iw==",
+        "dependencies": {
+          "Microsoft.ML.Tokenizers": "3.0.0"
+        }
+      },
+      "Microsoft.ML.Tokenizers.Data.O200kBase": {
+        "type": "CentralTransitive",
+        "requested": "[3.0.0, )",
+        "resolved": "3.0.0",
+        "contentHash": "x2+bw8YPxh81GvJnxsr+ctmENqL56o07foOWtspn8JUyhayVRf/D38YLXJcMTBVaUFSWrgydbY7I6o5Op7cmzw==",
+        "dependencies": {
+          "Microsoft.ML.Tokenizers": "3.0.0"
         }
       },
       "System.CommandLine": {

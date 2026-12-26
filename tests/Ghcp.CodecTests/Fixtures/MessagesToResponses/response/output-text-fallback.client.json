@@ -1,0 +1,18 @@
+{
+  "id": "resp_fixture",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "text",
+      "text": "Fallback."
+    }
+  ],
+  "model": "mock-responses-only",
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5
+  }
+}

@@ -101,7 +101,9 @@ public sealed class CopilotChatResponseShaper
         response.Headers.CacheControl = "no-cache";
 
         PipeReader reader = PipeReader.Create(upstreamStream, UpstreamReaderOptions);
-        var frameReader = new SseFrameReader();
+        // Both tiers of the Chat wire parse the upstream with the fetch event-stream grammar: the rule is a
+        // property of the wire, not of the tier (canonical-ir.md section 6, contract section D).
+        var frameReader = new SseFrameReader(SseFieldRule.FetchEventStream);
         using var projection = new CopilotChatStreamProjection();
         PipeWriter writer = response.BodyWriter;
         bool unprojectable = false;

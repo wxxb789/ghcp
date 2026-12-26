@@ -1,12 +1,10 @@
-import { codec, host, oracle } from './oracle-run'
-import { baseline, chat, format, jsonType, messages, model, replacement, responses, serverHarness } from './reference-server'
+import { codec, oracle } from './oracle-run'
+import { baseline, chat, format, messages, model, responses, serverHarness } from './reference-server'
 
 const run = oracle(import.meta.url)
 // Select the runtime checkout after oracle() has confirmed provenance and stubbed fetch.
 const { createServer } = await import(run.ghcProxy('src/server.ts'))
 const exchange = await serverHarness(run, () => createServer({ logRequests: false }))
-const pendingBody = { type: 'error', error: { message: 'Messages for this model are not supported until the Responses path exists (Goal 0009).', type: 'invalid_request_error', param: 'model' } }
-const pending = replacement('messages-responses-pending', pendingBody)
 const pendingModel = 'mock-responses-only'
 const catalog = [
   model('fixture-native', [messages, responses, chat], { structured_outputs: true }),
@@ -44,19 +42,9 @@ for (const [name, id, outputFormat] of commonCases) {
   const dispatch = outcome.dispatches[0]
   const ghcProxyPath = dispatch?.path ?? null
   const ghcProxyModel = dispatch ? JSON.parse(dispatch.body).model : null
-  const deltas = ghcProxyPath === responses ? [pending]
-    : name === 'family-with-native-default' ? [{ id: 'messages-family-native', patch: [] }] : []
+  const deltas = name === 'family-with-native-default' ? [{ id: 'messages-family-native', patch: [] }] : []
   messageRows.push({ name, protocol: 'messages', catalog: rowCatalog, input, oracleStatus: outcome.status, ghcProxyPath, ghcProxyModel,
-    oracleBody: JSON.parse(outcome.body), deltas, expectedStatus: ghcProxyPath === responses ? 400 : outcome.status })
-
-  if (name === 'responses-only') {
-    const base = `${host}/ErrorDialect/messages-responses-pending`
-    const upstream = { id: 'resp-fixture', object: 'response', status: 'completed', model: pendingModel, output: [], usage: { input_tokens: 0, output_tokens: 0 } }
-    run.json(`${base}.request.json`, { method: 'POST', path: '/v1/messages', headers: { 'content-type': jsonType }, body: JSON.stringify(input) })
-    run.json(`${base}.upstream.json`, { mode: 'response', status: 200, contentType: jsonType, headers: {}, body: JSON.stringify(upstream) })
-    run.json(`${base}.oracle.json`, { status: outcome.status, contentType: jsonType, headers: {}, body: outcome.body, deltas: [] })
-    run.json(`${base}.expected.json`, { status: 400, contentType: jsonType, headers: {}, body: JSON.stringify(pendingBody), deltas: [pending] })
-  }
+    oracleBody: JSON.parse(outcome.body), deltas, expectedStatus: outcome.status })
 }
 run.json(`${directory}/messages.oracle.json`, messageRows)
 

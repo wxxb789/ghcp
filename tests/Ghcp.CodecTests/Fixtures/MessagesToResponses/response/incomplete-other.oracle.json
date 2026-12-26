@@ -1,0 +1,13 @@
+{
+  "id": "resp_fixture",
+  "type": "message",
+  "role": "assistant",
+  "content": [],
+  "model": "mock-responses-only",
+  "stop_reason": null,
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5
+  }
+}

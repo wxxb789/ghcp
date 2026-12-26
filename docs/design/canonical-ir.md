@@ -42,14 +42,27 @@ M365 is a route target, not a wire: it serves the Messages and Responses wires w
 URL, credential source, header profile and gates. Targets and wires are orthogonal (`RouteTarget`
 x `UpstreamWire`), so M365 adds zero translators.
 
+The six adapter entry points the counts above rely on (`IInboundConversationAdapter` x 3 inbound,
+`IOutboundConversationWire` x 3 outbound):
+
+| Side | Type | Protocol / wire | Entry points |
+|---|---|---|---|
+| Inbound | `OpenAiChatAdapter` | OpenAI Chat | request decoder, response encoder, stream encoder, error encoder |
+| Inbound | `AnthropicMessagesAdapter` | Anthropic Messages | the same four, with the Anthropic SSE encoder (`messages-sse-multiline` framing) |
+| Inbound | `OpenAiResponsesAdapter` | OpenAI Responses | passthrough decode/encode only; the Responses IR decoder/encoder land in 0010 |
+| Outbound | `CopilotChatAdapter` | Copilot `/chat/completions` | request encoder, patch plan, JSON decoder, SSE decoder |
+| Outbound | `CopilotMessagesAdapter` | Copilot `/v1/messages` | the same four, with the Messages stream decoder |
+| Outbound | `CopilotResponsesAdapter` | Copilot `/responses` | the same four, plus `BuildTranslated`/`Encode` for the translated Messages cell (section 5) |
+
 Embeddings, images, models, token and usage have one client protocol and one upstream wire with the
 same shapes. They are explicit passthrough slices (model admission + body normalization) and do not
 use the IR.
 
 `IInboundConversationAdapter` and `IOutboundConversationWire` identify the implemented protocol
 and wire entry points. The Roslyn `adapter-count` rule requires one implementation per protocol
-or wire, including same-protocol paths that do not build an IR. Goal 0007a implements Chat and
-Messages; Responses joins the count when its adapter lands.
+or wire, including same-protocol paths that do not build an IR. 0009 completes 3 + 3 entry points
+(inbound Chat, Messages, Responses; outbound Chat, Messages, Responses); the Responses IR
+decoder/encoder land in 0010.
 
 ## 3. IR outline (`Kernel/Conversation`)
 
@@ -103,8 +116,11 @@ escapes, raw non-ASCII, and frames split across pipe segments.
 Union members carry distinct suffixes: `TextPart`, `ImagePart`, `DocumentPart`, `SearchResultPart`,
 `ToolCallPart`, `ToolResultPart`, `ReasoningPart`, `ToolAdditionPart`, `ToolRemovalPart`,
 `ToolReferencePart`; `TextFormat`, `JsonObjectFormat`, `JsonSchemaFormat`; `FunctionTool`,
-`BuiltinTool`; and stream `Event` members. Responses-only continuation, compaction, custom tools,
-and opaque carriers land with 0009; the outline below remains the target.
+`BuiltinTool`; and stream `Event` members. Opaque carriers land with 0009 as one optional `Carrier`
+on `ReasoningPart` — an Anthropic `thinking`/`redacted_thinking` and a Responses
+`reasoning`/`compaction` item are one block kind on the client boundary — so there is no separate
+`Compaction` part. Responses-only continuation and custom tools land with 0010; the outline below
+remains the target.
 
 Values rebuilt from parsed JSON (tool inputs, opaque tool results and decoded upstream tool
 arguments) use `Kernel/JsJson` for JavaScript numbers, array-index keys first, and JavaScript
@@ -118,7 +134,7 @@ string escaping. Already-validated raw slices like function schemas need no pars
 | `ModelResolver` | exact catalog id, else dash/dot normalized, else `ClaudeFamilyTable` prefix -> family default (Messages scope in 0006; all generative scopes after 0011); `ModelResolutionResult.Reason` is `Exact`, `Normalized` or `Family` |
 | `Instructions` | `ConversationPart[]` (system / developer; Responses `instructions`) with `CacheHint?` |
 | `Turns` | `ConversationTurn[]`: `Role` (User, Assistant, Tool), `Parts` |
-| `ConversationPart` (closed union) | `Text{JsonText, Citations?}`, `Image{url or base64 + media type, detail}`, `Document{source, title}`, `SearchResult{source,title,content}`, `ToolCall{CallId, Name, ArgumentsJson, Kind: Function/Custom/Builtin}`, `ToolResult{CallId, Parts, IsError}`, `Reasoning{SummaryText?, Opaque: OpaqueCarrier?}`, `Compaction{OpaqueCarrier}`, `Refusal{JsonText}`, `ToolAddition/ToolRemoval/ToolReference{Name}`; any part may carry `CacheHint` |
+| `ConversationPart` (closed union) | `Text{JsonText, Citations?}`, `Image{url or base64 + media type, detail}`, `Document{SourceType, Title?, Text?, Url?, FileId?, Data?, MediaType?}`, `SearchResult{source,title,content}`, `ToolCall{CallId, Name, ArgumentsJson, Kind: Function/Custom/Builtin}`, `ToolResult{CallId, Parts, IsError}`, `Reasoning{SummaryText?, Carrier?}`, `Refusal{JsonText}`, `ToolAddition/ToolRemoval/ToolReference{Name}`; any part may carry `CacheHint` |
 | `Tools` | `ToolDeclaration`: `Function{Name, Description, ParametersSchema: raw JSON, Strict?}`, `Custom{Name, Format}`, `Builtin{WireTag ("web_search", "x_search", "bash_20250124", ...), Raw, OriginProtocol}` |
 | `ToolChoice` | Auto, None, Required, Named(name), Allowed(names, mode); `ParallelToolCalls?` |
 | `Generation` | `MaxOutputTokens?`, `Temperature?`, `TopP?`, `TopK?`, `StopSequences[]`, `Seed?`, `N?`, `PresencePenalty?`, `FrequencyPenalty?`, `LogitBias?`, `Logprobs?`, `TopLogprobs?` |
@@ -143,18 +159,46 @@ instead of omitting the key.
 
 **ConversationStreamEvent** (readonly struct, borrowed: valid only during the callback; holders copy):
 `ResponseStarted{Id, Model, Usage?}`, `PartStarted{Index, Kind, CallId?, Name?}`,
-`TextDelta{Index, JsonText}`, `ReasoningDelta{Index, JsonText}`, `ReasoningCarrier{Index, OpaqueCarrier}`,
+`TextDelta{Index, JsonText}`, `ReasoningDelta{Index, JsonText}`, `SignatureDelta{Index, Signature}`,
 `ToolArgumentsDelta{Index, fragment}`, `CitationAdded{Index, raw}`, `PartCompleted{Index}`,
 `UsageUpdated{TokenUsage}`, `ResponseCompleted{StopReason, TokenUsage}`, `StreamFailed{ProxyError}`,
 `KeepAlive`. Builtin-tool items (`web_search_call`, `custom_tool_call`) travel as
 `OpaqueItem{WireTag, raw}` and are encodable only to the protocol they came from.
-The Responses wire's planned `ToolArgumentsWhitespaceGuard` (structural whitespace run > 20,
-in-string run > 256, as in ghc-proxy's `function-call-stream-guard.ts`) turns a runaway into
-`StreamFailed`. The translated Chat wire preserves fragments as emitted by the reference.
+The Responses wire's `ResponsesFunctionCallGuard` (structural whitespace run > 20 bytes, in-string
+run > 256 bytes, as in ghc-proxy's `function-call-stream-guard.ts`) turns a runaway into
+`StreamFailed`; `CopilotResponsesSseDecoder` runs it per tool-argument fragment, and a trip emits
+exactly one `error` frame. The translated Chat wire preserves fragments as emitted by the reference.
 
-**OpaqueCarrier**: `(OriginWire, ItemId?, EncryptedContent?, Signature?)`. Replaces ghc-proxy's
-`signature-codec` and `cm1#` compaction carrier; carriers encode into Anthropic `signature`
-strings with a versioned prefix and decode back to Responses `reasoning`/`compaction` items.
+**OpaqueCarrier**: `ConversationOpaqueCarrier{Signature, Kind (Reasoning, Compaction, Redacted),
+EncryptedContent?, ItemId?}` (`ConversationOpaqueCarrierCodec`). It reproduces ghc-proxy's
+`signature-codec` literally: reasoning encodes `<encrypted>@<id>` and decodes at the **last** `@`;
+compaction encodes `cm1#<encrypted>@<id>` and decodes at the **first** `@`; a redacted block's
+`data` is the whole payload and carries no id. A signature without a usable separator yields a
+carrier with an empty id. The kind decides replay, not the id alone: a `Redacted` carrier always
+replays, a `Reasoning` or `Compaction` carrier with an empty id never does.
+
+### Messages ⇄ Responses through the IR
+
+The translated cell is the Messages inbound adapter plus the `CopilotResponsesWire` outbound wire and
+`CopilotResponsesSseDecoder` back:
+
+- Requests: the encoder (`CopilotResponsesRequestEncoder`) emits gpt-style `input` items — `message`,
+  `reasoning` (carrier summary), `function_call`, `function_call_output` — with `instructions` for the
+  system prompt. `phase` is written by the encoder and filtered by `BuildTranslated` op 8, so the
+  pre-plan body carries it and the dispatched body never does.
+- Structured output: `output_config.format` becomes `text.format` (`{type:"json_schema",name,schema,
+  description?,strict?}`, default name `anthropic_output`); the two optional keys are carried only when
+  the client sent them.
+- Results: `reasoning`/`compaction` items become carrier signatures (`<enc>@<id>`, `cm1#<enc>@<id>`),
+  `function_call` becomes `tool_use`, `output_text` becomes `text`; `status` decides the stop reason
+  (`completed` → `end_turn`/`tool_use`, `incomplete` → `max_tokens`).
+- Usage: `input_tokens - input_tokens_details.cached_tokens`, `cache_read_input_tokens` iff the field is
+  present, `cache_creation_input_tokens` only for a truthy `cache_write_tokens`; `message_start` is
+  provisional (`output_tokens` 0, cache-read always present) and `reasoning_tokens` has no Anthropic
+  field and stays behind.
+- Streams: a function call's structural whitespace is bounded at 20 bytes, 256 bytes inside a string;
+  a trip emits exactly one `error` frame and closes every open block.
+
 
 **ProxyError**: `Kind`, `HttpStatus`, `Message`, `Param?`, `Code?`, `Details?`, `RetryAfter?`, and
 `UpstreamBody?` (sanitized, never logged raw). The table below is the complete kind -> status ->
@@ -215,10 +259,11 @@ facts are kept separate, and the selector consults both.
    unknown ids. Messages prefers native when eligible, then Responses for exact and normalized
    catalog matches, then Chat (including unknown ids and models with no advertised endpoint).
 2. When an exact or normalized model advertises `/responses` and is not eligible for native
-   Messages, return `messages-responses-pending` until 0009, even if it also advertises Chat or
-   the request carries a format. Do not temporarily route it to Chat. Family ids select as if
-   unmapped, so a Responses endpoint on the mapped default does not trigger that 400. The
-   `messages-family-native` exception still prefers an eligible native default.
+   Messages, select the translated Responses cell, even if the model also advertises Chat or the
+   request carries a format; that cell rejects `stop_sequences`, `service_tier` and a built-in
+   toolset before dispatch and forwards `top_k`. Family ids select as if unmapped, so a Responses
+   endpoint on the mapped default does not select that cell. The `messages-family-native`
+   exception still prefers an eligible native default.
 3. Native Messages structured-output eligibility is:
    - Bare `{type, schema}` is `Exact`.
    - `{type, schema, name}` is `Exact` after the `name` reduction patch (ghc-proxy
@@ -230,7 +275,7 @@ facts are kept separate, and the selector consults both.
      `structured_outputs`, is in `MODELS_BLOCKING_NATIVE_STRUCTURED_OUTPUT`, or is in
      `MODELS_REJECTING_OUTPUT_CONFIG` (ghc-proxy `supportsOutputConfig`: op 3 of
      `CopilotMessagesWire` would remove the schema there, so the request moves to the next wire).
-   - On Responses, structured output is `Exact` (implementation in 0009); on Chat it is
+   - On Responses, structured output is `Exact` (landed in 0009); on Chat it is
      `Unsupported`, including legacy `output_format` after upgrade. Reject it with `400`,
      `param:"output_config.format"`, before dispatch.
 4. `Lossy` mappings must be listed in the table with a code (e.g.
@@ -743,6 +788,25 @@ an object `response`; `status:"failed"` or a truthy `error` -> `Upstream HTTP 20
 (response_failed)`; EOF without terminal and without client abort -> `Upstream HTTP 200
 (response_stream_eof)`; client abort -> nothing; non-stream JSON body uses the same check).
 
+Translated tier (`CopilotResponsesAdapter.Encode` + `BuildTranslated`), Messages -> Responses. The
+encoder writes the pre-plan body (`input` items, `instructions`, `max_output_tokens`,
+`parallel_tool_calls: true`, `store: false`, `temperature`/`top_p` as `null`) and defines the request
+facts; `BuildTranslated` then emits only ops 8-11 of the list above, in that order — phase strip,
+the reasoning-model `temperature`/`top_p` removal (key presence, because the encoder always writes
+both keys), the `max_output_tokens >= 16` floor and the `stream: null` removal. Ops 0-7 and 12 are
+not run on this cell: the encoder owns the legacy upgrade, the marker strip, the model write-back,
+tool normalization, `store`, unresolvable items, the remote-image decision, the model decision and
+the effort clamp. `CopilotResponsesTranslatedFacts` carries the nine inputs those ops and the
+request headers read: `PhaseCount`, `MaxOutputTokens`, `StreamNull`, `StreamTrue`,
+`TemperaturePresent`, `TopPPresent`, `HasAgentInitiator`, `Vision` and `Marker`.
+
+Carriers on this cell: a `reasoning` item becomes an Anthropic `thinking` block whose `signature` is
+`<encrypted>@<id>`, a `compaction` item becomes a `thinking` block whose signature is
+`cm1#<encrypted>@<id>`, and a redacted item's `data` is carried verbatim. On the way back the
+decoder classifies by prefix (`cm1#` first, then the last `@`), which is the same rule the
+`ConversationOpaqueCarrierCodec` applies, so a Messages client can replay a Responses reasoning
+item unchanged.
+
 The translated Chat encoder and the Chat patch plan share `CopilotChatRequestShaping`:
 `ThinkingProfile`, `CacheCheckpoints`, `StreamOptions` and `Headers`. The last delegates to
 `InitiatorResolution.BuildChatHeaders` for initiator inference, interaction defaults, UUID
@@ -779,13 +843,31 @@ header map, because `HeaderSet`/`HeaderRemove` never change a body. A member tha
 implements throws `NotSupportedException` on both; one executor implementing a member the other
 throws on is a defect, not a documented delta.
 
+For the translated Responses cell the frame decoder is `CopilotResponsesSseDecoder`: it maps
+`response.output_item.added`/`.done`, `response.output_text.delta`, per-item reasoning and signature
+deltas, `response.function_call_arguments.delta`/`.done` (an empty delta is skipped, so `done` still
+carries the arguments) and the terminal `response.completed|incomplete|failed` onto
+`ConversationStreamEvent`. Upstream `ping` frames are forwarded to the client as Anthropic
+`event: ping`. A tool-argument fragment that trips `ResponsesFunctionCallGuard` (a structural run
+> 20 bytes or an in-string run > 256 bytes) produces exactly one `StreamFailed`, which the Messages
+stream encoder writes as one `event: error` frame with the pinned text, then closes every open block;
+a malformed frame — a JSON syntax error anywhere in `data` (the whole frame is parsed once before
+dispatch), a JSON `null` frame, or a malformed shape (a terminal event with no `response` envelope,
+a non-numeric non-`null` `usage.*_tokens`) — takes the same one-`error`-frame path instead of
+aborting the connection. A `null` `usage` or a `null` token count is treated as absent (0), as the
+reference's `?? 0` does; an unknown event `type` or a non-object frame other than `null` is ignored.
+
 For translated Chat streams, tool lanes emit a start only after both id and name arrive. Earlier
 argument fragments are buffered and emitted in order. The client stream can close blocks out of
 index order, emits no ping, and does not close open blocks after emitting an error. A completed
 stream with no start event has no content type or body. The `ConversationStreamEvent` outline
 names map to corresponding `…Event` members (for example `TextDelta` to `TextDeltaEvent`).
-The translated decoder uses `FetchEventStream` framing against the pinned reference; Chat
-passthrough keeps its existing `Spec` framing until 0007d adds cross-tier field-rule parity.
+Both Chat tiers parse the upstream stream with `SseFieldRule.FetchEventStream`, the grammar
+ghc-proxy's `fetch-event-stream` client applies: the rule is a property of the wire, not of the
+tier. The pinned edges are a whitespace run after `data:` (one payload), `data:` + U+00A0 + `[DONE]`
+(the done marker), a bare `data` line (ignored), a leading-space ` data:` line (ignored), `[DONE]`
+with a trailing space (an unprojectable payload, an error event on the translated tier), a data-less
+`retry`/`id` frame (dispatched and dropped), and a tab after `data:` (stripped).
 
 ## 7. Test contract for adapters and patches
 
@@ -835,6 +917,22 @@ passthrough keeps its existing `Spec` framing until 0007d adds cross-tier field-
   `Fixtures/AnthropicMessagesProtocol/invalid/boundary`, `Fixtures/OpenAiChatProtocol/invalid/boundary`
   and `Fixtures/ValidatorBoundaries/responses` (13 inputs x 11 fields), and `JsNumberSitesTests` pins
   the JavaScript number bytes of the three migrated formatting sites.
+- Messages -> Responses (Goal 0009) keeps the 0006/0007a layout under
+  `tests/Ghcp.CodecTests/Fixtures/MessagesToResponses/`: request cases are `<case>.in.json` (the
+  Anthropic client request), `.oracle.json` (the reference's dispatched body), `.out.responses.json`
+  (the ghcp expected body, byte-equal to the oracle), `.effects.json` (the expected counters) or
+  `.error.json` (a 400 pre-dispatch rejection), and `.meta.json` (matrix row, catalog, inbound
+  headers, expected status and `notApplicable` for validator/unreachable cases). Response cases live
+  under `response/`, stream cases under `stream/` (`.upstream.sse`, `.oracle.sse`, `.client.sse`,
+  `.meta.json`). Suites: `MessagesToResponsesRequestTests` (49 rows: the 24 parsed mapping rows plus
+  25 extras), `MessagesToResponsesResponseTests` (19), `MessagesToResponsesStreamTests` (29),
+  `MessagesToResponsesGuardTests` (11), `MessagesToResponsesMatrixCoverageTests` (3: the fixture to
+  table-row bijection with the outcome both sides declare),
+  `MessagesToResponsesProvenanceTests` (3: sha256 of every claimed file, probe pins hashed with LF
+  line endings), `MessagesToResponsesThresholdsTests` (1), `MessagesToResponsesMutationPlanTests`
+  (1) and `MessagesToResponsesBenchTests` (2). Route-level behaviour is
+  `tests/Ghcp.HostTests/MessagesResponsesParityTests` (9), and the S6 scenario is asserted by
+  `smoke`.
 - Cross-protocol tests are generated, not hand-written per pair: the same canonical scenarios
   (text, tools, images, reasoning, structured output, errors, streaming with tool-arg fragments)
   run through each decoder -> encoder pair; adding a protocol adds one fixture column.

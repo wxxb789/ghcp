@@ -21,13 +21,14 @@ public sealed class AnthropicToChatStreamUnionTests
             (nameof(ConversationStreamEvent.TextDeltaEvent), new ConversationStreamEvent.TextDeltaEvent(2, text), ["content_block_delta"]),
             (nameof(ConversationStreamEvent.ReasoningDeltaEvent), new ConversationStreamEvent.ReasoningDeltaEvent(2, text), ["content_block_delta"]),
             (nameof(ConversationStreamEvent.ToolArgumentsDeltaEvent), new ConversationStreamEvent.ToolArgumentsDeltaEvent(2, text), ["content_block_delta"]),
+            (nameof(ConversationStreamEvent.SignatureDeltaEvent), new ConversationStreamEvent.SignatureDeltaEvent(2, text), ["content_block_delta"]),
             (nameof(ConversationStreamEvent.CitationAddedEvent), new ConversationStreamEvent.CitationAddedEvent(2, default), null),
             (nameof(ConversationStreamEvent.PartCompletedEvent), new ConversationStreamEvent.PartCompletedEvent(2), ["content_block_stop"]),
             (nameof(ConversationStreamEvent.UsageUpdatedEvent), new ConversationStreamEvent.UsageUpdatedEvent(new ConversationTokenUsage(OutputTokens: 7)), []),
             (nameof(ConversationStreamEvent.ResponseCompletedEvent), new ConversationStreamEvent.ResponseCompletedEvent(ConversationStopReason.EndTurn),
                 ["message_delta", "message_stop"]),
             (nameof(ConversationStreamEvent.StreamFailedEvent), new ConversationStreamEvent.StreamFailedEvent(ProxyError.Internal("test")), ["error"]),
-            (nameof(ConversationStreamEvent.KeepAliveEvent), new ConversationStreamEvent.KeepAliveEvent(), []),
+            (nameof(ConversationStreamEvent.KeepAliveEvent), new ConversationStreamEvent.KeepAliveEvent(), ["ping"]),
         };
 
         await AnthropicToChatUnionFixture.AssertCoverageAsync(nameof(ConversationStreamEvent), cases.Select(item => item.Name));

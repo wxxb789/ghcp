@@ -1,0 +1,23 @@
+{
+  "model": "claude-sonnet-5.5",
+  "catalog": [
+    {
+      "id": "claude-sonnet-5.5",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "tokenizer": "o200k_base",
+        "limits": {}
+      }
+    }
+  ],
+  "expectedStatus": 400,
+  "oracleStatus": 400,
+  "deltas": [],
+  "effects": [],
+  "note": "service_tier is a translation 400 on this route as on /v1/messages",
+  "sources": [
+    "anthropic-messages-adapter.ts:220-244"
+  ]
+}

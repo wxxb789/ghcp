@@ -1,0 +1,122 @@
+[
+  {
+    "table": "exact",
+    "row": "system",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "User text",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "User image",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "User tool_result",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "User search_result",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "tool_result search_result content",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "Assistant text",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "Assistant tool_use",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "Assistant reasoning with proxy replay signature",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "Proxy compaction carrier",
+    "outcome": "Exact"
+  },
+  {
+    "table": "exact",
+    "row": "Anthropic function tools",
+    "outcome": "Exact"
+  },
+  {
+    "table": "policy",
+    "row": "thinking: disabled",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "policy",
+    "row": "thinking: adaptive with no explicit effort",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "policy",
+    "row": "thinking: enabled with no explicit effort",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "policy",
+    "row": "output_config.effort",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "policy",
+    "row": "output_config.format",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "policy",
+    "row": "Mid-conversation tool_addition",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "policy",
+    "row": "Mid-conversation tool_removal",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "policy",
+    "row": "tool_result.tool_reference",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "policy",
+    "row": "apply_patch custom tool",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "policy",
+    "row": "Responses context compaction",
+    "outcome": "Lossy"
+  },
+  {
+    "table": "unsupported",
+    "row": "stop_sequences",
+    "outcome": "Unsupported"
+  },
+  {
+    "table": "unsupported",
+    "row": "service_tier",
+    "outcome": "Unsupported"
+  },
+  {
+    "table": "unsupported",
+    "row": "Anthropic built-in/toolset definitions (unsupported_server_tool)",
+    "outcome": "Unsupported"
+  }
+]

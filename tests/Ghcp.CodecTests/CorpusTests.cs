@@ -146,7 +146,7 @@ public sealed class CorpusTests
                     }
                     catch (ConversationTranslationException rejected)
                     {
-                        error = new AnthropicMessagesAdapter().MapTranslationFailure(rejected);
+                        error = new AnthropicMessagesAdapter().MapTranslationFailure(rejected, UpstreamWire.CopilotChat);
                     }
                     catch (ProxyErrorException rejected)
                     {

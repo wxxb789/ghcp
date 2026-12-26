@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "e3b69ccfffbb4fbd80e3a344da48fe88ea3a2fce",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed -- --treenode-filter \"/*/*/MessagesToResponsesStream*/*\" --report-trx --report-trx-filename m008.red.trx --results-directory docs/evidence/0009-messages-responses-translation/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesSseDecoder.cs",
+    "line": 132,
+    "old": "        emit(new ConversationStreamEvent.StreamFailedEvent(TranslationFailure(StreamEndedMessage)));",
+    "new": "        _ = TranslationFailure(StreamEndedMessage);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesSseDecoder.cs",
+    "line": 132
+  }
+}

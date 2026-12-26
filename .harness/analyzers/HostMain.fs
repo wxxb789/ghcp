@@ -45,18 +45,49 @@ module HostMain =
                                 Message = "disabled preprocessor text is not allowed" } ]
 
     let private scanCSharp (plan: ScanPlan) =
-        let compiled =
-            if plan.FixtureMode then FixtureCompilation.compile plan
-            else ProjectCompilation.buildCompilations plan []
-        let ruleFindings =
+        let findings = ResizeArray<RuleFinding>()
+        let covered = Collections.Generic.HashSet<string>(ProjectCompilation.pathComparer)
+        let mutable trust = TrustRules.empty
+        let banned = plan.Guard = "banned" || plan.Guard = "banned-api"
+        let symbols = if banned then Some(BannedRules.symbols plan) else None
+
+        findings.AddRange(FixtureCompilation.missingOwnerFindings plan)
+        if plan.Guard = "dependency-guard" then findings.AddRange(DependencyRules.runPlan plan)
+        if banned then findings.AddRange(BannedRules.checkSuppressions plan)
+
+        // Cells stream one at a time: generated inputs die with the iteration, while the warm cache
+        // keeps at most eight project/build cells and drops models for cells outside the scan.
+        for compiled in ProjectCompilation.compileCells plan (FixtureCompilation.overrides plan) do
+            findings.AddRange compiled.Findings
+            findings.AddRange(inactiveCodeFindings compiled)
+
+            for source in compiled.Sources do
+                covered.Add source.File.FullPath |> ignore
+
             match plan.Guard with
-            | "trust-guard" -> TrustRules.run compiled plan
-            | "platform-guard" -> PlatformRules.run compiled plan
-            | "secret-log-guard" -> SecretLogRules.run compiled plan
-            | "dependency-guard" -> DependencyRules.run compiled plan
-            | "banned" | "banned-api" -> BannedRules.run compiled plan
-            | _ -> []
-        compiled.Findings @ ProjectCompilation.roslynBehindFindings plan.Projects @ inactiveCodeFindings compiled @ ruleFindings
+            | "trust-guard" ->
+                let cell, facts = TrustRules.runCell compiled
+                findings.AddRange cell
+                trust <- TrustRules.merge trust facts
+            | "platform-guard" -> findings.AddRange(PlatformRules.run compiled plan)
+            | "secret-log-guard" -> findings.AddRange(SecretLogRules.run compiled plan)
+            | "dependency-guard" -> findings.AddRange(DependencyRules.runCell compiled)
+            | "banned" | "banned-api" -> findings.AddRange(BannedRules.runCell compiled plan symbols.Value)
+            | _ -> ()
+            HostMemory.sample ()
+            if banned then HostMemory.collectGarbage ()
+
+        findings.AddRange(ProjectCompilation.roslynBehindFindings plan.Projects)
+        findings.AddRange(ProjectCompilation.coverageFindings plan covered)
+
+        if plan.Guard = "trust-guard" then
+            findings.AddRange(TrustRules.allowlistFindings trust plan)
+
+        match symbols with
+        | Some facts -> findings.AddRange(BannedRules.manifestFindings facts plan)
+        | None -> ()
+
+        List.ofSeq findings
         |> List.distinct
         |> List.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule, finding.Message)
 
@@ -69,11 +100,19 @@ module HostMain =
 
     let private scan (msbuildPath: string) (outPath: string) =
         let host = hostInfo ()
-        let findings, failure =
+        let findings, failure, collect =
             try
                 use document = JsonDocument.Parse(File.ReadAllText msbuildPath)
-                dispatch (ProjectCompilation.parsePlan document.RootElement), None
-            with ex -> [], Some(ex.ToString())
+                let plan = ProjectCompilation.parsePlan document.RootElement
+                if (plan.Guard = "scrape-guard" || plan.Guard = "scrape-guard-baseline") && not plan.FixtureMode then
+                    ProjectCompilation.clearCompilationCache ()
+                let collect =
+                    plan.FixtureMode
+                    || plan.Guard = "scrape-guard"
+                    || plan.Guard = "scrape-guard-baseline"
+                dispatch plan, None, collect
+            with ex -> [], Some(ex.ToString()), false
+        if collect then HostMemory.collectGarbage ()
         File.WriteAllText(outPath, JsonWrite.response findings host failure)
         if failure.IsSome then 1 else 0
 
@@ -91,6 +130,7 @@ module HostMain =
                     | _ :: _ as findings -> findings, None, None
                     | [] -> [], None, Some(SourceLiteralReport.run plan compiled host plants)
             with ex -> [], Some(ex.ToString()), None
+        HostMemory.collectGarbage ()
         let output = JsonWrite.responseWith findings host failure (fun writer ->
             for payload in Option.toList report do
                 writer.WritePropertyName "sourceLiteral"

@@ -1,0 +1,52 @@
+[
+  {
+    "class": "MessagesCountTokensTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 42
+  },
+  {
+    "class": "TokenizerTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 7
+  },
+  {
+    "class": "ChatSseFieldRuleTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "ValidatorBoundaryCountTokensTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 39
+  },
+  {
+    "class": "CountTokensProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "CountTokensThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CountTokensMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CountTokensSmokeExpectedTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CountTokensSelfTestExpectedTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CountTokensRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 14
+  }
+]

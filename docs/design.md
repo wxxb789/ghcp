@@ -97,7 +97,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 |---|---|---|
 | D1 | Daemon/background mode | Drop (absent in ghc-proxy); P2 candidate, no goal |
 | D2 | M365 `msc-auth` helper | Superseded by D15 (the earlier default kept the helper external) |
-| D3 | Tokenizer AOT | Verified in 0007d, where `count_tokens` lands; fallback is an in-repo rank reader |
+| D3 | Tokenizer AOT | Resolved in 0007d: `Microsoft.ML.Tokenizers` plus its two rank-data packages shipped (zero IL warnings, ids equal to `gpt-tokenizer@3.4.0` on every probed string, BOM-leading text included, because the ranks the reference cannot reach are neutralized at load), see the tokenizer row of `aot-and-dependencies.md` for the construction and the merge-time size delta |
 | D4 | `--manual` approval | P1, kept (Goal 0012); redirected input and EOF reject (Q3), and prompts are FIFO and abortable (Q4) |
 | D5 | Claude-family fallback | Unified across all generative paths; deliberate behavior delta (ghc-proxy applies it only where the chat adapter builds a plan) |
 | D6 | Chat clients -> Responses-only models | On by default; capability delta |
@@ -176,9 +176,9 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0007a](../goals/0007a-canonical-ir-chat-translation.md) | Canonical IR, Messages <-> Chat, wire selection, synthetic fixtures (split from 0007) | Done (PR #21) | 0006 |
 | [0007b](../goals/0007b-real-request-corpus.md) | Recorded Claude Code request corpus, capture sandbox, corpus guard | Done (PR #28) | 0007a + precursor PR (`corpus-capture.yml`) |
 | [0007c](../goals/0007c-rewriter-number-hardening.md) | Rewrite vocabulary, validator boundaries and existing number-path hardening | Done (PR #27) | 0007a |
-| [0007d](../goals/0007d-count-tokens-tokenizer.md) | Count tokens, tokenizer and Chat SSE field rule (was the 0007b stub) | Provisional (no Done-when yet) | 0007a, 0007c |
+| [0007d](../goals/0007d-count-tokens-tokenizer.md) | Count tokens, tokenizer and Chat SSE field rule (was the 0007b stub) | Done | 0007a, 0007c |
 | [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Done (PR #20) | 0005 |
-| [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Provisional | 0007a, 0008 |
+| [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Done | 0007a, 0008 |
 | [0010](../goals/0010-responses-chat-bridge.md) | Responses <-> Chat bridge, Chat -> Responses-only models, 3 x 3 table | Provisional | 0009 |
 | [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010, 0012 |
 | [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Done (PR #22) | 0006 |

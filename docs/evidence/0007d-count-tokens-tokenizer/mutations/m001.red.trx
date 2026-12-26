@@ -1,0 +1,586 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="87d7b31f-a1f2-4eaf-b02f-634af7db5eb3" name="lhan@CPC-lhan-AWGGLB 2026-12-25 10:45:05.7713214" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-25T10:45:04.6715969Z" queuing="2026-12-25T10:45:04.6715969Z" start="2026-12-25T10:45:04.6715969Z" finish="2026-12-25T10:45:05.7721227Z" />
+  <TestSettings name="default" id="362365a8-f1be-4cef-ae62-1008672e7c07">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_10_45_05.7713214" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="879ab013-3557-4e03-8a5b-d909f8f7030b" testId="d8ce849e-c578-4b0f-407d-a6753590c9d6" testName="CellMatchesZodOracleInCountMode(top-k-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0932629" startTime="2026-12-25T10:45:05.1287343+00:00" endTime="2026-12-25T10:45:05.2219972+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="879ab013-3557-4e03-8a5b-d909f8f7030b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because MessagesCountTokens/boundary/top-k-neg-max-minus-one: detail count
+but found 3
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-neg-max-minus-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5fe264f4-07c1-4588-93cc-e59fca8938e2" testId="5e2e4bbf-de32-2ad7-3d24-a761d024a57b" testName="CellMatchesZodOracleInCountMode(max-tokens-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0802907" startTime="2026-12-25T10:45:05.1416056+00:00" endTime="2026-12-25T10:45:05.2218963+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5fe264f4-07c1-4588-93cc-e59fca8938e2">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be null, because max-tokens-absent
+but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Invalid request payload, Param = anthropic.messages.count_tokens, Code = , RetryAfter =  }
+
+at Assert.That(result.Error).IsNull().Because("max-tokens-absent")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 30
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="fa4807e7-2c7f-43f8-ae77-b0bb0df6f85c" testId="11c70e8b-eb09-0c2e-d73e-2ab0c18867ba" testName="CellMatchesZodOracleInCountMode(thinking-budget-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0927505" startTime="2026-12-25T10:45:05.1290456+00:00" endTime="2026-12-25T10:45:05.2217961+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fa4807e7-2c7f-43f8-ae77-b0bb0df6f85c">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/thinking-budget-zero: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-zero: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8b61d11d-8766-4f9c-a08e-fb8cdddda03e" testId="6e236d76-eec9-10fc-c902-38b32fe1cc20" testName="CellMatchesZodOracleInCountMode(thinking-budget-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0926770" startTime="2026-12-25T10:45:05.1291520+00:00" endTime="2026-12-25T10:45:05.2218290+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8b61d11d-8766-4f9c-a08e-fb8cdddda03e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be null, because thinking-budget-one
+but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Invalid request payload, Param = anthropic.messages.count_tokens, Code = , RetryAfter =  }
+
+at Assert.That(result.Error).IsNull().Because("thinking-budget-one")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 30
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b9a763e7-5a0d-41c2-bc24-8e40fdeae224" testId="1c04d04d-2294-a4a9-93ee-e52f024ab4f8" testName="CellMatchesZodOracleInCountMode(thinking-budget-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0928750" startTime="2026-12-25T10:45:05.1288846+00:00" endTime="2026-12-25T10:45:05.2217596+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b9a763e7-5a0d-41c2-bc24-8e40fdeae224">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/thinking-budget-neg-one: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-neg-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d6d7040b-db4b-4ae7-9ec8-b0640758bd74" testId="bdf8efb1-a1b9-bf0e-5a09-c5eaf1e60d81" testName="CellMatchesZodOracleInCountMode(thinking-budget-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0931815" startTime="2026-12-25T10:45:05.1286977+00:00" endTime="2026-12-25T10:45:05.2218792+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d6d7040b-db4b-4ae7-9ec8-b0640758bd74">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/thinking-budget-neg-max: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-neg-max: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="232b6881-09f8-48d5-9b55-9c6ac0f6cdb4" testId="ba77c4a5-5de3-d1bd-8cc9-e80cd33afdc1" testName="CellMatchesZodOracleInCountMode(thinking-budget-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0929493" startTime="2026-12-25T10:45:05.1287942+00:00" endTime="2026-12-25T10:45:05.2217435+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="232b6881-09f8-48d5-9b55-9c6ac0f6cdb4">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/thinking-budget-neg-zero: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-neg-zero: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="33297fd0-4c6b-4312-b947-1a341298a0e9" testId="0da8d8b0-4a86-7fd1-2f6f-a4cdf503b141" testName="CellMatchesZodOracleInCountMode(top-k-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0929852" startTime="2026-12-25T10:45:05.1287815+00:00" endTime="2026-12-25T10:45:05.2217667+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="33297fd0-4c6b-4312-b947-1a341298a0e9">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/top-k-null: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-null: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="98688c7c-0631-4930-8ab8-10bebfd2184c" testId="61081ee9-289e-3356-745d-df4d9ab176f5" testName="CellMatchesZodOracleInCountMode(top-k-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0928586" startTime="2026-12-25T10:45:05.1289274+00:00" endTime="2026-12-25T10:45:05.2217860+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="98688c7c-0631-4930-8ab8-10bebfd2184c">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be null, because top-k-max
+but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Invalid request payload, Param = anthropic.messages.count_tokens, Code = , RetryAfter =  }
+
+at Assert.That(result.Error).IsNull().Because("top-k-max")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 30
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1f1e6b13-f7d5-4090-8c37-114e047879fc" testId="bdcf1943-f54b-5e98-9798-3c459fca493f" testName="CellMatchesZodOracleInCountMode(top-k-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0930276" startTime="2026-12-25T10:45:05.1288646+00:00" endTime="2026-12-25T10:45:05.2218922+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1f1e6b13-f7d5-4090-8c37-114e047879fc">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be null, because top-k-absent
+but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Invalid request payload, Param = anthropic.messages.count_tokens, Code = , RetryAfter =  }
+
+at Assert.That(result.Error).IsNull().Because("top-k-absent")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 30
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="996a8d56-04b5-4b38-8d6b-6202c5168096" testId="ab9eb0f5-6ede-89b0-b229-dc4c9cbbbab8" testName="CellMatchesZodOracleInCountMode(thinking-budget-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0929727" startTime="2026-12-25T10:45:05.1289586+00:00" endTime="2026-12-25T10:45:05.2219313+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="996a8d56-04b5-4b38-8d6b-6202c5168096">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 3, because MessagesCountTokens/boundary/thinking-budget-null: detail count
+but found 4
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-null: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5158ce66-a197-4c38-95a1-57b700b25c6d" testId="e1b32790-a83f-a713-9f93-382ca79890e2" testName="CellMatchesZodOracleInCountMode(top-k-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0926893" startTime="2026-12-25T10:45:05.1290703+00:00" endTime="2026-12-25T10:45:05.2217596+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5158ce66-a197-4c38-95a1-57b700b25c6d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/top-k-fraction: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-fraction: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6504c6bb-af87-4959-a052-3838792831a2" testId="9b344b50-2b80-6d39-53b4-f7dec004c1bf" testName="CellMatchesZodOracleInCountMode(top-k-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0928231" startTime="2026-12-25T10:45:05.1290368+00:00" endTime="2026-12-25T10:45:05.2218599+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6504c6bb-af87-4959-a052-3838792831a2">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/top-k-neg-max: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-neg-max: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="fe6d765b-d60f-4a4b-9d30-94352c2722d5" testId="111b0f2f-3bc8-e262-f4da-b2eddd609e00" testName="CellMatchesZodOracleInCountMode(top-k-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0932496" startTime="2026-12-25T10:45:05.1287572+00:00" endTime="2026-12-25T10:45:05.2220068+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fe6d765b-d60f-4a4b-9d30-94352c2722d5">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because MessagesCountTokens/boundary/top-k-neg-1e300: detail count
+but found 3
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-neg-1e300: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="bcf5f45a-ad81-4d7d-8ac6-303ac0782d49" testId="34391b8b-11b9-5483-dca2-9bafbf23188f" testName="CellMatchesZodOracleInCountMode(top-k-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0927140" startTime="2026-12-25T10:45:05.1291398+00:00" endTime="2026-12-25T10:45:05.2218538+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bcf5f45a-ad81-4d7d-8ac6-303ac0782d49">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/top-k-neg-one: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-neg-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b1f386e0-c007-4f97-a312-786fa4c36935" testId="f9bab9b0-e9b9-0ddf-f89c-e3a9f89f1a5e" testName="CellMatchesZodOracleInCountMode(thinking-budget-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0796225" startTime="2026-12-25T10:45:05.1423338+00:00" endTime="2026-12-25T10:45:05.2219563+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b1f386e0-c007-4f97-a312-786fa4c36935">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be null, because thinking-budget-max
+but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Invalid request payload, Param = anthropic.messages.count_tokens, Code = , RetryAfter =  }
+
+at Assert.That(result.Error).IsNull().Because("thinking-budget-max")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 30
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="27c454b7-5319-4f3e-819e-317baf211667" testId="01f5c225-f8a2-f829-e6ca-5ec32c47ecc5" testName="CellMatchesZodOracleInCountMode(top-k-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0802062" startTime="2026-12-25T10:45:05.1415996+00:00" endTime="2026-12-25T10:45:05.2218058+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="27c454b7-5319-4f3e-819e-317baf211667">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be null, because top-k-one
+but found ProxyError { Kind = InvalidRequest, HttpStatus = 400, Message = Invalid request payload, Param = anthropic.messages.count_tokens, Code = , RetryAfter =  }
+
+at Assert.That(result.Error).IsNull().Because("top-k-one")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 30
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="956685cb-2e44-4762-bcc2-c34f5e484e19" testId="66f526cd-619a-1d4e-4136-c1158bf9d6ac" testName="CellMatchesZodOracleInCountMode(top-k-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1414736" startTime="2026-12-25T10:45:05.1289840+00:00" endTime="2026-12-25T10:45:05.2704576+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="956685cb-2e44-4762-bcc2-c34f5e484e19">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/top-k-neg-zero: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-neg-zero: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5a0d3647-33ea-47e0-8c3a-a646bef1732e" testId="e2a39ad5-decf-f852-bbb9-40cd47623daf" testName="CellMatchesZodOracleInCountMode(top-k-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1278499" startTime="2026-12-25T10:45:05.1428500+00:00" endTime="2026-12-25T10:45:05.2706999+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5a0d3647-33ea-47e0-8c3a-a646bef1732e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/top-k-max-plus-one: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-max-plus-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c16406d6-6320-4fe8-99df-9626e4a53118" testId="f90cf977-75dd-f6a9-982e-7572049030d0" testName="CellMatchesZodOracleInCountMode(thinking-budget-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1249894" startTime="2026-12-25T10:45:05.1458529+00:00" endTime="2026-12-25T10:45:05.2708423+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c16406d6-6320-4fe8-99df-9626e4a53118">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because MessagesCountTokens/boundary/thinking-budget-neg-1e300: detail count
+but found 3
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-neg-1e300: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="aec4612e-74ea-4f11-abbf-6e3221fe15f5" testId="a718d00e-1197-2293-65c0-f909894fdbf1" testName="CellMatchesZodOracleInCountMode(thinking-budget-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1271028" startTime="2026-12-25T10:45:05.1433548+00:00" endTime="2026-12-25T10:45:05.2704576+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="aec4612e-74ea-4f11-abbf-6e3221fe15f5">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 2, because MessagesCountTokens/boundary/thinking-budget-neg-max-minus-one: detail count
+but found 3
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-neg-max-minus-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e6e8dccd-c4da-4e75-9369-062bec887d69" testId="e1f51549-3089-8bf1-604b-d4fe18eb8f14" testName="CellMatchesZodOracleInCountMode(top-k-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1440390" startTime="2026-12-25T10:45:05.1288197+00:00" endTime="2026-12-25T10:45:05.2728587+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e6e8dccd-c4da-4e75-9369-062bec887d69">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/top-k-1e300: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-1e300: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ac3f6a7e-635d-4555-8fad-39d4b4e69894" testId="4c622322-e3c5-df1d-0ce0-596a681f297b" testName="CellMatchesZodOracleInCountMode(max-tokens-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0065540" startTime="2026-12-25T10:45:05.2767535+00:00" endTime="2026-12-25T10:45:05.2833075+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ac3f6a7e-635d-4555-8fad-39d4b4e69894" />
+    <UnitTestResult executionId="fcf10e01-8c62-45f6-9fc8-2e41202002ba" testId="02f8ec5b-5c65-d2b5-52bf-5558caffdb6d" testName="CellMatchesZodOracleInCountMode(max-tokens-neg-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1365140" startTime="2026-12-25T10:45:05.1464233+00:00" endTime="2026-12-25T10:45:05.2829373+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fcf10e01-8c62-45f6-9fc8-2e41202002ba" />
+    <UnitTestResult executionId="08782a43-1abd-4e25-8aff-b901d76c90fc" testId="e369a69c-7166-53a8-06dd-e108d31c4e5a" testName="CellMatchesZodOracleInCountMode(max-tokens-neg-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1386083" startTime="2026-12-25T10:45:05.1445930+00:00" endTime="2026-12-25T10:45:05.2832013+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="08782a43-1abd-4e25-8aff-b901d76c90fc" />
+    <UnitTestResult executionId="37972cb4-9464-4fb9-97ff-9b3438c73378" testId="76da5be9-da4c-0881-7439-5c216e99776a" testName="CellMatchesZodOracleInCountMode(max-tokens-neg-max-minus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1350274" startTime="2026-12-25T10:45:05.1481024+00:00" endTime="2026-12-25T10:45:05.2831298+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="37972cb4-9464-4fb9-97ff-9b3438c73378" />
+    <UnitTestResult executionId="31bc63b9-d904-4487-9c0b-548774c1de16" testId="ebf4c978-fc6e-e8dc-f9b2-004fec060c6d" testName="CellMatchesZodOracleInCountMode(max-tokens-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1362836" startTime="2026-12-25T10:45:05.1469179+00:00" endTime="2026-12-25T10:45:05.2832015+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="31bc63b9-d904-4487-9c0b-548774c1de16" />
+    <UnitTestResult executionId="252ffd32-15de-45a6-aa7f-5fcad53abdd0" testId="0c388463-089d-c557-1bc5-75b2488293ca" testName="CellMatchesZodOracleInCountMode(max-tokens-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1385543" startTime="2026-12-25T10:45:05.1439270+00:00" endTime="2026-12-25T10:45:05.2824813+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="252ffd32-15de-45a6-aa7f-5fcad53abdd0" />
+    <UnitTestResult executionId="259f9900-efef-40a8-b94e-39ec73c92e44" testId="2b9b320f-cc21-29e6-2430-2709b1e252c0" testName="CellMatchesZodOracleInCountMode(max-tokens-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1412099" startTime="2026-12-25T10:45:05.1419371+00:00" endTime="2026-12-25T10:45:05.2831470+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="259f9900-efef-40a8-b94e-39ec73c92e44" />
+    <UnitTestResult executionId="f1622ec8-e950-4cbd-a175-784a76a227b1" testId="6d27057c-6ed7-6747-490e-e6d4625b1ab6" testName="CellMatchesZodOracleInCountMode(max-tokens-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1538494" startTime="2026-12-25T10:45:05.1291090+00:00" endTime="2026-12-25T10:45:05.2829584+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f1622ec8-e950-4cbd-a175-784a76a227b1" />
+    <UnitTestResult executionId="5c0ff780-9118-42e5-b41e-0d93940efcee" testId="1c2bf460-0cf1-9838-643b-ec3a96e63f17" testName="CellMatchesZodOracleInCountMode(max-tokens-neg-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1355946" startTime="2026-12-25T10:45:05.1476336+00:00" endTime="2026-12-25T10:45:05.2832282+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5c0ff780-9118-42e5-b41e-0d93940efcee" />
+    <UnitTestResult executionId="206f316b-36c2-44e8-9dff-ff524fa23af4" testId="b214891e-d716-8f4c-67b2-6955ef77bb54" testName="CellMatchesZodOracleInCountMode(max-tokens-max)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1408812" startTime="2026-12-25T10:45:05.1415997+00:00" endTime="2026-12-25T10:45:05.2824809+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="206f316b-36c2-44e8-9dff-ff524fa23af4" />
+    <UnitTestResult executionId="bee1acb4-508a-4c57-8494-63a5138c6f23" testId="834388de-d5aa-2f03-994a-ef8c5cce0535" testName="CellMatchesZodOracleInCountMode(thinking-budget-fraction)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0054542" startTime="2026-12-25T10:45:05.2775211+00:00" endTime="2026-12-25T10:45:05.2829753+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bee1acb4-508a-4c57-8494-63a5138c6f23">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 3, because MessagesCountTokens/boundary/thinking-budget-fraction: detail count
+but found 4
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-fraction: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5b26bd21-de34-44b9-abe4-9f0440a4302c" testId="de942259-6eec-4b15-f02c-6db8323db7b9" testName="CellMatchesZodOracleInCountMode(top-k-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0046649" startTime="2026-12-25T10:45:05.2786047+00:00" endTime="2026-12-25T10:45:05.2832696+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5b26bd21-de34-44b9-abe4-9f0440a4302c">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/top-k-zero: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/top-k-zero: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b3b98239-5737-4f68-b923-76792437f6b8" testId="2599bc74-78ac-5633-2f19-ce79e1caf9ce" testName="CellMatchesZodOracleInCountMode(max-tokens-null)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1376361" startTime="2026-12-25T10:45:05.1453279+00:00" endTime="2026-12-25T10:45:05.2829640+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b3b98239-5737-4f68-b923-76792437f6b8" />
+    <UnitTestResult executionId="9c8f046c-2e62-4542-9ff0-d6fc2a7463e2" testId="f715379f-53ba-0568-8195-cbf3f7ada042" testName="CellMatchesZodOracleInCountMode(max-tokens-neg-zero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0064544" startTime="2026-12-25T10:45:05.2780668+00:00" endTime="2026-12-25T10:45:05.2845212+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9c8f046c-2e62-4542-9ff0-d6fc2a7463e2" />
+    <UnitTestResult executionId="da566688-501e-4fdf-82c3-ef87d469d156" testId="24360886-0586-3439-24a5-710335dab04c" testName="CellMatchesZodOracleInCountMode(thinking-budget-max-plus-one)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0079000" startTime="2026-12-25T10:45:05.2767526+00:00" endTime="2026-12-25T10:45:05.2846526+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="da566688-501e-4fdf-82c3-ef87d469d156">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/thinking-budget-max-plus-one: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-max-plus-one: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="615d6bf2-2591-43ca-97e8-927c1942e52e" testId="f92910e4-675a-9301-a422-60b4e2ef2fe8" testName="CellMatchesZodOracleInCountMode(thinking-budget-1e300)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0078836" startTime="2026-12-25T10:45:05.2775061+00:00" endTime="2026-12-25T10:45:05.2853897+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="615d6bf2-2591-43ca-97e8-927c1942e52e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1, because MessagesCountTokens/boundary/thinking-budget-1e300: detail count
+but found 2
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-1e300: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7b181638-8146-43f4-a6c0-64bc10e56037" testId="55ceaa3d-0870-5553-3123-74adc6816912" testName="CellMatchesZodOracleInCountMode(thinking-budget-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0093939" startTime="2026-12-25T10:45:05.2768636+00:00" endTime="2026-12-25T10:45:05.2862575+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7b181638-8146-43f4-a6c0-64bc10e56037">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 3, because MessagesCountTokens/boundary/thinking-budget-absent: detail count
+but found 4
+
+at Assert.That(details!.Count).IsEqualTo(expectedDetails.GetArrayLength()).Because("MessagesCountTokens/boundary/thinking-budget-absent: detail count")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ValidatorBoundaryCases.AssertCellAsync(String protocol, String folder, String caseName, ProxyError error, String context, IReadOnlySet`1 allowedDeltas, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCases.cs:line 65
+   at Ghcp.CodecTests.ValidatorBoundaryCountTokensTests.CellMatchesZodOracleInCountMode(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\ValidatorBoundaryCountTokensTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-neg-max-minus-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d8ce849e-c578-4b0f-407d-a6753590c9d6">
+      <Execution id="879ab013-3557-4e03-8a5b-d909f8f7030b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-absent)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5e2e4bbf-de32-2ad7-3d24-a761d024a57b">
+      <Execution id="5fe264f4-07c1-4588-93cc-e59fca8938e2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-zero)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="11c70e8b-eb09-0c2e-d73e-2ab0c18867ba">
+      <Execution id="fa4807e7-2c7f-43f8-ae77-b0bb0df6f85c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6e236d76-eec9-10fc-c902-38b32fe1cc20">
+      <Execution id="8b61d11d-8766-4f9c-a08e-fb8cdddda03e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-neg-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1c04d04d-2294-a4a9-93ee-e52f024ab4f8">
+      <Execution id="b9a763e7-5a0d-41c2-bc24-8e40fdeae224" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-neg-max)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bdf8efb1-a1b9-bf0e-5a09-c5eaf1e60d81">
+      <Execution id="d6d7040b-db4b-4ae7-9ec8-b0640758bd74" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-neg-zero)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ba77c4a5-5de3-d1bd-8cc9-e80cd33afdc1">
+      <Execution id="232b6881-09f8-48d5-9b55-9c6ac0f6cdb4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-null)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0da8d8b0-4a86-7fd1-2f6f-a4cdf503b141">
+      <Execution id="33297fd0-4c6b-4312-b947-1a341298a0e9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-max)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="61081ee9-289e-3356-745d-df4d9ab176f5">
+      <Execution id="98688c7c-0631-4930-8ab8-10bebfd2184c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-absent)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bdcf1943-f54b-5e98-9798-3c459fca493f">
+      <Execution id="1f1e6b13-f7d5-4090-8c37-114e047879fc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-null)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ab9eb0f5-6ede-89b0-b229-dc4c9cbbbab8">
+      <Execution id="996a8d56-04b5-4b38-8d6b-6202c5168096" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-fraction)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e1b32790-a83f-a713-9f93-382ca79890e2">
+      <Execution id="5158ce66-a197-4c38-95a1-57b700b25c6d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-neg-max)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9b344b50-2b80-6d39-53b4-f7dec004c1bf">
+      <Execution id="6504c6bb-af87-4959-a052-3838792831a2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-neg-1e300)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="111b0f2f-3bc8-e262-f4da-b2eddd609e00">
+      <Execution id="fe6d765b-d60f-4a4b-9d30-94352c2722d5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-neg-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="34391b8b-11b9-5483-dca2-9bafbf23188f">
+      <Execution id="bcf5f45a-ad81-4d7d-8ac6-303ac0782d49" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-max)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f9bab9b0-e9b9-0ddf-f89c-e3a9f89f1a5e">
+      <Execution id="b1f386e0-c007-4f97-a312-786fa4c36935" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="01f5c225-f8a2-f829-e6ca-5ec32c47ecc5">
+      <Execution id="27c454b7-5319-4f3e-819e-317baf211667" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-neg-zero)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="66f526cd-619a-1d4e-4136-c1158bf9d6ac">
+      <Execution id="956685cb-2e44-4762-bcc2-c34f5e484e19" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-max-plus-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e2a39ad5-decf-f852-bbb9-40cd47623daf">
+      <Execution id="5a0d3647-33ea-47e0-8c3a-a646bef1732e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-neg-1e300)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f90cf977-75dd-f6a9-982e-7572049030d0">
+      <Execution id="c16406d6-6320-4fe8-99df-9626e4a53118" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-neg-max-minus-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a718d00e-1197-2293-65c0-f909894fdbf1">
+      <Execution id="aec4612e-74ea-4f11-abbf-6e3221fe15f5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-1e300)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e1f51549-3089-8bf1-604b-d4fe18eb8f14">
+      <Execution id="e6e8dccd-c4da-4e75-9369-062bec887d69" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-zero)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4c622322-e3c5-df1d-0ce0-596a681f297b">
+      <Execution id="ac3f6a7e-635d-4555-8fad-39d4b4e69894" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-neg-max)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="02f8ec5b-5c65-d2b5-52bf-5558caffdb6d">
+      <Execution id="fcf10e01-8c62-45f6-9fc8-2e41202002ba" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-neg-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e369a69c-7166-53a8-06dd-e108d31c4e5a">
+      <Execution id="08782a43-1abd-4e25-8aff-b901d76c90fc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-neg-max-minus-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="76da5be9-da4c-0881-7439-5c216e99776a">
+      <Execution id="37972cb4-9464-4fb9-97ff-9b3438c73378" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-max-plus-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ebf4c978-fc6e-e8dc-f9b2-004fec060c6d">
+      <Execution id="31bc63b9-d904-4487-9c0b-548774c1de16" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0c388463-089d-c557-1bc5-75b2488293ca">
+      <Execution id="252ffd32-15de-45a6-aa7f-5fcad53abdd0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-fraction)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2b9b320f-cc21-29e6-2430-2709b1e252c0">
+      <Execution id="259f9900-efef-40a8-b94e-39ec73c92e44" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-1e300)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6d27057c-6ed7-6747-490e-e6d4625b1ab6">
+      <Execution id="f1622ec8-e950-4cbd-a175-784a76a227b1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-neg-1e300)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1c2bf460-0cf1-9838-643b-ec3a96e63f17">
+      <Execution id="5c0ff780-9118-42e5-b41e-0d93940efcee" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-max)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b214891e-d716-8f4c-67b2-6955ef77bb54">
+      <Execution id="206f316b-36c2-44e8-9dff-ff524fa23af4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-fraction)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="834388de-d5aa-2f03-994a-ef8c5cce0535">
+      <Execution id="bee1acb4-508a-4c57-8494-63a5138c6f23" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(top-k-zero)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="de942259-6eec-4b15-f02c-6db8323db7b9">
+      <Execution id="5b26bd21-de34-44b9-abe4-9f0440a4302c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-null)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2599bc74-78ac-5633-2f19-ce79e1caf9ce">
+      <Execution id="b3b98239-5737-4f68-b923-76792437f6b8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(max-tokens-neg-zero)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f715379f-53ba-0568-8195-cbf3f7ada042">
+      <Execution id="9c8f046c-2e62-4542-9ff0-d6fc2a7463e2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-max-plus-one)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="24360886-0586-3439-24a5-710335dab04c">
+      <Execution id="da566688-501e-4fdf-82c3-ef87d469d156" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-1e300)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f92910e4-675a-9301-a422-60b4e2ef2fe8">
+      <Execution id="615d6bf2-2591-43ca-97e8-927c1942e52e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+    <UnitTest name="CellMatchesZodOracleInCountMode(thinking-budget-absent)" storage="q:\repos\ghcp-wt\g0007d\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="55ceaa3d-0870-5553-3123-74adc6816912">
+      <Execution id="7b181638-8146-43f4-a6c0-64bc10e56037" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007d\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ValidatorBoundaryCountTokensTests" name="CellMatchesZodOracleInCountMode" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="d8ce849e-c578-4b0f-407d-a6753590c9d6" executionId="879ab013-3557-4e03-8a5b-d909f8f7030b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5e2e4bbf-de32-2ad7-3d24-a761d024a57b" executionId="5fe264f4-07c1-4588-93cc-e59fca8938e2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="11c70e8b-eb09-0c2e-d73e-2ab0c18867ba" executionId="fa4807e7-2c7f-43f8-ae77-b0bb0df6f85c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6e236d76-eec9-10fc-c902-38b32fe1cc20" executionId="8b61d11d-8766-4f9c-a08e-fb8cdddda03e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1c04d04d-2294-a4a9-93ee-e52f024ab4f8" executionId="b9a763e7-5a0d-41c2-bc24-8e40fdeae224" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bdf8efb1-a1b9-bf0e-5a09-c5eaf1e60d81" executionId="d6d7040b-db4b-4ae7-9ec8-b0640758bd74" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ba77c4a5-5de3-d1bd-8cc9-e80cd33afdc1" executionId="232b6881-09f8-48d5-9b55-9c6ac0f6cdb4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0da8d8b0-4a86-7fd1-2f6f-a4cdf503b141" executionId="33297fd0-4c6b-4312-b947-1a341298a0e9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="61081ee9-289e-3356-745d-df4d9ab176f5" executionId="98688c7c-0631-4930-8ab8-10bebfd2184c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bdcf1943-f54b-5e98-9798-3c459fca493f" executionId="1f1e6b13-f7d5-4090-8c37-114e047879fc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ab9eb0f5-6ede-89b0-b229-dc4c9cbbbab8" executionId="996a8d56-04b5-4b38-8d6b-6202c5168096" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e1b32790-a83f-a713-9f93-382ca79890e2" executionId="5158ce66-a197-4c38-95a1-57b700b25c6d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9b344b50-2b80-6d39-53b4-f7dec004c1bf" executionId="6504c6bb-af87-4959-a052-3838792831a2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="111b0f2f-3bc8-e262-f4da-b2eddd609e00" executionId="fe6d765b-d60f-4a4b-9d30-94352c2722d5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="34391b8b-11b9-5483-dca2-9bafbf23188f" executionId="bcf5f45a-ad81-4d7d-8ac6-303ac0782d49" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f9bab9b0-e9b9-0ddf-f89c-e3a9f89f1a5e" executionId="b1f386e0-c007-4f97-a312-786fa4c36935" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="01f5c225-f8a2-f829-e6ca-5ec32c47ecc5" executionId="27c454b7-5319-4f3e-819e-317baf211667" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="66f526cd-619a-1d4e-4136-c1158bf9d6ac" executionId="956685cb-2e44-4762-bcc2-c34f5e484e19" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e2a39ad5-decf-f852-bbb9-40cd47623daf" executionId="5a0d3647-33ea-47e0-8c3a-a646bef1732e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f90cf977-75dd-f6a9-982e-7572049030d0" executionId="c16406d6-6320-4fe8-99df-9626e4a53118" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a718d00e-1197-2293-65c0-f909894fdbf1" executionId="aec4612e-74ea-4f11-abbf-6e3221fe15f5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e1f51549-3089-8bf1-604b-d4fe18eb8f14" executionId="e6e8dccd-c4da-4e75-9369-062bec887d69" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4c622322-e3c5-df1d-0ce0-596a681f297b" executionId="ac3f6a7e-635d-4555-8fad-39d4b4e69894" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="02f8ec5b-5c65-d2b5-52bf-5558caffdb6d" executionId="fcf10e01-8c62-45f6-9fc8-2e41202002ba" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e369a69c-7166-53a8-06dd-e108d31c4e5a" executionId="08782a43-1abd-4e25-8aff-b901d76c90fc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="76da5be9-da4c-0881-7439-5c216e99776a" executionId="37972cb4-9464-4fb9-97ff-9b3438c73378" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ebf4c978-fc6e-e8dc-f9b2-004fec060c6d" executionId="31bc63b9-d904-4487-9c0b-548774c1de16" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0c388463-089d-c557-1bc5-75b2488293ca" executionId="252ffd32-15de-45a6-aa7f-5fcad53abdd0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2b9b320f-cc21-29e6-2430-2709b1e252c0" executionId="259f9900-efef-40a8-b94e-39ec73c92e44" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6d27057c-6ed7-6747-490e-e6d4625b1ab6" executionId="f1622ec8-e950-4cbd-a175-784a76a227b1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1c2bf460-0cf1-9838-643b-ec3a96e63f17" executionId="5c0ff780-9118-42e5-b41e-0d93940efcee" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b214891e-d716-8f4c-67b2-6955ef77bb54" executionId="206f316b-36c2-44e8-9dff-ff524fa23af4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="834388de-d5aa-2f03-994a-ef8c5cce0535" executionId="bee1acb4-508a-4c57-8494-63a5138c6f23" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="de942259-6eec-4b15-f02c-6db8323db7b9" executionId="5b26bd21-de34-44b9-abe4-9f0440a4302c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2599bc74-78ac-5633-2f19-ce79e1caf9ce" executionId="b3b98239-5737-4f68-b923-76792437f6b8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f715379f-53ba-0568-8195-cbf3f7ada042" executionId="9c8f046c-2e62-4542-9ff0-d6fc2a7463e2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="24360886-0586-3439-24a5-710335dab04c" executionId="da566688-501e-4fdf-82c3-ef87d469d156" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f92910e4-675a-9301-a422-60b4e2ef2fe8" executionId="615d6bf2-2591-43ca-97e8-927c1942e52e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="55ceaa3d-0870-5553-3123-74adc6816912" executionId="7b181638-8146-43f4-a6c0-64bc10e56037" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="39" executed="39" passed="12" failed="27" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-25T10:45:05.7881481">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

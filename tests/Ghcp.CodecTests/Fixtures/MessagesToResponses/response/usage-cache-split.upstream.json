@@ -1,0 +1,25 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "completed",
+  "output": [
+    {
+      "type": "message",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Cached."
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "input_tokens": 100,
+    "output_tokens": 7,
+    "input_tokens_details": {
+      "cached_tokens": 40,
+      "cache_write_tokens": 9
+    }
+  }
+}

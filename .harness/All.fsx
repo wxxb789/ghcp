@@ -42,6 +42,7 @@
 #load "AnalyzerHostSupport.fs"
 #load "AnalyzerHostBaseline.fs"
 #load "AnalyzerHost.fs"
+#load "AnalyzerHostMemory.fs"
 #load "ScanParity.fs"
 #load "EgressReports.fs"
 #load "TestEgress.fs"

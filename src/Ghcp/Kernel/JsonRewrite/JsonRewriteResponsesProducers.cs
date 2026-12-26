@@ -135,6 +135,12 @@ internal static class JsonRewriteResponsesProducers
         return false;
     }
 
+    /// <summary>
+    /// The scoped annotation strip applied to one function tool's `parameters` (op 3's schema
+    /// half), for the translated cell that builds its tool list instead of rewriting one.
+    /// </summary>
+    internal static JsonRewriteNode NormalizeParameters(JsonRewriteNode schema) => NormalizeSchema(schema).Node;
+
     private static (JsonRewriteNode Node, bool Changed) NormalizeSchema(JsonRewriteNode node)
     {
         if (node.Kind == JsonRewriteNodeKind.Array)

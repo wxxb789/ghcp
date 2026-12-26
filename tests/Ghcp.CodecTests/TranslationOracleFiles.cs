@@ -30,6 +30,35 @@ internal static class TranslationOracleFiles
         return Convert.ToHexStringLower(SHA256.HashData(stream));
     }
 
+    /// <summary>
+    /// Hashes a text file with its line endings normalized to LF. A worktree can hold CRLF on Windows
+    /// while CI checks out LF, so a raw-byte pin on a probe would only match the machine that wrote it.
+    /// </summary>
+    internal static string Sha256Text(string path) =>
+        Convert.ToHexStringLower(SHA256.HashData(Normalize(File.ReadAllBytes(path))));
+
+    private static byte[] Normalize(byte[] bytes)
+    {
+        int padded = Array.IndexOf(bytes, (byte)'\r');
+        if (padded < 0)
+        {
+            return bytes;
+        }
+
+        var normalized = new List<byte>(bytes.Length);
+        for (int index = 0; index < bytes.Length; index++)
+        {
+            if (bytes[index] == '\r' && index + 1 < bytes.Length && bytes[index + 1] == '\n')
+            {
+                continue;
+            }
+
+            normalized.Add(bytes[index]);
+        }
+
+        return [.. normalized];
+    }
+
     internal static Dictionary<string, string> ManifestFiles(string root)
     {
         var files = new Dictionary<string, string>(StringComparer.Ordinal);

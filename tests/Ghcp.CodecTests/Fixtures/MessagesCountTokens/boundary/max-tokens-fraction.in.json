@@ -1,0 +1,10 @@
+{
+  "model": "m",
+  "messages": [
+    {
+      "role": "user",
+      "content": "x"
+    }
+  ],
+  "max_tokens": 1.5
+}

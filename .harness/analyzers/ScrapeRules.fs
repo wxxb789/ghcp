@@ -168,6 +168,7 @@ module ScrapeRules =
                     safe <- false
             if safe then
                 let result = checker.ParseAndCheckProject options |> Async.RunSynchronously
+                HostMemory.sample ()
                 diagnostics relative result.Diagnostics
                 if options.UseScriptResolutionRules then
                     for assembly in result.ProjectContext.GetReferencedAssemblies() do
@@ -197,6 +198,7 @@ module ScrapeRules =
                 for full in commentsByPath.Keys do
                     if not (walked.Contains full) then
                         report findings "SCRAPE.unchecked-file" files.[full].RelativePath 0 (sprintf "no typed implementation was checked for FCS input to %s" relative)
+                HostMemory.sample ()
             // Parse/hash rejection is already a failed scan; do not issue an unrelated unchecked-file error too.
             else
                 for full in commentsByPath.Keys do checkedPaths.Add full |> ignore
@@ -258,6 +260,7 @@ module ScrapeRules =
         for primitive in primitives do
             if not (seenPrimitives.Contains primitive.Binding) then
                 report findings "SCRAPE.primitive-signature" primitivePath 0 (sprintf "primitive %s does not resolve to a checked F# binding" primitive.Binding)
+        HostMemory.sample ()
         uses |> Seq.distinctBy (fun occurrence -> occurrence.Path, occurrence.Binding, occurrence.Range.StartLine, occurrence.Range.StartColumn, occurrence.Range.EndLine, occurrence.Range.EndColumn, occurrence.Api) |> Seq.toList
 
     let private analyze baseline (plan: ScanPlan) : RuleFinding list =

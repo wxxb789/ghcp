@@ -22,6 +22,8 @@ public sealed class ResponsesResourcesHandler
 {
     private const int InitialBufferSize = 16 * 1024;
 
+    private static readonly CopilotResponsesAdapter ResponsesWire = new();
+
     private readonly UpstreamDispatcher _dispatcher;
     private readonly IUpstreamBearerSource _bearerSource;
     private readonly bool _useFunctionApplyPatch;
@@ -65,7 +67,7 @@ public sealed class ResponsesResourcesHandler
             }
 
             OpenAiResponsesRequestFacts facts = validation.Facts!;
-            CopilotResponsesPatchPlan plan = CopilotResponsesPatchPlan.BuildInputTokens(facts);
+            CopilotResponsesPatchPlan plan = ResponsesWire.BuildInputTokens(facts);
             ReadOnlyMemory<byte> bodyWithoutBom = facts.HadBom ? body.AsMemory(3) : body;
             using var output = new JsonRewriteBuffer(Math.Max(256, bodyWithoutBom.Length + 64));
             JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
