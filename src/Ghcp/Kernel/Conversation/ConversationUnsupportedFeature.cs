@@ -8,4 +8,10 @@ public enum ConversationUnsupportedFeature
     BuiltinTool,
     InlineToolDefinition,
     StopSequences,
+    ToolStrict,
+    ReasoningEffort,
+    StructuredOutput,
+    MaxOutputTokens,
+    InputImage,
+    InputContent,
 }

@@ -1,0 +1,12 @@
+{
+  "model": "mock-responses-only",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "response_format": {
+    "type": "json_object"
+  }
+}

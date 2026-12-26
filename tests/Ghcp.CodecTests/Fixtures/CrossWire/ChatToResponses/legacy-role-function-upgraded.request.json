@@ -1,0 +1,22 @@
+{
+  "model": "mock-responses-only",
+  "messages": [
+    {
+      "role": "user",
+      "content": "q"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "function_call": {
+        "name": "lookup",
+        "arguments": "{\"q\":\"x\"}"
+      }
+    },
+    {
+      "role": "function",
+      "name": "lookup",
+      "content": "result"
+    }
+  ]
+}

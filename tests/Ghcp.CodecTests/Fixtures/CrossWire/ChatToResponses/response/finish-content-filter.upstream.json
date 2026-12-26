@@ -1,0 +1,23 @@
+{
+  "id": "resp_1",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "incomplete",
+  "output": [
+    {
+      "id": "msg_1",
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "blocked"
+        }
+      ]
+    }
+  ],
+  "incomplete_details": {
+    "reason": "content_filter"
+  }
+}

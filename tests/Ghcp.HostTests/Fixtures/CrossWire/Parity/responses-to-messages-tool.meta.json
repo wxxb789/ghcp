@@ -1,0 +1,5 @@
+{
+  "clientPath": "/responses",
+  "expectedStatus": 200,
+  "media": "application/json"
+}

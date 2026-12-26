@@ -1,0 +1,5 @@
+{
+  "row": "upstream-invalid-json-500",
+  "includeUsage": false,
+  "expectedStatus": 500
+}

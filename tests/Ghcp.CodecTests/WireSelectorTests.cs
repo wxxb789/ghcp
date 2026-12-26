@@ -154,7 +154,11 @@ public sealed class WireSelectorTests
     [Test, Timeout(10_000)]
     public async Task MessagesOnlyCatalogModelDoesNotSwitchChatClientToAnotherWire(CancellationToken ct)
     {
-        WireSelection result = WireSelector.Select(ClientProtocol.OpenAiChat, new RequestFacts(), new ModelProfile(MessagesModel()));
+        WireSelection result = WireSelector.Select(
+            ClientProtocol.OpenAiChat,
+            new RequestFacts(),
+            new ModelProfile(MessagesModel()),
+            new WireSelectionOptions(DisableCrossWireReach: true));
         await Assert.That(result.Decision.Tier).IsEqualTo(PassthroughTier.PassthroughPatched);
         await Assert.That(result.Decision.Wire).IsEqualTo(UpstreamWire.CopilotChat);
         await Assert.That(result.Rejection).IsNull();

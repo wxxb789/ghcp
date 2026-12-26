@@ -1,0 +1,19 @@
+{
+  "model": "mock-responses-only",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "functions": [
+    {
+      "name": "lookup",
+      "description": "Look.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

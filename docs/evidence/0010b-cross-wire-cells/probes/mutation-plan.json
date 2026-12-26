@@ -1,0 +1,100 @@
+[
+  {
+    "area": "Chat -> Responses selection",
+    "entry": "n001: src/Ghcp/Features/WireSelection/WireSelector.cs:36 - negate the Chat-client /responses branch (profile.SupportsEndpoint(\"/responses\") -> false)",
+    "id": "n001",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ThreeByThreeMatrixTests.SelectionMatchesPinnedReference(chat-responses-minimal), Ghcp.CodecTests.ThreeByThreeMatrixTests.SelectionMatchesPinnedReference(chat-responses-tool)"
+  },
+  {
+    "area": "Chat -> Messages selection",
+    "entry": "n002: src/Ghcp/Features/WireSelection/WireSelector.cs:40 - negate the Chat-client /v1/messages branch (profile.SupportsEndpoint(\"/v1/messages\") -> false)",
+    "id": "n002",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ThreeByThreeMatrixTests.SelectionMatchesPinnedReference(chat-messages-minimal), Ghcp.CodecTests.ThreeByThreeMatrixTests.SelectionMatchesPinnedReference(chat-messages-tool)"
+  },
+  {
+    "area": "Responses -> Messages selection",
+    "entry": "n003: src/Ghcp/Features/WireSelection/WireSelector.cs:81 - one-line negation on the Responses /v1/messages condition (false && !options.DisableCrossWireReach && profile.SupportsEndpoint(\"/v1/messages\")) so the cell falls to 400",
+    "id": "n003",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ThreeByThreeMatrixTests.SelectionMatchesPinnedReference(responses-messages-minimal), Ghcp.CodecTests.ThreeByThreeMatrixTests.SelectionMatchesPinnedReference(responses-messages-tool)"
+  },
+  {
+    "area": "Config switch default",
+    "entry": "n004: src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:44 - EffectiveCrossWireReach returns CrossWireReach ?? true -> ?? false",
+    "id": "n004",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.CrossWireSelectionConfigTests.DefaultsCrossWireOn (through GhcpOptionsResolver)"
+  },
+  {
+    "area": "Chat legacy upgrade",
+    "entry": "n005: src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestDecoder.cs:<assistant-function_call upgrade> - skip the assistant function_call -> ToolCallPart branch",
+    "id": "n005",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(legacy-assistant-function-call-upgraded)"
+  },
+  {
+    "area": "Neutral sampling",
+    "entry": "n006: src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestDecoder.cs:<n==1 branch> - reject n:1 instead of counting lossy_field_ignored:n",
+    "id": "n006",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(neutral-sampling-values-dropped)"
+  },
+  {
+    "area": "Responses parallel_tool_calls",
+    "entry": "n007: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs:103 - request.ParallelToolCalls ?? true -> true",
+    "id": "n007",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(parallel-tool-calls)"
+  },
+  {
+    "area": "Responses tool strict",
+    "entry": "n008: src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.Tools.cs:47 - drop && !tool.StrictCarried so carried strict is still dropped/counted",
+    "id": "n008",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ChatToResponsesRequestTests.RequestCaseMatchesTheReference(tool-calling-function-tools)"
+  },
+  {
+    "area": "Messages max_tokens name",
+    "entry": "n009: src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesRequestEncoder.cs:<max_tokens write> - write max_completion_tokens instead of max_tokens",
+    "id": "n009",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(max-completion-tokens-to-max-tokens)"
+  },
+  {
+    "area": "Messages parallel tool use",
+    "entry": "n010: src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesRequestEncoder.cs:<tool_choice write> - omit disable_parallel_tool_use when ParallelToolCalls == false",
+    "id": "n010",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(parallel-tool-calls-false)"
+  },
+  {
+    "area": "Chat cached usage",
+    "entry": "n011: src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseEncoder.cs:<prompt_tokens_details> - omit prompt_tokens_details.cached_tokens",
+    "id": "n011",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.CrossWireUsageTests.UsageCaseMatchesTheReference(chat-to-responses-nonstream) (input_tokens_details.cached_tokens is reported)"
+  },
+  {
+    "area": "Messages response stop map",
+    "entry": "n012: src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesResponseDecoder.cs:<max_tokens stop case> - map \"max_tokens\" -> EndTurn",
+    "id": "n012",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ResponsesToMessagesResponseTests.ResponseCaseMatchesTheReference(stop-reasons), Ghcp.CodecTests.ChatToMessagesResponseTests.ResponseCaseMatchesTheReference(stop-reasons)"
+  },
+  {
+    "area": "Messages SSE stop/usage",
+    "entry": "n013: src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesSseDecoder.cs:<message_delta stop> - ignore delta.stop_reason when recording the terminal stop",
+    "id": "n013",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ChatToMessagesStreamTests.StreamCaseMatchesTheReference(stream-usage-and-stop) (stop_reason:\"max_tokens\" -> \"length\"), Ghcp.CodecTests.ResponsesToMessagesStreamTests.StreamCaseMatchesTheReference(stream-usage-stop)"
+  },
+  {
+    "area": "Chat stream usage tail",
+    "entry": "n014: src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatStreamEncoder.cs:<usage chunk gate> - drop the IncludeUsage && HasUsage usage-chunk emission",
+    "id": "n014",
+    "result": "caught",
+    "proof": "Ghcp.CodecTests.ChatToResponsesStreamTests.StreamCaseMatchesTheReference(stream-usage-tail), Ghcp.CodecTests.CrossWireUsageTests.UsageCaseMatchesTheReference(chat-to-responses-stream)"
+  }
+]

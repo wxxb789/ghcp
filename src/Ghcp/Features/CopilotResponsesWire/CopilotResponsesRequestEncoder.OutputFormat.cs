@@ -8,6 +8,16 @@ public static partial class CopilotResponsesRequestEncoder
 {
     private static void WriteTextFormat(Utf8JsonWriter writer, ConversationOutputFormat? format)
     {
+        if (format is ConversationOutputFormat.JsonObjectFormat)
+        {
+            writer.WriteStartObject("text");
+            writer.WriteStartObject("format");
+            writer.WriteString("type", "json_object");
+            writer.WriteEndObject();
+            writer.WriteEndObject();
+            return;
+        }
+
         if (format is not ConversationOutputFormat.JsonSchemaFormat schema)
         {
             return;

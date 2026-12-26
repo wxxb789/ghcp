@@ -43,7 +43,31 @@ public sealed partial class OpenAiChatRequestValidator
     }
 
     internal static OpenAiChatValidationResult ValidateDetailed(ReadOnlyMemory<byte> body) =>
-        ValidateParsed(body, JsonRewriteParser.Parse(body, rejectDuplicateKeys: false));
+        ValidateParsed(body, JsonRewriteParser.Parse(body, rejectDuplicateKeys: false), allowTranslatedResponseFormat: false);
+
+    internal static OpenAiChatValidationResult ValidateTranslated(ReadOnlyMemory<byte> body, string? contentType)
+    {
+        if (!IsJsonContentType(contentType))
+        {
+            return InvalidContentType(contentType);
+        }
+
+        OpenAiChatRequestScanner.ScanStatus status = OpenAiChatRequestScanner.ScanTranslated(body, out OpenAiChatRequestFacts? facts);
+        if (status == OpenAiChatRequestScanner.ScanStatus.Valid)
+        {
+            return OpenAiChatValidationResult.Success(facts!);
+        }
+
+        if (status == OpenAiChatRequestScanner.ScanStatus.BadRequest)
+        {
+            return OpenAiChatValidationResult.Failure(ProxyError.InvalidRequest(400, "Bad Request"));
+        }
+
+        return ValidateDetailedTranslated(body);
+    }
+
+    internal static OpenAiChatValidationResult ValidateDetailedTranslated(ReadOnlyMemory<byte> body) =>
+        ValidateParsed(body, JsonRewriteParser.Parse(body, rejectDuplicateKeys: false), allowTranslatedResponseFormat: true);
 
     internal static JsonRewriteParseResult? ParseSyntax(ReadOnlyMemory<byte> body, string? contentType) =>
         IsJsonContentType(contentType) ? JsonRewriteParser.Parse(body, rejectDuplicateKeys: true) : null;
@@ -52,7 +76,29 @@ public sealed partial class OpenAiChatRequestValidator
         ReadOnlyMemory<byte> body,
         string? contentType,
         JsonRewriteParseResult? parsed) =>
-        parsed is null ? InvalidContentType(contentType) : ValidateParsed(body, parsed);
+        parsed is null ? InvalidContentType(contentType) : ValidateParsed(body, parsed, allowTranslatedResponseFormat: false);
+
+    internal static OpenAiChatValidationResult ValidateSchemaTranslated(
+        ReadOnlyMemory<byte> body,
+        string? contentType,
+        JsonRewriteParseResult? parsed) =>
+        parsed is null ? InvalidContentType(contentType) : ValidateParsed(body, parsed, allowTranslatedResponseFormat: true);
+
+    internal static string? TryReadModel(ReadOnlyMemory<byte> body, JsonRewriteParseResult? parsed)
+    {
+        JsonRewriteParseResult document = parsed ?? JsonRewriteParser.Parse(body, rejectDuplicateKeys: false);
+        if (!document.Success || document.Root is not { Kind: JsonRewriteNodeKind.ObjectValue } root)
+        {
+            return null;
+        }
+
+        JsonRewriteNode? model = root.FindProperty("model");
+        return model is { Kind: JsonRewriteNodeKind.StringValue }
+            && model.TryGetString(out string? text)
+            && !string.IsNullOrEmpty(text)
+            ? text
+            : null;
+    }
 
     private static OpenAiChatValidationResult InvalidContentType(string? contentType)
     {
@@ -61,7 +107,10 @@ public sealed partial class OpenAiChatRequestValidator
             new OpenAiIssue([], "invalid_type", $"Invalid input: expected object, received {received}", "object"));
     }
 
-    private static OpenAiChatValidationResult ValidateParsed(ReadOnlyMemory<byte> body, JsonRewriteParseResult parsed)
+    private static OpenAiChatValidationResult ValidateParsed(
+        ReadOnlyMemory<byte> body,
+        JsonRewriteParseResult parsed,
+        bool allowTranslatedResponseFormat)
     {
         if (!parsed.Success)
         {
@@ -77,7 +126,7 @@ public sealed partial class OpenAiChatRequestValidator
         }
 
         var issues = new List<OpenAiIssue>();
-        ValidateTopLevel(root, issues);
+        ValidateTopLevel(root, issues, allowTranslatedResponseFormat);
         if (issues.Count > 0)
         {
             return OpenAiChatValidationResult.Failure(
@@ -192,7 +241,7 @@ public sealed partial class OpenAiChatRequestValidator
         string? expected = null) =>
         issues.Add(new OpenAiIssue(path, code, message, expected));
 
-    private static void ValidateTopLevel(JsonRewriteNode root, List<OpenAiIssue> issues)
+    private static void ValidateTopLevel(JsonRewriteNode root, List<OpenAiIssue> issues, bool allowTranslatedResponseFormat)
     {
         ValidateModel(root, issues);
         ValidateMessages(root, issues);
@@ -207,7 +256,7 @@ public sealed partial class OpenAiChatRequestValidator
         ValidatePenalty(root, issues, ["presence_penalty"], "presence_penalty");
         ValidateLogitBias(root, issues);
         ValidateLogprobs(root, issues);
-        ValidateResponseFormat(root, issues);
+        ValidateResponseFormat(root, issues, allowTranslatedResponseFormat);
         ValidateSeed(root, issues);
         ValidateTools(root, issues);
         ValidateFunctions(root, issues);

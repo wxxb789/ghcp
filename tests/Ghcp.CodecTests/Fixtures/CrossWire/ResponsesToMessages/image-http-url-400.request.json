@@ -1,0 +1,15 @@
+{
+  "model": "messages-target",
+  "store": false,
+  "input": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "image_url": "https://example.com/a.png"
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ MessagesCountTokens -> ModelResolution
 Responses -> GenerativePipeline
 ResponsesResources -> OpenAiResponsesProtocol
 OpenAiResponsesProtocol -> ModelResolution
+OpenAiChatProtocol -> ModelResolution
 ResponsesResources -> CopilotResponsesWire
 ResponsesResources -> OpenAiChatProtocol
 GenerativePipeline -> *Protocol

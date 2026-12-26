@@ -203,6 +203,7 @@ public sealed class GhcpConfigResilienceTests
               "chatCompletionsUseMaxCompletionTokens":["m"],
               "responsesOfficialEmulator":true,
               "responsesChatCompletionsFallback":true,
+              "crossWireReach":true,
               "acceptToolReference":true,
               "responsesOfficialEmulatorTtlSeconds":5,
               "modelReasoningEfforts":{"m":"low"},
@@ -245,6 +246,7 @@ public sealed class GhcpConfigResilienceTests
         Check("chatCompletionsUseMaxCompletionTokens", file.ChatCompletionsUseMaxCompletionTokens);
         Check("responsesOfficialEmulator", file.ResponsesOfficialEmulator);
         Check("responsesChatCompletionsFallback", file.ResponsesChatCompletionsFallback);
+        Check("crossWireReach", file.CrossWireReach);
         Check("acceptToolReference", file.AcceptToolReference);
         Check("responsesOfficialEmulatorTtlSeconds", file.ResponsesOfficialEmulatorTtlSeconds);
         Check("modelReasoningEfforts", file.ModelReasoningEfforts);

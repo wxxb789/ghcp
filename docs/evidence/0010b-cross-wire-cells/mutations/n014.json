@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "868c4117bd67c71eb8fb7321ae6165c18e24c722",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ChatToResponsesStreamTests/*\" --report-trx --report-trx-filename n014.red.trx --results-directory docs/evidence/0010b-cross-wire-cells/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatStreamEncoder.cs",
+    "line": 224,
+    "old": "        if (_includeUsage && usage is { } present && OpenAiChatResponseEncoder.HasUsage(present))",
+    "new": "        if (_includeUsage && usage is { } present && false && OpenAiChatResponseEncoder.HasUsage(present))"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatStreamEncoder.cs",
+    "line": 224
+  }
+}

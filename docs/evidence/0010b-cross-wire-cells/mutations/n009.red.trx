@@ -1,0 +1,573 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="01233b48-f9af-4154-8af5-96fa1233cb3c" name="lhan@CPC-lhan-AWGGLB 2026-12-26 18:33:59.2039688" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T18:33:58.1664825Z" queuing="2026-12-26T18:33:58.1664825Z" start="2026-12-26T18:33:58.1664825Z" finish="2026-12-26T18:33:59.2046272Z" />
+  <TestSettings name="default" id="1deeea51-930a-46bb-b846-d00dfd6c33df">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_18_33_59.2039688" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="b3e65340-64d1-416c-8f56-d61eff36360b" testId="75cabc21-47c6-10e0-1737-d9a32f5ba7c9" testName="RequestCaseMatchesTheReference(response-format-json-object-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2025721" startTime="2026-12-26T18:33:58.5229248+00:00" endTime="2026-12-26T18:33:58.7254969+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b3e65340-64d1-416c-8f56-d61eff36360b" />
+    <UnitTestResult executionId="b2a251e6-2c38-4594-b8b4-f3eb7b97f392" testId="b3827496-beb8-9f7b-6565-c61f5997decd" testName="RequestCaseMatchesTheReference(response-format-description-strict-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2027554" startTime="2026-12-26T18:33:58.5228215+00:00" endTime="2026-12-26T18:33:58.7255769+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b2a251e6-2c38-4594-b8b4-f3eb7b97f392" />
+    <UnitTestResult executionId="c42f5d14-45f7-4ae6-bde4-111c02ce59f1" testId="93395c08-dcfa-a916-e1ca-af2d7488ef68" testName="RequestCaseMatchesTheReference(tool-strict-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2027885" startTime="2026-12-26T18:33:58.5227624+00:00" endTime="2026-12-26T18:33:58.7255509+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c42f5d14-45f7-4ae6-bde4-111c02ce59f1" />
+    <UnitTestResult executionId="de82f2a3-bdf0-4580-91dd-c47ade7cc0a0" testId="541c341f-b809-6a0a-f3ba-2b0b69e031c4" testName="RequestCaseMatchesTheReference(image-remote-url-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1181680" startTime="2026-12-26T18:33:58.6074711+00:00" endTime="2026-12-26T18:33:58.7256391+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="de82f2a3-bdf0-4580-91dd-c47ade7cc0a0" />
+    <UnitTestResult executionId="faec0ff6-4bd8-4c89-ba24-31fb054ad9f3" testId="70b105f3-b9fe-1936-8367-b326ffdce854" testName="RequestCaseMatchesTheReference(unsupported-n-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1881318" startTime="2026-12-26T18:33:58.5403447+00:00" endTime="2026-12-26T18:33:58.7284765+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="faec0ff6-4bd8-4c89-ba24-31fb054ad9f3" />
+    <UnitTestResult executionId="c66f0d1f-3ae1-4fe0-8fea-480172d77996" testId="6ab37e5d-693d-db46-58b5-3b178df118f1" testName="RequestCaseMatchesTheReference(max-completion-tokens-absent-no-limit-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1158192" startTime="2026-12-26T18:33:58.6098269+00:00" endTime="2026-12-26T18:33:58.7256461+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c66f0d1f-3ae1-4fe0-8fea-480172d77996" />
+    <UnitTestResult executionId="e0a7b41c-4ccc-45e3-bf43-05ab04899b5a" testId="e1143645-84e8-c492-53d1-8d4ad7bcdfb9" testName="RequestCaseMatchesTheReference(tool-arguments-invalid-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2027232" startTime="2026-12-26T18:33:58.5228786+00:00" endTime="2026-12-26T18:33:58.7256018+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e0a7b41c-4ccc-45e3-bf43-05ab04899b5a" />
+    <UnitTestResult executionId="89310ef3-2fb4-439b-a320-7a77649f813e" testId="7e24b983-99d7-e80e-9a6a-6ca4bdd51e2a" testName="RequestCaseMatchesTheReference(system-non-text-400)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2027271" startTime="2026-12-26T18:33:58.5227873+00:00" endTime="2026-12-26T18:33:58.7255144+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="89310ef3-2fb4-439b-a320-7a77649f813e" />
+    <UnitTestResult executionId="65bc1689-dbae-4703-9b98-42077a2d44da" testId="dba7f815-130a-37af-f71c-3d17b38ba890" testName="RequestCaseMatchesTheReference(tool-choice-mapping)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2406171" startTime="2026-12-26T18:33:58.5231278+00:00" endTime="2026-12-26T18:33:58.7637449+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="65bc1689-dbae-4703-9b98-42077a2d44da">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-choice-mapping/auto: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}],"tool_choice":{"type":"auto"}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}],"tool_choice":{"type":"auto"}}
+but found False
+
+at Assert.That(equal).IsTrue().Because("tool-choice-mapping/auto: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}],"tool_choice":{"type":"auto"}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}],"tool_choice":{"type":"auto"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, JsonElement expected) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 186
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 61
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 28
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ae4ea4c9-d0d0-4047-bc92-9fc538237cb8" testId="7bc28b01-4db4-2dce-d60d-3e36515284e0" testName="RequestCaseMatchesTheReference(reasoning-effort)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2405914" startTime="2026-12-26T18:33:58.5231616+00:00" endTime="2026-12-26T18:33:58.7637530+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ae4ea4c9-d0d0-4047-bc92-9fc538237cb8">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because reasoning-effort: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"output_config":{"effort":"high"}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"output_config":{"effort":"high"}}
+but found False
+
+at Assert.That(equal).IsTrue().Because("reasoning-effort: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"output_config":{"effort":"high"}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"output_config":{"effort":"high"}}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1b1de50b-fe75-489b-a990-3c2a8672470b" testId="4abc08ff-4c12-1544-c608-838c4bcd670e" testName="RequestCaseMatchesTheReference(unknown-field-lossy)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2407734" startTime="2026-12-26T18:33:58.5231030+00:00" endTime="2026-12-26T18:33:58.7638764+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1b1de50b-fe75-489b-a990-3c2a8672470b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because unknown-field-lossy: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("unknown-field-lossy: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9f1bad9c-abc7-4236-bbf6-3fa116947b0a" testId="02476490-6485-2315-c410-7211c12c5321" testName="RequestCaseMatchesTheReference(stop-to-stop-sequences)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2408118" startTime="2026-12-26T18:33:58.5228450+00:00" endTime="2026-12-26T18:33:58.7636568+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9f1bad9c-abc7-4236-bbf6-3fa116947b0a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because stop-to-stop-sequences: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"stop_sequences":["END","STOP"]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"stop_sequences":["END","STOP"]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("stop-to-stop-sequences: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"stop_sequences":["END","STOP"]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"stop_sequences":["END","STOP"]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c9cb1cdd-a768-458b-ba3c-cca6ae227440" testId="ed917ba7-0dfa-5b73-f482-2f38beaadbc0" testName="RequestCaseMatchesTheReference(user-to-metadata-user-id)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2246087" startTime="2026-12-26T18:33:58.5391075+00:00" endTime="2026-12-26T18:33:58.7637162+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c9cb1cdd-a768-458b-ba3c-cca6ae227440">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because user-to-metadata-user-id: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"metadata":{"user_id":"u"}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"metadata":{"user_id":"u"}}
+but found False
+
+at Assert.That(equal).IsTrue().Because("user-to-metadata-user-id: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"metadata":{"user_id":"u"}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"metadata":{"user_id":"u"}}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0298083d-e316-4333-8ba2-ec20683f202e" testId="1fcff84f-69e7-9a32-a32d-8f5514e660c7" testName="RequestCaseMatchesTheReference(thinking-budget)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2411416" startTime="2026-12-26T18:33:58.5228957+00:00" endTime="2026-12-26T18:33:58.7640373+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0298083d-e316-4333-8ba2-ec20683f202e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because thinking-budget: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"thinking":{"type":"enabled","budget_tokens":2048}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"thinking":{"type":"enabled","budget_tokens":2048}}
+but found False
+
+at Assert.That(equal).IsTrue().Because("thinking-budget: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"thinking":{"type":"enabled","budget_tokens":2048}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"thinking":{"type":"enabled","budget_tokens":2048}}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="091fe0c6-0dc5-4012-8e35-f393a16f48ae" testId="4139ba8c-e96b-e771-1853-1a2fd6873aa7" testName="RequestCaseMatchesTheReference(response-format-json-schema)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2410123" startTime="2026-12-26T18:33:58.5229633+00:00" endTime="2026-12-26T18:33:58.7639756+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="091fe0c6-0dc5-4012-8e35-f393a16f48ae">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because response-format-json-schema: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"output_config":{"format":{"type":"json_schema","schema":{
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string"
+          }
+        }
+      }}}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"a":{"type":"string"}}}}}}
+but found False
+
+at Assert.That(equal).IsTrue().Because("response-format-json-schema: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"output_config":{"format":{"type":"json_schema","schema":{
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string"
+          }
+        }
+      }}}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"output_config":{"format":{"type":"json_schema","schema":{"type":"object","properties":{"a":{"type":"string"}}}}}}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8588a44c-f0a7-4eae-b7b2-b676b5075648" testId="165d227b-edf7-b3af-36dc-38f4f9917114" testName="RequestCaseMatchesTheReference(legacy-max-tokens-upgraded)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1578941" startTime="2026-12-26T18:33:58.6058506+00:00" endTime="2026-12-26T18:33:58.7637447+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8588a44c-f0a7-4eae-b7b2-b676b5075648">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because legacy-max-tokens-upgraded: actual {"model":"messages-target","max_completion_tokens":64,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":64,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("legacy-max-tokens-upgraded: actual {"model":"messages-target","max_completion_tokens":64,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":64,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="946344f2-469b-4c75-9c53-771248b00101" testId="fe684140-742b-95e6-e3b9-b036b58a910d" testName="RequestCaseMatchesTheReference(legacy-role-function-upgraded)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1553459" startTime="2026-12-26T18:33:58.6086137+00:00" endTime="2026-12-26T18:33:58.7639596+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="946344f2-469b-4c75-9c53-771248b00101">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because legacy-role-function-upgraded: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_fn_1","name":"lookup","input":{"q":"x"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"call_fn_1","content":[{"type":"text","text":"result"}]}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_fn_1","name":"lookup","input":{"q":"x"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"call_fn_1","content":[{"type":"text","text":"result"}]}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("legacy-role-function-upgraded: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_fn_1","name":"lookup","input":{"q":"x"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"call_fn_1","content":[{"type":"text","text":"result"}]}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_fn_1","name":"lookup","input":{"q":"x"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"call_fn_1","content":[{"type":"text","text":"result"}]}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="00a4bad5-f323-4a5f-aefd-e625bd0608a3" testId="d556f43e-10cb-4ddc-ea3a-2b1a5a3c66db" testName="RequestCaseMatchesTheReference(legacy-assistant-function-call-upgraded)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1594718" startTime="2026-12-26T18:33:58.6043249+00:00" endTime="2026-12-26T18:33:58.7637967+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="00a4bad5-f323-4a5f-aefd-e625bd0608a3">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because legacy-assistant-function-call-upgraded: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_fn_1","name":"lookup","input":{"q":"x"}}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_fn_1","name":"lookup","input":{"q":"x"}}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("legacy-assistant-function-call-upgraded: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_fn_1","name":"lookup","input":{"q":"x"}}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_fn_1","name":"lookup","input":{"q":"x"}}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="33d91182-781e-4a22-a21c-7fca59dae8ca" testId="ee7c9b9b-76ae-f743-c7ec-fbd11df0fcfc" testName="RequestCaseMatchesTheReference(max-completion-tokens-to-max-tokens)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2244264" startTime="2026-12-26T18:33:58.5392992+00:00" endTime="2026-12-26T18:33:58.7637256+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="33d91182-781e-4a22-a21c-7fca59dae8ca">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because max-completion-tokens-to-max-tokens: actual {"model":"messages-target","max_completion_tokens":128,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":128,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("max-completion-tokens-to-max-tokens: actual {"model":"messages-target","max_completion_tokens":128,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":128,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7f4786c9-cf32-4645-84ce-235402efcb80" testId="18ff1771-03ce-eb7f-2562-87c536482fb9" testName="RequestCaseMatchesTheReference(tool-calling-tools)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2407050" startTime="2026-12-26T18:33:58.5229966+00:00" endTime="2026-12-26T18:33:58.7637016+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7f4786c9-cf32-4645-84ce-235402efcb80">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-calling-tools: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "q"
+          ]
+        }},{"name":"other","input_schema":{
+          "type": "object",
+          "properties": {}
+        }}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("tool-calling-tools: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "q"
+          ]
+        }},{"name":"other","input_schema":{
+          "type": "object",
+          "properties": {}
+        }}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="017cfdf3-098f-479d-ac07-34474008c20d" testId="f2274e59-f684-4a98-08a9-d52c2e8e08cc" testName="RequestCaseMatchesTheReference(tool-result-history)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2407271" startTime="2026-12-26T18:33:58.5230199+00:00" endTime="2026-12-26T18:33:58.7637470+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="017cfdf3-098f-479d-ac07-34474008c20d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-result-history: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_1","name":"lookup","input":{"q":"x"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"call_1","content":[{"type":"text","text":"res"}]}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "q"
+          ]
+        }},{"name":"other","input_schema":{
+          "type": "object",
+          "properties": {}
+        }}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_1","name":"lookup","input":{"q":"x"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"call_1","content":[{"type":"text","text":"res"}]}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("tool-result-history: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_1","name":"lookup","input":{"q":"x"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"call_1","content":[{"type":"text","text":"res"}]}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "q"
+          ]
+        }},{"name":"other","input_schema":{
+          "type": "object",
+          "properties": {}
+        }}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"q"}]},{"role":"assistant","content":[{"type":"tool_use","id":"call_1","name":"lookup","input":{"q":"x"}}]},{"role":"user","content":[{"type":"tool_result","tool_use_id":"call_1","content":[{"type":"text","text":"res"}]}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="bbfead96-19c0-4238-a1fc-811bab4365c4" testId="b06ba6f4-419b-6f07-6bf7-2f677db9b51c" testName="RequestCaseMatchesTheReference(system-developer-to-system)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2407409" startTime="2026-12-26T18:33:58.5229450+00:00" endTime="2026-12-26T18:33:58.7636859+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bbfead96-19c0-4238-a1fc-811bab4365c4">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because system-developer-to-system: actual {"model":"messages-target","max_completion_tokens":32000,"system":[{"type":"text","text":"sys"},{"type":"text","text":"dev"}],"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"system":[{"type":"text","text":"sys"},{"type":"text","text":"dev"}],"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("system-developer-to-system: actual {"model":"messages-target","max_completion_tokens":32000,"system":[{"type":"text","text":"sys"},{"type":"text","text":"dev"}],"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"system":[{"type":"text","text":"sys"},{"type":"text","text":"dev"}],"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="945902a4-620a-4f6b-8adb-ed96fc51f49e" testId="72207d62-6e63-fdb5-658e-50ecf3d887c1" testName="RequestCaseMatchesTheReference(stream-options-lossy)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2409546" startTime="2026-12-26T18:33:58.5230444+00:00" endTime="2026-12-26T18:33:58.7639990+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="945902a4-620a-4f6b-8adb-ed96fc51f49e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because stream-options-lossy: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"stream":true} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"stream":true}
+but found False
+
+at Assert.That(equal).IsTrue().Because("stream-options-lossy: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"stream":true} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"stream":true}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8776bf24-8d7a-4d93-b5f3-85a0a0564cd0" testId="57f55fb3-9bff-ca31-19f6-07f44163acf4" testName="RequestCaseMatchesTheReference(parallel-tool-calls-false)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2408056" startTime="2026-12-26T18:33:58.5231492+00:00" endTime="2026-12-26T18:33:58.7639548+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8776bf24-8d7a-4d93-b5f3-85a0a0564cd0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because parallel-tool-calls-false: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "q"
+          ]
+        }},{"name":"other","input_schema":{
+          "type": "object",
+          "properties": {}
+        }}],"tool_choice":{"type":"auto","disable_parallel_tool_use":true}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}],"tool_choice":{"type":"auto","disable_parallel_tool_use":true}}
+but found False
+
+at Assert.That(equal).IsTrue().Because("parallel-tool-calls-false: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{
+          "type": "object",
+          "properties": {
+            "q": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "q"
+          ]
+        }},{"name":"other","input_schema":{
+          "type": "object",
+          "properties": {}
+        }}],"tool_choice":{"type":"auto","disable_parallel_tool_use":true}} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look it up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}},{"name":"other","input_schema":{"type":"object","properties":{}}}],"tool_choice":{"type":"auto","disable_parallel_tool_use":true}}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f0d1fe45-1011-4809-b4f0-dabc1670b4aa" testId="3eca2982-e220-058e-fa12-cb39b095fcb5" testName="RequestCaseMatchesTheReference(max-completion-tokens-absent-catalog-default)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2245050" startTime="2026-12-26T18:33:58.5392714+00:00" endTime="2026-12-26T18:33:58.7637764+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f0d1fe45-1011-4809-b4f0-dabc1670b4aa">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because max-completion-tokens-absent-catalog-default: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("max-completion-tokens-absent-catalog-default: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="83532c94-dff7-4f12-8202-062ce8ba5b67" testId="d32bc4ad-7f9c-0f35-8ac7-c2291a5ec795" testName="RequestCaseMatchesTheReference(image-data-url)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2409536" startTime="2026-12-26T18:33:58.5230760+00:00" endTime="2026-12-26T18:33:58.7640296+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="83532c94-dff7-4f12-8202-062ce8ba5b67">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because image-data-url: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"look"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0KGgo="}}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"look"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0KGgo="}}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("image-data-url: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"look"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0KGgo="}}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"look"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0KGgo="}}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="daaccf18-262d-4bf6-845c-8d3a57511655" testId="1290533d-e365-43f5-7432-8eac74c32863" testName="RequestCaseMatchesTheReference(minimal-text)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2243752" startTime="2026-12-26T18:33:58.5392943+00:00" endTime="2026-12-26T18:33:58.7636695+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="daaccf18-262d-4bf6-845c-8d3a57511655">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because minimal-text: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("minimal-text: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a6a90a91-f3d7-461b-923d-b0b3c4f4cd76" testId="45bd0cfb-524e-52e7-8e80-758ba40c0a54" testName="RequestCaseMatchesTheReference(neutral-sampling-values-dropped)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2244250" startTime="2026-12-26T18:33:58.5393035+00:00" endTime="2026-12-26T18:33:58.7637285+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a6a90a91-f3d7-461b-923d-b0b3c4f4cd76">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because neutral-sampling-values-dropped: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+but found False
+
+at Assert.That(equal).IsTrue().Because("neutral-sampling-values-dropped: actual {"model":"messages-target","max_completion_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]} expected {"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}]}
+")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireFixture.AssertCanonicalJsonAsync(String caseName, String actual, String expectedPath, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\CrossWireFixture.cs:line 180
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.AssertSubcaseAsync(String caseName, CrossWireRequestRun run, Nullable`1 subcase, CancellationToken ct, String basePath) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 65
+   at Ghcp.CodecTests.ChatToMessagesRequestTests.RequestCaseMatchesTheReference(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\ChatToMessagesRequestTests.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="RequestCaseMatchesTheReference(response-format-json-object-400)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="75cabc21-47c6-10e0-1737-d9a32f5ba7c9">
+      <Execution id="b3e65340-64d1-416c-8f56-d61eff36360b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(response-format-description-strict-400)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b3827496-beb8-9f7b-6565-c61f5997decd">
+      <Execution id="b2a251e6-2c38-4594-b8b4-f3eb7b97f392" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(tool-strict-400)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="93395c08-dcfa-a916-e1ca-af2d7488ef68">
+      <Execution id="c42f5d14-45f7-4ae6-bde4-111c02ce59f1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(image-remote-url-400)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="541c341f-b809-6a0a-f3ba-2b0b69e031c4">
+      <Execution id="de82f2a3-bdf0-4580-91dd-c47ade7cc0a0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(unsupported-n-400)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="70b105f3-b9fe-1936-8367-b326ffdce854">
+      <Execution id="faec0ff6-4bd8-4c89-ba24-31fb054ad9f3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(max-completion-tokens-absent-no-limit-400)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6ab37e5d-693d-db46-58b5-3b178df118f1">
+      <Execution id="c66f0d1f-3ae1-4fe0-8fea-480172d77996" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(tool-arguments-invalid-400)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e1143645-84e8-c492-53d1-8d4ad7bcdfb9">
+      <Execution id="e0a7b41c-4ccc-45e3-bf43-05ab04899b5a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(system-non-text-400)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7e24b983-99d7-e80e-9a6a-6ca4bdd51e2a">
+      <Execution id="89310ef3-2fb4-439b-a320-7a77649f813e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(tool-choice-mapping)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="dba7f815-130a-37af-f71c-3d17b38ba890">
+      <Execution id="65bc1689-dbae-4703-9b98-42077a2d44da" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(reasoning-effort)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7bc28b01-4db4-2dce-d60d-3e36515284e0">
+      <Execution id="ae4ea4c9-d0d0-4047-bc92-9fc538237cb8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(unknown-field-lossy)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4abc08ff-4c12-1544-c608-838c4bcd670e">
+      <Execution id="1b1de50b-fe75-489b-a990-3c2a8672470b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(stop-to-stop-sequences)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="02476490-6485-2315-c410-7211c12c5321">
+      <Execution id="9f1bad9c-abc7-4236-bbf6-3fa116947b0a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(user-to-metadata-user-id)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ed917ba7-0dfa-5b73-f482-2f38beaadbc0">
+      <Execution id="c9cb1cdd-a768-458b-ba3c-cca6ae227440" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(thinking-budget)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1fcff84f-69e7-9a32-a32d-8f5514e660c7">
+      <Execution id="0298083d-e316-4333-8ba2-ec20683f202e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(response-format-json-schema)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4139ba8c-e96b-e771-1853-1a2fd6873aa7">
+      <Execution id="091fe0c6-0dc5-4012-8e35-f393a16f48ae" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(legacy-max-tokens-upgraded)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="165d227b-edf7-b3af-36dc-38f4f9917114">
+      <Execution id="8588a44c-f0a7-4eae-b7b2-b676b5075648" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(legacy-role-function-upgraded)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fe684140-742b-95e6-e3b9-b036b58a910d">
+      <Execution id="946344f2-469b-4c75-9c53-771248b00101" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(legacy-assistant-function-call-upgraded)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d556f43e-10cb-4ddc-ea3a-2b1a5a3c66db">
+      <Execution id="00a4bad5-f323-4a5f-aefd-e625bd0608a3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(max-completion-tokens-to-max-tokens)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ee7c9b9b-76ae-f743-c7ec-fbd11df0fcfc">
+      <Execution id="33d91182-781e-4a22-a21c-7fca59dae8ca" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(tool-calling-tools)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="18ff1771-03ce-eb7f-2562-87c536482fb9">
+      <Execution id="7f4786c9-cf32-4645-84ce-235402efcb80" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(tool-result-history)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f2274e59-f684-4a98-08a9-d52c2e8e08cc">
+      <Execution id="017cfdf3-098f-479d-ac07-34474008c20d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(system-developer-to-system)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b06ba6f4-419b-6f07-6bf7-2f677db9b51c">
+      <Execution id="bbfead96-19c0-4238-a1fc-811bab4365c4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(stream-options-lossy)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="72207d62-6e63-fdb5-658e-50ecf3d887c1">
+      <Execution id="945902a4-620a-4f6b-8adb-ed96fc51f49e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(parallel-tool-calls-false)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="57f55fb3-9bff-ca31-19f6-07f44163acf4">
+      <Execution id="8776bf24-8d7a-4d93-b5f3-85a0a0564cd0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(max-completion-tokens-absent-catalog-default)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3eca2982-e220-058e-fa12-cb39b095fcb5">
+      <Execution id="f0d1fe45-1011-4809-b4f0-dabc1670b4aa" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(image-data-url)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d32bc4ad-7f9c-0f35-8ac7-c2291a5ec795">
+      <Execution id="83532c94-dff7-4f12-8202-062ce8ba5b67" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(minimal-text)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1290533d-e365-43f5-7432-8eac74c32863">
+      <Execution id="daaccf18-262d-4bf6-845c-8d3a57511655" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="RequestCaseMatchesTheReference(neutral-sampling-values-dropped)" storage="q:\repos\ghcp-wt\g0010bimpl\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="45bd0cfb-524e-52e7-8e80-758ba40c0a54">
+      <Execution id="a6a90a91-f3d7-461b-923d-b0b3c4f4cd76" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010bimpl\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ChatToMessagesRequestTests" name="RequestCaseMatchesTheReference" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="75cabc21-47c6-10e0-1737-d9a32f5ba7c9" executionId="b3e65340-64d1-416c-8f56-d61eff36360b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b3827496-beb8-9f7b-6565-c61f5997decd" executionId="b2a251e6-2c38-4594-b8b4-f3eb7b97f392" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="93395c08-dcfa-a916-e1ca-af2d7488ef68" executionId="c42f5d14-45f7-4ae6-bde4-111c02ce59f1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="541c341f-b809-6a0a-f3ba-2b0b69e031c4" executionId="de82f2a3-bdf0-4580-91dd-c47ade7cc0a0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="70b105f3-b9fe-1936-8367-b326ffdce854" executionId="faec0ff6-4bd8-4c89-ba24-31fb054ad9f3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6ab37e5d-693d-db46-58b5-3b178df118f1" executionId="c66f0d1f-3ae1-4fe0-8fea-480172d77996" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e1143645-84e8-c492-53d1-8d4ad7bcdfb9" executionId="e0a7b41c-4ccc-45e3-bf43-05ab04899b5a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7e24b983-99d7-e80e-9a6a-6ca4bdd51e2a" executionId="89310ef3-2fb4-439b-a320-7a77649f813e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dba7f815-130a-37af-f71c-3d17b38ba890" executionId="65bc1689-dbae-4703-9b98-42077a2d44da" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7bc28b01-4db4-2dce-d60d-3e36515284e0" executionId="ae4ea4c9-d0d0-4047-bc92-9fc538237cb8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4abc08ff-4c12-1544-c608-838c4bcd670e" executionId="1b1de50b-fe75-489b-a990-3c2a8672470b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="02476490-6485-2315-c410-7211c12c5321" executionId="9f1bad9c-abc7-4236-bbf6-3fa116947b0a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ed917ba7-0dfa-5b73-f482-2f38beaadbc0" executionId="c9cb1cdd-a768-458b-ba3c-cca6ae227440" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1fcff84f-69e7-9a32-a32d-8f5514e660c7" executionId="0298083d-e316-4333-8ba2-ec20683f202e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4139ba8c-e96b-e771-1853-1a2fd6873aa7" executionId="091fe0c6-0dc5-4012-8e35-f393a16f48ae" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="165d227b-edf7-b3af-36dc-38f4f9917114" executionId="8588a44c-f0a7-4eae-b7b2-b676b5075648" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fe684140-742b-95e6-e3b9-b036b58a910d" executionId="946344f2-469b-4c75-9c53-771248b00101" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d556f43e-10cb-4ddc-ea3a-2b1a5a3c66db" executionId="00a4bad5-f323-4a5f-aefd-e625bd0608a3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ee7c9b9b-76ae-f743-c7ec-fbd11df0fcfc" executionId="33d91182-781e-4a22-a21c-7fca59dae8ca" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="18ff1771-03ce-eb7f-2562-87c536482fb9" executionId="7f4786c9-cf32-4645-84ce-235402efcb80" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f2274e59-f684-4a98-08a9-d52c2e8e08cc" executionId="017cfdf3-098f-479d-ac07-34474008c20d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b06ba6f4-419b-6f07-6bf7-2f677db9b51c" executionId="bbfead96-19c0-4238-a1fc-811bab4365c4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="72207d62-6e63-fdb5-658e-50ecf3d887c1" executionId="945902a4-620a-4f6b-8adb-ed96fc51f49e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="57f55fb3-9bff-ca31-19f6-07f44163acf4" executionId="8776bf24-8d7a-4d93-b5f3-85a0a0564cd0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3eca2982-e220-058e-fa12-cb39b095fcb5" executionId="f0d1fe45-1011-4809-b4f0-dabc1670b4aa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d32bc4ad-7f9c-0f35-8ac7-c2291a5ec795" executionId="83532c94-dff7-4f12-8202-062ce8ba5b67" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1290533d-e365-43f5-7432-8eac74c32863" executionId="daaccf18-262d-4bf6-845c-8d3a57511655" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="45bd0cfb-524e-52e7-8e80-758ba40c0a54" executionId="a6a90a91-f3d7-461b-923d-b0b3c4f4cd76" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="28" executed="28" passed="8" failed="20" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T18:33:59.2189403">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

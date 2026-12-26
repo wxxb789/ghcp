@@ -1,0 +1,24 @@
+{
+  "model": "messages-target",
+  "store": false,
+  "input": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "include": [
+    "reasoning.encrypted_content"
+  ],
+  "text": {
+    "verbosity": "high"
+  },
+  "client_metadata": {
+    "origin": "fixture"
+  },
+  "prompt_cache_key": "k1",
+  "reasoning": {
+    "effort": "high",
+    "summary": "auto"
+  }
+}

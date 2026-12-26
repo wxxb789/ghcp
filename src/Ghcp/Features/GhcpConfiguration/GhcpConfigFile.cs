@@ -39,6 +39,11 @@ public sealed class GhcpConfigFile
     /// <summary>ghc-proxy parity: the Responses -> Chat bridge is opt-in and off by default.</summary>
     public bool EffectiveResponsesChatCompletionsFallback => ResponsesChatCompletionsFallback ?? false;
 
+    public bool? CrossWireReach { get; init; }
+
+    /// <summary>The three cross-wire cells are on by default; false restores pre-0010b selection.</summary>
+    public bool EffectiveCrossWireReach => CrossWireReach ?? true;
+
     public bool? AcceptToolReference { get; init; }
 
     public int? ResponsesOfficialEmulatorTtlSeconds { get; init; }

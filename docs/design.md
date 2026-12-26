@@ -180,7 +180,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0008](../goals/0008-responses-passthrough.md) | Responses passthrough, resources, request shaping, built-in tools | Done (PR #20) | 0005 |
 | [0009](../goals/0009-messages-responses-translation.md) | Messages <-> Responses via IR, carriers, stream guards | Done | 0007a, 0008 |
 | [0010a](../goals/0010a-responses-chat-bridge.md) | Responses client to Chat wire: the Responses -> Chat create bridge (`responsesChatCompletionsFallback`) | Done (PR #39) | 0009 |
-| [0010b](../goals/0010b-cross-wire-cells.md) | Cross-wire cells: Chat -> Responses/Messages, Responses -> Messages, Messages wire translated tier | Provisional | 0009, 0010a |
+| [0010b](../goals/0010b-cross-wire-cells.md) | Cross-wire cells: Chat -> Responses/Messages, Responses -> Messages, Messages wire translated tier (`crossWireReach`, default true; false restores pre-0010b selection) | Done (PR #45) | 0009, 0010a |
 | 0010c (round-trip suite; goal not yet written) | Round-trip property: per-protocol `encode_P(decode_P(x))` JSON equivalence over an "exact" fixture set with its case count | Provisional | 0010b |
 | [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010a, 0010b, 0012 |
 | [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Done (PR #22) | 0006 |

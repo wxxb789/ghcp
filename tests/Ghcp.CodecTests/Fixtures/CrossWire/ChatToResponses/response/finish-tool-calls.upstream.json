@@ -1,0 +1,16 @@
+{
+  "id": "resp_1",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "completed",
+  "output": [
+    {
+      "id": "fc_1",
+      "type": "function_call",
+      "call_id": "call_1",
+      "name": "lookup",
+      "arguments": "{}",
+      "status": "completed"
+    }
+  ]
+}

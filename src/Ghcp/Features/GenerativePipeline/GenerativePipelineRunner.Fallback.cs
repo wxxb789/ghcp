@@ -41,18 +41,25 @@ public sealed partial class GenerativePipelineRunner
 
         var profile = new ModelProfile(resolution.Model, resolution.Reason);
         UpstreamWire sourceWire = selection.Decision.Wire;
+        var selectionOptions = new WireSelectionOptions(
+            _responsesChatCompletionsFallback,
+            DisableCrossWireReach: !_crossWireReach);
         string? rejection = request.ProtocolFacts switch
         {
-            OpenAiChatRequestFacts chat => OverloadFallbackEligibility.Rejection(chat, profile),
+            OpenAiChatRequestFacts chat =>
+                selection.Decision.Tier == PassthroughTier.Translated
+                    ? OverloadFallbackEligibility.Rejection(chat, profile, selectionOptions, sourceWire)
+                    : OverloadFallbackEligibility.Rejection(chat, profile),
             AnthropicMessagesRequestFacts messages =>
                 OverloadFallbackEligibility.Rejection(messages, profile, sourceWire),
             OpenAiResponsesRequestFacts responses =>
-                selection.Decision.Tier == PassthroughTier.Translated && sourceWire == UpstreamWire.CopilotChat
+                selection.Decision.Tier == PassthroughTier.Translated
+                    && sourceWire is UpstreamWire.CopilotChat or UpstreamWire.CopilotMessages
                     ? OverloadFallbackEligibility.Rejection(
                         responses,
                         profile,
-                        new WireSelectionOptions(_responsesChatCompletionsFallback),
-                        UpstreamWire.CopilotChat)
+                        selectionOptions,
+                        sourceWire)
                     : OverloadFallbackEligibility.Rejection(responses, profile),
             _ => throw UnsupportedProtocol(),
         };
@@ -62,6 +69,7 @@ public sealed partial class GenerativePipelineRunner
 
     private async Task<(UpstreamExchange Exchange, GenerationPlan Plan)?> TryDispatchFallbackAsync(
         PipelineActiveRuntime active,
+        SelectedWire sourceSelection,
         GenerationRequest request,
         ModelResolutionResult target,
         HttpContext context,
@@ -77,7 +85,15 @@ public sealed partial class GenerativePipelineRunner
             // The original bytes and facts survive the source attempts. Only the target-dependent
             // plan changes; in particular the target's clamping starts from the client's max_tokens.
             var targetResolution = new ModelResolutionResult(request.Model, target.ResolvedModel, target.Model);
-            GenerationPlan plan = Prepare(request, targetResolution, context, clientContext, lease);
+            bool reachOff = request.ProtocolFacts is OpenAiChatRequestFacts
+                && sourceSelection.Decision.Tier == PassthroughTier.PassthroughPatched;
+            GenerationPlan plan = Prepare(
+                request,
+                targetResolution,
+                context,
+                clientContext,
+                lease,
+                enableCrossWireReach: !reachOff);
             ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
             recovery.RetryLimit = recovery.RetryCount;
             UpstreamExchange exchange = await DispatchAsync(

@@ -1,0 +1,21 @@
+{
+  "model": "messages-target",
+  "store": false,
+  "input": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      },
+      "strict": true
+    }
+  ]
+}

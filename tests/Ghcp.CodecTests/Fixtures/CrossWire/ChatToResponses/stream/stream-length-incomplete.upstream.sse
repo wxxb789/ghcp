@@ -1,0 +1,9 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_1","object":"response","model":"m","status":"in_progress","output":[]}}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"content_index":0,"delta":"par"}
+
+event: response.incomplete
+data: {"type":"response.incomplete","response":{"id":"resp_1","object":"response","model":"m","status":"incomplete","output":[{"id":"msg_1","type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"par"}]}],"incomplete_details":{"reason":"max_output_tokens"}}}
+

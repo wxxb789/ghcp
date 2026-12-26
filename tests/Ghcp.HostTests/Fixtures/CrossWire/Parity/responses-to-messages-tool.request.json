@@ -1,0 +1,29 @@
+{
+  "model": "claude-sonnet-4.5",
+  "store": false,
+  "input": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "description": "Look it up.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "q"
+        ]
+      }
+    }
+  ],
+  "max_output_tokens": 128
+}

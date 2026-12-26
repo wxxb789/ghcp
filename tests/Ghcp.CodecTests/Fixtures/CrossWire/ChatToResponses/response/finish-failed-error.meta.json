@@ -1,0 +1,5 @@
+{
+  "row": "finish-failed-error",
+  "includeUsage": false,
+  "expectedStatus": 502
+}
