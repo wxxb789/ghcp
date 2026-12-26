@@ -5,4 +5,5 @@ public sealed record RoutedAccountDescriptor(
     string AccountName,
     string GitHubToken,
     Uri GitHubApiBaseUrl,
-    string AccountType);
+    string AccountType,
+    string? GheDomain = null);

@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0013b-account-registry-ghe.md",
+    "docs/evidence/0013b-account-registry-ghe.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0013b-account-registry-ghe/probes/count-thresholds.oracle.json",
+      "sha256": "58e38e4dcb6e15a13198c591403cb59583320cece4a09f12177ce225e2f08b23"
+    }
+  ]
+}

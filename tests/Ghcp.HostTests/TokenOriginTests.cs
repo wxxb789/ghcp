@@ -234,14 +234,17 @@ public sealed class TokenOriginTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task ActiveAccountWithGheDomainIsRefused(CancellationToken ct)
+    public async Task ActiveAccountWithGheDomainResolvesWhenDomainMatches(CancellationToken ct)
     {
         string tempDir = HostFixture.NewTempDirectory("ghcp-origin-test");
         try
         {
             var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 16, 0, 0, 0, TimeSpan.Zero));
             var env = new TestHostEnvironment(tempDir, new() { ["GHCP_HOME"] = tempDir });
-            var handler = new DelegateHttpHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)));
+            var handler = new DelegateHttpHandler((request, _) => Task.FromResult(
+                request.RequestUri!.AbsolutePath == "/user"
+                    ? JsonResponse("""{"login":"octocat"}""")
+                    : new HttpResponseMessage(HttpStatusCode.NotFound)));
             await using ServiceProvider sp = BuildServices(env, clock, handler);
 
             IAppDataLocation location = sp.GetRequiredService<IAppDataLocation>();
@@ -251,20 +254,15 @@ public sealed class TokenOriginTests
 
             using var outWriter = new StringWriter();
             using var errWriter = new StringWriter();
-            InvalidOperationException? caught = null;
-            try
-            {
-                await StartCommand.ResolveOriginAsync(
-                    new StartCommandOptions("127.0.0.1", "4141", null, null),
-                    env, GitHubBase, GitHubApiBase, location, store, deviceFlow, outWriter, errWriter, CancellationToken.None);
-            }
-            catch (InvalidOperationException ex)
-            {
-                caught = ex;
-            }
+            GitHubTokenOrigin origin = await StartCommand.ResolveOriginAsync(
+                new StartCommandOptions("127.0.0.1", "4141", null, null),
+                env, GitHubBase, GitHubApiBase, location, store, deviceFlow, outWriter, errWriter, CancellationToken.None,
+                new LegacyOriginGhe("corp.ghe.com", null));
 
-            await Assert.That(caught).IsNotNull();
-            await Assert.That(caught!.Message.Contains("GHE accounts need Goal 0013", StringComparison.Ordinal)).IsTrue();
+            await Assert.That(origin.Token).IsEqualTo("ghu_FAKE_ghe_0001");
+            await Assert.That(origin.Login).IsEqualTo("octocat");
+            await Assert.That(origin.Source).IsEqualTo(GhcpOptionSource.Store);
+            await Assert.That(errWriter.ToString()).IsEmpty();
         }
         finally
         {

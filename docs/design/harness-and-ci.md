@@ -132,6 +132,20 @@ New guards and test tools follow the same parser rule.
   descriptors and red/green TRX logs), `probes/` (threshold and mutation-plan oracles, the pinned
   account-routing fixture generator and `check-generators`), and `count-thresholds.json`; no
   `evidence-clauses` receipt is used.
+- Goal 0013b adds two smoke checks in `.harness/SmokeAccountRegistry.fs` (called once from `Smoke.fs`):
+  `Goal 0013b single-account migration and GHE rejection` provisions one legacy credential with the
+  published `auth`, migrates it at `start`, asserts the exact `accountRouting` config beside a preserved
+  key, unchanged credential bytes, loopback/base/dedicated hosts 200 and unknown-host 421 with zero new
+  mock requests, then asserts `start --ghe-domain` with routing exits 1 with the exact sentence;
+  `Goal 0013b GHE auth stores normalized domain` runs `auth --account work --ghe-domain Company.GHE.com`
+  through the loopback overrides and asserts the stored normalized `gheDomain` without a config key.
+  The tier-1 matrix adds `trx-counts --capture --trx artifacts/counts/0013b --thresholds
+  docs/evidence/0013b-account-registry-ghe/count-thresholds.json` after the 0013a step. Platform gains
+  `IOwnerOnlyFileStore.TryWriteAtomicallyIfAbsentAsync` and `IProcessLiveness`. Its evidence layout is
+  `docs/evidence/0013b-account-registry-ghe.md` plus its directory with schema-2 mutation descriptors
+  and red/green TRX logs, `probes/` (threshold and mutation-plan parsers, the pinned GHE oracle
+  generator and `check-generators`), `count-thresholds.json`, base-red artifacts and the 21 mutation
+  ids; R-SELFTEST has eight named cases and no `evidence-clauses` receipt is used.
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
   bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the

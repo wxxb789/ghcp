@@ -105,7 +105,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 | D8 | Platform tiers and seams | Decisions 2 and 3 above (owner rule) |
 | D9 | Token encoding | Canonical Base64 like ghc-proxy on all OSes; the Windows DPAPI envelope is a documented delta; import decodes first |
 | D10 | ghc-proxy bugs found in audit | Device flow ignoring `slow_down`/`expired_token` is fixed as a deliberate delta (parity-matrix delta table). The former `max_tokens` rename-loss item is moot under decisions 15 and 16 |
-| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port`; the ghcp-only GitHub base-URL keys also hard-fail, and a non-empty `gheDomain` is refused until Goal 0013b (2026-12-16; `accountRouting` refusal removed by 0013a) |
+| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port`; the ghcp-only GitHub base-URL keys also hard-fail. `gheDomain` is applied and normalized at URL derivation (Goal 0013b): legacy mode is credential-first, routed mode uses each credential's domain and ignores config `gheDomain`, and `githubBaseUrl`/`githubApiBaseUrl` overrides win over derived GHE URLs (2026-12-16; `accountRouting` refusal removed by 0013a, `gheDomain` refusal removed by 0013b) |
 | D12 | Dashboard headers | Match ghc-proxy exactly: CSP, base headers, `no-store` everywhere, bodyless-mutation rule |
 | D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the exact .NET 10 SDK pinned in `.harness/dotnet10-sdk.txt` next to the `global.json` SDK |
 | D14 | Protocol versions and GPT-5 (round 3, 2026-12-16) | Owner rules recorded as decisions 15 and 16 |

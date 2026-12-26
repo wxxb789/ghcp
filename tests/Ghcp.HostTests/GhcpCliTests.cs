@@ -83,7 +83,8 @@ public sealed class GhcpCliTests
             }
 
             await Assert.That(finalStdout).Contains("Shutting down gracefully...");
-            await Assert.That(finalStderr).IsEmpty();
+            await Assert.That(finalStderr.ReplaceLineEndings("\n")).IsEqualTo(
+                "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active.\n");
         }
         finally
         {

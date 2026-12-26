@@ -1,0 +1,107 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "rows": [
+    {
+      "name": "company-bare",
+      "input": "company.ghe.com",
+      "expected": "company.ghe.com"
+    },
+    {
+      "name": "company-https",
+      "input": "https://company.ghe.com",
+      "expected": "company.ghe.com"
+    },
+    {
+      "name": "company-https-uppercase-trailing-slash",
+      "input": "https://Company.GHE.com/",
+      "expected": "company.ghe.com"
+    },
+    {
+      "name": "company-padded",
+      "input": "  company.ghe.com  ",
+      "expected": "company.ghe.com"
+    },
+    {
+      "name": "http-scheme",
+      "input": "http://company.ghe.com",
+      "expected": "company.ghe.com"
+    },
+    {
+      "name": "path-query",
+      "input": "https://company.ghe.com/path?q=1",
+      "expected": "company.ghe.com"
+    },
+    {
+      "name": "port",
+      "input": "https://company.ghe.com:8443",
+      "expected": "company.ghe.com"
+    },
+    {
+      "name": "userinfo",
+      "input": "https://user:pass@company.ghe.com",
+      "expected": "company.ghe.com"
+    },
+    {
+      "name": "ghe-com",
+      "input": "ghe.com",
+      "expected": null,
+      "error": "GHE domain must end with .ghe.com (got \"ghe.com\")"
+    },
+    {
+      "name": "github-com",
+      "input": "github.com",
+      "expected": null,
+      "error": "GHE domain must end with .ghe.com (got \"github.com\")"
+    },
+    {
+      "name": "evil-suffix",
+      "input": "evil.ghe.com.attacker.com",
+      "expected": null,
+      "error": "GHE domain must end with .ghe.com (got \"evil.ghe.com.attacker.com\")"
+    },
+    {
+      "name": "trailing-dot",
+      "input": "company.ghe.com.",
+      "expected": null,
+      "error": "GHE domain must end with .ghe.com (got \"company.ghe.com.\")"
+    },
+    {
+      "name": "empty",
+      "input": "",
+      "expected": null,
+      "error": "GHE domain must not be empty"
+    },
+    {
+      "name": "spaces",
+      "input": "   ",
+      "expected": null,
+      "error": "GHE domain must not be empty"
+    },
+    {
+      "name": "bad-host",
+      "input": "bad host",
+      "expected": null,
+      "error": "Invalid GHE domain: bad host"
+    },
+    {
+      "name": "bucher-delta",
+      "input": "bücher.ghe.com",
+      "expected": null,
+      "error": "Invalid GHE domain: bücher.ghe.com",
+      "delta": "routing-idna-ascii"
+    },
+    {
+      "name": "percent-delta",
+      "input": "a%41.ghe.com",
+      "expected": null,
+      "error": "Invalid GHE domain: a%41.ghe.com",
+      "delta": "routing-idna-ascii"
+    },
+    {
+      "name": "ipv6-literal",
+      "input": "[::1]",
+      "expected": null,
+      "error": "GHE domain must end with .ghe.com (got \"[::1]\")"
+    }
+  ]
+}

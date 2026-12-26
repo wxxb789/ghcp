@@ -274,5 +274,36 @@ public sealed class GitHubTokenStoreTests
                 }
             }
         }
+
+        public async Task<bool> TryWriteAtomicallyIfAbsentAsync(
+            string filePath,
+            Func<Stream, CancellationToken, Task> writeContent,
+            CancellationToken cancellationToken)
+        {
+            if (File.Exists(filePath))
+            {
+                return false;
+            }
+
+            string? dir = Path.GetDirectoryName(filePath);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            await using var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            await writeContent(stream, cancellationToken);
+            return true;
+        }
+
+        public Task DeleteIfExistsAsync(string filePath, CancellationToken cancellationToken)
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+
+            return Task.CompletedTask;
+        }
     }
 }

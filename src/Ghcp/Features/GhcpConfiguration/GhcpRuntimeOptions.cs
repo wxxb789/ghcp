@@ -35,6 +35,11 @@ public sealed class GhcpRuntimeOptions
 
     public string AccountType { get; init; } = "individual";
 
+    public string? GheDomain { get; init; }
+
+    /// <summary>Runtime name for the legacy single-account mode; the migrated account alias.</summary>
+    public string? LegacyAccountName { get; init; }
+
     public bool ShowToken { get; init; }
 
     public bool Verbose { get; init; }

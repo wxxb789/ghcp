@@ -27,13 +27,14 @@ caller: journal/registry
 bootstrap and rollback used by migration, GHE used by `start`/`auth`/`check-usage`, `ConfigFileStore` used by
 migration, `auth` and the legacy unnamed device-flow persistence (`start`/`check-usage` origin and `start`
 domain-change re-auth), and the Platform seams used by the journal. 0013a's `m365-routing-pending` refusal stays
-unchanged. Case split (former 214 = 149 Codec + 65 Host, exact sums): 0013a 29 Codec + 35 Host = 64; 0013b
-89 Codec + 39 Host = 128; total 118 Codec + 74 Host = 192 (the former 6 evidence cases become 3 per half:
+unchanged. Case split (former 214 = 149 Codec + 65 Host, exact sums): merged 0013a (PR #38) is 33 Codec + 37
+Host = 70 (verified against `docs/evidence/0013a-multi-account-routing/count-thresholds.json`); 0013b 89 Codec +
+39 Host = 128; total 122 Codec + 76 Host = 198 (the former 6 evidence cases become 3 per half:
 thresholds equality, mutation-plan judgment, and provenance plus smoke-check assertion). Relative to r4 (0013b
 91 Codec + 36 Host), r5 moved two Codec `AccountManagementMutationTests` rows to 0016 (`already enabled 409` and
 `hostname equals base 400`, now in `DashboardAccountMutationTests`) and added three Host `GheCommandTests` rows for
 legacy unnamed device-flow persistence (`start` origin with config `gheDomain`, `start` stored-domain-change
-re-auth, `check-usage` origin), so 0013b is 89 Codec + 39 Host = 128 and the total is 192.
+re-auth, `check-usage` origin), so 0013b is 89 Codec + 39 Host = 128 and the grand total is 198.
 
 **Prerequisites, stated as they are today.**
 
@@ -1050,3 +1051,6 @@ non-`Done` cell.
   requirement replaced (that branch is only in the startup-failure path, which exits); malformed-config row asserts
   both warnings. Counts are now 89 Codec + 39 Host = 128 (0013a 29 + 35 = 64; total 118 Codec + 74 Host = 192);
   mutations 21; honest estimate 11.0 h.
+- **r6 (2026-12-26, implementation PR).** Fixed the stale case-split cross-reference: merged 0013a (PR #38) is
+  33 Codec + 37 Host = 70, verified against its `count-thresholds.json` (27+3+1+1+1 = 33 Codec and 25+12 = 37
+  Host), so 0013b 89 Codec + 39 Host = 128 plus 0013a 70 is 122 Codec + 76 Host = 198.

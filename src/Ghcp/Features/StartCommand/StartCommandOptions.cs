@@ -32,6 +32,8 @@ public sealed record StartCommandOptions(
 
     public bool Manual { get; init; }
 
+    public string? GheDomain { get; init; }
+
     public TimeSpan? ShutdownTimeout { get; init; }
 
     public Action<SocketsHttpHandler>? ConfigureSocketsHandler { get; init; }
