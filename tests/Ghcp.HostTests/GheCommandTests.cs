@@ -67,9 +67,9 @@ public sealed class GheCommandTests
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(AccountMigrationStartFixture.LegacyOptions(
                         token: MockCredentials.GitHubToken) with
-                    {
-                        ConfigureSocketsHandler = AccountMigrationStartFixture.RecordAndBlockHosts(hosts),
-                    },
+                {
+                    ConfigureSocketsHandler = AccountMigrationStartFixture.RecordAndBlockHosts(hosts),
+                },
                     environment,
                     whileBound: null,
                     ct);
@@ -97,9 +97,9 @@ public sealed class GheCommandTests
                 await AccountMigrationStartFixture.StartAsync(AccountMigrationStartFixture.LegacyOptions(
                         token: MockCredentials.GitHubToken,
                         gheDomain: string.Empty) with
-                    {
-                        ConfigureSocketsHandler = AccountMigrationStartFixture.RecordAndBlockHosts(hosts),
-                    },
+                {
+                    ConfigureSocketsHandler = AccountMigrationStartFixture.RecordAndBlockHosts(hosts),
+                },
                     environment,
                     whileBound: null,
                     ct);
@@ -555,9 +555,9 @@ public sealed class GheCommandTests
             var hosts = new List<string>();
             AccountMigrationStartFixture.StartRunResult startResult =
                 await AccountMigrationStartFixture.StartAsync(AccountMigrationStartFixture.LegacyOptions() with
-                    {
-                        ConfigureSocketsHandler = AccountMigrationStartFixture.RecordAndBlockHosts(hosts),
-                    },
+                {
+                    ConfigureSocketsHandler = AccountMigrationStartFixture.RecordAndBlockHosts(hosts),
+                },
                     AccountMigrationStartFixture.Environment(startHome),
                     whileBound: null,
                     ct);
@@ -738,9 +738,9 @@ public sealed class GheCommandTests
             TestHostEnvironment environment = AccountMigrationStartFixture.Environment(home);
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(AccountMigrationStartFixture.LegacyOptions() with
-                    {
-                        ConfigureSocketsHandler = AccountMigrationStartFixture.RecordAndBlockHosts(hosts),
-                    },
+                {
+                    ConfigureSocketsHandler = AccountMigrationStartFixture.RecordAndBlockHosts(hosts),
+                },
                     environment,
                     whileBound: null,
                     ct);
