@@ -141,5 +141,10 @@ Completed local verification (post-change, on this branch):
 - Smoke: the three `cross-wire-*` checks pass; 0010a `responses-chat-bridge` stays green.
 - `dotnet format Ghcp.slnx --verify-no-changes --no-restore` exits 0; Release build and
   `build.fsx build` exit 0 with 0 warnings; `publish --rid win-x64` reports 0 IL warnings.
+- `dotnet fsi build.fsx gate --json artifacts/0010b/gate.json`: every check `PASS` except
+  `test-aot`, where the non-elevated local host skips
+  `MsalRuntimeLoaderDaclTests.NativeDirectoryOwnedByAnotherSidIsRefusedNeverAdopted` (JIT/AOT
+  5971 passed, 1 NotExecuted, 0 failed, TRX outcome Completed); `smoke` 53/53, `test` Codec
+  5972/5972 and Host 1114/1114, `self-test` 891 cases pass.
 
 The gate, self-test, AOT, filtered-count capture and base-red artifacts are recorded in the PR body.

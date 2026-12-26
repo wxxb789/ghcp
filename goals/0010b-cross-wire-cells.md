@@ -1,6 +1,6 @@
 # 0010b - Cross-wire cells: Chat to Responses/Messages, Responses to Messages, Messages wire translated tier
 
-Status: Ready (2026-12-27, contract lane r3 READY; owner waived the 12 h rule for 0010b as one contract at **22.0 h**,
+Status: Done (PR #45, 2026-12-27; contract lane r3 READY; owner waived the 12 h rule for 0010b as one contract at **22.0 h**,
 band **20-26 h**, 0009/0010a precedent; do not split). The Size section records the dated owner waiver; the stop
 clause ("If the goal overruns, stop and report") stays in force. The rest of this file is the final contract body.
 

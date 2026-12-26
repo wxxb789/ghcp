@@ -12,11 +12,11 @@
   "inputs": [
     {
       "path": "goals/0010b-cross-wire-cells.md",
-      "sha256": "41ae10cb093e8a6dbb8a820ed09884d39b8a8c5ba05259eceaf0f93ebf28ddad"
+      "sha256": "b23068a389153c564e9c3f33a629aa36dff736516d60408611ab8dcfcd5452d5"
     },
     {
       "path": "docs/evidence/0010b-cross-wire-cells.md",
-      "sha256": "2299c3c8db5a6333a61af510b6d6a794d367c396e1280491c6ebcd10e595d927"
+      "sha256": "e2212c3947d635eed858fee838bdfd71096c064adc87b2079e5b673132418764"
     }
   ]
 }
