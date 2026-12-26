@@ -137,7 +137,7 @@ src/Ghcp/
     # --- configuration ---
     GhcpConfiguration/                 GhcpOptions GhcpOptionsResolver GhcpConfigFile GhcpConfigKeyRegistry ConfigFileReader
                                        DnsHostname AccountRoutingSchema M365EndpointSchema IntegerArguments (0004)
-                                       ConfigFileStore (writer, 0013)
+                                       ConfigFileStore (writer, 0013b; m365 merge 0019b)
     # --- observability & dashboard ---
     RequestCorrelation/  RequestActivity/  RequestConsoleLog/  LoopbackCors/  DashboardAccessGuard/
     DashboardShell/                    DashboardAssetEndpoint DashboardAssetIndex (built from manifest resource names)
@@ -171,17 +171,19 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
 | `Hosting` | all slices for the endpoint map and the unknown-route fallback |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `RouteTarget`) |
+| `AccountRouting` (0013a) | `GhcpConfiguration`, `CopilotTokenExchange`, `ModelCatalog`, `UpstreamAdmission`, `RequestGuard` (`UpstreamDispatch` through the existing `Any -> UpstreamDispatch` row; `Hosting` supplies per-target dispatcher/limiter factories, so no `UpstreamRecovery` edge is needed); 0013b adds `GitHubEnterpriseDomain` (per-account GHE URLs/account-type promotion). `GenerativePipeline`, `ModelResolution` and `UsageStatus` reach the current runtime through the `Any -> AccountRouting` row |
+| `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal); `AccountRouting` through the `Any -> AccountRouting` row. The add/remove/default mutations, in-journal publish/republish and credential write operations are 0016's; the `m365` methods are 0019b's |
 | `Dashboard*` | read-only snapshot types published by the slice they project |
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
-| `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant) |
+| `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant); `AccountRegistry` (journal recovery and migration bootstrap, 0013b); `GitHubEnterpriseDomain` (0013b) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
-| `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv` |
+| `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv`; `GitHubEnterpriseDomain` (0013b) |
 | `GhcProxyImport` | `GitHubTokenStore` |
 | `ModelsList`, `Health` | `ModelCatalog` |
 | `TokenStatus` | `LoopbackPeerGuard` |
 | `UsageStatus` | `GhcpConfiguration`, `LoopbackPeerGuard`, `ModelsList` (shared JSON error response writer) |
-| `CheckUsageCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `StartCommand` (origin + editor version), `UpstreamProxyFromEnv`, `UsageStatus` |
+| `CheckUsageCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `StartCommand` (origin + editor version), `UpstreamProxyFromEnv`, `UsageStatus`; `GitHubEnterpriseDomain` (0013b) |
 | `UpstreamProxyFromEnv` | `GhcpConfiguration` |
 | `M365Target`, `DashboardM365`, `StartCommand`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
 | `M365Command` (0019a) | `M365BrokerCredential`, `GhcpConfiguration`, `UpstreamProxyFromEnv` (one composition for all five subcommands: options, trust, shared clients) |

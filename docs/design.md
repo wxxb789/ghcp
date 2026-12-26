@@ -105,7 +105,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 | D8 | Platform tiers and seams | Decisions 2 and 3 above (owner rule) |
 | D9 | Token encoding | Canonical Base64 like ghc-proxy on all OSes; the Windows DPAPI envelope is a documented delta; import decodes first |
 | D10 | ghc-proxy bugs found in audit | Device flow ignoring `slow_down`/`expired_token` is fixed as a deliberate delta (parity-matrix delta table). The former `max_tokens` rename-loss item is moot under decisions 15 and 16 |
-| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port`; the ghcp-only GitHub base-URL keys also hard-fail, and a valid `accountRouting` (`start`) or a non-empty `gheDomain` is refused until Goal 0013 (2026-12-16) |
+| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port`; the ghcp-only GitHub base-URL keys also hard-fail, and a valid `accountRouting` (`start`) or a non-empty `gheDomain` is refused until Goal 0013a / Goal 0013b respectively (2026-12-16) |
 | D12 | Dashboard headers | Match ghc-proxy exactly: CSP, base headers, `no-store` everywhere, bodyless-mutation rule |
 | D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the exact .NET 10 SDK pinned in `.harness/dotnet10-sdk.txt` next to the `global.json` SDK |
 | D14 | Protocol versions and GPT-5 (round 3, 2026-12-16) | Owner rules recorded as decisions 15 and 16 |
@@ -184,17 +184,18 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | 0010c (round-trip suite; goal not yet written) | Round-trip property: per-protocol `encode_P(decode_P(x))` JSON equivalence over an "exact" fixture set with its case count | Provisional | 0010b |
 | [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010a, 0010b, 0012 |
 | [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Done (PR #22) | 0006 |
-| [0013](../goals/0013-multi-account-routing.md) | Multi-account hostname routing, GHE, account registry | Provisional | 0012 |
+| [0013a](../goals/0013a-multi-account-routing.md) | Multi-account hostname routing and per-target isolation (split from 0013) | Provisional | 0012 |
+| [0013b](../goals/0013b-account-registry-ghe.md) | Account registry, ConfigFileStore, legacy migration and GHE Cloud (split from 0013) | Provisional | 0013a |
 | [0014](../goals/0014-embeddings-images-decisions.md) | Embeddings, images, Decisions, System One | Provisional | 0012 |
 | [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Provisional | 0010a |
-| [0016](../goals/0016-observability-dashboard-api.md) | Observability, dashboard API, CORS, correlation, contract export | Provisional | 0013 |
+| [0016](../goals/0016-observability-dashboard-api.md) | Observability, dashboard API, CORS, correlation, contract export | Provisional | 0013a, 0013b |
 | [0017](../goals/0017-dashboard-ui-foundation.md) | Dashboard UI foundation: embed on all RIDs, shell, Overview, Requests | Provisional | 0016 |
 | [0018](../goals/0018-dashboard-ui-configure-views.md) | Dashboard UI: Accounts, Models, Behavior | Provisional | 0017 |
 | [0019](../goals/0019-m365-broker-chain-winrt.md) | M365 broker chain, credential core, backend B (WinRT WAM), `ghcp m365` CLI ([evidence](evidence/0019-m365-broker-chain-winrt.md)) | Done | 0003 |
 | [0019a](../goals/0019a-m365-broker-msalruntime.md) | M365 backend A (msalruntime C API, verified on-demand download), `m365 install` ([evidence](evidence/0019a-m365-broker-msalruntime.md)) | Done (PR #13) | 0019, 0004 |
-| [0019b](../goals/0019b-m365-target.md) | M365 gateway route target (gates, traffic, config, API) | Provisional | 0013, 0019 |
+| [0019b](../goals/0019b-m365-target.md) | M365 gateway route target (gates, traffic, config, API) | Provisional | 0013a, 0013b, 0019 |
 | [0020](../goals/0020-m365-dashboard-panel.md) | M365 dashboard panel | Provisional | 0018, 0019a, 0019b |
-| [0021](../goals/0021-cli-ops-distribution.md) | CLI completeness and release distribution | Provisional | 0013, 0019a |
+| [0021](../goals/0021-cli-ops-distribution.md) | CLI completeness and release distribution | Provisional | 0013a, 0013b, 0019a |
 | [0022](../goals/0022-benchmark-baseline-matrix.md) | Benchmark: ghc-proxy baseline, equivalence check, full matrix | Provisional | 0011, 0012, 0016 |
 | [0023](../goals/0023-performance-tuning.md) | Performance tuning toward 100x | Provisional | 0022 |
 | [0024](../goals/0024-benchmark-report.md) | Final benchmark report vs ghc-proxy (owner gate) | Provisional | 0023 and 0001-0021 (incl. 0019a, 0019b) |
