@@ -3390,7 +3390,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/response/malformed-upstream-json.meta.json",
-      "sha256": "c0202f9cc45af4eb7c288c58fee83c1a47ed01e3d9dbdb71e9562f020daa6430"
+      "sha256": "fa0ada72230b5d958f46e987f42b4b08fa29e5cf4f047548f379886a494ac3b9"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/stream/first-chunk-created-in-progress.upstream.sse",

@@ -411,6 +411,7 @@ public sealed partial class GenerativePipelineRunner
                     && selection.Decision.Wire == UpstreamWire.CopilotChat)
                 {
                     ResponsesChatBridgeEncoded bridge = ResponsesChatBridgeRequest.Encode(
+                        ResponsesClient,
                         lease,
                         responsesFacts,
                         profile,

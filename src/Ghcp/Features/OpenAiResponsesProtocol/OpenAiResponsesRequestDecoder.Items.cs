@@ -241,7 +241,8 @@ public static partial class OpenAiResponsesRequestDecoder
     private static List<ParsedItem> ParseInputItems(
         PreparedInput input,
         OpenAiResponsesRequestFacts facts,
-        ref SubagentMarkerPayload? marker)
+        ref SubagentMarkerPayload? marker,
+        List<string> effects)
     {
         _ = facts;
         var result = new List<ParsedItem>();
@@ -278,7 +279,7 @@ public static partial class OpenAiResponsesRequestDecoder
             string? type = typeNode is null || typeNode.Kind == JsonRewriteNodeKind.Null ? null : StringValue(typeNode);
             if (typeNode is null || typeNode.Kind == JsonRewriteNodeKind.Null || type == "message")
             {
-                result.Add(new ParsedMessage(ParseMessageItem(prepared, path)));
+                result.Add(new ParsedMessage(ParseMessageItem(prepared, path, effects)));
                 continue;
             }
 
@@ -293,19 +294,19 @@ public static partial class OpenAiResponsesRequestDecoder
             switch (type)
             {
                 case "function_call":
-                    parsed = ParseFunctionCallItem(item, path);
+                    parsed = ParseFunctionCallItem(item, path, effects);
                     break;
                 case "custom_tool_call":
-                    parsed = ParseCustomCallItem(item, path);
+                    parsed = ParseCustomCallItem(item, path, effects);
                     break;
                 case "function_call_output":
-                    parsed = ParseOutputItem(item, path, isCustom: false);
+                    parsed = ParseOutputItem(item, path, isCustom: false, effects);
                     break;
                 case "custom_tool_call_output":
-                    parsed = ParseOutputItem(item, path, isCustom: true);
+                    parsed = ParseOutputItem(item, path, isCustom: true, effects);
                     break;
                 case "reasoning":
-                    ParseReasoningItem(item, path);
+                    ParseReasoningItem(item, path, effects);
                     continue;
                 case "compaction":
                     AssertKnownKeys(item, CompactionKeys, path);
@@ -334,7 +335,7 @@ public static partial class OpenAiResponsesRequestDecoder
         return result;
     }
 
-    private static ConversationTurn ParseMessageItem(PreparedItem prepared, string path)
+    private static ConversationTurn ParseMessageItem(PreparedItem prepared, string path, List<string> effects)
     {
         JsonRewriteNode item = prepared.Node;
         AssertKnownKeys(item, MessageKeys, path);
@@ -348,7 +349,6 @@ public static partial class OpenAiResponsesRequestDecoder
             _ => throw TranslationFail("unsupported_message_role", $"{path}.role={roleText} is not supported."),
         };
 
-        var effects = CurrentEffects;
         JsonRewriteNode? status = item.FindProperty("status");
         if (status is { Kind: JsonRewriteNodeKind.StringValue } && StringValue(status) is "in_progress" or "incomplete")
         {
@@ -417,12 +417,6 @@ public static partial class OpenAiResponsesRequestDecoder
 
         return new ConversationTurn(role, blocks) { Phase = phase };
     }
-
-    [ThreadStatic]
-    private static List<string>? _currentEffects;
-
-    private static List<string> CurrentEffects =>
-        _currentEffects ?? throw new InvalidOperationException("Bridge effects list is not active.");
 
     private static void RecordOutputMetadata(JsonRewriteNode? value, List<string> effects)
     {

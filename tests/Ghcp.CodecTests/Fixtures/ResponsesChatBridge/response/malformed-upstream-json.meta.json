@@ -276,6 +276,9 @@
   "expectedStatus": 500,
   "upstreamCalls": 1,
   "deltas": [
-    "runtime-error-message"
+    {
+      "id": "runtime-error-message",
+      "patch": []
+    }
   ]
 }

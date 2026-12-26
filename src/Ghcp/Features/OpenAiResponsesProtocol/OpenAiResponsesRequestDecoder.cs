@@ -55,15 +55,7 @@ public static partial class OpenAiResponsesRequestDecoder
 
         JsonRewriteNode root = facts.Root;
         var effects = new List<string>();
-        _currentEffects = effects;
-        try
-        {
-            return DecodeCore(lease, root, facts, profile, resolvedModel, clientContext, useFunctionApplyPatch, effectiveEffort, effects);
-        }
-        finally
-        {
-            _currentEffects = null;
-        }
+        return DecodeCore(lease, root, facts, profile, resolvedModel, clientContext, useFunctionApplyPatch, effectiveEffort, effects);
     }
 
     private static OpenAiResponsesBridgeDecoded DecodeCore(
@@ -86,7 +78,7 @@ public static partial class OpenAiResponsesRequestDecoder
         ValidatePayloadIntent(root, effects);
 
         ParsedTools parsedTools = ParseToolDeclarations(root, profile, modelId, useFunctionApplyPatch, effects);
-        List<ParsedItem> items = ParseInputItems(input, facts, ref marker);
+        List<ParsedItem> items = ParseInputItems(input, facts, ref marker, effects);
         AddHistoricalDescriptors(items, parsedTools.ByKey);
         ValidateModelCapabilities(root, profile, modelId, parsedTools, items);
         AliasRegistry aliases = CreateAliasRegistry(parsedTools.ByKey);
@@ -179,30 +171,38 @@ public static partial class OpenAiResponsesRequestDecoder
         new()
         {
             Instructions = instructions is null ? null : ConversationText.FromOwned(instructions),
-            PreviousResponseId = RawValue(root.FindProperty("previous_response_id")),
-            Conversation = RawValue(root.FindProperty("conversation")),
-            Metadata = RawValue(root.FindProperty("metadata")),
-            ToolChoice = RawValue(root.FindProperty("tool_choice")),
-            Tools = RawValue(root.FindProperty("tools")),
-            TopP = RawValue(root.FindProperty("top_p")),
-            Temperature = RawValue(root.FindProperty("temperature")),
-            Truncation = RawValue(root.FindProperty("truncation")),
-            Store = RawValue(root.FindProperty("store")),
-            User = RawValue(root.FindProperty("user")),
-            ServiceTier = RawValue(root.FindProperty("service_tier")),
+            PreviousResponseId = CompactRawValue(root.FindProperty("previous_response_id")),
+            Conversation = CompactRawValue(root.FindProperty("conversation")),
+            Metadata = CompactRawValue(root.FindProperty("metadata")),
+            ToolChoice = CompactRawValue(root.FindProperty("tool_choice")),
+            Tools = CompactRawValue(root.FindProperty("tools")),
+            TopP = CompactRawValue(root.FindProperty("top_p")),
+            Temperature = CompactRawValue(root.FindProperty("temperature")),
+            Truncation = CompactRawValue(root.FindProperty("truncation")),
+            Store = CompactRawValue(root.FindProperty("store")),
+            User = CompactRawValue(root.FindProperty("user")),
+            ServiceTier = CompactRawValue(root.FindProperty("service_tier")),
             ParallelToolCalls = root.FindProperty("parallel_tool_calls") is { Kind: JsonRewriteNodeKind.True } ? true
                 : root.FindProperty("parallel_tool_calls") is { Kind: JsonRewriteNodeKind.False } ? false
                 : null,
         };
 
-    private static byte[]? RawValue(JsonRewriteNode? node)
+    private static byte[]? CompactRawValue(JsonRewriteNode? node)
     {
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
         {
             return null;
         }
 
-        return node.RawSpan().ToArray();
+        ReadOnlyMemory<byte> raw = node.RawSpan();
+        using JsonDocument document = JsonDocument.Parse(raw);
+        var buffer = new ArrayBufferWriter<byte>(raw.Length);
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            document.RootElement.WriteTo(writer);
+        }
+
+        return buffer.WrittenSpan.ToArray();
     }
 
     private static void ValidatePayloadIntent(JsonRewriteNode root, List<string> effects)

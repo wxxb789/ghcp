@@ -2,7 +2,7 @@
   {
     "file": "generate-responses-bridge.ts",
     "kind": "reference",
-    "sha256": "f276ba499e4154ed0d700a64990bd7b40c399666662a4e8422e9cc19226d2719",
+    "sha256": "8fe3caad3ab44ba459f8634bd9580abae117282bc24af46c8e7dcc9d42786ee8",
     "imports": [
       "./bridge-request-cases",
       "./oracle-run",

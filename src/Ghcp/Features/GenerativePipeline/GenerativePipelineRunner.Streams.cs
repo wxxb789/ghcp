@@ -47,7 +47,7 @@ public sealed partial class GenerativePipelineRunner
                 throw new OperationCanceledException(error.Message, error, exchange.Token);
             }
 
-            byte[] encoded = OpenAiResponsesResponseEncoder.Encode(decoded, bridgeContext!, disclosure?.Model);
+            byte[] encoded = ResponsesClient.EncodeResponse(decoded, bridgeContext!, disclosure?.Model);
             exchange.Token.ThrowIfCancellationRequested();
             CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
@@ -353,7 +353,7 @@ public sealed partial class GenerativePipelineRunner
         CancellationToken clientAbort)
     {
         PipeWriter output = response.BodyWriter;
-        using var encoder = new OpenAiResponsesStreamEncoder(output, bridgeContext, disclosure?.Model);
+        using var encoder = ResponsesClient.CreateStreamEncoder(output, bridgeContext, disclosure?.Model);
         bool emitted = false;
         bool failed = await CopilotChatBridgeDecoder.DecodeSseAsync(
             ct => exchange.Response.Content.ReadAsStreamAsync(ct),

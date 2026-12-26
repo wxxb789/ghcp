@@ -9,13 +9,12 @@ namespace Ghcp.Features.OpenAiResponsesProtocol;
 
 public static partial class OpenAiResponsesRequestDecoder
 {
-    private static ParsedCall ParseFunctionCallItem(JsonRewriteNode item, string path)
+    private static ParsedCall ParseFunctionCallItem(JsonRewriteNode item, string path, List<string> effects)
     {
         AssertKnownKeys(item, FunctionCallKeys, path);
         string callId = RequiredString(item.FindProperty("call_id"), $"{path}.call_id");
         string name = RequiredString(item.FindProperty("name"), $"{path}.name");
         string? ns = OptionalString(item.FindProperty("namespace"), $"{path}.namespace");
-        var effects = CurrentEffects;
         JsonRewriteNode? id = item.FindProperty("id");
         if (IsNonNull(id))
         {
@@ -59,13 +58,12 @@ public static partial class OpenAiResponsesRequestDecoder
         return new ParsedCall(false, callId, name, ns, arguments ?? string.Empty, bytes);
     }
 
-    private static ParsedCall ParseCustomCallItem(JsonRewriteNode item, string path)
+    private static ParsedCall ParseCustomCallItem(JsonRewriteNode item, string path, List<string> effects)
     {
         AssertKnownKeys(item, CustomCallKeys, path);
         string callId = RequiredString(item.FindProperty("call_id"), $"{path}.call_id");
         string name = RequiredString(item.FindProperty("name"), $"{path}.name");
         string? ns = OptionalString(item.FindProperty("namespace"), $"{path}.namespace");
-        var effects = CurrentEffects;
         JsonRewriteNode? id = item.FindProperty("id");
         if (IsNonNull(id))
         {
@@ -98,7 +96,11 @@ public static partial class OpenAiResponsesRequestDecoder
         return buffer.WrittenSpan.ToArray();
     }
 
-    private static ParsedOutput ParseOutputItem(JsonRewriteNode item, string path, bool isCustom)
+    private static ParsedOutput ParseOutputItem(
+        JsonRewriteNode item,
+        string path,
+        bool isCustom,
+        List<string> effects)
     {
         AssertKnownKeys(item, ToolOutputKeys, path);
         string callId = RequiredString(item.FindProperty("call_id"), $"{path}.call_id");
@@ -107,7 +109,6 @@ public static partial class OpenAiResponsesRequestDecoder
             ? null
             : RequiredString(nameNode, $"{path}.name");
         string? ns = OptionalString(item.FindProperty("namespace"), $"{path}.namespace");
-        var effects = CurrentEffects;
         JsonRewriteNode? id = item.FindProperty("id");
         if (IsNonNull(id))
         {
@@ -136,7 +137,7 @@ public static partial class OpenAiResponsesRequestDecoder
         return new ParsedOutput(false, callId, name, ns, ParseContentBlocks(output, $"{path}.output", effects));
     }
 
-    private static void ParseReasoningItem(JsonRewriteNode item, string path)
+    private static void ParseReasoningItem(JsonRewriteNode item, string path, List<string> effects)
     {
         AssertKnownKeys(item, ReasoningKeys, path);
         JsonRewriteNode? encrypted = item.FindProperty("encrypted_content");
@@ -175,7 +176,7 @@ public static partial class OpenAiResponsesRequestDecoder
             }
         }
 
-        CurrentEffects.Add("lossy_reasoning_omitted_from_prompt");
+        effects.Add("lossy_reasoning_omitted_from_prompt");
     }
 }
 

@@ -324,7 +324,7 @@ for (const entry of responseCases) {
     meta.effects = entry.effects
     run.json(`${path}.effects.json`, entry.effects)
   }
-  if (isMalformed) meta.deltas = ['runtime-error-message']
+  if (isMalformed) meta.deltas = [{ id: 'runtime-error-message', patch: [] }]
   if (entry.correction) meta.correction = entry.correction
   run.json(`${path}.meta.json`, meta)
 }

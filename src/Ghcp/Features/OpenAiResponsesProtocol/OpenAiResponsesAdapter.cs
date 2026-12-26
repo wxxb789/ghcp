@@ -1,3 +1,6 @@
+using System.Buffers;
+using Ghcp.Features.CopilotRequestHeaders;
+using Ghcp.Features.ModelResolution;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Wire;
@@ -26,4 +29,35 @@ public sealed class OpenAiResponsesAdapter : IInboundConversationAdapter
         bool useFunctionApplyPatch,
         bool inputTokensMode = false) =>
         OpenAiResponsesRequestValidator.ValidateSchema(body, contentType, parsed, useFunctionApplyPatch, inputTokensMode);
+
+    public OpenAiResponsesBridgeDecoded Decode(
+        RequestBufferLease lease,
+        OpenAiResponsesRequestFacts facts,
+        ModelProfile profile,
+        string resolvedModel,
+        CopilotRequestContext clientContext,
+        bool useFunctionApplyPatch,
+        string? effectiveEffort = null) =>
+        OpenAiResponsesRequestDecoder.Decode(
+            lease,
+            facts,
+            profile,
+            resolvedModel,
+            clientContext,
+            useFunctionApplyPatch,
+            effectiveEffort);
+
+    public byte[] EncodeResponse(
+        ConversationResponse response,
+        OpenAiResponsesBridgeContext context,
+        string? modelOverride = null,
+        TimeProvider? timeProvider = null) =>
+        OpenAiResponsesResponseEncoder.Encode(response, context, modelOverride, timeProvider);
+
+    public OpenAiResponsesStreamEncoder CreateStreamEncoder(
+        IBufferWriter<byte> output,
+        OpenAiResponsesBridgeContext context,
+        string? modelOverride = null,
+        TimeProvider? timeProvider = null) =>
+        new(output, context, modelOverride, timeProvider);
 }

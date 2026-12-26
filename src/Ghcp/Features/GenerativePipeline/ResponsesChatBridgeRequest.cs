@@ -20,6 +20,7 @@ public static class ResponsesChatBridgeRequest
         "store defaults to true and requires the local Responses emulator; set store=false for stateless Chat translation.";
 
     public static ResponsesChatBridgeEncoded Encode(
+        OpenAiResponsesAdapter adapter,
         RequestBufferLease lease,
         OpenAiResponsesRequestFacts facts,
         ModelProfile profile,
@@ -27,6 +28,7 @@ public static class ResponsesChatBridgeRequest
         CopilotRequestContext clientContext,
         bool useFunctionApplyPatch)
     {
+        ArgumentNullException.ThrowIfNull(adapter);
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(resolution);
@@ -52,7 +54,7 @@ public static class ResponsesChatBridgeRequest
             effects.Add("responses.reasoning_effort_lowered");
         }
 
-        OpenAiResponsesBridgeDecoded decoded = OpenAiResponsesRequestDecoder.Decode(
+        OpenAiResponsesBridgeDecoded decoded = adapter.Decode(
             lease,
             facts,
             profile,
@@ -65,4 +67,20 @@ public static class ResponsesChatBridgeRequest
         effects.AddRange(encoded.Effects);
         return new ResponsesChatBridgeEncoded(encoded, decoded.Request, decoded.Context, effects);
     }
+
+    public static ResponsesChatBridgeEncoded Encode(
+        RequestBufferLease lease,
+        OpenAiResponsesRequestFacts facts,
+        ModelProfile profile,
+        ModelResolutionResult resolution,
+        CopilotRequestContext clientContext,
+        bool useFunctionApplyPatch) =>
+        Encode(
+            new OpenAiResponsesAdapter(),
+            lease,
+            facts,
+            profile,
+            resolution,
+            clientContext,
+            useFunctionApplyPatch);
 }

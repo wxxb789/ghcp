@@ -353,7 +353,7 @@ public sealed class ResponsesChatBridgeParityTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task InputTokensStays400WithFlagOn(CancellationToken ct)
+    public async Task InputTokensKeepsResourcePassthroughWithFlagOn(CancellationToken ct)
     {
         var capture = new UpstreamCapture();
         await using TestApp app = await StartAsync(capture);

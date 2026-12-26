@@ -70,7 +70,6 @@ public sealed class OpenAiResponsesEcho
             return;
         }
 
-        using JsonDocument document = JsonDocument.Parse(value);
-        document.RootElement.WriteTo(writer);
+        writer.WriteRawValue(value, skipInputValidation: true);
     }
 }

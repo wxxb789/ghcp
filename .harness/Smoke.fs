@@ -573,7 +573,7 @@ module Smoke =
                         startGhcpWithEnv
                             root
                             ghcp.Executable
-                            [ "GHCP_HOME", Some bridgeHome.FullName ]
+                            [ ("GHCP_HOME", Some bridgeHome.FullName) ]
                             (mockStartArgs mockPort)
 
                     withChild bridgeChild (fun _ ->
