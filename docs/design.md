@@ -105,7 +105,7 @@ Every goal in [`goals/`](../goals/) links here. Detail lives in `docs/design/`:
 | D8 | Platform tiers and seams | Decisions 2 and 3 above (owner rule) |
 | D9 | Token encoding | Canonical Base64 like ghc-proxy on all OSes; the Windows DPAPI envelope is a documented delta; import decodes first |
 | D10 | ghc-proxy bugs found in audit | Device flow ignoring `slow_down`/`expired_token` is fixed as a deliberate delta (parity-matrix delta table). The former `max_tokens` rename-loss item is moot under decisions 15 and 16 |
-| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port`; the ghcp-only GitHub base-URL keys also hard-fail, and a valid `accountRouting` (`start`) or a non-empty `gheDomain` is refused until Goal 0013a / Goal 0013b respectively (2026-12-16) |
+| D11 | Config resilience | Match ghc-proxy: hard-fail only for `accountRouting`, `m365`, `--port`; the ghcp-only GitHub base-URL keys also hard-fail, and a non-empty `gheDomain` is refused until Goal 0013b (2026-12-16; `accountRouting` refusal removed by 0013a) |
 | D12 | Dashboard headers | Match ghc-proxy exactly: CSP, base headers, `no-store` everywhere, bodyless-mutation rule |
 | D13 | Harness TFM | `.harness` stays `net10.0` for fsion; CI installs the exact .NET 10 SDK pinned in `.harness/dotnet10-sdk.txt` next to the `global.json` SDK |
 | D14 | Protocol versions and GPT-5 (round 3, 2026-12-16) | Owner rules recorded as decisions 15 and 16 |
@@ -184,7 +184,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | 0010c (round-trip suite; goal not yet written) | Round-trip property: per-protocol `encode_P(decode_P(x))` JSON equivalence over an "exact" fixture set with its case count | Provisional | 0010b |
 | [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010a, 0010b, 0012 |
 | [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Done (PR #22) | 0006 |
-| [0013a](../goals/0013a-multi-account-routing.md) | Multi-account hostname routing and per-target isolation (split from 0013) | Provisional | 0012 |
+| [0013a](../goals/0013a-multi-account-routing.md) | Multi-account hostname routing and per-target isolation (split from 0013) | Done (PR #PENDING) | 0012 |
 | [0013b](../goals/0013b-account-registry-ghe.md) | Account registry, ConfigFileStore, legacy migration and GHE Cloud (split from 0013) | Provisional | 0013a |
 | [0014](../goals/0014-embeddings-images-decisions.md) | Embeddings, images, Decisions, System One | Provisional | 0012 |
 | [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Provisional | 0010a |

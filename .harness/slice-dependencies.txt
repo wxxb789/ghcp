@@ -68,3 +68,8 @@ UpstreamAdmission -> UpstreamRecovery
 Any -> CopilotRequestHeaders
 Any -> AccountRouting
 Any -> Platform
+AccountRouting -> GhcpConfiguration
+AccountRouting -> CopilotTokenExchange
+AccountRouting -> ModelCatalog
+AccountRouting -> UpstreamAdmission
+AccountRouting -> RequestGuard

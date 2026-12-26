@@ -30,7 +30,9 @@ public sealed class HostMockServer : IAsyncDisposable
     public static async Task<HostMockServer> StartAsync(
         bool holdStream = false,
         string? apiBaseOverrideSuffix = null,
-        string? acceptedGitHubToken = null)
+        string? acceptedGitHubToken = null,
+        IReadOnlyList<MockAccount>? accounts = null,
+        string? captureDirectory = null)
     {
         var options = new MockUpstreamOptions
         {
@@ -39,6 +41,8 @@ public sealed class HostMockServer : IAsyncDisposable
             HoldStreamUntilReleased = holdStream,
             ApiBaseSuffix = apiBaseOverrideSuffix ?? "",
             AcceptedGitHubToken = acceptedGitHubToken,
+            Accounts = accounts ?? [],
+            CaptureDirectory = captureDirectory,
         };
 
         WebApplication app = MockUpstreamApplication.Create(options, configureBuilder: null);

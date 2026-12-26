@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Net.Sockets;
 using System.Text.Json;
+using Ghcp.Features.AccountRouting;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotRequestHeaders;
@@ -30,12 +31,20 @@ public sealed class MessagesCountTokensHandler
 
     private readonly ModelResolver _resolver;
     private readonly IRequestGuard? _guard;
+    private readonly AccountRuntimeAccessor? _accessor;
 
     public MessagesCountTokensHandler(ModelResolver resolver, IRequestGuard? guard = null)
     {
         ArgumentNullException.ThrowIfNull(resolver);
         _resolver = resolver;
         _guard = guard;
+    }
+
+    public MessagesCountTokensHandler(ModelResolver resolver, AccountRuntimeAccessor accessor)
+        : this(resolver)
+    {
+        ArgumentNullException.ThrowIfNull(accessor);
+        _accessor = accessor;
     }
 
     public async Task HandleAsync(HttpContext context)
@@ -83,6 +92,7 @@ public sealed class MessagesCountTokensHandler
 
     private async Task HandleCoreAsync(HttpContext context, CancellationToken cancellationToken)
     {
+        IRequestGuard? guard = _accessor?.Current.Guard ?? _guard;
         using RequestBufferLease lease = await RequestBufferLease.ReadAsync(context.Request.BodyReader, cancellationToken);
         ReadOnlyMemory<byte> body = lease.Memory;
         string? contentType = context.Request.ContentType;
@@ -94,9 +104,9 @@ public sealed class MessagesCountTokensHandler
             throw new ProxyErrorException(ProxyError.InvalidRequest(400, "Bad Request"));
         }
 
-        if (_guard is not null)
+        if (guard is not null)
         {
-            await _guard.AcquireAsync(ErrorDialectKind.Anthropic, cancellationToken);
+            await guard.AcquireAsync(ErrorDialectKind.Anthropic, cancellationToken);
         }
 
         AnthropicMessagesValidationResult validation = AnthropicMessagesRequestValidator.ValidateSchema(

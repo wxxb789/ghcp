@@ -1,0 +1,44 @@
+using Ghcp.Features.CopilotTokenExchange;
+using Ghcp.Features.RequestGuard;
+using Ghcp.Features.UpstreamAdmission;
+using Ghcp.Features.UpstreamDispatch;
+using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
+
+namespace Ghcp.Features.AccountRouting;
+
+/// <summary>
+/// One isolated route target (`src/state/account-runtime.ts` <c>AccountRuntime</c>): its own bearer,
+/// catalog, admission queue, dispatcher, rate limiter and guard chain. Everything process-wide
+/// (HTTP client factory, clock, approval gate, options, codecs) stays outside.
+/// </summary>
+public sealed class AccountRuntime
+{
+    public required string Name { get; init; }
+
+    public required AccountTargetKind TargetKind { get; init; }
+
+    public string? Hostname { get; init; }
+
+    public bool IsDefault { get; init; }
+
+    public required string GitHubToken { get; init; }
+
+    public required Uri GitHubApiBaseUrl { get; init; }
+
+    public required CopilotBearerSource Bearer { get; init; }
+
+    public required ModelCatalogCache Catalog { get; init; }
+
+    public required UpstreamAdmissionQueue Queue { get; init; }
+
+    public required UpstreamDispatcher Dispatcher { get; init; }
+
+    public RequestRateLimiter? Limiter { get; init; }
+
+    public required RequestGuardChain Guard { get; init; }
+
+    /// <summary>Reserved for Goal 0015's per-target Responses emulator state; unused in 0013a.</summary>
+    public object? ResponsesEmulator { get; init; }
+
+    public override string ToString() => $"AccountRuntime({Name})";
+}

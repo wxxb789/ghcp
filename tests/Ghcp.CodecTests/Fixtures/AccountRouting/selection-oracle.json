@@ -1,0 +1,96 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "compiled": {
+    "baseHostname": "base.localhost",
+    "defaultAccount": "default",
+    "hostnames": {
+      "default.localhost": "default",
+      "a.localhost": "a",
+      "b.localhost": "b"
+    },
+    "kinds": {
+      "default": "github",
+      "a": "github",
+      "b": "github"
+    }
+  },
+  "rows": [
+    {
+      "name": "base",
+      "input": "base.localhost",
+      "expected": "default"
+    },
+    {
+      "name": "127.0.0.1",
+      "input": "127.0.0.1",
+      "expected": "default"
+    },
+    {
+      "name": "dedicated",
+      "input": "a.localhost",
+      "expected": "a"
+    },
+    {
+      "name": "uppercase-dedicated",
+      "input": "A.LOCALHOST",
+      "expected": "a"
+    },
+    {
+      "name": "trailing-dot-dedicated",
+      "input": "a.localhost.",
+      "expected": "a"
+    },
+    {
+      "name": "uppercase-trailing-dot-base",
+      "input": "BASE.LOCALHOST.",
+      "expected": "default"
+    },
+    {
+      "name": "localhost-under-non-localhost-base",
+      "input": "localhost",
+      "expected": null
+    },
+    {
+      "name": "unknown",
+      "input": "unknown.localhost",
+      "expected": null
+    },
+    {
+      "name": "ipv4",
+      "input": "127.0.0.2",
+      "expected": null
+    },
+    {
+      "name": "ipv6",
+      "input": "[::1]",
+      "expected": null
+    },
+    {
+      "name": "bad-label",
+      "input": "bad_label.localhost",
+      "expected": null
+    },
+    {
+      "name": "ends-in-number",
+      "input": "host.123",
+      "expected": null
+    },
+    {
+      "name": "bücher.localhost",
+      "input": "bücher.localhost",
+      "expected": null,
+      "delta": "routing-idna-ascii"
+    },
+    {
+      "name": "%41.localhost",
+      "input": "%41.localhost",
+      "expected": null,
+      "delta": "routing-idna-ascii"
+    },
+    {
+      "name": "empty",
+      "input": "",
+      "expected": null
+    }
+  ]
+}

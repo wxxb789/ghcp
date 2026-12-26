@@ -1,5 +1,6 @@
 using System.IO.Pipelines;
 using System.Net.Sockets;
+using Ghcp.Features.AccountRouting;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
@@ -33,9 +34,10 @@ public sealed partial class GenerativePipelineRunner
     private static readonly CopilotMessagesAdapter MessagesWire = new();
     private static readonly CopilotResponsesAdapter ResponsesWire = new();
 
-    private readonly UpstreamDispatcher _dispatcher;
-    private readonly IUpstreamBearerSource _bearerSource;
-    private readonly ModelResolver _modelResolver;
+    private readonly UpstreamDispatcher? _dispatcher;
+    private readonly IUpstreamBearerSource? _bearerSource;
+    private readonly ModelResolver? _modelResolver;
+    private readonly AccountRuntimeAccessor? _accessor;
     private readonly ILogger<GenerativePipelineRunner>? _logger;
     private readonly IRequestGuard? _guard;
     private readonly OverloadFallbackMap _overloadFallbacks;
@@ -59,6 +61,22 @@ public sealed partial class GenerativePipelineRunner
         _modelResolver = modelResolver;
         _logger = logger;
         _guard = guard;
+        _overloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty;
+        _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
+    }
+
+    public GenerativePipelineRunner(
+        AccountRuntimeAccessor accessor,
+        ModelResolver modelResolver,
+        ILogger<GenerativePipelineRunner>? logger = null,
+        ResponsesShapingOptions? shapingOptions = null,
+        OverloadFallbackMap? overloadFallbacks = null)
+    {
+        ArgumentNullException.ThrowIfNull(accessor);
+        ArgumentNullException.ThrowIfNull(modelResolver);
+        _accessor = accessor;
+        _modelResolver = modelResolver;
+        _logger = logger;
         _overloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty;
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
     }
@@ -135,10 +153,11 @@ public sealed partial class GenerativePipelineRunner
         RequestBufferLease lease,
         CancellationToken cancellationToken)
     {
+        ActiveRuntime active = Capture();
         ReadOnlyMemory<byte> requestBody = lease.Memory;
         string? contentType = context.Request.ContentType;
         JsonRewriteParseResult? parsed = null;
-        if (_guard is not null)
+        if (active.Guard is not null)
         {
             parsed = ParseSyntax(clientProtocol, requestBody, contentType);
             if (parsed is { Success: false })
@@ -149,21 +168,22 @@ public sealed partial class GenerativePipelineRunner
             ErrorDialectKind dialect = clientProtocol == ClientProtocol.AnthropicMessages
                 ? ErrorDialectKind.Anthropic
                 : ErrorDialectKind.OpenAi;
-            await _guard.AcquireAsync(dialect, cancellationToken);
+            await active.Guard.AcquireAsync(dialect, cancellationToken);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        using UpstreamTimeoutPolicy timeout = _dispatcher.CreateTimeout(cancellationToken);
-        GenerationRequest request = ValidateRequest(clientProtocol, requestBody, contentType, parsed);
-        ModelResolutionResult source = _modelResolver.Resolve(request.Model, request.ResolutionScope);
+        using UpstreamTimeoutPolicy timeout = active.Dispatcher.CreateTimeout(cancellationToken);
+        GenerationRequest request = ValidateRequest(clientProtocol, requestBody, contentType, parsed, active.Guard);
+        ModelResolutionResult source = active.ModelResolver.Resolve(request.Model, request.ResolutionScope);
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
         GenerationPlan plan = Prepare(request, source, context, clientContext, lease);
         bool offerLocalModelCooldown = FindFallbackTarget(
+            active.ModelResolver,
             source.ResolvedModel,
             request,
             plan.Selection.Decision.Wire) is not null;
         var effects = new List<string>();
-        UpstreamRecoveryRecord recovery = _dispatcher.CreateRecovery(source.ResolvedModel, effects);
+        UpstreamRecoveryRecord recovery = active.Dispatcher.CreateRecovery(source.ResolvedModel, effects);
         using var output = new JsonRewriteBuffer(Math.Max(256, request.Body.Length + 64));
         ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
         UpstreamExchange exchange;
@@ -174,6 +194,7 @@ public sealed partial class GenerativePipelineRunner
             try
             {
                 exchange = await DispatchAsync(
+                    active,
                     request,
                     plan,
                     source.ResolvedModel,
@@ -187,13 +208,14 @@ public sealed partial class GenerativePipelineRunner
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (error.Recovery.SourceModel is not { } sourceId
-                    || FindFallbackTarget(sourceId, request, plan.Selection.Decision.Wire) is not { } target
+                    || FindFallbackTarget(active.ModelResolver, sourceId, request, plan.Selection.Decision.Wire) is not { } target
                     || !error.TryClaimFallback())
                 {
                     throw;
                 }
 
                 var served = await TryDispatchFallbackAsync(
+                    active,
                     request,
                     target,
                     context,
@@ -270,12 +292,13 @@ public sealed partial class GenerativePipelineRunner
         ClientProtocol protocol,
         ReadOnlyMemory<byte> body,
         string? contentType,
-        JsonRewriteParseResult? parsed)
+        JsonRewriteParseResult? parsed,
+        IRequestGuard? guard)
     {
         switch (protocol)
         {
             case ClientProtocol.OpenAiChat:
-                OpenAiChatValidationResult chat = _guard is null
+                OpenAiChatValidationResult chat = guard is null
                     ? OpenAiChatRequestValidator.Validate(body, contentType)
                     : OpenAiChatRequestValidator.ValidateSchema(body, contentType, parsed);
                 if (chat.Error is { } chatError)
@@ -294,7 +317,7 @@ public sealed partial class GenerativePipelineRunner
                     protocol,
                     chatFacts.HadBom);
             case ClientProtocol.AnthropicMessages:
-                AnthropicMessagesValidationResult messages = _guard is null
+                AnthropicMessagesValidationResult messages = guard is null
                     ? AnthropicMessagesRequestValidator.Validate(body, contentType, acceptToolReference: false)
                     : AnthropicMessagesRequestValidator.ValidateSchema(body, contentType, parsed, acceptToolReference: false);
                 if (messages.Error is { } messagesError)
@@ -313,7 +336,7 @@ public sealed partial class GenerativePipelineRunner
                     protocol,
                     messagesFacts.HadBom);
             case ClientProtocol.OpenAiResponses:
-                OpenAiResponsesValidationResult responses = _guard is null
+                OpenAiResponsesValidationResult responses = guard is null
                     ? ResponsesClient.Validate(body, contentType, _useFunctionApplyPatch)
                     : ResponsesClient.ValidateSchema(body, contentType, parsed, _useFunctionApplyPatch);
                 if (responses.Error is { } responsesError)
@@ -516,7 +539,8 @@ public sealed partial class GenerativePipelineRunner
     private static bool RejectsImageOnlyModel(ClientProtocol protocol, ModelResolutionResult resolution) =>
         protocol != ClientProtocol.OpenAiResponses && ModelResolver.IsImageOnly(resolution.Model);
 
-    private Task<UpstreamExchange> DispatchAsync(
+    private static Task<UpstreamExchange> DispatchAsync(
+        ActiveRuntime active,
         GenerationRequest request,
         GenerationPlan plan,
         string model,
@@ -526,9 +550,9 @@ public sealed partial class GenerativePipelineRunner
         CancellationToken cancellationToken,
         bool offerLocalModelCooldown = false,
         bool fallbackAttempt = false) =>
-        _dispatcher.SendAsync(
+        active.Dispatcher.SendAsync(
             new UpstreamAttempt(
-                _bearerSource,
+                active.Bearer,
                 HttpMethod.Post,
                 PathFor(plan.Selection.Decision.Wire),
                 body,
@@ -628,4 +652,21 @@ public sealed partial class GenerativePipelineRunner
         string DefaultError,
         GenerationOutput Output,
         ReadOnlyMemory<byte>? PreEncodedBody);
+
+    private ActiveRuntime Capture()
+    {
+        if (_accessor is null)
+        {
+            return new ActiveRuntime(_dispatcher!, _bearerSource!, _modelResolver!, _guard);
+        }
+
+        AccountRuntime runtime = _accessor.Current;
+        return new ActiveRuntime(runtime.Dispatcher, runtime.Bearer, _modelResolver!, runtime.Guard);
+    }
+
+    private sealed record ActiveRuntime(
+        UpstreamDispatcher Dispatcher,
+        IUpstreamBearerSource Bearer,
+        ModelResolver ModelResolver,
+        IRequestGuard? Guard);
 }

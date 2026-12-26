@@ -61,7 +61,7 @@ public sealed class MockCaptureWriter
         _paths = [capturePath];
     }
 
-    public void Append(string path, byte[] body, HttpRequest request, bool credentialsValid)
+    public void Append(string path, byte[] body, HttpRequest request, bool credentialsValid, string? account = null)
     {
         if (_paths.Length == 0)
         {
@@ -117,6 +117,10 @@ public sealed class MockCaptureWriter
 
             writer.WriteEndObject();
             writer.WriteBoolean(CredentialsValidKey, credentialsValid);
+            if (!string.IsNullOrEmpty(account))
+            {
+                writer.WriteString("account", account);
+            }
 
             string editorVersion = request.Headers["editor-version"].ToString();
             writer.WriteString(EditorVersionKey, string.IsNullOrEmpty(editorVersion) ? null : editorVersion);

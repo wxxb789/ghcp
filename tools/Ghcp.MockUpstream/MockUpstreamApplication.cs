@@ -34,7 +34,8 @@ public static class MockUpstreamApplication
             options.ErrorStatus,
             options.TokenStatus,
             options.UserStatus,
-            options.DeviceScript));
+            options.DeviceScript,
+            options.Accounts));
         builder.Services.AddSingleton(new MockStreamGate());
         builder.Services.AddSingleton(new MockModelsGate());
         builder.Services.AddSingleton(new MockCaptureWriter(options.CaptureDirectory, options.MirrorCaptureDirectory));

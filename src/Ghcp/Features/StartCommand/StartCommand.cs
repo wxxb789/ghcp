@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.Net;
 using System.Net.Sockets;
+using Ghcp.Features.AccountRouting;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
@@ -16,7 +17,6 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using EnvProxy = Ghcp.Features.UpstreamProxyFromEnv.UpstreamProxyFromEnv;
-using ModelCatalogCache = Ghcp.Features.ModelCatalog.ModelCatalog;
 
 namespace Ghcp.Features.StartCommand;
 
@@ -240,6 +240,20 @@ public static class StartCommand
                 configurationLogger);
 
             RefuseUnsupportedSettings(options);
+            if (options.File.AccountRouting is not null)
+            {
+                if (!string.IsNullOrWhiteSpace(requested.GitHubToken))
+                {
+                    throw new GhcpConfigurationException(
+                        "--github-token cannot be used with accountRouting because it is not bound to a named account.");
+                }
+
+                if (!string.IsNullOrWhiteSpace(environment.GetVariable(GhcpEnvironment.GitHubToken)))
+                {
+                    throw new GhcpConfigurationException(
+                        "GHCP_GITHUB_TOKEN cannot be used with accountRouting because it is not bound to a named account.");
+                }
+            }
         }
         catch (GhcpUsageException ex)
         {
@@ -293,22 +307,52 @@ public static class StartCommand
             bootstrapPrimaryHandlerFactory);
 
         string editorVersion;
-        GitHubTokenOrigin origin;
+        GitHubTokenOrigin? origin = null;
+        RoutedAccountStartupInput? routedInput = null;
         try
         {
             await using ServiceProvider provider = bootstrapServices.BuildServiceProvider();
-            editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
-            origin = await ResolveOriginAsync(
-                requested,
-                environment,
-                options.GitHubBaseUrl.Value,
-                options.GitHubApiBaseUrl.Value,
-                provider.GetRequiredService<IAppDataLocation>(),
-                provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>(),
-                provider.GetRequiredService<GitHubDeviceFlowClient>(),
-                consoleOut,
-                consoleError,
-                cancellationToken);
+            if (options.File.AccountRouting is { } routing)
+            {
+                string credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(
+                    provider.GetRequiredService<IAppDataLocation>().GetAppDirectory());
+                GitHubCredentialSnapshot? snapshot = await provider
+                    .GetRequiredService<GitHubTokenStore.GitHubTokenStore>()
+                    .ReadAsync(
+                        credentialsPath,
+                        warning => consoleError.WriteLine("ghcp: warning: " + warning),
+                        cancellationToken);
+                var credentials = new Dictionary<string, RoutedAccountCredential>(StringComparer.Ordinal);
+                if (snapshot is not null)
+                {
+                    foreach ((string name, GitHubStoredCredential stored) in snapshot.Accounts)
+                    {
+                        credentials[name] = new RoutedAccountCredential(name, stored.GitHubToken, stored.GheDomain);
+                    }
+                }
+
+                routedInput = RoutedAccountStartup.Prepare(
+                    routing,
+                    credentials,
+                    options.GitHubApiBaseUrl.Value,
+                    options.AccountType.Value);
+                editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
+            }
+            else
+            {
+                editorVersion = await ResolveEditorVersionAsync(options, provider, timeProvider, cancellationToken);
+                origin = await ResolveOriginAsync(
+                    requested,
+                    environment,
+                    options.GitHubBaseUrl.Value,
+                    options.GitHubApiBaseUrl.Value,
+                    provider.GetRequiredService<IAppDataLocation>(),
+                    provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>(),
+                    provider.GetRequiredService<GitHubDeviceFlowClient>(),
+                    consoleOut,
+                    consoleError,
+                    cancellationToken);
+            }
         }
         catch (Exception ex) when (ex is AppDataLocationException or StartOriginUsageException)
         {
@@ -326,8 +370,8 @@ public static class StartCommand
         {
             GhcpOptionsDump.Write(
                 options,
-                gitHubTokenPresent: origin.Token.Length > 0,
-                origin.Source,
+                gitHubTokenPresent: origin is { Token.Length: > 0 },
+                origin?.Source ?? GhcpOptionSource.Default,
                 consoleError);
         }
 
@@ -339,7 +383,7 @@ public static class StartCommand
         {
             Host = options.Host.Value,
             Port = listenPort,
-            GitHubToken = origin.Token,
+            GitHubToken = origin?.Token ?? string.Empty,
             GitHubApiBaseUrl = options.GitHubApiBaseUrl.Value,
             AccountType = options.AccountType.Value,
             EditorVersion = editorVersion,
@@ -372,12 +416,26 @@ public static class StartCommand
 
         try
         {
-            await using WebApplication app = await GhcpApplication.CreateAsync(resolved, configureBuilder: null, cancellationToken);
+            await using WebApplication app = await GhcpApplication.CreateAsync(
+                resolved,
+                routedInput,
+                configureBuilder: null,
+                cancellationToken);
             await app.StartAsync(cancellationToken);
             string localProxy = GhcpApplication.BuildUrl(options.Host.Value, listenPort);
+            if (routedInput is not null)
+            {
+                localProxy = GhcpApplication.BuildUrl(routedInput.Routing.BaseHostname, listenPort);
+            }
+
             if (requested.BindEphemeralPort is { } reportBoundPort)
             {
-                localProxy = BoundListenUrl(app) ?? localProxy;
+                string? bound = BoundListenUrl(app);
+                localProxy = bound is not null
+                    && routedInput is not null
+                    && Uri.TryCreate(bound, UriKind.Absolute, out Uri? boundUri)
+                    ? GhcpApplication.BuildUrl(routedInput.Routing.BaseHostname, boundUri.Port)
+                    : bound ?? localProxy;
                 reportBoundPort(localProxy);
             }
 
@@ -445,11 +503,6 @@ public static class StartCommand
     public static void RefuseUnsupportedSettings(GhcpOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-
-        if (options.File.AccountRouting is not null)
-        {
-            throw new GhcpConfigurationException("accountRouting needs Goal 0013");
-        }
 
         if (options.File.GheDomain is { } gheDomain && gheDomain.Trim().Length > 0)
         {
@@ -574,19 +627,22 @@ public static class StartCommand
     private static void WriteBanner(
         WebApplication app,
         GhcpOptions options,
-        GitHubTokenOrigin origin,
+        GitHubTokenOrigin? origin,
         IPlatformEnvironment environment,
         TextWriter consoleOut,
         string localProxy)
     {
-        CopilotBearerSource bearer = app.Services.GetRequiredService<CopilotBearerSource>();
-        ModelCatalogCache catalog = app.Services.GetRequiredService<ModelCatalogCache>();
-        ModelFallbackValues fallbacks = options.ModelFallback.Resolve(catalog.ModelIdSet);
-        string endpoint = (bearer.ApiBase?.AbsoluteUri ?? options.GitHubApiBaseUrl.Value.AbsoluteUri).TrimEnd('/');
+        AccountRuntimeTable table = app.Services.GetRequiredService<AccountRuntimeTable>();
+        AccountRuntime runtime = table.DefaultRuntime;
+        ModelFallbackValues fallbacks = options.ModelFallback.Resolve(runtime.Catalog.ModelIdSet);
+        string endpoint = (runtime.Bearer.ApiBase?.AbsoluteUri ?? runtime.GitHubApiBaseUrl.AbsoluteUri).TrimEnd('/');
+        string account = table.RoutingEnabled && table.Routing is { } routing
+            ? routing.DefaultAccount
+            : origin?.Login ?? "default";
 
         var input = new StartupBannerInput(
             GhcpVersion.Informational,
-            origin.Login ?? "default",
+            account,
             endpoint,
             localProxy,
             fallbacks);

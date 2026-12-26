@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0013a-multi-account-routing.md",
+    "docs/evidence/0013a-multi-account-routing.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0013a-multi-account-routing/probes/count-thresholds.oracle.json",
+      "sha256": "9bf8dab71f0808862a709b5f3a225cd8a87eeb3aae6ad20e087d364c56bf37ad"
+    }
+  ]
+}

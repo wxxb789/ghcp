@@ -68,6 +68,7 @@
     <Compile Include="SmokeSupport.fs" />
     <Compile Include="SmokeChat.fs" />
     <Compile Include="SmokeRecovery.fs" />
+    <Compile Include="SmokeAccountRouting.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />

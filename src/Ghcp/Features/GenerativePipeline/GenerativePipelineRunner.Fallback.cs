@@ -14,6 +14,7 @@ namespace Ghcp.Features.GenerativePipeline;
 public sealed partial class GenerativePipelineRunner
 {
     private ModelResolutionResult? FindFallbackTarget(
+        ModelResolver modelResolver,
         string sourceModel,
         GenerationRequest request,
         UpstreamWire sourceWire)
@@ -25,7 +26,7 @@ public sealed partial class GenerativePipelineRunner
             return null;
         }
 
-        ModelResolutionResult resolution = _modelResolver.Resolve(targetId, request.ResolutionScope);
+        ModelResolutionResult resolution = modelResolver.Resolve(targetId, request.ResolutionScope);
         if (resolution.Reason != ModelResolutionReason.Exact || resolution.Model is null)
         {
             return null;
@@ -50,6 +51,7 @@ public sealed partial class GenerativePipelineRunner
     }
 
     private async Task<(UpstreamExchange Exchange, GenerationPlan Plan)?> TryDispatchFallbackAsync(
+        ActiveRuntime active,
         GenerationRequest request,
         ModelResolutionResult target,
         HttpContext context,
@@ -69,6 +71,7 @@ public sealed partial class GenerativePipelineRunner
             ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
             recovery.RetryLimit = recovery.RetryCount;
             UpstreamExchange exchange = await DispatchAsync(
+                active,
                 request,
                 plan,
                 target.ResolvedModel,

@@ -331,8 +331,11 @@ public static partial class MockEndpointMap
         MockControlState control,
         MockCaptureWriter capture)
     {
-        bool credentialsValid = IsAcceptedGitHubToken(context.Request, options);
-        capture.Append(UserPath, [], context.Request, credentialsValid);
+        MockAccount? account = control.HasAccounts ? control.FindAccountByGitHubToken(context.Request.Headers.Authorization.ToString()) : null;
+        bool credentialsValid = control.HasAccounts
+            ? account is not null
+            : IsAcceptedGitHubToken(context.Request, options);
+        capture.Append(UserPath, [], context.Request, credentialsValid, account?.Name);
         control.IncrementPath(UserPath);
 
         if (await TryWriteScriptAsync(context, control, UserPath))
@@ -364,11 +367,15 @@ public static partial class MockEndpointMap
         MockControlState control,
         MockCaptureWriter capture)
     {
-        bool credentialsValid = IsAcceptedGitHubToken(context.Request, options);
-        capture.Append(TokenPath, [], context.Request, credentialsValid);
+        MockAccount? account = control.HasAccounts ? control.FindAccountByGitHubToken(context.Request.Headers.Authorization.ToString()) : null;
+        bool credentialsValid = control.HasAccounts
+            ? account is not null
+            : IsAcceptedGitHubToken(context.Request, options);
+        capture.Append(TokenPath, [], context.Request, credentialsValid, account?.Name);
         control.IncrementPath(TokenPath);
+        if (account is not null) control.IncrementAccountPath(account.Name, TokenPath);
 
-        if (await TryWriteScriptAsync(context, control, TokenPath))
+        if (await TryWriteScriptAsync(context, control, TokenPath, account?.Name))
         {
             return;
         }
@@ -385,14 +392,16 @@ public static partial class MockEndpointMap
             return;
         }
 
-        if (options.TokenBody is string tokenBody)
+        if (!control.HasAccounts && options.TokenBody is string tokenBody)
         {
             await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes(tokenBody));
             return;
         }
 
         var buffer = new ArrayBufferWriter<byte>(256);
-        string issuedToken = control.IssueCopilotToken();
+        string issuedToken = account is not null
+            ? control.IssueAccountCopilotToken(account)
+            : control.IssueCopilotToken();
         string apiBase = options.ApiBaseOverride ?? ((context.Request.IsHttps
             ? $"https://127.0.0.1:{context.Connection.LocalPort}"
             : BaseUrl(context, options)) + options.ApiBaseSuffix);
@@ -428,11 +437,15 @@ public static partial class MockEndpointMap
         MockStreamGate gate)
     {
         byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
-        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
-        capture.Append(ChatPath, requestBody, context.Request, credentialsValid);
+        MockAccount? account = control.FindAccountByBearer(context.Request.Headers.Authorization.ToString());
+        bool credentialsValid = control.HasAccounts
+            ? account is not null && control.IsCopilotTokenActive(account.CopilotToken)
+            : MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
+        capture.Append(ChatPath, requestBody, context.Request, credentialsValid, account?.Name);
         control.IncrementPath(ChatPath);
+        if (account is not null) control.IncrementAccountPath(account.Name, ChatPath);
 
-        if (await TryWriteScriptAsync(context, control, ChatPath))
+        if (await TryWriteScriptAsync(context, control, ChatPath, account?.Name))
         {
             return;
         }
@@ -470,10 +483,13 @@ public static partial class MockEndpointMap
         MockCaptureWriter capture,
         MockModelsGate gate)
     {
-        capture.Append(ModelsPath, [], context.Request, credentialsValid: true);
+        MockAccount? account = control.FindAccountByBearer(context.Request.Headers.Authorization.ToString());
+        bool credentialsValid = !control.HasAccounts || account is not null;
+        capture.Append(ModelsPath, [], context.Request, credentialsValid, account?.Name);
         control.IncrementPath(ModelsPath);
+        if (account is not null) control.IncrementAccountPath(account.Name, ModelsPath);
 
-        if (await TryWriteScriptAsync(context, control, ModelsPath))
+        if (await TryWriteScriptAsync(context, control, ModelsPath, account?.Name))
         {
             return;
         }
@@ -481,6 +497,12 @@ public static partial class MockEndpointMap
         if (gate.Held)
         {
             await gate.Released.WaitAsync(context.RequestAborted);
+        }
+
+        if (!credentialsValid)
+        {
+            await WriteJsonAsync(context, StatusCodes.Status401Unauthorized, UnauthorizedBody);
+            return;
         }
 
         if (control.ModelsStatus is int status)
@@ -492,6 +514,12 @@ public static partial class MockEndpointMap
         if (control.ModelsBody is string raw)
         {
             await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes(raw));
+            return;
+        }
+
+        if (account?.ModelsBody is string accountModels)
+        {
+            await WriteJsonAsync(context, StatusCodes.Status200OK, Encoding.UTF8.GetBytes(accountModels));
             return;
         }
 
@@ -507,11 +535,15 @@ public static partial class MockEndpointMap
         MockStreamGate gate)
     {
         byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
-        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
-        capture.Append(MessagesPath, requestBody, context.Request, credentialsValid);
+        MockAccount? account = control.FindAccountByBearer(context.Request.Headers.Authorization.ToString());
+        bool credentialsValid = control.HasAccounts
+            ? account is not null && control.IsCopilotTokenActive(account.CopilotToken)
+            : MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
+        capture.Append(MessagesPath, requestBody, context.Request, credentialsValid, account?.Name);
         control.IncrementPath(MessagesPath);
+        if (account is not null) control.IncrementAccountPath(account.Name, MessagesPath);
 
-        if (await TryWriteScriptAsync(context, control, MessagesPath))
+        if (await TryWriteScriptAsync(context, control, MessagesPath, account?.Name))
         {
             return;
         }
@@ -548,8 +580,10 @@ public static partial class MockEndpointMap
         MockControlState control,
         MockCaptureWriter capture)
     {
-        capture.Append(UsagePath, [], context.Request, credentialsValid: true);
+        MockAccount? account = control.FindAccountByGitHubToken(context.Request.Headers.Authorization.ToString());
+        capture.Append(UsagePath, [], context.Request, credentialsValid: true, account?.Name);
         control.IncrementPath(UsagePath);
+        if (account is not null) control.IncrementAccountPath(account.Name, UsagePath);
 
         if (await TryWriteScriptAsync(context, control, UsagePath))
         {

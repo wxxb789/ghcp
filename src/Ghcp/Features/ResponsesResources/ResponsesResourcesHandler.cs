@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Net.Sockets;
+using Ghcp.Features.AccountRouting;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Features.OpenAiChatProtocol;
@@ -24,8 +25,9 @@ public sealed class ResponsesResourcesHandler
 
     private static readonly CopilotResponsesAdapter ResponsesWire = new();
 
-    private readonly UpstreamDispatcher _dispatcher;
-    private readonly IUpstreamBearerSource _bearerSource;
+    private readonly UpstreamDispatcher? _dispatcher;
+    private readonly IUpstreamBearerSource? _bearerSource;
+    private readonly AccountRuntimeAccessor? _accessor;
     private readonly bool _useFunctionApplyPatch;
     private readonly IRequestGuard? _guard;
 
@@ -43,8 +45,15 @@ public sealed class ResponsesResourcesHandler
         _guard = guard;
     }
 
+    public ResponsesResourcesHandler(AccountRuntimeAccessor accessor, ResponsesShapingOptions? shapingOptions = null)
+    {
+        ArgumentNullException.ThrowIfNull(accessor);
+        _accessor = accessor;
+        _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
+    }
+
     public Task HandleInputTokensAsync(HttpContext context) =>
-        RunAsync(context, async () =>
+        RunAsync(context, Capture(), async active =>
         {
             byte[] body = await ReadBodyAsync(context);
             string? contentType = context.Request.ContentType;
@@ -54,7 +63,7 @@ public sealed class ResponsesResourcesHandler
                 throw new ProxyErrorException(ProxyError.InvalidRequest(400, "Bad Request"));
             }
 
-            await AcquireGuardAsync(context);
+            await AcquireGuardAsync(active, context);
             OpenAiResponsesValidationResult validation = OpenAiResponsesRequestValidator.ValidateSchema(
                 body,
                 contentType,
@@ -79,14 +88,14 @@ public sealed class ResponsesResourcesHandler
             CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
             CopilotRequestContext normalizedContext = SubagentMarker.Apply(clientContext, facts.Marker);
             Dictionary<string, string> headers = InitiatorResolution.BuildResponsesContextHeaders(normalizedContext);
-            await DispatchAsync(context, HttpMethod.Post, "responses/input_tokens", headers,
+            await DispatchAsync(active, context, HttpMethod.Post, "responses/input_tokens", headers,
                 rewritten.Body, UpstreamRetryClass.EffectFree, "Failed to create response input tokens");
         });
 
     public Task HandleRetrieveAsync(HttpContext context) =>
-        RunAsync(context, async () =>
+        RunAsync(context, Capture(), async active =>
         {
-            await AcquireGuardAsync(context);
+            await AcquireGuardAsync(active, context);
             string id = ResolveResponseId(context, inputItems: false);
             ResponsesResourceQuery query = ResponsesResourceQuery.ParseRetrieve(context.Request.QueryString.Value);
             if (query.Error is { } error)
@@ -101,14 +110,14 @@ public sealed class ResponsesResourcesHandler
                 relativePath += "?" + queryString;
             }
 
-            await DispatchAsync(context, HttpMethod.Get, relativePath, BuildResourceHeaders(context),
+            await DispatchAsync(active, context, HttpMethod.Get, relativePath, BuildResourceHeaders(context),
                 null, UpstreamRetryClass.EffectFree, "Failed to get response");
         });
 
     public Task HandleInputItemsAsync(HttpContext context) =>
-        RunAsync(context, async () =>
+        RunAsync(context, Capture(), async active =>
         {
-            await AcquireGuardAsync(context);
+            await AcquireGuardAsync(active, context);
             string id = ResolveResponseId(context, inputItems: true);
             ResponsesResourceQuery query = ResponsesResourceQuery.ParseInputItems(context.Request.QueryString.Value);
             if (query.Error is { } error)
@@ -123,24 +132,36 @@ public sealed class ResponsesResourcesHandler
                 relativePath += "?" + queryString;
             }
 
-            await DispatchAsync(context, HttpMethod.Get, relativePath, BuildResourceHeaders(context),
+            await DispatchAsync(active, context, HttpMethod.Get, relativePath, BuildResourceHeaders(context),
                 null, UpstreamRetryClass.EffectFree, "Failed to get response input items");
         });
 
     public Task HandleDeleteAsync(HttpContext context) =>
-        RunAsync(context, async () =>
+        RunAsync(context, Capture(), async active =>
         {
-            await AcquireGuardAsync(context);
+            await AcquireGuardAsync(active, context);
             string id = ResolveResponseId(context, inputItems: false);
             string relativePath = "responses/" + ResponsesResourceQuery.EncodeComponent(id);
-            await DispatchAsync(context, HttpMethod.Delete, relativePath, BuildResourceHeaders(context),
+            await DispatchAsync(active, context, HttpMethod.Delete, relativePath, BuildResourceHeaders(context),
                 null, UpstreamRetryClass.None, "Failed to delete response");
         });
 
-    private ValueTask AcquireGuardAsync(HttpContext context) =>
-        _guard?.AcquireAsync(ErrorDialectKind.OpenAi, context.RequestAborted) ?? ValueTask.CompletedTask;
+    private ActiveRuntime Capture()
+    {
+        if (_accessor is null)
+        {
+            return new ActiveRuntime(_dispatcher!, _bearerSource!, _guard);
+        }
 
-    private async Task DispatchAsync(
+        AccountRuntime runtime = _accessor.Current;
+        return new ActiveRuntime(runtime.Dispatcher, runtime.Bearer, runtime.Guard);
+    }
+
+    private static ValueTask AcquireGuardAsync(ActiveRuntime active, HttpContext context) =>
+        active.Guard?.AcquireAsync(ErrorDialectKind.OpenAi, context.RequestAborted) ?? ValueTask.CompletedTask;
+
+    private static async Task DispatchAsync(
+        ActiveRuntime active,
         HttpContext context,
         HttpMethod method,
         string relativePath,
@@ -149,8 +170,8 @@ public sealed class ResponsesResourcesHandler
         UpstreamRetryClass retryClass,
         string defaultError)
     {
-        await using UpstreamExchange exchange = await _dispatcher.SendAsync(
-            new UpstreamAttempt(_bearerSource, method, relativePath, body, headers, retryClass, DefaultError: defaultError),
+        await using UpstreamExchange exchange = await active.Dispatcher.SendAsync(
+            new UpstreamAttempt(active.Bearer, method, relativePath, body, headers, retryClass, DefaultError: defaultError),
             context.RequestAborted);
         HttpResponse response = context.Response;
         byte[] payload;
@@ -258,11 +279,11 @@ public sealed class ResponsesResourcesHandler
             : null;
     }
 
-    private static async Task RunAsync(HttpContext context, Func<Task> action)
+    private static async Task RunAsync(HttpContext context, ActiveRuntime active, Func<ActiveRuntime, Task> action)
     {
         try
         {
-            await action();
+            await action(active);
         }
         catch (Exception ex)
         {
@@ -355,4 +376,9 @@ public sealed class ResponsesResourcesHandler
         || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
         || name.Equals("x-request-id", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase);
+
+    private sealed record ActiveRuntime(
+        UpstreamDispatcher Dispatcher,
+        IUpstreamBearerSource Bearer,
+        IRequestGuard? Guard);
 }
