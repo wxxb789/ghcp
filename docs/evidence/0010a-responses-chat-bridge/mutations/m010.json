@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0899291907ccd697da92bc3a9f8ec471c7bebe0d",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj --output detailed --treenode-filter \"/*/*/ResponsesToChatRequestTests/*\" --report-trx --report-trx-filename m010.red.trx --results-directory docs/evidence/0010a-responses-chat-bridge/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestDecoder.cs",
+    "line": 367,
+    "old": "        if (model.Capabilities?.Supports?.StructuredOutputs != true)",
+    "new": "        if (false && model.Capabilities?.Supports?.StructuredOutputs != true)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestDecoder.cs",
+    "line": 367
+  }
+}

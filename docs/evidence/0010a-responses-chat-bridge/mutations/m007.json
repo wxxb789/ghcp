@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "0899291907ccd697da92bc3a9f8ec471c7bebe0d",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj --output detailed --treenode-filter \"/*/*/ResponsesToChatRequestTests/*\" --report-trx --report-trx-filename m007.red.trx --results-directory docs/evidence/0010a-responses-chat-bridge/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs",
+    "line": 55,
+    "old": "        WriteNumber(writer, \"max_completion_tokens\", request.Generation.MaxOutputTokens);",
+    "new": "        WriteNumber(writer, \"max_tokens\", request.Generation.MaxOutputTokens);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotChatWire/CopilotChatRequestEncoder.cs",
+    "line": 55
+  }
+}

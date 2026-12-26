@@ -1,0 +1,86 @@
+[
+  {
+    "area": "Bridge selection served",
+    "entry": "m001: remove the Responses-client /chat/completions bridge branch in WireSelector.Select (the cell falls to 400)",
+    "id": "m001",
+    "result": "caught"
+  },
+  {
+    "area": "store=false rule",
+    "entry": "m002: delete the store !== false check in the bridge branch",
+    "id": "m002",
+    "result": "caught"
+  },
+  {
+    "area": "Config switch default",
+    "entry": "m003: make GhcpConfigFile.EffectiveResponsesChatCompletionsFallback return ResponsesChatCompletionsFallback ?? true (the one production default line the resolver and the StartCommand mapping execute; not the record default)",
+    "id": "m003",
+    "result": "caught"
+  },
+  {
+    "area": "Streaming bridge events",
+    "entry": "m004: stop incrementing sequence_number in OpenAiResponsesStreamEncoder",
+    "id": "m004",
+    "result": "caught"
+  },
+  {
+    "area": "Request mapping row (phase)",
+    "entry": "m005: drop ConversationTurn.Phase when writing the Chat assistant message in CopilotChatRequestEncoder",
+    "id": "m005",
+    "result": "caught"
+  },
+  {
+    "area": "Request mapping row (custom tool wrapper)",
+    "entry": "m006: write the raw input string instead of {\"input\":...} as Chat arguments in the Responses bridge input mapping",
+    "id": "m006",
+    "result": "caught"
+  },
+  {
+    "area": "max_output_tokens -> max_completion_tokens",
+    "entry": "m007: write max_tokens instead of max_completion_tokens in CopilotChatRequestEncoder",
+    "id": "m007",
+    "result": "caught"
+  },
+  {
+    "area": "max_output_tokens absent default",
+    "entry": "m008: omit the catalog limits.max_output_tokens default when the key is absent in the bridge input mapping",
+    "id": "m008",
+    "result": "caught"
+  },
+  {
+    "area": "Bridge response reverse map",
+    "entry": "m009: emit a function_call item instead of custom_tool_call for a custom lane in OpenAiResponsesResponseEncoder",
+    "id": "m009",
+    "result": "caught"
+  },
+  {
+    "area": "Capability check",
+    "entry": "m010: skip the structured_outputs capability check in the bridge capability validation",
+    "id": "m010",
+    "result": "caught"
+  },
+  {
+    "area": "Image detail rejection",
+    "entry": "m011: drop the unsupported_image_detail check in the bridge input image mapper (original passes through)",
+    "id": "m011",
+    "result": "caught"
+  },
+  {
+    "area": "Refusal mapping",
+    "entry": "m012: drop RefusalPart emission in OpenAiResponsesResponseEncoder (the refusal becomes text)",
+    "id": "m012",
+    "result": "caught"
+  },
+  {
+    "area": "Same-wire overload fallback (translated source)",
+    "entry": "m013: replace the translated Responses source's same-wire check with the pre-0010 !target.SupportsEndpoint(\"/responses\") check in OverloadFallbackEligibility",
+    "id": "m013",
+    "result": "caught"
+  },
+  {
+    "area": "502 translation-error type",
+    "entry": "m014: make ProxyErrorBody.TypeFor return error for a 5xx TranslationFailure with a non-null Code",
+    "id": "m014",
+    "result": "caught"
+  }
+]

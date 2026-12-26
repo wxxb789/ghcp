@@ -2,7 +2,7 @@
   {
     "file": "generate-responses-bridge.ts",
     "kind": "reference",
-    "sha256": "13f1508fdf68d5b60f59360bb749563438539765fa4d48b9b58804f3c7290c57",
+    "sha256": "8f3508cce2f90535d57b1e3446d1a3c29fa3afe5382ba65296ca6de7871ff79d",
     "imports": [
       "./oracle-run",
       "./reference-server",
@@ -42,7 +42,10 @@
       "emptyChoices",
       "exchange",
       "fnTool",
+      "hostCase",
       "imageBlock",
+      "join",
+      "model",
       "normalizeIds",
       "normalizedChat",
       "oracle",
@@ -50,6 +53,7 @@
       "payloadTools.filter",
       "r2Names.has",
       "r3Names.has",
+      "readFileSync",
       "resolve",
       "respRequest",
       "rmSync",
