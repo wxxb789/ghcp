@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="bf397415-3677-4d19-88e1-c308a5f85953" name="lhan@CPC-lhan-AWGGLB 2026-12-26 06:36:22.7172169" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T06:36:21.9091965Z" queuing="2026-12-26T06:36:21.9091965Z" start="2026-12-26T06:36:21.9091965Z" finish="2026-12-26T06:36:22.7178291Z" />
+  <TestSettings name="default" id="92d0dac9-476d-4bd8-94b0-eb849d08a300">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_06_36_22.7172169" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="0163f9c3-4d98-4300-b4fe-5c9af1d4670a" testId="6674d04f-da60-f697-fbe3-36113b0d555f" testName="ArtifactsAreExactlyTheThreeExpected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0245586" startTime="2026-12-26T06:36:22.2007212+00:00" endTime="2026-12-26T06:36:22.2252798+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0163f9c3-4d98-4300-b4fe-5c9af1d4670a" />
+    <UnitTestResult executionId="eb6f0942-dfd8-4a93-a80c-f7a698ef34f2" testId="4351e3f8-1a1e-a036-86b9-df9de3f5c1d2" testName="InstallMetadataMatchesThePinnedCorpus" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0313878" startTime="2026-12-26T06:36:22.2007565+00:00" endTime="2026-12-26T06:36:22.2321443+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="eb6f0942-dfd8-4a93-a80c-f7a698ef34f2" />
+    <UnitTestResult executionId="42183e2d-4ec2-4063-a8f1-9eb2e3386478" testId="76a4babb-22fc-73f0-1ec8-90b1fb33f4a4" testName="CaptureRecordMatchesTheCommittedCorpus" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0857887" startTime="2026-12-26T06:36:22.2007520+00:00" endTime="2026-12-26T06:36:22.2865407+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="42183e2d-4ec2-4063-a8f1-9eb2e3386478" />
+    <UnitTestResult executionId="261f19c7-7b00-4f4e-ba04-b785b17f7148" testId="5c67930c-e2d5-b57c-244d-993d437fdd3f" testName="OracleManifestCoversTheGeneratedSidecars" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1132711" startTime="2026-12-26T06:36:22.2007039+00:00" endTime="2026-12-26T06:36:22.3139750+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="261f19c7-7b00-4f4e-ba04-b785b17f7148" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ArtifactsAreExactlyTheThreeExpected" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6674d04f-da60-f697-fbe3-36113b0d555f">
+      <Execution id="0163f9c3-4d98-4300-b4fe-5c9af1d4670a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CorpusProvenanceTests" name="ArtifactsAreExactlyTheThreeExpected" />
+    </UnitTest>
+    <UnitTest name="InstallMetadataMatchesThePinnedCorpus" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4351e3f8-1a1e-a036-86b9-df9de3f5c1d2">
+      <Execution id="eb6f0942-dfd8-4a93-a80c-f7a698ef34f2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CorpusProvenanceTests" name="InstallMetadataMatchesThePinnedCorpus" />
+    </UnitTest>
+    <UnitTest name="CaptureRecordMatchesTheCommittedCorpus" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="76a4babb-22fc-73f0-1ec8-90b1fb33f4a4">
+      <Execution id="42183e2d-4ec2-4063-a8f1-9eb2e3386478" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CorpusProvenanceTests" name="CaptureRecordMatchesTheCommittedCorpus" />
+    </UnitTest>
+    <UnitTest name="OracleManifestCoversTheGeneratedSidecars" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5c67930c-e2d5-b57c-244d-993d437fdd3f">
+      <Execution id="261f19c7-7b00-4f4e-ba04-b785b17f7148" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CorpusProvenanceTests" name="OracleManifestCoversTheGeneratedSidecars" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="6674d04f-da60-f697-fbe3-36113b0d555f" executionId="0163f9c3-4d98-4300-b4fe-5c9af1d4670a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4351e3f8-1a1e-a036-86b9-df9de3f5c1d2" executionId="eb6f0942-dfd8-4a93-a80c-f7a698ef34f2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="76a4babb-22fc-73f0-1ec8-90b1fb33f4a4" executionId="42183e2d-4ec2-4063-a8f1-9eb2e3386478" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5c67930c-e2d5-b57c-244d-993d437fdd3f" executionId="261f19c7-7b00-4f4e-ba04-b785b17f7148" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="4" executed="4" passed="4" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

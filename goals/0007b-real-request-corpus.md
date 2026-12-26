@@ -1,9 +1,11 @@
 # 0007b - Recorded Claude Code request corpus
 
-Status: Ready (r3 2026-12-19, Opus).
+Status: Done (PR #28; r4 2026-12-24, Opus; r3 2026-12-19).
 - Split from the r5 contract of Goal 0007 section H, after 0007a.
 - Applies operator decisions Q1, Q3 and Q4, the corpus-blocker decision (a)+(b), and audit R-SELFTEST and R-COUNTS.
 - r2 applies split review r1. r3 applies split review r2 and the operator decision on YamlDotNet (2026-12-19).
+- r4 applies the operator decision of 2026-12-24: `HEAD /` joins `GET /` in the single listed root-probe exception,
+  because the only cleanly installing CLI (2.1.100) probes with `HEAD /`. Nothing else is widened.
 - There are no open operator questions.
 Prerequisites:
 - [0007a](0007a-canonical-ir-chat-translation.md) merged. It provides the Messages decoder, `WireSelector`, the Chat
@@ -47,8 +49,9 @@ That checks two things:
 
 The first capture attempt (2026-12-19, WSL, `unshare --net`, non-root) produced nothing usable:
 - Claude Code 2.1.352 did not start after an `--ignore-scripts` install (`claude --version` exited 126).
-- Claude Code 2.1.100 ran but sent `GET /` to the capture mock. The driver correctly aborted on the unlisted path and
-  deleted the scratch tree.
+- Claude Code 2.1.100 ran and probed the capture mock with `GET /` (WSL attempt) and `HEAD /` (the workflow run), so
+  the root-probe class below covers both methods. The driver correctly aborted on what was then unlisted and deleted
+  the scratch tree.
 - The tree was left with 28 synthetic and 0 real requests.
 
 This goal fixes both causes and then records the corpus.
@@ -72,8 +75,9 @@ This goal fixes both causes and then records the corpus.
   - Structural fields stay as captured: tool names, `input_schema` keywords and types, property names, `required`
     lists, and message and content block structure.
   - The unredacted capture never leaves the sandbox.
-- **Blocker decision (a).** The capture mock answers `GET /` with a fixed response and never records it. This is the
-  only listed exception. Any other unlisted request still aborts the capture.
+- **Blocker decision (a), extended 2026-12-24.** The capture mock answers the root probe `GET /` or `HEAD /` (Scope 2,
+  exact) with a fixed response and never records it. This root-probe class is the only listed exception. Any other
+  unlisted request still aborts the capture.
 - **Blocker decision (b).** Capture runs through the `workflow_dispatch` job of `corpus-capture.yml`. The manifest
   records the pinned CLI version.
 
@@ -113,21 +117,32 @@ This goal fixes both causes and then records the corpus.
     committed `capture/response-script.json`: tool_use turns for the scripted tool steps, then `end_turn` text.
   - It writes each served request's method, path and body as one JSONL line through `MockCaptureWriter`, with
     `served: true`.
-- **The `GET /` exception, exact.** It applies only when all three hold:
-  - the request method is `GET` (ordinal, case-sensitive);
+- **The root-probe exception, exact.** It applies only when all four hold:
+  - the request method is `GET` or `HEAD` (ordinal, case-sensitive; `head /` is not listed);
   - `HttpRequest.Path.Value` is the one-character string `/`;
+  - `IHttpRequestFeature.RawTarget` is the one-character string `/` as well, because Kestrel removes dot-segments
+    before `Path.Value`: `GET /./`, `GET /.`, `GET /x/..` and `HEAD /x/..` reach the app as `/` and stay unlisted;
   - `HttpRequest.QueryString.HasValue` is false.
 
+  Operator decision (2026-12-24): `HEAD /` joins `GET /` in this single class, because the pinned CLI probes with it.
+  Nothing else about the exception changes.
+
   Such a request gets `200`, `content-type: text/plain; charset=utf-8` and the empty body. It is **not** written to
-  the capture JSONL. On each such request the mock increments a counter and rewrites `capture/ignored.json`
-  atomically (temp file + `File.Move` overwrite) as `{schema:1, ignored:[{method:"GET", path:"/", count:n}]}`. The
-  file is never written on shutdown, so its content does not depend on how the process ends.
-- **Everything else is unlisted.** That includes `HEAD /`, `POST /`, `GET /?x=1`, `GET //`, `get /`,
-  `GET /v1/models`, any other path, and a non-POST to a served path. An unlisted request gets `404` and is written to
-  the JSONL with `served: false`, its method and its path. The body is not written.
+  the capture JSONL, so it never enters the corpus and never counts toward the `realUnique`/`allUnique` minimums. On
+  each such request the mock increments that method's counter and rewrites `capture/ignored.json` atomically (temp
+  file + `File.Move` overwrite) as
+  `{schema:1, ignored:[{method:"GET", path:"/", count:n}, {method:"HEAD", path:"/", count:m}]}`, with one entry per
+  method that was probed, in that order. The file is never written on shutdown, so its content does not depend on how
+  the process ends. A served request outside those two methods is a programmer error and the mock throws.
+- **Everything else is unlisted.** That includes `HEAD /x`, `GET /x`, `POST /`, `GET /?x=1`, `HEAD /?x=1`, `GET //`,
+  `GET /./`, `HEAD /x/..`, `get /`, `head /`, `GET /v1/models`, any other path, and a non-POST to a served path. An
+  unlisted request gets `404` and is written to the JSONL with `served: false`, its method and its raw target as sent.
+  The body is not written.
 - **Driver rule.** The capture driver parses the JSONL with STJ. It aborts the run (exit 1, nothing published) if any
   line has `served: false`, and it lists each such method and path.
-- **Manifest.** The driver copies `ignored.json` into the manifest's `ignoredRequests` field.
+- **Manifest.** The driver copies `ignored.json` into the manifest's `ignoredRequests` field, counts included: each
+  entry carries a positive integer `count`, and the array equals the `ignored` array of the `ignored.json` that
+  `capture-record.json` lists by sha256.
 
 ### 3. Capture driver (`dotnet fsi build.fsx corpus-capture --cli <path> --out <dir> --method <m>`)
 
@@ -200,8 +215,8 @@ This goal fixes both causes and then records the corpus.
       sha256}]}`. `scratchDeleted` is the result of `!Directory.Exists(scratchRoot)`. `outFiles` lists every file the
       driver wrote under `--out`.
     - The manifest copies `scratchDeleted`.
-    - The capture job uploads only `--out` (`corpus-capture-redacted`) and the log (`corpus-capture-log`). The install
-      job uploads `corpus-capture-cli` (`cli.tar` + `cli-install.json`).
+    - The capture job uploads only `--out` (`corpus-capture-redacted`: `messages/`, `count_tokens/`, `ignored.json`,
+      `capture-record.json`) and the log (`corpus-capture-log`). The install job uploads `corpus-capture-cli` (`cli.tar` + `cli-install.json`).
 - **Layout** (all under `tests/Ghcp.CodecTests/Fixtures/Corpus/`):
   - `capture/{prompts,response-script,scratch-vocabulary,cli-pin}.json`;
   - `messages/claude-code/<case>.json` with `<case>.meta.json`, `<case>.oracle.json` and `<case>.out.chat.json`;
@@ -242,10 +257,15 @@ path, pointer, message}]}`. `gate --json` embeds the same object in the guard's 
    - `enforcement.interfacesUp` is exactly `["lo"]`;
    - `egressProbe.target` is `192.0.2.1:9`, with `result` in {`unreachable`, `timeout`, `refused`};
    - `workflowRunId` is a positive integer;
-   - `ignoredRequests` lists only `{method:"GET", path:"/"}`;
+   - `ignoredRequests` lists only `{method:"GET", path:"/"}` and `{method:"HEAD", path:"/"}`, each at most once (the
+     listed root-probe class of Scope 2), each with a positive integer `count`, and the array equals the `ignored`
+     array of the `ignored.json` that `capture-record.json` lists by sha256;
    - `promptsSha256` matches `capture/prompts.json`;
-   - `files` names every file under `**/claude-code/` exactly once, with a matching sha256;
-   - `counts` equals the per-folder file counts;
+   - `files` names every **request** file under `**/claude-code/` exactly once, with a matching sha256. Request files
+     are the recorded bodies; the `.meta.json`, `.oracle.json` and `.out.chat.json` sidecars are derived from them and
+     are not listed — the same rule `realUnique` already follows;
+   - `counts` equals the per-folder **request**-file counts, so `counts["messages/claude-code"]` is the corpus case
+     count that `CorpusTests` replays;
    - `prose` is non-empty when any `claude-code/` file has `system` or `tools`.
 2. **Prose** (`corpus-guard.prose`, `.prose-unlisted`, `.prose-tool-result`).
    - Every leaf at a prose pointer is pure filler. It has a `prose` entry with that `file` and `pointer`, and its byte
@@ -298,10 +318,15 @@ The guard uses no regex and no gitleaks.
   The display name carries `claude-code` or `synthetic`.
 - **Field lists.** Every key that occurs in a recorded body and is on neither list is added to `IgnoredFieldList` or
   `SemanticFieldList`, with a reason and a ghc-proxy file:line. The 0007a completeness test fails until that is done.
-- **Layout test.** `SyntheticCorpusLayoutTests` is replaced by `CorpusLayoutTests`, which asserts:
+- **Layout test.** `CorpusLayoutTests` asserts:
   - every file sits in a layout folder;
   - every `synthetic/` `meta.json` has `source: "synthetic"`;
   - every `claude-code/` `meta.json` has `source: "claude-code"`.
+
+  `SyntheticCorpusLayoutTests` stays alongside it with two tests scoped to the synthetic tree (every synthetic
+  `meta.json` declares `source: "synthetic"`, and only cases under `messages/synthetic/` do) so 0007a's frozen
+  `SyntheticCorpusLayout*` count threshold of 2 keeps matching a real class. 0007b's own item 6 list and
+  `count-thresholds.json` are unchanged.
 - **Provenance.** `TranslationOracleProvenanceTests` covers the new oracle files and the `generate-corpus-oracles`
   manifest. It pins the same ghc-proxy commit as 0007a (`ee0b3d5`).
 
@@ -371,7 +396,8 @@ The guard uses no regex and no gitleaks.
 
      `CorpusProvenanceTests` asserts:
      - the artifact names are exactly those three;
-     - every entry of `corpus-capture-redacted` is under the Scope 3 layout paths or is `capture-record.json`;
+     - every entry of `corpus-capture-redacted` is under the Scope 3 layout paths, is `capture-record.json` or is
+       `ignored.json`;
      - `corpus-capture-log` holds exactly one file, the log;
      - `corpus-capture-cli` holds exactly `cli.tar` and `cli-install.json`;
      - `capture-record.json` has `scratchDeleted: true` and `rawFilesWritten: 0`;
@@ -388,20 +414,26 @@ The guard uses no regex and no gitleaks.
    | `corpus-guard.minimum.at-threshold` | 40 distinct recorded plus 10 synthetic, consistent manifest | passes; `realUnique` 40, `allUnique` 50 |
 
    Each of these cases has `status` `pass` in `selftest.json`.
-3. **The `GET /` must-fail.**
+3. **The root-probe must-fail.**
    - **HostTests `CaptureMockExceptionTests`.** These start the mock's `--messages-script` mode on loopback with a
      temp capture dir, then parse the capture JSONL and `ignored.json` with STJ.
-     - `GET /` returns 200 with an empty body. No JSONL line is written, and `ignored.json` counts 1.
-     - Each of `HEAD /`, `POST /`, `GET /?x=1`, `GET //`, `get /`, `GET /v1/models` and `PUT /v1/messages` writes
-       exactly one `served: false` line with that method and path, and leaves `ignored.json` unchanged. It is one test
-       case per request, at least 7.
+     - `GET /` returns 200 with an empty body. No JSONL line is written, and `ignored.json` counts 1 for `GET`.
+     - `HEAD /` returns 200 with an empty body. No JSONL line is written, and `ignored.json` counts `HEAD` separately;
+       after one `GET /` and two `HEAD /` probes the file holds exactly `[{GET,1},{HEAD,2}]`.
+     - Each of `HEAD /x`, `GET /x`, `POST /`, `GET /?x=1`, `HEAD /?x=1`, `GET //`, `GET /./`, `HEAD /x/..`, `get /`,
+       `head /`, `GET /v1/models` and `PUT /v1/messages` writes exactly one `served: false` line with that method and
+       its raw target, and leaves `ignored.json` unchanged. It is one test case per request, at least 12.
+     - `HEAD /` passes only while the listed exception exists: removing the `HEAD` branch from `Serves` makes that
+       case fail with `404`, which is the red log below.
    - **Driver self-test.** The cases `corpus-capture.unlisted.<name>` feed the driver's JSONL check one `served: false`
-     line per request above and expect abort with that method and path listed. `corpus-capture.only-get-root` feeds
-     only served lines plus an `ignored.json` with `GET /` and expects no abort. All are `pass`.
+     line per request above and expect abort with that method and path listed: `head-subpath`, `get-subpath`,
+     `post-root`, `get-root-query`, `head-root-query`, `double-slash`, `dot-segment`, `dot-dot-segment`,
+     `lowercase-get`, `lowercase-head`, `models`, `put-messages`. `corpus-capture.only-get-root` feeds only served
+     lines and expects no abort. All are `pass`.
    - **Red log (0002c mutation on this goal's head).** The mutation changes the served predicate in
-     `tools/Ghcp.MockUpstream/MockMessagesScript.cs` back to `post && path is MessagesPath or CountPath` (no `GET /`
+     `tools/Ghcp.MockUpstream/MockMessagesScript.cs` back to `post && path is MessagesPath or CountPath` (no root-probe
      exception). This is the r5 rule; on the snapshot it is line 50.
-     - Red: the `GET /` case of `CaptureMockExceptionTests` fails.
+     - Red: the `GET /` and `HEAD /` cases of `CaptureMockExceptionTests` fail.
      - Green: restored.
 
      This is the item 7 row "the exception removed". The local-only snapshot ref plays no part in it.
@@ -423,11 +455,11 @@ The guard uses no regex and no gitleaks.
      - 8 content classes + 2 escaped variants;
      - >= 9 manifest cases;
      - the 5 minimum cases by exact name;
-     - >= 7 `corpus-capture.unlisted.*` cases.
+     - >= 12 `corpus-capture.unlisted.*` cases.
    - Mutation row: removing a class from `CorpusGuard.fs` makes `SelfTestCoverageTests` fail.
    - `corpus-guard.<class>` for `non-json`, `host`, `email`, `home-path`, `key-prefix`, `jwt`, `auth-header` and
      `blob`, plus 2 JSON-escaped variants (`\u0040`, `\\Users\\`).
-   - One `corpus-guard.manifest.<field>` per planted manifest field, at least 9:
+   - One `corpus-guard.manifest.<field>` per planted manifest field, at least 11:
      - `enforcement.method` = `env-flags`;
      - `os` = `windows`;
      - `uid` = 0;
@@ -435,9 +467,14 @@ The guard uses no regex and no gitleaks.
      - `producer` not equal to `name@version`;
      - `scratchDeleted` false;
      - `workflowRunId` null;
-     - `ignoredRequests` with `HEAD /`;
+     - `ignoredRequests` with `HEAD /x` (an unlisted path), `corpus-guard.manifest.ignoredRequests-method`
+       (`POST /`), a `count` of 0 (`corpus-guard.manifest.ignoredRequests-count`), and a second entry duplicating
+       `GET /` (`corpus-guard.manifest.ignoredRequests-duplicate`), on top of the clean case
+       `corpus-guard.manifest.root-probes` (`GET /` + `HEAD /`, no finding);
      - a capture byte edited.
    - `corpus-guard.clean`.
+   - `corpus-guard.filler-long`: a clean 40-case tree whose every body carries one >200-byte pure-filler leaf outside
+     the prose pointers, and no finding, so the 200-byte branch keeps its filler exemption.
    - The five separator plants: a backtick-quoted home path, a `url=` host, an email followed by `.`, a
      `git@<host>:` form, and a doubly escaped email inside nested JSON.
    - The four prose plants: one filler character changed, a `prose` entry removed, a 201-byte unlisted leaf, and an
@@ -449,15 +486,17 @@ The guard uses no regex and no gitleaks.
    - The `corpus-capture.*` cases of item 3.
    - `parsers-only.<file>` for every new or changed harness, test and tool file.
 6. **Filtered counts (R-COUNTS; each at least):**
-   - CodecTests `CorpusTests` **68**, where `@passed` counts both kinds. `CorpusTests` also asserts its recorded case
-     count equals `counts["messages/claude-code"]` in the manifest.
+   - CodecTests `CorpusTests` **75**, where `@passed` counts both kinds. `CorpusTests` also asserts that its
+     `claude-code` case count equals `counts["messages/claude-code"]` in the manifest.
    - CodecTests `CorpusLayout*` **3**.
    - CodecTests `CorpusProvenance*` **3**.
    - CodecTests `TranslationOracleProvenance*` **3**.
    - CodecTests `FidelityLists*` **6**.
-   - HostTests `CaptureMockException*` **8**.
+   - HostTests `CaptureMockException*` **15**.
    - HostTests `CaptureWorkflow*` **1**.
-   - CodecTests `CountThresholds*` **1**.
+   - CodecTests `CorpusCountThresholds*` **1**.
+   - CodecTests `CorpusSelfTestCoverage*` **1**.
+   - CodecTests `CorpusClauses*` **1**.
    - CodecTests `RedactorStructure*` **3**: identity on a clean body, structural equality after prose fill, and
      run-time value substitution.
 
@@ -468,8 +507,8 @@ The guard uses no regex and no gitleaks.
    | Area | Mutation each must catch |
    |---|---|
    | Minimum | the threshold compare changed from `>=` to `>`; `allUnique` computed over files, not sha256; synthetic counted as real |
-   | `GET /` exception | exception removed (the r5 served rule, the item 3 red log); method compare made case-insensitive; query-string check removed; `HEAD` accepted; the exception written to the JSONL; driver abort on `served: false` removed |
-   | Manifest | `enforcement.method` check removed; `workflowRunId` null accepted; `cliPackage.version` vs `cli-pin.json` check removed |
+   | Root-probe exception | exception removed (the r5 served rule, the item 3 red log); the `HEAD` branch removed on its own; method compare made case-insensitive; query-string check removed; `HEAD /x` accepted; the raw-target compare removed (so `GET /./` and `HEAD /x/..` are accepted); the exception written to the JSONL; `HEAD` counted under `GET`'s counter or one probe counted twice; driver abort on `served: false` removed |
+   | Manifest | `enforcement.method` check removed; `workflowRunId` null accepted; `cliPackage.version` vs `cli-pin.json` check removed; the `ignoredRequests` at-most-once check removed; any method accepted on `/`; the filler exemption on the 200-byte branch removed |
    | Content | one class removed (its plant passes); JSON unescaping skipped (an escaped plant passes) |
    | Prose | filler length off by one; `cache_control` dropped from a replaced block; block order changed; a tool `description` left verbatim; the `prose-unlisted` threshold check removed; a length floor reintroduced on user-turn/`tool_result` text (the 40-byte plant passes); the structural raw-vs-redacted check removed |
    | Provenance | `scratchDeleted` check removed; an artifact entry outside the layout accepted; an extra artifact name accepted; `package.json` version compare removed; a threshold lowered in `count-thresholds.json` |
@@ -479,15 +518,16 @@ The guard uses no regex and no gitleaks.
    passes.
    - The corpus summary is generated from the manifest and the guard JSON: counts per kind, expected 400s, lossy paths
      seen, `producer`, `enforcement.method`, `workflowRunId` and `ignoredRequests`.
-   - `clauses.json` and `clauses.check.json` are produced as in 0007a.
-   - `evidence-clauses --verify` passes on the PR head; the allowed paths are `docs/evidence/`,
-     `goals/0007b-real-request-corpus.md`, `docs/design.md` and `.harness/evidence-frozen.txt`.
+   - `clauses.json` and `clauses.check.json` (a local receipt: `runId` null, no fabricated run id) follow 0007a's
+     shape; `CorpusClausesTests` validates the map and the receipt (the shared `evidence-clauses --verify` harness
+     is 0007a-only). The allowed paths are `docs/evidence/`, `goals/0007b-real-request-corpus.md`,
+     `docs/design.md` and `.harness/evidence-frozen.txt`.
    - Merge: the squash title is `feat: Goal 0007b <title> (#N)`; `Done` becomes the first word of `Status:` and of
      the goal-table cell; `0007b-real-request-corpus` is appended to `.harness/evidence-frozen.txt`.
 9. **Design edits (same PR).**
    - harness-and-ci.md: `corpus-capture`, `corpus-guard` (with `--json`), and `corpus-capture.yml`
-     (`workflow_dispatch` only; install job with network, capture job in `unshare --net` + `setpriv`; the `GET /`
-     exception).
+     (`workflow_dispatch` only; install job with network, capture job in `unshare --net` + `setpriv`; the root-probe
+     exception for the `GET /`/`HEAD /` root probe).
    - canonical-ir.md section 4: the corpus is the recorded Claude Code corpus at the pinned version, plus 0007a's
      synthetic cases.
    - design.md: the goal-table cell is updated at merge.
@@ -498,7 +538,7 @@ The guard uses no regex and no gitleaks.
       - the repository cannot run Actions jobs.
     - **No clean version.** If no candidate version installs cleanly, stop and report the candidates table. Whether to
       allow install scripts is an operator decision.
-    - **Other unlisted requests.** If the pinned CLI makes an unlisted request other than `GET /`, the run aborts.
+    - **Other unlisted requests.** If the pinned CLI makes an unlisted request other than a listed root probe (`GET /` or `HEAD /`), the run aborts.
       Report the method and path, and do not widen the exception: only the operator can add an entry.
     - **Short corpus.** If the run yields fewer than 40 distinct recorded bodies, extend `prompts.json` (non-sensitive
       text) and re-run. Never add synthetic requests to `claude-code/`, and never lower the thresholds.
@@ -520,6 +560,57 @@ The guard uses no regex and no gitleaks.
 
 ## Change log
 
+- **r7 (2026-12-26, PR #28 fix round 4).**
+  - P1-2: `CorpusSelfTestCoverageTests` no longer compares the frozen `parsers-only.*` literal to the live
+    `git diff merge-base..HEAD` set (that check only held on the open PR branch and would fail every later PR
+    after the squash merge). It now asserts that `selftest-parsers-only.json` equals the literal and that every
+    listed file exists; the self-test cases prove each file is an enumerated parser-rule source.
+  - P2-1: item 8 records the 0007b clause receipt mechanism (`clauses.check.json` local receipt +
+    `CorpusClausesTests`); the shared `evidence-clauses --verify` harness covers 0007a only.
+  - P1-1: `using` order in `CorpusCountThresholdsTests.cs` fixed for `dotnet format --verify-no-changes`.
+- **r6 (2026-12-26, PR #28 fix round 3).** Completed Done-when items 5-8 and cleared the r2 review blockers:
+  - P1-B: restored 0007a's `CountThresholdsTests.ThresholdsMatchContract` unchanged and added the separate
+    `CorpusCountThresholdsTests` with its own `CorpusCountThresholds` row, comparing 0007b's
+    `count-thresholds.json` to the mdast-extracted `probes/count-thresholds.oracle.json`.
+  - P1-A item 5: `selftest-expected.json` lists `parsers-only.<file>` for every changed harness, test and tool
+    file; `CorpusSelfTestCoverageTests` checks 0007b's literal and its changed-source set; `selftest.json` is
+    regenerated from the full passing run. `corpus-json.pointer-escapes` joins `SelfTestCorpus.caseNames`.
+  - P1-A item 6: `.github/workflows/ci.yml` has the `Capture Goal 0007b filtered test counts` step; the oracle
+    and local `counts.json` are committed.
+  - P1-A item 7: `probes/parse-mutation-plan.ts` emits `mutation-plan.json` with all 34 goal rows; the evidence
+    table records all 34 ids with red/green logs and descriptors, and `MutationPlanTests` checks both goals' plans.
+  - P1-A item 8: `clauses.json` and the local `clauses.check.json` receipt are committed; `CorpusClausesTests`
+    checks the map and receipt.
+  - P2-1 disclosure: the 0007a probe files `probes/aot-rows.json` (adding `YamlDotNet`) and
+    `parse-aot-rows.manifest.json` changed vs `fa372972` through the documented package mechanism in `cb61d6c`;
+    `cb61d6c` regenerated `aot-rows.json` byte-identically and the manifest differs only in the host `bunVersion`
+    field. `YamlDotNet` is documented in `docs/design/aot-and-dependencies.md`; no unrelated row was removed.
+    Because this round restored main's duplicate `Microsoft.CodeAnalysis.BannedApiAnalyzers` row (P2-1), the
+    stock `parse-aot-rows.ts` now stops on that pre-existing duplicate ID; `parse-mutation-plan.ts` and
+    `generate-corpus-oracles.ts` regenerate byte-identically.
+  - P2-2: `ProjectCompilation.fs` retains the recorded primitive digests; the two added digests need the #29
+    authorizer's acknowledgement.
+  - P3: abort-path scratch cleanup, malformed `ignored.json` as a guard finding, per-leaf unescape, and the
+    redactor's per-proof failure report are fixed and covered. 0007a's frozen clause/test name
+    `SyntheticCorpusLayoutTests.FilesAreOnlyUnderMessagesSynthetic` no longer applies to a real corpus; the
+    frozen name is left with its 0007d precedent note, and `SyntheticCorpusLayoutTests` keeps two tests (the
+    duplicate `EveryMetadataFileDeclaresSyntheticSource` is retained so 0007a's frozen threshold of 2 holds).
+  - The evidence document is refreshed to base `fa372972`, repo `github.com/wxxb789/ghcp`, and the current run
+    numbers; the local host still cannot fetch `MsalRuntime`, so the full Codec run has the 46 pre-existing
+    `MsalRuntime` failures noted there.
+- **r5 (2026-12-26, operator Option A after PR #28 CI).** 0007a's frozen `SyntheticCorpusLayout*` count threshold
+  (2) stays enforced in CI, so `SyntheticCorpusLayoutTests` is restored alongside `CorpusLayoutTests` (2 tests
+  scoped to the synthetic tree and its delegation) instead of being replaced; `CorpusLayoutTests` keeps its 3
+  tests and this goal's item 6 list and `count-thresholds.json` stay unchanged. 0007a's frozen evidence, goal,
+  thresholds, oracle and mutation logs are untouched. The branch also merges `origin/main` at `fa372972`
+  (Goals 0007d and 0009) so the PR head includes the current base.
+- **r4 (2026-12-24, operator decision).** The pinned CLI 2.1.100 is the only candidate that installs cleanly and it
+  probes the mock with `HEAD /`, which the r3 text listed as unlisted; the capture aborted with nothing published.
+  `HEAD /` now belongs to the same single listed root-probe exception as `GET /`: answered `200` with an empty body,
+  counted separately in `ignored.json`, never recorded, never counted toward `realUnique`/`allUnique`. Nothing else is
+  widened: `HEAD /x`, `GET /x`, `POST /`, `GET /?x=1`, `HEAD /?x=1`, `GET //`, `get /`, `head /`, `GET /v1/models`
+  and a non-`POST` to a served path still abort. The must-fail tests, the `ignoredRequests` check, the self-test case
+  names and the counts of items 3, 5 and 6 are updated; the CLI pin stays `2.1.100`.
 - **r3 (2026-12-19, Opus).** Split reviews r2 and r3.
   - r3 P3-4: `--list-artifacts` sentence moved; `CaptureWorkflowTests` asserts the CLI artifact paths.
   - r3 P3-5: Status revision.

@@ -27,6 +27,21 @@
     <Compile Include="MsBuild.fs" />
     <Compile Include="Proc.fs" />
     <Compile Include="Repo.fs" />
+    <Compile Include="CorpusJson.fs" />
+    <Compile Include="CorpusRedaction.fs" />
+    <Compile Include="CorpusGuardModel.fs" />
+    <Compile Include="CorpusArtifacts.fs" />
+    <Compile Include="CorpusCaptureModel.fs" />
+    <Compile Include="CorpusCaptureInputs.fs" />
+    <Compile Include="CorpusCapturePrompts.fs" />
+    <Compile Include="CorpusCapture.fs" />
+    <Compile Include="CorpusGuard.Manifest.fs" />
+    <Compile Include="CorpusGuard.Prose.fs" />
+    <Compile Include="CorpusGuard.Content.fs" />
+    <Compile Include="CorpusGuard.fs" />
+    <Compile Include="CorpusManifest.fs" />
+    <Compile Include="CorpusRedact.fs" />
+    <Compile Include="SelfTestCorpus.fs" />
     <Compile Include="Host.fs" />
     <Compile Include="TrxCounters.fs" />
     <Compile Include="CaseResults.fs" />
@@ -82,6 +97,7 @@
     <Compile Include="SelfTestMore.fs" />
     <Compile Include="SelfTestScrapeFixture.fs" />
     <Compile Include="SelfTestScrapeConsumer.fs" />
+    <Compile Include="SelfTestScrapeProbe.fs" />
     <Compile Include="SelfTestScrape.fs" />
     <Compile Include="SelfTestHost.fs" />
     <Compile Include="SelfTestSecurity.fs" />
@@ -92,6 +108,7 @@
     <Compile Include="SelfTestDeprecated.fs" />
     <Compile Include="SelfTestBench.fs" />
     <Compile Include="SelfTestTrx.fs" />
+    <Compile Include="SelfTestParsersOnly.fs" />
     <Compile Include="SelfTest.fs" />
     <Compile Include="Gate.fs" />
     <Compile Include="CliUsage.fs" />

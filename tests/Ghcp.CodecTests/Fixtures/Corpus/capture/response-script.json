@@ -1,0 +1,283 @@
+{
+  "schema": 1,
+  "countTokens": 4096,
+  "generic": {
+    "stopReason": "end_turn",
+    "blocks": [{ "type": "text", "text": "Done." }]
+  },
+  "prompts": [
+    {
+      "prompt": "Read src/main.cs and summarize what it prints in one sentence.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/src/main.cs" } }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "It prints one greeting line." }] }
+      ]
+    },
+    {
+      "prompt": "Read README.md and tell me how many words the first line has.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/README.md" } }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "The first line has three words." }] }
+      ]
+    },
+    {
+      "prompt": "Create notes/summary.txt containing only the word ok.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "name": "Write",
+              "input": { "file_path": "@PROJECT@/notes/summary.txt", "content": "ok" }
+            }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "Wrote the note." }] }
+      ]
+    },
+    {
+      "prompt": "Create notes/second.txt with the single line sample text.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "name": "Write",
+              "input": { "file_path": "@PROJECT@/notes/second.txt", "content": "sample text" }
+            }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "Wrote the second note." }] }
+      ]
+    },
+    {
+      "prompt": "In src/main.cs, change the printed greeting from hello to goodbye.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/src/main.cs" } }
+          ]
+        },
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "name": "Edit",
+              "input": {
+                "file_path": "@PROJECT@/src/main.cs",
+                "old_string": "hello",
+                "new_string": "goodbye"
+              }
+            }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "Changed the greeting." }] }
+      ]
+    },
+    {
+      "prompt": "Run the command that prints the working directory, using the Bash tool.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "name": "Bash",
+              "input": { "command": "pwd", "description": "Print the working directory" }
+            }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "The command printed the project path." }] }
+      ]
+    },
+    {
+      "prompt": "Use Bash to list the files in src and report the count.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "name": "Bash",
+              "input": { "command": "ls src", "description": "List the files under src" }
+            }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "There is one file." }] }
+      ]
+    },
+    {
+      "prompt": "Use Grep to search the repository for the token greeting and report every file that matches.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "name": "Grep",
+              "input": { "pattern": "greeting", "path": "@PROJECT@" }
+            }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "One file matches." }] }
+      ]
+    },
+    {
+      "prompt": "Use Glob to list the C# files under src.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Glob", "input": { "pattern": "src/**/*.cs", "path": "@PROJECT@" } }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "One file matched." }] }
+      ]
+    },
+    {
+      "prompt": "Read README.md, then create notes/first.txt containing its first line.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/README.md" } }
+          ]
+        },
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "name": "Write",
+              "input": { "file_path": "@PROJECT@/notes/first.txt", "content": "sample project" }
+            }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "Saved the first line." }] }
+      ]
+    },
+    {
+      "prompt": "Read src/main.cs, then create notes/third.txt containing the word gamma, then read notes/third.txt back.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/src/main.cs" } }
+          ]
+        },
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "name": "Write",
+              "input": { "file_path": "@PROJECT@/notes/third.txt", "content": "gamma" }
+            }
+          ]
+        },
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/notes/third.txt" } }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "The note holds gamma." }] }
+      ]
+    },
+    {
+      "prompt": "Read src/main.cs and list the files under src at the same time.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/src/main.cs" } },
+            { "type": "tool_use", "name": "Glob", "input": { "pattern": "src/**/*", "path": "@PROJECT@" } }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "Both calls finished." }] }
+      ]
+    },
+    {
+      "prompt": "Read the file missing.txt and report exactly what happened.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/missing.txt" } }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "The file does not exist." }] }
+      ]
+    },
+    {
+      "prompt": "Read the image assets/pixel.png and describe its color in one word.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/assets/pixel.png" } }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "Green." }] }
+      ]
+    },
+    {
+      "prompt": "Read big/large.txt and tell me how many lines it has.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Read", "input": { "file_path": "@PROJECT@/big/large.txt" } }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "It has many lines." }] }
+      ]
+    },
+    {
+      "prompt": "Use the Task tool to spawn one subagent that counts the C# files under src and reports the number.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "name": "Task",
+              "input": {
+                "description": "Count C# files",
+                "prompt": "Count the C# files under src and report the number.",
+                "subagent_type": "general-purpose"
+              }
+            }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "The subagent reported one file." }] }
+      ]
+    },
+    {
+      "prompt": "Count the C# files under src and report the number.",
+      "turns": [
+        {
+          "stopReason": "tool_use",
+          "blocks": [
+            { "type": "tool_use", "name": "Glob", "input": { "pattern": "src/**/*.cs", "path": "@PROJECT@" } }
+          ]
+        },
+        { "stopReason": "end_turn", "blocks": [{ "type": "text", "text": "One C# file." }] }
+      ]
+    }
+  ]
+}

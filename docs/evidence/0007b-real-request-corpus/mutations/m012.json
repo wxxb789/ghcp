@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-capture.unlisted.get-subpath --json docs/evidence/0007b-real-request-corpus/mutations/m012.red.json",
+  "mutation": {
+    "path": ".harness/CorpusCapture.fs",
+    "line": 64,
+    "old": "            if served then",
+    "new": "            if true then"
+  },
+  "restored": {
+    "path": ".harness/CorpusCapture.fs",
+    "line": 64
+  }
+}

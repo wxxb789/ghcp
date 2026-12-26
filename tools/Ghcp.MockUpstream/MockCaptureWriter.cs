@@ -23,6 +23,8 @@ public sealed class MockCaptureWriter
 
     public const string EditorVersionKey = "editorVersion";
 
+    public const string ServedKey = "served";
+
     private static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
 
     private readonly string[] _paths;
@@ -128,6 +130,65 @@ public sealed class MockCaptureWriter
         }
 
         string line = Encoding.UTF8.GetString(buffer.WrittenSpan) + "\n";
+
+        lock (_gate)
+        {
+            foreach (string capturePath in _paths)
+            {
+                File.AppendAllText(capturePath, line, Utf8);
+            }
+        }
+    }
+
+    /// <summary>Records one request the `--messages-script` mode served, body included.</summary>
+    public void AppendServed(string method, string path, byte[] body)
+    {
+        if (_paths.Length == 0)
+        {
+            return;
+        }
+
+        var buffer = new ArrayBufferWriter<byte>(body.Length + 128);
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("method", method);
+            writer.WriteString(PathKey, path);
+            writer.WriteBoolean(ServedKey, true);
+            writer.WriteString(BodyKey, Encoding.UTF8.GetString(body));
+            Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
+            SHA256.HashData(body, hash);
+            writer.WriteString(BodySha256Key, Convert.ToHexStringLower(hash));
+            writer.WriteEndObject();
+        }
+
+        AppendLine(buffer.WrittenSpan);
+    }
+
+    /// <summary>Records one unlisted request; its body is never written.</summary>
+    public void AppendUnlisted(string method, string path)
+    {
+        if (_paths.Length == 0)
+        {
+            return;
+        }
+
+        var buffer = new ArrayBufferWriter<byte>(128);
+        using (var writer = new Utf8JsonWriter(buffer))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("method", method);
+            writer.WriteString(PathKey, path);
+            writer.WriteBoolean(ServedKey, false);
+            writer.WriteEndObject();
+        }
+
+        AppendLine(buffer.WrittenSpan);
+    }
+
+    private void AppendLine(ReadOnlySpan<byte> json)
+    {
+        string line = Encoding.UTF8.GetString(json) + "\n";
 
         lock (_gate)
         {

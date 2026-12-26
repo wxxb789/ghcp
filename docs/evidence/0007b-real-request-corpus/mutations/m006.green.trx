@@ -1,0 +1,125 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="8e345f0c-b210-40c7-a4cf-9602ab018479" name="lhan@CPC-lhan-AWGGLB 2026-12-26 06:17:06.1885172" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T06:17:05.5050642Z" queuing="2026-12-26T06:17:05.5050642Z" start="2026-12-26T06:17:05.5050642Z" finish="2026-12-26T06:17:06.1890673Z" />
+  <TestSettings name="default" id="ec07fc6b-3338-4967-9b29-e7f74c9c11c9">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_06_17_06.1885172" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="f8e545b0-57b7-4fb9-9237-51630facbcba" testId="600785fd-6a99-5b8f-ef63-608c5146f7c2" testName="RootProbeRequiresNoQueryAndExactRootPathAndRawTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0184411" startTime="2026-12-26T06:17:05.7107726+00:00" endTime="2026-12-26T06:17:05.7292137+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f8e545b0-57b7-4fb9-9237-51630facbcba" />
+    <UnitTestResult executionId="51a6dd5a-def0-4ff6-885e-fb8c9af79950" testId="479f32d1-04b0-977e-af3f-1e2c79415ccf" testName="MessagesAndCountTokensAreServedAndRecorded" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4001932" startTime="2026-12-26T06:17:05.7108392+00:00" endTime="2026-12-26T06:17:06.1110324+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="51a6dd5a-def0-4ff6-885e-fb8c9af79950" />
+    <UnitTestResult executionId="cdf0be0a-b875-4b72-bb6a-aef1fc6007b7" testId="8c93db78-5770-bb9d-6f79-5a0a9d3aaa79" testName="GetRootIsServedAndCountedButNotRecorded" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4010223" startTime="2026-12-26T06:17:05.7107480+00:00" endTime="2026-12-26T06:17:06.1117703+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cdf0be0a-b875-4b72-bb6a-aef1fc6007b7" />
+    <UnitTestResult executionId="e1976b5e-727b-41fe-919f-6b981dcf1fa7" testId="6c9f13af-bbb1-d14e-7f54-2f7247d7d6f9" testName="HeadRootIsServedAndCountedSeparatelyButNotRecorded" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4010124" startTime="2026-12-26T06:17:05.7110003+00:00" endTime="2026-12-26T06:17:06.1120127+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e1976b5e-727b-41fe-919f-6b981dcf1fa7" />
+    <UnitTestResult executionId="fc28acb3-519b-493c-9683-c3d338f62658" testId="32e18565-fcaa-32c1-0d6f-eed244feec30" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(HEAD, /?x=1, /?x=1)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4003260" startTime="2026-12-26T06:17:05.7108038+00:00" endTime="2026-12-26T06:17:06.1111298+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fc28acb3-519b-493c-9683-c3d338f62658" />
+    <UnitTestResult executionId="501598bc-9257-48a7-89ed-3f16604b0f4d" testId="8a86f81e-f8de-4245-6721-d865803ac7ff" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(HEAD, /x/··, /x/··)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4008037" startTime="2026-12-26T06:17:05.7107123+00:00" endTime="2026-12-26T06:17:06.1115160+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="501598bc-9257-48a7-89ed-3f16604b0f4d" />
+    <UnitTestResult executionId="3c4daf22-20a2-4d52-9240-f9017e5d5d27" testId="aad3aaba-35c9-7274-3188-3d79dc958806" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(get, /, /)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4023216" startTime="2026-12-26T06:17:05.7093806+00:00" endTime="2026-12-26T06:17:06.1117022+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c4daf22-20a2-4d52-9240-f9017e5d5d27" />
+    <UnitTestResult executionId="f6657b9b-7e40-4199-98a6-46194b9950d0" testId="b269ebd0-e288-f841-58b9-c6a86a4f2ddf" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, /·/, /·/)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4015289" startTime="2026-12-26T06:17:05.7107052+00:00" endTime="2026-12-26T06:17:06.1122341+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f6657b9b-7e40-4199-98a6-46194b9950d0" />
+    <UnitTestResult executionId="b1b6460b-fda7-4860-af4e-58dcf6bd9396" testId="a63bcc4c-689d-7cb6-f706-0315ddc3aa43" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(head, /, /)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4001085" startTime="2026-12-26T06:17:05.7109402+00:00" endTime="2026-12-26T06:17:06.1110487+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b1b6460b-fda7-4860-af4e-58dcf6bd9396" />
+    <UnitTestResult executionId="8754341d-82fc-4202-b738-5842448fc040" testId="8e9b4bd3-b394-4b50-2c68-8e8eff541523" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(PUT, /v1/messages, /v1/messages)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4001546" startTime="2026-12-26T06:17:05.7109752+00:00" endTime="2026-12-26T06:17:06.1111298+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8754341d-82fc-4202-b738-5842448fc040" />
+    <UnitTestResult executionId="1b63a9fe-f7ef-43b4-b615-2c3af4cd631a" testId="778bb9bc-683d-52a0-2041-4db81cb23fbe" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(POST, /, /)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4001391" startTime="2026-12-26T06:17:05.7108916+00:00" endTime="2026-12-26T06:17:06.1110307+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1b63a9fe-f7ef-43b4-b615-2c3af4cd631a" />
+    <UnitTestResult executionId="60e0e00b-bf17-45c0-93b7-362863c357df" testId="ba1b8a31-b6ed-8089-0f26-27fe7212eeb9" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, /v1/models, /v1/models)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4004529" startTime="2026-12-26T06:17:05.7107398+00:00" endTime="2026-12-26T06:17:06.1111927+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="60e0e00b-bf17-45c0-93b7-362863c357df" />
+    <UnitTestResult executionId="96c4a580-00f8-4d75-a56c-51e1d6d3a37d" testId="239f7d5c-8457-691d-f6ea-93ddda3c2181" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, /x, /x)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4004516" startTime="2026-12-26T06:17:05.7109307+00:00" endTime="2026-12-26T06:17:06.1113823+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="96c4a580-00f8-4d75-a56c-51e1d6d3a37d" />
+    <UnitTestResult executionId="cc7ccb26-8cde-4421-8b96-ce6ebebb87da" testId="49cce8b2-25b3-23f7-ff64-fd289f85a95c" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(HEAD, /x, /x)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4001717" startTime="2026-12-26T06:17:05.7109731+00:00" endTime="2026-12-26T06:17:06.1111448+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cc7ccb26-8cde-4421-8b96-ce6ebebb87da" />
+    <UnitTestResult executionId="e8e3843e-36e7-47e9-984a-3bb0b6baf301" testId="b737532c-7ca2-5a00-9864-538961e6605b" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, //, //)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4002323" startTime="2026-12-26T06:17:05.7108021+00:00" endTime="2026-12-26T06:17:06.1110344+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e8e3843e-36e7-47e9-984a-3bb0b6baf301" />
+    <UnitTestResult executionId="ce1a941f-49f4-42da-b3cb-eb9362701cf2" testId="bc52f6fc-bb30-0319-444a-57897b008b72" testName="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, /?x=1, /?x=1)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4000813" startTime="2026-12-26T06:17:05.7110058+00:00" endTime="2026-12-26T06:17:06.1110871+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ce1a941f-49f4-42da-b3cb-eb9362701cf2" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="RootProbeRequiresNoQueryAndExactRootPathAndRawTarget" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="600785fd-6a99-5b8f-ef63-608c5146f7c2">
+      <Execution id="f8e545b0-57b7-4fb9-9237-51630facbcba" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="RootProbeRequiresNoQueryAndExactRootPathAndRawTarget" />
+    </UnitTest>
+    <UnitTest name="MessagesAndCountTokensAreServedAndRecorded" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="479f32d1-04b0-977e-af3f-1e2c79415ccf">
+      <Execution id="51a6dd5a-def0-4ff6-885e-fb8c9af79950" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="MessagesAndCountTokensAreServedAndRecorded" />
+    </UnitTest>
+    <UnitTest name="GetRootIsServedAndCountedButNotRecorded" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8c93db78-5770-bb9d-6f79-5a0a9d3aaa79">
+      <Execution id="cdf0be0a-b875-4b72-bb6a-aef1fc6007b7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="GetRootIsServedAndCountedButNotRecorded" />
+    </UnitTest>
+    <UnitTest name="HeadRootIsServedAndCountedSeparatelyButNotRecorded" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="6c9f13af-bbb1-d14e-7f54-2f7247d7d6f9">
+      <Execution id="e1976b5e-727b-41fe-919f-6b981dcf1fa7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="HeadRootIsServedAndCountedSeparatelyButNotRecorded" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(HEAD, /?x=1, /?x=1)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="32e18565-fcaa-32c1-0d6f-eed244feec30">
+      <Execution id="fc28acb3-519b-493c-9683-c3d338f62658" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(HEAD, /x/··, /x/··)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8a86f81e-f8de-4245-6721-d865803ac7ff">
+      <Execution id="501598bc-9257-48a7-89ed-3f16604b0f4d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(get, /, /)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="aad3aaba-35c9-7274-3188-3d79dc958806">
+      <Execution id="3c4daf22-20a2-4d52-9240-f9017e5d5d27" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, /·/, /·/)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b269ebd0-e288-f841-58b9-c6a86a4f2ddf">
+      <Execution id="f6657b9b-7e40-4199-98a6-46194b9950d0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(head, /, /)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a63bcc4c-689d-7cb6-f706-0315ddc3aa43">
+      <Execution id="b1b6460b-fda7-4860-af4e-58dcf6bd9396" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(PUT, /v1/messages, /v1/messages)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8e9b4bd3-b394-4b50-2c68-8e8eff541523">
+      <Execution id="8754341d-82fc-4202-b738-5842448fc040" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(POST, /, /)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="778bb9bc-683d-52a0-2041-4db81cb23fbe">
+      <Execution id="1b63a9fe-f7ef-43b4-b615-2c3af4cd631a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, /v1/models, /v1/models)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="ba1b8a31-b6ed-8089-0f26-27fe7212eeb9">
+      <Execution id="60e0e00b-bf17-45c0-93b7-362863c357df" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, /x, /x)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="239f7d5c-8457-691d-f6ea-93ddda3c2181">
+      <Execution id="96c4a580-00f8-4d75-a56c-51e1d6d3a37d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(HEAD, /x, /x)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="49cce8b2-25b3-23f7-ff64-fd289f85a95c">
+      <Execution id="cc7ccb26-8cde-4421-8b96-ce6ebebb87da" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, //, //)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b737532c-7ca2-5a00-9864-538961e6605b">
+      <Execution id="e8e3843e-36e7-47e9-984a-3bb0b6baf301" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+    <UnitTest name="UnlistedRequestsAreRecordedUnservedAndNotCounted(GET, /?x=1, /?x=1)" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="bc52f6fc-bb30-0319-444a-57897b008b72">
+      <Execution id="ce1a941f-49f4-42da-b3cb-eb9362701cf2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CaptureMockExceptionTests" name="UnlistedRequestsAreRecordedUnservedAndNotCounted" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="600785fd-6a99-5b8f-ef63-608c5146f7c2" executionId="f8e545b0-57b7-4fb9-9237-51630facbcba" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="479f32d1-04b0-977e-af3f-1e2c79415ccf" executionId="51a6dd5a-def0-4ff6-885e-fb8c9af79950" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8c93db78-5770-bb9d-6f79-5a0a9d3aaa79" executionId="cdf0be0a-b875-4b72-bb6a-aef1fc6007b7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6c9f13af-bbb1-d14e-7f54-2f7247d7d6f9" executionId="e1976b5e-727b-41fe-919f-6b981dcf1fa7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="32e18565-fcaa-32c1-0d6f-eed244feec30" executionId="fc28acb3-519b-493c-9683-c3d338f62658" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8a86f81e-f8de-4245-6721-d865803ac7ff" executionId="501598bc-9257-48a7-89ed-3f16604b0f4d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aad3aaba-35c9-7274-3188-3d79dc958806" executionId="3c4daf22-20a2-4d52-9240-f9017e5d5d27" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b269ebd0-e288-f841-58b9-c6a86a4f2ddf" executionId="f6657b9b-7e40-4199-98a6-46194b9950d0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a63bcc4c-689d-7cb6-f706-0315ddc3aa43" executionId="b1b6460b-fda7-4860-af4e-58dcf6bd9396" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8e9b4bd3-b394-4b50-2c68-8e8eff541523" executionId="8754341d-82fc-4202-b738-5842448fc040" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="778bb9bc-683d-52a0-2041-4db81cb23fbe" executionId="1b63a9fe-f7ef-43b4-b615-2c3af4cd631a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ba1b8a31-b6ed-8089-0f26-27fe7212eeb9" executionId="60e0e00b-bf17-45c0-93b7-362863c357df" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="239f7d5c-8457-691d-f6ea-93ddda3c2181" executionId="96c4a580-00f8-4d75-a56c-51e1d6d3a37d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="49cce8b2-25b3-23f7-ff64-fd289f85a95c" executionId="cc7ccb26-8cde-4421-8b96-ce6ebebb87da" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b737532c-7ca2-5a00-9864-538961e6605b" executionId="e8e3843e-36e7-47e9-984a-3bb0b6baf301" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bc52f6fc-bb30-0319-444a-57897b008b72" executionId="ce1a941f-49f4-42da-b3cb-eb9362701cf2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="16" executed="16" passed="16" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

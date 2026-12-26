@@ -26,6 +26,10 @@ module SelfTestScrape =
     let private markdigLiteralName = "prim.of-markdig-literal"
     let primitiveCaseNames =
         [ mintCase; listCase; gitZCaseName; statusName; markdigLiteralName
+          "scrape.primitive-corpus-trimmed"
+          "scrape.primitive-corpus-tokens"
+          "scrape.primitive-corpus-contains-needle"
+          "scrape.primitive-corpus-replaced-needle"
           "source-literal-guard.chatwire-max-tokens"; "source-literal-guard.gpt5-literal" ]
         @ SelfTestScrapeConsumer.caseNames
 
@@ -705,15 +709,14 @@ module Scoped =
               cleanCheck findings.Value && lines = [ 4 ], "use outside the approved binding must fail in the same file")
           "scrape.waiver-slack", [ "SCRAPE.waiver-slack" ], lazy (findings.Value |> List.exists (fun f -> f.Rule = "SCRAPE.waiver-slack" && f.Message = "Grown.fs uses System.String.Trim 0 times but waiver records 0"), "zero-count API is slack") ]
 
-    let private seedCase root priorScan =
-        let findings = priorScan |> Option.defaultWith (fun () -> GuardRegistry.scan root "scrape-guard")
-        let unexpected = findings |> List.filter (fun (f: GuardRegistry.GuardFinding) -> f.Rule = "SCRAPE.primitive-body" || f.Rule = "SCRAPE.primitive-signature" || f.Rule = "SCAN.host" || f.Rule = "SCAN.compilation-error" || f.Rule = "SCRAPE.unchecked-file")
-        unexpected.IsEmpty, String.Join("; ", unexpected |> List.map _.Message)
+    let private seedCase = SelfTestScrapeProbe.seedCase
 
     let private gitZCase () =
         let capture = ProcCapture.create 0 "space file.fs\u0000line\nfile.fs\u0000" "" false false
         let records = GitZ.records (GitZOutput.fromCapture capture) |> List.map RepoPath.value
         records = ["space file.fs"; "line\nfile.fs"], "NUL records preserve both spaces and newlines in paths"
+
+    let private primitiveCallerCase = SelfTestScrapeProbe.primitiveCallerCase
 
     let cases (root: string) priorScan : (string * string list * Lazy<bool * string>) list =
         useCases root @ processCases root @ hashCases root @ primitiveCases root @ docsCases root @ waiverCases root
@@ -723,4 +726,40 @@ module Scoped =
             "scrape.primitive-planned-done", [ "SCRAPE.primitive-planned" ], lazy (plannedCase root)
             "scrape.primitive-body-seed", [], lazy (seedCase root priorScan)
             markdigLiteralName, [ "SCRAPE.primitive-planned" ], lazy (markdigLiteralCase root)
-            gitZCaseName, [], lazy (gitZCase ()) ]
+            gitZCaseName, [], lazy (gitZCase ())
+            "scrape.primitive-corpus-trimmed", [ "SCRAPE.primitive-caller" ],
+            lazy (
+                primitiveCallerCase
+                    root
+                    "scrape.primitive-corpus-trimmed"
+                    "ParsedText.trimmed"
+                    "ParsedText -> ParsedText"
+                    "static member trimmed (value: ParsedText) : ParsedText = value"
+                    "ParsedText.trimmed leaf")
+            "scrape.primitive-corpus-tokens", [ "SCRAPE.primitive-caller" ],
+            lazy (
+                primitiveCallerCase
+                    root
+                    "scrape.primitive-corpus-tokens"
+                    "ParsedText.scannedTokens"
+                    "ParsedText -> ParsedText list"
+                    "static member scannedTokens (value: ParsedText) : ParsedText list = failwith \"probe\""
+                    "ParsedText.scannedTokens leaf")
+            "scrape.primitive-corpus-contains-needle", [ "SCRAPE.primitive-caller" ],
+            lazy (
+                primitiveCallerCase
+                    root
+                    "scrape.primitive-corpus-contains-needle"
+                    "ParsedText.containsNeedle"
+                    "ParsedText * string -> bool"
+                    "static member containsNeedle (value: ParsedText, needle: string) : bool = false"
+                    "ParsedText.containsNeedle (leaf, needle)")
+            "scrape.primitive-corpus-replaced-needle", [ "SCRAPE.primitive-caller" ],
+            lazy (
+                primitiveCallerCase
+                    root
+                    "scrape.primitive-corpus-replaced-needle"
+                    "ParsedText.replacedNeedles"
+                    "ParsedText * (string * string) list -> string"
+                    "static member replacedNeedles (value: ParsedText, replacements: (string * string) list) : string = replacements.Length |> string"
+                    "ParsedText.replacedNeedles (leaf, [ needle, needle ])") ]

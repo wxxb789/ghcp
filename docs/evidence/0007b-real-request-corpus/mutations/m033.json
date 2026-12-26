@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "2486bf3ac738de3d09d4941d9598d40e6164b5ef",
+  "command": "dotnet test --project tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore --results-directory docs/evidence/0007b-real-request-corpus/mutations -- --treenode-filter \"/*/*/CorpusProvenanceTests/*\" --report-trx --report-trx-filename m033.red.trx --output detailed --progress off",
+  "mutation": {
+    "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.oracle.json",
+    "line": 2,
+    "old": "  \"model\": \"claude-sonnet-4-6\",",
+    "new": "  \"model\": \"claude-sonnet-4-7\","
+  },
+  "restored": {
+    "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.oracle.json",
+    "line": 2
+  }
+}

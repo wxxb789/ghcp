@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.manifest.ignoredRequests-duplicate --json docs/evidence/0007b-real-request-corpus/mutations/m016.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 194,
+    "old": "                        if occurrences > 1 then",
+    "new": "                        if false then"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 194
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.manifest.workflowRunId --json docs/evidence/0007b-real-request-corpus/mutations/m014.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 113,
+    "old": "        | Some runId when runId > 0 -> ()",
+    "new": "        | _ -> ()"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.Manifest.fs",
+    "line": 113
+  }
+}

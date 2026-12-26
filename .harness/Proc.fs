@@ -340,6 +340,51 @@ module Proc =
 
             ProcCapture.create proc.ExitCode stdout stderr false (outTrunc || errTrunc)
 
+    /// Bounded capture for a child that reads one stdin payload, e.g. the CLI's stream-json image prompt.
+    let tryRunCaptureBoundedWithStdin
+        (maxCaptureBytes: int)
+        (workingDirectory: string)
+        (environment: (string * string option) list)
+        (timeout: TimeSpan option)
+        (executable: string)
+        (arguments: string list)
+        (payload: string)
+        : ProcessResult =
+        let info = startInfo executable arguments workingDirectory true environment
+        info.RedirectStandardInput <- true
+        use proc = new Process()
+        proc.StartInfo <- info
+        if not (proc.Start()) then failwithf "failed to start %s" executable
+        use stdin = proc.StandardInput
+        stdin.Write payload
+        stdin.Flush()
+        stdin.Close()
+        let stdoutTask = readBoundedStreamAsync maxCaptureBytes proc.StandardOutput.BaseStream
+        let stderrTask = readBoundedStreamAsync maxCaptureBytes proc.StandardError.BaseStream
+        let exitedInTime = waitForExitResponsive proc timeout
+
+        if not exitedInTime then
+            try
+                proc.Kill true
+            with _ ->
+                ()
+
+        try
+            Task.WaitAll([| stdoutTask :> Task; stderrTask :> Task |], pipeDrainTimeout) |> ignore
+        with _ ->
+            ()
+
+        if not exitedInTime then
+            try
+                proc.WaitForExit 5000 |> ignore
+            with _ ->
+                ()
+
+        let stdout, outTrunc = drainCaptured stdoutTask
+        let stderr, errTrunc = drainCaptured stderrTask
+        let exitCode = if exitedInTime then proc.ExitCode else -1
+        ProcCapture.create exitCode stdout stderr (not exitedInTime) (outTrunc || errTrunc)
+
     let runCaptureBounded
         (maxCaptureBytes: int)
         (workingDirectory: string)
@@ -377,6 +422,50 @@ module Proc =
         (arguments: string list)
         : ProcessResult =
         runCapture workingDirectory environment (Some defaultCaptureTimeout) executable arguments
+
+    /// Runs a child whose stdout is a file, not text: the bytes are streamed straight into `path` so a binary
+    /// download (an artifact zip) is never decoded. stderr stays text, for the failure message.
+    let runCaptureToFile
+        (workingDirectory: string)
+        (executable: string)
+        (arguments: string list)
+        (path: string)
+        : ProcessResult =
+        let info = startInfo executable arguments workingDirectory true []
+        use proc = new Process()
+        proc.StartInfo <- info
+        if not (proc.Start()) then failwithf "failed to start %s" executable
+        let directory = Path.GetDirectoryName path
+
+        if not (String.IsNullOrEmpty directory) then
+            Directory.CreateDirectory directory |> ignore
+
+        let stderrTask = readBoundedStreamAsync MaxCaptureBytes proc.StandardError.BaseStream
+
+        use stream = File.Create path
+        let copyTask = proc.StandardOutput.BaseStream.CopyToAsync stream
+        let exitedInTime = waitForExitResponsive proc (Some defaultCaptureTimeout)
+
+        if not exitedInTime then
+            try
+                proc.Kill true
+            with _ ->
+                ()
+
+        try
+            Task.WaitAll([| copyTask; stderrTask :> Task |], pipeDrainTimeout) |> ignore
+        with _ ->
+            ()
+
+        if not exitedInTime then
+            try
+                proc.WaitForExit 5000 |> ignore
+            with _ ->
+                ()
+
+        let stderr, errTrunc = drainCaptured stderrTask
+        let exitCode = if exitedInTime then proc.ExitCode else -1
+        ProcCapture.create exitCode "" stderr (not exitedInTime) errTrunc
 
     /// SHA-256 of each `git cat-file --batch` blob, read as raw bytes: the reply header `<oid> <type> <size>` is
     /// parsed as bytes and exactly the blob's `<size>` bytes are hashed, so an invalid or truncated UTF-8 encoding

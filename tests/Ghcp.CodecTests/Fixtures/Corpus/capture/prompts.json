@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "prompts": [
+    {
+      "name": "plain-question",
+      "text": "In one sentence, what does a loopback HTTP proxy do?",
+      "args": []
+    },
+    {
+      "name": "plain-second",
+      "text": "Explain in one sentence why a test corpus must be recorded rather than synthesized.",
+      "args": []
+    },
+    {
+      "name": "plain-third",
+      "text": "Name the two files you would read first to understand this repository.",
+      "args": []
+    },
+    {
+      "name": "read-one",
+      "text": "Read src/main.cs and summarize what it prints in one sentence.",
+      "args": []
+    },
+    {
+      "name": "read-two",
+      "text": "Read README.md and tell me how many words the first line has.",
+      "args": []
+    },
+    {
+      "name": "write-file",
+      "text": "Create notes/summary.txt containing only the word ok.",
+      "args": []
+    },
+    {
+      "name": "write-new",
+      "text": "Create notes/second.txt with the single line sample text.",
+      "args": []
+    },
+    {
+      "name": "edit-file",
+      "text": "In src/main.cs, change the printed greeting from hello to goodbye.",
+      "args": []
+    },
+    {
+      "name": "bash-pwd",
+      "text": "Run the command that prints the working directory, using the Bash tool.",
+      "args": []
+    },
+    {
+      "name": "bash-list",
+      "text": "Use Bash to list the files in src and report the count.",
+      "args": []
+    },
+    {
+      "name": "grep-token",
+      "text": "Use Grep to search the repository for the token greeting and report every file that matches.",
+      "args": []
+    },
+    {
+      "name": "glob-files",
+      "text": "Use Glob to list the C# files under src.",
+      "args": []
+    },
+    {
+      "name": "multi-step",
+      "text": "Read README.md, then create notes/first.txt containing its first line.",
+      "args": []
+    },
+    {
+      "name": "multi-step-three",
+      "text": "Read src/main.cs, then create notes/third.txt containing the word gamma, then read notes/third.txt back.",
+      "args": []
+    },
+    {
+      "name": "parallel-tools",
+      "text": "Read src/main.cs and list the files under src at the same time.",
+      "args": []
+    },
+    {
+      "name": "tool-error",
+      "text": "Read the file missing.txt and report exactly what happened.",
+      "args": []
+    },
+    {
+      "name": "think-hard",
+      "text": "Think hard about which of README.md and src/main.cs is larger, then answer in one sentence.",
+      "args": []
+    },
+    {
+      "name": "summarize-throughput-thinking",
+      "text": "Summarize the repository in three short bullet points.",
+      "args": [],
+      "env": { "MAX_THINKING_TOKENS": "2048" }
+    },
+    {
+      "name": "image-read",
+      "text": "Read the image assets/pixel.png and describe its color in one word.",
+      "args": []
+    },
+    {
+      "name": "long-context",
+      "text": "Read big/large.txt and tell me how many lines it has.",
+      "args": []
+    },
+    {
+      "name": "subagent",
+      "text": "Use the Task tool to spawn one subagent that counts the C# files under src and reports the number.",
+      "args": []
+    },
+    {
+      "name": "model-sonnet-5",
+      "text": "Name one reason a proxy validates a request body before forwarding it.",
+      "args": ["--model", "claude-sonnet-5"]
+    },
+    {
+      "name": "model-opus-5.5",
+      "text": "Name one reason a proxy records request bodies inside a sandbox.",
+      "args": ["--model", "claude-opus-5.5"]
+    },
+    {
+      "name": "prompt-image",
+      "text": "Describe the attached image in one word.",
+      "args": [],
+      "attachedImage": "assets/pixel.png"
+    }
+  ]
+}

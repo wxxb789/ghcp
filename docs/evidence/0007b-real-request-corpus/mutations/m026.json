@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "2486bf3ac738de3d09d4941d9598d40e6164b5ef",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.prose-user-text-40 --json docs/evidence/0007b-real-request-corpus/mutations/m026.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.Prose.fs",
+    "line": 96,
+    "old": "                        if not (List.exists ((=) value.Raw) rules.Prompts) then",
+    "new": "                        if not (List.exists ((=) value.Raw) rules.Prompts) && byteLength value.Raw > 40 then"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.Prose.fs",
+    "line": 96
+  }
+}

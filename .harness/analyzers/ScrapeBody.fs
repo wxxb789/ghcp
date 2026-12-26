@@ -181,7 +181,8 @@ module ScrapeBody =
                       ".harness/DotNet.fs:Ghcp.Harness.DotNet.rejected"
                       ".harness/RestoreSdkWorker.fs:Ghcp.Harness.RestoreSdkWorker.run"
                       ".harness/SelfTestMore.fs:Ghcp.Harness.SelfTestMore.lineCase"
-                      ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase" ]
+                      ".harness/SelfTestScrape.fs:Ghcp.Harness.SelfTestScrape.gitZCase"
+                      ".harness/Proc.fs:Ghcp.Harness.Proc.runCaptureToFile" ]
             "GitZOutput.fromCapture",
                 set [ ".harness/AnalyzerHost.fs:Ghcp.Harness.AnalyzerHost.readBase"
                       ".harness/EvidenceLifecycle.fs:Ghcp.Harness.EvidenceLifecycle.mergedGoalStemsAt"
@@ -473,6 +474,8 @@ module ScrapeBody =
                 addFinding context "SCRAPE.primitive-consumer" at.StartLine "displayed parsed text is accepted only inside the message argument of the guard's finding constructor"
             elif binding = "ParsedText.length" && not (goal0007bPrimitiveFiles.Contains context.FilePath) then
                 addFinding context "SCRAPE.primitive-consumer" at.StartLine "the parsed text length is accepted only in the corpus harness files"
+            elif binding = "ParsedText.isCredentialBlob" && not (goal0007bPrimitiveFiles.Contains context.FilePath) then
+                addFinding context "SCRAPE.primitive-consumer" at.StartLine "the lexical credential class is accepted only in the corpus harness files"
             // The JSON leaf bridge wraps a string the parser decoded, never one the caller built.
             if binding = "ParsedText.ofJsonLeaf" && not (match args with [ argument ] -> jsonLeafInput context (lookupLocal locals) argument | _ -> false) then
                 addFinding context "SCRAPE.use" at.StartLine "the JSON leaf bridge wraps only a property name or string value the parser decoded"

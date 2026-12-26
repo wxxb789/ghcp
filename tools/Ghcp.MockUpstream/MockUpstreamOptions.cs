@@ -82,6 +82,12 @@ public sealed record MockUpstreamOptions
 
     public string? CaptureDirectory { get; init; }
 
+    /// <summary>
+    /// When set, the mock serves only the scripted Anthropic Messages surface and the `GET /` probe; every
+    /// other request is unlisted. Used by `corpus-capture`.
+    /// </summary>
+    public string? MessagesScriptPath { get; init; }
+
     /// <summary>Optional second capture log that mirrors every request when a test overrides the run's capture directory.</summary>
     public string? MirrorCaptureDirectory { get; init; }
 

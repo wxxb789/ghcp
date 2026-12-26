@@ -16,6 +16,7 @@ module SelfTestScrapeConsumer =
     let sinkCase = "scrape.primitive-corpus-sink"
     let documentCase = "scrape.primitive-corpus-document"
     let lengthCase = "scrape.primitive-corpus-length"
+    let blobCase = "scrape.primitive-corpus-credential-blob"
     let capturedLineCase = "scrape.primitive-corpus-captured-line"
     let substitutionKeyCase = "scrape.primitive-corpus-substitution-key"
     let additionCase = "scrape.primitive-corpus-addition"
@@ -23,7 +24,7 @@ module SelfTestScrapeConsumer =
 
     let caseNames =
         [ jsonLeafCase; unwrapCase; displayCase; sinkCase; documentCase; lengthCase; capturedLineCase
-          substitutionKeyCase; additionCase; outsideCallerCase ]
+          blobCase; substitutionKeyCase; additionCase; outsideCallerCase ]
 
     let private jsonBridge = ".harness/CorpusJson.fs:Ghcp.Harness.CorpusJson.parseElement"
     let private guardCaller = ".harness/CorpusGuard.Content.fs:Ghcp.Harness.CorpusGuardContent.hostFindings"
@@ -64,6 +65,7 @@ type ParsedText =
     static member toParserInput (value: ParsedText) : string = value.Raw
     static member display (value: ParsedText) : string = value.Raw
     static member length (value: ParsedText) : int = value.Raw.Length
+    static member isCredentialBlob (value: ParsedText) : bool = value.Raw.Length >= 32
     static member ofCapturedLine (capture: ProcCapture) : ParsedText list = [ ParsedText capture.Stdout ]
     static member ofJsonString (element: JsonElement) : ParsedText = ParsedText (element.GetString())
 """
@@ -314,6 +316,7 @@ open System.Text
 
 module OutsideProbe =
     let sized (leaf: ParsedText) : int = ParsedText.length leaf
+    let blob (leaf: ParsedText) : bool = ParsedText.isCredentialBlob leaf
     let unwrapped (leaf: ParsedText) : string = ParsedText.toParserInput leaf
     let built (value: string) : string = StringBuilder(value.Substring 1).Append("y").ToString()
     let chained (value: string) : string = StringBuilder().Append(value.Substring 1).Append("y").ToString()
@@ -346,6 +349,7 @@ module OutsideProbe =
               entry "ParsedText.toParserInput" "ParsedText -> string" toParserInputCallers "exact" unwrapCase
               entry "ParsedText.display" "ParsedText -> string" "[]" "exact" displayCase
               entry "ParsedText.length" "ParsedText -> int" "[]" "exact" lengthCase
+              entry "ParsedText.isCredentialBlob" "ParsedText -> bool" "[]" "exact" blobCase
               captured ])
         |> fun body -> "{\n  \"schema\": 1,\n  \"primitives\": [\n    " + body + "\n  ]\n}"
 
@@ -418,6 +422,7 @@ module OutsideProbe =
         let displayMessage = "displayed parsed text is accepted only inside the message argument of the guard's finding constructor"
         let documentMessage = "a parsed document that reassembles the parsed text is accepted only when ParsedText.ofJsonString re-reads it"
         let lengthMessage = "the parsed text length is accepted only in the corpus harness files"
+        let blobMessage = "the lexical credential class is accepted only in the corpus harness files"
         let sinkElementMessage = "the guard's finding is accepted only as an element added to the findings list"
         let sinkTypeMessage = "the guard's finding constructor must return the guard's finding record"
         let sinkBodyMessage = "the guard's finding constructor must build its finding record with the message stored in the record's message field"
@@ -440,7 +445,7 @@ module OutsideProbe =
           unwrapCase, [ consumer ], lazy (
               let found = lines reviewed.Value "CorpusGuard.Content.fs" consumer unwrapMessage
               let outside = lines reviewed.Value "outside.fs" consumer unwrapMessage
-              found = [ 14; 16; 17; 40; 41 ] && outside = [ 7 ],
+              found = [ 14; 16; 17; 40; 41 ] && outside = [ 8 ],
               sprintf "unwrap consumer findings at %A and %A (13 accepted, 14 spoofed parser, 15 assembled argument, 16 unlisted, 17 compared, 40 and 41 inside an Append receiver)" found outside)
           displayCase, [ consumer ], lazy (
               let found = lines reviewed.Value "CorpusGuard.Content.fs" consumer displayMessage
@@ -470,6 +475,9 @@ module OutsideProbe =
           lengthCase, [ consumer ], lazy (
               let found = lines reviewed.Value "outside.fs" consumer lengthMessage
               found = [ 6 ] && callerIn reviewed.Value "outside.fs", sprintf "length consumer findings at %A" found)
+          blobCase, [ consumer ], lazy (
+              let found = lines reviewed.Value "outside.fs" consumer blobMessage
+              found = [ 7 ] && callerIn reviewed.Value "outside.fs", sprintf "credential-class consumer findings at %A" found)
           capturedLineCase, [ "SCRAPE.primitive-caller" ], lazy (
               callerIn reviewed.Value "CorpusJson.fs" && not (callerIn reviewed.Value "CorpusCapture.fs"),
               "the capture-line producer is scoped to the four capture files")

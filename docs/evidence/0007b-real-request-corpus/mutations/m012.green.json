@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-capture.unlisted.get-subpath","passed":true,"notRun":false,"rule":"","ms":4,"rules":[],"detail":"[(\u0022GET\u0022, \u0022/x\u0022)]"}]}
