@@ -1,6 +1,6 @@
 # Goal 0007b evidence - recorded Claude Code request corpus
 
-Base: `fa372972e70b78f0a82e61f4ae0473836400023e`. Reference: clean `ghc-proxy`
+Base: `914a49234840dc725a54b7c38fd35922e6766c8a`. Reference: clean `ghc-proxy`
 `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f`, run with Bun 1.4.5 for the oracle sidecars only.
 Capture: GitHub Actions run [51577962229](https://github.com/wxxb789/ghcp/actions/runs/51577962229),
 workflow `corpus-capture.yml`, pinned CLI `@anthropic-ai/claude-code 2.1.100`.
@@ -68,7 +68,7 @@ Run on this head, Windows 11, `win-x64`, .NET SDK 11.0.101:
 - `HostTests` filtered runs: `CaptureMockExceptionTests` 16, `CaptureWorkflowTests` 1; all passed.
 - `self-test` PASS: 888 passed, 3 not run (the known host `dependency-guard.CL-7` cache cases), 891 cases;
   `selftest.json` is the fresh full-run JSON and all 120 names in `selftest-expected.json` pass.
-- Guards: `evidence-guard` PASS (0 findings vs base `fa372972`), `scrape-guard` PASS, `loc-guard` PASS,
+- Guards: `evidence-guard` PASS (0 findings vs base `914a4923`), `scrape-guard` PASS, `loc-guard` PASS,
   `naming-guard` PASS, `corpus-guard` PASS, `source-literal-guard` PASS over 463 scoped files.
 - Probe regeneration: `generate-corpus-oracles.ts` and `parse-mutation-plan.ts` regenerate byte-identically.
   `parse-aot-rows.ts` stops on main's duplicate `Microsoft.CodeAnalysis.BannedApiAnalyzers` row (restored
