@@ -1,9 +1,8 @@
 # 0010b - Cross-wire cells: Chat to Responses/Messages, Responses to Messages, Messages wire translated tier
 
-Status: Provisional - Ready contract body complete; blocked on owner size decision (2026-12-26, activation round).
-The Size section is re-costed to **22.0 h** (band 20-26 h) against the 0009 yardstick (over the 12 h rule): owner decision needed on
-the 12 h waiver for 0010b as one contract vs a split. No implementation may dispatch until that decision is recorded;
-the rest of this file is the activated contract body.
+Status: Ready (2026-12-27, contract lane r3 READY; owner waived the 12 h rule for 0010b as one contract at **22.0 h**,
+band **20-26 h**, 0009/0010a precedent; do not split). The Size section records the dated owner waiver; the stop
+clause ("If the goal overruns, stop and report") stays in force. The rest of this file is the final contract body.
 
 Prerequisites, stated as they are today.
 
@@ -35,7 +34,7 @@ Prerequisites, stated as they are today.
   `developer` role); `CopilotChatBridgeDecoder`/`CopilotChatSseDecoder` (`CopilotChatBridgeDecoder.State.cs:11-22`
   finish map, `:99-149` usage, `CopilotChatBridgeDecoder.cs:173-177` usage capture); `ResponsesShapingOptions`
   (`Kernel/Wire/ResponsesShapingOptions.cs:4`); `GenerationOutput.TranslatedResponsesBridge`
-  (`GenerativePipelineRunner.cs:642-648`); `ResponsesChatBridgeRequest` (`ResponsesChatBridgeRequest.cs`).
+  (`GenerativePipelineRunner.cs:641-647`); `ResponsesChatBridgeRequest` (`ResponsesChatBridgeRequest.cs`).
   `OpenAiResponsesProtocol` slice edge exists (`OpenAiResponsesProtocol -> ModelResolution`). No new
   `IInboundConversationAdapter` / `IOutboundConversationWire` implementation is added: the count stays 3 + 3.
 - **What 0010b adds on top:** `WireSelectionOptions.DisableCrossWireReach` (default false, so `default(T)` is reach
@@ -82,9 +81,10 @@ that 0009 left out, plus the usage mapping matrix `CrossWireUsage`.
   JSON and `Check` row. `crossWireReach` does not exist yet.
 - **Runner.** `GenerativePipelineRunner.Prepare` (`GenerativePipelineRunner.cs:341-441`) calls
   `WireSelector.Select(..., new WireSelectionOptions(_responsesChatCompletionsFallback))` at `:349-353`; Chat always
-  takes `ChatWire.BuildPassthrough` at `:358-373`; Messages translated branch `:380-387`; Responses bridge branch
-  `:408-430`. `GenerationOutput` is `Passthrough`, `TranslatedMessages`, `TranslatedMessagesResponses`,
-  `TranslatedResponsesBridge` (`:642-648`). `FindFallbackTarget(ModelResolver, sourceModel, request, selection)`
+  takes `ChatWire.BuildPassthrough` at `:356-371` (call at `:362`); Messages translated branch `:378-385`; Responses
+  bridge branch `:406-428`. `GenerationOutput` is `Passthrough`, `TranslatedMessages`,
+  `TranslatedMessagesResponses`, `TranslatedResponsesBridge` (`:641-647`).
+  `FindFallbackTarget(ModelResolver, sourceModel, request, selection)`
   (`Fallback.cs:18-23`) passes options only for a translated Responses bridge source (`:44-58`); Chat overload has no
   selection check (`OverloadFallbackEligibility.cs:12-21`), translated Responses overload accepts only
   `sourceWire == CopilotChat` (`:83-109`). `TryDispatchFallbackAsync(PipelineActiveRuntime active, request, target,
@@ -154,7 +154,7 @@ reference modules (read-only checkout `Q:/.tools/temp/ghc-proxy-ee0b3d56`, clean
   `GhcpRuntimeOptions.cs:61`; `GhcpConfiguration/GhcpOptionsResolver.cs` (returns `GhcpOptions.File`);
   `StartCommand/StartCommand.cs:403`; `Hosting/GhcpApplication.cs:87-89,97-101`;
   `Kernel/Wire/ResponsesShapingOptions.cs:4`.
-- `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:341-441,642-648`;
+- `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:341-441,641-647`;
   `GenerativePipelineRunner.Fallback.cs:18-23,44-58,63-74`; `GenerativePipelineRunner.Streams.cs:24-110`;
   `ResponsesChatBridgeRequest.cs`; `OverloadFallbackEligibility.cs:12-21,26-64,66-77,83-109`.
 - `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesAdapter.cs:9-53`;
@@ -628,8 +628,9 @@ so every 0009 fixture stays byte-identical. The edits are:
   | `unsupported_structured_output` (`text.format.type`) | `OpenAiResponsesRequestDecoder.cs:362` | `text.format.type={type} is not supported by Messages.` |
   | `unsupported_responses_field` (unknown key) | `OpenAiResponsesRequestDecoder.cs:573-575` | `{path}.{property.Name} is not supported by the Responses-to-Messages bridge.` |
 
-  The following Codes **keep the 0010a R1 message text verbatim on both targets** (Chat wording stays; they are
-  shared payload-intent rejections and E rows pin them): `unsupported_responses_state` for
+  The following Codes **keep the 0010a R1 message text verbatim on both targets by owner decision (L4)** (Chat wording
+  stays even on the Messages target; they are shared payload-intent rejections and E rows pin them):
+  `unsupported_responses_state` for
   `conversation`/`previous_response_id` (`conversation and previous_response_id must be resolved by the local
   emulator before Chat translation.`) and the `ResponsesMessagesRequest` store message below; `unsupported_max_tool_calls`
   (`max_tool_calls has no Chat Completions equivalent.`); `unsupported_safety_identifier` (`safety_identifier has no
@@ -822,7 +823,7 @@ the cell-specific rows below pin the Messages wire outcomes.
 | 10 | `response-format-json-object-400` | `response-format-json-object-400.request.json` / `.error.json` | `text.format:{type:"json_object"}` -> 400 `translation_error`, code `unsupported_structured_output` |
 | 11 | `reasoning-effort` | `reasoning-effort.request.json` / `.expected.messages.json` | `reasoning.effort:"high"` -> `output_config:{effort:"high"}` (0010a clamp/validate) |
 | 12 | `store-not-false-400` | `store-not-false-400.cases.json` | store absent and `store:true` -> 400 `invalid_request_error`, `param:"store"`, code `unsupported_responses_state`, message `store defaults to true and requires the local Responses emulator; set store=false for stateless Messages translation.`; capture count 0 in Host |
-| 13 | `prompt-cache-retention-400` | `prompt-cache-retention-400.request.json` / `.error.json` | `prompt_cache_retention` -> 400 `translation_error`, code `unsupported_prompt_cache_retention`, message `prompt_cache_retention cannot be guaranteed through Chat Completions.` (0010a R1 text kept on both targets) |
+| 13 | `prompt-cache-retention-400` | `prompt-cache-retention-400.request.json` / `.error.json` | `prompt_cache_retention` -> 400 `translation_error`, code `unsupported_prompt_cache_retention`, message `prompt_cache_retention cannot be guaranteed through Chat Completions.` (0010a R1 text kept verbatim on both targets by owner decision; L4) |
 | 14 | `hosted-item-400` | `hosted-item-400.request.json` / `.error.json` | hosted input item -> 400 `translation_error`, code `unsupported_hosted_tool`, message `Input item type {type} cannot be represented by the Messages bridge.` |
 | 15 | `unknown-field-400` | `unknown-field-400.request.json` / `.error.json` | unknown payload key -> 400 `translation_error`, code `unsupported_responses_field`, message `{path}.{property.Name} is not supported by the Responses-to-Messages bridge.` |
 | 16 | `tool-namespace-alias` | `tool-namespace-alias.request.json` / `.expected.messages.json` | namespaced/custom Responses tools -> aliased Messages `tools[0].name` from the 0010a alias registry; response reverse map via `OpenAiResponsesBridgeContext` |
@@ -1176,9 +1177,9 @@ existing 0010a bridge case unchanged.
    mock catalog limit edit); or if a reference row needs a new IR member/codec not listed in scope B. Where a hand-authored
    fixture disagrees with the contract text, the pinned
    contract row wins and the fixture is corrected in the same PR; never loosen an assertion to fit. Rows are never
-   thinned to fit the window: if the goal overruns, stop and report what is done and what is left. The 12 h owner
-   decision below gates dispatch.
-8. **Size (re-costed; owner decision needed).** **22.0 h** for one agent run against the 0009 yardstick; realistic
+   thinned to fit the window: if the goal overruns, stop and report what is done and what is left. The 12 h rule is
+   waived by the dated owner decision in Size below; the stop clause stays in force.
+8. **Size (re-costed; owner waiver recorded 2026-12-27).** **22.0 h** for one agent run against the 0009 yardstick; realistic
    band **20-26 h**. The Provisional draft's placeholder figure is withdrawn as a claimed figure and is not
    dispatchable.
 
@@ -1207,6 +1208,10 @@ existing 0010a bridge case unchanged.
    | G: 14 mutations with logs, design-doc edits, CI step, base-red artifacts, green gate/AOT/smoke, evidence assembly, 0010a generator-delta selection-oracle re-record (generator + manifest + `.out.txt` + `generators.check.json`) | 2.25 | 0010a H 2.0 for 14 mutations + design/CI/evidence; plus the generator-delta oracle re-record, H2/H3/H4 pins and the base-red copied-class plan; band 2.25-2.5 |
    | **Total** | **22.0** | realistic band **20-26 h** (central 22 h; hand-authored fixtures, stream lanes, target-aware 0009 decoder edits and full Messages wire tier can grow to ~26 h) |
 
+   **Owner waiver (2026-12-27, recorded):** the owner waived the 12 h rule for Goal 0010b as **one contract at
+   22.0 h (band 20-26 h)** on the 0009 (22.0 h) / 0010a (21.25 h) precedent; **do not split**. Dispatch may proceed;
+   the stop clause ("If the goal overruns, stop and report") stays in force.
+
    **Seam analysis (the 12 h rule is breached).**
    - *Seam (a): "Chat client cells first vs Responses->Messages + Messages wire tier second".* First half = all shared
      Chat client codecs + 0009 edits + Messages request encoder + selection/config for Chat cells + ChatToResponses and
@@ -1222,7 +1227,7 @@ existing 0010a bridge case unchanged.
      **~12.75-14.0 h** (over 12). 0010b2 = three Messages codecs 3.0-3.5 + Responses
      encoder/decoder target 1.0-1.25 + D 1.75-2.0 + E 1.5-2.0 + A 0.5-0.75 + F 2.0 + G 1.75 + goal/evidence
      overhead ~0.5 = **~12.0-13.75 h**. Both halves are at or above the 12 h rule; the split total is
-     **~24.75-27.75 h** (~+3-5 h). It also re-records the 0010a generator delta/selection oracle/manifest/`generators.check.json` twice
+     **~24.75-27.75 h** (~+2.75-5.75 h). It also re-records the 0010a generator delta/selection oracle/manifest/`generators.check.json` twice
      (0010b1 2 rows, 0010b2 4 rows), widens `crossWireReach`'s meaning from one cell to three, and splits
      `CrossWireUsage` and the Host classes across two goals/evidence roots/CI steps. Not clean; not written as a
      split at activation.
@@ -1235,12 +1240,11 @@ existing 0010a bridge case unchanged.
      temporary pending 502 for the Chat client; the exact temporary pin the owner caveat forbids. Rejected.
    - **Conclusion:** no clean split yields two <=12 h contracts without dead paths, a second evidence set, double
      oracle/manifest/smoke churn, or a halved Messages tier. 0010b stays one contract at **22.0 h** (band 20-26 h).
-     **Owner decision needed (2026-12-26, activation, re-costed after H2/H4):** waive the 12 h rule for 0010b as one
-     contract at 22.0 h on the 0009 (22.0 h) / 0010a (21.25 h) precedent (recommended: one PR, one evidence set, one
-     generator-delta oracle re-record), or choose the two-contract split (0010b1 ~12.75-14.0 h / 0010b2
-     ~12.0-13.75 h, total ~24.75-27.75 h) and authorize two goal files/evidence roots/CI steps and the double re-record.
-     Status stays `Provisional` (blocked on this owner size decision) until recorded; do not dispatch on the 22.0 h
-     figure without the waiver or split. Stop clause ("If the goal overruns, stop and report") stays in force.
+     **Owner waiver (2026-12-27, recorded decision):** the owner waived the 12 h rule for Goal 0010b as one contract
+     at 22.0 h (band 20-26 h) on the 0009 (22.0 h) / 0010a (21.25 h) precedent; do NOT split (the rejected split was
+     0010b1 ~12.75-14.0 h / 0010b2 ~12.0-13.75 h, total ~24.75-27.75 h, ~+2.75-5.75 h, with double oracle re-record).
+     This satisfies the 12 h gate; Status is `Ready`. Stop clause ("If the goal overruns, stop and report") stays in
+     force.
 
 ## Out of scope
 
@@ -1286,10 +1290,10 @@ existing 0010a bridge case unchanged.
   CopilotChatWire`: `OpenAiChatResponseEncoder` mirrors the response field/sha shaping locally, so no reverse
   internal-type reference exists. Do not add `OpenAiChatProtocol -> CopilotResponsesWire`: the Chat decoder mirrors
   the `ParseUserId` parse locally. No new slice or adapter count.
-- **`docs/design.md`:** goal-table row stays `Provisional` while the owner size decision is pending; at implementation
-  merge `Done` is the first word and the goal-table cell; `0010b-cross-wire-cells` appended to
-  `.harness/evidence-frozen.txt` by the merging PR; `0010c` prerequisite/`0011` prerequisite stay `0010b` (or the
-  agreed split names if the owner chooses a split).
+- **`docs/design.md`:** goal-table row stays `Provisional` until the implementation merge (`Ready` is the contract-lane
+  status; `Done` comes at merge); at merge `Done` is the first word and the goal-table cell;
+  `0010b-cross-wire-cells` appended to `.harness/evidence-frozen.txt` by the merging PR; `0010c` prerequisite/`0011`
+  prerequisite stay `0010b` (no split).
 - **`src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesAdapter.cs:9`:** update the "Chat client decoder is
   0010b's" comment when the Chat decoder lands (comment only).
 
@@ -1421,8 +1425,8 @@ existing 0010a bridge case unchanged.
   ResponsesToMessages request rows (`parallel-tool-calls`, `image-http-url-400`, `custom-tool-alias`,
   `lossy-fields-counted`, `tool-strict-400`), and the one ChatToMessages `tool-arguments-invalid-400` row, all added
   to cover a named rule in the provisional contract; the 147 provisional sum is superseded by 157.
-- **Size:** 22.0 h (band 20-26 h); owner decision pending as stated; `Status` remains `Provisional` until waived or
-  split.
+- **Size:** 22.0 h (band 20-26 h); owner waived the 12 h rule on 2026-12-27 for one contract at 22.0 h, no split;
+  `Status` is `Ready`; `docs/design.md` row stays `Provisional` until merge.
 
 ## Change log
 
@@ -1447,8 +1451,9 @@ existing 0010a bridge case unchanged.
     `@failed=0`). Base-red artifacts plan in Done-when.
   - Size re-costed to **22.0 h** (band 20-26 h) against the 0009 yardstick and 0010a precedent, with seam analysis of
     five seams; no clean <=12 h two-way split; owner decision requested (waive 12 h for one 22.0 h PR or choose the
-    0010b1/0010b2 split at ~12.75-14.0 h/~12.0-13.75 h, total ~24.75-27.75 h with double oracle re-record); Status remains `Provisional`
-    blocked on that decision; the old placeholder figure is withdrawn and not cited as a claimed figure.
+    0010b1/0010b2 split at ~12.75-14.0 h/~12.0-13.75 h, total ~24.75-27.75 h with double oracle re-record); Status
+    was then `Provisional` pending that decision (superseded by the 2026-12-27 owner waiver); the old placeholder
+    figure is withdrawn and not cited as a claimed figure.
   - Section H pins every existing file/test edit (selection-oracle generator delta + 0010a manifest/`.out.txt`/
     `generators.check.json`/evidence note, `WireSelectorTests`, 0008
     request test, `ResponsesParityTests`, `ThreeByThreeMatrixTests` wiring, `GhcpConfigResilienceTests`, `HostFixture`,
@@ -1474,8 +1479,8 @@ existing 0010a bridge case unchanged.
   - Size re-costed to **22.0 h** (band 20-26 h): B 7.5 (7.0-8.0), C+D+E 6.0 central (item bands 5.25-6.75), A 2.5,
     F 3.75, G 2.25; split halves recomputed to ~12.75-14.0 h / ~12.0-13.75 h (total ~24.75-27.75 h, double
     oracle/manifest/smoke churn), so
-    no clean split; recommendation: waive 12 h for one 22.0 h contract on the 0009/0010a precedent; Status stays
-    `Provisional` blocked on the owner decision.
+    no clean split; recommendation: waive 12 h for one 22.0 h contract on the 0009/0010a precedent; Status was then
+    `Provisional` pending the owner decision (superseded by the 2026-12-27 owner waiver).
 - **Contract review r2 fixes (2026-12-26, PR #40, base `66f342b1` after the 0013a merge).**
   - N1: E response `stop-reasons` drops the `content_filter` subcase; the Messages stop map has no such entry
     (`Unmapped`), and the row count stays 5.
@@ -1485,7 +1490,7 @@ existing 0010a bridge case unchanged.
     whitespace-bearing `arguments` in `non-stream-tool-calls`; a second summary-less reasoning item in
     `non-stream-reasoning-text` and `stream-reasoning-deltas`; counts unchanged.
   - N3: split arithmetic corrected: 0010b1 **~12.75-14.0 h**, 0010b2 **~12.0-13.75 h**, total
-    **~24.75-27.75 h** (~+3-5 h); change log C+D+E central 6.0 with item bands 5.25-6.75. Conclusion unchanged
+    **~24.75-27.75 h** (~+2.75-5.75 h); change log C+D+E central 6.0 with item bands 5.25-6.75. Conclusion unchanged
     (do not split; recommend waive for one 22.0 h contract, band 20-26 h).
   - N4: D stream row 4 `stream-usage-and-stop` pins `stop_reason:"max_tokens"` -> Chat `finish_reason:"length"`
     (so `n013` fails in red); `n011` states the `chat-to-responses-nonstream` fixture reports
@@ -1503,3 +1508,13 @@ existing 0010a bridge case unchanged.
     no-`store` request hits the `param:"store"` 400. L2: strict bullet is one rule (`StrictCarried = Strict is not
     null`; `strict` right after `description`; 0010a Chat encoder writes it after `parameters`). L3: passthrough
     Chat arm unchanged; translated Chat sources take the new overload.
+- **Owner waiver and contract r3 finalization (2026-12-27, contract lane r3 READY at head `070bf6f8`).**
+  - **Owner decision (2026-12-27, recorded):** the 12 h rule is waived for Goal 0010b as one contract at **22.0 h**
+    (band **20-26 h**), 0009/0010a precedent; do NOT split. The stop clause ("If the goal overruns, stop and
+    report") stays in force. Status moved to `Ready`; `docs/design.md` row stays `Provisional` until the merge PR
+    makes it `Done`.
+  - L-a: split delta wording is ~+2.75-5.75 h against 22.0 h (total ~24.75-27.75 h).
+  - L-b: starting-point sub-anchors re-pinned on `66f342b1`: Chat `BuildPassthrough` `:356-371` (call `:362`),
+    Messages translated branch `:378-385`, Responses bridge branch `:406-428`, `GenerationOutput` `:641-647`.
+  - L4: `unsupported_prompt_cache_retention` keeps the 0010a R1 `through Chat Completions.` wording verbatim on
+    both targets by owner decision (M3 and E row 13 pin it).
