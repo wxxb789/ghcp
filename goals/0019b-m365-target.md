@@ -1,17 +1,16 @@
 # 0019b - M365 Copilot gateway as a route target (gates, traffic, API)
 
-Status: Provisional (2026-12-27 activation r2, review-r1 fixes: blocked on Goal 0016b merge and owner re-cost/split decision; not dispatchable)
+Status: Provisional (2026-12-27 activation r3, review-r2 fixes: blocked on Goal 0016c merge and owner re-cost/split decision; not dispatchable)
 
-Activation: full contract body below; see "Re-cost and owner decision" for the 12 h ceiling. Re-pin on the 0016b merge
-commit before dispatch; implement only after 0016b lands. Any Section F re-pin uses that commit.
+Activation: full contract body below; see "Re-cost and owner decision" for the 12 h ceiling. Re-pin on the 0016c merge
+commit before dispatch; implement only after 0016c lands. Any Section F re-pin uses that commit.
 
-Prerequisite: **0016b merged** (which implies 0016a merged), plus 0013a, 0013b, 0019 and 0019a merged at `039b0e2f`.
-The 0016 r1 split in PR #42 now also has 0016c for metadata refresh/contract export; F3's M365 refresh row re-pins on
-the 0016c merge commit if 0016c has landed, and 0019b does not depend on 0016c for its schema decision (below).
-0013a/0013b/0019/0019a are merged.
+Prerequisite: **0016c merged** (which implies 0016a and 0016b merged), plus 0013a, 0013b, 0019 and 0019a merged at
+`039b0e2f`. 0013a/0013b/0019/0019a are merged; 0016a/0016b/0016c are the Goal 0016 split in PR #42, and 0016c owns
+metadata refresh and contract export.
 
-Base for implementation: the **0016b merge commit**. The activation base is `039b0e2f` (PR #41, Goal 0013b); the
-0016b/0016c merge commits are the re-pin points for F rows. `M365ConfigurationTests`, `ConfigFileStoreTests`,
+Base for implementation: the **0016c merge commit**. The activation base for core rows is `039b0e2f` (PR #41, Goal
+0013b); every F row, F base-red check and Section H F pin re-pins on the 0016c merge commit. `M365ConfigurationTests`, `ConfigFileStoreTests`,
 `AccountRoutingRouteTests`, `M365EndpointSchema`, `M365BrokerCredential`, `M365BrokerOptions`, `M365FailureText`,
 `M365Command` and the reserved `m365` target kind are verified on `039b0e2f`.
 
@@ -22,7 +21,8 @@ D15-D17
 
 Parity rows: M365 gateway target, M365 target gates, M365 endpoint settings and header contract, `config.json`
 `m365.*` (including `authBackends` and unknown sub-key preservation), `start --upstream m365`,
-`--msc-auth-account`, dashboard `/dashboard/api/m365*`, account deletion of `m365`, and overview/refresh M365 fields.
+`--msc-auth-account`, dashboard `/dashboard/api/m365*`, account deletion of `m365`, accounts/models/overview M365
+projection fields, and refresh M365 fields.
 
 Pinned reference: ghc-proxy `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f` (short `ee0b3d56`, clean checkout at
 `Q:/.tools/temp/ghc-proxy-ee0b3d56`). Behavioural reference only; never port line by line.
@@ -35,11 +35,12 @@ backend A is [0019a](0019a-m365-broker-msalruntime.md). Per the P2-1 owner rulin
 
 ## Re-cost and owner decision
 
-**Honest size: 22.5 h, band 20-26 h.** This is above the 12 h contract ceiling and the owner must decide whether to
-waive the ceiling for one contract or split. The estimate includes the review-r1 additions (0016a/0016c M365 refresh
-and overview-health branches, endpoint rows, smoke provenance, and the schema decision). Yardsticks: 0013b 128 cases
+**Honest size: 23.0 h, band 20-26 h.** This is above the 12 h contract ceiling and the owner must decide whether to
+waive the ceiling for one contract or split. The estimate includes the review-r1/r2 additions (0016c M365 refresh
+and overview-health branches, M365 accounts/models/overview projection branches with schema regeneration, endpoint
+rows, smoke provenance, and the schema decision). Yardsticks: 0013b 128 cases
 / 11.0 h; 0016a 150 / 11.5 h; 0016b 79 / 10.5 h; 0016c 25 / 4.5 h; 0010a/0010b 21.25/22 h (waived). This goal:
-**217 cases** (117 Codec + 100 Host), two new code slices, a dispatcher header profile, a gate and dashboard/refresh
+**220 cases** (117 Codec + 103 Host), two new code slices, a dispatcher header profile, a gate and dashboard/refresh
 mutations.
 
 | Area | Work | Estimate |
@@ -49,34 +50,34 @@ mutations.
 | C | `M365BrokerCredential` as `IUpstreamBearerSource` (throw-only); `M365Target` wrapper records state, bounded cause, endpoint/`ApiBase`, `UpdateOptions` selector repin, no replay | 2.0 h |
 | D | `M365TargetGate` slice (peer/path/availability policy), error dialect, loopback-only bind rule | 3.0 h |
 | E | `m365.authBackends` schema/validation, config precedence, `start --upstream m365`, `--msc-auth-account`, `M365Command` composition, non-Windows unavailable behavior | 2.5 h |
-| F | `ConfigFileStore.UpdateM365Async`, `AccountRegistry` M365 register/configure/remove methods and persist messages, dashboard `/dashboard/api/m365*` (Endpoint/Handler), overview + refresh M365 branches, 0016-dependent tests | 6.0 h |
+| F | `ConfigFileStore.UpdateM365Async`, `AccountRegistry` M365 register/configure/remove methods and persist messages, dashboard `/dashboard/api/m365*` (Endpoint/Handler), accounts/models/overview + refresh M365 branches and affected schema regeneration, 0016-dependent tests | 6.5 h |
 | G | Fixtures/mock, three smoke checks + 0019b provenance, mutation plan (22), count thresholds, provenance/oracle tests, base-red and evidence mechanics | 2.5 h |
-| | **Total** | **22.5 h (20-26 h)** |
+| | **Total** | **23.0 h (20-26 h)** |
 
 **Seam analysis and split check (r1 review: F seam is clean).**
 
 - Core target (A-E plus the shared half of G) is **14.0 h + ~2.5 h = 16.5 h** (band 15.5-18 h); it is still over 12 h
   and cannot ship without target, credential, gates, headers, catalog, CLI/config and smoke/evidence.
-- Dashboard/persistence (F) is **~6.0 h** (band 5.5-7 h) and requires **0016b** (0016a implied); refresh re-pins on
-  0016c if split. It has production callers (dashboard routes/registry) and no core dependency, so an `0019c` split is
-  clean but needs a second evidence set (~1 h) and leaves frozen 0013a/0013b "0019b" text loosely stale.
+- Dashboard/persistence (F) is **6.5 h** (band 6.0-7.5 h) and requires **0016c** (which implies 0016a and 0016b). It has
+  production callers (dashboard routes/registry) and no core dependency, so an `0019c` split is clean but needs a
+  second evidence set (~1 h): 0019c is **~7.5 h** (F 6.5 + ~1 h evidence), or ~7 h before the review-r2 P2-A 0.5 h;
+  split total is ~16.5 + 7.5 = ~24.0 h (and leaves frozen 0013a/0013b "0019b" text loosely stale).
 - Cutting B or D out of core leaves an M365 target that sends Copilot identity headers or exposes `/token`, `/usage`
   and non-loopback peers to the Microsoft bearer: not a shippable intermediate. Cutting C leaves no credential path.
 
-**Decision requested (owner):**
+**Decision requested (owner; presented neutrally — Opus r1 review recommended Option 2, split at the F seam):**
 
-1. **Recommended: waive the 12 h ceiling for 0019b as one ~22.5 h contract after 0016b** (0016c for refresh if it has
-   landed), same pattern as 0010b's dated waiver. Then set `Status: Ready` and dispatch after 0016b merges.
-2. **Alternative: split at the clean F seam** into `0019b` core (~16.5 h, still needs a waiver; prerequisites
-   0013a/0013b/0019/0019a, all merged) and `0019c` dashboard/persistence (~6.0 h, <= 12 h, no waiver; prerequisite
-   0016b, refresh on 0016c if merged). If the owner chooses split, a follow-up restructures this file and the goal
-   table/deltas.
+1. **Option 1 — single contract:** waive the 12 h ceiling for 0019b as one ~23.0 h contract after **0016c** merges,
+   same pattern as 0010b's dated waiver. Then set `Status: Ready` and dispatch after 0016c merges.
+2. **Option 2 — split at the clean F seam:** `0019b` core (~16.5 h, still needs a waiver; prerequisites
+   0013a/0013b/0019/0019a, all merged) and `0019c` dashboard/persistence (~7.5 h, <= 12 h, no waiver; prerequisite
+   **0016c**, not 0016b). If the owner chooses split, a follow-up restructures this file and the goal table/deltas.
 3. **Deferred live version probe (operator confirmation):** no live broker account is available for tests/smoke.
    0019b ships fallback `anthropic-version: 2023-06-01` and `X-Llm-Api-Version: 2026-10-16` (ghc-proxy
    `m365-upstream.ts:17-18`) and records the deferral in `docs/design/canonical-ir.md:355`; no `2026-10-21` request
    actions are added. Confirm this deferral (0006 precedent) or supply a dated owner-run live probe.
 
-Until the owner decides (1 vs 2, and 3) and 0016b merges, this goal stays `Provisional`; do not dispatch it.
+Until the owner decides (1 vs 2, and 3) and 0016c merges, this goal stays `Provisional`; do not dispatch it.
 
 ## Why
 
@@ -127,9 +128,13 @@ Messages models on `/v1/messages` and GPT models on `/responses`; target x wire 
   models/behavior, `AccountRuntime` metadata fields), 0016b (`AccountRegistry` add/remove/default, mutation
   queue/journal/publish/republish, account API routes and `DELETE /dashboard/api/accounts/:name`) and 0016c
   (`POST /dashboard/api/refresh`, `DashboardMetadataRefresher`, `DashboardContract`/contract export) are Ready
-  contracts. 0016a's overview types are `DashboardQuotaCache`, `DashboardQuotaProjection`, `DashboardAccountHealth`,
-  `DashboardOverviewEndpoint`/`Handler`; 0016c owns the 10-file contract export. This goal consumes 0016b (implies
-  0016a) and adds only M365.
+  contracts, ordered 0016a -> 0016b -> 0016c. 0016a's overview types are `DashboardQuotaCache`,
+  `DashboardQuotaProjection`, `DashboardAccountHealth`, `DashboardOverviewEndpoint`/`Handler`; 0016c owns the
+  10-file contract export. 0016a/0016b currently pin `auth.upstream`/models `upstream:"github"`, accounts
+  `upstream:"github"` and GitHub health status `ok|unknown|missing` (0016a:336-337,360-362; 0016b:258-261), while
+  ghc-proxy's contract carries `Upstream = 'github'|'m365'` and `DashboardGithubHealth.status` including
+  `not_applicable` (`contract.ts:9,28,41`). This goal consumes **0016c** (implies 0016a/0016b), updates those M365
+  branches and regenerates the affected existing schemas, and adds only M365.
 
 ## Reference map (pinned `039b0e2f`; ghc-proxy `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f`)
 
@@ -146,10 +151,11 @@ Messages models on `/v1/messages` and GPT models on `/responses`; target x wire 
 | `m365` config schema and merge | `src/lib/config.ts:63-68,126-131,289-292` | `M365Config.cs:9-14`, `GhcpConfigKeyRegistry.cs:115,233-280`, `ConfigFileStore.cs:17-96` |
 | Routing/start acceptance | `src/start.ts:469-485`, `src/lib/account-routing.ts` | `RoutedAccountStartup.cs:48-57` (`M365NotAvailableMessage` removed), `AccountRoutingCompiler.cs:10-13` |
 | Dashboard M365 projection | `src/routes/dashboard/m365.ts:42-154`, `src/routes/dashboard/handler.ts:280-303` | new `DashboardM365Endpoint`/`DashboardM365Handler`; 0016a overview/health types |
-| Refresh M365 branch | `src/routes/dashboard/metadata-refresh.ts:142-153` | `DashboardMetadataRefresher` (0016c; 0016a under the earlier split pin) |
+| Accounts/models/overview M365 projections | `src/routes/dashboard/handler.ts:138-142,178,184,254-256`, `src/routes/dashboard/contract.ts:9,28,41` | 0016b accounts branch + 0016a models/overview branches; regenerate affected schemas |
+| Refresh M365 branch | `src/routes/dashboard/metadata-refresh.ts:142-153` | `DashboardMetadataRefresher` (0016c) |
 | Dashboard M365 routes/schemas | `src/routes/dashboard/route.ts:97-107,178-262` | new `DashboardM365Endpoint`/`Handler` under 0016a/0016b guard |
 | Registry M365 register/configure/remove | `src/accounts/manager.ts:367-523,560-568` | `AccountRegistry.cs` (0016b transaction/journal); M365 methods added here |
-| Contract export pin | `DashboardContractCatalog` 10 files (0016c) | unchanged in 0019b; 0020 adds `dashboard-m365.schema.json` |
+| Contract export pin | `DashboardContractCatalog` 10 files (0016c) | 0019b regenerates affected existing `dashboard-{accounts,models,overview}` schemas, catalog stays 10; 0020 adds `dashboard-m365.schema.json` and updates to 11 |
 | Smoke/evidence conventions | n/a (reference only) | `harness-and-ci.md:129-145`, `0013b` evidence layout |
 
 ## Scope
@@ -347,11 +353,11 @@ middleware wiring through the existing slice pattern; tests inject it via the Ho
 - `config.json` persistence of `m365` is section F; reading/writing through `ConfigFileStore` must preserve unknown
   top-level lexemes and unknown sub-keys.
 
-### F. Config merge, account registry and dashboard API (requires 0016b; refresh on 0016c if split)
+### F. Config merge, account registry and dashboard API (requires 0016c; implies 0016a and 0016b)
 
-These rows land only after 0016b's merge (implies 0016a), using its dashboard guard, STJ projection contracts,
-account mutation transaction/journal, snapshot and publish/republish; refresh rows use 0016c's `DashboardMetadataRefresher`
-if that split has merged. `DashboardM365` is the new slice; HTTP slice names follow NamingGuard R6:
+These rows land only after 0016c's merge (implies 0016a and 0016b), using its dashboard guard, STJ projection
+contracts, account mutation transaction/journal, snapshot and publish/republish, `DashboardMetadataRefresher` and
+contract export. `DashboardM365` is the new slice; HTTP slice names follow NamingGuard R6:
 `DashboardM365Endpoint` + `DashboardM365Handler` (path `src/Ghcp/Features/DashboardM365/`).
 
 **F1. `ConfigFileStore.UpdateM365Async` (moved from 0013b; delta `config-m365-merge`, Bytes: none).**
@@ -398,9 +404,9 @@ if that split has merged. `DashboardM365` is the new slice; HTTP slice names fol
   repins; `authBackends` changes apply to the next chain pass); endpoint changes rebuild the M365 runtime and catalog,
   leaving in-flight requests on the previous runtime; hostname change updates routing only. A blank account
   registration clears saved `m365.account` and returns to `--msc-auth-account`/`upn`; explicit `--msc-auth-account`
-  is never written to `config.json`.
+  is never written to `config.json`. This is the `AccountRegistry -> M365BrokerCredential` edge.
 
-**F3. Dashboard routes, projection, overview and refresh (`DashboardM365` + 0016a/0016c branches).**
+**F3. Dashboard routes, projection, overview and refresh (`DashboardM365` + 0016a/0016b/0016c branches).**
 
 - `GET /dashboard/api/m365` projection: `registered`, `endpoint`, `endpoints` (built-ins + saved + selected,
   deduplicated), optional `hostname`, `account`, `username`, `tenant`, `tokenExpiresAt`, `modelCount`, `models`,
@@ -411,6 +417,15 @@ if that split has merged. `DashboardM365` is the new slice; HTTP slice names fol
   dashboard-API addition (delta `m365-dashboard-fields`, Bytes: none). `client.model` prefers the first
   `/v1/messages`-capable catalog model, then the first model, then `claude-opus-5.5`. Unregistered projection reports
   `registered:false`, defaults and `modelCount:0`, `models:[]`, routing table rows, and does not acquire a token.
+- **Accounts list M365 row (0016b `DashboardAccountsHandler`).** `GET /dashboard/api/accounts` reports an M365 row
+  with `upstream: "m365"`, `identity = mscAuthUsername ?? mscAuthUpn` (omitted when both are absent),
+  `tenant = mscAuthTenant || "Microsoft 365"`, and health from the M365 health/quota branches (`handler.ts:138-142`;
+  ghc-proxy `contract.ts:9,41,251-259`). Tested in
+  `M365DashboardApiTests.AccountsRowProjectsM365UpstreamIdentityAndTenant`.
+- **Models catalog M365 upstream (0016a `DashboardModelsHandler`/projection).** `GET /dashboard/api/models` reports
+  `target.upstream: "m365"` for an M365 target and `upstream: "m365"` for each M365 entry in `targets[]`; GitHub
+  targets stay `"github"` under mixed routing (`handler.ts:178,184`; `contract.ts:9,162-174`). Tested in
+  `M365DashboardApiTests.ModelsTargetAndTargetsReportUpstreamM365`.
 - `POST /dashboard/api/m365/probe` — readiness/platform/helper/account probe through the credential/broker (no WAM
   unless explicitly required; fake brokers in tests). `POST /dashboard/api/m365/sign-in` — body `{upn?: non-empty}`
   strict schema; invalid body 400 `Invalid M365 sign-in request.`; calls `SignInAsync` only on explicit action,
@@ -421,24 +436,33 @@ if that split has merged. `DashboardM365` is the new slice; HTTP slice names fol
   payload.`), `POST /dashboard/api/m365/hostname` (requires `hostname`; invalid -> 400 `Invalid hostname payload.`),
   `POST /dashboard/api/m365/endpoint` (body `{endpoint, endpoints?}`, strict; invalid -> 400 `Invalid M365 endpoint
   payload. Use an HTTPS URL on a Microsoft host without credentials, query, or fragment.`). All mutations use
-  0016a/0016b dashboard guard/CORS/base headers and return the projection.
+  0016a/0016b dashboard guard/CORS/base headers and return the projection. Endpoint payload validation calls
+  `M365EndpointSchema` directly from `DashboardM365` (the `DashboardM365 -> GhcpConfiguration` edge).
 - **Overview M365 branch (0016a types).** `DashboardAccountHealth`/`DashboardOverviewEndpoint`: M365 target reports
-  `quota.status = not_applicable` (no GitHub quota call), `github.status = not_applicable`, identity/tenant from
-  M365 account metadata (not GitHub login), and `copilotHealthy` includes the availability-aware condition
-  (`M365TargetState` is not `Unavailable`) so an unavailable target degrades copilot/overall health
-  (`handler.ts:280-303`, specifically `:285-303`). Tokens are never exposed.
-- **Refresh M365 branch (0016c `DashboardMetadataRefresher`, or 0016a under the earlier pin).** For an M365 account,
+  `auth.upstream = "m365"` and `auth.identity = mscAuthUsername ?? mscAuthUpn` (`handler.ts:254-256`),
+  `quota.status = not_applicable` (no GitHub quota call), `github.status = not_applicable`, and `copilotHealthy`
+  includes the availability-aware condition (`M365TargetState` is not `Unavailable`) so an unavailable target
+  degrades copilot/overall health (`handler.ts:280-303`, specifically `:285-303`). Tokens are never exposed.
+  Covered by `M365DashboardApiTests.OverviewAuthReportsM365UpstreamAndIdentity` plus
+  `M365OverviewQuotaIsNotApplicable`/`M365OverviewUnavailableTargetDegradesCopilotHealth`.
+- **Refresh M365 branch (0016c `DashboardMetadataRefresher`).** For an M365 account,
   `metadata-refresh.ts:142-153` skips `refreshGitHubIdentity`, sets `github.status = not_applicable` and
   `quota.status = not_applicable` (no quota cache refresh), while the model source still refreshes through the M365
   catalog. Aggregate status excludes `not_applicable`; a model failure follows the normal stale/unavailable rule.
-  This row is implemented in `DashboardMetadataRefresher` (re-pin on 0016c if merged) and tested in
+  This row is implemented in 0016c's `DashboardMetadataRefresher` and tested in
   `M365DashboardApiTests.RefreshReportsM365GithubAndQuotaNotApplicable`.
-- **Contract schema decision (pinned).** The 0016 export (0016c in PR #42; the review's 0016b pin) remains **exactly
-  10 schema files with no M365 types** after 0019b. 0019b adds no `dashboard-m365.schema.json` and edits no
-  `contract/dashboard/*` or `DashboardContractCatalog`/`DashboardContractExportTests`; `0020` (M365 dashboard panel)
-  already depends on 0017 -> 0018 -> 0016a/b/c and is the sole UI consumer, so 0020 adds
-  `dashboard-m365.schema.json` and regenerates the TS client (updating 0016c's catalog count to 11). This keeps
-  0019b independent of 0016c and avoids double-editing the export pin.
+- **Contract schema decision (pinned; schema consequence).** 0019b keeps 0016c's `DashboardContractCatalog` at
+  exactly **10 files** and does not add `dashboard-m365.schema.json`, but M365 value sets are schema-visible:
+  ghc-proxy has `Upstream = 'github' | 'm365'` and `DashboardGithubHealth.status` `ok|unknown|missing|not_applicable`
+  (`contract.ts:9,41`), while 0016a/0016b pin `upstream:"github"` and `ok|unknown|missing` (0016a:336-337,360-362;
+  0016b:258-261). Therefore 0019b updates the 0016a/0016b DTOs (overview auth upstream/github status, accounts
+  upstream/github status, models target/targets upstream) and regenerates the affected existing checked-in schemas
+  `dashboard-overview.schema.json`, `dashboard-accounts.schema.json` and `dashboard-models.schema.json` through
+  0016c's `Ghcp.ContractExport`; 0016c `DashboardContractExportTests`/fixtures are updated only where they pin the
+  narrower value set, and `ui-contract --check` passes. `dashboard-metadata-refresh.schema.json` stays unchanged
+  because 0016c's `DashboardMetadataStatus` already includes `not_applicable`. `0020` (M365 dashboard panel) depends
+  on 0017 -> 0018 -> 0016a/b/c and is the sole UI consumer; 0020 adds `dashboard-m365.schema.json`, regenerates the
+  TS client and updates 0016c's catalog count from 10 to 11 (handoff recorded in goal 0020).
 
 ### G. Fixtures, mock, smoke, harness and evidence
 
@@ -459,7 +483,7 @@ if that split has merged. `DashboardM365` is the new slice; HTTP slice names fol
   `docs/evidence/0019b-m365-target/smoke-expected.json`):
   1. `Goal 0019b m365 config validation` — all RIDs: invalid `m365.authBackends` (`["winrt","winrt"]`,
      `["bogus"]`, `[]`, wrong type) exits 1 naming `config.json m365 is invalid`, without WAM.
-  2. `Goal 0019b m365 dashboard unregistered` — all RIDs (requires 0016b): GitHub mock start in a temp home,
+  2. `Goal 0019b m365 dashboard unregistered` — all RIDs (requires 0016c): GitHub mock start in a temp home,
      `GET /dashboard/api/m365` -> 200 with `registered:false`, default endpoint/built-ins, `modelCount:0`, no broker
      token acquisition.
   3. `Goal 0019b m365 routing gate and bind` — non-Windows RIDs: start with `--upstream m365` and a
@@ -473,8 +497,8 @@ if that split has merged. `DashboardM365` is the new slice; HTTP slice names fol
     check as skipped (reads `rid` from the artifact; no 0007a file/edit). `SmokeExpectedTests.cs` and
     `0007a/.../smoke-expected.json` remain byte-identical.
 - Harness placement/load order: `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx` add `SmokeM365.fs` after
-  `SmokeDashboardAccounts.fs` (and after `SmokeDashboardRefresh.fs` if 0016c is present) and before `Smoke.fs`;
-  `Smoke.fs` calls `SmokeM365.run` once. No new script type, no `.sh/.ps1/.mjs/.js`.
+  `SmokeDashboardRefresh.fs` (unconditional; 0016c is a prerequisite) and before `Smoke.fs`; `Smoke.fs` calls
+  `SmokeM365.run` once after `SmokeDashboardRefresh.run`. No new script type, no `.sh/.ps1/.mjs/.js`.
 - Evidence layout (0002c/0002e):
   - `docs/evidence/0019b-m365-target.md`;
   - `docs/evidence/0019b-m365-target/count-thresholds.json` and `smoke-expected.json`;
@@ -500,7 +524,7 @@ has the threshold in the table below (or is an existing fixture class), and ever
 
 | Surface | Coverage |
 |---|---|
-| S1 endpoint allowlist, default, three built-ins, served-list dedup | `M365ConfigurationTests.InvalidEndpointFailsNamingTheKey(...)`, `M365ConfigurationTests.DefaultEndpointIsLoki`, `M365ConfigurationTests.BuiltInsAreTheThreeMicrosoftGateways`, `M365ConfigurationTests.ServedEndpointListDeduplicatesBuiltInsSavedAndSelected` |
+| S1 endpoint allowlist, default, three built-ins, served-list dedup | `M365ConfigurationTests.InvalidEndpointFailsNamingTheKey`, `M365ConfigurationTests.DefaultEndpointIsLoki`, `M365ConfigurationTests.BuiltInsAreTheThreeMicrosoftGateways`, `M365ConfigurationTests.ServedEndpointListDeduplicatesBuiltInsSavedAndSelected` (parameterized methods match by class+method prefix) |
 | S2 catalog fetch, normalize, drop/filter, limits, reasoning effort, empty error, 401/403 | `M365CatalogTests`, `M365TargetTrafficTests` catalog rows |
 | S3 static fallback and Claude family rewrites | `M365CatalogTests`, `M365ModelResolutionTests` |
 | S4 M365 header set, absent Copilot headers, UUIDs, version fallback, overlay | `M365HeaderTests`, `M365TargetTrafficTests` header rows |
@@ -508,13 +532,13 @@ has the threshold in the table below (or is an existing fixture class), and ever
 | S6 Messages native + Responses traffic, Messages-on-GPT translation, no Chat call, Responses-on-Messages-only 400 | `M365TargetTrafficTests` |
 | S7 gates peer/path/dialect/unavailable reacquire/non-inference no-acquire | `M365TargetGateTests`, `M365TargetGateRouteTests` |
 | S8 M365-only bind/host warning, config/flag precedence, `--upstream`, CLI, non-Windows unavailable | `M365TargetStartTests`, smoke check `Goal 0019b m365 routing gate and bind`, smoke check `Goal 0019b m365 config validation` |
-| S9 `ConfigFileStore` merge, registry messages/rollback, dashboard routes/projection, overview/refresh M365, schema decision | `ConfigFileStoreTests`, `M365DashboardApiTests`, smoke check `Goal 0019b m365 dashboard unregistered` |
+| S9 `ConfigFileStore` merge, registry messages/rollback, dashboard routes/projection, accounts/models/overview/refresh M365 branches, schema decision | `ConfigFileStoreTests`, `M365DashboardApiTests`, smoke check `Goal 0019b m365 dashboard unregistered` |
 | S10 fixtures/probes/oracles, thresholds, mutation plan, provenance/smoke, matrix coverage | `M365TargetThresholdsTests`, `M365TargetMutationPlanTests`, `M365TargetProvenanceTests`, `M365TargetMatrixCoverageTests` |
 
 ## Filtered counts (R-COUNTS)
 
-Thresholds are exact case counts from TUnit TRX (method + parameterized argument rows). The contract's 217 cases are
-117 Codec + 100 Host.
+Thresholds are exact case counts from TUnit TRX (method + parameterized argument rows). The contract's 220 cases are
+117 Codec + 103 Host.
 
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
@@ -532,10 +556,10 @@ Thresholds are exact case counts from TUnit TRX (method + parameterized argument
 | `M365TargetTrafficTests` | `Ghcp.HostTests` | 20 | enumerated below |
 | `M365TargetGateRouteTests` | `Ghcp.HostTests` | 18 | enumerated below |
 | `M365TargetStartTests` | `Ghcp.HostTests` | 20 | enumerated below |
-| `M365DashboardApiTests` | `Ghcp.HostTests` | 24 | enumerated below |
+| `M365DashboardApiTests` | `Ghcp.HostTests` | 27 | enumerated below |
 
 Sum: Codec `25 + 22 + 18 + 12 + 10 + 24 + 1 + 1 + 2 + 2 = 117`; Host
-`18 + 20 + 18 + 20 + 24 = 100`; grand total `117 + 100 = 217`.
+`18 + 20 + 18 + 20 + 27 = 103`; grand total `117 + 103 = 220`.
 
 **Host rows (case-by-case; threshold == row count).**
 
@@ -578,7 +602,7 @@ Sum: Codec `25 + 22 + 18 + 12 + 10 + 24 + 1 + 1 + 2 + 2 = 117`; Host
   16 `M365OnlyHostnameDefaultsToM365Localhost`; 17 `M365OnlyDefaultClientBaseIsLocalhost`;
   18 `GheDomainIgnoredForM365Only`; 19 `GithubCredentialFlagsIgnoredForM365Only`;
   20 `M365StartupDoesNotCallQuotaOrGithubModels`.
-- `M365DashboardApiTests` (24): 1 `ProjectionUnregisteredReportsDefaults`;
+- `M365DashboardApiTests` (27): 1 `ProjectionUnregisteredReportsDefaults`;
   2 `ProjectionRegisteredReportsIdentityAndTokenExpiry`; 3 `ProjectionReportsServingBackendAndInstallState`;
   4 `ClientModelPrefersMessagesCapableModel`; 5 `ClientModelFallsBackToFirstModelThenDefault`;
   6 `ProjectionReadsInstallStateWithoutTokenAcquire`; 7 `ProbeReportsReadinessWithoutSignIn`;
@@ -590,14 +614,17 @@ Sum: Codec `25 + 22 + 18 + 12 + 10 + 24 + 1 + 1 + 2 + 2 = 117`; Host
   19 `ConfigureFailureRestoresSnapshotAndJournal`; 20 `RemoveFailureReportsCouldNotRemoveMessage`;
   21 `RemoveViaAccountsRouteRejectsOnlyAndDefaultTargets`; 22 `M365OverviewQuotaIsNotApplicable`;
   23 `M365OverviewUnavailableTargetDegradesCopilotHealth`;
-  24 `RefreshReportsM365GithubAndQuotaNotApplicable`.
+  24 `RefreshReportsM365GithubAndQuotaNotApplicable`;
+  25 `AccountsRowProjectsM365UpstreamIdentityAndTenant`;
+  26 `ModelsTargetAndTargetsReportUpstreamM365`;
+  27 `OverviewAuthReportsM365UpstreamAndIdentity`.
 
 `probes/parse-count-thresholds.ts` parses the single table above (header exactly `Class | Project | Threshold |
 Composition`) with mdast + GFM and writes `probes/count-thresholds.oracle.json` as
 `[{class, project, threshold}]`. `M365TargetThresholdsTests` asserts `count-thresholds.json` equals the oracle entry
 for entry. `M365TargetMutationPlanTests` parses the mutation table below and the evidence mutation table and asserts
 all 22 rows have unique ids, every result is `caught`, and red/green logs exist; `not run` is not allowed (every
-target is under `src/`). `M365TargetMatrixCoverageTests` asserts the class thresholds sum to 217, the S1-S10
+target is under `src/`). `M365TargetMatrixCoverageTests` asserts the class thresholds sum to 220, the S1-S10
 coverage table above matches `scope-coverage.json`/thresholds/smoke names with no unclaimed surface, and the
 design-doc row list matches the implementation PR's edits.
 
@@ -608,14 +635,14 @@ design-doc row list matches the implementation PR's edits.
 1. **Gate and CI.**
    `dotnet fsi build.fsx gate --group all --json` (local env `NuGetAudit=false`, `CI`/`GITHUB_ACTIONS` unset,
    `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`) passes on all tier-1 RIDs. `ci.yml` adds one
-   step immediately after the **last existing capture step** at implementation time (the 0016b capture step on the
-   stated prerequisite, or 0016c if it has merged) and before any non-capture verification step:
+   step immediately after the **0016c capture step** (the last existing capture step on the stated prerequisite) and
+   before any non-capture verification step:
    `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0019b --thresholds
    docs/evidence/0019b-m365-target/count-thresholds.json` with `GHCP_CI_CODE_COMMIT` set. No existing capture step
    is reordered. The step fails on missing/malformed TRX, failed tests, missing threshold, or extra rows in a
    0019b-owned class. Smoke: `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx` load `SmokeM365.fs` after
-   `SmokeDashboardAccounts.fs` (or `SmokeDashboardRefresh.fs` when present) and before `Smoke.fs`; `Smoke.fs` calls
-   `SmokeM365.run` once.
+   `SmokeDashboardRefresh.fs` (unconditional) and before `Smoke.fs`; `Smoke.fs` calls `SmokeM365.run` once after
+   `SmokeDashboardRefresh.run`.
 
 2. **Filtered counts (R-COUNTS).** On the head, each class threshold in the table passes on win-x64, linux-x64 and
    osx-arm64 tier-1 (and tier-2 where built), with `@failed=0`, `@executed=@passed`. For 0019b-owned classes the
@@ -628,32 +655,36 @@ design-doc row list matches the implementation PR's edits.
    checks `m365-oracle.json`/`manifest.json` SHA256 and the pinned commit `ee0b3d56`; probes regenerate
    byte-identically with `check-generators.ts`.
 
-3. **Base-red on `039b0e2f` (every F re-pin targets the 0016b merge commit).** Commands use the TRX/XDocument or
-   smoke JSON judgment, not console text; environment as clause 1. On base `039b0e2f`:
+3. **Base-red (core rows on `039b0e2f`; every F row and F base-red re-pins on the 0016c merge commit).** Commands
+   use the TRX/XDocument or smoke JSON judgment, not console text; environment as clause 1. On base `039b0e2f`:
    - New Codec classes (`M365CatalogTests`, `M365HeaderTests`, `M365ModelResolutionTests`, `M365TargetGateTests`,
      `M365TargetThresholdsTests`, `M365TargetMutationPlanTests`, `M365TargetProvenanceTests`,
      `M365TargetMatrixCoverageTests`) match zero tests: run with
      `--results-directory artifacts/0019b/base --report-trx --report-trx-filename base-<class>.trx`, expect exit 8
      (or zero-test TRX with `Counters/@total = 0`). On head each has the threshold above and `@failed = 0`.
-   - `ConfigFileStoreTests` exists on base with `@total = 22`; the 3 new row names (`M365UpdateMergesKnownProperties...`,
-     `M365UpdateClearsNullProperty...`, `M365UpdateValidatesMerged...`) match zero tests on base (exit 8) and 3 passed
-     on head. `M365ConfigurationTests` exists on base with `@total = 12`; the 10 new row names (7 `authBackends`/binding
+   - `M365ConfigurationTests` exists on base with `@total = 12`; the 10 new core row names (7 `authBackends`/binding
      + 3 endpoint) match zero tests on base and pass on head; the existing valid-object row is updated for typed
      `authBackends`, unknown `futureKey`, and `DescribePendingKeys` excluding `m365`, and stays counted in the 12.
+   - F base-red is run on the **0016c merge commit**: `ConfigFileStoreTests` exists there with `@total = 22`; the 3
+     new F row names (`M365UpdateMergesKnownProperties...`, `M365UpdateClearsNullProperty...`,
+     `M365UpdateValidatesMerged...`) match zero tests on that base (exit 8) and 3 passed on head.
    - `AccountRoutingRouteTests` exists on base with `@total = 25`; the old refusal test
      `ExplicitRoutingRefusesM365TargetUntilGoal0019b` passes on base; at head the renamed
      `ExplicitRoutingAcceptsM365Target` passes (same 25 total, no test-count change). The base-red artifact for the
      renamed row is the zero-match filter for `ExplicitRoutingAcceptsM365Target` (exit 8) plus the old-refusal pass
      TRX on base.
-   - New Host classes match zero tests on base (exit 8): `M365TargetCredentialAdapterTests`,
-     `M365TargetTrafficTests`, `M365TargetGateRouteTests`, `M365TargetStartTests`, `M365DashboardApiTests`.
-   - `Smoke.fs` on base reports `ok: true` with no `Goal 0019b ...` checks; head non-Windows artifacts carry all three
-     names with `status:"pass"`, Windows artifacts carry the two OS-neutral checks and omit the routing/bind check;
-     `M365TargetProvenanceTests.SmokeChecks` judges `0019b`'s own `smoke-expected.json` and rid-based skip.
-   - Section F (`M365DashboardApiTests`, registry M365 methods, `ConfigFileStore.UpdateM365Async`, overview/refresh
-     M365 branches) cannot run on `039b0e2f`; after 0016b merges, re-pin Section H and base-red TRX/evidence to the
-     0016b merge commit (base has the 0016b dashboard classes and zero 0019b M365 rows). If 0016c has merged, re-pin
-     the refresh row on its merge commit. Head adds the 24 dashboard rows plus the 3 store rows and 3 endpoint rows.
+   - New core Host classes match zero tests on `039b0e2f` (exit 8): `M365TargetCredentialAdapterTests`,
+     `M365TargetTrafficTests`, `M365TargetGateRouteTests`, `M365TargetStartTests`.
+   - `Smoke.fs` on base `039b0e2f` reports `ok: true` with no `Goal 0019b ...` checks; smoke checks 1 and 3 are
+     core and red-checked there. On the 0016c merge commit, smoke check 2 (`m365 dashboard unregistered`) matches no
+     check on base and passes on head; head non-Windows artifacts carry all three names with `status:"pass"`, Windows
+     artifacts carry the two OS-neutral checks and omit the routing/bind check; `M365TargetProvenanceTests.SmokeChecks`
+     judges `0019b`'s own `smoke-expected.json` and rid-based skip.
+   - Section F (`M365DashboardApiTests`, registry M365 methods, `ConfigFileStore.UpdateM365Async`, accounts/models/
+     overview/refresh M365 branches, schema regeneration) cannot run on `039b0e2f`; every F row, F base-red TRX and
+     Section H pin is re-pinned on the **0016c merge commit** (that base has the 0016a/0016b/0016c dashboard classes
+     and zero 0019b M365 rows, so `M365DashboardApiTests` matches zero tests/exit 8). Head adds the 27 dashboard rows
+     plus the 3 store rows; the 3 endpoint rows are core and red-checked on `039b0e2f`.
    - Base `evidence-guard --json` reports `findings: []`; base has no 0019b evidence or frozen entry.
 
 4. **Behavior checks behind the counts.**
@@ -684,8 +715,10 @@ design-doc row list matches the implementation PR's edits.
    - Persistence/dashboard: merge in place/append/null remove/absent key remove/unknown sub-key preserve/invalid file
      unchanged; registry register/configure/remove journal + rollback + exact messages; projection fields,
      unregistered defaults, probe/sign-in/register/account/hostname/endpoint payload/errors, client model preference,
-     delete route, overview quota/github `not_applicable` + availability-aware health, refresh M365 branch,
-     `servingBackend`/`installState`; no contract schema edit in 0019b (0020 adds `dashboard-m365.schema.json`).
+     delete route, accounts `upstream`/identity/tenant, models target/targets `upstream`, overview
+     auth `upstream`/identity, quota/github `not_applicable` + availability-aware health, refresh M365 branch,
+     `servingBackend`/`installState`; 0019b regenerates the affected existing `dashboard-{accounts,models,overview}`
+     schemas and adds no new schema file (0020 adds `dashboard-m365.schema.json`).
    - No token value appears in logs, errors, dashboard JSON, smoke stdout or evidence.
 
 5. **Smoke.** `dotnet fsi build.fsx smoke --json artifacts/0019b/smoke.json` on each tier-1 RID reports `ok:true`.
@@ -736,7 +769,7 @@ design-doc row list matches the implementation PR's edits.
 
 7. **Evidence (0002c/0002e).** `docs/evidence/0019b-m365-target.md` plus the directory layout in section G;
    `evidence-guard` over the repo reports zero findings. Evidence base is recorded in the implementation PR and in
-   every manifest; all F base/re-pin evidence uses the 0016b merge commit (refresh row 0016c if split). The evidence
+   every manifest; all F base/re-pin evidence uses the **0016c merge commit** (which implies 0016a/0016b). The evidence
    commit records `gate.json`, `smoke.json`, filtered counts per RID/project/class, base-red zero-match TRX +
    old-refusal pass + default smoke, 22 mutation descriptors/logs, and probe outputs. No evidence-only commit
    satisfies a pass condition. The moved `m365`-merge mutation is `c01` with the exact text in the table. No other
@@ -767,30 +800,34 @@ design-doc row list matches the implementation PR's edits.
    per owner decision #3); the 0016a/0016b/0016c contracts themselves (only the M365 branches/rows named in F).
 
 10. **Design-doc edits the implementation PR makes (same PR, before evidence-only commits).**
-    - `docs/design.md` goal row for 0019b (status, prerequisite 0016b, completion state at merge).
+    - `docs/design.md` goal row for 0019b (status, prerequisite 0016c, completion state at merge).
     - `docs/design/parity-matrix.md`: M365 target rows (`:33`, `:122`, `:126`, `:132`, `:139`, `:197`, `:198`,
       `:227` context), remove `m365-routing-pending` (`:248`); add/restore rows: delta `config-m365-merge`
       (Bytes: none; moved from 0013b, unknown sub-key preservation), delta `m365-auth-backends-validation`
       (Bytes: none; ghcp-only hard-fail where ghc-proxy's zod object strips `authBackends`), delta
       `m365-dashboard-fields` (Bytes: none; `servingBackend`/`installState` in `/dashboard/api/m365`), M365 overview/
-      refresh `not_applicable` branches, and the `start --upstream` row noting unknown values fall back to `github`
-      as intentional parity. Tag all with 0019b. Do not add a schema export row; 0020 adds it.
+      refresh `not_applicable` branches, M365 accounts/models/overview projection rows (`upstream`, identity,
+      tenant), and the `start --upstream` row noting unknown values fall back to `github` as intentional parity. Tag
+      all with 0019b. Record that 0019b regenerates the existing accounts/models/overview schemas; 0020 adds the
+      `dashboard-m365` schema export row.
     - `docs/design/canonical-ir.md`: version table (`:354-356`) records the deferred probe/fallback versions after
       owner decision #3; section 2 target/header profile wording and error dialect/path-normalization reference;
       note 0010b's Responses -> Messages cell is outside this goal.
     - `docs/design/slice-map.md`: `M365Target`, `M365TargetGate`, `DashboardM365` (`DashboardM365Endpoint`/
       `DashboardM365Handler`) slices and ownership/rows (`:141-214`), `CopilotRequestHeaders` `M365Headers`,
-      `ModelCatalog` source seam, `AccountRuntime` nullable GitHub fields.
+      `ModelCatalog` source seam, `AccountRuntime` nullable GitHub fields, and the 0016a/0016b/0016c M365 branch
+      edits (`DashboardAccounts`, `DashboardModels`, `DashboardOverview`, `DashboardRefresh`).
     - `.harness/slice-dependencies.txt`:
       `AccountRouting -> M365Target`, `AccountRouting -> M365BrokerCredential`;
       `M365Target -> M365BrokerCredential`, `M365Target -> ModelCatalog`, `M365Target -> GhcpConfiguration`;
       `ModelResolution -> M365Target`;
       `M365TargetGate -> AccountRouting`, `M365TargetGate -> M365Target`;
-      `AccountRegistry -> M365Target`, `AccountRegistry -> GhcpConfiguration`, `AccountRegistry -> AccountRouting`
-      (existing `Any` edges remain);
+      `AccountRegistry -> M365Target`, `AccountRegistry -> M365BrokerCredential`, `AccountRegistry -> GhcpConfiguration`,
+      `AccountRegistry -> AccountRouting` (existing `Any` edges remain);
       `DashboardM365 -> M365Target`, `DashboardM365 -> M365BrokerCredential`, `DashboardM365 -> AccountRouting`,
-      `DashboardM365 -> AccountRegistry`, `DashboardM365 -> DashboardAccessGuard`;
-      `DashboardOverview -> M365Target`; `DashboardRefresh -> M365Target` (if refresh is 0016c);
+      `DashboardM365 -> AccountRegistry`, `DashboardM365 -> DashboardAccessGuard`,
+      `DashboardM365 -> GhcpConfiguration`;
+      `DashboardOverview -> M365Target`; `DashboardRefresh -> M365Target` (unconditional; 0016c is a prerequisite);
       `StartCommand -> M365Target`, `StartCommand -> M365TargetGate`, `StartCommand -> M365BrokerCredential`;
       `M365Command` already has its edges. `M365BrokerCredential -> M365Target` is **not** an edge (credential throws
       Kernel `UpstreamTargetUnavailableException`; `M365Target` records state).
@@ -799,17 +836,20 @@ design-doc row list matches the implementation PR's edits.
     - `docs/design/security.md`: update M365 gate section (`:168-190`) to cite implemented gate/bind and
       no-token/no-log rules (no new policy).
     - `docs/design/harness-and-ci.md`: add the 0019b CI count capture step after the last existing capture step
-      (0016b; 0016c if present), the three smoke checks and `SmokeM365.fs` load order (mirroring 0013b at
+      (0016c), the three smoke checks and `SmokeM365.fs` load order after `SmokeDashboardRefresh.fs` (mirroring 0013b at
       `:135-145`).
-    - `contract/dashboard/*.schema.json`, `DashboardContractCatalog`/`DashboardContractExportTests` (0016c) are
-      **not** edited; 0020 adds `dashboard-m365.schema.json` and updates the 10-file pin.
+    - `contract/dashboard/*.schema.json`: 0019b regenerates the affected existing `dashboard-overview`,
+      `dashboard-accounts` and `dashboard-models` schemas from the updated M365 value-set DTOs and updates 0016c
+      `DashboardContractExportTests`/fixtures only where they pin the narrower value set; `DashboardContractCatalog`
+      stays at 10 files (no `dashboard-m365.schema.json`); 0020 adds `dashboard-m365.schema.json`, regenerates the
+      TS client and updates the pin to 11.
     - `.harness/evidence-frozen.txt`: append `0019b-m365-target` only in the merging PR when `Done` is first word of
       the goal `Status:` and the goal-table cell.
 
 ## Section H pins (existing tests/files the implementation edits)
 
-Every pin below is intentional; unlisted files must remain byte-identical. Re-verify line numbers on the 0016b merge
-base for F rows (refresh/export rows on 0016c if merged).
+Every pin below is intentional; unlisted files must remain byte-identical. Re-verify line numbers on the **0016c merge
+commit** for F rows (core rows on `039b0e2f`).
 
 | File | Pin / reason |
 |---|---|
@@ -834,23 +874,26 @@ base for F rows (refresh/export rows on 0016c if merged).
 | `src/Ghcp/Kernel/UpstreamCredentials/UpstreamBearer.cs`, `IUpstreamBearerSource.cs`, `UpstreamTargetUnavailableException.cs` (new) | Optional header profile; Kernel exception with cause; no breaking callsite changes. |
 | `src/Ghcp/Kernel/ProxyErrors/ProxyErrorMapping.cs:54-57` context | Map `UpstreamTargetUnavailableException` to 503 LocalRefusal; existing mappings unchanged. |
 | `src/Ghcp/Features/CopilotRequestHeaders/M365Headers.cs` (new) | M365 header profile/overlay; `CopilotHeaders` untouched. |
-| `src/Ghcp/Features/AccountRegistry/AccountRegistry.cs` | Add exact `RegisterM365TargetAsync`/`RemoveM365TargetAsync`/`ConfigureM365TargetAsync`/`PersistM365TargetAsync` + exact messages using 0016b transaction/publish; GitHub mutation behavior unchanged. |
+| `src/Ghcp/Features/AccountRegistry/AccountRegistry.cs` | Add exact `RegisterM365TargetAsync`/`RemoveM365TargetAsync`/`ConfigureM365TargetAsync`/`PersistM365TargetAsync` + exact messages using 0016b transaction/publish; account/UPN/`authBackends` updates call `M365BrokerCredential.UpdateOptions` (`AccountRegistry -> M365BrokerCredential`); GitHub mutation behavior unchanged. |
 | `src/Ghcp/Features/DashboardM365/DashboardM365Endpoint.cs`, `DashboardM365Handler.cs`, `DashboardM365Projection.cs` (new) | HTTP slice names per R6; projection/routes use 0016a/0016b guard/CORS/base headers, no duplicate guard. |
-| `src/Ghcp/Features/DashboardOverview/DashboardAccountHealth.cs` (0016a) | Add M365 quota/github `not_applicable` and availability-aware `copilotHealthy` branches (d02 anchor). |
-| `src/Ghcp/Features/DashboardRefresh/DashboardMetadataRefresher.cs` (0016c, or 0016a under earlier pin) | Add M365 refresh branch (`metadata-refresh.ts:142-153`): skip identity/quota, models still refresh. |
-| `src/Ghcp/Features/DashboardAccessGuard/*`, `DashboardAccounts/*` (0016a/0016b) | No new code; M365 routes consume existing guard/CORS/base headers and delete route. |
+| `src/Ghcp/Features/DashboardAccounts/DashboardAccountsHandler.cs` (0016b) | Add M365 account row branch (`upstream:"m365"`, identity, tenant) for `GET /dashboard/api/accounts` (`handler.ts:138-142`). |
+| `src/Ghcp/Features/DashboardModels/DashboardModelsHandler.cs` / projection (0016a) | Add M365 `target.upstream`/`targets[].upstream:"m365"` branches (`handler.ts:178,184`). |
+| `src/Ghcp/Kernel/DashboardWire/*` (0016a/0016b) | Widen upstream value sets to `github|m365`, `DashboardGithubHealth.status` to include `not_applicable`, and accounts identity/tenant M365 values; regenerate affected schemas. |
+| `src/Ghcp/Features/DashboardOverview/DashboardAccountHealth.cs`, `DashboardOverviewHandler.cs` (0016a) | Add M365 auth `upstream`/identity, quota/github `not_applicable` and availability-aware `copilotHealthy` branches (d02 anchor). |
+| `src/Ghcp/Features/DashboardRefresh/DashboardMetadataRefresher.cs` (0016c) | Add M365 refresh branch (`metadata-refresh.ts:142-153`): skip identity/quota, models still refresh. |
+| `src/Ghcp/Features/DashboardAccessGuard/*` (0016a) | No new code; M365 routes consume existing guard/CORS/base headers. |
 | `src/Ghcp/Features/Hosting/*` | Wire `M365TargetGateMiddleware`, `DashboardM365Endpoint`, route table and bind policy; default GitHub pipeline unchanged. |
 | `tests/Ghcp.HostTests/HostFixture.cs` | Add head-only M365/fake-broker, peer, route-map hooks; default fixture unchanged. |
 | `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs` | Add the five new Host test classes to the timeout-policy scan (existing classes unchanged). |
 | `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs` | Add the new Codec test classes to the timeout-policy scan (existing classes unchanged). |
 | `tests/Ghcp.HostTests/FakeM365Broker.cs` | Reuse/extend fake broker for M365 target Host tests (no WAM). |
-| `.harness/Smoke.fs`, `.harness/SmokeM365.fs` (new), `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add `SmokeM365.fs` after `SmokeDashboardAccounts.fs`/`SmokeDashboardRefresh.fs` and before `Smoke.fs`; call `SmokeM365.run` once; existing checks unchanged. |
+| `.harness/Smoke.fs`, `.harness/SmokeM365.fs` (new), `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add `SmokeM365.fs` after `SmokeDashboardRefresh.fs` (unconditional) and before `Smoke.fs`; call `SmokeM365.run` once after `SmokeDashboardRefresh.run`; existing checks unchanged. |
 | `tests/Ghcp.CodecTests/Fixtures/M365Target/*` (new) | `m365-oracle.json`, `scope-coverage.json`, `manifest.json`; no test fixture outside is edited. |
 | `tests/Ghcp.HostTests/Fixtures/M365Target/*` (new, if any) | Host parity fixtures; no existing fixture edited. |
-| `.github/workflows/ci.yml` | Insert the 0019b `trx-counts --capture` step after the last existing capture step (0016b; 0016c if merged); no other step edits. |
+| `.github/workflows/ci.yml` | Insert the 0019b `trx-counts --capture` step after the 0016c capture step; no other step edits. |
 | `.harness/evidence-frozen.txt` | Append `0019b-m365-target` only at merge. |
-| `docs/design/{design,slice-map,canonical-ir,security,parity-matrix,aot-and-dependencies,harness-and-ci}` | Contract/design edits listed in clause 10. `docs/design.md` row is updated in this activation PR to prerequisite 0016b. |
-| `contract/dashboard/*.schema.json`, `src/Ghcp/Features/DashboardContract/*` (0016c) | **No edit in 0019b**; schema decision leaves 10-file export untouched; 0020 adds `dashboard-m365.schema.json`. |
+| `docs/design/{design,slice-map,canonical-ir,security,parity-matrix,aot-and-dependencies,harness-and-ci}` | Contract/design edits listed in clause 10. `docs/design.md` row is updated in this activation PR to prerequisite 0016c. |
+| `contract/dashboard/*.schema.json` (0016c), `src/Ghcp/Features/DashboardContract/*` (0016c) | 0019b regenerates the affected existing `dashboard-overview`, `dashboard-accounts` and `dashboard-models` schemas through 0016c's exporter; `DashboardContractCatalog` stays at 10 files (no `dashboard-m365.schema.json`); update 0016c `DashboardContractExportTests`/fixtures only where they pin the narrower value set; 0020 adds `dashboard-m365.schema.json` and moves the pin to 11. |
 | `tests/Ghcp.HostTests/M365CommandTests.cs` | No required change; existing 0019/0019a command tests must stay green. |
 
 No shipped/Ready/Done goal file other than `docs/design.md` and the design files above is edited; cookbook/probe
@@ -859,6 +902,16 @@ existing roots; fixture directories mirror slice names).
 
 ## Change log
 
+- 2026-12-27 (activation r3, review-r2 fixes): prerequisite is **0016c** (implies 0016a/0016b) with every F row,
+  F base-red and Section H pin re-pinned on the 0016c merge commit; refresh/CI/smoke order and
+  `DashboardRefresh -> M365Target` unconditional; added M365 accounts/models/overview projection branches with
+  3 counted rows (25-27 in `M365DashboardApiTests`), explicit existing-schema regeneration
+  (`dashboard-{accounts,models,overview}`; catalog stays 10), 0020 schema handoff, and missing slice edges
+  (`AccountRegistry -> M365BrokerCredential`, `DashboardM365 -> GhcpConfiguration`); corrected split/single figures
+  to single **23.0 h (20-26 h)** and split core ~16.5 h + 0019c ~7.5 h (~24.0 h); neutral owner options with r1
+  reviewer split recommendation noted; 220 cases (117 Codec + 103 Host), 22 mutations; Status remains `Provisional`
+  blocked on 0016c and owner decision; `goals/0020-m365-dashboard-panel.md` (Provisional) records the schema
+  handoff; no waiver recorded; no product code touched.
 - 2026-12-27 (activation r2, review-r1 fixes): prerequisite corrected to 0016b (implies 0016a) with the 0016c
   refresh/export split noted; added F3 M365 refresh/overview-health branches and the schema decision (0020 owns
   `dashboard-m365.schema.json`; 0019b leaves the 10-file export untouched); re-anchored b04 to `:51`, r02 to

@@ -27,6 +27,11 @@ The M365 target can be onboarded and configured entirely from the dashboard, as 
    - Vitest suites pass.
 2. **Judging artifact.** `build.fsx gate --group ui`.
 3. **Failure control.** No new server routes.
-4. **Out of scope.** Backend changes.
-5. **Evidence plan.** A flow -> test table.
-6. **Mergeable alone.** Yes.
+4. **Schema handoff from 0019b.** 0019b regenerates the existing `dashboard-accounts`,
+   `dashboard-models` and `dashboard-overview` schemas for the M365 `upstream`/identity/tenant and
+   `not_applicable` value sets without adding a new schema file (0016c `DashboardContractCatalog`
+   stays at 10). 0020 adds `dashboard-m365.schema.json`, regenerates the TS client, and updates the
+   catalog pin from 10 to 11.
+5. **Out of scope.** Backend changes.
+6. **Evidence plan.** A flow -> test table.
+7. **Mergeable alone.** Yes.
