@@ -40,7 +40,9 @@ module CorpusRedact =
 
     let private structure () =
         let fillerText = filler 300
-        let description = filler 200
+        // A non-filler tool description proves the redactor fills it instead of leaving it verbatim: the
+        // raw leaf is 200 bytes, so a byte-length-only check cannot tell the two apart.
+        let description = System.String('d', 200)
         let nested = filler 120
 
         let body =
@@ -69,7 +71,7 @@ module CorpusRedact =
 
             let filled =
                 match tryStringAt [ "tools"; "0"; "description" ] redacted with
-                | Some value -> byteLength value.Raw = 200
+                | Some value -> byteLength value.Raw = 200 && isFiller value.Raw
                 | None -> false
 
             // A real `Read` result is tab- and newline-bearing client text: the rule is judged on the node that

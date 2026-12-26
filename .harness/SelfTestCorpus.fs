@@ -412,6 +412,7 @@ module SelfTestCorpus =
           "corpus-capture.scratch-git-failure"
           "corpus-capture.scratch-abort-cleanup"
           "corpus-capture.stdout-to-file"
+          "corpus-json.pointer-escapes"
           "corpus-manifest.missing-outfile" ]
 
     let cases (root: string) : (string * Lazy<bool * string>) list =
