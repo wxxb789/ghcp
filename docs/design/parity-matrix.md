@@ -28,7 +28,7 @@ Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2**
 | `GET /usage` (loopback peer only) | `src/routes/usage/*` | `UsageStatus` | P1 | 0004 |
 | `GET /dashboard`, fixed paths `/dashboard/assets/{app.js,app.css}`, `/dashboard/theme-init.js`; base headers (`no-store` etc.) on every response, CSP on HTML (security.md) | `src/routes/dashboard/{route,embedded-ui}.ts` | `DashboardShell` | P0 | 0017 |
 | `GET /dashboard/api/{overview,requests,models?target=,behavior}` | `src/routes/dashboard/handler.ts` | `DashboardOverview` ... `DashboardBehavior` | P0/P1 | 0016a |
-| `POST /dashboard/api/refresh` (metadata refresh) | `src/routes/dashboard/metadata-refresh.ts` | `DashboardModels` | P1 | 0016a |
+| `POST /dashboard/api/refresh` (metadata refresh) | `src/routes/dashboard/metadata-refresh.ts` | `DashboardRefresh` | P1 | 0016c |
 | `GET/POST /dashboard/api/accounts`, `POST .../accounts/bootstrap`, `GET .../account-auth/:id`, `POST .../accounts/default`, `DELETE .../accounts/:name` | `src/routes/dashboard/route.ts`, `src/accounts/*` | `DashboardAccounts` | P1 | 0016b (API, dashboard bootstrap route and its guards, add/remove/default mutations, mutation serialization queue, credential create/remove on the 0013b transaction/registry); registry snapshot is 0016a |
 | `GET /dashboard/api/m365`, `POST .../m365/{probe,sign-in,register,account,hostname,endpoint}` | `src/routes/dashboard/m365.ts` | `DashboardM365` | P1 | 0019b |
 | Unknown path -> `404 not_found_error` ("Unknown endpoint. Check the request path.") in the route's dialect | `src/server.ts` (`localErrorType`, `NOT_FOUND_MESSAGE`) | `Hosting` | P0 | 0006 |
@@ -160,7 +160,7 @@ path's dialect. `ChatCompletionsHandlerTests` pins the 413 response as `invalid_
 | Models view (catalog, routing decisions, prices, target picker, copy endpoint) | `ui/src/views/Models.svelte` | `ui/src/views/models` | P1 | 0018 |
 | Behavior view (config, strategy order, effect counters) | `ui/src/views/Behavior.svelte` | `ui/src/views/behavior` | P1 | 0018 |
 | Accounts -> M365 panel (probe, sign-in, endpoint picker) | `ui/src/lib/m365-*.svelte.ts` | `ui/src/views/accounts/m365` | P1 | 0020 |
-| Loopback-guarded serving (peer, host, `Sec-Fetch-Site`, Origin; non-JSON `Content-Type` rejected on every mutation, JSON required only on JSON-body routes, bodyless mutations allowed) | `src/routes/dashboard/route.ts` | `DashboardAccessGuard` | P0 | 0016a |
+| Loopback-guarded serving (peer, host, `Sec-Fetch-Site`, Origin; non-JSON `Content-Type` rejected on every mutation, JSON required only on JSON-body routes, bodyless mutations allowed) | `src/routes/dashboard/route.ts` | `DashboardAccessGuard` | P0 | 0016a (base guard), 0016b (mutation Content-Type) |
 
 ## Observability
 
@@ -248,6 +248,7 @@ those entries and nothing else, and `self-test` fails if the entry ids and the t
 | `m365-routing-pending` | A compiled `accountRouting` that selects the reserved `m365` target is refused at startup with `accountRouting target "m365" is not available until Goal 0019b.`; ghc-proxy serves the M365 gateway target | none | 0013a reserves the target name and kind; Goal 0019b removes the refusal |
 | `editor-version-ascii` | `EditorVersionResolver.SemverRegex` is now a BCL validator over `char.IsAsciiDigit` runs, so `ExtractVersion("1.2.3")` accepts only ASCII digits like ghc-proxy's JavaScript regex; Unicode `Nd` inputs such as `١.٢.٣` and `１.２.３` are rejected | none | Restores ghc-proxy behavior; not a delta (Goal 0002d) |
 | `lossy-counted` | Dropped unknown fields are counted (`lossy_field_ignored:<path>`) and visible in the dashboard | none | Observability only; wire behavior unchanged |
+| `request-activity-tier-path` | The dashboard Requests response includes the ghcp-only optional `path` field (`forward-raw`, `passthrough-patched`, `translated`) recorded from `WireSelection`/`PassthroughDecision`; ghc-proxy's observed-request contract has no tier field | none | Observability only; dashboard JSON delta (Goal 0016a), no upstream/client wire bytes change |
 | `chat-validation-details` | Chat validation `details` are compared as ordered `(path, code)` plus the verbatim `custom` message; non-custom zod message text and `expected` are not asserted (recommended to follow zod) | client | Zod's internal message wording is not part of the wire contract; paths, codes, order and custom messages are (Goal 0005) |
 | `chat-validation-current-fields` | ghcp validates `max_completion_tokens` with the `max_tokens` rule (non-negative safe integer or null); ghc-proxy drops it unvalidated | client | Current field names are validated, not ignored (decision 15; Goal 0005) |
 | `chat-duplicate-keys` | Duplicate object keys anywhere in a chat request get the exact malformed-JSON body `400 {"error":{"message":"Bad Request","type":"invalid_request_error"}}`; ghc-proxy's `JSON.parse` is last-wins | client | Ambiguous request bodies are rejected, matching credentials.json (Goal 0005) |

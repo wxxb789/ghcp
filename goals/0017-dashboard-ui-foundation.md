@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0016 accepted
+Prerequisite: 0016a, 0016b and 0016c accepted
 Design: [docs/design.md](../docs/design.md) (decision 9, D7), [aot-and-dependencies](../docs/design/aot-and-dependencies.md) (embedded UI),
 [harness-and-ci](../docs/design/harness-and-ci.md) (`ui`, `ui-e2e`, CI build order)
 Parity rows: `GET /dashboard` + fixed asset paths + CSP, shell (rail, top bar, hash router, live poll, issues, connection strip,
@@ -23,7 +23,7 @@ visual language with a dark/light toggle. Overview and Requests work against liv
      precompression, `manifest.json`. All UI configs are `.ts` (`vite.config.ts` with inline Svelte
      options, `vitest.config.ts`, `playwright.config.ts`), and `filetype-guard` passes with no
      waiver.
-   - `ui-contract` now also generates `ui/src/lib/contract.generated.ts` from the 0016 schema
+   - `ui-contract` now also generates `ui/src/lib/contract.generated.ts` from the 0016c schema
      snapshots via `json2ts`; `--check` fails on drift of either output.
    - CI's `ui` job uploads `artifacts/ui` and every publish job embeds it. `smoke --require-ui`
      passes on all three tier-1 RIDs, fetching `/dashboard`, `/dashboard/assets/app.js`,

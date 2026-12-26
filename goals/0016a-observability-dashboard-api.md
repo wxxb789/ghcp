@@ -1,29 +1,34 @@
 # 0016a - Observability, correlation, CORS and dashboard monitor API
 
-Status: Ready (2026-12-27, contract lane; split from former 0016 under the 12 h ceiling with no waiver: 0016a
-~11.0 h, 0016b ~10.5 h; combined ~21.5 h, band 20-26 h)
+Status: Ready (2026-12-27, contract lane r1; split from former 0016 under the 12 h ceiling with no waiver: 0016a
+~11.5 h, 0016b ~10.5 h, 0016c ~4.5 h; combined ~26.5 h, band 24-29 h)
 
 Prerequisite: **0013a merged** (`66f342b1`, PR #38) and **0013b merged** (`039b0e2f`, PR #41); plus 0012
-(`28eb2963`, PR #22), 0009 (`fa372972`, PR #34), 0010a (`2de43cb9`, PR #39), 0003, 0004 and 0019/0019a. This goal is
-half of the former 0016; [0016b](0016b-dashboard-account-api-contract.md) is the account-management and contract-export
-half and depends on this goal.
+(`28eb2963`, PR #22), 0009 (`fa372972`, PR #34), 0010a (`2de43cb9`, PR #39), 0003 and 0004. This goal is the first
+of three contracts split from former 0016; [0016b](0016b-dashboard-account-api-contract.md) (account API/mutations)
+and [0016c](0016c-dashboard-refresh-contract.md) (metadata refresh + contract export) depend on this goal.
 
-**Split and ordering.** Split the former 0016 (2026-12-27, no waiver) at the clean seam between the request
-observability/monitor read surface and the account-management mutation surface. 0016a owns: `RequestActivity`,
-`RequestCorrelation`, `RequestConsoleLog`, `LoopbackCors`, `DashboardAccessGuard`, `DashboardQuotaCache`,
-`DashboardOverview`, `DashboardRequests`, `DashboardModels`, `DashboardBehavior` and the monitor routes
-(`GET /dashboard/api/{overview,requests,models,behavior}`, `POST /dashboard/api/refresh`), plus the read side of the
-account snapshot (`AccountRegistry.GetSnapshot()` and the Hosting accessor) and the catalog/usage fields the monitor
-projections read. 0016b owns: the moved `AccountRegistry` add/remove/default mutations, `GitHubTokenStore`
-create-only/remove-account operations, dashboard `POST .../accounts/bootstrap` guards, the mutation serialization queue,
-in-journal publish/republish (`d01`), device-auth add-account session orchestration, the account API routes
+**Split and ordering.** Split the former 0016 (2026-12-27, no waiver; r1 review 2026-12-27) at the clean seams
+between request observability/monitor reads, account management, and refresh/contract export. 0016a owns:
+`RequestActivity`, `RequestCorrelation`, `RequestConsoleLog`, `LoopbackCors`, `DashboardAccessGuard` (peer/hostname/
+fetch-metadata/Origin guard + base headers; 0016b adds the mutation Content-Type rule), the shared envelope/error
+DTOs in `Kernel/DashboardWire/`, `DashboardQuotaCache`, `DashboardOverview`, `DashboardRequests`, `DashboardModels`
+(projection only), `DashboardBehavior` and the monitor GET routes
+(`GET /dashboard/api/{overview,requests,models,behavior}`), plus the read side of the account snapshot
+(`AccountRegistry.GetSnapshot()` and the Hosting accessor; routed-start registry construction/attachment), and the
+catalog/usage/bearer/runtime fields the monitor projections read. 0016b owns: the moved `AccountRegistry`
+add/remove/default mutations, `GitHubTokenStore` create-only/remove-account operations, dashboard
+`POST .../accounts/bootstrap` reachable 409 + Codec guard rows, the mutation serialization queue, in-journal
+publish/republish (`d01`), device-auth add-account session orchestration, the account API routes
 (`GET/POST /dashboard/api/accounts`, `POST .../accounts/bootstrap`, `GET .../account-auth/:id`,
-`POST .../accounts/default`, `DELETE .../accounts/:name`), the contract export tool and `ui-contract`, and the
-deferred 0013a mutation-behavior verifications. Ordering: **0016a first, then 0016b**; 0016a has no dependency on
-0016b and is mergeable alone (monitor API usable with curl; no `ui/` or pnpm). 0016b's account routes reuse the
-snapshot/accessor and `DashboardQuotaCache` introduced here. A split into two contracts <= 12 h exists without dead
-code, a temporary pin or thinned rows (see Size); no owner waiver is required. Case split (new, exact): 0016a
-**89 Codec + 67 Host = 156**; 0016b **60 Codec + 28 Host = 88**; total **149 Codec + 95 Host = 244**.
+`POST .../accounts/default`, `DELETE .../accounts/:name`), the mutation half of the dashboard content-type guard, and
+the deferred 0013a mutation-behavior verifications. 0016c owns `POST /dashboard/api/refresh`
+(`DashboardMetadataRefresher`, identity/model delegates), `DashboardContract`, `tools/Ghcp.ContractExport`,
+`ui-contract` and `contract/dashboard/*.schema.json`. Ordering: **0016a -> 0016b -> 0016c**; 0016a has no dependency
+on 0016b/0016c and is mergeable alone (monitor API usable with curl; no `ui/` or pnpm). All three contracts are
+<= 12 h with no dead code, no temporary pin and no thinned rows (see Size); no owner waiver is required. Case split
+(new, exact): 0016a **89 Codec + 61 Host = 150**; 0016b **52 Codec + 27 Host = 79**; 0016c **21 Codec + 4 Host =
+25**; series **162 Codec + 92 Host = 254**, 33 mutations, 6 smoke checks.
 
 **Pinned reference.** ghc-proxy at `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f` (clean checkout at
 `Q:/.tools/temp/ghc-proxy-ee0b3d56`, verified 2026-12-26). Every rule, message and threshold below cites that commit.
@@ -32,9 +37,10 @@ code, a temporary pin or thinned rows (see Size); no owner waiver is required. C
 
 Every request must be observable as bounded metadata (never tokens, prompts or bodies), the console must show the
 same access/recovery lines ghc-proxy shows, public routes must answer loopback-only CORS, `x-request-id` must correlate
-requests, `/dashboard*` must enforce the exact loopback/Origin/Sec-Fetch-Site/Content-Type guard with base headers,
-and the dashboard's monitor API (`overview`, `requests`, `models`, `behavior`, `refresh`) must exist so the UI (0017)
-and contract export (0016b) can build on it. On `main` `039b0e2f` none of these surfaces exists: `AccountRegistry` is
+requests, `/dashboard*` must enforce the loopback/Origin/Sec-Fetch-Site guard with base headers and the
+ghcp-only request tier `path` record, and the dashboard's monitor API (`overview`, `requests`, `models`, `behavior`)
+must exist so the UI (0017), the account/refresh halves (0016b/0016c) and contract export (0016c) can build on it. On
+`main` `039b0e2f` none of these surfaces exists: `AccountRegistry` is
 only bootstrap/migration, there is no request ring, correlation, CORS policy, console request log, quota projection,
 dashboard guard or `/dashboard/api/*` route; `CopilotModel`/`CopilotUsage` do not carry the fields the monitor
 projections report; `GetSnapshot()` is still deferred from 0013b.
@@ -52,18 +58,19 @@ projections report; `GetSnapshot()` is still deferred from 0013b.
   `UpstreamRecoveryRecord.cs:31-49`). Responses terminal observation exists (`ResponsesTerminalObserver.cs:11-83`,
   `PatchTerminal.cs:1-8`) but is only returned in `PatchOutcome.Terminal`; nothing records `response_failed` /
   `response_stream_eof`.
-- **Correlation/CORS/guard absent.** `GhcpApplication.CreateAsync` installs hostname selection first
-  (`GhcpApplication.cs:202-205`), then the drain/non-canonical-path middleware (`:205-233`), then `GhcpEndpointMap.Map`
-  (`:235`). There is no `x-request-id` read/write, no `Vary`/CORS headers, no `/dashboard*` route or guard, and the
+- **Correlation/CORS/guard absent.** `GhcpApplication.CreateAsync` (`:41`) installs hostname selection first
+  (`GhcpApplication.cs:225-226`), then the drain/non-canonical-path middleware (`:227-248`), then `GhcpEndpointMap.Map`
+  (`:249`). There is no `x-request-id` read/write, no `Vary`/CORS headers, no `/dashboard*` route or guard, and the
   `LoopbackPeer` kernel only exposes `IsLoopback(IPAddress?)` (`Kernel/LoopbackPeer/LoopbackPeer.cs:9-28`);
   `LoopbackPeerGuardFilter` only guards `/token` and `/usage` (`LoopbackPeerGuardFilter.cs:12-26`). `GhcpRuntimeOptions`
-  (`GhcpRuntimeOptions.cs:1-104`) has no `Dashboard` or `LogRequests` switch; `ConsoleOut`/`ConsoleError`/`Verbose`
-  exist for logging.
-- **Account snapshot absent.** `AccountRegistry` (`AccountRegistry.cs:15-287`) is constructed only by
+  (`GhcpRuntimeOptions.cs:1-104`) has no `Dashboard` switch; `ConsoleOut`/`ConsoleError`/`Verbose` exist for logging
+  (the console log reuses them; no new option is added).
+- **Account snapshot absent.** `AccountRegistry` (`AccountRegistry.cs:16-281`) is constructed only by
   `LegacyAccountMigration.BootstrapAsync` (`LegacyAccountMigration.cs:129-141`) inside `StartCommand` after
   `GhcpApplication.CreateAsync` returns (`StartCommand.cs:489-531`); it has `GetRoutingSummary()` (`AccountRegistry.cs:65-66`)
   and `Compile` but no `GetSnapshot()`. `GhcpApplication` registers `AccountRuntimeTable` and `AccountRuntimeAccessor`
-  (`GhcpApplication.cs:79-80`), not an `AccountRegistry`; a legacy process with no migration has no registry.
+  (`GhcpApplication.cs:79-80`), not an `AccountRegistry`; a legacy process with no migration has no registry and
+  must keep serving on its single runtime with an unattached accessor (no registry/table fallback).
   `AccountRuntime` (`AccountRuntime.cs:11-49`) carries no GitHub login/validation timestamp; `CopilotBearerSource`
   (`CopilotBearerSource.cs:5-457`) exposes `CurrentToken`/`ApiBase` only (`:113-135`), not expiry/last-refresh state.
 - **Catalog/usage fields absent.** `CopilotModel` (`CopilotModel.cs:10-24`) deserializes only `id`, `vendor`, `name`,
@@ -102,7 +109,8 @@ projections report; `GetSnapshot()` is still deferred from 0013b.
 - `observability/request-completion.ts:1-65` — `completeRequest` (header-time; stream-owned records status only),
   `completeStreamRequest` (terminal from stream `finally`), console log from the terminal record.
 - `lib/request-logger.ts:8-24` model transform types; `:26-86` `RequestCorrelation` (`requestId` UUID,
-  `callerRequestId` from `x-request-id`, `responseRequestId = callerRequestId ?? requestId`); `:88-229` recovery event
+  `callerRequestId` from raw `x-request-id`, `responseRequestId = callerRequestId ?? requestId`; present-but-empty
+  header gives `callerRequestId` omitted and `responseRequestId` empty string); `:88-229` recovery event
   names/fields, `isRoutineRecoveryEvent` suppression, `formatRecoveryEventLine`, `sanitizeCallerRequestId` (`_`, max
   128), `sanitizeAccountName` (`_`, max 64); `:240-286` elapsed/path/effective model; `:291-300` append model step;
   `:302-321` model mapping format; `:323-325` `shouldLogRequest` (`status >= 400 || debug`); `:332-370` `logRequest`
@@ -114,10 +122,10 @@ projections report; `GetSnapshot()` is still deferred from 0013b.
   Access-Control-Request-Method, Access-Control-Request-Headers`); never `Access-Control-Allow-Credentials`.
 - `routes/dashboard/route.ts:47-53` base headers (`cache-control: no-store`, `cross-origin-resource-policy:
   same-origin`, `referrer-policy: no-referrer`, `x-content-type-options: nosniff`, `x-frame-options: DENY`);
-  `:66-81` JSON-body mutation paths/methods; `:142-168,376-410` dashboard access guard (live peer loopback, loopback
-  host incl. rejecting `0.0.0.0`, `Sec-Fetch-Site` case-insensitive trim in {same-origin, none, absent}, `Origin` equal
-  request origin, mutating `/dashboard/api/*` non-JSON Content-Type rejected, JSON-body paths require Content-Type);
-  `:416-426` 403 body `{"error":{"message":"Dashboard access is restricted to the local machine.","type":"invalid_request_error"}}`
+  `:142-168,376-410` dashboard access guard (live peer loopback, loopback host incl. rejecting `0.0.0.0`,
+  `Sec-Fetch-Site` case-insensitive trim in {same-origin, none, absent}, `Origin` equal request origin; the
+  `:66-81` mutation Content-Type rule is 0016b's); `:416-426` 403 body
+  `{"error":{"message":"Dashboard access is restricted to the local machine.","type":"invalid_request_error"}}`
   with base headers; `:457-483` `apiError`/`apiResponse` envelope (`schemaVersion:1`, `generatedAt`,
   `error:{message,type:"invalid_request_error"}`).
 - `routes/dashboard/handler.ts:22-24` quota TTL 60 s/timeout 5 s; `:43-124` `DashboardQuotaCache` keyed by runtime
@@ -125,14 +133,12 @@ projections report; `GetSnapshot()` is still deferred from 0013b.
   fields; `:152-189` model catalog projection/target views; `:191-239` behavior projection; `:241-274` overview
   projection/activity/upstream queue snapshot; `:276-319` account health (github/copilot/quota); `:321-323`
   requests snapshot; `:325-372,374-424,426-464` model projection/billing/capability; `:466-493` quota projection/toIso.
-- `routes/dashboard/metadata-refresh.ts:8-182` — `DashboardMetadataRefresher`: 5 s per-account timeout, fingerprint
-  coalescing, pending newest snapshot, per-account `runWithAccountRuntime`, independent github/quota/models settle,
-  `not_applicable` omitted from status aggregate, `ok`/`partial`/`unavailable`, `stale` when previous data exists.
 - `routes/dashboard/contract.ts:1-350` — wire contract shapes for `DashboardEnvelope`, `DashboardErrorBody`,
   `DashboardQuota*`, `DashboardGithubHealth`, `DashboardCopilotHealth`, `UpstreamQueueSnapshot`, `OverviewResponse`,
   `DashboardModel*`, `ModelsResponse`, `BehaviorResponse`, `ObservedRequest`, `RequestsResponse`,
   `AccountRoutingSummary`, `DashboardAccount`, `AccountsResponse`, `AccountAuthenticationSession`,
-  `MetadataRefreshResponse`, request bodies.
+  `MetadataRefreshResponse`, request bodies (0016a implements the monitor response subset; 0016b/0016c complete it
+  and 0016c exports all schemas).
 - `src/server.ts:254-328` — request observation lifecycle: `onRequest` ignores `OPTIONS` and dashboard paths, starts
   activity with account name; second `onRequest` records target-gate refusals; CORS hook; `x-request-id` response
   header; requested model from POST body; `onAfterResponse` completion; `onError` sanitized error; preflights leave no
@@ -141,14 +147,15 @@ projections report; `GetSnapshot()` is still deferred from 0013b.
   `src/clients/upstream-queue-recovery.ts:364-387` recovery effect mapping; `src/transform/responses-upstream.ts:40-87`
   Responses effects and terminal failure/EOF summaries; `src/routes/messages/strategy-registry.ts:101-125` messages
   effects; `src/routes/chat-completions/handler.ts:46-53` chat default/rename effects;
-  `tests/dashboard-store.test.ts`, `tests/dashboard-introspection.test.ts`, `tests/dashboard-metadata-refresh.test.ts`,
-  `tests/dashboard-runtime.test.ts`, `tests/dashboard-recovery-correlation.test.ts`, `tests/server-security.test.ts`,
-  `tests/reliability.test.ts` are the reference behavior rows.
+  `tests/dashboard-store.test.ts`, `tests/dashboard-introspection.test.ts`, `tests/dashboard-runtime.test.ts`,
+  `tests/dashboard-recovery-correlation.test.ts`, `tests/server-security.test.ts`, `tests/reliability.test.ts` are
+  the reference behavior rows.
 
 **Repo map pinned on `039b0e2f`:**
 
-- `src/Ghcp/Hosting/GhcpApplication.cs:31-235` (CreateAsync, DI registrations `:79-116`, routed/legacy startup
-  `:183-210`, middleware order `:202-233`, endpoint map `:235`); `src/Ghcp/Hosting/GhcpEndpointMap.cs:10-23`;
+- `src/Ghcp/Hosting/GhcpApplication.cs:41-249` (CreateAsync `:41`, DI registrations `:79-116`, routed/legacy startup
+  `:183-210`, hostname selection `:225-226`, drain/non-canonical `:227-248`, endpoint map `:249`);
+  `src/Ghcp/Hosting/GhcpEndpointMap.cs:10-23`;
   `src/Ghcp/Hosting/UnknownRouteEndpoint.cs:10-43`; `src/Ghcp/Hosting/ShutdownDrainTracker.cs`.
 - `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:127-256` (`ExecuteWithLeaseAsync`),
   `:341-447` (`Prepare`), `:649-680` (`GenerationRequest`/`GenerationPlan`/`PipelineActiveRuntime`);
@@ -161,7 +168,7 @@ projections report; `GetSnapshot()` is still deferred from 0013b.
   `src/Ghcp/Features/UpstreamAdmission/UpstreamAdmissionSnapshot.cs:1-9`.
 - `src/Ghcp/Features/AccountRouting/AccountRuntime.cs:11-49`; `AccountRuntimeTable.cs:9-100`;
   `AccountRuntimeAccessor.cs:10-51`; `AccountRoutingSelectionMiddleware.cs:15-75`; `WhatwgHostname.cs`.
-- `src/Ghcp/Features/AccountRegistry/AccountRegistry.cs:15-287`, `AccountRoutingSummary.cs:4`,
+- `src/Ghcp/Features/AccountRegistry/AccountRegistry.cs:16-281`, `AccountRoutingSummary.cs:4`,
   `LegacyAccountMigration.cs:129-141`; `src/Ghcp/Features/StartCommand/StartCommand.cs:489-531`.
 - `src/Ghcp/Features/ModelCatalog/CopilotModel.cs:10-24`, `CopilotModelCapabilities.cs:6-24`,
   `CopilotModelLimits.cs:6-10`, `CopilotModelSupports.cs:9-28`, `ModelCatalog.cs:14-255`;
@@ -198,9 +205,14 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   - `RequestActivityStore` (ring capacity 256, active map, stream-owned map, effect buffers, totals, snapshot/summary,
     reset; thread-safe lock; `TimeProvider` injected so tests use `FakeTimeProvider`, no `Date.Now`); `ObservedRequest`,
     `ObservedRequestState`, `ObservedModelTransform`, `ObservedModelMapping`, `ObservedEffect`, `RequestActivitySnapshot`,
-    `RequestActivitySummary`, `RequestActivityStoreOptions` (capacity default 256; tests may not exceed 256).
-  - `RequestActivityAccessor` / `RequestActivityFeature` (request-scoped request id/activity sink; hosting sets it;
-    avoids global static state; `RequestActivityRecorder` helper used by runner/handlers) — names indicative.
+    `ObservedRequestPath` (`forward-raw` | `passthrough-patched` | `translated`), `RequestActivitySummary`,
+    `RequestActivityStoreOptions` (capacity default 256; tests may not exceed 256). `ObservedRequest` gains the
+    **ghcp-only** optional `path` field (`ObservedRequestPath?`, JSON name `path`, omitted when absent) recorded from
+    `WireSelection`/`PassthroughDecision` on generative requests; non-generative endpoints omit it. This is an
+    intentional dashboard-only delta (`request-activity-tier-path`, Bytes `none`), documented in parity-matrix.md and
+    included in the 0016c `requests` schema snapshot.
+  - `RequestActivityAccessor` + `RequestActivityRecorder` (request-scoped store/request-id binding; Hosting sets the
+    accessor per request, avoids global static state; recorder helpers used by the runner/handlers). Final names.
   - `RequestEffectCatalog` (35 reference definitions exactly in reference order + category/label; code-owned immutable
     table; fixture oracle `Fixtures/RequestActivity/effect-catalog.oracle.json`); `RequestEffectNormalizer`
     (normalizes ghcp effect strings to `(id, count)` per the mapping table below); `RequestEndpointClassifier`
@@ -250,21 +262,22 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
     keeps failed. Request duration computed from injected `TimeProvider` (ms >= 0). Snapshot clones arrays; synopsis
     never mutates stored entries.
 - **`RequestCorrelation`**: `RequestCorrelation` record (`RequestId` UUID v4 string, optional `CallerRequestId`,
-  `ResponseRequestId`), `RequestCorrelationAccessor`, `RequestCorrelationMiddleware`. Read caller `x-request-id`
-  header (trimmed? exact header string; present-but-empty yields `CallerRequestId` omitted and `ResponseRequestId`
-  empty string per reference `??`), generate a fresh UUID v4 per request, response header `x-request-id` =
-  `ResponseRequestId`; two requests with the same caller id get distinct internal ids. Header is set on every
+  `ResponseRequestId`), `RequestCorrelationAccessor`, `RequestCorrelationMiddleware`. Read the raw `x-request-id`
+  header value unchanged (no trim; absent -> null; present empty -> empty string). Store `CallerRequestId` only when
+  the header value is non-empty; `ResponseRequestId` is the header value when present (including present-empty) else
+  a freshly generated UUID v4; response header `x-request-id` = `ResponseRequestId`. Two requests with the same
+  caller id get distinct internal ids. Header is set on every
   response after hostname selection (including dashboard guard 403, 404/405 fallback and errors); the 421 hostname
   refusal keeps its reference headers only (no `x-request-id`). Caller id/account name log sanitizers exact reference
   (`_` replacement, max 128/64).
-- **`RequestConsoleLog`**: `RequestConsoleLogWriter` + `RecoveryEventLog` (names indicative). Access line exact
+- **`RequestConsoleLog`**: `RequestConsoleLogWriter` + `RecoveryEventLog` (final names). Access line exact
   reference format `<- METHOD path status duration [ model=orig -[TAG]-> next ] [ account=..] rid=<first8>
   [callerRid=..]`; `path` = pathname + query for parseable URLs else raw; model mapping from the completed
   `ObservedRequest` (same record as dashboard); level: >=500 error, >=400 warn, else debug; `shouldLogRequest` =
-  `status >= 400 || verbose` (ghcp's `--verbose` maps reference debug level; a `GhcpRuntimeOptions.LogRequests`
-  bool default true is added for parity with reference `logRequests` option and tests; no config key). Writes to
-  `ConsoleOut`/`ConsoleError` as reference consola streams (warn/error to error writer, debug to out? Contract pins:
-  writer passed from options; tests capture both). Recovery summaries: structured line
+  `status >= 400 || options.Verbose` (existing `--verbose` flag maps reference debug level; no new option is added).
+  Debug access lines go to `GhcpRuntimeOptions.ConsoleOut`; warn/error access lines and recovery summaries go to
+  `GhcpRuntimeOptions.ConsoleError`. A null writer suppresses that stream's output while the activity store still
+  records every request; tests capture both writers or pass null. Recovery summaries: structured line
   `Upstream <rate limit|overload|recovery> <decision/event> account=.. status=.. model=.. scope=.. retry=.. connection=..
   wait=.. source=.. queueWait=.. slots=.. queue=.. budget=.. rid=<first8>`; routine events (cooldown, grant with
   queueWait 0, retry with status and decision retry) are suppressed at default logger; caller/account sanitized;
@@ -278,27 +291,34 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   `Access-Control-Allow-Credentials`; `OPTIONS` public route answers 204 with exact fallback/echo headers and
   `Access-Control-Max-Age: 600`; foreign/no origin answers 204 without ACAO; preflights never enter the activity store
   or console log; 421 hostname refusal happens before CORS (no ACAO on 421).
-- **`DashboardAccessGuard`**: `DashboardAccessGuardFilter`/middleware + `DashboardBaseHeaders` + `DashboardApiErrorBody`
-  (shared by monitor routes here and account routes in 0016b). Applies to every registered `/dashboard/api/*` route
-  and any dashboard route 0017 adds. Exact rules from `route.ts:376-410`: live peer must be loopback (ghcp resolves
+- **`Kernel/DashboardWire`** (shared across slices; AGENTS: cross-slice exchange types live in Kernel):
+  `DashboardEnvelope` (`schemaVersion:1`, `generatedAt`), `DashboardErrorBody` (`error:{message,type}`),
+  `DashboardApiErrorBody` (`{"error":{"message":"Dashboard access is restricted to the local machine.","type":
+  "invalid_request_error"}}` constant shape), `DashboardJsonSerializerContext` (STJ source generation for these DTOs
+  plus shared response containers). No slice dependency row is needed for Kernel types.
+- **`DashboardAccessGuard`**: `DashboardAccessGuardFilter`/middleware + `DashboardBaseHeaders` + `DashboardErrorResponses`
+  (response helper returning the 403 exact body from `Kernel/DashboardWire` with the five base headers; shared by
+  monitor routes here, account routes in 0016b and refresh in 0016c via explicit slice edges). Applies to every
+  registered `/dashboard/api/*` route and any dashboard route 0017 adds; unmapped paths are plain 404s (guard runs
+  on the route plugin, not globally). Exact rules from `route.ts:376-410`: live peer must be loopback (ghcp resolves
   `HttpContext.Connection.RemoteIpAddress`; null is non-loopback -> 403); request hostname after WHATWG canonicalization
   must be loopback (`localhost`, `*.localhost`, loopback IPv4/IPv6 literal; `0.0.0.0` rejected) else 403; present
   `Sec-Fetch-Site` trimmed/case-insensitive must be `same-origin` or `none` else 403; present `Origin` must equal the
-  request's scheme+authority origin else 403; for `POST`/`PUT`/`PATCH`/`DELETE` on `/dashboard/api/*`: any present
-  Content-Type must have media type `application/json` (case-insensitive, parameters ignored) else 403; routes in
-  JSON-body set (`accounts`, `accounts/bootstrap`, `accounts/default`, plus the M365 JSON-body paths reserved for
-  0019b) require Content-Type else 403; bodyless mutations (`refresh`, `DELETE accounts/:name`, M365 `probe`) may omit
-  Content-Type. Rejections use 403 exact body `{"error":{"message":"Dashboard access is restricted to the local
-  machine.","type":"invalid_request_error"}}`, Content-Type `application/json`, and the five base headers. Every
+  request's scheme+authority origin else 403. **0016a implements only these method-independent checks** (0016a maps
+  GET monitor routes only); 0016b adds the mutation Content-Type rule (present non-JSON on any
+  `POST`/`PUT`/`PATCH`/`DELETE` -> 403; JSON-body routes require JSON; bodyless DELETE allowed) for its account
+  routes, and 0016c reuses it for bodyless refresh. Rejections use the 403 exact body from `Kernel/DashboardWire`,
+  Content-Type `application/json`, and the five base headers. Every
   dashboard response (success/error/guard rejection) carries `Cache-Control: no-store`,
   `Cross-Origin-Resource-Policy: same-origin`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`,
   `X-Frame-Options: DENY`. Guard runs before route handler/body parsing; dashboard API routes are excluded from the
   activity ring and console log (reference `classifyObservedEndpoint` returns undefined). No `/dashboard` HTML or
   assets are mapped here (0017).
-- **`DashboardOverview`**: `DashboardQuotaCache` (per-runtime identity cache/in-flight using `ConditionalWeakTable`
-  or reference-counted runtime key; TTL 60 s, timeout 5 s, force refresh, coalescing, cached failure, stale on
-  failure with prior value, runtime replacement isolation; uses injected quota loader delegate/`CopilotUsageClient`,
-  `TimeProvider`, no `Date.Now`), `DashboardQuotaCacheEntry`, `DashboardQuotaProjection`, `DashboardAccountHealth`,
+- **`DashboardOverview`**: `DashboardQuotaCache` (per-runtime identity cache/in-flight using
+  `ConditionalWeakTable<AccountRuntime, ...>`; TTL 60 s, timeout 5 s, force refresh, coalescing, cached failure,
+  stale on failure with prior value, runtime replacement isolation; uses injected quota loader
+  delegate/`CopilotUsageClient`, `TimeProvider`, no `Date.Now`), `DashboardQuotaCacheEntry`,
+  `DashboardQuotaProjection`, `DashboardAccountHealth`,
   `DashboardGithubHealth`, `DashboardCopilotHealth`, `DashboardOverviewResponse`/`DashboardOverviewEnvelope`,
   `DashboardOverviewHandler`. Projection exact reference: `status` = `ok` when copilot healthy (`token configured`,
   catalog loaded, not expired, last refresh succeeded != false) else `degraded`; `version` `GhcpVersion.Informational`;
@@ -307,29 +327,34 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   `{status: ok|unknown|missing, login?, lastValidatedAt?, accountType}` (missing when no GitHub token; unknown when
   token present but no validation timestamp; ok after validation), `copilot` `{status: ok|degraded|missing,
   modelsLoaded, expiresAt?, lastRefreshAt?, lastRefreshSucceeded?}`, `accounts {currentAccount, defaultAccount,
-  totalAccounts}` from the live runtime + account snapshot; `quota` cache projection; `activity` summary
+  totalAccounts}` from the live runtime + attached registry snapshot, or for legacy unmanaged (detached accessor)
+  `currentAccount = defaultAccount = live runtime.Name`, `totalAccounts = 1`; `quota` cache projection; `activity` summary
   (`activeRequests`, `recentRequests`, started/completed/failed/aborted) + selected runtime queue `Snapshot()`
   (`active`, `concurrency`, `pending`, `maxPending`, `accountCooldown`, `modelCooldowns`). Never exposes token values,
   raw errors, prompts or bodies. Account health fields require adding read-only status to `CopilotBearerSource`
   (`ExpiresAt`, `LastRefreshAt`, `LastRefreshSucceeded`) and `AccountRuntime` (`AccountType`, `GitHubLogin`,
   `GitHubValidatedAt`); legacy start sets login/validation from the resolved origin when available, routed startup
-  leaves them unset until metadata refresh validates `/user`.
+  leaves them unset until 0016c's identity-refresh delegate validates `/user`.
 - **`DashboardRequests`**: `DashboardRequestsHandler` + response contracts (`RequestsResponse` with envelope,
-  `capacity: 256`, `active`, `recent`, `totals`, `effectCounts`); reads `RequestActivityStore.Snapshot()`; excludes
-  dashboard paths; no query/body/headers; serialization order exact contract fixtures.
-- **`DashboardModels`**: `DashboardModelsHandler`, `DashboardModelCatalog`, `DashboardMetadataRefresher`,
-  `DashboardMetadataRefreshRequest`, `DashboardModelProjection`, `DashboardModelsResponse`, `DashboardTargetProjection`.
+  `capacity: 256`, `active`, `recent`, `totals`, `effectCounts`; each `ObservedRequest` includes the ghcp-only
+  optional `path` field); reads `RequestActivityStore.Snapshot()`; excludes dashboard paths; no query/body/headers;
+  serialization order exact contract fixtures.
+- **`DashboardModels`**: `DashboardModelsHandler`, `DashboardModelCatalog`, `DashboardModelProjection`,
+  `DashboardModelsResponse`, `DashboardTargetProjection` (no metadata refresher/route; those are 0016c).
   - `GET /dashboard/api/models`: optional `target` query (non-empty other than absent; empty string treated as
     absent per reference `target && target`); project selected runtime's catalog; response `{schemaVersion:1,
     generatedAt, target:{name, hostname?, upstream:"github", current}, targets:[{name,hostname,upstream:"github",
-    isDefault}], models:[DashboardModel]}`. `targets` from account snapshot sorted InvariantCulture when managed,
-    else from `AccountRuntimeTable` routing/runtimes when routing enabled, else empty (legacy unmanaged); unknown
-    requested target -> 404 `{"error":{"message":"Unknown target \"x\".","type":"invalid_request_error"}}` (message JSON
-    quotes target); omitting target or naming current selects current runtime; every projection runs inside the
-    selected runtime's `AccountRuntimeAccessor.Bind`.
+    isDefault}], models:[DashboardModel]}`. `targets` come from the attached registry snapshot sorted
+    InvariantCulture when attached; for legacy unmanaged (detached accessor) `targets` is `[]` and `target` is
+    `{name: runtime.Name, upstream:"github", current:true}` (no hostname). Unknown requested target -> 404
+    `{"error":{"message":"Unknown target \"x\".","type":"invalid_request_error"}}` (message JSON quotes target);
+    omitting target or naming current selects current runtime; every projection runs inside the selected runtime's
+    `AccountRuntimeAccessor.Bind`. No `AccountRuntimeTable` snapshot fallback.
   - `DashboardModel` fields exact contract: `id`, `name`, `vendor`, `version`, `preview`, `pickerEnabled` from
-    `CopilotModel` (new fields default/absent rules: missing vendor/name omitted? contract fixture pins sparse
-    behavior); `upstream.endpoints` filtered `SupportedEndpoints` starting `/` and length <=128; `upstream.capabilities`
+    `CopilotModel`. Sparse metadata rule (binding): `vendor`/`name` preserve raw `JsonElement`; an absent catalog
+    property (JSON `undefined`) is omitted from the Dashboard JSON, while an explicit JSON `null` is emitted as
+    `null`; absent `version`/`preview`/`pickerEnabled` omit the property. `upstream.endpoints` filtered
+    `SupportedEndpoints` starting `/` and length <=128; `upstream.capabilities`
     (`family`, `object`, `tokenizer`, `type`, `limits` including `max_context_window_tokens`, `max_output_tokens`,
     `max_prompt_tokens`, `max_inputs`, `vision` with `max_prompt_image_size`, `max_prompt_images`,
     `supported_media_types`, and `supports` with tool_calls/parallel_tool_calls/dimensions/adaptive_thinking/vision/
@@ -349,18 +374,6 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
     `contextManagement` (false while 0011 unapplied), `chatTokenParameter` (`"max_completion_tokens"`, constant for
     ghcp; reference's `max_tokens` rename shim is deleted). `CopilotModel` gains the raw fields (`Capabilities.Family/
     Object/Type`, full limits/vision, policy, billing) without changing `/models` public projection bytes.
-  - `POST /dashboard/api/refresh`: bodyless mutation; requires account snapshot with `RoutingEnabled` true and an
-    attached registry/manager, else 409 `Account management is unavailable for this process configuration.`; calls
-    `DashboardMetadataRefresher.Refresh(accounts, quotaCache)`; for each account binds its runtime, runs with 5 s
-    timeout: GitHub identity refresh (through a Hosting-supplied delegate using `GitHubDeviceFlowClient.GetUserAsync`
-    with runtime GitHub token/API base, setting runtime login/validatedAt on success), quota cache `Refresh()`,
-    model catalog refresh (reload catalog for that runtime; failure preserves prior catalog), concurrently;
-    response `{schemaVersion, generatedAt, status: ok|partial|unavailable, accounts:[{name, github:{status}, models:
-    {status}, quota:{status}}]}`; statuses `ok` on fulfilled/available, `stale` on failure with prior data,
-    `unavailable` otherwise; `not_applicable` omitted from aggregate; `ok` if every non-not_applicable status ok,
-    `partial` if any ok/stale, else `unavailable`. Coalesce concurrent refreshes by account fingerprint (name +
-    hostname + runtime identity), run the newest pending snapshot after an active refresh completes, timeout a hung
-    source without blocking later refreshes. No M365 target in this goal (`isM365` branch absent; 0019b adds it).
 - **`DashboardBehavior`**: `DashboardBehaviorHandler` + `BehaviorResponse` contracts. Hosting passes an immutable
   `DashboardBehaviorInput` snapshot built from resolved options at startup (and refreshed only by future reload
   owners): `modelRouting` (`rewrites` empty until 0011 applies `modelRewrites`; `autoCorrect.enabled` = catalog has
@@ -378,14 +391,17 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
 - **Read account snapshot (`AccountRegistry.GetSnapshot()` + accessor)**: add `AccountSnapshot`/`AccountSnapshotEntry`
   (`Name`, `Hostname`, `IsDefault`, `Runtime`) and `AccountRegistry.GetSnapshot()` sorted by `Name` with
   `StringComparer.InvariantCulture` (matching ghc-proxy `localeCompare`); `AccountRoutingSummary` already exists.
-  Add Hosting `AccountRegistryAccessor` (registered singleton) with `Current` nullable and a read-only
-  `Snapshot()` that returns the attached registry snapshot when present, else synthesizes the same sorted entries
-  from `AccountRuntimeTable` when routing is enabled, else an empty accounts list for legacy unmanaged. `StartCommand`
-  attaches the migrated registry after `LegacyAccountMigration.BootstrapAsync` (existing call path) and routed start
-  attaches a registry built from startup routing/runtimes/paths/file store/liveness/config store/token store; in
-  `RoutedHostApp`/HostFixture tests that do not attach a registry, monitor routes use the table fallback and account
-  routes in 0016b answer 409 unavailable. 0016a adds no mutation methods. This method/type is production-called by
-  overview/models/behavior target views and by 0016b account routes.
+  Add Hosting `AccountRegistryAccessor` (registered singleton) with `Current` nullable and read-only `Snapshot()`:
+  returns the attached registry snapshot when `Current` is non-null, else an empty account list (no
+  `AccountRuntimeTable` fallback — production routed and migrated processes always attach a registry; legacy
+  unmanaged with `--github-token`/env or multi-account/incompatible-name migration refusal is detached and uses the
+  explicit legacy projection rules above). **0016a owns routed-start registry construction/attachment**: `StartCommand`
+  attaches the migrated registry after `LegacyAccountMigration.BootstrapAsync` (0013b path untouched) and routed
+  start constructs and attaches the registry from startup routing/runtimes/paths/file store/liveness/config
+  store/token store through one Hosting factory. `RoutedHostApp`/`HostFixture` attach a real registry through that
+  same factory (no test-only production branch). 0016b extends that factory with the mutation dependencies only.
+  0016a adds no mutation methods. This method/type is production-called by overview/models/behavior target views,
+  by 0016b account routes and by 0016c refresh.
 
 ### B. Instrumentation points (binding)
 
@@ -394,26 +410,29 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   activity start for non-OPTIONS non-dashboard requests (records account name from selected runtime only when routing
   enabled; legacy omits `accountName`), (3) `LoopbackCorsMiddleware` (public routes; protected paths skipped), (4)
   drain tracker/non-canonical-path middleware (unchanged), (5) endpoint map; responses/errors complete the activity
-  record and write console log. Preflight OPTIONS and dashboard paths never start an activity entry. `LogRequests`
-  default true added to `GhcpRuntimeOptions` (reference `logRequests` option; no config key). `RequestActivityAccessor`
-  binds request id/store for handlers/runner; no `HttpContext` ambient static.
+  record and write console log. Preflight OPTIONS and dashboard paths never start an activity entry. No new
+  `GhcpRuntimeOptions` member is added: console logging uses existing `ConsoleOut`/`ConsoleError`/`Verbose`.
+  `RequestActivityAccessor` binds request id/store for handlers/runner; no `HttpContext` ambient static.
 - **Generative pipeline** (`GenerativePipelineRunner` + partials): record requested model after validation; model
   mapping trace from `ModelResolver` (`Normalized`/changed -> `AUTO_CORRECT`; `Family` -> `MODEL_RESOLVE`; exact no-op
   -> empty trace) and overload fallback (`OVERLOAD_FALLBACK` from source.ResolvedModel to target.ResolvedModel);
-  record selected strategy via the mapping table; record normalized `PatchOutcome.Effects` and recovery effects from
+  record selected strategy via the mapping table; record the request tier `path` from `WireSelection`/
+  `PassthroughDecision` (`forward-raw`, `passthrough-patched`, `translated`) exactly once per generative request,
+  with the latest committed attempt winning after a fallback; record normalized `PatchOutcome.Effects` and recovery effects from
   `UpstreamRecoveryRecord`; source attempt trace/strategy/effects stay recorded when a fallback preflight fails or is
   discarded (fallback attempt effects buffered until the fallback commit); stream ownership marks active `streaming`
   and defers terminal completion to the response stream's `finally`/client-abort backstop; client abort marks
   `aborted` (real failure wins over a later abort); Responses terminal `ResponseFailed`/`ResponseStreamEof` records
   `Upstream HTTP 200 (response_failed)`/`Upstream HTTP 200 (response_stream_eof)` and failed state even on HTTP 200
-  (both direct Responses and Messages-via-Responses); no raw error/body strings. `PatchOutcome` may carry normalized
+  (both direct Responses and Messages-via-Responses); no raw error/body strings. `PatchOutcome` carries normalized
   effect/terminal metadata to the handler but wire bytes and existing 0009/0010a/0012 fixtures stay unchanged.
 - **Non-generative handlers:** `ResponsesResourcesHandler` creates one `UpstreamRecoveryRecord` with an effects
   collector and records its normalized effects for input_tokens/resources; `ModelsListHandler` + `ModelCatalog`
   accept an optional recovery/effects collector so a model-cache-miss queue wait/retry/cooldown attributes to the
   active request (no signature break for startup catalog initialization; existing callers default null); `Health`,
   `TokenStatus`, `UsageStatus`, `MessagesCountTokens` record requested model/error/abort as applicable through the
-  activity accessor; all endpoints complete through the hosting response lifecycle. Recovery effects from
+  activity accessor (non-generative endpoints never record a `path` tier value); all endpoints complete through the
+  hosting response lifecycle. Recovery effects from
   `UpstreamAdmissionQueue`/`UpstreamDispatcher` remain in `UpstreamRecoveryRecord` (one collector per request) and
   never depend on an injected logger.
 - **Redaction:** no fixture token (`ghu_FAKE_*`, `mock-github-token`, `mock-copilot-*`), prompt/message string, tool
@@ -451,8 +470,8 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   `DashboardOverview`), so no `NamingGuard` allowlist entry is needed and no root collides with another goal.
 - Mock reuse: existing `MockUpstream`/`HostMockServer` scenarios S1/S2 and catalog/usage endpoints; extend `MockAccount`
   or catalog body only if a focused Host row needs usage fields; no new mock API required for monitor rows (quota
-  loader is injected in Codec tests and the mock serves `/copilot_internal/user` for Host refresh/overview rows; add
-  the missing usage fields to the mock usage body only if they are absent today, asserted by existing mock tests).
+  loader is injected in Codec tests and the mock serves `/copilot_internal/user` for Host overview rows; add the
+  missing usage fields to the mock usage body only if they are absent today, asserted by existing mock tests).
 
 ### D. Smoke cases (published binary, every tier-1 RID)
 
@@ -465,49 +484,47 @@ New `.harness/SmokeObservability.fs` module called once from `.harness/Smoke.fs`
   response has an `x-request-id` (generated UUID when absent; caller value preserved when supplied), `GET
   /dashboard/api/requests` has capacity 256, one completed and one failed recent entry with sanitized error and no
   prompt/token strings, `GET /dashboard/api/{overview,requests,models,behavior}` return 200 with `schemaVersion:1`,
-  base headers and no mock token/prompt strings; `POST /dashboard/api/refresh` on legacy unmanaged process returns
-  409 `Account management is unavailable for this process configuration.`.
+  base headers and no mock token/prompt strings; no account route is asserted here (0016b covers them).
 - `Goal 0016a CORS correlation and dashboard guard`: loopback `Origin` preflight on `/v1/messages` returns 204 with
   echoed ACAO, no `Access-Control-Allow-Credentials`, max-age 600 and Vary; foreign Origin gets 204 without ACAO;
   `/dashboard` preflight gets no 204/ACAO; `/dashboard/api/overview` with cross-origin `Origin` returns 403 exact
-  body plus all five base headers; `Header 0.0.0.0` host returns 403; `POST /dashboard/api/accounts` (0016b route
-  may 404 or 409, guard first) without JSON Content-Type returns 403; `POST /dashboard/api/refresh` without a
-  Content-Type is not 403; `/dashboard/api/overview` polling is absent from `/dashboard/api/requests` recent.
-- `Goal 0016a dashboard redaction and projections`: with a routed two-account host (`RoutedHostApp` behavior not
-  available to published smoke; use published `ghcp` with a routed config and mock accounts? use existing single
-  mock and `--github-token` legacy for monitor projections), assert `GET /dashboard/api/models` reports the model
-  projection fields, `GET /dashboard/api/behavior` reports the 35 catalogue entries in order and the expected
-  strategy/default values, `/models` bytes are unchanged from the pre-0016 projection, and no dashboard response
-  or stderr contains the mock GitHub token or prompt fixture string.
+  body plus all five base headers; `Host: 0.0.0.0` returns 403; `GET /dashboard/api/overview` polling is absent
+  from `/dashboard/api/requests` recent; no mutation Content-Type assertion here (0016b owns those routes).
+- `Goal 0016a dashboard redaction and projections`: provision a routed two-account temp home with the published
+  `ghcp auth --account a` / `--account b` against the loopback mock (`--device-script token`), write
+  `config.json` `{baseHostname:"localhost", defaultAccount:"a", hostnames:{"a.localhost":"a","b.localhost":"b"}}`,
+  start published `ghcp start` with mock base URLs; assert `GET /dashboard/api/models` for `a` reports the model
+  projection fields and `targets` contains both sorted entries, `GET /dashboard/api/models?target=b` selects `b`,
+  `GET /dashboard/api/behavior` reports the 35 catalogue entries in order and the expected strategy/default values,
+  public `/models` returns 200 without dashboard-only keys (`effective`, `upstream`), and no dashboard response or
+  stderr contains the mock GitHub token or prompt fixture string.
 
 ### E. Slice dependencies to add in `.harness/slice-dependencies.txt` and describe in `slice-map.md`
 
 0016a adds exactly these feature-slice rows (Kernel/Platform/Hosting references need none; `Hosting` is outside the
 table and wires everything):
 - `RequestConsoleLog -> RequestActivity`
-- `DashboardAccessGuard -> AccountRouting` (`WhatwgHostname` canonicalization)
+- `RequestConsoleLog -> UpstreamRecovery` (structured recovery events)
 - `DashboardOverview -> RequestActivity` (activity summary)
 - `DashboardOverview -> AccountRegistry` (`GetSnapshot`/summary)
 - `DashboardOverview -> UsageStatus` (quota loader/projection)
 - `DashboardOverview -> ModelCatalog` (health/loaded state)
+- `DashboardOverview -> DashboardAccessGuard` (base headers/error helper)
 - `DashboardRequests -> RequestActivity`
-- `DashboardModels -> RequestActivity` (behavior/effect summary if shared? Behavior is separate; Models uses catalog)
+- `DashboardRequests -> DashboardAccessGuard` (base headers/error helper)
 - `DashboardModels -> ModelCatalog`
 - `DashboardModels -> ModelResolution` (`CopilotModelQuirks`/fallbacks)
 - `DashboardModels -> WireSelection`
 - `DashboardModels -> AccountRegistry`
-- `DashboardModels -> DashboardOverview` (`DashboardQuotaCache` in metadata refresh)
-- `DashboardModels -> GitHubDeviceFlow`? No: Hosting supplies an identity-refresh delegate (`Func<AccountRuntime,
-  CancellationToken, Task<GitHubUserIdentity?>>`) so `DashboardModels` never names `GitHubDeviceFlow`; no edge.
-- `DashboardModels -> UsageStatus`? Quota cache lives in `DashboardOverview`; Models injects the cache type through
-  `DashboardOverview` edge; no direct `UsageStatus` edge.
+- `DashboardModels -> DashboardAccessGuard` (base headers/error helper)
 - `DashboardBehavior -> RequestActivity` (effect counts)
-- `DashboardBehavior -> AccountRegistry`? Behavior uses Hosting input snapshot and selected runtime catalog; no edge.
-- `DashboardBehavior -> ModelCatalog` (catalog presence/fallbacks) and `ModelResolution` (`ModelFallbackSelection`
-  values are passed in `DashboardBehaviorInput` from Hosting; avoid edge if input is plain; contract: Hosting builds
-  the input, `DashboardBehavior` only uses `RequestActivity` plus its input record — one row `DashboardBehavior ->
-  RequestActivity`).
+- `DashboardBehavior -> DashboardAccessGuard` (base headers/error helper)
 - `RequestActivity` uses `TimeProvider` and `Kernel` only; `RequestCorrelation`/`LoopbackCors` use Kernel only.
+- No `DashboardAccessGuard -> AccountRouting` row (the existing `Any -> AccountRouting` row covers runtime access;
+  hostname canonicalization for the guard uses a Kernel `LoopbackPeer` helper, not `WhatwgHostname`).
+- No `DashboardModels -> DashboardOverview`/`GitHubDeviceFlow`/`UsageStatus` rows: quota/refresh moved to 0016c;
+  Hosting builds `DashboardBehaviorInput` (plain record) and passes catalog/fallback values, so `DashboardBehavior`
+  depends only on `RequestActivity` and the response helper.
 - `GenerativePipeline -> RequestActivity` already exists (`slice-dependencies.txt`), and `Any -> AccountRouting` covers
   runtime access; no new `UpstreamDispatch`/`UpstreamAdmission` edge because recovery effects stay in
   `UpstreamRecoveryRecord` collectors and counters rather than a slice reference. No mutual edges.
@@ -532,7 +549,7 @@ table and wires everything):
 >   `DashboardMonitorThresholdsTests` (Codec, STJ, own `EvidenceRoot`) asserts the committed
 >   `docs/evidence/0016a-observability-dashboard-api/count-thresholds.json` equals that oracle entry for entry.
 > - Every threshold equals the number of cases its row enumerates. Every suite is a new class with a unique name; no
->   class, fixture root or probe path collides with 0007a/0007c/0007d/0009/0010a/0010b/0012/0013a/0013b or 0016b,
+>   class, fixture root or probe path collides with 0007a/0007c/0007d/0009/0010a/0010b/0012/0013a/0013b, 0016b or 0016c,
 >   and no row's `Class` is a strict prefix of another row's `Class`. `DashboardMonitor*` evidence classes are
 >   mutually distinct; `RequestActivity*`, `RequestCorrelation`, `DashboardQuotaCache`, `DashboardModelsProjection`,
 >   `DashboardBehaviorProjection`, `RequestConsoleLog`, `CorsRoute`, `DashboardAccessGuard`, `DashboardMonitorRoute`
@@ -570,13 +587,13 @@ table and wires everything):
 >   `CheckUsage*Tests`, `UpstreamRecoveryRouteTests`, `AccountMigrationStartTests`, `GheCommandTests`) stay green with no
 >   count or name change; base-red is the new classes/smoke names, not a copied-class pin.
 >
-> **R-COUNTS table — 0016a total: Codec 89, Host 67 (156).**
+> **R-COUNTS table — 0016a total: Codec 89, Host 61 (150).**
 
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
 | `RequestActivityStoreTests` | `Ghcp.CodecTests` | 22 | active start/sanitize/account; duplicate start ignored; requested model; model mapping/trace/effects; strategy; effect buffer commit; effect buffer discard; effect count floor/ignore; error summary; streaming state; complete active to recent; stream-owned deferral/status; completeStream default; failed/aborted classification; markAborted active; late abort reclassifies completed; late abort keeps failed; complete unknown request is no-op; ring cap 256 newest-first; active separate/snapshot order; summary/reset; snapshot arrays cloned |
 | `RequestActivitySanitizerTests` | `Ghcp.CodecTests` | 14 | known endpoints; trailing-slash/unknown; dynamic response IDs collapsed; dashboard excluded; malformed URL; method allowlist; model-id allowlist; tag allowlist; accepted error summaries; unknown error summary; timeout/504; NOT_FOUND/VALIDATION/PARSE; HTTP/4xx safe category; 5xx/unknown and unsafe category |
-| `RequestEffectCatalogTests` | `Ghcp.CodecTests` | 12 | 35 catalog definitions exact order/fields; model-tag mapping; six strategy cells; unknown mapping undefined; catalog id count 1; catalog id count suffix; lossy dynamic preserved; deprecated dynamic preserved; ghcp-only chat/stream effects preserved and reference rename absent; invalid/long effect dropped; behavior list order with dynamic sorted; fixture oracle equality |
+| `RequestEffectCatalogTests` | `Ghcp.CodecTests` | 12 | catalog ids unique/non-empty/ordered with valid categories and labels; fixture oracle equality for definitions plus mapping rows; model-tag mapping; six strategy cells; unknown mapping undefined; catalog id count 1; catalog id count suffix; lossy dynamic preserved; deprecated dynamic preserved; ghcp-only chat/stream effects preserved and reference rename absent; invalid/long effect dropped; behavior list order with dynamic sorted |
 | `RequestCorrelationTests` | `Ghcp.CodecTests` | 8 | generated UUID/response id; caller preserved/internal distinct; same caller two requests distinct internal; empty caller behavior; caller sanitizer; account sanitizer; UUID format; independent per-request records |
 | `DashboardQuotaCacheTests` | `Ghcp.CodecTests` | 10 | quota projection fields; TTL cache hit; force bypass; concurrent coalesce; distinct runtimes isolated; same-name replacement isolated; unavailable cached; stale prior value; timeout/stale; reset |
 | `DashboardModelsProjectionTests` | `Ghcp.CodecTests` | 12 | billing normalization/long-context; malformed billing; image-only messages unavailable; bridge strategy; sparse metadata; upstream/effective separation; structured output gates; allowlisted capabilities/limits/vision/policy; `/models` bytes unchanged; `/models` v1 alias bytes; unknown fields tolerated; strategy mapping fixture |
@@ -584,39 +601,39 @@ table and wires everything):
 | `DashboardMonitorThresholdsTests` | `Ghcp.CodecTests` | 1 | committed count thresholds equal parsed oracle (15 rows) |
 | `DashboardMonitorMutationPlanTests` | `Ghcp.CodecTests` | 1 | every planned mutation id unique, `caught`, red+green logs exist (early return only while plan file absent) |
 | `DashboardMonitorProvenanceTests` | `Ghcp.CodecTests` | 1 | fixture trees claimed exactly once with matching sha256; probe manifests list goal+evidence, pinned commit/clean; generator closure imports ghc-proxy src; parser declares mdast/GFM inputs; then the three 0016a smoke names `pass` in smoke artifact (early return only while smoke artifact absent after every other assertion) |
-| `RequestActivityRouteTests` | `Ghcp.HostTests` | 16 | successful JSON recorded; unmatched 404 sanitized; validation 400; upstream category; 5xx; timeout 504; stream active/complete; abort before headers; abort mid-stream; late abort vs failed; Responses terminal failed; Responses EOF/no terminal; Messages-via-Responses terminal; model trace/strategy/effects; failed fallback preserves source then successful fallback trace; non-pipeline resource/model recovery effects attributed |
-| `RequestConsoleLogTests` | `Ghcp.HostTests` | 10 | 2xx debug only; 4xx warn; 5xx error; path+query and model trace format; sanitized caller/account; log reads completed record; LogRequests false suppresses log not store; dashboard excluded; routine recovery suppressed; non-routine recovery line sanitized/bounded |
+| `RequestActivityRouteTests` | `Ghcp.HostTests` | 17 | successful JSON recorded; unmatched 404 sanitized; validation 400; upstream category; 5xx; timeout 504; stream active/complete; abort before headers; abort mid-stream; late abort vs failed; Responses terminal failed; Responses EOF/no terminal; Messages-via-Responses terminal; model trace/strategy/effects; failed fallback preserves source then successful fallback trace; non-pipeline resource/model recovery effects attributed; tier path records forward-raw/passthrough-patched/translated from WireSelection and follows a fallback |
+| `RequestConsoleLogTests` | `Ghcp.HostTests` | 10 | 2xx debug only; 4xx warn; 5xx error; path+query and model trace format; sanitized caller/account; log reads completed record; absent console writer suppresses access log but still records store; dashboard excluded; routine recovery suppressed; non-routine recovery line sanitized/bounded |
 | `CorsRouteTests` | `Ghcp.HostTests` | 9 | loopback origin grant/Vary/no credentials; foreign origin no ACAO served; null origin; public preflight 204 fallback/echo/max-age/Vary; foreign preflight 204 no ACAO; protected paths no CORS/preflight; dashboard OPTIONS not permissive; 421 unknown host no CORS; preflights leave no active record |
-| `DashboardAccessGuardTests` | `Ghcp.HostTests` | 14 | non-loopback peer 403 body+headers; missing peer 403; foreign host 403; 0.0.0.0 host 403; loopback hosts accepted; cross-site Sec-Fetch-Site rejected; same-origin/none/absent accepted; foreign Origin rejected; matching Origin accepted; mutation non-JSON Content-Type 403; JSON with charset accepted; JSON-body routes require Content-Type; bodyless refresh/DELETE allowed without; base headers on success/403/404/409/500 |
-| `DashboardMonitorRouteTests` | `Ghcp.HostTests` | 18 | overview envelope/fields; overview current/default/total accounts; overview no tokens/unsafe quota; quota statuses; activity+queue snapshot; requests snapshot capacity/order/totals; models current target/targets/models; models?target other/unknown 404; target picker routed/legacy; behavior projection; behavior live effect counts; refresh per-account statuses; refresh 409 when routing disabled/unavailable; refresh coalesces timeout/recovery; refresh runtime isolation/preserved catalog; dashboard excluded from activity/log; guard base headers on routes/errors; overview redaction of fixture tokens/prompts |
+| `DashboardAccessGuardTests` | `Ghcp.HostTests` | 11 | non-loopback peer 403 body+headers; missing peer 403; foreign host 403; 0.0.0.0 host 403; loopback hosts accepted; cross-site Sec-Fetch-Site rejected; same-origin/none/absent accepted; foreign Origin rejected; matching Origin accepted; guard runs before handler/body parsing (mock request count unchanged); base headers on success/403/404/500 |
+| `DashboardMonitorRouteTests` | `Ghcp.HostTests` | 14 | overview envelope/fields; overview current/default/total accounts (routed and detached legacy); overview no tokens/unsafe quota; quota statuses; activity+queue snapshot; requests snapshot capacity/order/totals with ghcp-only path; models current target/targets/models; models?target other/unknown 404; target picker routed/legacy; behavior projection; behavior live effect counts; dashboard excluded from activity/log; guard base headers on routes/errors; overview redaction of fixture tokens/prompts |
 
 4. **Behavior checks behind the counts.**
    - Store/sanitizer/effect tests run pure with `FakeTimeProvider` (no sleeps), deterministic ring/order/summary,
      fixture oracle equality for the 35 definitions, mapping and sanitized endpoint/error rows, and exact JSON
      serialization order for snapshot/summary; no static mutable store state leaks between tests (new store per test).
-   - Host route tests use `TestServer`/in-process mock; time comes from `FakeTimeProvider` where duration/refresh
-     timeout matters; no test leaves loopback; responses are asserted byte-for-byte for headers/JSON envelope where the
+   - Host route tests use `TestServer`/in-process mock; time comes from `FakeTimeProvider` where duration matters;
+     no test leaves loopback; responses are asserted byte-for-byte for headers/JSON envelope where the
      contract fixes bytes and field-by-field for dynamic timestamps/ids; redaction tests run both projection records
      and captured console stdout/stderr against fixture token/prompt strings.
    - CORS/guard tests assert headers on public/protected/dashboard paths, exact 403 body and all five base headers,
-     guard precedence before body parsing/handler (mock request count unchanged), and absence of an active entry for
-     preflights/dashboard calls.
+     guard precedence before handler (mock request count unchanged), and absence of an active entry for
+     preflights/dashboard calls. Mutation Content-Type guard rows live in 0016b's `DashboardAccountApiTests`.
    - Dashboard model/behavior/quota tests use the checked-in fixture cases (each row reads its named case and checks
      the exact expected JSON value/order); `/models` byte equality is asserted against a pre-change projection
      fixture; quota tests inject a fake loader and fake clock (TTL/force/coalesce/stale/unavailable/timeout/replacement).
    - `bench compare` S1 before/after uses the documented pre-parity rule (no regression; output stored under
      `docs/evidence/0016a-observability-dashboard-api/bench/`).
-5. **Test quality (binding).** One mutation id per row below, **18 in total**, all `caught`; every mutation is one
+5. **Test quality (binding).** One mutation id per row below, **17 in total**, all `caught`; every mutation is one
    physical line under `src/` or `.harness/` (never docs/evidence), one mutation per run, restored before the green
    run. Proof tests are fully qualified display names (parameterized names include `(arg)` exactly); no row is
-   `not run` (0 of 18). Numeric lines on new files are planned targets; `<id>.json` records the committed line.
+   `not run` (0 of 17). Numeric lines on new files are planned targets; `<id>.json` records the committed line.
 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
    | Request activity store | `Ghcp.CodecTests.RequestActivityStoreTests.DuplicateStartIsIgnored`; `Ghcp.HostTests.RequestActivityRouteTests.StreamRemainsActiveUntilStreamEnd`; `Ghcp.CodecTests.RequestActivityStoreTests.LateAbortDoesNotOverwriteFailed`; `Ghcp.CodecTests.RequestActivityStoreTests.RingHardCapExactly256NewestFirst` | **o01** `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:300` — force failed classification false in `Complete`; **o02** `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:142` — remove duplicate request-id guard in `Start`; **o03** `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:335` — complete stream-owned requests at header time; **o04** `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:315` — reclassify failed recent entry as aborted; **o05** `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:7` — `RecentRequestLimit = 257` |
    | Sanitizers and effects | `Ghcp.CodecTests.RequestActivitySanitizerTests.ErrorSummaryUnknownCollapsesToUnhandled`; `Ghcp.CodecTests.RequestActivitySanitizerTests.DynamicResponseEndpointsNormalized`; `Ghcp.CodecTests.RequestEffectCatalogTests.CatalogMatchesPinnedReferenceFixture`; `Ghcp.CodecTests.RequestEffectCatalogTests.LossyFieldIgnoredPreservedAsDynamicEffect` | **o06** `src/Ghcp/Features/RequestActivity/RequestErrorSanitizer.cs:70` — store raw summary instead of `Unhandled proxy error`; **o07** `src/Ghcp/Features/RequestActivity/RequestEndpointClassifier.cs:56` — retain dynamic response id instead of `:responseId`; **o08** `src/Ghcp/Features/RequestActivity/RequestEffectCatalog.cs:40` — drop `strategy.responses_chat_completions` definition; **o09** `src/Ghcp/Features/RequestActivity/RequestEffectNormalizer.cs:45` — drop `lossy_field_ignored:` dynamic effect |
-   | Correlation, CORS and guard | `Ghcp.CodecTests.RequestCorrelationTests.CallerRequestIdPreservedAndInternalDistinct`; `Ghcp.HostTests.CorsRouteTests.ForeignOriginGetsNoGrant`; `Ghcp.HostTests.CorsRouteTests.ProtectedPathsGetNoCorsAndNoPreflight`; `Ghcp.HostTests.DashboardAccessGuardTests.ZeroAddressHostRejected`; `Ghcp.HostTests.DashboardAccessGuardTests.JsonBodyRouteRequiresJsonContentType` | **o10** `src/Ghcp/Features/RequestCorrelation/RequestCorrelationMiddleware.cs:40` — ignore caller header; **o11** `src/Ghcp/Features/LoopbackCors/LoopbackCorsPolicy.cs:24` — skip loopback origin check; **o12** `src/Ghcp/Features/LoopbackCors/LoopbackCorsPolicy.cs:43` — drop protected-path early return; **o13** `src/Ghcp/Features/DashboardAccessGuard/DashboardAccessGuardFilter.cs:80` — skip loopback hostname check; **o14** `src/Ghcp/Features/DashboardAccessGuard/DashboardAccessGuardFilter.cs:112` — skip JSON-body Content-Type requirement |
-   | Terminal errors, logging and monitor projections | `Ghcp.HostTests.RequestActivityRouteTests.ResponsesTerminalFailureRecordedAsFailed`; `Ghcp.HostTests.RequestConsoleLogTests.SuccessLoggedOnlyAtDebug`; `Ghcp.HostTests.DashboardMonitorRouteTests.RefreshRunsEachAccountInItsRuntime`; `Ghcp.CodecTests.DashboardQuotaCacheTests.SameNameReplacementHasSeparateCache` | **o15** `src/Ghcp/Features/RequestActivity/RequestActivityRecorder.cs:95` — drop `response_failed` terminal error record; **o16** `src/Ghcp/Features/DashboardModels/DashboardMetadataRefresher.cs:106` — run refresh outside each account runtime bind; **o17** `src/Ghcp/Features/DashboardOverview/DashboardQuotaCache.cs:78` — key quota cache by account name instead of runtime identity; **o18** `src/Ghcp/Features/RequestConsoleLog/RequestConsoleLogWriter.cs:55` — log 2xx unconditionally |
+   | Correlation, CORS and guard | `Ghcp.CodecTests.RequestCorrelationTests.CallerRequestIdPreservedAndInternalDistinct`; `Ghcp.HostTests.CorsRouteTests.ForeignOriginGetsNoGrant`; `Ghcp.HostTests.CorsRouteTests.ProtectedPathsGetNoCorsAndNoPreflight`; `Ghcp.HostTests.DashboardAccessGuardTests.ZeroAddressHostRejected` | **o10** `src/Ghcp/Features/RequestCorrelation/RequestCorrelationMiddleware.cs:40` — ignore caller header; **o11** `src/Ghcp/Features/LoopbackCors/LoopbackCorsPolicy.cs:24` — skip loopback origin check; **o12** `src/Ghcp/Features/LoopbackCors/LoopbackCorsPolicy.cs:43` — drop protected-path early return; **o13** `src/Ghcp/Features/DashboardAccessGuard/DashboardAccessGuardFilter.cs:80` — skip loopback hostname check |
+   | Terminal errors, logging, tier path and quota projection | `Ghcp.HostTests.RequestActivityRouteTests.ResponsesTerminalFailureRecordedAsFailed`; `Ghcp.HostTests.RequestActivityRouteTests.TierPathFollowsPassthroughDecision`; `Ghcp.HostTests.RequestConsoleLogTests.SuccessLoggedOnlyAtDebug`; `Ghcp.CodecTests.DashboardQuotaCacheTests.SameNameReplacementHasSeparateCache` | **o14** `src/Ghcp/Features/RequestActivity/RequestActivityRecorder.cs:95` — drop `response_failed` terminal error record; **o15** `src/Ghcp/Features/DashboardOverview/DashboardQuotaCache.cs:78` — key quota cache by account name instead of runtime identity; **o16** `src/Ghcp/Features/RequestConsoleLog/RequestConsoleLogWriter.cs:55` — log 2xx unconditionally; **o17** `src/Ghcp/Features/RequestActivity/RequestActivityRecorder.cs:120` — drop tier `path` recording from `WireSelection`/`PassthroughDecision` |
 
    **How the table is judged.** `probes/parse-mutation-plan.ts` parses this table and the evidence mutation table
    with mdast + GFM and writes `probes/mutation-plan.json` as `[{area, entry, id, result}]`; `result` is derived
@@ -642,49 +659,45 @@ table and wires everything):
    the added `x-request-id`, CORS/Vary headers and the new `/dashboard/api/*` routes; all 0009/0010a/0012 fixtures,
    smoke cases and frozen evidence stay unchanged; `/models` bytes unchanged; no new package, no new config key, no
    new guard implementation, no new CLI flag; no `OperatingSystem.Is*` outside `Platform/`; no new NuGet package; no
-   `ui/`, pnpm or `tools/Ghcp.ContractExport` in this goal (0016b); no account mutations or account API routes
-   (0016b); no M365 routes/target (0019b); no `disableAccountRouting`; files stay <=1,000 lines and no file crosses
+   `ui/`, pnpm or `tools/Ghcp.ContractExport` in this goal (0016c); no account mutations or account API routes
+   (0016b); no `POST refresh`/metadata refresher (0016c); no M365 routes/target (0019b); no `disableAccountRouting`;
+   files stay <=1,000 lines and no file crosses
    the 800-line ratchet (split new slices so `GenerativePipelineRunner` partials, `GhcpApplication` and handlers stay
    under limits). Stop and report before code if the pinned reference checkout is not clean at `ee0b3d56`, a fixture
    oracle cannot be regenerated, or a named behavior cannot be tested without leaving loopback.
-8. **Size.** Honest estimate **11.0 h** (<= 12 h, no waiver; band 10-12 h). Component sum:
+8. **Size.** Honest estimate **11.5 h** (<= 12 h, no waiver; band 11-12.5 h). Component sum:
 
    | Work | Hours |
    |---|---|
-   | A. `RequestActivity` store/effects/normalizer/sanitizers + `RequestCorrelation` pure slices and tests (54 Codec cases) | 2.0 |
-   | B. Instrumentation (hosting middleware, runner/streams/fallback, non-pipeline resources/models recovery, console log/recovery summaries) + `RequestConsoleLog`/`RequestActivityRoute` Host cases (26 Host cases plus redaction checks) | 2.5 |
-   | C. `LoopbackCors` + `DashboardAccessGuard`/base headers + 23 Host cases | 1.5 |
-   | D. `DashboardQuotaCache`, catalog/usage field extensions, account snapshot/accessor, `DashboardOverview`/`Requests`/`Models`/`Behavior`/refresh projections, STJ contexts + 35 Codec + 18 Host cases | 3.5 |
-   | E. Fixture/probe generators and manifests, 3 evidence tests, 18 mutation logs, 3 smoke checks (`SmokeObservability.fs`), `ci.yml` step, timeout/list pins, design docs, gate/AOT/bench compare | 1.5 |
-   | **Total** | **11.0** |
+   | A. `RequestActivity` store/effects/normalizer/sanitizers + `RequestCorrelation` pure slices and tests (56 Codec cases) | 2.25 |
+   | B. Instrumentation (hosting middleware, runner/streams/fallback, non-pipeline resources/models recovery, tier path, console log/recovery summaries) + `RequestConsoleLog`/`RequestActivityRoute` Host cases (27 Host cases plus redaction checks) | 2.75 |
+   | C. `LoopbackCors` + `DashboardAccessGuard`/base headers + 20 Host cases | 1.25 |
+   | D. `DashboardQuotaCache`, catalog/usage field extensions, account snapshot/accessor (no table fallback), `DashboardOverview`/`Requests`/`Models`/`Behavior` projections, STJ contexts + 33 Codec + 14 Host cases | 2.75 |
+   | E. Fixture/probe generators and manifests, 3 evidence tests, 17 mutation logs, 3 smoke checks (`SmokeObservability.fs`), `ci.yml` step, timeout/list pins, design docs, gate/AOT/bench compare | 2.5 |
+   | **Total** | **11.5** |
 
-   Combined former-0016 cost if unsplit is **~21.5 h** (band 20-26 h: 0016a 11.0 h + 0016b 10.5 h): over the 12 h
-   ceiling as one contract, but the split at the observability/monitor vs account-mutation seam gives two contracts
-   both <= 12 h with no dead code, no temporary pending route/pin, no duplicated evidence root and no thinned rows
-   (the only shared code is the read snapshot/accessor and quota cache introduced here and consumed by 0016b). No
-   owner waiver is therefore requested; both goals are `Ready` in order (0016a first).
+   The r1 review re-costed the original 0016a at ~12.75 h (rows A/B/D/E were thin against the 0013b yardstick);
+   moving `POST /dashboard/api/refresh` + `DashboardMetadataRefresher` + the identity delegate to 0016c removes
+   ~1.25 h and gives this half **11.5 h** (band 11-12.5 h). The three contracts total **~26.5 h** (11.5 + 10.5 + 4.5;
+   band 24-29 h), all <= 12 h, with no dead code, no temporary pin and no thinned rows; no owner waiver is requested
+   and the goals are `Ready` in order 0016a -> 0016b -> 0016c.
 
 ## Design-doc edits the implementation PR makes (same PR)
 
 - **`docs/design.md`**: goal-table row for 0016a becomes `Done` (first word) at merge; the activation split rows for
-  0016a/0016b and the 0017 prerequisite (0016a, 0016b) / 0022 prerequisite (0016a) are already in the activation PR;
-  append `0016a-observability-dashboard-api` to `.harness/evidence-frozen.txt` only in the merging PR.
+  0016a/0016b/0016c and the 0017 prerequisite (0016a, 0016b, 0016c) / 0022 prerequisite (0016a) are already in the
+  activation PR; append `0016a-observability-dashboard-api` to `.harness/evidence-frozen.txt` only in the merging PR.
 - **`docs/design/security.md`**: record the request activity metadata allowlist (no raw URL/query/headers/tokens/
   prompts/bodies; 256 ring), console log sanitization/levels, `x-request-id` preserve/generate, loopback CORS and
   the dashboard access guard/base-headers enforcement for the monitor routes; reference 0016a.
-- **`docs/design/parity-matrix.md`**: tag monitor/CORS/correlation/observability rows `0016a`; keep account API row
-  `0016b`; note `lossy-counted` and `diagnostic-headers` interaction with `x-request-id` (new response header for all
-  routed responses, including 404/405/guard 403; 421 unchanged); no new behavior delta id (no upstream/client bytes
-  change; record `RequestActivity` additions under existing rows).
-- **`docs/design/canonical-ir.md`**: change `Goal 0016` references at `:417` and `:511` to `Goal 0016a`; tier path
-  recorded from `WireSelection`; terminal observer records feed `RequestActivity` in 0016a.
+- **`docs/design/parity-matrix.md`**: activation PR already tags the rows `0016a` and records the ghcp-only
+  `request-activity-tier-path` delta; implementation notes the `x-request-id` interaction with `diagnostic-headers`
+  (new response header for all routed responses, including 404/405/guard 403; 421 unchanged).
 - **`docs/design/slice-map.md` + `.harness/slice-dependencies.txt`**: materialize the 0016a slices and rows of
   section E; `Hosting` wires the new middleware/handlers and `AccountRegistryAccessor`; `Dashboard*` snapshot rule is
   narrowed to read-only projections + `GetSnapshot`; no `DashboardAccounts`/`DashboardShell` in 0016a.
-- **`docs/design/harness-and-ci.md`**: note the 0016a capture step and `SmokeObservability.fs`; `ui-contract` stays
-  0016b's; no new guard.
-- **`docs/design/performance.md`**: line `:16`/`:19`/`:64` reference the observability half as `0016a` (headline
-  parity still waits for both queue and observability; no benchmark work in this goal).
+- **`docs/design/harness-and-ci.md`**: note the 0016a capture step and `SmokeObservability.fs`; `ui-contract`
+  belongs to 0016c; no new guard.
 
 ## Section H pins (every existing test/file this implementation edits, and why)
 
@@ -692,23 +705,24 @@ table and wires everything):
    evidence trees, `docs/evidence/0013b-account-registry-ghe/mutations/*`, `count-thresholds.json`, or other goals'
    evidence; 0013a/0013b are frozen Done goals. 0009/0010a fixtures, 0012 oracle, and their mutation logs stay
    unchanged.
-2. **`src/Ghcp/Hosting/GhcpApplication.cs`** (`:31-235`): register `RequestActivityStore`, `RequestActivityAccessor`,
-   `RequestCorrelationAccessor`, `DashboardQuotaCache`, `DashboardBehaviorInput`, monitor handlers, `AccountRegistryAccessor`,
-   logger/console writers, metadata identity delegate; install correlation/activity/CORS middleware in the exact
-   order after hostname selection; keep `routed`/`legacy` startup behavior and existing shutdown behavior; add
-   `GhcpRuntimeOptions.LogRequests` default true.
+2. **`src/Ghcp/Hosting/GhcpApplication.cs`** (`:41-249`): register `RequestActivityStore`, `RequestActivityAccessor`,
+   `RequestCorrelationAccessor`, `DashboardQuotaCache`, `DashboardBehaviorInput`, monitor handlers,
+   `AccountRegistryAccessor`, logger/console writers and the registry factory; install correlation/activity/CORS
+   middleware in the exact order after hostname selection; keep `routed`/`legacy` startup behavior and existing
+   shutdown behavior; no new `GhcpRuntimeOptions` member.
 3. **`src/Ghcp/Hosting/GhcpEndpointMap.cs`**: call the new monitor endpoint mappings; each HTTP slice in the map must
    have `<Slice>Endpoint.cs` (NamingGuard R6), including `DashboardOverviewEndpoint`, `DashboardRequestsEndpoint`,
    `DashboardModelsEndpoint`, `DashboardBehaviorEndpoint`.
 4. **`src/Ghcp/Features/StartCommand/StartCommand.cs`**: attach the migrated `AccountRegistry` to the hosting
-   `AccountRegistryAccessor` before `app.StartAsync` (reusing the existing `migratedRegistry` path); routed start
-   attach its registry after `GhcpApplication.CreateAsync` builds runtimes/table (or pass startup account-management
-   inputs to `CreateAsync`); no CLI flag/config key change; existing `AccountMigrationStartTests` and `GheCommandTests`
-   stay green.
+   `AccountRegistryAccessor` before `app.StartAsync` (reusing the existing `migratedRegistry` path; the 0013b
+   after-commit `Configure` bootstrap path stays untouched); routed start constructs and attaches its registry
+   after `GhcpApplication.CreateAsync` builds runtimes/table (through the Hosting factory; 0016b adds mutation
+   deps only); no CLI flag/config key change; existing `AccountMigrationStartTests` and `GheCommandTests` stay
+   green.
 5. **`src/Ghcp/Features/AccountRegistry/AccountRegistry.cs`**: add `GetSnapshot()`/snapshot types only (no mutation
    methods, queue, publish/republish or credential ops; 0016b). Existing `AccountManagementMutationTests` (9) and
-   `LegacyAccountMigrationTests` (6) behavior/names stay green; no ctor change required for 0016a (optional accessor
-   reads existing routing/runtimes).
+   `LegacyAccountMigrationTests` (6) behavior/names stay green with no rewrite; no ctor change required for 0016a
+   (optional accessor reads existing routing/runtimes).
 6. **`src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs` + `.Streams.cs` + `.Fallback.cs` +
    `PatchOutcome.cs`**: wire activity recording/effects/normalization/abort/stream ownership/terminal summaries; keep
    every existing partial under the 800-line ratchet (new instrumentation in a new partial file if needed);
@@ -746,7 +760,7 @@ table and wires everything):
     `RequestConsoleLogTests`, `CorsRouteTests`, `DashboardAccessGuardTests`, `DashboardMonitorRouteTests` to
     `OtherChangedTests` (finite timeout; mock/TestServer tests may inject a fake time provider explicitly, no
     `NewRouteTests` time-provider rule unless they exercise recovery routes).
-15. **`tests/Ghcp.HostTests/HostFixture.cs`**: add optional `logRequests`/`verbose`/diagnostic writer parameters
+15. **`tests/Ghcp.HostTests/HostFixture.cs`**: add optional `verbose`/diagnostic writer parameters
     (defaults keep every existing caller unchanged) for console-log and redaction tests; no behavior change for
     existing tests.
 16. **`.harness/NamingGuard.fs`**: no edit needed if fixture roots are `Fixtures/RequestActivity`,
@@ -766,9 +780,10 @@ table and wires everything):
 
 ## Change log
 
-- **Activation r1 (2026-12-27, contract lane, base `039b0e2f`).** Split former 0016 into `0016a` (this file) and
-  `0016b`; wrote the full Ready contract with verified 039b0e2f surface (no dashboard route/observability slices;
-  `AccountRegistry` only bootstrap; `CopilotModel`/`CopilotUsage` missing monitor fields; `GhcpApplication` no registry),
-  reference map pinned to `ee0b3d56`, exact 156-case row enumeration (89 Codec + 67 Host), 18 mutation ids
-  (`o01`-`o18`), base-red plan (new class filters exit 8, smoke names), Section H pins, design-doc edits and 11.0 h
-  honest size table; combined 0016 series 21.5 h with no waiver. Replaces the Provisional stub's unsplit scope.
+- **Activation r1 (2026-12-27, contract lane, base `039b0e2f`; r1 review fixes folded into this contract).** Re-costed to **11.5 h**;
+  split refresh/`DashboardMetadataRefresher`/identity delegate and contract export into new 0016c; moved the
+  mutation Content-Type guard to 0016b (0016a has GET routes only); added ghcp-only `path` tier field + test row +
+  mutation `o17`; resolved all hedged clauses and final slice edges (Kernel `DashboardWire`, guard edges, recovery
+  edge); removed `LogRequests`; fixed anchors and references; dropped redundant canonical-ir/performance edit
+  lines; counts 89 Codec + 61 Host (150), 17 mutations (`o01`-`o17`). Replaces the Provisional stub's unsplit
+  scope.
