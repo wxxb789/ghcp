@@ -49,7 +49,7 @@ The six adapter entry points the counts above rely on (`IInboundConversationAdap
 |---|---|---|---|
 | Inbound | `OpenAiChatAdapter` | OpenAI Chat | request decoder, response encoder, stream encoder, error encoder |
 | Inbound | `AnthropicMessagesAdapter` | Anthropic Messages | the same four, with the Anthropic SSE encoder (`messages-sse-multiline` framing) |
-| Inbound | `OpenAiResponsesAdapter` | OpenAI Responses | passthrough decode/encode only; the Responses IR decoder/encoder land in 0010 |
+| Inbound | `OpenAiResponsesAdapter` | OpenAI Responses | passthrough decode/encode today; the Responses request decoder and client response/stream encoders land in 0010a, and the Chat client decoder and Messages wire codecs land in 0010b |
 | Outbound | `CopilotChatAdapter` | Copilot `/chat/completions` | request encoder, patch plan, JSON decoder, SSE decoder |
 | Outbound | `CopilotMessagesAdapter` | Copilot `/v1/messages` | the same four, with the Messages stream decoder |
 | Outbound | `CopilotResponsesAdapter` | Copilot `/responses` | the same four, plus `BuildTranslated`/`Encode` for the translated Messages cell (section 5) |
@@ -61,8 +61,9 @@ use the IR.
 `IInboundConversationAdapter` and `IOutboundConversationWire` identify the implemented protocol
 and wire entry points. The Roslyn `adapter-count` rule requires one implementation per protocol
 or wire, including same-protocol paths that do not build an IR. 0009 completes 3 + 3 entry points
-(inbound Chat, Messages, Responses; outbound Chat, Messages, Responses); the Responses IR
-decoder/encoder land in 0010.
+(inbound Chat, Messages, Responses; outbound Chat, Messages, Responses); the Responses request
+decoder and client response/stream encoders land in 0010a (the outbound Responses encoder already
+exists from 0009), and the Chat client decoder and Messages wire codecs land in 0010b.
 
 ## 3. IR outline (`Kernel/Conversation`)
 
@@ -119,8 +120,9 @@ Union members carry distinct suffixes: `TextPart`, `ImagePart`, `DocumentPart`, 
 `BuiltinTool`; and stream `Event` members. Opaque carriers land with 0009 as one optional `Carrier`
 on `ReasoningPart` — an Anthropic `thinking`/`redacted_thinking` and a Responses
 `reasoning`/`compaction` item are one block kind on the client boundary — so there is no separate
-`Compaction` part. Responses-only continuation and custom tools land with 0010; the outline below
-remains the target.
+`Compaction` part. Custom tools land with 0010a as aliased `FunctionTool`s plus the bridge context
+tool map; Responses-only continuation (`previous_response_id`, `conversation`, `item_reference`)
+stays a 400 rejection until 0015. The outline below remains the target.
 
 Values rebuilt from parsed JSON (tool inputs, opaque tool results and decoded upstream tool
 arguments) use `Kernel/JsJson` for JavaScript numbers, array-index keys first, and JavaScript
@@ -291,7 +293,8 @@ facts are kept separate, and the selector consults both.
    (`service_tier`, `stop_sequences` on the Responses path, Anthropic built-in/toolset tools,
    inline `tool_addition` definitions, unsupported structured output). The `IgnoredFieldList`
    covers Messages fields known to be lossy. Goal 0007a uses synthetic Messages cases; the
-   recorded corpus lands in 0007b. Responses-client captures land with 0009/0010.
+   recorded corpus lands in 0007b. Responses-client captures land with 0009 (Messages) and
+   0010a/0010b (the Responses -> Chat bridge and the cross-wire cells).
 
 ### Protocol versions: latest outbound, legacy inbound (design.md decision 15)
 
@@ -896,8 +899,12 @@ with a trailing space (an unprojectable payload, an error event on the translate
   event lists omit `id` (neither side forwards one); `messages-sse-multiline` is the listed delta.
   Route-level error fixtures assert status, dialect, `type` and non-empty `message` for runtime
   exception text (delta `runtime-error-message`).
-- Round-trip property (0010): for each protocol P, `encode_P(decode_P(x))` is JSON-equivalent to `x`
-  for the "exact" fixture set.
+- Round-trip property: Goal 0007a deferred `encode_P(decode_P(x))` (for each protocol P, JSON-equivalent
+  to `x` for the "exact" fixture set) to 0010, and 0009 did not add it. After 0010 split into
+  0010a/0010b, neither claims it or names an "exact" fixture set with a count: 0010a is the Responses
+  request decoder and client response encoders, 0010b the translated cross-wire cells. Follow-up goal
+  `0010c` (round-trip suite, contracted after 0010b) owns the fixture set, the case count and the
+  restated property.
 - Goal 0007a adds `AnthropicToChat`, `WireSelection`, `JsJson` and synthetic `Corpus` fixtures;
   SHA-256 provenance manifests identify the pinned ghc-proxy checkout and every generated oracle.
   Roslyn counts adapters and enumerates IR union members for unsupported-case tests. Unknown

@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0010 and 0012 accepted
+Prerequisite: 0010a, 0010b and 0012 accepted
 Design: [canonical-ir sections 4-5](../docs/design/canonical-ir.md) (configurable Responses ops, retries vs overload fallback); D5 in [design.md](../docs/design.md)
 Parity rows: `modelRewrites`, Claude family fallback (`modelFallback`, `MODEL_FALLBACK_CLAUDE_*`; unified across paths, D5),
 small-model compact routing, `modelReasoningEfforts`, `acceptToolReference` (`chatCompletionsUseMaxCompletionTokens` is a
@@ -16,7 +16,7 @@ Reference: ghc-proxy `src/transform/*`, `src/lib/model-resolver.ts`, `src/pipeli
 Every ghc-proxy routing and request-shaping knob works from the same keys and env vars. Each is
 applied in one place: before wire selection (policies) or in the wire patch lists (quirks), and
 visible in the model trace. Overload fallback can move a request to a fallback model served on a
-different wire, which needs all three wires from 0010 and the runner loop from 0012.
+different wire, which needs all three wires from 0010a/0010b and the runner loop from 0012.
 
 ## Provisional contract
 
