@@ -1,6 +1,6 @@
 # 0013a - Multi-account hostname routing and per-target isolation
 
-Status: Ready (2026-12-26, contract lane r4 after review r2)
+Status: Ready (2026-12-26, contract lane r5 after review r3)
 
 **Split and ordering.** Split from the former 0013 (2026-12-26) under the 12 h ceiling with no waiver: 0013a is the
 hostname-routing and per-target-isolation half (~9.0 h); [0013b](0013b-account-registry-ghe.md) holds
@@ -14,15 +14,16 @@ and hosting wiring. 0013a needs none of 0013b, is mergeable alone, and ships no 
 pin: 0004's `gheDomain` refusals stay exactly as they are until 0013b replaces them, and 0003's credential refusal is
 extended to any routed credential with a non-empty `gheDomain` (section B). 0013b's independent branch is
 `feat/0013b-account-registry-ghe`, cut from `main` after 0013a merges. Case split (former 214 = 149 Codec + 65 Host,
-exact sums): 0013a 29 Codec + 35 Host = 64; 0013b 91 Codec + 36 Host = 127; total 120 Codec + 71 Host = 191 (the
+exact sums): 0013a 29 Codec + 35 Host = 64; 0013b 89 Codec + 39 Host = 128; total 118 Codec + 74 Host = 192 (the
 former 6 evidence cases become 3 per half: thresholds equality, mutation-plan judgment, and provenance plus
-smoke-check assertion). Relative to r3 (0013b 93 Codec + 34 Host), r4 moved two Codec `AccountManagementMutationTests`
-rows to 0016 (failed-publish republish and the rebase `removedTargets` row) and added two `GheCommandTests` rows for
-`auth`'s `config.json` write (absent-file/no-GHE and malformed-config warn-and-replace), so the total stays 191. The
-earlier 191 reflects the P2-1 move (27 registry-mutation cases to 0016, 3 `m365` merge cases to 0019b), the removal
-of 6 test-only runtime-table swap cases from 0013a, and 13 added cases (0013a: routed-GHE refusal 1, WHATWG IPv4
-route rows 2, empty-token route row 1; 0013b: empty-token migration row 1, credential-without-`gheDomain` row 1,
-`auth --account default` row 1, Platform seam suites 6).
+smoke-check assertion). Relative to r4 (0013b 91 Codec + 36 Host), r5 moved the two bootstrap guard rows
+(`already enabled 409`, `hostname equals base 400`) from `AccountManagementMutationTests` to 0016 (11 -> 9 Codec)
+and added three Host `GheCommandTests` rows for legacy unnamed device-flow persistence (`start` origin with config
+`gheDomain`, `start` stored-domain-change re-auth, `check-usage` origin; 20 -> 23 Host), so 0013b is 89 Codec + 39
+Host = 128 and the total is 192. The r4 total of 191 reflected the P2-1 move (27 registry-mutation cases to 0016,
+3 `m365` merge cases to 0019b), the removal of 6 test-only runtime-table swap cases from 0013a, and 13 added cases
+(0013a: routed-GHE refusal 1, WHATWG IPv4 route rows 2, empty-token route row 1; 0013b: empty-token migration row
+1, credential-without-`gheDomain` row 1, `auth --account default` row 1, Platform seam suites 6).
 
 **Prerequisites, stated as they are today.**
 
@@ -553,8 +554,8 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
      `--rate-limit`; A's 401 refreshes only A and B's bearer stays; per-account admission observer logs are
      disjoint; the manual approval gate is shared across accounts (one global FIFO queue).
    - `ConfigFileStore`, transaction/journal, migration and GHE tests belong to 0013b; the account registry
-     add/remove/default mutations and in-flight table swaps belong to 0016; the `m365` config merge belongs to
-     0019b.
+     add/remove/default mutations, the dashboard bootstrap guard branches, the mutation serialization queue and
+     in-flight table swaps belong to 0016; the `m365` config merge belongs to 0019b.
 5. **Test quality (binding).** One mutation id per right-hand-column entry below, 12 in total, all `caught`
    (no `not run` row: every target is under `src/`/`tests/`, the only roots `EvidenceResults.mutationPathAllowed`
    admits). Ids are `r01`-`r07`, `i01`-`i05`.
@@ -711,3 +712,8 @@ non-`Done` cell.
   (`configureAccountRuntimes` 96-124, startup cleanup 514-541, `createAccountRuntime` 72-84) and deferred
   unchanged-runtime identity, in-flight survival and default-change scope to 0016's account mutation tests.
   Counts unchanged for 0013a (29 Codec + 35 Host = 64); combined 120 Codec + 71 Host = 191.
+- **r5 (2026-12-26, contract-lane fix round 4 after review of `ae68f53c`).** Mirror of 0013b's r5: 0016 takes the
+  dashboard bootstrap guards (`already enabled 409`, `hostname equals base 400` rows; `parseHostname` 400) and the
+  mutation serialization queue; 0013b adds three `GheCommandTests` rows for legacy unnamed device-flow persistence
+  (`start` origin, `start` stored-domain-change re-auth, `check-usage` origin). 0013a is unchanged at 29 Codec + 35
+  Host = 64; 0013b is 89 Codec + 39 Host = 128; combined 118 Codec + 74 Host = 192.

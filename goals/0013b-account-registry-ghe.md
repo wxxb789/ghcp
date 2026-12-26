@@ -1,6 +1,6 @@
 # 0013b - Account registry, ConfigFileStore, legacy migration and GHE Cloud
 
-Status: Ready (2026-12-26, contract lane r4 after review r2)
+Status: Ready (2026-12-26, contract lane r5 after review r3)
 
 Prerequisite: **0013a merged**, plus 0009 merged (`fa372972`) and the merged goals 0012, 0003, 0004 and 0019/0019a
 listed below.
@@ -16,19 +16,24 @@ wiring. 0013a needs none of 0013b and merges alone; 0013b adds no dead code or t
 (`IProcessLiveness`, `IOwnerOnlyFileStore.TryWriteAtomicallyIfAbsentAsync`) land here where the journal and recovery
 first use them, `ConfigFileStore` lands in `GhcpConfiguration` where 0004 deferred it, and `AccountRegistry` and
 `GitHubEnterpriseDomain` are created where production uses them. Per the P2-1 owner ruling (Option A), the
-`AccountRegistry` add/remove/default mutations (27 `AccountManagementMutationTests` cases), their registry snapshot,
-the `GitHubTokenStore` create-only/remove-account operations and their 400/500 messages move to 0016; the
+`AccountRegistry` add/remove/default mutations (27 registry-mutation cases, now in 0016's
+`DashboardAccountMutationTests`), their registry snapshot, the `GitHubTokenStore` create-only/remove-account
+operations and their 400/500 messages move to 0016, along with the dashboard `bootstrapRouting` guard branches (the
+three branches unreachable from 0013b's startup caller), the mutation serialization queue and the in-journal table
+publish/republish; the
 `ConfigFileStore` `m365` merge (3 `ConfigFileStoreTests` rows and the moved `m365`-merge mutation, r2's `c05`), the
 M365 `persistOrFail` messages and the M365 target methods move to 0019b. 0013b ships only code with a production
 caller: journal/registry
 bootstrap and rollback used by migration, GHE used by `start`/`auth`/`check-usage`, `ConfigFileStore` used by
-migration and `auth`, and the Platform seams used by the journal. 0013a's `m365-routing-pending` refusal stays
+migration, `auth` and the legacy unnamed device-flow persistence (`start`/`check-usage` origin and `start`
+domain-change re-auth), and the Platform seams used by the journal. 0013a's `m365-routing-pending` refusal stays
 unchanged. Case split (former 214 = 149 Codec + 65 Host, exact sums): 0013a 29 Codec + 35 Host = 64; 0013b
-91 Codec + 36 Host = 127; total 120 Codec + 71 Host = 191 (the former 6 evidence cases become 3 per half:
-thresholds equality, mutation-plan judgment, and provenance plus smoke-check assertion). Relative to r3 (0013b
-93 Codec + 34 Host), r4 moved two Codec `AccountManagementMutationTests` rows to 0016 (`failed publish republishes
-previous` and `rebase: drops removed target hostnames`) and added two `GheCommandTests` rows for `auth`'s
-`config.json` write (absent-file/no-GHE and malformed-config warn-and-replace), so the total stays 191.
+89 Codec + 39 Host = 128; total 118 Codec + 74 Host = 192 (the former 6 evidence cases become 3 per half:
+thresholds equality, mutation-plan judgment, and provenance plus smoke-check assertion). Relative to r4 (0013b
+91 Codec + 36 Host), r5 moved two Codec `AccountManagementMutationTests` rows to 0016 (`already enabled 409` and
+`hostname equals base 400`, now in `DashboardAccountMutationTests`) and added three Host `GheCommandTests` rows for
+legacy unnamed device-flow persistence (`start` origin with config `gheDomain`, `start` stored-domain-change
+re-auth, `check-usage` origin), so 0013b is 89 Codec + 39 Host = 128 and the total is 192.
 
 **Prerequisites, stated as they are today.**
 
@@ -129,7 +134,7 @@ is 0019b's.)
   - `GhcpConfiguration` (0004) keeps `ConfigFileReader`, `GhcpConfigFile`, `GhcpConfigKeyRegistry`,
     `AccountRoutingConfig`, `AccountRoutingSchema`, `AccountRoutingName`, `DnsHostname`, `M365Config`,
     `M365EndpointSchema`, `GhcpOptions*`. 0013b **moves the deferred writer into the same slice**: new
-    `ConfigFileStore` and `ConfigFileStoreException` in `GhcpConfiguration` (the type `slice-map.md:139` already
+    `ConfigFileStore` and `ConfigFileStoreException` in `GhcpConfiguration` (the type `slice-map.md:140` already
     lists as `ConfigFileStore (writer, 0013b; m365 merge 0019b)`), plus its tests under
     `tests/Ghcp.CodecTests/Fixtures/GhcpConfiguration/`
     or inline. 0013b does not edit 0004's reader behavior except where this goal explicitly applies the keys.
@@ -237,9 +242,6 @@ is 0019b's.)
 - **`AccountManagementException`** carries `Message` and an integer `Status` (400/404/409/429/500/502/503),
   analogous to `AccountManagementError` (`src/accounts/persistence.ts:32-40`). The messages production reaches in
   0013b are exact:
-  - `parseHostname` failure -> 400 `Invalid account hostname.` (`:240-246`).
-  - `bootstrapRouting` refusals: `Named-account routing is already enabled.` (409); `A dedicated account hostname
-    must differ from the base hostname.` (400).
   - `writeAccountRouting` conflict (`persistence.ts:144-170`): 409 `config.json accountRouting was changed by
     another ghcp process in a way that conflicts with this change. Restart ghcp to load the saved routing, then
     try again.`
@@ -249,6 +251,11 @@ is 0019b's.)
     `Account management update failed and could not be rolled back. Restart ghcp to recover the transaction
     journal before retrying.` with the rollback failure as inner. In ghcp messages, `ghc-proxy` in the reference
     strings is replaced by `ghcp`; every other word is verbatim.
+  - Moved to 0016 with the dashboard `POST .../accounts/bootstrap` route (`route.ts:296-305`): `parseHostname` 400
+    `Invalid account hostname.` (`manager.ts:240-246`), already-enabled 409 `Named-account routing is already
+    enabled.` and hostname-equals-base 400 `A dedicated account hostname must differ from the base hostname.`
+    (0013b's startup caller passes the constant `"default-account.localhost"` on the routing-disabled legacy state,
+    `start.ts:413-421`, so those three branches are unreachable here).
   - `persistOrFail` (`:205-218`): `AccountManagementException` propagates unchanged; any other persistence error
     with a failure message becomes status 500 with that message. 0013b reaches only
     `Could not enable named-account routing.` (bootstrap). The other messages move with their operations:
@@ -269,19 +276,27 @@ is 0019b's.)
     after bootstrap. `GetSnapshot()` (the account list with `{Name, Hostname, IsDefault}`, sorted with
     `StringComparer.InvariantCulture` like `manager.ts:196-202`'s `localeCompare`) moves to 0016 with the account
     API; 0013b adds no HTTP route and no snapshot consumer.
-  - **`bootstrapRouting(hostname)`** (`manager.ts:218-246`): parse hostname; routing already enabled -> 409
-    `Named-account routing is already enabled.`; hostname equal to base -> 400 `A dedicated account hostname must
-    differ from the base hostname.`; next config `{baseHostname: current, defaultAccount: current,
-    hostnames:{hostname: current.default}}`, compile with current account names, persist and commit routing inside
-    the journal, then set `RoutingEnabled = true` and install the routed table through
-    `AccountRuntimeTable.configure` before binding (section C step 6). Its only caller is startup migration, so a
-    failed persistence rolls config back and exits 1 without binding; 0013b has no in-journal table publish or
-    failure republish (0016 owns them).
-  - **Moved to 0016 — `addAccount` / `removeAccount` / `setDefaultAccount`:** ghc-proxy's
+  - **`bootstrapRouting(hostname)`** (`manager.ts:218-246`): 0013b ports the startup-migration path only. Its only
+    caller is startup migration, which passes the constant `"default-account.localhost"` on a legacy-enabled
+    registry (`routingEnabled = false`, base `localhost`; `start.ts:413-421`), so the dashboard-only guard branches
+    are not ported here: `parseHostname` 400 `Invalid account hostname.`, already-enabled 409 `Named-account
+    routing is already enabled.` and hostname-equals-base 400 `A dedicated account hostname must differ from the
+    base hostname.` live in 0016 with the dashboard `POST .../accounts/bootstrap` route
+    (`route.ts:296-305`; the manager defaults `routingEnabled = true`, `manager.ts:178`). 0013b's bootstrap takes
+    the normalized constant hostname, builds next config `{baseHostname: current, defaultAccount: current,
+    hostnames:{hostname: current.default}}`, compiles with current account names, persists and commits routing
+    inside the journal, then sets `RoutingEnabled = true` and installs the routed table through
+    `AccountRuntimeTable.configure` before binding (section C step 6). A failed persistence rolls config back and
+    exits 1 without binding; 0013b has no in-journal table publish or failure republish (0016 owns them).
+  - **Moved to 0016 — dashboard bootstrap guards and `addAccount` / `removeAccount` / `setDefaultAccount`:**
+    ghc-proxy's
     `manager.ts:568-601,604-701` (add persistence), `:308-357` (remove, including active-account replacement and
     refresh cleanup after commit) and `:272-306` (default). 0013b implements none of them, their checks, the
     credential create-only/remove-account operations they drive (`credentials.json` messages above), their 27
-    `AccountManagementMutationTests` cases, or `GetSnapshot()`. 0016 owns them (Provisional contract updated).
+    registry-mutation cases, `GetSnapshot()`, the `bootstrapAccountRouting` guard branches (`parseHostname` 400,
+    already-enabled 409, hostname-equals-base 400) with their two rows, or the mutation serialization queue. 0016
+    owns them
+    (Provisional contract updated; 31 `DashboardAccountMutationTests` cases).
   - **`writeAccountRouting` conflict** (`persistence.ts:144-170`): inside the journal, reads the current
     credentials account names and updates `accountRouting` with `failOnReadError=true`; the update parses the raw
     stored value with `AccountRoutingSchema`, applies `rebaseAccountRoutingUpdate`, and compiles; any failure
@@ -297,11 +312,13 @@ is 0019b's.)
     branch (`account-routing.ts:130-140`) is always empty on bootstrap and is 0016's with the remove/default
     mutations that pass `previous`; 0013b ports the bootstrap-reachable rebase only (no stored table -> `next`;
     touched hostnames applied or conflict; stored base/default preserved when unchanged from `previous`).
-  - **Mutation serialization and table installation:** mutations run one at a time in arrival order
-    (`manager.ts:802-806`); 0013b's `bootstrapRouting` is the only production mutation, and its only caller is
-    startup migration. It persists and commits `accountRouting` inside the journal, then installs the routed table
-    through `AccountRuntimeTable.configure` before binding; on failure it rolls config back and exits 1 without
-    binding. 0013b therefore does not port ghc-proxy's in-journal table publish or failure republish
+  - **Table installation and mutation serialization:** 0013b's `bootstrapRouting` is the only production mutation,
+    and its only caller is startup migration, so 0013b does not port ghc-proxy's `runMutation` serialization queue
+    (`manager.ts:802-806`, arrival order one at a time); the queue lands with 0016's concurrent dashboard
+    mutations and is tested there. 0013b persists and commits `accountRouting` inside the journal, then installs
+    the routed table through `AccountRuntimeTable.configure` before binding; on failure it rolls config back and
+    exits 1 without binding. 0013b therefore does not port ghc-proxy's in-journal table publish or failure
+    republish
     (`manager.ts:754-794`, `republishCommittedTable` `:786-794`): the previous table on that path is the unrouted
     legacy table and the republished table is never served because the process exits. Both the publish/republish
     code and the `after-commit` publication are 0016's with the runtime dashboard mutation caller; the M365 target
@@ -321,7 +338,13 @@ is 0019b's.)
        (presence, even `""`). Print the exact warning `Dashboard named-account migration is unavailable while a
        process-wide GitHub token or GHE tenant override is active.` (`src/start.ts:243-252`, message `:246`), run
        legacy active-account mode with `cachedConfig.gheDomain` (`src/start.ts:250`; an explicit `--ghe-domain`
-       still overrides it in `setupLegacyAccount`, `:342`), and write nothing: no `accountRouting`, no journal.
+       still overrides it in `setupLegacyAccount`, `:342`), and write no routing state: no `accountRouting`, no
+       journal. Only the config-routing and journal writes are absent: legacy credential and `config.json`
+       `gheDomain` writes still happen where the run reaches a device-flow persistence (section D). With a
+       non-whitespace `--github-token`/`GHCP_GITHUB_TOKEN` override `setupRuntimeOverrideTokens`
+       (`start.ts:345-346`) writes neither; with only a `--ghe-domain`/`--ghe` flag `setupLegacyAccount` runs the
+       normal legacy path, whose device-flow persistence writes the credential with the effective domain and
+       `config.json` `gheDomain`.
        This is the warning branch for the two skip-migration start rows and mutation **m04**. Empty or
        whitespace-only `--github-token`/`GHCP_GITHUB_TOKEN` does not skip migration (ghc-proxy truthiness for an
        empty value; ghcp trims whitespace), while `--ghe-domain ""` does skip it because the flag is present.
@@ -330,7 +353,8 @@ is 0019b's.)
      (`prepareLegacySingleAccountRoutingMigration(storedCredentials?.activeAccount ?? 'default',
      storedCredentials ? Object.keys(storedCredentials.accounts) : ['default'])`, `src/start.ts:371-381`). The
      legacy setup then runs normally (including 0003's interactive device-flow origin, which persists the
-     credential); after it completes, re-read `credentials.json` (`:401-404`).
+     credential with the effective `gheDomain` and `config.json` `gheDomain` as section D specifies); after it
+     completes, re-read `credentials.json` (`:401-404`).
   3. `prepareLegacySingleAccountRoutingMigration(activeAccount, accountNames)` (`start.ts:81-98`) requires exactly
      one stored account (`accountNames.length === 1`); otherwise throws
      `Legacy Dashboard migration requires exactly one stored GitHub account.` (`:85-87`). It normalizes the active
@@ -362,14 +386,17 @@ is 0019b's.)
      reuses that same runtime, mirroring ghc-proxy's `aliasLegacyAccountRuntime`
      (`src/state/account-runtime.ts:86-94`), so migration performs no second exchange or catalog fetch.
 - **What migrates, what stays untouched.**
-  - `config.json`: only `accountRouting` is added/updated (via `ConfigFileStore`, preserving every other key,
-    including a legacy `gheDomain` and unknown keys). The journal is created atomically and removed on commit.
-  - `credentials.json`: not rewritten by the migration (account names and canonical Base64/DPAPI values stay
-    byte-identical). The migration does not invent a hostname; it uses the one active stored account.
-  - `gheDomain`: a credential's `gheDomain` is the migrated account's effective GHE tenant (section D); a config
-    `gheDomain` remains in the file untouched and is not copied onto the credential. Because the credential file
-    exists, the credential's `gheDomain` is authoritative even when it is absent (then the account is public
-    GitHub and the config value is ignored, section D); the config key is kept byte-identical.
+  - `config.json`: only `accountRouting` is added/updated by the migration (via `ConfigFileStore`, preserving
+    every other key, including a legacy `gheDomain` and unknown keys). The journal is created atomically and
+    removed on commit. (If step 2's device flow runs, section D's credential and `config.json` `gheDomain` writes
+    happen before step 6.)
+  - `credentials.json`: not rewritten by the migration itself (account names and canonical Base64/DPAPI values
+    stay byte-identical; a step-2 device flow writes the credential as section D specifies). The migration does
+    not invent a hostname; it uses the one active stored account.
+  - `gheDomain`: a credential's `gheDomain` is the migrated account's effective GHE tenant (section D); migration
+    does not copy a config `gheDomain` onto the credential. When `credentials.json` already exists, the
+    credential's `gheDomain` is authoritative even when it is absent (then the account is public GitHub and the
+    config value is ignored, section D), and migration leaves the config key's value unchanged.
   - The legacy `config.json` `githubToken` key is never a token origin (0003 delta `legacy-config-token-migration`);
     migration does not touch it (the 0004 reader still strips/warns about it).
 - **Failure and rollback.** A journal/persist failure during `bootstrapRouting` rolls back both files to their
@@ -440,7 +467,32 @@ is 0019b's.)
       with only the updated field; an absent effective domain removes the `gheDomain` key (`token.ts:317-322`).
       Only an absent `--account` does this (`options.accountName === undefined`): `auth --account default` names a
       credential explicitly and writes only that credential, never `config.json` `gheDomain`.
-  - `check-usage` accepts config `gheDomain` and credential `gheDomain`; no new flag (`src/check-usage.ts`).
+  - **Legacy unnamed device-flow persistence (shared write point).** `setupGitHubToken` is the single write point
+    (`src/lib/token.ts:315,317-322`): every legacy device-flow persistence without an explicit account name
+    (`options.accountName === undefined`) writes the credential with the effective `gheDomain`
+    (`writeGitHubCredential(token, authStore.gheDomain, PATHS, undefined)`, `:315`) and also updates `config.json`
+    `gheDomain` through `ConfigFileStore` with `failOnReadError=false` (default, `writeConfigField('gheDomain',
+    authStore.gheDomain)`, `:317-322`): it creates `{}` when `config.json` is absent (with the `gheDomain` field,
+    or plain `{}` when there is no effective domain), removes the key when the effective domain is absent, and on
+    a malformed config warns `Could not read existing config.json: <reason>. Starting fresh.` and replaces the
+    file with only the updated field. What reaches it:
+    - legacy `start`'s no-credential device-flow origin (`src/start.ts:347` via `setupLegacyAccount` ->
+      `setupAuthTokens`, `token.ts:43-46`), including the migration's step-2 legacy setup (section C);
+    - legacy `start`'s stored-domain-change forced re-auth (`token.ts:224-235` -> `force: true` -> the same
+      write): it persists the new domain on the credential and in `config.json`, so a later `start` with the same
+      stored domain does not re-authenticate;
+    - legacy `start`'s `--ghe-domain`-only override branch (`start.ts:237-250`, section C): `setupLegacyAccount`
+      runs normally and reaches the same write; with a non-whitespace `--github-token`/`GHCP_GITHUB_TOKEN`
+      override `setupRuntimeOverrideTokens` (`start.ts:345-346`) writes nothing;
+    - `check-usage`'s device-flow origin (`src/check-usage.ts:33`, `setupGitHubToken()` with no options).
+    Existing ghcp saves `gheDomain: null` in the device-flow origin shared by `start` and `check-usage`
+    (`StartCommand.cs:542-556`, `CheckUsageCommand.cs:154-164`) and never touches `config.json`; writing the
+    credential `gheDomain` and the config `gheDomain` is a deliberate parity change (the credential `gheDomain`
+    is not optional). On a malformed `config.json` the 0004 reader first warns `Failed to parse config.json:
+    <reason>. Using defaults.` (`ConfigFileReader.cs:190-202`, matching `config.ts:188-190`), then the writer
+    warns `Could not read existing config.json: <reason>. Starting fresh.` and replaces the file.
+  - `check-usage` accepts config `gheDomain` and credential `gheDomain`; no new flag (`src/check-usage.ts`), and its
+    device-flow origin persists the credential and `config.json` `gheDomain` through the shared write point above.
   - `config.json` `gheDomain`: non-empty string accepted in every command (0004's refusals removed); empty string
     means no GHE; a wrong JSON type remains an ordinary invalid field (0004). An invalid non-empty value is
     normalized when URLs are built: `start`/`auth`/`check-usage` exit 1 with the `normalizeGheDomain` message.
@@ -450,7 +502,9 @@ is 0019b's.)
     `--ghe-domain` differs from the stored credential's domain, the cached GitHub token is not sent to the new
     host: `start` warns `GHE domain changed — cached token is for a different GitHub instance.
     Re-authenticating...` (`src/lib/token.ts:224-235`) and re-runs device flow (non-interactive -> 0003's exit 2
-    usage message). The warning never fires on `auth`: `auth` calls `setupGitHubToken` with `force: true`
+    usage message); the re-auth persists the new domain (credential and `config.json` `gheDomain`, above), so the
+    next start with the same stored domain does not re-authenticate. The warning never fires on `auth`: `auth`
+    calls `setupGitHubToken` with `force: true`
     (`src/auth.ts:53-60`, `src/lib/token.ts:224-227`), so it always authenticates anew without that warning.
 - **Per-account URL derivation and account type.**
   - For an account with `gheDomain` `d`: GitHub web base `https://d`, GitHub API base `https://api.d`; device flow
@@ -648,7 +702,7 @@ is 0019b's.)
 >   "/*/*/ConfigFileStore*/*" --report-trx --report-trx-filename base-config-store.trx --results-directory
 >   artifacts/0013b/base` exits 8 on `fa372972` (`Zero tests ran`, TRX `Counters/@total = 0` or no TRX); the same
 >   command on the head exits 0 with `@passed = 22`. `"/*/*/AccountManagementTransaction*/*"` likewise exits 8 there
->   and reaches 17 on the head; `"/*/*/AccountManagementMutation*/*"` reaches 11; `"/*/*/LegacyAccountMigration*/*"`
+>   and reaches 17 on the head; `"/*/*/AccountManagementMutation*/*"` reaches 9; `"/*/*/LegacyAccountMigration*/*"`
 >   reaches 6; `"/*/*/GheDomain*/*"` reaches 26; `"/*/*/OwnerOnlyCreateIfAbsent*/*"` and
 >   `"/*/*/ProcessLiveness*/*"` likewise exit 8 there and reach 3 each on the head;
 >   `"/*/*/AccountRegistryThresholds*/*"` reaches 1;
@@ -656,7 +710,7 @@ is 0019b's.)
 > - `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -- --treenode-filter
 >   "/*/*/AccountMigrationStart*/*" --report-trx --report-trx-filename base-migration.trx --results-directory
 >   artifacts/0013b/base` exits 8 on `fa372972` (`@total = 0`); the same command on the head exits 0 with
->   `@passed = 16`. `"/*/*/GheCommand*/*"` likewise reaches 20 on the head.
+>   `@passed = 16`. `"/*/*/GheCommand*/*"` likewise reaches 23 on the head.
 > - **JSON artifact red:** `dotnet fsi build.fsx smoke --json artifacts/0013b/base/smoke.json` on `fa372972`
 >   produces `{schema_version:1, rid, ok, checks:[{name,status,detail}]}` with **no** check named
 >   `Goal 0013b single-account migration and GHE rejection` or `Goal 0013b GHE auth stores normalized domain`; the
@@ -715,13 +769,13 @@ is 0019b's.)
    `self-test --filter cli.zero-match-filter` step and by `self-test --filter N --json`; it is not in the guards
    `selftest.json` (the guards run filters product-process cases out).
 3. **Filtered counts (R-COUNTS; each threshold equals the number of cases its row lists)** — the table
-   `probes/parse-count-thresholds.ts` parses (0013b total: Codec 91, Host 36):
+   `probes/parse-count-thresholds.ts` parses (0013b total: Codec 89, Host 39):
 
    | Class | Project | Threshold | Composition |
    |---|---|---|---|
    | `ConfigFileStoreTests` | `Ghcp.CodecTests` | 22 | two-space/LF/no-trailing-newline; key order + append new; update in place; absent removes; `{}` after last removal; unknown lexemes/escapes preserved; integer-like key order preserved; duplicate collapse first-position-last-value; canonical `accountRouting` order; update exception leaves file; missing file fresh (no warning); empty/whitespace/BOM-only fresh; malformed JSON with failOnReadError throws; non-object with failOnReadError throws; unreadable with failOnReadError throws; malformed without failOnReadError warns+fresh; BOM stripped/not rewritten; invalid UTF-8 replaced; depth > 1024 read error; concurrent updates serialized through a gated fake store (deterministic); owner-only store + failed write leaves old bytes; update receives raw stored value/null |
    | `AccountManagementTransactionTests` | `Ghcp.CodecTests` | 17 | begin snapshots existing files; begin snapshots absent; begin refuses existing journal untouched; commit removes journal/clears ownership; commit without journal message; commit refuses foreign journal; rollback restores exact text/removes journal; rollback deletes absent files; rollback without journal message; recover restores exited owner; recover refuses live owner untouched; recover refuses unknown liveness; recover accepts v1 journal; recover false without journal; invalid journal JSON unchanged; invalid journal schema unchanged; partial-restore failure idempotent retry |
-   | `AccountManagementMutationTests` | `Ghcp.CodecTests` | 11 | bootstrap: persists base localhost/dedicated hostname; already enabled 409; hostname equals base 400; persist failure rollback. rebase: applies local change preserving concurrent unrelated and stored base/default; conflict on touched hostname; routing write conflict 409 message. errors/install: unexpected wrapped 500 message; AccountManagementException propagates; failed mutation restores in-memory snapshot; migration installs routed table through configure after commit before binding |
+   | `AccountManagementMutationTests` | `Ghcp.CodecTests` | 9 | bootstrap: persists base localhost/dedicated hostname; persist failure rollback. rebase: applies local change preserving concurrent unrelated and stored base/default; conflict on touched hostname; routing write conflict 409 message. errors/install: unexpected wrapped 500 message; AccountManagementException propagates; failed mutation restores in-memory snapshot; migration installs routed table through configure after commit before binding |
    | `LegacyAccountMigrationTests` | `Ghcp.CodecTests` | 6 | prepare default account routing; prepare named account routing; prepare rejects zero/multiple accounts; prepare rejects incompatible account name; bootstrap persists accountRouting in journal + configures routed table; bootstrap failure rolls back config and exits 1 (no table installed) |
    | `GheDomainTests` | `Ghcp.CodecTests` | 26 | 18 `normalizeGheDomain` rows from `Fixtures/GitHubEnterpriseDomain/ghe-oracle.json` (company bare, https, https uppercase trailing slash, padded, http scheme, path+query, port, userinfo, ghe.com, github.com, evil suffix, trailing dot, empty, spaces, bad host parse, bücher delta, a%41 delta, [::1]) + 8 behavior cases: apply promotes individual to enterprise; apply keeps business/enterprise; apply override normalizes and empty clears; build public defaults; build company domain; build normalizes input; build rejects invalid with normalize message; build rejects empty/malformed |
    | `OwnerOnlyCreateIfAbsentTests` | `Ghcp.CodecTests` | 3 | creates an absent file with content, returns true and owner-only mode/DACL; existing file left byte-identical and returns false; two concurrent creates yield exactly one true and the winner's content |
@@ -730,13 +784,13 @@ is 0019b's.)
    | `AccountRegistryMutationPlanTests` | `Ghcp.CodecTests` | 1 | every planned mutation id unique, `caught`, red+green logs exist (early return only while `mutation-plan.json` is absent) |
    | `AccountRegistryProvenanceTests` | `Ghcp.CodecTests` | 1 | GHE fixture tree (`Fixtures/GitHubEnterpriseDomain`) claimed exactly once with matching sha256; probe manifests list goal+evidence inputs, pinned commit/clean; generator closure reaches pinned ghc-proxy src and parser declares mdast/GFM inputs; then the two 0013b smoke check names are `pass` in `artifacts/smoke.json`/`GHCP_SMOKE_RESULTS` (the smoke assertion is last; early return only while that artifact is absent after every other assertion passed) |
    | `AccountMigrationStartTests` | `Ghcp.HostTests` | 16 | single account migrates+writes accountRouting; preserves other config keys+credential bytes; uses active account name+credential gheDomain; device-flow then migration writes default routing; multi-account warns+stays legacy; incompatible name warns+stays legacy; github-token flag skips migration with the exact warning; github-token env skips migration with the exact warning; ghe flag skips migration with the exact warning (including empty `--ghe-domain ""`); empty/whitespace github-token does not skip migration; migration persistence failure exits 1+rolls back; startup recovers unfinished journal before config; refuses live-owner journal; recovers dead-owner journal then migrates; migrated single account serves loopback/base/dedicated; routing+ghe flag ghc-proxy message |
-   | `GheCommandTests` | `Ghcp.HostTests` | 20 | start `--ghe-domain` derives URLs; start with `--github-token` uses config `gheDomain` over stored credential; start empty flag clears configured domain; GHE promotes individual to enterprise and keeps business; `--github-token`+`--ghe-domain` allowed without routing; auth account domain beside credential; auth without account writes config gheDomain; auth without account on absent config.json creates `{}` when no effective domain (no GHE); auth without account on malformed config.json warns `Could not read existing config.json: <reason>. Starting fresh.` and replaces it with only gheDomain; auth `--account default` writes credential only; auth empty clears stored domain+config; check-usage credential domain over config; legacy start/auth/check-usage credential without gheDomain plus config gheDomain gives public GitHub; check-usage config domain without credential; invalid `--ghe-domain` flag exits 2 with message; invalid config `gheDomain` exits 1 for start/auth/check-usage; start stored domain change reauthenticates with warning; non-interactive stored domain change exits 2; routed account uses credential domain and ignores config gheDomain; routed invalid credential domain fails start |
+   | `GheCommandTests` | `Ghcp.HostTests` | 23 | start `--ghe-domain` derives URLs; start with `--github-token` uses config `gheDomain` over stored credential; start empty flag clears configured domain; start device flow with config `gheDomain` persists credential `gheDomain` and `config.json` `gheDomain`; GHE promotes individual to enterprise and keeps business; `--github-token`+`--ghe-domain` allowed without routing; auth account domain beside credential; auth without account writes config gheDomain; auth without account on absent config.json creates `{}` when no effective domain (no GHE); auth without account on malformed config.json warns `Failed to parse config.json: <reason>. Using defaults.` then `Could not read existing config.json: <reason>. Starting fresh.` and replaces it with only gheDomain; auth `--account default` writes credential only; auth empty clears stored domain+config; check-usage credential domain over config; check-usage device flow persists credential `gheDomain` and `config.json` `gheDomain`; legacy start/auth/check-usage credential without gheDomain plus config gheDomain gives public GitHub; check-usage config domain without credential; invalid `--ghe-domain` flag exits 2 with message; invalid config `gheDomain` exits 1 for start/auth/check-usage; start stored domain change reauthenticates with warning; start stored domain change re-auth persists the new domain (no second re-auth); non-interactive stored domain change exits 2; routed account uses credential domain and ignores config gheDomain; routed invalid credential domain fails start |
 
    **AOT parity.** The CodecTests `@total` and `@passed` from the JIT TRX equal those from the TRX the AOT
    executable writes under `test --aot`, on every tier-1 RID the matrix runs. All suites above are
    platform-neutral (no Windows-only test methods); `OwnerOnlyCreateIfAbsentTests` and `ProcessLivenessTests`
    run the current RID's real implementation, every other Codec suite is platform-neutral, and both migration/GHE
-   suites are HostTests. Codec total 91; Host total 36.
+   suites are HostTests. Codec total 89; Host total 39.
 4. **Behavior checks behind the counts.**
    - Transaction tests drive a fake `IOwnerOnlyFileStore` with scripted failures at each write/delete step and a
      fake `IProcessLiveness`; they assert exact bytes restored (including BOM and trailing newline of
@@ -760,21 +814,24 @@ is 0019b's.)
      `https://company.ghe.com/...` when no override; override wins when configured), auth persistence,
      `--ghe-domain ""` clearing, `auth --account default` writing only the credential, credential-first domain
      precedence (credential without `gheDomain` plus config `gheDomain` gives public GitHub; `--github-token`
-     legacy start uses config `gheDomain`), and the stored-domain-change warning/re-auth on `start` only.
+     legacy start uses config `gheDomain`), the stored-domain-change warning/re-auth on `start` only, legacy
+     unnamed device-flow persistence on `start` (origin and re-auth) and `check-usage` writing credential
+     `gheDomain` and `config.json` `gheDomain` (including the config-only `gheDomain` origin at `start`), and the
+     malformed-config reader warning followed by the writer warning.
    - `ConfigFileStore` tests assert exact output bytes (not parsed equality) for indent, no trailing newline, key
      order, escapes/lexemes, duplicate collapse, `{}` on last removal, and unchanged file bytes on every error
      path; the concurrency test holds the first update's write behind a gated fake store until the second update
      is queued, releases it, and asserts both fields survive with no lost write.
    - Hostname selection/421 and per-account isolation behavior are 0013a's; 0013b's migration start tests assert
      the migrated routing serves loopback/base/dedicated with the existing 421 behavior.
-5. **Test quality (binding).** One mutation id per right-hand-column entry below, 20 in total, all `caught`
+5. **Test quality (binding).** One mutation id per right-hand-column entry below, 21 in total, all `caught`
    (no `not run` row: every target is under `src/`/`tests/`, the only roots `EvidenceResults.mutationPathAllowed`
-   admits). Ids are `t01`-`t05`, `m01`-`m04`, `g01`-`g05`, `c01`-`c06`.
+   admits). Ids are `t01`-`t05`, `m01`-`m05`, `g01`-`g05`, `c01`-`c06`.
 
    | Area | Proof tests (inputs) | Mutation each must catch |
    |---|---|---|
    | Transaction and journal rollback | `AccountManagementTransactionTests` begin/commit/rollback/recover/fault cases; `AccountManagementMutationTests` rollback/failure cases | **t01** skip restoring the credentials snapshot in recovery/rollback; **t02** overwrite an existing journal instead of create-if-absent in `begin`; **t03** skip the ownership check in `commit`; **t04** skip `IProcessLiveness` in `recover` (allow live-owner recovery); **t05** swallow a rollback failure instead of throwing the recovery message |
-   | Legacy migration | `LegacyAccountMigrationTests` prepare/bootstrap; `AccountMigrationStartTests` migration/warning/rollback cases | **m01** accept a multi-account store in `prepareLegacySingleAccountRoutingMigration`; **m02** set the migrated dedicated hostname to `default.localhost` instead of `default-account.localhost`; **m03** use the first sorted account instead of `activeAccount` as the migrated default; **m04** run migration when `--github-token`/`GHCP_GITHUB_TOKEN`/`--ghe-domain` is present |
+   | Legacy migration | `LegacyAccountMigrationTests` prepare/bootstrap; `AccountMigrationStartTests` migration/warning/rollback cases | **m01** accept a multi-account store in `prepareLegacySingleAccountRoutingMigration`; **m02** set the migrated dedicated hostname to `default.localhost` instead of `default-account.localhost`; **m03** use the first sorted account instead of `activeAccount` as the migrated default; **m04** run migration when `--github-token`/`GHCP_GITHUB_TOKEN`/`--ghe-domain` is present; **m05** catch and continue after a bootstrap persistence failure instead of rolling back and failing startup |
    | GHE derivation and rejection | `GheDomainTests` normalize/apply/build cases; `GheCommandTests` rejection/derivation/persistence cases | **g01** drop the `domain == "ghe.com"` guard (accept bare `ghe.com`); **g02** derive `https://<domain>` as the API base instead of `https://api.<domain>`; **g03** omit individual->enterprise promotion in `applyGheDomain`; **g04** remove the `--ghe-domain`+`accountRouting` rejection; **g05** drop the ASCII fallback so a non-ASCII host is punycoded instead of rejected |
    | `ConfigFileStore` semantics | `ConfigFileStoreTests` exact-byte/order/error/gated-concurrency cases | **c01** append a trailing newline to the written config; **c02** append new keys at the start or reorder existing keys; **c03** write `null` for an absent update instead of removing the key; **c04** ignore `failOnReadError` and start fresh on every read error; **c05** re-serialize unknown top-level values through `JsonNode`/`JsJsonWriter`, normalizing lexemes/escapes; **c06** remove the per-path in-process write gate so concurrent updates lose writes |
 
@@ -802,8 +859,7 @@ is 0019b's.)
      outputs under `artifacts/0013b/base/` (TRX for the exit-8 commands and `smoke.json`), `mutations/`, and
      `probes/` with its manifests and extracted JSON. The base-red smoke artifact is cited with the check-name
      assertion; the base TRX commands record exit 8 / `@total = 0`.
-     The moved `failed publish republishes previous` row and its mutation `m05` belong to 0016's evidence plan,
-     not 0013b's.
+     The moved `failed publish republishes previous` row belongs to 0016's evidence plan, not 0013b's.
    - Design edits of the implementation PR are committed before the evidence-only commits; no pass condition is
      satisfied by a docs-only commit.
    - **Merge.** Squash title `feat: Goal 0013b Account registry, legacy migration and GHE Cloud (#N)`;
@@ -812,11 +868,17 @@ is 0019b's.)
 7. **Constraints that must hold.** Legacy single-account behavior without `accountRouting`/`gheDomain` stays
    byte-identical (same origin precedence, banner, routes, smoke checks, 0001-0019a behavior) except the migrated
    single-account routing converting the store at startup as section C specifies, the banner URL using `localhost`,
-   and `auth` without `--account` always writing `config.json` `gheDomain` through `ConfigFileStore`
-   (`token.ts:317-322`, `failOnReadError=false`): it creates `{}` when `config.json` is absent (even with no GHE)
-   and warns `Could not read existing config.json: <reason>. Starting fresh.` and replaces a malformed
-   `config.json`; the covering `GheCommandTests` rows are the absent-file/no-GHE and malformed-config
-   warn-and-replace cases. Every existing smoke/unit/fixture result stays green or is updated only where this goal
+   and the legacy unnamed device-flow persistence: `auth` without `--account`, `start`'s device-flow origin and
+   stored-domain-change re-auth, and `check-usage`'s device-flow origin always write the credential with the
+   effective `gheDomain` and write `config.json` `gheDomain` through `ConfigFileStore`
+   (`token.ts:315,317-322`, `failOnReadError=false`). They create `{}` when `config.json` is absent (even with no
+   GHE), remove the key when the effective domain is absent, warn `Could not read existing config.json: <reason>.
+   Starting fresh.` and replace a malformed `config.json` (after the 0004 reader's own `Failed to parse
+   config.json: <reason>. Using defaults.`, `ConfigFileReader.cs:190-202`); the covering `GheCommandTests` rows
+   are the `auth` absent-file/no-GHE and malformed-config rows and the `start`/`check-usage` device-flow
+   persistence rows. Existing ghcp saved `gheDomain: null` and never touched `config.json`
+   (`StartCommand.cs:542-556`, `CheckUsageCommand.cs:154-164`); this is a deliberate parity change. Every existing
+   smoke/unit/fixture result stays green or is updated only where this goal
    replaces a 0013b refusal pin (listed in Starting point). No second account-name/hostname normalizer; no second config
    reader/writer; no new HTTP routes; no `OperatingSystem.Is*` outside `Platform/`; no new package; `StartCommand`'s
    migration orchestration lives in the `AccountRegistry` slice and the smoke checks in the new
@@ -841,12 +903,12 @@ is 0019b's.)
    | Work | Hours |
    |---|---|
    | A. `ConfigFileStore` writer (lexeme/order preservation, exact bytes, error paths, snapshot, deterministic gate) + 22 cases | 1.5 |
-   | B. `GitHubEnterpriseDomain` slice + `start`/`auth`/`check-usage` GHE precedence, persistence, domain-change re-auth on `start` + 26 Codec + 20 Host cases | 3.0 |
+   | B. `GitHubEnterpriseDomain` slice + `start`/`auth`/`check-usage` GHE precedence, persistence, domain-change re-auth on `start` + 26 Codec + 23 Host cases | 3.0 |
    | C. `AccountManagementTransaction` journal, recovery, `IProcessLiveness`, `IOwnerOnlyFileStore` if-absent + Platform seam suites (6 cases) + 17 cases | 2.25 |
-   | D. `AccountRegistry` bootstrap/rebase/errors/configure install + `LegacyAccountMigration` + 11+6 Codec + 16 Host cases | 2.0 |
+   | D. `AccountRegistry` bootstrap/rebase/errors/configure install + `LegacyAccountMigration` + 9+6 Codec + 16 Host cases | 2.0 |
    | E. Probes/GHE oracle/fixtures, 3 evidence tests, count thresholds, import regression/schema compatibility | 1.0 |
    | F. Smoke cases (new `.harness/SmokeAccountRegistry.fs`), `ci.yml` step, timeout-policy/test list edits, design docs, gate/AOT, evidence assembly | 0.5 |
-   | G. 20 mutation ids (`t*`, `m01`-`m04`, `g*`, `c01`-`c06`) with red/green TRX logs | 0.75 |
+   | G. 21 mutation ids (`t*`, `m01`-`m05`, `g*`, `c01`-`c06`) with red/green TRX logs | 0.75 |
    | **Total** | **11.0** |
 
 ## Out of scope
@@ -855,7 +917,9 @@ is 0019b's.)
   mutations, `GetSnapshot()` (sorted with `StringComparer.InvariantCulture` like `manager.ts:196-202`'s
   `localeCompare`; active-account replacement after a remove sorts with `StringComparer.Ordinal`, matching
   `credentials.ts:182`'s code-unit `.sort()`), their 409/404/400/500 messages, the `GitHubTokenStore` create-only
-  and remove-account operations, and the 27 moved `AccountManagementMutationTests` cases are 0016's. The
+  and remove-account operations, the dashboard `POST .../accounts/bootstrap` route and its guard branches/rows
+  (`parseHostname` 400, already-enabled 409, hostname-equals-base 400), the mutation serialization queue and the
+  in-journal table publish/republish are 0016's (31 `DashboardAccountMutationTests` cases). The
   device-auth add-account session orchestration (ghc-proxy
   `AccountManager.beginAddAccount`/`completeAuthenticationSession`) is 0016 as well. 0013b adds no HTTP route.
 - M365 goals 0019/0019a/0019b, `--upstream m365`, `--msc-auth-account`, `m365.*` binding, the M365 target runtime
@@ -878,22 +942,33 @@ non-`Done` cell.
 
 - **security.md**: owner-only `0600`/DACL journal `account-management-transaction.json` created atomically if
   absent, recovered at `start` before config, live/unknown owner refused, invalid journal fails closed; `gheDomain`
-  per-credential storage and base-URL override precedence; `auth` without `--account` always writes `config.json`
-  `gheDomain` (`token.ts:317-322`, `failOnReadError=false`), creating `{}` when the file is absent and warning +
-  replacing a malformed file. (Token origins, 421 and routed `--show-token` are 0013a.)
+  per-credential storage and base-URL override precedence; every legacy unnamed device-flow persistence (`auth`
+  without `--account`, `start` origin and stored-domain-change re-auth, `check-usage` origin) writes the credential
+  `gheDomain` and `config.json` `gheDomain` through `ConfigFileStore` (`token.ts:315,317-322`,
+  `failOnReadError=false`), creating `{}` when the file is absent, removing the key when the domain is absent, and
+  warning + replacing a malformed file (the reader's `Failed to parse config.json: <reason>. Using defaults.` then
+  the writer's `Could not read existing config.json: <reason>. Starting fresh.`). (Token origins, 421 and routed
+  `--show-token` are 0013a.)
 - **parity-matrix.md**:
   - rows: GHE Cloud domain (`--ghe-domain`/`--ghe`, `gheDomain`, per-account credentials, `start`/`auth` flags)
     → 0013b; account management transaction/journal + legacy single-account migration → 0013b; `config.json` row
     (writer landed, unknown keys preserved, `gheDomain` now applied and its refusal removed, `accountRouting`
     applied by 0013a, `m365` merge 0019b) → `0004 (reader), 0004c (upstream trust), 0013a (routing), 0013b
-    (writer, gheDomain; `auth` without `--account` writes `gheDomain` through it, creating `{}` when absent and
-    warning + replacing malformed content), 0019b (m365 merge)`; `start`
-    flags row (`--ghe-domain/--ghe` 0013b, `--upstream m365`/`--msc-auth-account` 0019b) → `0013b, 0019b`; `auth`
-    row (`--ghe-domain`/`--ghe`, and the `config.json` `gheDomain` write without `--account`);
+    (writer, gheDomain; `auth` without `--account`, `start`'s device-flow origin and domain-change re-auth, and
+    `check-usage`'s device-flow origin write the credential `gheDomain` and `config.json` `gheDomain` through it,
+    creating `{}`
+    when absent and warning + replacing malformed content), 0019b (m365 merge)`; `start`
+    flags row (`--ghe-domain/--ghe` 0013b, including legacy `start` device-flow and domain-change-re-auth
+    persistence of credential + config `gheDomain`; `--upstream m365`/`--msc-auth-account` 0019b) →
+    `0013b, 0019b`; `auth` row (`--ghe-domain`/`--ghe`, and the credential + `config.json` `gheDomain` write
+    without `--account`); `check-usage` row (GHE `gheDomain` acceptance; device-flow origin persists credential +
+    config `gheDomain`) → `0004b, 0013b`;
     `import-ghc-proxy` row (copies `accountRouting`/`gheDomain` unchanged) → 0013b;
-    dashboard account API row `0016 (API, add/remove/default mutations, registry snapshot, credential
-    create/remove on the 0013b transaction)`; account management row adds
-    `0016 (registry mutations/snapshot, in-journal publish/republish)`.
+    dashboard account API row `0016 (API, dashboard bootstrap route and its guards, add/remove/default mutations,
+    mutation serialization queue, registry snapshot, credential create/remove on the 0013b transaction)`;
+    account management row adds
+    `0016 (dashboard bootstrap guards, mutation serialization queue, registry mutations/snapshot, in-journal
+    publish/republish)`.
   - deltas: new `config-write-lexemes` (none) and `ghe-base-url-override` (none) here; `config-m365-merge` (none)
     is 0019b's; extend `routing-idna-ascii` to GHE
     hostname normalization (`bücher.ghe.com`, `a%41.ghe.com`); note `cli-usage-exit` covers invalid `--ghe-domain`
@@ -956,3 +1031,22 @@ non-`Done` cell.
   0016. Recorded `auth`'s unconditional `config.json` `gheDomain` write as a legacy-behavior exception with two
   `GheCommandTests` rows. Counts are now 91 Codec + 36 Host = 127 (0013a 29 + 35 = 64; total 191); mutations 20;
   honest estimate 11.0 h.
+- **r5 (2026-12-26, contract-lane fix round 4 after review of `ae68f53c`).** Applied P1-B: every legacy unnamed
+  device-flow persistence — `start`'s device-flow origin and stored-domain-change re-auth, `check-usage`'s
+  device-flow origin, `auth` without `--account`, and `start`'s `--ghe-domain`-only override branch — writes the
+  credential with the effective `gheDomain` and `config.json` `gheDomain` through `ConfigFileStore`
+  (`failOnReadError=false`, `token.ts:315,317-322`), a deliberate parity change from ghcp's `gheDomain: null` /
+  no config write (`StartCommand.cs:542-556`, `CheckUsageCommand.cs:154-164`); stated in section D, section C's
+  override branch and migration notes, constraint 7, the security/parity edit bullets, and three added
+  `GheCommandTests` rows (the malformed-config row now asserts the reader warning then the writer warning).
+  Applied P2-A: restored `m05` ("catch and continue after a bootstrap persistence failure instead of rolling back
+  and failing startup"), 21 mutation ids; deleted the bogus `m05` moved sentence; 0016's republish mutation is new
+  id `d01`. Applied P2-C Option A: moved the two bootstrap guard rows (`already enabled 409`, `hostname equals
+  base 400`) and the three `bootstrapRouting` guards (`parseHostname` 400, already-enabled 409,
+  hostname-equals-base 400) to 0016 with the dashboard `POST .../accounts/bootstrap` route;
+  `AccountManagementMutationTests` 11 -> 9. P3: 0013b does not port the mutation serialization queue (0016 owns
+  it with the concurrent mutations); corrected the `ConfigFileStore` slice-map citation to `:140`; 0016's dead
+  `disableAccountRouting()`
+  requirement replaced (that branch is only in the startup-failure path, which exits); malformed-config row asserts
+  both warnings. Counts are now 89 Codec + 39 Host = 128 (0013a 29 + 35 = 64; total 118 Codec + 74 Host = 192);
+  mutations 21; honest estimate 11.0 h.

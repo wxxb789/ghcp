@@ -35,17 +35,27 @@ operations; expect to split it into separate goals under the 12 h ceiling before
    - CORS is loopback-only.
    - Account API mutations (`AccountRegistry.addAccount` / `removeAccount` / `setDefaultAccount`, moved from
      0013b by the P2-1 owner ruling) and the dashboard `POST .../accounts/bootstrap` route
-     (`src/routes/dashboard/route.ts:301`) run through the 0013b transaction/journal. They own the runtime-table
-     publish/republish semantics: in-journal publish publishes the new runtime table before the journal commits and
-     republishes the previous committed table on failure (`manager.ts:754-794`, `republishCommittedTable`
-     `:786-794`); while routing has not been enabled yet (a bootstrap mutation), the previous committed table is
-     the unrouted legacy table (`manager.ts:788-792`), so 0016 provides the table operation that restores it
-     (0013a does not port `disableRouting()`). Their 409/404/400/500 messages, the registry snapshot
-     `GetSnapshot()` (sorted by name with `StringComparer.InvariantCulture`, matching ghc-proxy
-     `manager.ts:196-202`'s `localeCompare`), and the `GitHubTokenStore` create-only and remove-account operations
-     (including the `credentials.json at <path> ... . The file was left unchanged.` messages) land here.
-     Active-account replacement picks the first remaining account name sorted with `StringComparer.Ordinal`
-     (code-unit order, matching `credentials.ts:182`'s `.sort()`).
+     (`src/routes/dashboard/route.ts:296-305`) run through the 0013b transaction/journal. The dashboard bootstrap
+     route is the only caller with guards: it parses the hostname (400 `Invalid account hostname.`,
+     `manager.ts:240-246`) and the manager defaults `routingEnabled = true` (`manager.ts:178`), so the
+     already-enabled 409 `Named-account routing is already enabled.` is reachable; the hostname-equals-base 400
+     `A dedicated account hostname must differ from the base hostname.` follows the enabled check and is
+     unreachable at runtime in ghc-proxy (it stays in the same ported guard). These dashboard-only branches move
+     here from 0013b (whose startup caller passes the constant `"default-account.localhost"` on the
+     routing-disabled legacy state, `start.ts:413-421`). They own the runtime-table publish/republish semantics:
+     in-journal publish publishes the new runtime table before the journal commits and republishes the previous
+     committed table on failure (`manager.ts:754-794`, `republishCommittedTable` `:786-794`).
+     `republishCommittedTable`'s `disableAccountRouting()` branch (`manager.ts:788-793`) is reachable only in the
+     startup-failure path, which exits 1; 0016 does not port `disableAccountRouting()` and always republishes
+     `this.routing`/`this.runtimes` (0013a does not port `disableRouting()` either). The mutation serialization
+     queue (`runMutation`/`mutationTail`, `manager.ts:802-806`, one mutation at a time in arrival order) lands
+     here with the concurrent dashboard mutations; 0013b has a single startup caller and does not port it. Their
+     409/404/400/500 messages, the registry snapshot `GetSnapshot()` (sorted by name with
+     `StringComparer.InvariantCulture`, matching ghc-proxy `manager.ts:196-202`'s `localeCompare`), and the
+     `GitHubTokenStore` create-only and remove-account operations (including the `credentials.json at <path> ...
+     . The file was left unchanged.` messages) land here. Active-account replacement picks the first remaining
+     account name sorted with `StringComparer.Ordinal` (code-unit order, matching `credentials.ts:182`'s
+     `.sort()`).
    - The moved registry-mutation cases land in a distinct 0016 class `DashboardAccountMutationTests` (it does not
      start with `AccountManagementMutation`, so the trx-counts `classPattern` prefix rule cannot collide with
      0013b's class): the 27 add/remove/default rows from 0013b's old `AccountManagementMutationTests` (add: persists
@@ -57,9 +67,11 @@ operations; expect to split it into separate goals under the 12 h ceiling before
      replacement first sorted; default account 409; only account 409; missing 404; refresh cleanup stopped after
      commit. default: persists+publishes; same default no-op; missing 404; routing disabled 409), plus the moved
      `rebase: drops removed target hostnames` row (the `removedTargets` branch of `rebaseAccountRoutingUpdate`,
-     `account-routing.ts:130-140`, reachable only from these remove/default mutations that pass `previous`) and
-     `errors/publish: failed publish republishes previous` (29 cases in the class). Mutation **m05** (moved from
-     0013b with the republish code and test row) skips republishing the previous committed table after a failed
+     `account-routing.ts:130-140`, reachable only from these remove/default mutations that pass `previous`), the
+     moved `errors/publish: failed publish republishes previous` row, and the two moved bootstrap guard rows
+     (`bootstrap: already enabled 409`, `bootstrap: hostname equals base 400`) (31 cases in the class); the
+     arrival-order serialization of concurrent mutations (`runMutation`) is exercised by the concurrent dashboard
+     mutation cases. Mutation **d01** (new in 0016) skips republishing the previous committed table after a failed
      in-journal publish, leaving the new table live. The rebase `previous` default and bootstrap-reachable branch
      stay in 0013b; 0016 adds the `previous`-carrying mutations and the `removedTargets` branch.
    - Deferred from 0013a and verified here, where the production callers exist: in-flight requests keep their
@@ -76,5 +88,5 @@ operations; expect to split it into separate goals under the 12 h ceiling before
 3. **Failure control.** Recording must stay allocation-light. A regression is fixed, not waived.
 4. **Out of scope.** Svelte views (0017-0018); M365 routes (0019b).
 5. **Evidence plan.** A projection -> test table; the `DashboardAccountMutationTests` rows above with mutation
-   `m05` (failed in-journal publish republish) red/green logs; redaction evidence; compare output.
+   `d01` (failed in-journal publish republish) red/green logs; redaction evidence; compare output.
 6. **Mergeable alone.** Yes (API usable with curl).
