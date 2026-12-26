@@ -1,7 +1,7 @@
 # 0016b - Dashboard account API, account mutations and device auth
 
-Status: Ready (2026-12-27, contract lane r1; split from former 0016 under the 12 h ceiling with no waiver: 0016a
-~11.5 h, 0016b ~10.5 h, 0016c ~4.5 h; combined ~26.5 h, band 24-29 h)
+Status: Ready (2026-12-27, contract lane r2; split from former 0016 under the 12 h ceiling with no waiver: 0016a
+~11.75 h, 0016b ~10.75 h, 0016c ~4.5 h; combined ~27.0 h, band 24-29 h)
 
 Prerequisite: **0016a merged** (`0016a-observability-dashboard-api`), which itself requires 0013a (`66f342b1`, PR
 #38), 0013b (`039b0e2f`, PR #41), 0012 (`28eb2963`, PR #22), 0009 (`fa372972`, PR #34), 0010a (`2de43cb9`, PR #39),
@@ -13,7 +13,8 @@ fixes 2026-12-27). 0016a owns the request observability store, correlation, loop
 guard/base headers, quota cache, monitor GETs (`overview`, `requests`, `models`, `behavior`), the read-only account
 snapshot/accessor (and routed-start registry construction/attachment), and the catalog/usage fields those
 projections read. 0016b owns the **account mutation surface**: `AccountRegistry`
-`addAccount`/`removeAccount`/`setDefaultAccount` and the guard-only `bootstrapAccountRouting` path with the 0013b
+`addAccount`/`removeAccount`/`setDefaultAccount` and `bootstrapAccountRouting` (guard prefix then delegate to 0013b's
+unchanged `BootstrapRoutingAsync`) with the 0013b
 transaction/journal and in-journal publish/republish (`d01`), the mutation serialization queue, `GitHubTokenStore`
 create-only/remove-account operations, device-auth add-account session orchestration (32-session cap, shutdown), the
 account API routes (`GET/POST /dashboard/api/accounts`, `POST /dashboard/api/accounts/bootstrap`,
@@ -22,8 +23,8 @@ the mutation half of the dashboard content-type guard, and the deferred 0013a mu
 `POST /dashboard/api/refresh`/`DashboardMetadataRefresher` and the contract export (`DashboardContract`,
 `tools/Ghcp.ContractExport`, `ui-contract`, `contract/dashboard/*.schema.json`). 0016b depends on 0016a only; it has
 no dependency on 0016c and must land after 0016a. All three contracts are <= 12 h without dead code, a temporary pin
-or thinned rows (see Size); no owner waiver is required. Case split (new, exact): 0016a **89 Codec + 61 Host = 150**;
-0016b **52 Codec + 27 Host = 79**; 0016c **21 Codec + 4 Host = 25**; series **162 Codec + 92 Host = 254**, 33
+or thinned rows (see Size); no owner waiver is required. Case split (new, exact): 0016a **89 Codec + 62 Host = 151**;
+0016b **53 Codec + 27 Host = 80**; 0016c **21 Codec + 4 Host = 25**; series **163 Codec + 93 Host = 256**, 33
 mutations, 6 smoke checks.
 
 **Pinned reference.** ghc-proxy at `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f` (clean checkout at
@@ -83,7 +84,7 @@ against a routingEnabled:false registry; the startup migration keeps 0013b's aft
   error for every shutdown path, including a session completing after stop and every mutation asserted before/inside
   the queue; no 409 fallback);
   `getAccountSnapshot` (`:192-206`, sorted `localeCompare`), `getRoutingSummary` (`:208-214`),
-  `bootstrapAccountRouting` (`:218-246`; parse hostname, `assertRunning`, serialized, already-enabled 409
+  `bootstrapAccountRouting` (`:218-246`; `assertRunning` before parse hostname, parse hostname, serialized, already-enabled 409
   `Named-account routing is already enabled.`, hostname-equals-base 400, persistRouting in-journal failure
   `Could not enable named-account routing.`, sets `routingEnabled = true` after commit); `beginAddAccount`/
   `getAuthenticationSession`/`waitForAuthentication` (`:249-270`), `setDefaultAccount` (`:272-305`: routing-disabled
@@ -193,12 +194,16 @@ against a routingEnabled:false registry; the startup migration keeps 0013b's aft
     parse account name (`AccountName` rules), hostname (`WhatwgHostname` + `AccountRoutingSchema` rules), GHE
     domain (`GheDomainNormalizer`), reserved m365 checks, routing-enabled checks, duplicate/hostname/base checks,
     missing/same-default no-op, last/default removal checks with exact reference messages/statuses (reference map).
-    `BootstrapAccountRoutingAsync` keeps the reference guard order (parse hostname 400 `Invalid account hostname.`,
-    assertRunning, already-enabled 409 `Named-account routing is already enabled.`, hostname-equals-base 400
-    `A dedicated account hostname must differ from the base hostname.`); the route is reachable only on a routed
-    process (already-enabled 409) or detached/legacy-unmigrated (409 unavailable), and the two guard rows are
-    exercised at Codec level against a direct registry with `routingEnabled` true/false. 0013b's startup bootstrap
-    path (after-commit `Configure`) is untouched; 0016b does not add a dashboard bootstrap success body.
+    `BootstrapAccountRoutingAsync` keeps the reference guard order (`assertRunning` first, then parse hostname 400
+    `Invalid account hostname.`, then serialized `assertRunning`, already-enabled 409 `Named-account routing is
+    already enabled.`, hostname-equals-base 400 `A dedicated account hostname must differ from the base hostname.`);
+    after the guards it delegates the validated hostname to 0013b's unchanged `BootstrapRoutingAsync(hostname, table,
+    cancellationToken)` (journal persist + after-commit `Configure`, setting `routingEnabled = true`; no
+    dashboard-specific in-journal publish/republish). The route is reachable in production only on a routed process
+    (already-enabled 409) or detached/legacy-unmigrated (409 unavailable); Codec rows exercise the guard failures
+    and the post-guard delegation success against a direct registry with `routingEnabled` true/false. 0013b's
+    startup bootstrap path (after-commit `Configure`) and `BootstrapRoutingAsync` are untouched; 0016b does not add
+    a dashboard bootstrap success response body.
     - **Persistence:** each add/remove/default mutation begins an `AccountManagementTransaction` (0013b) over `ConfigFileStore` and
       `GitHubTokenStore`; writes credential (add), `accountRouting` via `RebaseAccountRoutingUpdate(previous,
       next)` with `WriteAccountRouting` conflict message 409 and `failOnReadError` semantics; invokes `applyRuntime`
@@ -219,11 +224,14 @@ against a routingEnabled:false registry; the startup migration keeps 0013b's aft
       `removedTargets`; non-touched hostnames and stored default/base preserved; conflicts kill. 0013b has the
       `previous` default and bootstrap branch; 0016b adds the `removedTargets` handling and the `previous`-carrying
       add/remove/default callers.
-    - **Bootstrap guards:** `BootstrapAccountRoutingAsync(hostname)` serialized, `assertRunning`, parse hostname
-      400 `Invalid account hostname.`, already-enabled 409 `Named-account routing is already enabled.`, hostname
-      equals base 400 `A dedicated account hostname must differ from the base hostname.`; no production caller
-      reaches a commit (no persistRouting success branch in this goal; Codec rows cover only the two guard
-      failures). The route handler calls the guard method and maps its `AccountManagementException`.
+    - **Bootstrap guards and post-guard tail:** `BootstrapAccountRoutingAsync(hostname)` calls `assertRunning`, then
+      parses the hostname (`Invalid account hostname.` / 400), then runs serially: `assertRunning`, already-enabled
+      409 `Named-account routing is already enabled.`, hostname-equals-base 400 `A dedicated account hostname must
+      differ from the base hostname.`; if those guards pass, it delegates to 0013b's unchanged
+      `BootstrapRoutingAsync(hostname, table, cancellationToken)` (journal persist, after-commit `Configure`, routing
+      enabled) — no dead/undefined tail and no new in-journal publish branch. Codec rows cover both guard failures
+      and delegation success (journal committed, after-commit `Configure`, `routingEnabled == true`). The route
+      handler calls the method and maps its `AccountManagementException`.
     - **GetSnapshot consumer:** 0016a's `GetSnapshot()`/`AccountRegistryAccessor` is used by routes/handlers; 0016b
       adds no new snapshot shape but ensures the snapshot reflects committed state only after commit for attached
       routed/migrated registries; detached legacy has no registry snapshot (monitor GETs use 0016a's legacy rule,
@@ -399,11 +407,11 @@ registered in `All.fsx`/`Ghcp.Harness.fsproj`; checks recorded by `dotnet fsi bu
 >   (including `MigrationInstallsRoutedTableThroughConfigureAfterCommit`, no rewrite); `LegacyAccountMigrationTests`
 >   stays 6; 0016a suites unchanged; 0009/0010a/0012 fixtures and frozen evidence untouched.
 >
-> **R-COUNTS table — 0016b total: Codec 52, Host 27 (79).**
+> **R-COUNTS table — 0016b total: Codec 53, Host 27 (80).**
 
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
-| `DashboardAccountMutationTests` | `Ghcp.CodecTests` | 31 | add: persists credential+routing in journal; publishes runtime table in journal; credential write failure rollback; routing write failure restores credential; commit failure rollback; rollback failure recovery message; existing account 409; existing hostname 409; base hostname 400; reserved m365 409; invalid name 400; invalid hostname 400; invalid GHE tenant 400; routing disabled 409. remove: persists credential+routing; credential write failure rollback; routing write failure restores credential; last account deletes credentials; active-account replacement first sorted; default account 409; only account 409; missing 404; refresh cleanup stopped after commit. default: persists+publishes; same default no-op; missing 404; routing disabled 409. recovery: rebase drops removed target hostnames; failed publish republishes previous; bootstrap already enabled 409; bootstrap hostname equals base 400 |
+| `DashboardAccountMutationTests` | `Ghcp.CodecTests` | 32 | add: persists credential+routing in journal; publishes runtime table in journal; credential write failure rollback; routing write failure restores credential; commit failure rollback; rollback failure recovery message; existing account 409; existing hostname 409; base hostname 400; reserved m365 409; invalid name 400; invalid hostname 400; invalid GHE tenant 400; routing disabled 409. remove: persists credential+routing; credential write failure rollback; routing write failure restores credential; last account deletes credentials; active-account replacement first sorted; default account 409; only account 409; missing 404; refresh cleanup stopped after commit. default: persists+publishes; same default no-op; missing 404; routing disabled 409. recovery: rebase drops removed target hostnames; failed publish republishes previous; bootstrap already enabled 409; bootstrap hostname equals base 400; bootstrap guards delegate to 0013b after-commit Configure (journal committed, routingEnabled true) |
 | `GitHubTokenStoreMutationTests` | `Ghcp.CodecTests` | 8 | create-only writes new credential preserving other accounts/active/unknown fields; create-only existing account error exact and file unchanged; empty/whitespace token refused exact unchanged; reserved m365 refused exact; gheDomain set/cleared + Base64 + 2-space LF trailing newline + owner-only; remove account deletes entry preserving survivors and active; remove active selects first remaining sorted code-unit; remove last deletes credentials file and missing active error leaves file unchanged |
 | `DashboardAccountSessionTests` | `Ghcp.CodecTests` | 10 | begin returns pending public session with authorization fields; completion success commits in journal/publishes/registers cleanup and succeeds; completion auth failure generic message and releases reservations; completion 409 conflict exposes conflict message; completion persistence failure stops refresh and fails; completion after stop stops refresh and rejects; 32 pending allowed and 33rd 429; completed sessions pruned before 429; begin flow failure 502 releases reservations; stop aborts pending, awaits settled/tail, cleans refresh map, rejects new begin |
 | `DashboardAccountThresholdsTests` | `Ghcp.CodecTests` | 1 | committed count thresholds equal parsed oracle (8 rows) |
@@ -434,7 +442,8 @@ test case.
      account registry mutations; they assert pending/succeeded/failed public shapes (no token/controller leaked),
      32/33 cap and pruning, reservation release on every path, serialization behind the mutation queue, stop/shutdown
      behavior. No fixed sleeps.
-   - Host rows use `RoutedHostApp`/`HostFixture` + loopback mock device-flow/copilot endpoints and `FakeTimeProvider`;
+   - Host rows use `RoutedHostApp` for attached-registry account API/mutation rows and `HostFixture` only for
+     detached legacy rows, plus loopback mock device-flow/copilot endpoints and `FakeTimeProvider`;
      they assert exact status/JSON/error message/base headers/redaction, `Host` selection before/after mutations,
      in-flight requests captured runtime via held mock gate, table identity via exposed test hooks, journal timing
      by failing the credential/routing write and observing refresh callback/cleanup, and shutdown. `MockUpstream`
@@ -482,15 +491,15 @@ test case.
    `.Persistence.cs`, and `DashboardAccountsHandler` schemas/errors into separate files); tests never leave loopback.
    Stop and report before code if the pinned reference checkout is not clean at `ee0b3d56`, the 0016a contract
    types/quota cache are absent or differ, or a named behavior cannot be tested without leaving loopback.
-8. **Size.** Honest estimate **10.5 h** (<= 12 h, no waiver; band 10-11.5 h). Component sum:
+8. **Size.** Honest estimate **10.75 h** (<= 12 h, no waiver; band 10-11.5 h). Component sum:
 
    | Work | Hours |
    |---|---|
-   | A. `AccountRegistry` add/remove/default/guard-only bootstrap, mutation queue, in-journal publish/republish/republish, rebase `removedTargets`, `GitHubTokenStore` create-only/remove ops + 39 Codec cases | 3.25 |
+   | A. `AccountRegistry` add/remove/default/bootstrap guard + 0013b delegate, mutation queue, in-journal publish/republish, rebase `removedTargets`, `GitHubTokenStore` create-only/remove ops + 40 Codec cases | 3.5 |
    | B. Device-auth `AccountAuthenticationOrchestrator` (32 cap, reservations, shutdown, refresh cleanups) + 10 Codec cases | 1.5 |
    | C. `DashboardAccounts` routes/handlers/strict schemas/error mapping, mutation Content-Type guard + 18 Host API cases + 9 deferred 0013a Host cases | 3.5 |
    | D. Probes/manifests/fixtures, 3 evidence tests, 14 mutation logs, 2 smoke checks (`SmokeDashboardAccounts.fs`), `ci.yml` step, pins, design docs, gate/AOT | 2.25 |
-   | **Total** | **10.5** |
+   | **Total** | **10.75** |
 
 ## Design-doc edits the implementation PR makes (same PR)
 
@@ -507,12 +516,25 @@ test case.
   strict schemas, orchestrator); rows:
   `DashboardAccounts -> AccountRegistry`, `DashboardAccounts -> DashboardOverview` (account health/quota cache),
   `DashboardAccounts -> DashboardAccessGuard` (response/error/base-header helpers).
+  `AccountRegistry -> GitHubEnterpriseDomain` (`GheDomainNormalizer` for GHE domain validation).
   `AccountRegistry -> GitHubTokenStore` already exists (now writes), `AccountRegistry -> GhcpConfiguration` exists,
   `AccountRegistry -> AccountRouting` through `Any -> AccountRouting`, `StartCommand -> AccountRegistry` exists.
   No `DashboardAccounts -> RequestActivity` row (dashboard excluded), no `DashboardAccounts -> GitHubDeviceFlow`
   edge (Hosting injects the flow/activate/load-model delegates); no mutual edges.
 - **`docs/design/harness-and-ci.md`**: note the 0016b capture step and `SmokeDashboardAccounts.fs`; `ui-contract`
   belongs to 0016c; no new guard, no new harness command in this goal.
+
+## Slice dependencies (0016b; add to `.harness/slice-dependencies.txt` and `slice-map.md`)
+
+- `DashboardAccounts -> AccountRegistry`
+- `DashboardAccounts -> DashboardOverview`
+- `DashboardAccounts -> DashboardAccessGuard`
+- `AccountRegistry -> GitHubEnterpriseDomain` (`GheDomainNormalizer`)
+- Existing rows reused: `AccountRegistry -> GitHubTokenStore`, `AccountRegistry -> GhcpConfiguration`,
+  `Any -> AccountRouting` (runtime/Whatwg/Dns), `StartCommand -> AccountRegistry`.
+- No `DashboardAccounts -> RequestActivity` (dashboard excluded); no `DashboardAccounts -> GitHubDeviceFlow` or
+  `DashboardAccounts -> CopilotTokenExchange` (Hosting injects the device-flow/activate/load-model delegates); no
+  mutual edges.
 
 ## Section H pins (every existing test/file this implementation edits, and why)
 
@@ -525,7 +547,8 @@ test case.
    signature gains mutation dependencies (0016b supplies them through the 0016a factory; no test assertions edited).
 3. **`src/Ghcp/Features/AccountRegistry/AccountRegistry.cs`** (and new partials `.Mutations.cs`/`.Persistence.cs`,
    each <= 800 lines): add the mutation methods/queue/publish/republish; keep `GetRoutingSummary`/`Compile` and
-   0013b's startup bootstrap path untouched (after-commit `Configure`); add `AccountManagementException`
+   0013b's startup bootstrap path untouched (after-commit `Configure`); `BootstrapAccountRoutingAsync` delegates
+   post-guard to the existing `BootstrapRoutingAsync` unchanged; add `AccountManagementException`
    status/message mapping source (existing type reused; no second exception type).
 4. **`src/Ghcp/Features/GitHubTokenStore/GitHubTokenStore.cs`** (+ new partial if needed): add create-only/
    remove-account operations and exact error messages; keep `SaveAccountAsync`/load/DPAPI envelope behavior and existing
@@ -555,9 +578,10 @@ test case.
 11. **`tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:19-47`**: add `DashboardAccountApiTests`,
     `DashboardAccountStartTests` (finite-timeout `OtherChangedTests`; tests inject `FakeTimeProvider` explicitly
     where needed).
-12. **`tests/Ghcp.HostTests/HostFixture.cs` and `RoutedHostApp.cs`**: add optional device-flow
-    script/refresh-cleanup hooks and attach a real registry through 0016a's factory (no table fallback; defaults keep
-    every existing caller unchanged); existing 0013a/0013b Host tests stay green; no test-only route.
+12. **`tests/Ghcp.HostTests/HostFixture.cs` and `RoutedHostApp.cs`**: `RoutedHostApp` attaches a real registry
+    through 0016a's factory (no table fallback); `HostFixture` remains the detached legacy single-account host and
+    gains only optional device-flow script/capture hooks (defaults keep every existing caller unchanged; legacy
+    projection/detached 409 rows use it). Existing 0013a/0013b Host tests stay green; no test-only route.
 13. **`.harness/NamingGuard.fs`**: no edit needed (`Fixtures/DashboardAccounts` mirrors the new slice); if any
     cross-slice fixture root is added, list it in `crossSliceFixtures` (`:245-253`) with the reason.
 14. **`.harness/Ghcp.Harness.fsproj` + `.harness/All.fsx` + `.harness/Smoke.fs:685-691`**: add `SmokeDashboardAccounts.fs`
@@ -570,6 +594,12 @@ test case.
 
 ## Change log
 
+- **Activation r2 (2026-12-27, contract lane; r2 review fixes folded into this contract).** Defined
+  `BootstrapAccountRoutingAsync` post-guard tail as delegation to 0013b's unchanged `BootstrapRoutingAsync`
+  (after-commit `Configure`), corrected guard order (`assertRunning` before parseHostname), added Codec delegation
+  case (`DashboardAccountMutationTests` 31 -> 32); added final slice-dependency section including
+  `AccountRegistry -> GitHubEnterpriseDomain`; `RoutedHostApp` only attaches real registry, `HostFixture` stays
+  detached; Size 10.5 -> 10.75 h; counts 53 Codec + 27 Host (80).
 - **Activation r1 (2026-12-27, contract lane, base `039b0e2f`; r1 review fixes folded into this contract).**
   Removed contract export and
   refresh (to 0016c), removed unreachable bootstrap success/base-400 Host rows and StartCommand pin, kept 0013b

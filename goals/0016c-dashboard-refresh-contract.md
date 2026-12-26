@@ -1,7 +1,7 @@
 # 0016c - Dashboard metadata refresh and contract export
 
-Status: Ready (2026-12-27, contract lane; third contract split from former 0016 under the 12 h ceiling with no
-waiver: 0016a ~11.5 h, 0016b ~10.5 h, 0016c ~4.5 h; combined ~26.5 h, band 24-29 h after the r1 review re-cost;
+Status: Ready (2026-12-27, contract lane r2; third contract split from former 0016 under the 12 h ceiling with no
+waiver: 0016a ~11.75 h, 0016b ~10.75 h, 0016c ~4.5 h; combined ~27.0 h, band 24-29 h after the r1/r2 review re-cost;
 all three <= 12 h)
 
 Prerequisite: **0016a merged** and **0016b merged** (`0016a-observability-dashboard-api`,
@@ -15,12 +15,13 @@ the two remaining pieces: the registry-gated `POST /dashboard/api/refresh` metad
 account mutation/routing semantics and 0016a's quota cache/model projections) and the wire-contract export
 (`DashboardContract` slice, `tools/Ghcp.ContractExport`, `ui-contract`, `contract/dashboard/*.schema.json`), which
 needs every response type from both earlier halves. Ordering: **0016a -> 0016b -> 0016c**; 0017 consumes the monitor
-API from 0016a, the account API from 0016b, and the refresh API + generated schema snapshots from 0016c. Third split
-justification: with 0016a at ~11.5 h after moving refresh out, keeping refresh (~1.5 h) and contract export
+API from 0016a and the refresh API + generated schema snapshots from 0016c; 0018 consumes the account API from 0016b
+and the monitor/refresh APIs from 0016a/0016c (its 0017 prerequisite is transitively all three). Third split
+justification: with 0016a at ~11.75 h after moving refresh out, keeping refresh (~1.5 h) and contract export
 (~1.75 h) on 0016b would push it above 12 h (~12.75 h); a separate ~4.5 h contract goal keeps every goal <= 12 h
 with a clean seam (contract export follows all response types) and no dead code or thinned rows. Case totals:
-0016a **89 Codec + 61 Host = 150**, 0016b **52 Codec + 27 Host = 79**, 0016c **21 Codec + 4 Host = 25**; series
-**162 Codec + 92 Host = 254**, 33 mutations, 6 smoke checks.
+0016a **89 Codec + 62 Host = 151**, 0016b **53 Codec + 27 Host = 80**, 0016c **21 Codec + 4 Host = 25**; series
+**163 Codec + 93 Host = 256**, 33 mutations, 6 smoke checks.
 
 **Pinned reference.** ghc-proxy at `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f` (clean checkout at
 `Q:/.tools/temp/ghc-proxy-ee0b3d56`, verified 2026-12-26). Every rule, message and threshold below cites that commit.
@@ -39,8 +40,8 @@ dispatch — stop if their contract types or quota cache differ)
 - **No refresh route or refresher.** `GhcpEndpointMap.cs:10-23` maps no `/dashboard*` route on `039b0e2f`;
   after 0016a/0016b only the monitor GETs and account API routes exist. There is no `DashboardRefresh` slice,
   `DashboardMetadataRefresher`, metadata refresh request/response contract, identity-refresh delegate, or
-  `POST /dashboard/api/refresh` route. `DashboardQuotaCache` and `AccountRuntime` metadata fields exist from 0016a;
-  `AccountRegistryAccessor` and account API routes exist from 0016b.
+  `POST /dashboard/api/refresh` route. `DashboardQuotaCache`, `AccountRuntime` metadata fields and
+  `AccountRegistryAccessor` exist from 0016a; account API routes exist from 0016b.
 - **No contract export.** `tools/` has only `Ghcp.LoadClient` and `Ghcp.MockUpstream`; `contract/` does not exist;
   `.harness/UiContract.fs`/`ui-contract` do not exist; `docs/design/harness-and-ci.md:64` documents
   `ui-contract [--check]` as a planned command. The STJ dashboard contract types from 0016a/0016b are
@@ -48,8 +49,8 @@ dispatch — stop if their contract types or quota cache differ)
 - **Guard/refresh relevant pins after 0016a/0016b.** `DashboardAccessGuard` from 0016a performs peer/hostname/
   `Sec-Fetch-Site`/Origin checks and base headers; 0016b adds the mutation Content-Type rule (present non-JSON on
   `POST/PUT/PATCH/DELETE` -> 403; JSON-body routes require JSON; bodyless mutations allowed). Refresh is a bodyless
-  mutation, so it requires no `Content-Type` and rejects a present non-JSON one. Dashboard routes are excluded from
-  activity/console logging.
+  mutation: `Content-Type` may be omitted; a present non-JSON value is rejected 403 and JSON is accepted. Dashboard
+  routes are excluded from activity/console logging.
 
 ## Reference map (pinned `039b0e2f`; ghc-proxy `ee0b3d56`)
 
@@ -138,9 +139,9 @@ dispatch — stop if their contract types or quota cache differ)
     aggregate `ok` all ok, `partial` any ok/stale, else `unavailable`; statuses per source as reference.
   - Refresh never mutates routing/credentials and never stops/creates runtime tables; no M365 branch (0019b adds
     it); no account registry mutations; failed identity/model/quota keeps previous projection values.
-- **Guard usage:** 0016a/0016b guard applies; refresh is a bodyless mutation: no `Content-Type` allowed, present
-  non-JSON `Content-Type` rejected 403, correct `POST` with foreign `Origin`/cross-site rejected 403; all
-  responses carry the five base headers.
+- **Guard usage:** 0016a/0016b guard applies; refresh is a bodyless mutation: `Content-Type` may be omitted, a
+  present non-JSON `Content-Type` is rejected 403 and JSON is accepted; correct `POST` with foreign
+  `Origin`/cross-site rejected 403; all responses carry the five base headers.
 
 ### B. `DashboardContract` slice, `tools/Ghcp.ContractExport` and `ui-contract` (0016c)
 
@@ -273,7 +274,7 @@ registered in `All.fsx`/`Ghcp.Harness.fsproj`; one check recorded by `dotnet fsi
 | `DashboardContractThresholdsTests` | `Ghcp.CodecTests` | 1 | committed count thresholds equal parsed oracle (6 rows) |
 | `DashboardContractMutationPlanTests` | `Ghcp.CodecTests` | 1 | every planned mutation id unique, `caught`, red+green logs exist (early return only while plan file absent) |
 | `DashboardContractProvenanceTests` | `Ghcp.CodecTests` | 1 | fixture roots + schema snapshots claimed exactly once with matching sha256; probe manifests list goal+evidence, pinned commit/clean, parser mdast/GFM inputs; then the 0016c smoke name `pass` in smoke artifact (early return only while smoke artifact absent after every other assertion) |
-| `DashboardRefreshRouteTests` | `Ghcp.HostTests` | 4 | POST refresh 200 per-account statuses/envelope over two-account mock; refresh 409 when registry detached or routing disabled; concurrent HTTP refresh coalesces and hung source times out to stale/partial; dashboard refresh excluded from activity/log, base headers/redaction, bodyless without Content-Type allowed and non-JSON present 403 |
+| `DashboardRefreshRouteTests` | `Ghcp.HostTests` | 4 | POST refresh 200 per-account statuses/envelope over two-account mock; refresh 409 when registry detached or routing disabled; concurrent HTTP refresh coalesces and hung source times out to stale/partial; dashboard refresh excluded from activity/log, base headers/redaction, bodyless without Content-Type allowed, JSON Content-Type accepted and non-JSON present 403 |
 
 4. **Behavior checks behind the counts.**
    - Refresh tests use `FakeTimeProvider` and scripted fake identity/model/quota delegates (`TaskCompletionSource`
@@ -372,8 +373,9 @@ registered in `All.fsx`/`Ghcp.Harness.fsproj`; one check recorded by `dotnet fsi
 6. **`tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:19-47`**: add `DashboardRefreshRouteTests` (finite
    timeout; fake time injected explicitly).
 7. **`tests/Ghcp.HostTests/HostFixture.cs` / `RoutedHostApp.cs`**: add optional identity/model refresh delegates and
-   capture-writer hooks for refresh tests (defaults keep existing callers unchanged); account tests keep using the
-   real 0016a/b attached registry; no table fallback.
+   capture-writer hooks for refresh tests (defaults keep existing callers unchanged); `RoutedHostApp` keeps the
+   real 0016a/b attached registry for refresh/account rows, `HostFixture` stays detached for legacy rows; no table
+   fallback.
 8. **`.harness/Ghcp.Harness.fsproj` + `.harness/All.fsx` + `.harness/Smoke.fs:685-691`**: add
    `SmokeDashboardRefresh.fs` after `SmokeDashboardAccounts.fs` with one call; add `UiContract.fs`; register
    `ui-contract` in `.harness/Cli.fs`, `ui-contract.drift` in `.harness/SelfTest.fs`, guards-group inclusion in
@@ -391,6 +393,12 @@ registered in `All.fsx`/`Ghcp.Harness.fsproj`; one check recorded by `dotnet fsi
 
 ## Change log
 
+- **Activation r2 (2026-12-27, contract lane).** Clarified accessor ownership (0016a) vs account API routes
+  (0016b); corrected consumer mapping (0017 consumes monitor 0016a + refresh/schema 0016c; 0018 consumes account API
+  0016b + monitor/refresh 0016a/0016c); unified refresh Content-Type rule (may be omitted, present non-JSON 403,
+  JSON accepted) in starting point, scope and Host row; `RoutedHostApp` only attaches the real registry (HostFixture
+  stays detached); refreshed split totals (0016a 151, 0016b 80, 0016c 25; series 256; hours 11.75 + 10.75 + 4.5 =
+  27.0).
 - **Activation r1 (2026-12-27, contract lane).** Created 0016c from former 0016b's contract-export scope plus
   `POST /dashboard/api/refresh`/`DashboardMetadataRefresher` moved out of 0016a after the r1 review re-cost; Ready,
   ~4.5 h, 21 Codec + 4 Host cases, 2 mutations (`r01`, `x01`), 1 smoke check, `ui-contract.drift` self-test and
