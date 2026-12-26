@@ -5,8 +5,8 @@
   "mutation": {
     "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestDecoder.cs",
     "line": 365,
-    "old": "        if (model.Capabilities?.Supports?.StructuredOutputs != true)",
-    "new": "        if (false && model.Capabilities?.Supports?.StructuredOutputs != true)"
+    "old": "        if (model.AdvertisesStructuredOutputs != true)",
+    "new": "        if (false && model.AdvertisesStructuredOutputs != true)"
   },
   "restored": {
     "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestDecoder.cs",
