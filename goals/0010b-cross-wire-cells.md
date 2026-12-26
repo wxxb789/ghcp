@@ -312,10 +312,14 @@ accounting models as `CrossWireUsage` pins. No wire adapter is added (count stay
      (chat-only) and `claude-sonnet-4.5` (messages-only) expecting 400; the chat-only and unknown-model assertions
      stay, and the `claude-sonnet-4.5` messages-only assertion moves to `CrossWireParity` (the test name stays).
      0010a's `BridgeSelectionConfig` (`defaults`, `fallback-on-chat-only-served`, `fallback-on-chat-and-messages-served`,
-     `fallback-on-no-supported-endpoint-400`, `fallback-on-responses-capable-passthrough`) and
-     `ResponsesChatBridgeParity` (the bridge model is `claude-haiku-4.5`, chat+messages and no `/responses`, so
-     flag-off stays 400) stay green with no edit; only `ThreeByThreeMatrix`'s six cross-wire cases are updated as
-     stated above. `claude-sonnet-5` stays the chat-only model in the other catalogue assertions.
+     `fallback-on-no-supported-endpoint-400`, `fallback-on-responses-capable-passthrough`), `ResponsesChatBridgeParity`
+     and `ResponsesChatBridgeConfigTests` stay green with no edit: the two flag-off / key-absent 400 Host cases
+     (`ResponsesChatBridgeParity`'s flag-off case and
+     `ResponsesChatBridgeConfigTests.ConfigFileFlagAbsentKeepsTheResponses400`) run on chat-only `claude-sonnet-5`
+     (no upstream call, capture count 0), so they stay 400 under this goal's Responses -> Messages branch; the flag-on
+     cases use `claude-haiku-4.5`, and the bridge precedes the Messages cell (`0010a` scope A precedence), so they
+     stay served by the bridge. Only `ThreeByThreeMatrix`'s six cross-wire cases are updated as stated above.
+     `claude-sonnet-5` stays the chat-only model in the other catalogue assertions.
      The 0012 overload oracle and `OverloadFallbackEligibilityTests` stay green with no edit because a Chat passthrough
      source keeps its pre-0010 fallback rule (no selection check); only translated sources use same-wire selection.
    - **Failure-control start check.** Before code, enumerate every Chat-client request in `tests/`, `.harness/` and
@@ -359,7 +363,7 @@ accounting models as `CrossWireUsage` pins. No wire adapter is added (count stay
    | **Total** | **10.25** |
 
    Single PR, mergeable alone after 0010a. The 10.25 h above is a placeholder on the r1 split basis, not a credible
-   claim: 0010a re-costed to 21.25 h for 246 bridge rows against the 0009 yardstick (22.0 h for 140 cases / 1,310
+   claim: 0010a re-costed to 21.25 h for 249 bridge rows against the 0009 yardstick (22.0 h for 154 cases / 1,763
    reference lines), while 0010b carries 108 cross-wire mapping rows (49 + 33 + 26), 8 usage cases, 5 selection cases,
    14 Host cases, a Chat client request decoder and response/stream encoders, and an entire Messages-wire IR translated
    tier, all ghcp-only with no ghc-proxy oracle generator. Activation re-costs against the 0009 yardstick with
