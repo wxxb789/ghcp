@@ -44,7 +44,8 @@ one more `IUpstreamBearerSource` for an M365 route target. No wire adapter is ad
      value is JSON `null`, preserve untouched properties such as `upn` and ghcp-only `authBackends`, validate the
      merged known fields (including the Microsoft-host endpoint allowlist), leave the file unchanged on an invalid
      merged object, and delete the key on an absent update — delta `config-m365-merge` (Bytes: none), plus the
-     3 moved `ConfigFileStoreTests` rows and the moved `m365`-merge mutation;
+     3 moved `ConfigFileStoreTests` rows and the moved `m365`-merge mutation (r2's `c05`): parse the stored
+     `m365` object through the typed schema so unknown sub-keys (`authBackends`) are dropped on merge;
    - the M365 `persistOrFail` messages `Could not update the M365 target.`, `Could not register the M365 target.`
      and `Could not remove the M365 target.` and the `Invalid M365 target settings.` 400 message land with the M365
      target methods (`registerM365Target`, `removeM365Target`, `configureM365Target`, `persistM365Target`);

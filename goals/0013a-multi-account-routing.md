@@ -1,25 +1,28 @@
 # 0013a - Multi-account hostname routing and per-target isolation
 
-Status: Ready (2026-12-26, contract lane r3 after review r1)
+Status: Ready (2026-12-26, contract lane r4 after review r2)
 
 **Split and ordering.** Split from the former 0013 (2026-12-26) under the 12 h ceiling with no waiver: 0013a is the
 hostname-routing and per-target-isolation half (~9.0 h); [0013b](0013b-account-registry-ghe.md) holds
-`ConfigFileStore`, the account registry/transaction journal, legacy single-account migration and GHE Cloud (~10.0 h
-after the P2-1 move; 10.75 h before it).
+`ConfigFileStore`, the account registry/transaction journal, legacy single-account migration and GHE Cloud (~11.0 h;
+the r3 estimate was 10.0 h).
 Ordering: **0013a first, then 0013b**, because 0013b truly needs 0013a merged: its journal-backed registry
-bootstrap, legacy migration, journal publish hooks and GHE per-account runtime build all consume 0013a's
+bootstrap, legacy migration and GHE per-account runtime build all consume 0013a's
 `AccountRouting` types
 (`CompiledAccountRouting`, `AccountRuntime`, `AccountRuntimeTable`, `AccountRuntimeAccessor`) and the routed startup
 and hosting wiring. 0013a needs none of 0013b, is mergeable alone, and ships no production-uncalled code or temporary
 pin: 0004's `gheDomain` refusals stay exactly as they are until 0013b replaces them, and 0003's credential refusal is
 extended to any routed credential with a non-empty `gheDomain` (section B). 0013b's independent branch is
 `feat/0013b-account-registry-ghe`, cut from `main` after 0013a merges. Case split (former 214 = 149 Codec + 65 Host,
-exact sums): 0013a 29 Codec + 35 Host = 64; 0013b 93 Codec + 34 Host = 127; total 122 Codec + 69 Host = 191 (the
+exact sums): 0013a 29 Codec + 35 Host = 64; 0013b 91 Codec + 36 Host = 127; total 120 Codec + 71 Host = 191 (the
 former 6 evidence cases become 3 per half: thresholds equality, mutation-plan judgment, and provenance plus
-smoke-check assertion). The 191 reflects the P2-1 move (27 registry-mutation cases to 0016, 3 `m365` merge cases to
-0019b), the removal of 6 test-only runtime-table swap cases from 0013a, and 13 added cases (0013a: routed-GHE refusal
-1, WHATWG IPv4 route rows 2, empty-token route row 1; 0013b: empty-token migration row 1, credential-without-
-`gheDomain` row 1, `auth --account default` row 1, Platform seam suites 6).
+smoke-check assertion). Relative to r3 (0013b 93 Codec + 34 Host), r4 moved two Codec `AccountManagementMutationTests`
+rows to 0016 (failed-publish republish and the rebase `removedTargets` row) and added two `GheCommandTests` rows for
+`auth`'s `config.json` write (absent-file/no-GHE and malformed-config warn-and-replace), so the total stays 191. The
+earlier 191 reflects the P2-1 move (27 registry-mutation cases to 0016, 3 `m365` merge cases to 0019b), the removal
+of 6 test-only runtime-table swap cases from 0013a, and 13 added cases (0013a: routed-GHE refusal 1, WHATWG IPv4
+route rows 2, empty-token route row 1; 0013b: empty-token migration row 1, credential-without-`gheDomain` row 1,
+`auth --account default` row 1, Platform seam suites 6).
 
 **Prerequisites, stated as they are today.**
 
@@ -36,13 +39,15 @@ smoke-check assertion). The 191 reflects the P2-1 move (27 registry-mutation cas
 - **0019 and 0019a merged** (PR #13 for 0019a): `M365BrokerCredential`, `M365Command`, `IM365TokenBroker` and the
   M365 config-validation rules. 0019b (the M365 route target) is **not** merged; 0013a does not use the M365 runtime
   and only reserves the `m365` target name.
-- **Not merged and not prerequisites:** PR #34 (Goal 0009 implementation), PR #28 (Goal 0007b), and the
-  0010a/0010b split of Goal 0010. 0013a touches no translator, corpus, Messages/Responses or Chat cell, and no
-  suite, fixture or probe name of 0007a/0007c/0007d/0009/0010a/0010b. Its new classes use the distinct prefixes
+- **0009 merged** (`fa372972`, PR #34), not a dependency: 0013a touches no translator, corpus, Messages/Responses or
+  Chat cell, and no suite, fixture or probe name of 0007a/0007c/0007d/0009/0010a/0010b.
+- **Not merged and not prerequisites:** PR #28 (Goal 0007b) and the 0010a/0010b split of Goal 0010. Its new classes
+  use the distinct prefixes
   `AccountHostnameRouting`, `AccountRoutingRuntimeTable`, `AccountRoutingThresholds`,
   `AccountRoutingMutationPlan`, `AccountRoutingProvenance`, `AccountRoutingRoute`, `MultiAccountIsolation`; its
   evidence stem and probe root are `0013a-multi-account-routing`.
-- **Base:** `main` `758f4a12` ("feat: Goal 0007d count tokens, tokenizer and Chat SSE field rule (#33)").
+- **Base:** `main` `fa372972` ("feat: Goal 0009 Messages and Responses translation through the IR (#34)"), with
+  `origin/main` merged into `feat/0013-multi-account-routing` (merge commit `b312f642`).
   Worktree `Q:/repos/ghcp-wt/g0013`, branch `feat/0013-multi-account-routing`, no stacking.
 
 **Pinned reference.** ghc-proxy at `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f` (clean checkout at
@@ -60,8 +65,12 @@ throttling, cooldowns, queue slots and queue state per target. Without this goal
 second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legacy migration and registry surfaces are
 0013b.)
 
-## Starting point (`main` `758f4a12`, verified 2026-12-26)
+## Starting point (`main` `fa372972`, Goal 0009 merged, verified 2026-12-26)
 
+- 0009 is merged (`fa372972`): `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs` is now 631 lines,
+  and `tools/Ghcp.MockUpstream/MockEndpointMap.cs` (760 lines), `MockEndpointMap.Responses.cs` and
+  `MockEndpointMap.Script.cs` were edited for Messages/Responses; 0013a's runtime-accessor refactor and the
+  account-list mock extension touch those surfaces (all stay under the 800-line ratchet).
 - `src/Ghcp/Features/` has no `AccountRouting/` folder. The `GhcpConfiguration` slice holds
   `AccountRoutingConfig`, `AccountRoutingSchema`, `DnsHostname`, `AccountRoutingName`, `M365Config`; no
   `ConfigFileStore` exists anywhere (0013b).
@@ -114,11 +123,13 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
     `AccountRuntimeTable`, `AccountRuntimeAccessor`, the routed startup composition (e.g.
     `RoutedAccountStartup`; it builds one runtime per routed target and keeps `StartCommand` below the 800-line
     ratchet), and the selection/rejection middleware/filter (e.g. `AccountRoutingSelectionMiddleware`; names
-    indicative, no `Service`/`Manager`/`Util` suffix). `AccountRuntime` is the `RouteTarget` of `slice-map.md:172`;
+    indicative, no `Service`/`Manager`/`Util` suffix). `AccountRuntime` is the `RouteTarget` of `slice-map.md:173`;
     it owns the per-target state listed in section C and nothing else.
   - `Hosting` is the only place that knows all slices: it installs the hostname-selection middleware first in the
-    pipeline and owns the process-wide `AccountRuntimeTable`; the `AccountRouting` slice's routed startup
-    composition builds `StartCommand`'s runtimes and publishes the table through `Hosting`.
+    pipeline, owns the process-wide `AccountRuntimeTable`, and passes the per-target dispatcher and rate-limiter
+    factories (built from the resolved options, including the `UpstreamRecoveryOptions` clone at
+    `GhcpApplication.cs:90-95`) to the `AccountRouting` slice's routed startup composition; that composition builds
+    `StartCommand`'s runtimes and publishes the table through `Hosting`.
   - `StartCommand` delegates routed-mode selection and runtime composition to the `AccountRouting` slice's startup
     composition (section B); it reads config and credentials through its existing rows and passes plain per-target
     descriptors (account name, GitHub token, API base, account type) and the credential account names so
@@ -131,12 +142,16 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
   composition rule is option (a): `AccountRuntime` owns only the per-target bearer, catalog, queue, dispatcher and
   guard chain below. `GenerativePipelineRunner`, `ModelResolver` and `CopilotUsageClient` stay process-side or
   request-side shells and obtain the selected runtime's components per request through `AccountRuntimeAccessor`,
-  using the existing `Any -> AccountRouting` row. No `ModelResolution`, `GenerativePipeline` or `UsageStatus` edge
-  is added, and no mutual edge is created. The rows are exactly:
+  using the existing `Any -> AccountRouting` row. `Hosting` passes per-target dispatcher and rate-limiter factories
+  built from the resolved options (it constructs the `UpstreamRecoveryOptions` clone at `GhcpApplication.cs:90-95`,
+  matching `UpstreamDispatcher.cs:21,30`), so `AccountRouting` never names `UpstreamRecoveryOptions` or
+  `Ghcp.Features.UpstreamRecovery`. The `AccountRouting -> UpstreamDispatch` row is not listed because
+  `Any -> UpstreamDispatch` (`slice-dependencies.txt:64`) already covers the `UpstreamDispatcher` type. No
+  `ModelResolution`, `GenerativePipeline`, `UsageStatus` or `UpstreamRecovery` edge is added, and no mutual edge is
+  created. The rows are exactly (five):
   - `AccountRouting -> GhcpConfiguration` (normalized `AccountRoutingConfig`, `DnsHostname`)
   - `AccountRouting -> CopilotTokenExchange` (creates one `CopilotBearerSource` per target)
   - `AccountRouting -> ModelCatalog` (one catalog per target)
-  - `AccountRouting -> UpstreamDispatch` (one dispatcher per target)
   - `AccountRouting -> UpstreamAdmission` (one admission queue per target)
   - `AccountRouting -> RequestGuard` (one rate limiter chain per target; the manual gate is process-wide)
   - `Any -> AccountRouting` already exists in the table; `Hosting` is outside the table. Do not add edges for
@@ -229,7 +244,7 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
      0013b replaces this refusal with per-account GHE URLs and rewrites the route case). Build one runtime per
      routed GitHub target from its credential (per-account token; no GHE URL derivation yet), apply
      `-a`/`--account-type` to every runtime, initialize every runtime (token exchange + catalog load; section C).
-     Any failure stops refresh loops, disposes runtimes and exits 1 (`src/start.ts:503-530`).
+     Any failure stops refresh loops, disposes runtimes and exits 1 (`src/start.ts:514-541`).
   2. No `accountRouting`: legacy single-account mode unchanged from today (one active credential origin; a
      non-whitespace process-wide `--github-token`/`GHCP_GITHUB_TOKEN` origin; every hostname selects the one legacy
      runtime; no 421; no file write; banner unchanged; GHE refusals unchanged). Legacy migration is 0013b.
@@ -257,11 +272,13 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
     resolved queue options (`upstreamQueueConcurrency`, depth 1000, injection of the shared `TimeProvider` and
     optional test observer; 0012's queue semantics unchanged);
   - its own `UpstreamDispatcher` bound to that queue (policy/timeouts are clones of the resolved options; no shared
-    mutable state);
+    mutable state), created by the `Hosting`-provided dispatcher factory from an `UpstreamRecoveryOptions` clone and
+    timeout/editor-version settings resolved in `Hosting` (`GhcpApplication.cs:90-95`, `UpstreamDispatcher.cs:21,30`);
+    `AccountRouting` never names `UpstreamRecoveryOptions` or `Ghcp.Features.UpstreamRecovery`;
   - its own `RequestGuardChain` with a per-target `RequestRateLimiter` (state and FIFO waiters); the
     `ManualApprovalGate` and `IApprovalConsole` are process-wide and shared so prompts stay globally FIFO
     (`src/guard/approval.ts` has no per-account state; ghc-proxy's `rateLimiter` is per runtime via
-    `src/state/account-runtime.ts:45-53,75-90`);
+    `createAccountRuntime`, `src/state/account-runtime.ts:72-84`, proxied per runtime at `:66`);
   - a slot for local Responses emulator state (0015; no local state exists in 0013a).
   - **Not per target (process-wide, stateless or config-only):** `IHttpClientFactory`, `TimeProvider`, editor
     version, resolved `GhcpOptions` and queue/recovery limits, `OverloadFallbackMap`, `ManualApprovalGate`,
@@ -282,7 +299,7 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
   entry; retries, overload fallback and body streaming stay on the same runtime and never re-resolve.
 - **Runtime table.** `AccountRuntimeTable` holds the immutable current table: compiled routing, default runtime,
   runtimes by name, and the routing-enabled flag. `configure(routing, runtimes)` validates exactly ghc-proxy's
-  `configureAccountRuntimes` (`src/state/account-runtime.ts:92-127`):
+  `configureAccountRuntimes` (`src/state/account-runtime.ts:96-124`):
   - empty runtimes: `At least one account runtime is required.`;
   - missing default runtime: `No runtime exists for default account "x".`;
   - missing hostname runtime: `No runtime exists for account "x".`;
@@ -292,21 +309,21 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
   0016's account mutations stop a removed runtime's refresh only after the journal commits, never before (a
   failed mutation must be able to republish the previous table with its runtime still refreshing).
   `disableRouting()` and any table reset are not ported: 0013a has no production caller, and legacy
-  no-routing mode simply installs the single legacy table at startup; 0013b's migration and 0016's account
-  mutations publish through `configure` instead. Unchanged runtimes keep their object identity across a table
-  publish, and removed runtimes stay alive for in-flight requests.
+  no-routing mode simply installs the single legacy table at startup. Unchanged runtimes keep their object identity
+  across a table publish, and removed runtimes stay alive for in-flight requests.
 - **Table reconfiguration not exercised here.** 0013a has no production path that swaps a live table between
   distinct runtimes; the former test-only swap cases (`publish new default/hostname`, `disable returns legacy
   default`, `replacement reuses unchanged runtime identity`, `default change moves base+loopback`,
   `selection fixed across default change`, `runtime table swap keeps in-flight`) are removed with `disableRouting()`
   and are not replaced by fake table-driven tests. The `base`/`127.0.0.1`/dedicated mapping is still rendered by
-  the startup table, 0013b's migration exercises a publish that reuses the legacy runtime, and live default
-  change, removed-runtime refresh stop and in-flight survival across a swap are verified by 0016's account
-  mutation tests, where the production callers exist.
+  the startup table, 0013b's migration installs the routed table once through `configure` before binding reusing
+  the legacy runtime, and live default change (moving only the base hostname and the `127.0.0.1` alias),
+  removed-runtime refresh stop, unchanged-runtime identity and in-flight survival across a publish are verified by
+  0016's account mutation tests, where the production callers exist.
 - **Startup initialization.** `start` resolves the editor version once per process, then for each routed GitHub
   target builds its runtime and runs one token exchange plus one catalog load inside that runtime's context
   (`src/start.ts:484-520`). Startup fails (exit 1) if any GitHub runtime fails to initialize; all runtimes'
-  refresh loops are stopped and bearer sources disposed before exit (`src/start.ts:503-530`). Routed accounts
+  refresh loops are stopped and bearer sources disposed before exit (`src/start.ts:514-541`). Routed accounts
   never print tokens even with `--show-token` (`serverAuthDefaults.showToken = false`, `src/start.ts:544-553`);
   legacy mode keeps 0003's `--show-token` behavior. `-a`/`--account-type` is applied to every runtime (0013b adds
   GHE promotion to `enterprise` when that account has a `gheDomain`).
@@ -383,7 +400,7 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
 **Shared clauses.**
 
 > **Counts (R-COUNTS).** Counts come from TRX, never from console text.
-> - One new `ci.yml` tier-1 step, after the 0007d step:
+> - One new `ci.yml` tier-1 step, after the `Capture Goal 0009` step (`ci.yml:183-186`, which follows 0007d):
 >   `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0013a --thresholds
 >   docs/evidence/0013a-multi-account-routing/count-thresholds.json`.
 >   The directory is per goal because `--capture` deletes and rewrites `<dir>/<project>/<rid>/`; the
@@ -427,20 +444,20 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
 > rule, and every listed case already carries its plant (below); the new CI step and the new test/harness data are
 > covered by existing `workflow-guard`/`naming-guard`/`slice-deps-guard`/`evidence-guard` cases.
 >
-> **Behavior must-fail.** Against `main` `758f4a12`, as commands whose judgement is a TRX, a smoke JSON artifact
+> **Behavior must-fail.** Against `main` `fa372972`, as commands whose judgement is a TRX, a smoke JSON artifact
 > or a self-test artifact read with `XDocument`/STJ — never a guard's findings-only console text, and never a
 > docs-only change (every command compiles or runs product code):
 > - `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release -- --treenode-filter
 >   "/*/*/AccountHostnameRouting*/*" --report-trx --report-trx-filename base-routing.trx --results-directory
->   artifacts/0013a/base` exits 8 on `758f4a12` (verified 2026-12-26: `Zero tests ran`, TRX `Counters/@total = 0`
+>   artifacts/0013a/base` exits 8 on `fa372972` (verified 2026-12-26: `Zero tests ran`, TRX `Counters/@total = 0`
 >   or no TRX); the same command on the head exits 0 with `@passed = 23`. `"/*/*/AccountRoutingRuntimeTable*/*"`
 >   likewise exits 8 there and reaches 3 on the head; `"/*/*/AccountRoutingThresholds*/*"` reaches 1;
 >   `"/*/*/AccountRoutingMutationPlan*/*"` reaches 1; `"/*/*/AccountRoutingProvenance*/*"` reaches 1.
 > - `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -- --treenode-filter
 >   "/*/*/AccountRoutingRoute*/*" --report-trx --report-trx-filename base-route.trx --results-directory
->   artifacts/0013a/base` exits 8 on `758f4a12` (`@total = 0`); the same command on the head exits 0 with
+>   artifacts/0013a/base` exits 8 on `fa372972` (`@total = 0`); the same command on the head exits 0 with
 >   `@passed = 23`. `"/*/*/MultiAccountIsolation*/*"` likewise reaches 12 on the head.
-> - **JSON artifact red:** `dotnet fsi build.fsx smoke --json artifacts/0013a/base/smoke.json` on `758f4a12`
+> - **JSON artifact red:** `dotnet fsi build.fsx smoke --json artifacts/0013a/base/smoke.json` on `fa372972`
 >   produces `{schema_version:1, rid, ok, checks:[{name,status,detail}]}` with **no** check named
 >   `Goal 0013a hostname routing and 421` or `Goal 0013a routing rejects process-wide credential overrides`; the
 >   read assertion (STJ over `checks[]`, both present with `status == "pass"`) is red on the base artifact and
@@ -461,7 +478,7 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
      800. `test --aot` JIT and AOT CodecTests counts are equal on every tier-1 RID the matrix runs.
    - Every job `ci.yml` defines on the final head is `conclusion` `success`: `guards`, `tier1` win-x64 and
      linux-x64 (`gate --group build`, `scan-host`, `publish`, `dependency-guard --binaries`,
-     `gate --group tests --no-publish`, the 0007a/0012/0007c/0007d/0013a capture steps, the two `self-test
+     `gate --group tests --no-publish`, the 0007a/0012/0007c/0007d/0009/0013a capture steps, the two `self-test
      --filter` steps, `bench micro --job dry`, smoke), and `egress-deny`. `tier2` runs with
      `continue-on-error: true` and is not a pass condition. osx-arm64 joins the clause if that leg is back on
      `main` at merge time. Read with `gh run view <id> --json jobs,conclusion` and record; egress violations 0.
@@ -647,8 +664,9 @@ non-`Done` cell.
   entry is due (the new delta is bytes `none`); no `DeltaIds` fixture allowlist change is needed unless a fixture
   carries a `deltas` entry (fixtures carry `delta` strings only).
 - **slice-map.md + `.harness/slice-dependencies.txt`**: new slice `AccountRouting`; `Hosting` owns the selection
-  middleware and the runtime table; the runtime types, routed startup composition and the six `AccountRouting`
-  rows of section A; `slice-map.md:172` names `AccountRouting`'s `AccountRuntime`. (`AccountRegistry`,
+  middleware, the runtime table and the per-target dispatcher/limiter factories; the runtime types, routed startup
+  composition and the five `AccountRouting` rows of section A; `slice-map.md:173` names `AccountRouting`'s
+  `AccountRuntime`. (`AccountRegistry`,
   `GitHubEnterpriseDomain`, `ConfigFileStore` and the Platform seams land with 0013b.)
 - **design.md** (implementation PR, at merge): goal-table cell for 0013a becomes `Done` with first word `Done`;
   D11 removes only the `accountRouting` "refused until" clause (the `gheDomain` refusal stays until 0013b). D9 token
@@ -682,3 +700,14 @@ non-`Done` cell.
   disposes a runtime; the owner does refresh cleanup after commit. Corrected the m365 cross-reference, kept
   provenance assertions before the smoke early return, and made the mutation list one-line (12 ids). Counts are
   now 29 Codec + 35 Host = 64 (0013a) and 127 (0013b), 191 total; honest estimate 9.0 h.
+- **r4 (2026-12-26, contract-lane fix round 3 after review of `50532a42`; merged `origin/main` `fa372972`).**
+  Merged Goal 0009's `origin/main` (`fa372972`) into `feat/0013-multi-account-routing` before this fix (merge commit
+  `b312f642`), and restated 0009 as merged, not a dependency, noting `GenerativePipelineRunner.cs` (631 lines) and
+  `MockEndpointMap*.cs` as touched surfaces; placed the 0013a capture step after `Capture Goal 0009` (`ci.yml:183-186`)
+  and added 0009 to the job list. Resolved `UpstreamRecoveryOptions` by having `Hosting` pass per-target
+  dispatcher/limiter factories (no `AccountRouting -> UpstreamRecovery` row), dropped the redundant
+  `AccountRouting -> UpstreamDispatch` row (covered by `Any -> UpstreamDispatch`), and deleted the claim that 0013b's
+  migration publishes through `configure`; 0013a keeps no republish helper. Corrected citations
+  (`configureAccountRuntimes` 96-124, startup cleanup 514-541, `createAccountRuntime` 72-84) and deferred
+  unchanged-runtime identity, in-flight survival and default-change scope to 0016's account mutation tests.
+  Counts unchanged for 0013a (29 Codec + 35 Host = 64); combined 120 Codec + 71 Host = 191.
