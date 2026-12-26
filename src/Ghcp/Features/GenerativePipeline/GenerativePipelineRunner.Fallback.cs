@@ -51,7 +51,7 @@ public sealed partial class GenerativePipelineRunner
     }
 
     private async Task<(UpstreamExchange Exchange, GenerationPlan Plan)?> TryDispatchFallbackAsync(
-        ActiveRuntime active,
+        PipelineActiveRuntime active,
         GenerationRequest request,
         ModelResolutionResult target,
         HttpContext context,

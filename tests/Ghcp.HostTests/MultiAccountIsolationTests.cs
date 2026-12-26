@@ -58,14 +58,14 @@ public sealed class MultiAccountIsolationTests
         return string.Join("\n", Directory.GetFiles(directory, "requests-*.jsonl").Select(File.ReadAllText));
     }
 
-    private static List<CaptureEntry> Captures(string directory)
+    private static List<IsolationCaptureEntry> Captures(string directory)
     {
-        var entries = new List<CaptureEntry>();
+        var entries = new List<IsolationCaptureEntry>();
         foreach (string line in ReadCaptureLines(directory).Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             using JsonDocument document = JsonDocument.Parse(line);
             JsonElement root = document.RootElement;
-            entries.Add(new CaptureEntry(
+            entries.Add(new IsolationCaptureEntry(
                 root.GetProperty("path").GetString()!,
                 root.TryGetProperty("account", out JsonElement account) ? account.GetString() : null,
                 root.GetProperty("credentialsValid").GetBoolean()));
@@ -88,12 +88,12 @@ public sealed class MultiAccountIsolationTests
             await Assert.That((int)second.StatusCode).IsEqualTo(200);
         }
 
-        List<CaptureEntry> captures = Captures(app.CaptureDirectory);
-        CaptureEntry[] tokenLines = [.. captures.Where(entry => entry.Path == MockEndpointMap.TokenPath)];
+        List<IsolationCaptureEntry> captures = Captures(app.CaptureDirectory);
+        IsolationCaptureEntry[] tokenLines = [.. captures.Where(entry => entry.Path == MockEndpointMap.TokenPath)];
         await Assert.That(tokenLines.Length).IsEqualTo(2);
         await Assert.That(string.Join(",", tokenLines.Select(entry => entry.Account).OrderBy(static name => name)))
             .IsEqualTo("a,b");
-        CaptureEntry[] chatLines = [.. captures.Where(entry => entry.Path == ChatPath)];
+        IsolationCaptureEntry[] chatLines = [.. captures.Where(entry => entry.Path == ChatPath)];
         await Assert.That(chatLines.Length).IsEqualTo(2);
         await Assert.That(string.Join(",", chatLines.Select(entry => entry.Account).OrderBy(static name => name)))
             .IsEqualTo("a,b");
@@ -183,7 +183,7 @@ public sealed class MultiAccountIsolationTests
             RoutedHostApp.Account("a", script: scriptA),
             RoutedHostApp.Account("b"),
         ];
-        var observer = new RecordingObserver();
+        var observer = new IsolationRecordingObserver();
         await using RoutedHostApp app = await RoutedHostApp.StartAsync(
             accounts,
             upstreamQueueConcurrency: 1,
@@ -330,7 +330,7 @@ public sealed class MultiAccountIsolationTests
             RoutedHostApp.Account("a", script: scriptA),
             RoutedHostApp.Account("b"),
         ];
-        var observer = new RecordingObserver();
+        var observer = new IsolationRecordingObserver();
         await using RoutedHostApp app = await RoutedHostApp.StartAsync(
             accounts,
             configureBuilder: builder => builder.Services.AddSingleton<IUpstreamAdmissionObserver>(observer));
@@ -379,9 +379,9 @@ public sealed class MultiAccountIsolationTests
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
-    private sealed record CaptureEntry(string Path, string? Account, bool CredentialsValid);
+    private sealed record IsolationCaptureEntry(string Path, string? Account, bool CredentialsValid);
 
-    private sealed class RecordingObserver : IUpstreamAdmissionObserver
+    private sealed class IsolationRecordingObserver : IUpstreamAdmissionObserver
     {
         public ConcurrentQueue<AdmissionEvent> Events { get; } = new();
 

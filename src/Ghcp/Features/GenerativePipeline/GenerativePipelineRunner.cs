@@ -153,7 +153,7 @@ public sealed partial class GenerativePipelineRunner
         RequestBufferLease lease,
         CancellationToken cancellationToken)
     {
-        ActiveRuntime active = Capture();
+        PipelineActiveRuntime active = Capture();
         ReadOnlyMemory<byte> requestBody = lease.Memory;
         string? contentType = context.Request.ContentType;
         JsonRewriteParseResult? parsed = null;
@@ -540,7 +540,7 @@ public sealed partial class GenerativePipelineRunner
         protocol != ClientProtocol.OpenAiResponses && ModelResolver.IsImageOnly(resolution.Model);
 
     private static Task<UpstreamExchange> DispatchAsync(
-        ActiveRuntime active,
+        PipelineActiveRuntime active,
         GenerationRequest request,
         GenerationPlan plan,
         string model,
@@ -653,18 +653,18 @@ public sealed partial class GenerativePipelineRunner
         GenerationOutput Output,
         ReadOnlyMemory<byte>? PreEncodedBody);
 
-    private ActiveRuntime Capture()
+    private PipelineActiveRuntime Capture()
     {
         if (_accessor is null)
         {
-            return new ActiveRuntime(_dispatcher!, _bearerSource!, _modelResolver!, _guard);
+            return new PipelineActiveRuntime(_dispatcher!, _bearerSource!, _modelResolver!, _guard);
         }
 
         AccountRuntime runtime = _accessor.Current;
-        return new ActiveRuntime(runtime.Dispatcher, runtime.Bearer, _modelResolver!, runtime.Guard);
+        return new PipelineActiveRuntime(runtime.Dispatcher, runtime.Bearer, _modelResolver!, runtime.Guard);
     }
 
-    private sealed record ActiveRuntime(
+    private sealed record PipelineActiveRuntime(
         UpstreamDispatcher Dispatcher,
         IUpstreamBearerSource Bearer,
         ModelResolver ModelResolver,

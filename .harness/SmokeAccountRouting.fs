@@ -63,7 +63,7 @@ module SmokeAccountRouting =
                       yield! clearedProxyEnv ]
 
                 let authRun =
-                    Proc.runCapture root baseEnv (Some(TimeSpan.FromSeconds 30.0)) ghcpExecutable
+                    Proc.runCapture root baseEnv (Some(TimeSpan.FromSeconds 30.0)) (Proc.publishedExecutable root ghcpExecutable)
                         [ "auth"; "--account"; "a" ]
                 require (authRun.ExitCode = 0) (sprintf "ghcp auth exited %d: %s" authRun.ExitCode (truncate (Encoding.UTF8.GetBytes authRun.Stderr)))
                 require (File.Exists(Path.Combine(home, "credentials.json"))) "auth did not write credentials.json"
@@ -106,22 +106,22 @@ module SmokeAccountRouting =
 
                 recordCase results "Goal 0013a routing rejects process-wide credential overrides" (fun () ->
                     let flagRun =
-                        Proc.runCapture root baseEnv (Some(TimeSpan.FromSeconds 30.0)) ghcpExecutable
+                        Proc.runCapture root baseEnv (Some(TimeSpan.FromSeconds 30.0)) (Proc.publishedExecutable root ghcpExecutable)
                             [ "start"; "--github-token"; "ghu_FAKE_override" ]
                     let flagMessage =
                         "--github-token cannot be used with accountRouting because it is not bound to a named account."
                     require (flagRun.ExitCode = 1)
                         (sprintf "--github-token override exited %d: %s" flagRun.ExitCode (truncate (Encoding.UTF8.GetBytes flagRun.Stderr)))
-                    require (flagRun.Stderr.Contains(flagMessage, StringComparison.Ordinal))
+                    require (Output.nonEmptyLines flagRun.Stderr |> Array.exists (fun line -> line = "ghcp: " + flagMessage))
                         (sprintf "missing --github-token refusal: %s" (truncate (Encoding.UTF8.GetBytes flagRun.Stderr)))
                     let envRun =
                         Proc.runCapture root (baseEnv @ [ ("GHCP_GITHUB_TOKEN", Some "ghu_FAKE_override") ])
-                            (Some(TimeSpan.FromSeconds 30.0)) ghcpExecutable [ "start" ]
+                            (Some(TimeSpan.FromSeconds 30.0)) (Proc.publishedExecutable root ghcpExecutable) [ "start" ]
                     let envMessage =
                         "GHCP_GITHUB_TOKEN cannot be used with accountRouting because it is not bound to a named account."
                     require (envRun.ExitCode = 1)
                         (sprintf "GHCP_GITHUB_TOKEN override exited %d: %s" envRun.ExitCode (truncate (Encoding.UTF8.GetBytes envRun.Stderr)))
-                    require (envRun.Stderr.Contains(envMessage, StringComparison.Ordinal))
+                    require (Output.nonEmptyLines envRun.Stderr |> Array.exists (fun line -> line = "ghcp: " + envMessage))
                         (sprintf "missing GHCP_GITHUB_TOKEN refusal: %s" (truncate (Encoding.UTF8.GetBytes envRun.Stderr)))
                     "--github-token and GHCP_GITHUB_TOKEN both exit 1 with the exact refusal")
             finally
