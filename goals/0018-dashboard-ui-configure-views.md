@@ -24,7 +24,7 @@ the browser and switching the default account.
      - the model picker works per target;
      - Behavior counters increase after scripted traffic.
 2. **Judging artifact.** `build.fsx gate --group ui`; PR CI.
-3. **Failure control.** Mutations go only through 0016 endpoints.
+3. **Failure control.** Mutations go only through 0016b/0016c endpoints.
 4. **Out of scope.** M365 panel (0020).
 5. **Evidence plan.** A view -> test table.
 6. **Mergeable alone.** Yes.

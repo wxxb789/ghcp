@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0011, 0012 and 0016 accepted (all scenario paths, queue and observability in place)
+Prerequisite: 0011, 0012 and 0016a accepted (all scenario paths, queue and observability in place)
 Design: [performance](../docs/design/performance.md) (all sections)
 Parity rows: none (measurement); replaces ghc-proxy `scripts/benchmarks/tokenizer-cost.ts`.
 

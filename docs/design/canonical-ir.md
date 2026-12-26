@@ -414,7 +414,7 @@ Messages `metadata.user_id`.
 
 `WireSelector.Select` is a pure function of (client protocol, `RequestFacts`, `ModelProfile`). Its
 `WireSelection` carries the `PassthroughDecision` and any rejection and is computed once per request.
-Goal 0016 also records the tier in the request activity as
+Goal 0016a also records the tier in the request activity as
 `path = forward-raw | passthrough-patched | translated`.
 
 **Patch operation vocabulary.** The list is closed: adding an op, a producer, a predicate or a
@@ -508,7 +508,7 @@ parsed frame (sharing the single parse with its frame patches) and the end of th
 - end of stream with no terminal event and no client abort records
   `Upstream HTTP 200 (response_stream_eof)`.
 
-The non-stream JSON body gets the same check. These records feed `RequestActivity` from Goal 0016;
+The non-stream JSON body gets the same check. These records feed `RequestActivity` from Goal 0016a;
 before that, they surface through the decision/outcome object returned to the caller.
 
 **Tiers**
@@ -744,7 +744,8 @@ Response handling: `stream:false` + non-JSON 2xx body -> `500 type:"error"`; any
 value is copied verbatim when it parses (delta `messages-response-bytes`); `stream:true` + JSON
 body -> `200 text/event-stream` (`Cache-Control: no-cache`) with an empty body; `stream:false` + SSE
 body -> `500 JSON parse error`. Non-2xx upstream responses go through the shared terminal mapping
-(`UpstreamFailureException` / `ProxyErrorMapping`, diagnostics copied) in both dialects.
+(`UpstreamFailureException` / `ProxyErrorMapping`, diagnostics copied except `x-request-id`, which always
+takes the `RequestCorrelation` id per `parity-matrix.md` `diagnostic-headers`) in both dialects.
 
 Frame ops: none (no per-frame JSON patch). Frames are parsed with the `fetch-event-stream` field
 rule (`SseFieldRule.FetchEventStream`: field value starts after the colon and whole leading JS `\s`
