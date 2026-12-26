@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "dc81876eea9d7fa8d08aa320473f3cb4e0a07bea",
+  "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/MultiAccountIsolationTests/*\" --output detailed --report-trx --report-trx-filename i02.red.trx --results-directory docs/evidence/0013a-multi-account-routing/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs",
+    "line": 189,
+    "old": "        ModelCatalogCache catalog = CreateCatalog(target, bearer, dispatcher);",
+    "new": "        ModelCatalogCache catalog = firstRuntime?.Catalog ?? CreateCatalog(target, bearer, dispatcher);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs",
+    "line": 189
+  }
+}

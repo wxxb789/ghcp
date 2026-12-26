@@ -5,9 +5,28 @@ namespace Ghcp.MockUpstream;
 
 public static partial class MockEndpointMap
 {
-    private static async Task<bool> TryWriteScriptAsync(HttpContext context, MockControlState control, string path)
+    private static MockAccount? CopilotAccount(HttpContext context, MockControlState control) =>
+        control.FindAccountByBearer(context.Request.Headers.Authorization.ToString());
+
+    private static bool CopilotCredentialsValid(
+        HttpContext context,
+        MockControlState control,
+        MockAccount? account) =>
+        control.HasAccounts
+            ? account is not null && control.IsCopilotTokenActive(account.CopilotToken)
+            : MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
+
+    private static async Task<bool> TryWriteScriptAsync(
+        HttpContext context,
+        MockControlState control,
+        string path,
+        string? accountName = null)
     {
-        if (control.TakeScriptStep(path) is not MockScriptStep step)
+        MockScriptStep? step = accountName is not null
+            ? control.TakeAccountScriptStep(accountName, path)
+            : null;
+        step ??= control.TakeScriptStep(path);
+        if (step is null)
         {
             return false;
         }
@@ -69,6 +88,24 @@ public static partial class MockEndpointMap
             }
 
             control.SetScripts(scripts);
+        }
+
+        if (root.TryGetProperty("accountScripts", out JsonElement accountScriptsElement))
+        {
+            var accountScripts =
+                new Dictionary<string, IReadOnlyDictionary<string, MockScriptStep[]>>(StringComparer.Ordinal);
+            foreach (JsonProperty account in accountScriptsElement.EnumerateObject())
+            {
+                var paths = new Dictionary<string, MockScriptStep[]>(StringComparer.Ordinal);
+                foreach (JsonProperty path in account.Value.EnumerateObject())
+                {
+                    paths[path.Name] = path.Value.EnumerateArray().Select(ReadScriptStep).ToArray();
+                }
+
+                accountScripts[account.Name] = paths;
+            }
+
+            control.SetAccountScripts(accountScripts);
         }
 
         if (root.TryGetProperty("releaseGates", out JsonElement releases))

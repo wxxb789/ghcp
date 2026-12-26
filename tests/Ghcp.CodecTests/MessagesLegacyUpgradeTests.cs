@@ -198,6 +198,6 @@ public sealed class MessagesLegacyUpgradeTests
         });
         var catalog = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion), new CatalogBearerSource());
         await catalog.InitializeAsync(CancellationToken.None);
-        return new ModelResolver(catalog);
+        return new ModelResolver(CodecRuntimeFixture.Accessor(catalog));
     }
 }

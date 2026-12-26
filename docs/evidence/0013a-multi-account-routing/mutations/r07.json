@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "dc81876eea9d7fa8d08aa320473f3cb4e0a07bea",
+  "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/AccountRoutingRouteTests/*\" --output detailed --report-trx --report-trx-filename r07.red.trx --results-directory docs/evidence/0013a-multi-account-routing/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/AccountRouting/AccountRoutingSelectionMiddleware.cs",
+    "line": 29,
+    "old": "        string hostname = WhatwgHostname.Canonicalize(rawHost);",
+    "new": "        string hostname = rawHost;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/AccountRouting/AccountRoutingSelectionMiddleware.cs",
+    "line": 29
+  }
+}

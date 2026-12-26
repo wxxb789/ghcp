@@ -449,7 +449,8 @@ public sealed class ResponsesResourcesTests
             new HostCatalogFactory(upstream),
             CopilotHeaders.FallbackEditorVersion,
             timeProvider: new FakeTimeProvider(QueueFixtureClock.Start));
-        var handler = new ResponsesResourcesHandler(dispatcher, new ResponsesResourceBearerSource());
+        var handler = new ResponsesResourcesHandler(
+            HostRuntimeFixture.Accessor(new ResponsesResourceBearerSource(), dispatcher: dispatcher));
         var context = new DefaultHttpContext();
         context.Features.Set<IHttpRequestFeature>(new HttpRequestFeature
         {

@@ -151,7 +151,7 @@ public sealed class GhcpCliTests
         (int exitCode, _, string error) = await InvokeAsync(ct, "start", "--port", raw);
 
         await Assert.That(exitCode).IsEqualTo(1);
-        await Assert.That(error).Contains("accountRouting needs Goal 0013");
+        await Assert.That(error).Contains("accountRouting selects missing default account \"x\".");
     }
 
     [Test, Timeout(10_000)]
@@ -160,7 +160,7 @@ public sealed class GhcpCliTests
         (int exitCode, _, string error) = await InvokeAsync(ct, "start", "-p", "1");
 
         await Assert.That(exitCode).IsEqualTo(1);
-        await Assert.That(error).Contains("accountRouting needs Goal 0013");
+        await Assert.That(error).Contains("accountRouting selects missing default account \"x\".");
     }
 
     private static async Task<(int ExitCode, string Output, string Error)> InvokeAsync(CancellationToken ct, params string[] args)

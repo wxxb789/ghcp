@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "dc81876eea9d7fa8d08aa320473f3cb4e0a07bea",
+  "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/AccountRoutingRouteTests/*\" --output detailed --report-trx --report-trx-filename r05.red.trx --results-directory docs/evidence/0013a-multi-account-routing/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/AccountRouting/AccountRoutingSelectionMiddleware.cs",
+    "line": 28,
+    "old": "        string rawHost = context.Request.Host.Host;",
+    "new": "        string rawHost = context.Request.Headers[\"X-Forwarded-Host\"].ToString() is { Length: > 0 } forwarded ? forwarded : context.Request.Host.Host;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/AccountRouting/AccountRoutingSelectionMiddleware.cs",
+    "line": 28
+  }
+}

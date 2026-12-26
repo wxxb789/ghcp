@@ -182,7 +182,7 @@ public sealed class MessagesSubagentMarkerTests
         });
         var catalog = new ModelCatalog(new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion), new CatalogBearerSource());
         await catalog.InitializeAsync(CancellationToken.None);
-        var resolver = new ModelResolver(catalog);
+        var resolver = new ModelResolver(CodecRuntimeFixture.Accessor(catalog));
         ModelResolutionResult resolution = resolver.Resolve(facts.Model, ModelResolutionScope.Messages);
         CopilotMessagesPatchPlan plan = CopilotMessagesPatchPlan.Build(
             facts,

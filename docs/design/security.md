@@ -127,11 +127,15 @@ Windows protected DACL, or missing owner mode bits on Unix. `ghcp debug` reports
 
 ## Token origins
 
-Precedence: `--github-token/-g` > `GHCP_GITHUB_TOKEN` > credentials file. `GH_TOKEN` is **not** read
-by the binary, because developers commonly export it for the `gh` CLI, and a `gho_` token would
-silently replace the device-flow credential. Only the P2 container image maps `GH_TOKEN` to
-`--github-token`, as ghc-proxy's `entrypoint.sh` does. `--github-token` is rejected when
-`accountRouting` is configured (ghc-proxy rule).
+Legacy single-account mode precedence: `--github-token/-g` > `GHCP_GITHUB_TOKEN` > credentials file.
+`GH_TOKEN` is **not** read by the binary, because developers commonly export it for the `gh` CLI,
+and a `gho_` token would silently replace the device-flow credential. Only the P2 container image maps
+`GH_TOKEN` to `--github-token`, as ghc-proxy's `entrypoint.sh` does. When `accountRouting` is
+configured, a non-whitespace `--github-token` or `GHCP_GITHUB_TOKEN` fails startup (exit 1) because
+neither is bound to a named account; empty/whitespace values count as absent. Routed mode reads each
+routed target's named credential from `credentials.json`, applies `--account-type/-a` to every target,
+never prints routed tokens even with `--show-token`, and refuses a routed credential with a non-empty
+`gheDomain` before any token exchange or catalog fetch until Goal 0013b.
 
 ## Logs and observability
 
@@ -173,8 +177,12 @@ silently replace the device-flow credential. Only the P2 container image maps `G
     chosen by `Accept-Encoding`.
 - M365 target gates: path allowlist (Messages family, Responses create, `/`, `/health`, `/models`,
   `/dashboard*`). `/token`, `/usage` and Responses resources are refused.
-- Hostname routing rejects unknown `Host` values with 421 before any upstream work, which also
-  defeats DNS rebinding. `X-Forwarded-Host` is ignored.
+- Hostname routing rejects unknown or invalid `Host` values with 421 before any route, guard, body read
+  or upstream work, which also defeats DNS rebinding. Only the request `Host` authority participates:
+  `X-Forwarded-Host`, `Forwarded`, `X-Original-Host` and `X-Host` are ignored. The selection input is
+  the WHATWG `URL.hostname` serialization (port dropped, ASCII lowercased, one trailing dot preserved
+  on DNS names, IPv6 brackets kept, IPv4 numeric host forms canonicalized to a dotted quad before the
+  `127.0.0.1` alias check); the 421 message quotes that canonical hostname as JSON.
 - CORS allows loopback origins only and never credentials; operator routes are outside the policy.
 - Kestrel enforces request body size caps (JSON 32 MB, multipart images 64 MB) and header limits.
 

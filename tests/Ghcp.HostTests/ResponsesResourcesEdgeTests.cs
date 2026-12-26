@@ -64,7 +64,8 @@ public sealed class ResponsesResourcesEdgeTests
         var dispatcher = new UpstreamDispatcher(
             new HostCatalogFactory(upstream),
             CopilotHeaders.FallbackEditorVersion);
-        var handler = new ResponsesResourcesHandler(dispatcher, new EdgeBearerSource());
+        var handler = new ResponsesResourcesHandler(
+            HostRuntimeFixture.Accessor(new EdgeBearerSource(), dispatcher: dispatcher));
         var context = new DefaultHttpContext();
         context.Features.Set<IHttpRequestFeature>(new HttpRequestFeature
         {
@@ -103,7 +104,8 @@ public sealed class ResponsesResourcesEdgeTests
         dispatcher = new UpstreamDispatcher(
             new HostCatalogFactory(upstream),
             CopilotHeaders.FallbackEditorVersion);
-        handler = new ResponsesResourcesHandler(dispatcher, new EdgeBearerSource());
+        handler = new ResponsesResourcesHandler(
+            HostRuntimeFixture.Accessor(new EdgeBearerSource(), dispatcher: dispatcher));
         context = new DefaultHttpContext();
         context.Request.Method = "GET";
         context.Request.Path = "/responses/resp%2Fx";
@@ -134,7 +136,8 @@ public sealed class ResponsesResourcesEdgeTests
         var dispatcher = new UpstreamDispatcher(
             new HostCatalogFactory(upstream),
             CopilotHeaders.FallbackEditorVersion);
-        var handler = new ResponsesResourcesHandler(dispatcher, new EdgeBearerSource());
+        var handler = new ResponsesResourcesHandler(
+            HostRuntimeFixture.Accessor(new EdgeBearerSource(), dispatcher: dispatcher));
         foreach (string rawPath in new[] { "/responses/resp_%FF", "/responses/resp_%C0%AF", "/responses/resp_%ZZ" })
         {
             var context = new DefaultHttpContext();
