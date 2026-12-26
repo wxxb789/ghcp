@@ -83,7 +83,8 @@ public sealed class ResponsesStructuredOutputTests
             new UpstreamDispatcher(new CatalogHttpClientFactory(handler), CopilotHeaders.FallbackEditorVersion),
             new CatalogBearerSource());
         await catalog.InitializeAsync(ct);
-        ModelResolutionResult resolution = new ModelResolver(catalog).Resolve(model, ModelResolutionScope.Messages);
+        ModelResolutionResult resolution = new ModelResolver(CodecRuntimeFixture.Accessor(catalog))
+            .Resolve(model, ModelResolutionScope.Messages);
         return new ModelProfile(resolution.Model, resolution.Reason);
     }
 

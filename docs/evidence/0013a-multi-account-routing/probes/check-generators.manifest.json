@@ -1,0 +1,14 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0013a-multi-account-routing.md",
+    "docs/evidence/0013a-multi-account-routing.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0013a-multi-account-routing/probes/generators.check.json",
+      "sha256": "798fa66b840193f1674dffb3aa3490f04ca61f60c2bf35efa2f6332cc0fa0d01"
+    }
+  ]
+}

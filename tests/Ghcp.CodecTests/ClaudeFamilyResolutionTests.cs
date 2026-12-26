@@ -135,6 +135,6 @@ public sealed class ClaudeFamilyResolutionTests
             };
         }
 
-        return new ModelResolver(modelCatalog, selection);
+        return new ModelResolver(CodecRuntimeFixture.Accessor(modelCatalog), selection);
     }
 }

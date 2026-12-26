@@ -70,6 +70,7 @@
 #load "SmokeSupport.fs"
 #load "SmokeChat.fs"
 #load "SmokeRecovery.fs"
+#load "SmokeAccountRouting.fs"
 #load "Smoke.fs"
 #load "AotTests.fs"
 #load "BenchMacro.fs"

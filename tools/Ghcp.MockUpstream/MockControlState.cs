@@ -8,8 +8,13 @@ public sealed class MockControlState
     private readonly HashSet<string> _activeCopilotTokens = new(StringComparer.Ordinal);
     private readonly string[] _deviceScript;
     private readonly ConcurrentDictionary<string, int> _pathCounts = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<(string Account, string Path), int> _accountPathCounts = new();
     private readonly Dictionary<string, Queue<MockScriptStep>> _scripts = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string Account, string Path), Queue<MockScriptStep>> _accountScripts = new();
     private readonly ConcurrentDictionary<string, MockScriptGate> _scriptGates = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, MockAccount> _accountsByName = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, MockAccount> _accountsByCopilotToken = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, MockAccount> _accountsByGitHubToken = new(StringComparer.Ordinal);
     private int _devicePollIndex;
     private int _copilotTokenSequence;
     private int _errorStatusCode;
@@ -27,7 +32,8 @@ public sealed class MockControlState
         int? errorStatus,
         int? tokenStatus = null,
         int? userStatus = null,
-        string? deviceScript = null)
+        string? deviceScript = null,
+        IReadOnlyList<MockAccount>? accounts = null)
     {
         SetErrorStatus(errorStatus);
         _tokenStatus = tokenStatus;
@@ -35,6 +41,28 @@ public sealed class MockControlState
         _deviceScript = string.IsNullOrWhiteSpace(deviceScript)
             ? ["token"]
             : deviceScript.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (accounts is not null)
+        {
+            foreach (MockAccount account in accounts)
+            {
+                _accountsByName[account.Name] = account;
+                _accountsByCopilotToken[account.CopilotToken] = account;
+                _accountsByGitHubToken[account.GitHubToken] = account;
+                _activeCopilotTokens.Add(account.CopilotToken);
+                if (account.Script is not null)
+                {
+                    foreach ((string path, MockScriptStep[] steps) in account.Script)
+                    {
+                        SetAccountScriptLocked(account.Name, path, steps);
+                    }
+                }
+            }
+
+            if (_accountsByName.Count > 0)
+            {
+                _activeCopilotTokensSnapshot = _activeCopilotTokens.ToArray();
+            }
+        }
     }
 
     public int? ErrorStatus
@@ -188,7 +216,86 @@ public sealed class MockControlState
 
     public int GetPathCount(string path) => _pathCounts.TryGetValue(path, out int count) ? count : 0;
 
+    public bool HasAccounts => _accountsByName.Count > 0;
+
+    public MockAccount? FindAccountByGitHubToken(string authorization)
+    {
+        foreach (MockAccount account in _accountsByGitHubToken.Values)
+        {
+            if (string.Equals(authorization, "token " + account.GitHubToken, StringComparison.Ordinal))
+            {
+                return account;
+            }
+        }
+
+        return null;
+    }
+
+    public MockAccount? FindAccountByBearer(string? authorization)
+    {
+        if (authorization is null || !authorization.StartsWith("Bearer ", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return FindAccountByCopilotToken(authorization["Bearer ".Length..]);
+    }
+
+    public MockAccount? FindAccountByCopilotToken(string? token) =>
+        token is not null && _accountsByCopilotToken.TryGetValue(token, out MockAccount? account) ? account : null;
+
+    public void IncrementAccountPath(string accountName, string path) =>
+        _accountPathCounts.AddOrUpdate((accountName, path), 1, static (_, count) => count + 1);
+
+    public int GetAccountPathCount(string accountName, string path) =>
+        _accountPathCounts.TryGetValue((accountName, path), out int count) ? count : 0;
+
     public void ResetPathCounts() => _pathCounts.Clear();
+
+    internal void SetAccountScripts(IReadOnlyDictionary<string, IReadOnlyDictionary<string, MockScriptStep[]>> scripts)
+    {
+        lock (_gate)
+        {
+            foreach ((string accountName, IReadOnlyDictionary<string, MockScriptStep[]> paths) in scripts)
+            {
+                foreach ((string path, MockScriptStep[] steps) in paths)
+                {
+                    SetAccountScriptLocked(accountName, path, steps);
+                }
+            }
+        }
+    }
+
+    internal MockScriptStep? TakeAccountScriptStep(string accountName, string path)
+    {
+        lock (_gate)
+        {
+            if (_accountScripts.TryGetValue((accountName, path), out Queue<MockScriptStep>? queue))
+            {
+                MockScriptStep step = queue.Dequeue();
+                if (queue.Count == 0)
+                {
+                    _accountScripts.Remove((accountName, path));
+                }
+
+                return step;
+            }
+
+            return null;
+        }
+    }
+
+    private void SetAccountScriptLocked(string accountName, string path, MockScriptStep[] steps)
+    {
+        if (steps.Length == 0)
+        {
+            _accountScripts.Remove((accountName, path));
+        }
+        else
+        {
+            _accountScripts[(accountName, path)] = new Queue<MockScriptStep>(steps);
+        }
+    }
 
     public void SetScript(string path, params MockScriptStep[] steps)
     {
@@ -293,7 +400,17 @@ public sealed class MockControlState
         lock (_gate)
         {
             _activeCopilotTokens.Clear();
-            _activeCopilotTokensSnapshot = _copilotTokenSequence == 0 ? null : [];
+            _activeCopilotTokensSnapshot = _copilotTokenSequence == 0 && !HasAccounts ? null : [];
+        }
+    }
+
+    public string IssueAccountCopilotToken(MockAccount account)
+    {
+        lock (_gate)
+        {
+            _activeCopilotTokens.Add(account.CopilotToken);
+            _activeCopilotTokensSnapshot = _activeCopilotTokens.ToArray();
+            return account.CopilotToken;
         }
     }
 

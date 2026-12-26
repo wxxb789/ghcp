@@ -38,14 +38,14 @@ public sealed class ConfigCommandTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task StartRefusesValidAccountRoutingUntilGoal0013(CancellationToken ct)
+    public async Task StartRunsRoutedModeAndFailsCompileWithoutCredentials(CancellationToken ct)
     {
         (int exitCode, _, string error) = await RunAsync(
             """{"accountRouting":{"baseHostname":"base.localhost","defaultAccount":"default"}}""",
             ["start"], ct);
 
         await Assert.That(exitCode).IsEqualTo(1);
-        await Assert.That(error).Contains("accountRouting needs Goal 0013");
+        await Assert.That(error).Contains("accountRouting selects missing default account \"default\".");
     }
 
     [Test, Timeout(10_000)]

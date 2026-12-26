@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0013a-multi-account-routing.md",
+    "docs/evidence/0013a-multi-account-routing.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0013a-multi-account-routing/probes/mutation-plan.json",
+      "sha256": "eabbca460cccb0c19caa67bbac4a3976e0399fb19d3f798cdf7e91eff7ba6b05"
+    }
+  ]
+}

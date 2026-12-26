@@ -1,0 +1,108 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="fb9ae2e6-315f-46b7-a883-4b0e333b3a6b" name="lhan@CPC-lhan-AWGGLB 2026-12-26 08:17:38.5970384" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T08:17:37.1726495Z" queuing="2026-12-26T08:17:37.1726495Z" start="2026-12-26T08:17:37.1726495Z" finish="2026-12-26T08:17:38.5980991Z" />
+  <TestSettings name="default" id="1014855b-bb1b-402e-9dd9-f91a8446567f">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_08_17_38.5970384" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="ef3c2b4d-250e-49d1-b07e-d92e40cd806e" testId="4a3e2633-aceb-1818-8a83-bb17a9aeb4b3" testName="StartupInitializesEachTokenAndCatalogOnce" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7318212" startTime="2026-12-26T08:17:37.6169666+00:00" endTime="2026-12-26T08:17:38.3487878+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ef3c2b4d-250e-49d1-b07e-d92e40cd806e" />
+    <UnitTestResult executionId="cf2af813-0eb4-4a7a-afd2-496a5efdd44a" testId="d85b65f2-906c-211e-e3ab-771a512dd5ec" testName="EachAccountLoadsAndServesItsOwnCatalog" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7502407" startTime="2026-12-26T08:17:37.6165454+00:00" endTime="2026-12-26T08:17:38.3667861+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cf2af813-0eb4-4a7a-afd2-496a5efdd44a" />
+    <UnitTestResult executionId="e0b45150-b96d-4819-87a5-c753e3e13a4b" testId="92e88631-f3de-c6ef-489e-5124a7c62775" testName="TokenEndpointReturnsTheSelectedCopilotToken" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7765641" startTime="2026-12-26T08:17:37.5904165+00:00" endTime="2026-12-26T08:17:38.3669806+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e0b45150-b96d-4819-87a5-c753e3e13a4b" />
+    <UnitTestResult executionId="7e04470b-3785-430e-a2c0-4635283dac60" testId="dd141839-4055-f3ae-d4ee-cd47b7a581ba" testName="HealthReflectsTheSelectedTokenAndCatalog" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7968678" startTime="2026-12-26T08:17:37.5702322+00:00" endTime="2026-12-26T08:17:38.3671000+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7e04470b-3785-430e-a2c0-4635283dac60" />
+    <UnitTestResult executionId="cc980c56-25e2-4e5a-adfc-6695ce663bb0" testId="6a214ec8-fd38-993c-49e1-0b19ddb5e12e" testName="RateLimitIsPartitionedPerAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8144393" startTime="2026-12-26T08:17:37.5703831+00:00" endTime="2026-12-26T08:17:38.3848224+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cc980c56-25e2-4e5a-adfc-6695ce663bb0">
+      <Output>
+        <StdOut>warn: Ghcp.Features.RequestGuard.RequestRateLimiter[3611]
+      Rate limit exceeded. Need to wait 30 more seconds.
+
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2a955314-083e-4f35-b0f7-ebc561e9c979" testId="f54e4408-5e06-3f50-4a0c-34de507f7b53" testName="ManualApprovalGateIsSharedAcrossRuntimes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9038449" startTime="2026-12-26T08:17:37.5702640+00:00" endTime="2026-12-26T08:17:38.4741089+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2a955314-083e-4f35-b0f7-ebc561e9c979" />
+    <UnitTestResult executionId="1df64859-102b-4b6b-91b5-4ef72bf2da40" testId="d8249afc-4263-9d5b-cb93-4872dcb05d74" testName="ModelResolutionFollowsTheSelectedCatalog" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8701328" startTime="2026-12-26T08:17:37.6065445+00:00" endTime="2026-12-26T08:17:38.4766773+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1df64859-102b-4b6b-91b5-4ef72bf2da40" />
+    <UnitTestResult executionId="6f073a95-309a-4bd0-9ab8-096520fa1f03" testId="e6f21fe5-267b-b9b1-133f-346bbaf79197" testName="UnauthorizedRefreshOnlyRefreshesTheSelectedAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9097489" startTime="2026-12-26T08:17:37.5713011+00:00" endTime="2026-12-26T08:17:38.4810500+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6f073a95-309a-4bd0-9ab8-096520fa1f03" />
+    <UnitTestResult executionId="68c97574-6642-4bff-a009-f87c5a03f50c" testId="8ab841d4-8c22-3f6e-08a0-507982ca1283" testName="AccountCooldownDoesNotBlockTheOtherAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9132027" startTime="2026-12-26T08:17:37.5701811+00:00" endTime="2026-12-26T08:17:38.4833838+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="68c97574-6642-4bff-a009-f87c5a03f50c" />
+    <UnitTestResult executionId="dacd40b3-96fc-430f-8330-bc33a7bd66d4" testId="3d220986-6740-6b2d-3e8b-e658096bcb98" testName="AdmissionObserversAndSnapshotsArePerAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9161144" startTime="2026-12-26T08:17:37.5701867+00:00" endTime="2026-12-26T08:17:38.4863011+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dacd40b3-96fc-430f-8330-bc33a7bd66d4" />
+    <UnitTestResult executionId="2e5a0da1-ba94-4a02-8393-f9ccfe636fff" testId="759a8595-b84e-0e14-9a0f-570b5ab22225" testName="EachAccountExchangesAndSendsItsOwnTokens" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9194644" startTime="2026-12-26T08:17:37.5690334+00:00" endTime="2026-12-26T08:17:38.4884978+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2e5a0da1-ba94-4a02-8393-f9ccfe636fff" />
+    <UnitTestResult executionId="7efa6b46-03c4-4adf-9ff2-a7f37254b39b" testId="376ccbc0-bed4-792b-8a29-bd6ece6fb13e" testName="QueueSlotsArePartitionedPerAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9250071" startTime="2026-12-26T08:17:37.5780638+00:00" endTime="2026-12-26T08:17:38.5030709+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7efa6b46-03c4-4adf-9ff2-a7f37254b39b" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="StartupInitializesEachTokenAndCatalogOnce" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="4a3e2633-aceb-1818-8a83-bb17a9aeb4b3">
+      <Execution id="ef3c2b4d-250e-49d1-b07e-d92e40cd806e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="StartupInitializesEachTokenAndCatalogOnce" />
+    </UnitTest>
+    <UnitTest name="EachAccountLoadsAndServesItsOwnCatalog" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d85b65f2-906c-211e-e3ab-771a512dd5ec">
+      <Execution id="cf2af813-0eb4-4a7a-afd2-496a5efdd44a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="EachAccountLoadsAndServesItsOwnCatalog" />
+    </UnitTest>
+    <UnitTest name="TokenEndpointReturnsTheSelectedCopilotToken" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="92e88631-f3de-c6ef-489e-5124a7c62775">
+      <Execution id="e0b45150-b96d-4819-87a5-c753e3e13a4b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="TokenEndpointReturnsTheSelectedCopilotToken" />
+    </UnitTest>
+    <UnitTest name="HealthReflectsTheSelectedTokenAndCatalog" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="dd141839-4055-f3ae-d4ee-cd47b7a581ba">
+      <Execution id="7e04470b-3785-430e-a2c0-4635283dac60" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="HealthReflectsTheSelectedTokenAndCatalog" />
+    </UnitTest>
+    <UnitTest name="RateLimitIsPartitionedPerAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="6a214ec8-fd38-993c-49e1-0b19ddb5e12e">
+      <Execution id="cc980c56-25e2-4e5a-adfc-6695ce663bb0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="RateLimitIsPartitionedPerAccount" />
+    </UnitTest>
+    <UnitTest name="ManualApprovalGateIsSharedAcrossRuntimes" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="f54e4408-5e06-3f50-4a0c-34de507f7b53">
+      <Execution id="2a955314-083e-4f35-b0f7-ebc561e9c979" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="ManualApprovalGateIsSharedAcrossRuntimes" />
+    </UnitTest>
+    <UnitTest name="ModelResolutionFollowsTheSelectedCatalog" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d8249afc-4263-9d5b-cb93-4872dcb05d74">
+      <Execution id="1df64859-102b-4b6b-91b5-4ef72bf2da40" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="ModelResolutionFollowsTheSelectedCatalog" />
+    </UnitTest>
+    <UnitTest name="UnauthorizedRefreshOnlyRefreshesTheSelectedAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e6f21fe5-267b-b9b1-133f-346bbaf79197">
+      <Execution id="6f073a95-309a-4bd0-9ab8-096520fa1f03" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="UnauthorizedRefreshOnlyRefreshesTheSelectedAccount" />
+    </UnitTest>
+    <UnitTest name="AccountCooldownDoesNotBlockTheOtherAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8ab841d4-8c22-3f6e-08a0-507982ca1283">
+      <Execution id="68c97574-6642-4bff-a009-f87c5a03f50c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="AccountCooldownDoesNotBlockTheOtherAccount" />
+    </UnitTest>
+    <UnitTest name="AdmissionObserversAndSnapshotsArePerAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3d220986-6740-6b2d-3e8b-e658096bcb98">
+      <Execution id="dacd40b3-96fc-430f-8330-bc33a7bd66d4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="AdmissionObserversAndSnapshotsArePerAccount" />
+    </UnitTest>
+    <UnitTest name="EachAccountExchangesAndSendsItsOwnTokens" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="759a8595-b84e-0e14-9a0f-570b5ab22225">
+      <Execution id="2e5a0da1-ba94-4a02-8393-f9ccfe636fff" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="EachAccountExchangesAndSendsItsOwnTokens" />
+    </UnitTest>
+    <UnitTest name="QueueSlotsArePartitionedPerAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="376ccbc0-bed4-792b-8a29-bd6ece6fb13e">
+      <Execution id="7efa6b46-03c4-4adf-9ff2-a7f37254b39b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="QueueSlotsArePartitionedPerAccount" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="4a3e2633-aceb-1818-8a83-bb17a9aeb4b3" executionId="ef3c2b4d-250e-49d1-b07e-d92e40cd806e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d85b65f2-906c-211e-e3ab-771a512dd5ec" executionId="cf2af813-0eb4-4a7a-afd2-496a5efdd44a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="92e88631-f3de-c6ef-489e-5124a7c62775" executionId="e0b45150-b96d-4819-87a5-c753e3e13a4b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dd141839-4055-f3ae-d4ee-cd47b7a581ba" executionId="7e04470b-3785-430e-a2c0-4635283dac60" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6a214ec8-fd38-993c-49e1-0b19ddb5e12e" executionId="cc980c56-25e2-4e5a-adfc-6695ce663bb0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f54e4408-5e06-3f50-4a0c-34de507f7b53" executionId="2a955314-083e-4f35-b0f7-ebc561e9c979" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d8249afc-4263-9d5b-cb93-4872dcb05d74" executionId="1df64859-102b-4b6b-91b5-4ef72bf2da40" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e6f21fe5-267b-b9b1-133f-346bbaf79197" executionId="6f073a95-309a-4bd0-9ab8-096520fa1f03" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8ab841d4-8c22-3f6e-08a0-507982ca1283" executionId="68c97574-6642-4bff-a009-f87c5a03f50c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3d220986-6740-6b2d-3e8b-e658096bcb98" executionId="dacd40b3-96fc-430f-8330-bc33a7bd66d4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="759a8595-b84e-0e14-9a0f-570b5ab22225" executionId="2e5a0da1-ba94-4a02-8393-f9ccfe636fff" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="376ccbc0-bed4-792b-8a29-bd6ece6fb13e" executionId="7efa6b46-03c4-4adf-9ff2-a7f37254b39b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="12" executed="12" passed="12" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

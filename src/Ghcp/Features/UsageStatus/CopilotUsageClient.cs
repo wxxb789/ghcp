@@ -1,4 +1,4 @@
-using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.AccountRouting;
 using Ghcp.Features.UpstreamDispatch;
 
 namespace Ghcp.Features.UsageStatus;
@@ -12,9 +12,10 @@ public sealed class CopilotUsageClient
 {
     private const string UsagePath = "copilot_internal/user";
 
-    private readonly UpstreamDispatcher _dispatcher;
-    private readonly Uri _gitHubApiBaseUrl;
-    private readonly string _gitHubToken;
+    private readonly UpstreamDispatcher? _dispatcher;
+    private readonly Uri? _gitHubApiBaseUrl;
+    private readonly string? _gitHubToken;
+    private readonly AccountRuntimeAccessor? _accessor;
 
     public CopilotUsageClient(UpstreamDispatcher dispatcher, Uri gitHubApiBaseUrl, string gitHubToken)
     {
@@ -27,15 +28,27 @@ public sealed class CopilotUsageClient
         _gitHubToken = gitHubToken;
     }
 
-    public static CopilotUsageClient FromOptions(GhcpRuntimeOptions options, UpstreamDispatcher dispatcher)
+    public CopilotUsageClient(AccountRuntimeAccessor accessor)
     {
-        ArgumentNullException.ThrowIfNull(options);
-        return new CopilotUsageClient(dispatcher, options.GitHubApiBaseUrl, options.GitHubToken);
+        ArgumentNullException.ThrowIfNull(accessor);
+        _accessor = accessor;
     }
 
-    public Task<HttpResponseMessage> GetAsync(CancellationToken cancellationToken) =>
-        _dispatcher.GetGitHubAsync(_gitHubApiBaseUrl, UsagePath, _gitHubToken, cancellationToken);
+    public Task<HttpResponseMessage> GetAsync(CancellationToken cancellationToken)
+    {
+        if (_accessor is not null)
+        {
+            AccountRuntime runtime = _accessor.Current;
+            return runtime.Dispatcher.GetGitHubAsync(
+                runtime.GitHubApiBaseUrl,
+                UsagePath,
+                runtime.GitHubToken,
+                cancellationToken);
+        }
+
+        return _dispatcher!.GetGitHubAsync(_gitHubApiBaseUrl!, UsagePath, _gitHubToken!, cancellationToken);
+    }
 
     internal UpstreamTimeoutPolicy CreateTimeout(CancellationToken cancellationToken) =>
-        _dispatcher.CreateTimeout(cancellationToken);
+        (_accessor?.Current.Dispatcher ?? _dispatcher!).CreateTimeout(cancellationToken);
 }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Ghcp.Features.AccountRouting;
 using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotRequestHeaders;
@@ -10,7 +11,6 @@ using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.Conversation;
-using Ghcp.Kernel.InboundGuard;
 using Ghcp.Kernel.ProxyErrors;
 using Microsoft.AspNetCore.Http;
 
@@ -26,11 +26,10 @@ internal static class CountTokensRequestRunner
     public static async Task<(int Status, string Body)> RunAsync(
         JsonElement meta,
         byte[] requestBody,
-        CancellationToken ct,
-        IRequestGuard? guard = null)
+        CancellationToken ct)
     {
-        ModelResolver resolver = await ResolverAsync(meta, ct);
-        var handler = new MessagesCountTokensHandler(resolver, guard);
+        (ModelResolver resolver, AccountRuntimeAccessor accessor) = await ResolverAsync(meta, ct);
+        var handler = new MessagesCountTokensHandler(resolver, accessor);
         var context = new DefaultHttpContext();
         context.Request.Method = "POST";
         context.Request.Path = "/v1/messages/count_tokens";
@@ -48,7 +47,9 @@ internal static class CountTokensRequestRunner
         return (context.Response.StatusCode, Encoding.UTF8.GetString(((MemoryStream)context.Response.Body).ToArray()));
     }
 
-    public static async Task<ModelResolver> ResolverAsync(JsonElement meta, CancellationToken ct)
+    public static async Task<(ModelResolver Resolver, AccountRuntimeAccessor Accessor)> ResolverAsync(
+        JsonElement meta,
+        CancellationToken ct)
     {
         JsonElement catalog = meta.GetProperty("catalog");
         string modelsJson = "{\"data\":" + catalog.GetRawText() + "}";
@@ -72,7 +73,8 @@ internal static class CountTokensRequestRunner
             };
         }
 
-        return new ModelResolver(modelCatalog, selection);
+        AccountRuntimeAccessor accessor = CodecRuntimeFixture.Accessor(modelCatalog);
+        return (new ModelResolver(accessor, selection), accessor);
     }
 
     private static Sourced<string?> Sourced(JsonElement fallback, string name, Sourced<string?> current) =>
@@ -89,7 +91,7 @@ internal static class CountTokensRequestRunner
         byte[] requestBody,
         CancellationToken ct)
     {
-        ModelResolver resolver = await ResolverAsync(meta, ct);
+        (ModelResolver resolver, _) = await ResolverAsync(meta, ct);
         AnthropicMessagesValidationResult validation = AnthropicMessagesRequestValidator.Validate(
             requestBody,
             "application/json",
