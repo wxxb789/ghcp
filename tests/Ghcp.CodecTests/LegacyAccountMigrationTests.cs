@@ -67,9 +67,11 @@ public sealed class LegacyAccountMigrationTests
     public async Task PrepareRejectsIncompatibleAccountName(CancellationToken ct)
     {
         string? error = Capture(() => LegacyAccountMigration.Prepare("bad name", ["good"]));
+        string? mismatchedActive = Capture(() => LegacyAccountMigration.Prepare("WORK", ["work"]));
 
         await Assert.That(error)
             .IsEqualTo("Expected an account name containing only letters, numbers, dot, underscore, or hyphen, received \"bad name\".");
+        await Assert.That(mismatchedActive).IsEqualTo("accountRouting selects missing default account \"WORK\".");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

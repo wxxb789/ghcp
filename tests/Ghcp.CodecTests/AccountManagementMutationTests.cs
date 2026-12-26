@@ -230,6 +230,21 @@ public sealed class AccountManagementMutationTests
         await Assert.That(ReferenceEquals(setup.ConfigStore.Current, initialSnapshot)).IsTrue();
         await Assert.That(setup.ConfigStore.Current.AccountRouting).IsNull();
         await Assert.That(await File.ReadAllTextAsync(context.Paths.ConfigPath, ct)).IsEqualTo("""{"keep":1}""");
+
+        using var rollbackContext = new MutationContext(DefaultCredentials, """{"keep":1}""");
+        MigrationSetup rollbackSetup = rollbackContext.CreateMigrationSetup("default", "default");
+        rollbackContext.Store.DeleteFailure = path =>
+            path == rollbackContext.Paths.JournalPath ? new IOException("journal delete failed") : null;
+
+        AccountManagementException? rollbackCaught = await CaptureAsync(() =>
+            rollbackSetup.Registry.BootstrapRoutingAsync(
+                LegacyAccountMigration.DefaultAccountHostname,
+                rollbackSetup.Table,
+                ct));
+
+        await Assert.That(rollbackCaught?.Message).IsEqualTo(AccountRegistry.RollbackFailureMessage);
+        await Assert.That(rollbackCaught?.Status).IsEqualTo(500);
+        await Assert.That(rollbackCaught?.InnerException).IsTypeOf<IOException>();
     }
 
     [Test, Timeout(10_000)]
