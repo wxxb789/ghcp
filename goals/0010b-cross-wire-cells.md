@@ -1,20 +1,22 @@
 # 0010b - Cross-wire cells: Chat to Responses/Messages, Responses to Messages, Messages wire translated tier
 
-Status: Provisional (2026-12-26, contract lane r2; split from 0010 at `72de82de`).
+Status: Provisional (2026-12-26, contract lane r2 fix after review r2; split from 0010 at `72de82de`).
 Activation: refine against 0010a merged first. The E/F mappings below are ghcp-only (ghc-proxy has no Chat -> Responses
 or Responses -> Messages cell, and no Chat client -> Messages-only cell), so the row-per-fixture tables, final counts
 and mutation ids are pinned in the Ready contract written after 0010a lands.
-Prerequisite: 0009 implemented and merged, and 0010a merged.
+Prerequisite: 0009 merged on `main` (`fa372972`), and 0010a merged.
 Design: [canonical-ir](../docs/design/canonical-ir.md) sections 1-7 (3 x 3 combinations, adapter seams, IR, selection,
 wire paragraphs, stream pipeline, fixtures); [parity-matrix](../docs/design/parity-matrix.md) rows 89-90 and the delta
 rows `cross-wire-reach`, `overload-fallback-cross-wire-pending`, `chat-token-field`, `deprecated-dropped`, `legacy-upgrade`.
 Bound to 0010a: this goal extends the `WireSelectionOptions` record (adding `CrossWireReach`) and the selector ladder,
 consumes 0010a's IR additions (`ConversationRole.Developer`, `RefusalPart`/`RefusalDelta`/`PhaseChanged`,
-`FunctionTool.Namespace`/`StrictCarried`, `ToolCallPart.Namespace`/`ArgumentsText`, `ConversationRequest.ParallelToolCalls`,
+`StrictCarried`, `ToolCallPart.Namespace`/`ArgumentsText`, `ConversationRequest.ParallelToolCalls`,
 `ConversationTurn/Response.Phase`), `OpenAiResponsesRequestDecoder`/`OpenAiResponsesResponseEncoder`/
 `OpenAiResponsesStreamEncoder`/`OpenAiResponsesBridgeContext`, the IR-driven `CopilotChatRequestEncoder` and the Chat
-wire refusal/phase parsing. It does not reimplement any of them; it adds the cross-wire branches, the Chat client
-codecs, the Messages wire translated tier and the cross-wire mappings.
+wire bridge decode entry (`CopilotChatBridgeDecoder`) with its refusal/phase parsing. 0010a adds no
+`FunctionTool.Namespace` member (namespace lives in `OpenAiResponsesBridgeContext`); 0010b adds one only if its
+activated contract names a consumer. It does not reimplement any of them; it adds the cross-wire branches, the Chat
+client codecs, the Messages wire translated tier and the cross-wire mappings.
 
 ## Intended advance
 
@@ -28,9 +30,12 @@ accounting models as `CrossWireUsage` pins. No wire adapter is added (count stay
 
 ## Provisional contract
 
-1. **Boundary and prerequisites.** Base is `main` after 0010a merges (and 0009/PR #34 is on `main`). The 0009 surface
+1. **Boundary and prerequisites.** Base is `main` after 0010a merges (0009/PR #34 is on `main` at `fa372972`; the
+   rebase onto `fa372972` resolves the `docs/design.md` conflict that keeps the 0009 Done row next to the 0010a/0010b
+   rows). The 0009 surface
    0010b edits is only `CopilotResponsesRequestEncoder` (`parallel_tool_calls` line `:103` and
-   `WriteFunctionTool` strict handling `:46-49` at PR #34 head `14e274ff`; verify the exact lines on the merged tree),
+   `WriteFunctionTool` strict handling `:46-49` as verified on PR #34 head `14e274ff`; verify the exact lines on the
+   merged `fa372972` tree),
    so Chat -> Responses reuses 0009's `CopilotResponsesAdapter.Encode` + `BuildTranslated` with no second Responses
    shaping path. 0009 fixtures stay byte-identical: `ParallelToolCalls` is null and `StrictCarried` is false for
    Messages -> Responses, so `parallel_tool_calls` still writes `true` and `tools[*].strict` is still counted and
@@ -54,7 +59,9 @@ accounting models as `CrossWireUsage` pins. No wire adapter is added (count stay
      `GhcpOptionsResolver`), `cross-wire-off-chat-responses`, `cross-wire-off-chat-messages`,
      `cross-wire-off-responses-messages`, `fallback-precedence-chat-messages-model`. 0010a's `ThreeByThreeMatrix`
      (18 cases) keeps its threshold; the six cases for `chat-messages-*`, `chat-responses-*` and
-     `responses-messages-*` are updated in place (inherited pin, section "Pins moved" below).
+     `responses-messages-*` are updated in place, and `Fixtures/ResponsesChatBridge/selection.oracle.json` plus the
+     0010a probe-manifest entry that sha-claims it are re-recorded as a named inherited pin (section "Pins moved"
+     below; 0009's 0007a selection-manifest precedent).
    - **Chat client cells (E).** `OpenAiChatRequestDecoder` (validated Chat JSON + `ModelProfile` +
      `ConversationClientContext` -> `ConversationRequest`): `messages` (system/developer/user/assistant/tool; string or
      array content; `text`/`image_url{url,detail}` parts; assistant `tool_calls` with `ArgumentsText` = source string
@@ -306,8 +313,9 @@ accounting models as `CrossWireUsage` pins. No wire adapter is added (count stay
      stay, and the `claude-sonnet-4.5` messages-only assertion moves to `CrossWireParity` (the test name stays).
      0010a's `BridgeSelectionConfig` (`defaults`, `fallback-on-chat-only-served`, `fallback-on-chat-and-messages-served`,
      `fallback-on-no-supported-endpoint-400`, `fallback-on-responses-capable-passthrough`) and
-     `ResponsesChatBridgeParity` (the bridge model is chat-only `claude-sonnet-5`, so flag-off stays 400) stay green
-     with no edit; only `ThreeByThreeMatrix`'s six cross-wire cases are updated as stated above.
+     `ResponsesChatBridgeParity` (the bridge model is `claude-haiku-4.5`, chat+messages and no `/responses`, so
+     flag-off stays 400) stay green with no edit; only `ThreeByThreeMatrix`'s six cross-wire cases are updated as
+     stated above. `claude-sonnet-5` stays the chat-only model in the other catalogue assertions.
      The 0012 overload oracle and `OverloadFallbackEligibilityTests` stay green with no edit because a Chat passthrough
      source keeps its pre-0010 fallback rule (no selection check); only translated sources use same-wire selection.
    - **Failure-control start check.** Before code, enumerate every Chat-client request in `tests/`, `.harness/` and
@@ -324,12 +332,21 @@ accounting models as `CrossWireUsage` pins. No wire adapter is added (count stay
      `docs/evidence/0010b-cross-wire-cells/smoke-expected.json`.
    - **Harness restraint:** own `artifacts/counts/0010b`, own `docs/evidence/0010b-cross-wire-cells/probes/`, own
      `EvidenceRoot`; no `evidence-clauses` receipt, no `--goal`, no new guard or package, no edit to 0007a/0007c/0007d/
-     0009/0010a evidence, threshold file, filter constant or self-test name.
+     0009/0010a evidence, threshold file, filter constant or self-test name, **except** the named re-record of 0010a's
+     `Fixtures/ResponsesChatBridge/selection.oracle.json` and the 0010a probe-manifest entry that sha-claims it (below).
+   - **Inherited 0010a selection pin (named re-record).** `ThreeByThreeMatrix` is unchanged, its threshold stays 18,
+     and the six cross-wire rows (`chat-messages-*`, `chat-responses-*`, `responses-messages-*`) in
+     `tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/selection.oracle.json` are updated in place to the 0010b
+     state. The oracle's sha256 changes, so the 0010a probe manifest entry claiming it is re-recorded in the same PR
+     (and 0010a's `ResponsesChatBridgeProvenanceTests` stays green against the re-recorded manifest). This is the only
+     permitted 0010a evidence edit and follows 0009's re-record of 0007a's `generate-selection.manifest.json`.
+   - **`HostFixture.cs`:** 0010a already added the `responsesChatCompletionsFallback` parameter; 0010b adds
+     `crossWireReach` (shared test infrastructure, default true) for `CrossWireReachOffTests`.
 8. **Out of scope.** No change to 0010a's bridge behavior, 0009's Messages <-> Responses cells, native passthrough
    shaping except the `WireSelectorTests` and matrix expectation pins above; no cross-wire overload fallback or routing
    policies (0011); no emulator state (0015); no corpus (0007b); no benchmark work (0022-0024); no new slice, guard,
    package or adapter pair; no deleted-shim revival.
-9. **Size (estimate; must stay <= 12 h at activation).**
+9. **Size (placeholder estimate only; NOT a claimed figure — re-cost at activation; may need its own split).**
 
    | Work | Hours |
    |---|---|
@@ -341,14 +358,24 @@ accounting models as `CrossWireUsage` pins. No wire adapter is added (count stay
    | H': mutations (10 ids with logs), design edits, CI step, green gate/AOT/smoke, evidence assembly | 0.75 |
    | **Total** | **10.25** |
 
-   Single PR, mergeable alone after 0010a; no waiver requested.
+   Single PR, mergeable alone after 0010a. The 10.25 h above is a placeholder on the r1 split basis, not a credible
+   claim: 0010a re-costed to 21.25 h for 246 bridge rows against the 0009 yardstick (22.0 h for 140 cases / 1,310
+   reference lines), while 0010b carries 108 cross-wire mapping rows (49 + 33 + 26), 8 usage cases, 5 selection cases,
+   14 Host cases, a Chat client request decoder and response/stream encoders, and an entire Messages-wire IR translated
+   tier, all ghcp-only with no ghc-proxy oracle generator. Activation re-costs against the 0009 yardstick with
+   itemized volume (reference lines, rows, fixture files, mutations); if the result exceeds 12 h, activation finds a
+   clean split (two <= 12 h contracts, no dead code, no temporary pin) or requests an owner waiver/decision. Do not
+   dispatch on 10.25 h.
 10. **Design-doc edits at implementation.**
     - **canonical-ir.md:** section 1 combinations served 9 of 9 with the three default-on cells and `crossWireReach`;
       section 2 adapter table (Chat client decoder/response encoders, Messages wire encoder/response decoders; count
-      stays 3 + 3); section 4 selection rules (the two Chat cross-wire steps, Responses -> Messages step, `crossWireReach`
+      stays 3 + 3; on the rebased `fa372972` tree this updates 0010a's retarget of `:52,65` again — 0010a owns the
+      Responses decoder/encoders and custom-tool mapping, 0010b owns the Chat client decoder and Messages wire codecs);
+      section 4 selection rules (the two Chat cross-wire steps, Responses -> Messages step, `crossWireReach`
       key, precedence, disabled behavior); section 5 Chat/Messages wire paragraphs (Chat client encoders; Messages IR
       encoder and decoders; `CopilotResponsesRequestEncoder` edits); section 6 stream pipeline (Chat client stream
-      encoder, Messages SSE decoder, usage hold across directions); section 7 `Fixtures/CrossWire` roots.
+      encoder, Messages SSE decoder, usage hold across directions); section 7 `Fixtures/CrossWire` roots; the
+      round-trip bullet stays deferred to `0010c` (0010b does not claim it).
     - **parity-matrix.md:** row 90 goal `0010b` and status table row for a catalog-known Chat model without
       `/chat/completions` (ghc-proxy forwards; ghcp translates Responses or Messages when `crossWireReach=true`, Chat
       passthrough when false) and the Responses model-without-`/responses` row's Messages-only outcome (served when
@@ -372,3 +399,12 @@ accounting models as `CrossWireUsage` pins. No wire adapter is added (count stay
   activated section H.
 - Record the base-red display names and counts from the base TRX for `CrossWireParityTests` (planned 11 failures).
 - Fix the mutation table to one `<path>:<line>` per id with proof test display names.
+- Re-cost the 10.25 h placeholder against the 0009 yardstick with itemized volume (reference lines, rows, fixture
+  files, mutations); if > 12 h, find a clean split or request an owner waiver decision before activation.
+- Confirm the named re-record of `Fixtures/ResponsesChatBridge/selection.oracle.json` and its 0010a probe-manifest
+  entry in the same PR as the six matrix rows.
+- If 0015 (emulator) lands before 0010b, honour the emulator `store` rule in the Responses -> Messages cell:
+  `store:true` is accepted when the emulator is enabled, and the 400 `invalid_request_error` `param:"store"`
+  `code:"unsupported_responses_state"` applies only with the emulator absent.
+- Decide `FunctionTool.Namespace`: add it only if the activated row tables name a reader; otherwise namespace stays in
+  `OpenAiResponsesBridgeContext` only.

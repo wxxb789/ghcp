@@ -1,31 +1,37 @@
 # 0010a - Responses client to Copilot Chat: the Responses -> Chat create bridge
 
-Status: Ready (2026-12-26, contract lane r2; split from 0010 at `72de82de` after review r1).
+Status: Ready (2026-12-26, contract lane r2 fix after review r2; split from 0010 at `72de82de` after review r1).
+The Size section is re-costed to **21.25 h** against the 0009 yardstick (over the 12 h rule); the owner decision
+(waiver, or a different cut) is flagged there and in the Change log before dispatch.
 
 **Prerequisites, stated as they are today.**
 
-- **0009 implemented and merged is the only unmerged prerequisite.** On `main`, `758f4a12` ("feat: Goal 0007d count
-  tokens, tokenizer and Chat SSE field rule (#33)") is the head; merged: 0007a (`2846d556`), 0008 (`a82f62aa`), 0006
-  (`a2763737`), 0007c (`372b0dcf`), 0007d (`758f4a12`), 0012 (`28eb2963`), 0019 (`d0b72985`), 0019a (`5fcb0c06`) and
-  0002e (`0065cfdc`). The 0009 contract is merged (`e8325b81`); its implementation is **PR #34, head `14e274ff`
-  (`feat/0009-messages-responses-impl`), NOT merged** at authoring time (2026-12-26). **PR #34 must merge; the 0010a
-  base is that merge commit on `main`**, and the implementation PR branches from it. Its 40-hex SHA is recorded in the
-  0010a evidence at activation (it is not known while PR #34 is unmerged). 0007b (PR #28) is not merged and is not a
-  prerequisite. No stacking.
-- **0009 surface 0010a consumes** (all on PR #34 head `14e274ff`, named so the implementation verifies them after
-  merge): `OpenAiResponsesAdapter` (the 0009 entry point; 0010a adds `Decode` and the response/stream encoding entry
-  points on the same class), `CopilotResponsesPatchPlan.ClampEffort` (`internal static`), `OpenAiResponsesRequestFacts`
-  / scanner / validator (0008, extended with nothing), `CopilotChatPatchPlan` (0005), `CopilotChatRequestEncoder`,
-  `CopilotChatResponseDecoder`, `CopilotChatSseDecoder`, `GenerativePipelineRunner`'s translated Messages branch and
-  `GenerationOutput.TranslatedMessages` / `TranslatedMessagesResponses` as they land from 0009, and the `crossSliceFixtures`
-  list as 0009 leaves it. 0010a adds **no** new `IInboundConversationAdapter` / `IOutboundConversationWire`
-  implementation: the count stays 3 + 3 (`adapter-count` expects six after 0009).
+- **0009 is merged on `main` (`fa372972`, PR #34).** Verified 2026-12-26: `origin/main` head
+  `fa372972e70b78f0a82e61f4ae0473836400023e` ("feat: Goal 0009 Messages and Responses translation through the IR
+  (#34)") sits on `835d45c1` / `758f4a12`; merged goals are 0007a (`2846d556`), 0008 (`a82f62aa`), 0006 (`a2763737`),
+  0007c (`372b0dcf`), 0007d (`758f4a12`), 0009 (`fa372972`), 0012 (`28eb2963`), 0019 (`d0b72985`), 0019a (`5fcb0c06`)
+  and 0002e (`0065cfdc`). 0007b (PR #28) is not merged and is not a prerequisite. No stacking.
+- **This contract branch rebases onto `fa372972` before implementation.** The contract was authored at `13b86742`
+  (base `758f4a12`, PR #34 not yet merged). The rebase resolves `docs/design.md` (PR #34 flips the 0009 row to Done
+  next to the replaced 0010a/0010b rows: keep 0009 Done and both 0010 rows) and `docs/design/canonical-ir.md` (PR #34's
+  four new `0010` references, listed in scope G). The 0010a implementation PR records its base SHA in
+  `docs/evidence/0010a-responses-chat-bridge/`.
+- **0009 surface 0010a consumes** (on `fa372972`; the implementation verifies the exact lines on the merged tree):
+  `OpenAiResponsesAdapter` (the 0009 entry point; 0010a adds `Decode` and the response/stream encoding entry
+  points on the same class), `CopilotResponsesPatchPlan.ClampEffort` (`internal static`, `CopilotResponsesPatchPlan.cs:365`),
+  `OpenAiResponsesRequestFacts` / scanner / validator (0008, extended only with the format fact of scope A),
+  `CopilotChatPatchPlan` (0005), `CopilotChatRequestEncoder`, `CopilotChatResponseDecoder`, `CopilotChatSseDecoder`,
+  `GenerativePipelineRunner`'s translated Messages branch and `GenerationOutput.TranslatedMessages` /
+  `TranslatedMessagesResponses` as 0009 landed them, and the `crossSliceFixtures` list as 0009 leaves it. 0010a adds
+  **no** new `IInboundConversationAdapter` / `IOutboundConversationWire` implementation: the count stays 3 + 3
+  (`adapter-count` expects six after 0009).
 - **Harness-restraint pattern.** 0010a owns `artifacts/counts/0010a` and its own probe root
   `docs/evidence/0010a-responses-chat-bridge/probes/`. It adds no `evidence-clauses` receipt, no `--goal` parameter, no
   new guard, no new package, and edits no 0007a/0007c/0007d/0009 evidence file, threshold file, filter constant or
-  self-test name. Section H names the deliberate pins it does move (the 0007a IR union fixture and stream-union test,
-  the naming-guard fixture roots, the Chat mock scenario selection) and how each stays inside those boundaries.
-- **Base.** `main` after PR #34 merges. Local gate requires `NuGetAudit=false` in the environment on this host and
+  self-test name. Section H names every deliberate pin it does move (the 0007a IR union manifest and three union-test
+  methods, the `AnthropicToChatRequestTests.RequestEncoderRejectsEveryOutputFormat` rewrite, the 0006 `ErrorDialectTests`
+  expected-type row, `HostFixture.cs`, the naming-guard fixture roots) and how each stays inside those boundaries.
+- **Base.** `main` at or after `fa372972`. Local gate requires `NuGetAudit=false` in the environment on this host and
   `CI` unset for `gate`/`self-test` (an ambient `CI=true` trips the msalruntime CL-7 self-test cases).
 
 **Split note (owner ruling, 2026-12-26).** The former single Goal 0010 is now:
@@ -44,8 +50,9 @@ keeps pre-0010 behavior for every Chat client and for a Responses client on a Me
 opt-in bridge. The 3 x 3 table below is the post-0010a state.
 
 This file replaces the 33-line Provisional stub of 2026-12-19 and the single 0010 contract at `72de82de`; every review
-r1 finding that applies to the bridge is applied here. Every mapping row cites the pinned reference by file:line; the
-change log records the decisions taken. There are no open operator questions.
+r1 and r2 finding that applies to the bridge is applied here. Every mapping row cites the pinned reference by
+file:line; the change log records the decisions taken. The one open owner question is the size decision (21.25 h >
+12 h, scope 9).
 
 ## Why
 
@@ -59,7 +66,7 @@ that ghcp still lacks is the **Responses -> Chat create bridge** (`responsesChat
 `/responses`. 0010a closes that parity gap (6 of 9, with the bridge opt-in exactly as in ghc-proxy) and leaves the
 three ghcp-only cells to 0010b.
 
-## Starting point (verified on `main` `758f4a12`, plus PR #34 head `14e274ff`)
+## Starting point (verified on `main` `fa372972`)
 
 - **WireSelector** (`WireSelector.cs:16-73`): `Select` returns Responses passthrough or 400 for `OpenAiResponses`
   (`:58-72`), image-only 400 for every non-Responses client (`:23-26`), passthrough Chat for every non-image Chat client
@@ -100,14 +107,22 @@ three ghcp-only cells to 0010b.
   10 s timeouts (`HostTestTimeoutPolicyTests.cs:19-42`).
 - **Pins 0010a does not move.** With `responsesChatCompletionsFallback=false` (the default) and no `crossWireReach`
   branch, every existing selection is unchanged: the 0008 `messages-only.*` fixture, `ResponsesParityTests`, the 0012
-  overload oracle and `WireSelectorTests` all keep their pre-0010 behavior. 0010a moves only the 0007a union fixture
-  and stream-union test of scope B.
+  overload oracle and `WireSelectorTests` all keep their pre-0010 behavior. Section H lists every pin 0010a does move:
+  the 0007a union manifest and three union-test methods, the `AnthropicToChatRequestTests.RequestEncoderRejectsEveryOutputFormat`
+  rewrite, and the 0006 `ErrorDialectTests` expected-type row.
 - **Mock.** `/chat/completions` (`MockEndpointMap.cs:17`), `/v1/messages` (`:19`) and `/responses` (`:21`) exist; the
   mock catalogue has `claude-sonnet-5` chat-only (`:56`), `claude-sonnet-4.5` messages-only (`:57`), `claude-haiku-4.5`
-  chat+messages (`:58`), `gpt-4.1`/`grok-4.5`/`mock-responses-only` responses-only (`:59-61`). The Responses endpoint
-  keys its scenario off model (`MockEndpointMap.Responses.cs:57-62`); `/chat/completions` selects a fixed script. The
-  bridge Host and smoke cases need a scripted Chat result selected by model (`claude-sonnet-5`), so 0010a adds
-  model-keyed scenario selection to `/chat/completions` (section H mock pin; no new endpoint).
+  chat+messages with `limits.max_output_tokens` 32000 (`:58`), `gpt-4.1`/`grok-4.5`/`mock-responses-only`
+  responses-only (`:59-61`). The Responses endpoint keys its scenario off model (`MockEndpointMap.Responses.cs:57-62`);
+  `/chat/completions` is scripted by `stream` (S1 non-stream, S2 stream; S5 only for a streaming `claude-sonnet-5`
+  request, `MockEndpointMap.Script.cs:107-134`), not by a fixed script and not by model for the other ids. **0010a adds
+  no mock pin and no catalogue entry**: the bridge Host and smoke cases use `claude-haiku-4.5` (advertises
+  `/chat/completions` + `/v1/messages`, no `supports.tool_calls`), which serves unchanged S1 (non-stream: text,
+  `finish_reason:"stop"`, usage) and S2 (stream: clean text deltas, final `finish_reason:"stop"` chunk with usage,
+  `[DONE]`). The tool-calling and error-frame Host cases use `HostFixture.StartAsync(modelsBody: ...)` and
+  `app.Control.SetScript(MockEndpointMap.ChatPath, new MockScriptStep(...))` (`MockControlState.cs:193`) with a
+  chat-only model advertising `tool_calls`. The S5 pins (`s5-messages-chat-only-*`, `SmokeChat.fs:267-292`,
+  `MessagesTranslatedParityTests`, bench S5) stay untouched. A new catalogue model is out of scope.
 
 ## Reference map (pinned `ee0b3d56`, `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f`)
 
@@ -172,11 +187,16 @@ detached worktree at this commit and records `ghcProxyCommit`/`ghcProxyClean`; r
 **Config key.**
 - `responsesChatCompletionsFallback`: boolean, **default false** (ghc-proxy parity, `config-store.ts:16-18`). Already
   registered (`GhcpConfigKeyRegistry.cs:103`, owner `"0010"`); 0010a changes the owner to `"0010a"`, marks it
-  `AppliedInThisBuild: true`, exposes `GhcpRuntimeOptions.ResponsesChatCompletionsFallback` (default false), and passes
-  it from `GhcpOptionsResolver` (CLI/env/config precedence unchanged: the key is `config.json` only today; no new CLI
-  flag) to `WireSelector`/`GenerativePipelineRunner`. Only the `/responses` create routes use it; `input_tokens`,
-  retrieve, `input_items` and delete keep their existing behavior (`model-routing.md:209-215`). `crossWireReach` and the
-  three ghcp-only cross-wire cells are 0010b; 0010a adds no other key.
+  `AppliedInThisBuild: true`, adds `GhcpConfigFile.EffectiveResponsesChatCompletionsFallback =>
+  ResponsesChatCompletionsFallback ?? false` (the one production default line, alongside
+  `EffectiveUseFunctionApplyPatch` at `GhcpConfigFile.cs:21`), exposes `GhcpRuntimeOptions.ResponsesChatCompletionsFallback`
+  (default false) and maps it in `StartCommand` (`ResponsesChatCompletionsFallback =
+  options.File.EffectiveResponsesChatCompletionsFallback`; `StartCommand.cs:358` is the `UseFunctionApplyPatch`
+  precedent), then passes it to `WireSelector`/`GenerativePipelineRunner` (CLI/env/config precedence unchanged: the key
+  is `config.json` only today; no new CLI flag; `GhcpOptionsResolver` returns `GhcpOptions` carrying `File`, not
+  `GhcpRuntimeOptions`). Only the `/responses` create routes use it; `input_tokens`, retrieve, `input_items` and delete
+  keep their existing behavior (`model-routing.md:209-215`). `crossWireReach` and the three ghcp-only cross-wire cells
+  are 0010b; 0010a adds no other key.
 
 **Selector ladder (post-0010a).** `WireSelector.Select` gains `WireSelectionOptions(bool ResponsesChatCompletionsFallback
 = false)`; the 3-arg call sites in existing tests keep production defaults (the record default `false` is the same value
@@ -200,7 +220,7 @@ Image-only gate is checked before the Chat/Messages ladders (steps 1, 3) and doe
 D5 stays 0011). `responsesChatCompletionsFallback` never changes a model that advertises `/responses` (step 8 precedes
 step 9) and never changes a Messages client (steps 3-6 unchanged).
 
-**The 3 x 3 table (post-0010a; the two cells marked 0010b are not served by 0010a).**
+**The 3 x 3 table (post-0010a; the three cells marked 0010b are not served by 0010a).**
 
 | Client \ selected wire | Chat (`chat/completions`) | Messages (`v1/messages`) | Responses (`responses`) |
 |---|---|---|---|
@@ -218,15 +238,22 @@ with `/chat/completions` only, so both assertions stay true in 0010b), `response
 path label, and any rejection (`HttpStatus`, `Kind`, `Message`, `Param`, `Code`) against the 0010a-owned fixture
 `Fixtures/ResponsesChatBridge/selection.oracle.json` (not `Fixtures/WireSelection`). The six cases for the three cells
 that 0010b serves (`chat-messages-*`, `chat-responses-*`, `responses-messages-*`) pin the 0010a state; 0010b updates
-them as an inherited pin (its section H) without changing this class and threshold.
+them in place without changing this class and threshold, and lists re-recording `selection.oracle.json` plus its 0010a
+probe-manifest sha claim as a named inherited pin (0010b section H; the 0009 precedent for
+`0007a/probes/generate-selection.manifest.json`). 0010a sha-claims the file in its own manifest and treats the six
+expectations as an ordinary current-state pin, not an immutable one.
 
-`BridgeSelectionConfig` (5 cases, through the real `GhcpOptionsResolver` where a default is asserted):
-`defaults` (no key -> `false` on `GhcpRuntimeOptions` and in 3-arg `Select`; Responses on a chat-only model is 400;
-Responses on a responses-capable model is passthrough), `fallback-on-chat-only-served` (`true` + chat-only ->
-translated `CopilotChat`), `fallback-on-chat-and-messages-served` (`true` + chat+messages -> translated `CopilotChat`),
+`BridgeSelectionConfig` (5 cases; `defaults` executes the production default line): `defaults` writes a temp
+`config.json` without the key, resolves it through `GhcpOptionsResolver.ResolveAsync` (`GhcpOptions.File`),
+reads `EffectiveResponsesChatCompletionsFallback` (`false`), and passes `new WireSelectionOptions(effective)` (the
+`StartCommand` mapping's value) to `Select` and 3-arg `Select`; Responses on a chat-only model is 400; Responses on a
+responses-capable model is passthrough. `fallback-on-chat-only-served` (`true` + chat-only -> translated `CopilotChat`,
+resolved through the same config file path), `fallback-on-chat-and-messages-served` (`true` + chat+messages -> translated `CopilotChat`),
 `fallback-on-no-supported-endpoint-400` (`true` + a model advertising no `/responses`, `/chat/completions` or
 `/v1/messages` -> 400; the assertion stays true in 0010b), `fallback-on-responses-capable-passthrough` (`true` +
-`/responses` advertised -> passthrough `CopilotResponses`).
+`/responses` advertised -> passthrough `CopilotResponses`). Because `defaults` executes the production default line,
+mutation `m003` targets `GhcpConfigFile.EffectiveResponsesChatCompletionsFallback` (`?? false` -> `?? true`) and is
+caught.
 
 **Parity-matrix delta rows.** 0010a adds no delta id (the bridge is ghc-proxy parity; `messages-responses-pending` is
 already deleted by 0009). It edits two existing rows:
@@ -238,53 +265,80 @@ already deleted by 0009). It edits two existing rows:
 - `overload-fallback-cross-wire-pending`: **one rule, no passthrough change.** For a passthrough source, the target is
   evaluated with the source's 0012 semantics: a Chat passthrough source has no selection/endpoint check (unchanged,
   `OverloadFallbackEligibility.cs:12-21`); a Responses passthrough source keeps the `/responses` endpoint check
-  (`OverloadFallbackEligibility.cs:66-77`); the Messages overload stays as 0009 pins it. Only a **translated** source
-  uses same-wire selection: select the target with the same `WireSelectionOptions` and require the selected wire to be
-  the source wire; a different target wire returns the source error (`cross-wire-pending`). 0010a adds exactly one
-  translated source: the Responses bridge (source wire `CopilotChat`). 0011 removes the restriction. This keeps the
-  0012 oracle (`Fixtures/GenerativePipeline/OverloadFallback/eligibility.oracle.json`) and
-  `OverloadFallbackEligibilityTests` green with no test or fixture edit.
+  (`OverloadFallbackEligibility.cs:66-77`); the Messages overload stays as 0009 pins it. **Flag-on delta, stated in
+  the row:** with `responsesChatCompletionsFallback=true`, ghc-proxy lets a passthrough Responses source fall back to
+  a chat-only target through the bridge (`fallback-eligibility.ts:12-17` via `resolveResponsesStrategyName`,
+  `capabilities.ts:4-12`); ghcp keeps `unsupported-endpoint` there (the passthrough Responses overload is unchanged).
+  Only a **translated** source uses same-wire selection: select the target with the same `WireSelectionOptions` and
+  require the selected wire to be the source wire; a different target wire returns the source error
+  (`cross-wire-pending`). For the translated source, `text.format.type === "json_object"` needs no
+  `supports.structured_outputs` (`fallback-eligibility.ts:31-35`): `OpenAiResponsesRequestFacts` gains
+  `internal bool JsonObjectFormat` (the scanner already reads `text.format.type` at
+  `OpenAiResponsesRequestScanner.cs:250`) and the translated Responses overload exempts `json_object`; the passthrough
+  overload (`OverloadFallbackEligibility.cs:79-82`) keeps treating any non-text format as structured so the 0012
+  oracle stays truthful. 0010a adds exactly one translated source: the Responses bridge (source wire `CopilotChat`).
+  0011 removes the restriction. This keeps the 0012 oracle
+  (`Fixtures/GenerativePipeline/OverloadFallback/eligibility.oracle.json`) and `OverloadFallbackEligibilityTests`
+  green with no test or fixture edit.
 
 **Runner.** `GenerativePipelineRunner.Prepare` passes the options to `WireSelector.Select` and, for
-`OpenAiResponsesRequestFacts` with a translated `CopilotChat` selection, decodes through the bridge policy, encodes with
-`CopilotChatRequestEncoder` and records the bridge context (scope B) in the plan. `GenerationOutput` gains
+`OpenAiResponsesRequestFacts` with a translated `CopilotChat` selection, **takes the bridge branch before
+`ResponsesWire.BuildPassthrough`** (today `Prepare` calls `BuildPassthrough` before the selection rejection at
+`GenerativePipelineRunner.cs:398-405`; `BuildPassthrough` raises the 0008 op-6 remote-image 400 and `AddLegacyOps`
+prompt 400, which would turn `prompt-unsupported` and `image-http-url` into native errors), then decodes through the
+bridge policy, encodes with `CopilotChatRequestEncoder` and records the bridge context (scope B) in the plan. The
+bridge's `ClampEffort` call is `CopilotResponsesPatchPlan.ClampEffort` from `GenerativePipeline` (allowed by the
+existing `GenerativePipeline -> *Wire` edge), never from `OpenAiResponsesProtocol` (`CopilotResponsesWire ->
+OpenAiResponsesProtocol` already exists, so a reverse edge would be a cycle). `GenerationOutput` gains
 `TranslatedResponsesBridge`; the response path (`WriteGenerationJsonAsync`/`WriteGenerationStreamAsync`) selects the
 strict Chat-upstream decode entry and the `OpenAiResponsesResponseEncoder`/`StreamEncoder` by `(clientProtocol, output)`
 (scope D). The pristine request lease stays the single owner through the exchange and the overload-fallback hop
 (`GenerativePipelineRunner.cs:166`; canonical-ir.md section 3). `OverloadFallbackEligibility` adds an overload for a
 translated Responses source (`sourceWire`: `CopilotChat`) that calls `WireSelector.Select(OpenAiResponses, facts, target,
-options)` and accepts only an equal wire; the existing passthrough overload (`sourceWire`: `CopilotResponses`) is
-unchanged; the Chat overload is unchanged. No new cross-wire fallback.
+options)` and accepts only an equal wire (with the `json_object` exemption above); the existing passthrough overload
+(`sourceWire`: `CopilotResponses`) is unchanged; the Chat overload is unchanged. No new cross-wire fallback.
 
 ### B. IR additions, protocol codecs and 0007a pin handling
 
 One IR revision; every existing 0007a/0009 byte stays identical when the new members are absent:
-- `ConversationPart`: add `RefusalPart(ConversationText Text)` (Responses refusal output and Chat upstream refusal).
-  Every existing consumer states what it does when it sees one: `CopilotChatRequestEncoder` projects it as a refusal
-  text block only on the bridge (a Responses-input refusal becomes a Chat message text per scope C `message-refusal`
-  lossy rule); `AnthropicMessagesResponseEncoder` flattens it to a text block with effect `lossy_refusal_flattened`
-  (no Anthropic refusal block); `AnthropicMessagesStreamEncoder` treats a `RefusalDelta` as `text_delta` and records
-  `lossy_refusal_flattened` once; `OpenAiResponsesResponseEncoder` emits a Responses `refusal` content part.
+- `ConversationPart`: add `RefusalPart(ConversationText Text)` (Responses refusal output). It is produced only by the
+  bridge decode entry (`CopilotChatBridgeDecoder`, from Chat upstream `message.refusal` or a
+  `{type:"refusal",refusal}` content part); a Responses-input refusal is a request field, flattened to a Chat text
+  block by the bridge policy with `lossy_refusal_content` (scope C `message-refusal`). `OpenAiResponsesResponseEncoder`/
+  `StreamEncoder` emit it as a Responses `refusal` content part. No Anthropic encoder changes: the existing
+  `AnthropicMessagesResponseEncoder.WritePart`/`AnthropicMessagesStreamEncoder` default arms throw
+  `NotSupportedException` for `RefusalPart`/`RefusalDelta`/`PhaseChanged`, exactly as `DocumentPart` does today; no
+  signature change, no `lossy_refusal_flattened` effect, and no 0007a behavior change.
 - `ConversationStreamPartKind`: add `Refusal`; `ConversationStreamEventKind`: add `RefusalDelta`, `PhaseChanged`;
   `ConversationStreamEvent` gains `RefusalDeltaEvent(int Index, ConversationText Text)` and
   `PhaseChangedEvent(ConversationText Phase)`. `Fixtures/AnthropicToChat/ir-union-members.json` is regenerated by
-  `build.fsx source-literal-guard --write-unions`, and `AnthropicToChatStreamUnionTests` adds the two rows (expected
-  event type `content_block_delta` and `[]`) — a 0007a fixture pin, not an evidence or threshold edit (0009 did the
-  same for `SignatureDelta`/`KeepAlive`). `ConversationStreamEvent.Text` does not include `RefusalDelta`; the new event
-  carries its own text accessor.
-- `ConversationToolDeclaration.FunctionTool`: add optional `ConversationText? Namespace { get; init; }` and
-  `bool StrictCarried { get; init; }`. `StrictCarried` is set true only by the Chat/Responses **inbound** decoders
-  (0010a's `OpenAiResponsesRequestDecoder`; 0010b's `OpenAiChatRequestDecoder`); the 0007a Anthropic decoder leaves it
-  false. `CopilotChatRequestEncoder.WriteTools` writes `function.strict` when `tool.Strict is not null && tool.StrictCarried`;
-  otherwise it keeps the 0007a behavior (count `lossy_field_ignored:tools[*].strict` and drop). This keeps 0007a bytes
-  and effects identical, including the Anthropic decoder's `strict` mapping. No `CustomTool` declaration is added:
-  Responses custom tools are mapped to aliased `FunctionTool` declarations plus a tool-map entry (`Kind = Custom`) in
-  the bridge context; no wire in 0010a/0010b carries a custom declaration verbatim.
+  `build.fsx source-literal-guard --write-unions` (the `ConversationPart` and `ConversationStreamEvent` arrays gain
+  `RefusalPart`, `RefusalDeltaEvent` and `PhaseChangedEvent`). Three 0007a union-test methods gain explicit rows and
+  nothing else changes: `AnthropicToChatResponseUnionTests.PartUnionExhaustivelyEncodesOrThrows` adds `RefusalPart`
+  with expected `null` (`NotSupportedException`); `AnthropicToChatStreamUnionTests.EventUnionExhaustivelyEncodesOrThrows`
+  adds `RefusalDeltaEvent` and `PhaseChangedEvent` with expected `null`; and
+  `AnthropicToChatStreamUnionTests.EveryPartStartKindHasAnExplicitProjection` adds `ConversationStreamPartKind.Refusal`
+  expecting `NotSupportedException`. That is a 0007a fixture/test pin, not an evidence or threshold edit (0009 did the
+  same for `SignatureDelta`/`KeepAlive`); test-method counts are unchanged, so the 0007a thresholds stay. The members
+  are produced only by `CopilotChatBridgeDecoder` (Chat `message.refusal`/`delta.refusal`/`phase`); `ConversationStreamEvent.Text`
+  does not include `RefusalDelta`; the new event carries its own text accessor.
+- `ConversationToolDeclaration.FunctionTool`: add `bool StrictCarried { get; init; }` only. `StrictCarried` is set
+  true only by the Chat/Responses **inbound** decoders (0010a's `OpenAiResponsesRequestDecoder`; 0010b's
+  `OpenAiChatRequestDecoder`); the 0007a Anthropic decoder leaves it false. `CopilotChatRequestEncoder.WriteTools`
+  writes `function.strict` when `tool.Strict is not null && tool.StrictCarried`; otherwise it keeps the 0007a behavior
+  (count `lossy_field_ignored:tools[*].strict` and drop). This keeps 0007a bytes and effects identical, including the
+  Anthropic decoder's `strict` mapping. **No `FunctionTool.Namespace` member in 0010a**: the Chat encoder writes the
+  alias and the alias -> canonical name/namespace reverse map lives in `OpenAiResponsesBridgeContext`; no 0010a reader
+  exists, so 0010b adds it only if its contract names a consumer. No `CustomTool` declaration is added: Responses custom
+  tools are mapped to aliased `FunctionTool` declarations plus a tool-map entry (`Kind = Custom`) in the bridge
+  context; no wire in 0010a/0010b carries a custom declaration verbatim.
 - `ConversationPart.ToolCallPart`: optional `ConversationText? Namespace { get; init; }` and
   `ConversationText? ArgumentsText { get; init; }` (the exact source argument string). `ArgumentsText` wins over
   `ArgumentsJson` re-serialization where the source wire carries a JSON string (Responses/Chat); `ArgumentsJson` stays
-  the parsed object used by Messages. Existing encoders write `ArgumentsText` when non-null and keep their current
-  bytes when null.
+  the parsed object used by Messages. The Responses request decoder stores `Namespace` on the decoded call so the
+  bridge input pairing validates output namespace/name against the call (`output-namespace-mismatch`,
+  `output-name-mismatch`, `output-kind-mismatch`). `CopilotChatRequestEncoder` writes `ArgumentsText` when non-null and
+  keeps its current bytes when null; `CopilotResponsesWire` is untouched by 0010a (0010b owns its encoder).
 - `ConversationRequest`: `bool? ParallelToolCalls { get; init; }` (Chat/Responses top-level field; the Messages
   `tool_choice.disable_parallel_tool_use` remains `ConversationToolChoice.ParallelToolCalls` with its existing 0007a
   lossy handling). `CopilotChatRequestEncoder` writes `parallel_tool_calls` only when non-null; 0007a fixtures have it
@@ -305,7 +359,10 @@ One IR revision; every existing 0007a/0009 byte stays identical when the new mem
   encoders; no Responses-only type crosses `Kernel/Conversation`.
 - `ProxyErrorBody.TypeFor`: `TranslationFailure` at status >= 500 returns `translation_error` when `Code` is non-null
   (the bridge's `fromTranslationFailure` shape, `error.ts:131-140`), and stays `error` when `Code` is null (existing
-  0006/0007a/0009 behavior). Document in canonical-ir.md section 3.
+  0006/0007a/0009 behavior; no existing runtime path emits a 5xx `TranslationFailure` with a `Code`). Document in
+  canonical-ir.md section 3. The 0006 `ErrorDialectTests` `translation-failure-response` row (which builds 502 with
+  `Code: "the_code"`) is updated in section H; `TranslationFailureResponseOmitsCodeAndParam` keeps the no-code case at
+  `error`.
 - **Protocol codecs.** `OpenAiResponsesProtocol` gains `OpenAiResponsesRequestDecoder` (validated Responses document +
   `ModelProfile` + `ConversationClientContext` + bridge policy -> `ConversationRequest` + bridge context),
   `OpenAiResponsesEcho`, `OpenAiResponsesBridgeContext`, `OpenAiResponsesResponseEncoder` and
@@ -318,15 +375,18 @@ One IR revision; every existing 0007a/0009 byte stays identical when the new mem
     `phase` when `ConversationTurn.Phase` is set, tool `strict` when `StrictCarried` (above), and `reasoning_effort`
     from `ConversationReasoning` (the existing `WriteReasoning`; with a null budget it writes the effort verbatim and
     no `thinking_budget`). `RequireExpressible` keeps rejecting `OutputFormat`, `ServiceTier`, `BuiltinTool` and inline
-    tool definitions for the count-token handler (`MessagesCountTokensHandler.cs:153` calls it before `Encode`);
-    `Encode` calls a `RequireEncodable` that omits the `OutputFormat` check so the bridge can write `response_format`.
-    The 0007a Messages-client `OutputFormat` rejection stays at selection (`SemanticFieldList.OutputFormatError`,
-    `WireSelector.cs:55`); no 0007a flow reaches `Encode` with `OutputFormat` set.
-  - `CopilotChatResponseDecoder`/`CopilotChatSseDecoder` parse `message.refusal`/`delta.refusal` into `RefusalPart`/
-    `RefusalDelta` and `phase` into turn/response phase and `PhaseChangedEvent` in **every** flow; they take no client
-    protocol parameter. 0007a upstream Chat fixtures contain no `refusal`/`phase` field, so 0007a bytes stay identical;
-    a live 0007a Messages -> Chat response that carries them is flattened by the Anthropic encoders with the new
-    `lossy_refusal_flattened` effect (listed in canonical-ir).
+    tool definitions for the count-token handler (`MessagesCountTokensHandler.cs:154` calls it before `Encode`);
+    `Encode` calls a `RequireEncodable` that omits only the `OutputFormat` check so the bridge can write
+    `response_format` (`ServiceTier`, `BuiltinTool` and inline tool definitions still reject). The 0007a Messages-client
+    `OutputFormat` rejection stays at selection (`SemanticFieldList.OutputFormatError`, `WireSelector.cs:55`;
+    `SemanticFieldList` is in `WireSelection`, `src/Ghcp/Features/WireSelection/SemanticFieldList.cs:6`); no 0007a flow
+    reaches `Encode` with `OutputFormat` set. `AnthropicToChatRequestTests.RequestEncoderRejectsEveryOutputFormat` is
+    rewritten in section H to call `RequireExpressible` (which still rejects every format).
+  - `CopilotChatResponseDecoder`/`CopilotChatSseDecoder` are **byte- and behavior-identical** and do not read
+    `refusal`/`phase`; refusal and phase parsing exists only in the new bridge entry (`CopilotChatBridgeDecoder.Decode`/
+    `DecodeSse`), so no live 0007a Messages -> Chat response changes shape and there is no `lossy_refusal_flattened`.
+    A 0007a Anthropic consumer encountering the new IR members through the bridge throws `NotSupportedException` (the
+    existing default arms); 0007a fixtures produce none of them.
   - The bridge's **wire-shape** validation (`chat-to-responses.ts`/`chat-to-responses-protocol.ts` codes: chunk not an
     object, `missing_upstream_choices`, `multiple_upstream_choices`, `invalid_upstream_choice`,
     `conflicting_upstream_choice`, `conflicting_upstream_mode`, `unknown_upstream_choice`, `missing_finish_reason`,
@@ -334,7 +394,8 @@ One IR revision; every existing 0007a/0009 byte stays identical when the new mem
     `invalid_upstream_content`, `unsupported_upstream_content`, `invalid_upstream_refusal`,
     `invalid_upstream_tool_calls`, `invalid_upstream_tool_call`, `invalid_upstream_tool_arguments`,
     `conflicting_upstream_tool_call`, `conflicting_upstream_model`, `invalid_upstream_phase`,
-    `conflicting_upstream_phase`, `invalid_upstream_usage`, `upstream_chat_error`, `invalid_upstream_response`,
+    `conflicting_upstream_phase`, `invalid_upstream_usage`, `upstream_chat_error`, `invalid_upstream_response`
+    (stream `chunk-not-object` only; a non-stream unparsable 2xx body is the 500 `Internal` failure of scope D),
     `upstream_stream_eof`, `upstream_output_too_large`) lives in a client-neutral strict decode entry point in
     `CopilotChatWire` (`CopilotChatBridgeDecoder.Decode` / `CopilotChatBridgeDecoder.DecodeSse`, returning
     `ProxyError(TranslationFailure, 502, message, Code: kind)` or `StreamFailed`), used by the runner when the decoded
@@ -346,10 +407,6 @@ One IR revision; every existing 0007a/0009 byte stays identical when the new mem
     `OpenAiResponsesResponseEncoder`/`StreamEncoder` against the `OpenAiResponsesBridgeContext` (scope D).
   - `CopilotResponsesWire` is untouched by 0010a (0009's `CopilotResponsesRequestEncoder` keeps its hard-coded
     `parallel_tool_calls: true` and its `strict` count+drop). 0010b changes those two lines for Chat -> Responses.
-  - `AnthropicMessagesResponseEncoder`/`AnthropicMessagesStreamEncoder` gain the `RefusalPart`/`RefusalDelta`
-    flattening (with `lossy_refusal_flattened` in the request effects list; the encoders take the effects list where
-    they do not already) and ignore `PhaseChanged` (no bytes). 0007a fixtures produce none of these members, so no
-    0007a bytes or effects change.
 
 ### C. Responses -> Chat create bridge: request mapping
 
@@ -413,7 +470,7 @@ Each row below (validator-first or translator) has exactly one 0010a fixture who
 | `stream-options-include-obfuscation` | `:159-163` | Lossy `lossy_stream_obfuscation`; Chat's own `stream_options.include_usage:true` is written by the Chat encoder when `stream:true` (never the client's value) |
 | `stream-options-unknown-key` | `:159-160` | 400 `unsupported_responses_field`: `stream_options.<k> is not supported ...` |
 | `reasoning-summary` | `:165-169` | Lossy `lossy_reasoning_summary`; `reasoning.summary` is not forwarded to Chat |
-| `reasoning-generate-summary` | `:170-172` + decision 15 | Legacy `generate_summary` is upgraded to `summary` by the decoder, then Lossy `lossy_reasoning_summary` (one issue for the resulting summary); no upstream fixture carries `generate_summary` |
+| `reasoning-generate-summary` | `:170-172` + decision 15 | Legacy `generate_summary` is upgraded by the decoder (`deprecated_field_upgraded:reasoning.generate_summary`, the `CopilotResponsesPatchPlan.AddLegacyOps` rule at `:313-325`: removed when `summary` is non-null, renamed to `summary` otherwise) and the bridge records `lossy_reasoning_summary` once for the resulting `summary`. Pinned: when both `summary` and `generate_summary` are present the effects are `deprecated_field_upgraded:reasoning.generate_summary` + **one** `lossy_reasoning_summary` (ghc-proxy records two internal issues, `:168-172`; observability only, no client field). No upstream fixture carries `generate_summary` |
 | `reasoning-unknown-key` | `:165-166` | 400 `unsupported_responses_field`: `reasoning.<k> is not supported ...` |
 | `include-encrypted-content` | `:174-178` | Lossy `lossy_reasoning_include`; omitted from Chat |
 | `include-other` | `:179-181` | 400 `unsupported_include`: `include=<v> cannot be represented through Chat Completions.` |
@@ -459,7 +516,8 @@ Each row below (validator-first or translator) has exactly one 0010a fixture who
 | `message-content-blocks` | `:134-181` | 200; text + image blocks; single text block becomes string `content` in Chat |
 | `message-empty-content` | `:142-150` | 200; absent/null/empty content -> one empty text block -> Chat `content:""` |
 | `message-status-in-progress` | `:193-196` | 400 `invalid_function_call_history`: `input[i].status=in_progress is not a complete message.` |
-| `message-status-incomplete` | `:193-196` | 400 `invalid_function_call_history`: `input[i].status=incomplete is not a complete message.` (other status values are 0008 validator 400s) |
+| `message-status-incomplete` | `:193-196` | 400 `invalid_function_call_history`: `input[i].status=incomplete is not a complete message.` (the 0008 validator accepts **any string** for a message `status`, `OpenAiResponsesRequestValidator.Content.cs:229`) |
+| `message-status-other` | `:197-199` | `status:"failed"` (any non-null string other than `completed`/`in_progress`/`incomplete`) -> Lossy `lossy_message_status`; status omitted from Chat (`completed` is accepted silently, `message-text`) |
 | `message-id` | `:200-203` | Lossy `lossy_response_item_metadata`; non-empty string validated (`invalid_responses_field`) |
 | `message-annotations-logprobs` | `:66-83`, `:204-205` | Lossy `lossy_response_item_metadata` for each non-empty array; non-array is 400 `unsupported_responses_field` |
 | `message-phase-assistant` | `:206-221`; `plan-builder.ts:151` | 200; `commentary`/`final_answer` on an assistant message carried as Chat message `phase` (via `ConversationTurn.Phase`); validator permits the enum |
@@ -571,7 +629,7 @@ message (`plan-builder.ts:255-285`). Headers are `CopilotChatRequestShaping.Head
 `request-context.ts:56-72`; canonical-ir.md section 5). Effects: one `lossy_<kind>` string per recorded issue
 (the issue kinds above: `lossy_client_metadata_omitted`, `lossy_prompt_cache_key`, `lossy_stream_obfuscation`,
 `lossy_reasoning_summary`, `lossy_reasoning_include`, `lossy_text_verbosity`, `lossy_response_item_metadata`,
-`lossy_message_phase`, `lossy_prompt_cache_breakpoint`, `lossy_refusal_content`,
+`lossy_message_status`, `lossy_message_phase`, `lossy_prompt_cache_breakpoint`, `lossy_refusal_content`,
 `lossy_reasoning_omitted_from_prompt`, `lossy_function_tool_strict_omitted`, `lossy_custom_tool_grammar`) and
 `responses.reasoning_effort_lowered` on clamping. The reference's aggregate `responses.chat_translation_lossy` counter
 (`handler.ts:73-76`) is not a second effect. The reference oracle `.oracle.json` for the Chat request carries
@@ -588,7 +646,9 @@ bridge decode entry for wire-shape failures, scope B) into IR `ConversationRespo
 `OpenAiResponsesBridgeContext`. Wire-shape failures arrive as `ProxyError(TranslationFailure, 502, message, Code:<kind>)`
 or a `StreamFailed` event; the Responses encoder maps a failed non-stream decode to HTTP 502
 (`type:"translation_error"` with `code`, no `param`, `ErrorDialect` OpenAI) and a stream `StreamFailed` to the `error` +
-`response.failed` sequence below. Request/choice-dependent validation (`tool_choice`, `parallel_tool_calls`, tool map
+`response.failed` sequence below. The one non-stream decode failure that is **not** a 502 `TranslationFailure` is
+`malformed-upstream-json`: an unparsable 2xx body is `ProxyErrorKind.Internal` (500 `error`, runtime-message delta, row
+in the table). Request/choice-dependent validation (`tool_choice`, `parallel_tool_calls`, tool map
 and alias reverse map, unknown tool, missing identity, custom-tool wrapper, apply_patch reverse map) is performed by
 the Responses encoders against the bridge context; `maxOutputTokens` for the output character limit is the effective
 Chat request `max_completion_tokens ?? max_tokens` including the catalog default (e.g. catalogue `limits.max_output_tokens`
@@ -647,7 +707,7 @@ generated-id/time normalization, see section I):
 | `invalid-upstream-tool-call` | `:378-411` | element not an object, invalid index, or invalid `function` object -> 502 `invalid_upstream_tool_call` |
 | `conflicting-upstream-tool-call` | `:385-416` | duplicate index/id, conflicting id/name, or changed index -> 502 `conflicting_upstream_tool_call` |
 | `invalid-upstream-message` | `:212-216` | non-stream `message` is not an object -> 502 `invalid_upstream_message` |
-| `malformed-upstream-json` | `chat-completions.ts:39`; scope B Chat decode | non-stream upstream Chat body not valid JSON -> 502 `translation_error`, `code:"invalid_upstream_response"` (Chat decode failure mapped by `ProxyErrorBody.TypeFor`) |
+| `malformed-upstream-json` | `copilot-client.ts:267-268`, `chat-completions.ts:39`, `server.ts:205-211`; `CopilotChatResponseDecoder.cs:64-67` | non-stream upstream Chat body not valid JSON -> 500 `error` (`runtime-error-message` delta, `parity-matrix.md:213`), message `Invalid upstream Chat Completions response.` (the bridge decoder fails JSON parse as `ProxyErrorKind.Internal`, like the existing Chat decoder; ghc-proxy's `response.json()` fails before `translateResult` and the route answers 500 `type:"error"`). The strategy probe parses JSON before the translator and cannot produce this oracle; the 0010a fixture and Host case assert the runtime-shape delta. No `invalid_upstream_response` on this path |
 
 **Stream rows** (`ResponsesToChatStream`, 46 cases; ordered event list per oracle, no `id:` line, no `[DONE]`):
 
@@ -668,7 +728,7 @@ generated-id/time normalization, see section I):
 | `eof-before-finish` | `:138-151` | stream without finish reason -> `response.created` (if absent), `error` (`upstream_stream_eof`), `response.failed`; observer records `Upstream HTTP 200 (response_stream_eof)` |
 | `failed-finish` | `:153-159`, `:746-765` | `finish_reason:"error"` -> `error` (code `upstream_chat_error`) then `response.failed` |
 | `malformed-json-chunk` | `chat-completions.ts:52`, `:164-166` | `JSON.parse` failure -> `error` `upstream_chat_error`, message `Upstream Chat Completions stream failed.`, `response.failed` |
-| `chunk-not-object` | `:169-170` | 502 `invalid_upstream_response`: `Upstream Chat Completions chunk is not an object.` |
+| `chunk-not-object` | `:169-170` | stream `error` event with code `invalid_upstream_response`: `Upstream Chat Completions chunk is not an object.`, then `response.failed` (the only remaining `invalid_upstream_response` path) |
 | `error-frame-sanitized` | `protocol.ts:81-88,121-136` | upstream error frame with braces/brackets or >240 chars/empty -> `Upstream Chat Completions returned an error frame.`, code `upstream_chat_error` |
 | `error-frame-clean` | same | clean upstream error message carried verbatim in the `error` event |
 | `multiple-choices` | `:179-180` | streaming error `multiple_upstream_choices` |
@@ -703,7 +763,8 @@ generated-id/time normalization, see section I):
 **Error-flow rule.** Request-side bridge failures (`failResponsesBridge`) are HTTP 400
 `{error:{message,type:"translation_error",code:<kind>}}` with no `param` (`error.ts:131-140`);
 `store !== false` is the one `invalid_request_error` with `param:"store"` (`handler.ts:61-65`). Response-side failures
-are as the tables above (non-stream 502 `translation_error` + code; stream `error` then `response.failed`). Client
+are as the tables above (non-stream 502 `translation_error` + code; unparsable 2xx body 500 `error` with the runtime
+message, `runtime-error-message` delta; stream `error` then `response.failed`). Client
 abort never synthesizes frames (`execution-strategy.ts:84-95`; `chat-completions.ts:42-45,55`); a Host case pins that
 the upstream request is cancelled and no frame is emitted after the abort. No frame is dropped silently: a failure
 that cannot be represented is a pinned `error`/`response.failed` pair, and a skipped advisory field is one counted
@@ -711,17 +772,32 @@ effect row above.
 
 ### G. Design-doc and harness-adjacent edits
 
+- **rebase first:** the implementation/rebase PR rebases onto `fa372972` (PR #34 merged); `docs/design.md` conflicts
+  (0009 row Done next to the 0010a/0010b rows: keep 0009 Done and both 0010 rows).
 - **canonical-ir.md**: section 1 combinations served (`ghcp 6 of 9`: messages -> the three wires, chat -> chat,
-  responses -> responses + the opt-in Responses -> Chat bridge; the three remaining cells are 0010b); section 2 adapter
-  table/count sentence (3 + 3 entry points unchanged; name the new `OpenAiResponsesProtocol` decoder/response
-  encoders and the Chat wire strict decode entry); section 3 IR additions of scope B and the `ProxyErrorBody.TypeFor`
-  rule; section 4 selection (the Responses bridge step and `responsesChatCompletionsFallback`, the bridge intent and
-  `store` rule; the deprecated table's Responses `prompt_cache_retention` row and `prompt` row carve out the
-  translated Responses cells' pre-dispatch 400); section 5 `CopilotChatRequestEncoder` IR-driven fields
-  (`response_format`, `parallel_tool_calls`, `phase`, `StrictCarried`), `OpenAiResponsesProtocol` decoder/encoders,
-  `messages-responses-pending` remains removed by 0009; section 6 stream pipeline (Responses client stream encoder,
-  Chat SSE refusal/phase, strict Chat decode entry, `error` + `response.failed` failure rule); section 7 fixture
-  roots and the bridge row rule (R1/R2/R3 tables parsed, one fixture per row).
+  responses -> responses + the opt-in Responses -> Chat bridge; the three remaining cells are 0010b); **section 2
+  adapter table/count sentence** (3 + 3 entry points unchanged; at `fa372972:canonical-ir.md:52,65` it reads "the
+  Responses IR decoder/encoder land in 0010" — retarget to 0010a for the Responses request decoder and client
+  response/stream encoders, 0009's outbound encoder already exists, and **0010b** for the Chat client decoder and
+  Messages wire codecs; name the Chat wire strict decode entry); **section 3** (`fa372972:canonical-ir.md:122`
+  "Responses-only continuation and custom tools land with 0010": retarget — custom tools land with 0010a as aliased
+  `FunctionTool`s + the bridge context tool map; Responses-only continuation (`previous_response_id`, `conversation`,
+  `item_reference`) stays rejected 400 `unsupported_responses_state` until 0015; 0010a's IR additions of scope B and
+  the `ProxyErrorBody.TypeFor` rule); **section 4** selection (the Responses bridge step and
+  `responsesChatCompletionsFallback`, the bridge intent and `store` rule; the deprecated table's Responses
+  `prompt_cache_retention` row and `prompt` row carve out the translated Responses cells' pre-dispatch 400);
+  **section 5** `CopilotChatRequestEncoder` IR-driven fields (`response_format`, `parallel_tool_calls`, `phase`,
+  `StrictCarried`), `OpenAiResponsesProtocol` decoder/encoders, `messages-responses-pending` remains removed by 0009;
+  **section 6** stream pipeline (Responses client stream encoder, refusal/phase parsed only in the bridge decode
+  entry `CopilotChatBridgeDecoder` — the 0007a `CopilotChatResponseDecoder`/`CopilotChatSseDecoder` stay unchanged —
+  `error` + `response.failed` failure rule); **section 7** fixture roots and the bridge row rule (R1/R2/R3 tables
+  parsed, one fixture per row), and the **round-trip bullet** (`fa372972:canonical-ir.md:899`; already edited at
+  `13b86742`): deferred to a follow-up goal `0010c` (round-trip suite, contracted after 0010b; not claimed by 0010a
+  or 0010b), because 0010a has no Responses request encoder opposite a client request decoder and no goal has an
+  "exact" fixture set with a count; 0010c defines the set and the count before the property is restated.
+- **OpenAiResponsesAdapter.cs** (`src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesAdapter.cs:9` on `fa372972`):
+  the comment "the IR decoder for this protocol is Goal 0010's" becomes 0010a's (the request decoder lands here; the
+  Chat client decoder is 0010b's).
 - **parity-matrix.md**: rows 89-90 (row 89 bridge goal cell `0010a`; row 90 Chat cross-wire cells goal cell `0010b`);
   the status-code table's model-without-`/responses` row (default 400, bridge when `responsesChatCompletionsFallback`
   is true; Messages-only remains 400 until 0010b); the Status-code parity table row `Translation failure` (`:50`): keep
@@ -732,20 +808,43 @@ effect row above.
   `prompt_cache_retention`/`prompt` rows carve out the translated Responses cells' 400; Config table row for
   `responsesChatCompletionsFallback` (config.json key, default false, applied); deleted shims table unchanged (its
   `applyChatCompletionsTokenParam` row already names the bridge).
-- **slice-map.md** and `.harness/slice-dependencies.txt`: new edges the compiler needs (`OpenAiResponsesProtocol` ->
-  `ModelResolution` for the decoder's `ModelProfile`, `OpenAiResponsesProtocol` -> `WireSelection`/`CopilotChatWire`
-  only if its bridge policy reads `SemanticFieldList`; `CopilotChatWire` -> nothing new that a slice edge is needed
-  for); no new slice, no new adapter count, `GenerativePipeline` row records the bridge cell.
-- **design.md**: the 0010a goal-table cell stays `Provisional` in the activation commit (the lifecycle check compares
+- **slice-map.md** and `.harness/slice-dependencies.txt`: the exact new edge is `OpenAiResponsesProtocol ->
+  ModelResolution` (the request decoder takes `ModelProfile`). No others: the bridge policy owns its validation codes
+  and does not read `SemanticFieldList` (which lives in `WireSelection`, `src/Ghcp/Features/WireSelection/SemanticFieldList.cs:6`,
+  not `CopilotChatWire`), so no `OpenAiResponsesProtocol -> WireSelection` or `-> CopilotChatWire` edge; the runner
+  calls `CopilotChatRequestEncoder` and `CopilotResponsesPatchPlan.ClampEffort` from `GenerativePipeline` (existing
+  `GenerativePipeline -> *Wire`; `ClampEffort` is `CopilotResponsesPatchPlan.ClampEffort` at
+  `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.cs:365`); `CopilotChatWire` needs no new edge. No
+  new slice, no new adapter count, `GenerativePipeline` row records the bridge cell.
+- **design.md**: the 0010a goal-table cell stays `Provisional` in this contract commit (the lifecycle check compares
   the table with the goal file and the frozen set); the implementation PR sets `Status:` to `Done` first and the cell
   to `Done` at merge, together with the evidence entries.
 
 ### H. Pins moved and harness-restraint boundaries
 
-- **0007a union fixture.** `Fixtures/AnthropicToChat/ir-union-members.json` and `AnthropicToChatStreamUnionTests`
-  gain `RefusalPart`, `RefusalDelta`, `PhaseChanged` (regenerated with `source-literal-guard --write-unions`);
-  `AnthropicToMessages` 0007a bytes stay identical (no 0007a fixture upstream Chat message carries `refusal`/`phase`).
-  No 0007a evidence, threshold or self-test constant is edited.
+- **0007a union fixture and tests.** `Fixtures/AnthropicToChat/ir-union-members.json` is regenerated with
+  `build.fsx source-literal-guard --write-unions`: `ConversationPart` gains `RefusalPart`,
+  `ConversationStreamEvent` gains `RefusalDeltaEvent` and `PhaseChangedEvent`. Three 0007a methods gain rows and
+  change nothing else (same method count, so the 0007a threshold file is untouched):
+  `AnthropicToChatResponseUnionTests.PartUnionExhaustivelyEncodesOrThrows` (`RefusalPart`, expected `null` =
+  `NotSupportedException`); `AnthropicToChatStreamUnionTests.EventUnionExhaustivelyEncodesOrThrows`
+  (`RefusalDeltaEvent` and `PhaseChangedEvent`, expected `null`); and
+  `AnthropicToChatStreamUnionTests.EveryPartStartKindHasAnExplicitProjection` (`ConversationStreamPartKind.Refusal`
+  expects `NotSupportedException`). `AnthropicMessagesResponseEncoder`/`AnthropicMessagesStreamEncoder` are not
+  edited: their existing default arms throw `NotSupportedException` for these members. `AnthropicToMessages` 0007a
+  bytes stay identical (no 0007a fixture upstream Chat message carries `refusal`/`phase`; no effect changes). No 0007a
+  evidence, threshold or self-test constant is edited.
+- **`AnthropicToChatRequestTests.RequestEncoderRejectsEveryOutputFormat` rewrite (0007a test, same method count).**
+  `CopilotChatRequestEncoder.Encode` now calls `RequireEncodable`, which omits the `OutputFormat` check, so the test's
+  `Encode(request with OutputFormat)` throws `"Chat encoded the unsupported …"` and goes red. It is rewritten to call
+  `CopilotChatRequestEncoder.RequireExpressible` directly for each `ConversationOutputFormat` case (still rejects
+  `unsupported_output_config_format`; the `AssertCoverageAsync(nameof(ConversationOutputFormat), …)` check stays).
+  No 0007a threshold change (45 cases in the class).
+- **0006 `ErrorDialectTests` expected-type row.** `ProxyErrorBody.TypeFor` gives `translation_error` for a 5xx
+  `TranslationFailure` with a non-null `Code`; `ErrorDialectTests.EveryKindEncodesInBothDialects`'s
+  `translation-failure-response` row builds a 502 with `Code: "the_code"` and expects `"error"`. The row's expected
+  type becomes `"translation_error"`; the 29 route cases stay 29, and the no-code 502 `"error"` behavior stays pinned
+  by `ErrorDialectTests.TranslationFailureResponseOmitsCodeAndParam`. No 0006 evidence or threshold edit.
 - **0008 and 0012 pins stay green with no edit.** `Fixtures/CopilotResponsesWire/messages-only.*` (Responses on a
   messages-only model) still expects 400 because 0010a has no `crossWireReach` branch; `ResponsesParityTests` and
   `WireSelectorTests` keep their current assertions; the 0012 overload oracle and `OverloadFallbackEligibilityTests`
@@ -756,14 +855,15 @@ effect row above.
 - **Naming-guard roots.** `NamingGuard.fs` `crossSliceFixtures` gains
   `tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge` and `tests/Ghcp.HostTests/Fixtures/ResponsesChatBridge`
   (`NamingGuard.fs:245-251`; `CrossWire` belongs to 0010b).
-- **Harness data edits:** `HostTestTimeoutPolicyTests.OtherChangedTests` gains `ResponsesChatBridgeParityTests`;
-  `GhcpConfigKeyRegistry.cs` owner string `"0010"` -> `"0010a"` and `AppliedInThisBuild: true` (product); `ci.yml`
-  gains the 0010a `trx-counts --capture` step; `SmokeChat.fs` gains the 0010a smoke case with its own
-  `docs/evidence/0010a-responses-chat-bridge/smoke-expected.json` (no 0007a/0009 smoke file edited).
-  `SourceRules.fs`/`Plants.fs` are unchanged (adapter count already six after 0009). No new package.
-- **Mock pin (test-only infrastructure):** `tools/Ghcp.MockUpstream/MockEndpointMap.cs` gains model-keyed scenario
-  selection on `/chat/completions` so the bridge Host/smoke `claude-sonnet-5` request gets its scripted Chat result
-  (the pattern of `MockEndpointMap.Responses.cs:57-62`); no new endpoint; existing S1/S2/S3 scripts stay the default.
+- **Harness data edits:** `HostTestTimeoutPolicyTests.OtherChangedTests` gains `ResponsesChatBridgeParityTests` and
+  `ResponsesChatBridgeConfigTests`; `tests/Ghcp.HostTests/HostFixture.cs` gains a `responsesChatCompletionsFallback`
+  parameter (shared test infrastructure; default false) used by the flag-on parity cases;
+  `docs/evidence/0010a-responses-chat-bridge/`; `GhcpConfigKeyRegistry.cs` owner string `"0010"` -> `"0010a"` and
+  `AppliedInThisBuild: true` (product); `ci.yml` gains the 0010a `trx-counts --capture` step; `SmokeChat.fs` gains the
+  0010a `responses-chat-bridge` case with its own `docs/evidence/0010a-responses-chat-bridge/smoke-expected.json` (no
+  0007a/0009 smoke file edited). `SourceRules.fs`/`Plants.fs` are unchanged (adapter count already six after 0009).
+  No new package. **No mock pin:** `tools/Ghcp.MockUpstream/MockEndpointMap*.cs` and the mock catalogue are unchanged;
+  `claude-haiku-4.5` already serves S1/S2 on `/chat/completions`.
 
 ### I. Fixtures, oracles, probes, smoke and mock
 
@@ -773,7 +873,8 @@ effect row above.
   `response/<case>.{upstream,oracle,client,meta}.json` and `stream/<case>.{upstream.sse,oracle.sse,client.sse,meta.json}`
   for returns, and `matrix-rows.oracle.json` claimed by the probe manifest. Host fixtures live in
   `tests/Ghcp.HostTests/Fixtures/ResponsesChatBridge/` (request/upstream/oracle/expected pairs for the new Host route
-  cases).
+  cases). `selection.oracle.json` is sha-claimed by the 0010a probe manifest; its six cross-wire rows are a
+  current-state pin that 0010b re-records together with that manifest entry as a named inherited pin (section A).
 - **Oracle generation.** Probe `docs/evidence/0010a-responses-chat-bridge/probes/generate-responses-bridge.ts` runs
   ghc-proxy at the pinned commit (`run.ghcProxy`, refusing to write unless `ghcProxyCommit`/`ghcProxyClean` match)
   through Bun 1.4.5 and drives the strategy (`createResponsesViaChatCompletionsStrategy` in `runStrategy`'s stream path,
@@ -792,12 +893,13 @@ effect row above.
   0007a probes and rewrites 0007a's `regenerate.json`, and 0010a must not edit `OracleRegen.fs` or 0007a evidence.
   The generators are checked by `check-generators.ts`, the probe manifests and `ResponsesChatBridgeProvenanceTests`.
 - **Smoke.** `SmokeChat.fs` gains one 0010a case on every tier-1 RID the matrix runs: `responses-chat-bridge` (a
-  Responses request for the chat-only mock model `claude-sonnet-5` with a temporary `GHCP_HOME/config.json` carrying
-  `{"responsesChatCompletionsFallback":true}`, captured at `/chat/completions`, ordered Responses client events).
-  `docs/evidence/0010a-responses-chat-bridge/smoke-expected.json` lists that name; `smoke-expected.json` for
-  0007a/0009 is not edited.
-- **Mock.** No new endpoint; model-keyed scenario selection for `/chat/completions` (section H) when the model is
-  `claude-sonnet-5`; existing S1/S2/S3 fixtures stay the default.
+  streaming Responses request for `claude-haiku-4.5` with a temporary `GHCP_HOME/config.json` carrying
+  `{"responsesChatCompletionsFallback":true}`, captured at `/chat/completions`, ordered Responses client events;
+  the mock serves S2 unchanged). `docs/evidence/0010a-responses-chat-bridge/smoke-expected.json` lists that name;
+  `smoke-expected.json` for 0007a/0009 is not edited.
+- **Mock.** No new endpoint, no catalogue entry, no script selection change: `/chat/completions` already serves S1
+  non-stream and S2 stream for `claude-haiku-4.5` (`MockEndpointMap.Script.cs:107-134`); S5 stays reserved for a
+  streaming `claude-sonnet-5` request.
 
 ### J. Evidence and harness tooling (0012/0009 precedent)
 
@@ -833,7 +935,7 @@ effect row above.
 >   (STJ, its own `EvidenceRoot`) asserts the committed `count-thresholds.json` equals that oracle entry for entry, so
 >   lowering a threshold reds that test rather than being recorded as a mutation.
 > - `parse-bridge-tables.ts` also writes `probes/matrix-rows.oracle.json` from R1, R2, R3 and the 3 x 3 table.
->   `ResponsesChatBridgeMatrixCoverageTests` asserts each table's row count (R1 56, R2 53, R3 41; the 3 x 3 table 9)
+>   `ResponsesChatBridgeMatrixCoverageTests` asserts each table's row count (R1 56, R2 54, R3 41; the 3 x 3 table 9)
 >   and that every row has exactly one fixture whose `meta.matrixRow` names it, with no fixture naming a row outside
 >   the oracle; validator-first rows point at their own 0010a fixture.
 >
@@ -846,24 +948,38 @@ effect row above.
 > (`SelfTest.fs:27-28,617-623`), not in the repository fixture tree; the bridge fixture scan is proved by the gate's
 > `deprecated-field-guard` check over `Repo.treeFiles` (including the new `.out.chat.json` files) instead.
 >
-> **Behavior must-fail.** Against the 0010a base commit (the 0009 merge commit on `main`; PR #34 is unmerged at
-> contract authoring, head `14e274ff`; the activation records the merge SHA), as commands whose judgement is a TRX
+> **Behavior must-fail.** Against the 0010a base commit (`main` at `fa372972`, or the head the implementation PR
+> branches from; the implementation PR records the base SHA in the evidence), as commands whose judgement is a TRX
 > (`XDocument`) or a smoke JSON artifact (STJ), never a guard's findings-only console text and never a docs-only change:
 > - Codec zero-match/base-red commands (`--results-directory artifacts/0010a/base`, `--report-trx
 >   --report-trx-filename base-<suite>.trx`): `/*/*/ThreeByThreeMatrix*/*` exits 8 on the base (no TRX, or
 >   `Counters/@total = 0`); head exits 0 with `@total = 18`, `@failed = 0`; `/*/*/BridgeSelectionConfig*/*` base exit 8 /
->   head `@total = 5`; `/*/*/ResponsesToChatRequest*/*` base exit 8 / head `@total = 150`;
+>   head `@total = 5`; `/*/*/ResponsesToChatRequest*/*` base exit 8 / head `@total = 151`;
 >   `/*/*/ResponsesToChatResponse*/*` base exit 8 / head `@total = 49`; `/*/*/ResponsesToChatStream*/*` base exit 8 /
 >   head `@total = 46`; `/*/*/ResponsesChatBridgeProvenance*/*` base exit 8 / head `@passed = 3`.
 >   Commands run on each tree as `dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --
 >   --treenode-filter "<filter>" --report-trx --report-trx-filename base-<suite>.trx --results-directory artifacts/0010a/base`.
-> - **Behavior on the base (copied head tests).** No head Host test is copied onto the base: every bridge Host case
->   enables `responsesChatCompletionsFallback` through a head-only `HostFixture.StartAsync` parameter /
->   `GhcpRuntimeOptions` property; copying `HostFixture.cs` onto the base would reference that missing property and
->   fail to compile, and the default-config behavior is identical (bridge off: 400) on base and head, so no
->   default-config Host case can go red. The executable base-red behaviour proof for 0010a is the codec zero-match
->   filters above plus the smoke JSON below; the head-side Host proof is `ResponsesChatBridgeParity` (12 cases,
->   `@failed = 0`).
+> - **Behavior on the base (one copied default-source Host class).** Copy only
+>   `tests/Ghcp.HostTests/ResponsesChatBridgeConfigTests.cs` from the head onto the base tree. The class is
+>   self-contained: it duplicates the child-product launch from `GhcpCliTests.cs:221-360` (`HostSignals`,
+>   `HostFixture.FindFreePort`/`RepoRoot`/`ScenariosDirectory`, `MockCredentials`, `MockEndpointMap`, a loopback
+>   `HostMockServer`) and references no head-only option or product type, so it compiles on the base. It starts the
+>   product with `GHCP_HOME` pointing at a temp dir carrying `config.json` (the real config path; `GhcpCliTests.cs`
+>   pattern), waits for the listening banner, POSTs `/responses`, asserts, and kills the child. Two named cases
+>   (`[Timeout(10_000)]`, `[NotInParallel]`):
+>   - `ConfigFileFlagTrueServesTheBridge`: `config.json` is `{"responsesChatCompletionsFallback":true}`; request
+>     `model:"claude-haiku-4.5"`, `store:false`, `stream:false`, one user text input. On the base the key is parsed as
+>     pending (`GhcpConfigKeyRegistry.cs:103`) and the bridge does not exist, so it answers 400 `invalid_request_error`
+>     `The selected model does not support the responses endpoint.`; on the head it answers 200 with Responses JSON
+>     (`output_text`) and captures one `/chat/completions` request.
+>   - `ConfigFileFlagAbsentKeepsTheResponses400`: no key -> 400 on both trees (default-off pin through the real config
+>     path).
+>   Run `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release -- --treenode-filter
+>   "/*/*/ResponsesChatBridgeConfigTests*/*" --report-trx --report-trx-filename base-config.trx --results-directory
+>   artifacts/0010a/base`: base `@total = 2`, `@failed = 1` (display name `ConfigFileFlagTrueServesTheBridge`,
+>   `@passed = 1`); head `@total = 2`, `@failed = 0`. The remaining flag-on Host cases (`ResponsesChatBridgeParity`,
+>   12) use the head-only `HostFixture.StartAsync` `responsesChatCompletionsFallback` parameter and are not copied
+>   (copying `HostFixture.cs` onto the base would reference the missing property and fail to compile).
 > - **JSON artifact red (smoke).** `dotnet fsi build.fsx smoke --no-publish --json artifacts/0010a/smoke.json` (after
 >   `publish` on each tree; the base command runs the base smoke script, the head command the head script): the base
 >   JSON has no `responses-chat-bridge` entry (the judge requires that name with `status = "pass"`, STJ); the head
@@ -880,7 +996,8 @@ effect row above.
      `.harness/loc-ratchet.txt` gains no path and no ratcheted file grows past 800.
    - `artifacts/source-literal-guard.json` has `Rules[Id="adapter-count"].Matches = 0`, no `adapter-count` finding,
      `unbound` 0, `empty-scope` 0, generator diagnostics 0, and no new `test-timeout` finding (every new test carries
-     `[Timeout(10_000)]`; `HostTestTimeoutPolicyTests.OtherChangedTests` includes `ResponsesChatBridgeParityTests`).
+     `[Timeout(10_000)]`; `HostTestTimeoutPolicyTests.OtherChangedTests` includes `ResponsesChatBridgeParityTests`
+     and `ResponsesChatBridgeConfigTests`).
    - Zero IL2xxx/IL3xxx warnings on `publish` and `test --aot`; no new package, so
      `HarnessBaselineTests.AddedPackagesAreAllowedAndDocumented` short-circuits and no `allowed-packages.json` exists.
    - `deprecated-field-guard` passes over every new `.out.chat.json` bridge fixture and the smoke captures
@@ -911,18 +1028,19 @@ effect row above.
    |---|---|---|---|
    | `ThreeByThreeMatrix` | `Ghcp.CodecTests` | 18 | the nine cells of scope A, minimal and tool-calling each; `responses-chat-*` asserts the default rejection and the enabled bridge selection; the six cases for `chat-messages-*`, `chat-responses-*` and `responses-messages-*` pin the 0010a state (0010b updates them) |
    | `BridgeSelectionConfig` | `Ghcp.CodecTests` | 5 | `defaults`, `fallback-on-chat-only-served`, `fallback-on-chat-and-messages-served`, `fallback-on-no-supported-endpoint-400`, `fallback-on-responses-capable-passthrough` |
-   | `ResponsesToChatRequest` | `Ghcp.CodecTests` | 150 | R1 56 payload/scalar rows + R2 53 input/turn rows + R3 41 tool/choice rows, one case and one fixture per row |
+   | `ResponsesToChatRequest` | `Ghcp.CodecTests` | 151 | R1 56 payload/scalar rows + R2 54 input/turn rows + R3 41 tool/choice rows, one case and one fixture per row |
    | `ResponsesToChatResponse` | `Ghcp.CodecTests` | 49 | the 49 non-stream bridge rows listed in scope D |
    | `ResponsesToChatStream` | `Ghcp.CodecTests` | 46 | the 46 stream bridge rows listed in scope D |
    | `ResponsesChatBridgeProvenance` | `Ghcp.CodecTests` | 3 | fixture manifest; probes manifest; `matrix-rows.oracle.json`/`count-thresholds.oracle.json` claimed by the probe manifests with matching sha256 and `ghcProxyCommit = ee0b3d5…`, `ghcProxyClean = true` — committed files only |
    | `ResponsesChatBridgeThresholds` | `Ghcp.CodecTests` | 1 | committed thresholds equal the parsed contract |
    | `ResponsesChatBridgeMutationPlan` | `Ghcp.CodecTests` | 1 | every mutation row has an id and `caught` |
-   | `ResponsesChatBridgeMatrixCoverage` | `Ghcp.CodecTests` | 3 | R1 56 rows, R2 53 rows, R3 41 rows each with a fixture-to-row bijection; the 3 x 3 table 9 rows in the first case |
-   | `ResponsesChatBridgeParity` | `Ghcp.HostTests` | 12 | bridge minimal 200 + captured body, tool-calling 200 + captured body, stream events 200 + captured body, store absent 400 param store + capture count 0, store true 400 param store + capture count 0 (the bridge model is `claude-sonnet-5`, chat-only), flag-off 400 on `claude-sonnet-5` + capture count 0, `input_tokens` stays 400, upstream error frame -> SSE `error`+`response.failed`, non-stream malformed JSON -> 502 `translation_error`, bridge stream client abort cancels upstream with no synthesized frames, same-wire overload fallback for a translated Responses source, different-wire fallback rejected |
+   | `ResponsesChatBridgeMatrixCoverage` | `Ghcp.CodecTests` | 3 | R1 56 rows, R2 54 rows, R3 41 rows each with a fixture-to-row bijection; the 3 x 3 table 9 rows in the first case |
+   | `ResponsesChatBridgeParity` | `Ghcp.HostTests` | 12 | bridge minimal 200 + captured body (`claude-haiku-4.5`, S1), tool-calling 200 + captured body (`modelsBody` chat-only model with `tool_calls` + `SetScript`), stream events 200 + captured body (`claude-haiku-4.5`, S2), store absent 400 param store + capture count 0, store true 400 param store + capture count 0, flag-off 400 on `claude-haiku-4.5` + capture count 0, `input_tokens` stays 400, upstream error frame -> SSE `error`+`response.failed` (`SetScript`), non-stream malformed JSON -> 500 `error` with the runtime message (`SetScript`), bridge stream client abort cancels upstream with no synthesized frames, same-wire overload fallback for a translated Responses source, different-wire fallback rejected |
+   | `ResponsesChatBridgeConfig` | `Ghcp.HostTests` | 2 | `ConfigFileFlagTrueServesTheBridge`, `ConfigFileFlagAbsentKeepsTheResponses400` (child product through `GHCP_HOME`/`config.json`, section "Behavior must-fail") |
 
    **AOT parity.** The CodecTests `@total` and `@passed` from the JIT TRX equal those from `test --aot` on every
-   tier-1 RID the matrix runs. Codec new-suite total: 18 + 5 + 150 + 49 + 46 + 3 + 1 + 1 + 3 = 276; Host new-suite
-   total: 12.
+   tier-1 RID the matrix runs. Codec new-suite total: 18 + 5 + 151 + 49 + 46 + 3 + 1 + 1 + 3 = 277; Host new-suite
+   total: 14.
 
 4. **Behavior checks behind the counts.**
    - Every R1/R2/R3 row produces its `out.chat.json` (canonical equality after the bridge/Chat encoder + generated
@@ -935,13 +1053,16 @@ effect row above.
      `output_index`, content part indices, arguments/refusal/phase fields, terminal status (`response.completed` or
      `response.incomplete` for length/content_filter) and `incomplete_details`, usage details, `error`
      code/message/param, and exactly one `response.failed` per failure with no frames after it.
-   - Bridge non-stream 502 uses `translation_error` with `code` (no `param`), streaming uses `error` then
-     `response.failed`; a request 400 `translation_error` carries `code` and no `param`, except `store` which is
-     `invalid_request_error` with `param:"store"` and `code:"unsupported_responses_state"`.
+   - Bridge non-stream 502 uses `translation_error` with `code` (no `param`); an unparsable 2xx upstream body is 500
+     `error` with the runtime message (`runtime-error-message` delta); streaming uses `error` then `response.failed`;
+     a request 400 `translation_error` carries `code` and no `param`, except `store` which is `invalid_request_error`
+     with `param:"store"` and `code:"unsupported_responses_state"`.
    - `ResponsesChatBridgeParityTests` asserts upstream path `/chat/completions`, captured body equals the fixture's
      `<case>.out.chat.json`, `X-Initiator`/interaction headers follow the Chat encoder, the `store` 400 leaves capture
      empty, the bridge client abort cancels the upstream exchange without a synthesized frame, and the overload
      fallback target stays on the same wire (same-wire accepted, different wire rejected).
+     `ResponsesChatBridgeConfigTests` asserts the same bridge response through the real `GHCP_HOME`/`config.json`
+     default path and the default-off 400 without the key.
    - `ResponsesChatBridgeProvenanceTests` walks the 0010a fixture roots and claims every file by exactly one manifest
      entry with a matching sha256; probe manifests list inputs/outputs and `check-generators.ts` shows the declared
      import closure.
@@ -951,7 +1072,7 @@ effect row above.
    |---|---|---|
    | Bridge selection served | `ThreeByThreeMatrix` `responses-chat-minimal`, `responses-chat-tool`; `BridgeSelectionConfig` `fallback-on-chat-only-served` | `m001`: remove the Responses-client `/chat/completions` bridge branch in `WireSelector.Select` (the cell falls to 400) |
    | `store=false` rule | `ResponsesToChatRequest` `store-absent`, `store-true`; Host `BridgeStoreAbsentReturns400WithStoreParamAndNoCapture` | `m002`: delete the `store !== false` check in the bridge branch |
-   | Config switch default | `BridgeSelectionConfig` `defaults` (through `GhcpOptionsResolver`) | `m003`: default `responsesChatCompletionsFallback` to `true` in `GhcpOptionsResolver` (the copy production executes; not the record default) |
+   | Config switch default | `BridgeSelectionConfig` `defaults` (through `GhcpOptionsResolver` + the `StartCommand` mapping) | `m003`: make `GhcpConfigFile.EffectiveResponsesChatCompletionsFallback` return `ResponsesChatCompletionsFallback ?? true` (the one production default line the resolver + `StartCommand` mapping executes; not the record default) |
    | Streaming bridge events | `ResponsesToChatStream` `first-chunk-created-in-progress`, `sequence-number-monotonic` | `m004`: stop incrementing `sequence_number` in `OpenAiResponsesStreamEncoder` |
    | Request mapping row (phase) | `ResponsesToChatRequest` `message-phase-assistant` | `m005`: drop `ConversationTurn.Phase` when writing the Chat assistant message in `CopilotChatRequestEncoder` |
    | Request mapping row (custom tool wrapper) | `ResponsesToChatRequest` `custom-tool-call` | `m006`: write the raw input string instead of `{"input":...}` as Chat `arguments` in the Responses bridge input mapping |
@@ -962,7 +1083,7 @@ effect row above.
    | Image detail rejection | `ResponsesToChatRequest` `image-detail-original-400` | `m011`: drop the `unsupported_image_detail` check in the bridge input image mapper (`original` passes through) |
    | Refusal mapping | `ResponsesToChatResponse` `refusal-only` | `m012`: drop `RefusalPart` emission in `OpenAiResponsesResponseEncoder` (the refusal becomes text) |
    | Same-wire overload fallback (translated source) | Host `BridgeFallbackToSameWireChatTargetSucceeds`, `BridgeFallbackToDifferentWireRejected` | `m013`: replace the translated Responses source's same-wire check with the pre-0010 `!target.SupportsEndpoint("/responses")` check in `OverloadFallbackEligibility` |
-   | 502 translation-error type | `ResponsesToChatResponse` `failed-finish-envelope-502-translation-error` | `m014`: make `ProxyErrorBody.TypeFor` return `error` for a 5xx `TranslationFailure` with a non-null `Code` |
+   | 502 translation-error type | `ResponsesToChatResponse` `failed-finish-envelope-502-translation-error` (also 0006 `ErrorDialectTests.EveryKindEncodesInBothDialects(translation-failure-response)`) | `m014`: make `ProxyErrorBody.TypeFor` return `error` for a 5xx `TranslationFailure` with a non-null `Code` |
 
    **How the table is judged.** `probes/parse-mutation-plan.ts` parses this table and the evidence mutation table with
    mdast + GFM and writes `probes/mutation-plan.json` as `[{area, entry, id, result}]`;
@@ -978,24 +1099,32 @@ effect row above.
      carries the exact `<path>:<line>` span; the `Test` cell is the TRX class and display name or `harness:<case>`.
    - Judging artifacts: `gate.json`, `selftest.json`, `count-thresholds.json`, the `filtered-counts-*` contents under
      `artifacts/counts/0010a/<project>/<rid>/`, `artifacts/smoke.json` with the `responses-chat-bridge` row,
-     `mutations/`, and `probes/` with its manifests and extracted JSON. The base-red commands' TRX (`artifacts/0010a/base/`)
-     live there too (evidence cites the parsed counters; no copied Host TRX is claimed).
+     `mutations/`, and `probes/` with its manifests and extracted JSON. The base-red commands' TRX (`artifacts/0010a/base/`,
+     including the copied `ResponsesChatBridgeConfigTests` `base-config.trx` and its `@failed = 1` counter) live there
+     too; evidence cites the parsed counters.
    - Design edits of this PR are committed before the evidence-only commits; no pass condition is satisfied by a
      docs-only commit.
    - **Merge.** Squash title `feat: Goal 0010a Responses to Chat bridge (#N)`; `Done` first word of `Status:` and the
      `docs/design.md` cell; `0010a-responses-chat-bridge` appended to `.harness/evidence-frozen.txt`.
 7. **Constraints that must hold.** No behavior change on native Chat/Messages/Responses passthrough tiers or on any
-   0005/0006/0007a/0008/0009/0012 suite except the 0007a union fixture/test pin of section H: with
+   0005/0006/0007a/0008/0009/0012 suite except the deliberate pins section H lists: the 0007a IR union manifest and
+   the three union-test methods (`AnthropicToChatResponseUnionTests.PartUnionExhaustivelyEncodesOrThrows`,
+   `AnthropicToChatStreamUnionTests.EventUnionExhaustivelyEncodesOrThrows`,
+   `AnthropicToChatStreamUnionTests.EveryPartStartKindHasAnExplicitProjection`), the
+   `AnthropicToChatRequestTests.RequestEncoderRejectsEveryOutputFormat` rewrite (`RequireExpressible`), and the 0006
+   `ErrorDialectTests` `translation-failure-response` expected-type row (`translation_error`). With
    `responsesChatCompletionsFallback=false` the selector and every route behave exactly as before. 0007a Chat bytes
-   and 0009 Messages <-> Responses bytes stay byte-identical; no 0009 fixture or effect changes; the bridge's Chat
-   request fixtures are `.out.chat.json` with `max_completion_tokens` only. No second Copilot-Chat shaping path (the
-   bridge reuses `CopilotChatRequestEncoder`/`CopilotChatPatchPlan` semantics; `CopilotResponsesWire` is not touched
-   by 0010a). No new slice, guard, package or adapter pair.
+   and effects and 0009 Messages <-> Responses bytes stay byte-identical; no 0009 fixture or effect changes;
+   `CopilotChatResponseDecoder`/`CopilotChatSseDecoder` and the Anthropic encoders are unchanged (no
+   `lossy_refusal_flattened`); the bridge's Chat request fixtures are `.out.chat.json` with `max_completion_tokens`
+   only. No second Copilot-Chat shaping path (the bridge reuses `CopilotChatRequestEncoder`/`CopilotChatPatchPlan`
+   semantics; `CopilotResponsesWire` is not touched by 0010a). No new slice, guard, package or adapter pair.
 8. **Failure control.**
    - Stop and report before code if the pinned checkout cannot be clean at `ee0b3d56`; if bun 1.4.5 cannot run the
-     probes on this host; if PR #34's named 0009 surface is not on `main` after merge; if a reference row cannot be
-     reproduced from the oracle without changing 0009's product surface beyond the additions named in sections A/B/H;
-     or if any mapping table row needs a codec or IR member not listed in scope B.
+     probes on this host; if the rebased base (`fa372972` or later) lacks the named 0009 surface or the rebase
+     conflicts beyond `docs/design.md` and `docs/design/canonical-ir.md`; if a reference row cannot be reproduced from
+     the oracle without changing 0009's product surface beyond the additions named in sections A/B/H; or if any
+     mapping table row needs a codec or IR member not listed in scope B.
    - Stop and report if any existing default-config test, smoke case or bench scenario changes selection with
      `responsesChatCompletionsFallback=false` (the bridge must remain opt-in in 0010a), or if the 0008 `messages-only`
      fixture / 0012 overload oracle are not green without edits.
@@ -1005,20 +1134,58 @@ effect row above.
    - macOS leg: pass conditions name the tier-1 RIDs the matrix runs; restoring osx-arm64 is 0024's concern, not a
      failure of this goal.
    - Rows are never thinned to fit the window. If the goal overruns, stop and report what is done and what is left.
-9. **Size.** 11.25 h for one agent run; components sum exactly:
+9. **Size (re-costed; owner decision needed).** **21.25 h** for one agent run against the 0009 yardstick; the
+   11.25 h figure at `13b86742` was not credible and is withdrawn.
 
-   | Work | Hours |
-   |---|---|
-   | A: `responsesChatCompletionsFallback` key (owner/applied/resolver/options), `WireSelectionOptions`, bridge selector branch, `GenerationOutput.TranslatedResponsesBridge`, runner bridge dispatch, same-wire overload eligibility for the translated Responses source, selection fixtures/tests | 0.75 |
-   | B: IR additions (role, refusal part/delta, phase, namespace, `ArgumentsText`, `ParallelToolCalls`, `StrictCarried`, no Kernel echo), `OpenAiResponsesEcho`/`OpenAiResponsesBridgeContext`, `ProxyErrorBody.TypeFor` rule, 0007a union manifest pin, Chat encoder/decoder IR-driven changes and strict bridge decode entry | 1.25 |
-   | C: Responses -> Chat request cell (Responses IR decoder, bridge intent/capability checks, R1/R2/R3 150 rows, aliases, tools, turns, response_format, effort, CAPI-equivalent Chat body/headers) | 4.25 |
-   | D: Responses -> Chat response/stream cell (strict Chat decode entry, Responses response/stream encoder, event contract, validation, limits, usage, errors, 49 + 46 rows) | 2.75 |
-   | G: fixtures, oracle/table/mutation probes, manifests, Host parity, smoke/mock bridge case, R-COUNTS/provenance/threshold/mutation-plan/matrix-coverage tests | 1.25 |
-   | H: mutations (14 ids with logs), design edits, CI step, green gate/AOT/smoke, evidence assembly | 0.75 |
-   | **Total** | **11.25** |
+   **Yardstick.** 0009 is costed at 22.0 h (`goals/0009-messages-responses-translation.md:752-768`, owner waiver of
+   the 12 h rule): reference `anthropic-to-responses.ts` 463 + `responses-to-anthropic.ts` 847 = 1,310 translator
+   lines; ~290 fixtures, 140 cases (131 Codec + 9 Host), 9 mutations; delivered as 3,322 src / 1,835 test lines and
+   427 fixture files.
 
-   Single PR; under the 12 h rule with no waiver. If implementation finds a missing component outside A-D/G/H, stop
-   and report rather than add scope silently. 0010b is a separate goal after this merges.
+   **0010a volume.** Reference `responses-to-chat.ts` 347 + `-input.ts` 557 + `-tools.ts` 424 + `-validation.ts` 72 +
+   `chat-bridge-types.ts` 25 = 1,425 request-side lines; `chat-to-responses.ts` 766 +
+   `chat-to-responses-protocol.ts` 457 = 1,223 response/stream-side lines; **2,648 translator lines (+~130 route
+   glue), 2.0x 0009**. Cases: **246 bridge fixture rows** (151 request + 49 response + 46 stream) + 18 matrix + 5
+   config + 3 provenance + 1 thresholds + 1 mutation plan + 3 matrix coverage = 277 Codec, plus 14 Host (12 parity
+   + 2 config) = **291** (2.1x). Fixture files: ~620 request (`in`/`oracle`/`out.chat|error`/`meta` + 16
+   `.effects.json`) + 196 response + 184 stream + selection oracle + manifests (~1,000 Codec, ~3.4x) plus ~25 Host.
+   Mutations: 14 ids (1.6x).
+
+   | Work | Hours | Basis against 0009 |
+   |---|---|---|
+   | A: `responsesChatCompletionsFallback` key (`EffectiveResponsesChatCompletionsFallback` + mapping), `WireSelectionOptions`, bridge selector branch, `JsonObjectFormat` fact + translated-source overload exemption, `GenerationOutput.TranslatedResponsesBridge`, runner dispatch, selection/matrix/config tests | 1.25 | 0009 B+F = 1.5 h for a comparable selection flip + adapter plumbing; plus the config default and overload exemption |
+   | B: IR additions (role, `RefusalPart`/`RefusalDelta`/`PhaseChanged`, `Refusal` part kind, phase, `ArgumentsText`, `ParallelToolCalls`, `StrictCarried`, `ToolCallPart.Namespace`, no `FunctionTool.Namespace`, no Kernel echo), `OpenAiResponsesEcho`/`OpenAiResponsesBridgeContext`, `ProxyErrorBody.TypeFor`, four pin edits (union manifest + 3 methods, `RequestEncoderRejectsEveryOutputFormat`, `ErrorDialectTests`), `RequireEncodable` split, Chat encoder IR-driven fields | 2.0 | 0009 A 3.25 h (carriers/routing/decoder plumbing + union fixture) + E 0.75 h, reduced: no carrier codec, no new adapter |
+   | C: Responses -> Chat request cell (Responses IR decoder, bridge intent/capability checks, R1/R2/R3 151 rows, aliases, tools, turns, `response_format`, effort, CAPI-equivalent Chat body/headers) | 7.0 | 0009 C 4.0 h for 47 rows / 463 reference lines; 3.2x rows, 3.1x reference; square-root scaling 4.0 * sqrt(3.2*3.1) = 12.6, linear 12.7; capped for the shared decode/validate pattern: 6.5-7.5 |
+   | D: Responses -> Chat response/stream cell (strict Chat decode entry, Responses response/stream encoder, event contract, validation, limits, usage, errors, 49 + 46 rows) | 5.25 | 0009 D 3.5 h for 44 rows / 847 reference lines (+E 0.75 stream errors); 2.16x rows, 1.44x reference; square-root scaling 3.5 * sqrt(2.16*1.44) = 6.2; stream lane state machine: 5.0-5.5 |
+   | G: fixtures, 3 oracle probes + table/mutation parsers, manifests, Host parity + config classes, smoke, R-COUNTS/provenance/threshold/mutation-plan/matrix-coverage tests | 3.75 | 0009 I 2.75 + Suites 1.5 + J 1.0 = 5.25 h for ~290 fixtures / 140 cases; 0010a has ~1,000 fixtures / 291 cases but one shared generator/parser pair (fixture generation is not linear in files), 3 probes, 2 parsers, 2 Host classes: 3.5-4.0 |
+   | H: mutations (14 ids with logs), design edits (incl. PR #34 retargets), CI step, base-red config artifacts, green gate/AOT/smoke, evidence assembly | 2.0 | 0009 mutations 0.75 (9 ids) + design/CI/smoke/gate/AOT/evidence 1.0 = 1.75; +5 mutation ids and the larger design/base-red set |
+   | **Total** | **21.25** | within the 18-24 h range; 0009 delivered 22.0 h for 0.5x the reference code and 0.48x the cases |
+
+   **Seam analysis (the 12 h rule is breached; the 0009 N6 waiver is the precedent, not assumed).**
+   - *Seam (a): non-stream bridge + request mapping first, stream second.* 0010a1 = A + B + C + non-stream D
+     (strict non-stream decode + `OpenAiResponsesResponseEncoder`, 49 response rows) + proportional G/H + a pending
+     400 for `stream:true` on a bridged model with the flag on (a new `WireSelector` arm reading the existing
+     `OpenAiResponsesRequestFacts.StreamTrue`, plus its row/fixture/smoke case) = 16.75 h, still > 12 h; 0010a2 =
+     4.5-5.0 h. The `stream:true` pending 400 is a client-visible state on the flag-on path that 0010a2 deletes —
+     the exact temporary pin the owner caveat forbids — and both PRs rewrite the same selection, smoke, parity and
+     oracle rows (the 0009 N6 seam-2 objection). Rejected.
+   - *Seam (b): IR + Chat-wire codec changes (B) as their own goal.* 2.0-2.5 h, leaving 18.75-19.25 h. Every new IR
+     member and the strict bridge decode entry has no producer or caller until C/D (only the union-pin edits and the
+     `TypeFor` row are observable), so the PR is dead scaffolding with no behavioral must-fail (the 0009 N6 seam-1
+     rejection). Rejected.
+   - *Seam (c): request side only (A + B + C).* 10.25 h, leaving D + stream + proportional G/H ~11 h, but the bridge
+     can dispatch a Chat request and return no valid Responses result without D; it needs a post-dispatch pending
+     502/400 replaced by 0010a2 (temporary pin), and the selection/smoke/oracle rows split across both. Rejected.
+   - *Seam (d): move `ThreeByThreeMatrix` + the selection oracle to 0010b.* Saves at most ~1.25 h (leaves ~20 h),
+     and delays the bridge's only default-off selection proof to 0010b. Not a clean cut.
+   - *Seam (e): thin rows or cut stream/tools.* Violates "Rows are never thinned"; a minimal text-only bridge would
+     need temporary capability 400s for tools/custom/stream. Rejected.
+   - **Conclusion:** no sub-split of 0010a yields two <= 12 h contracts with no dead code and no temporary pin.
+     0010a stays one contract honestly costed at **21.25 h**. **Owner decision needed before dispatch:** waive the
+     12 h rule for 0010a (as for 0009 at 22.0 h, and for the r1 single-0010 figure of 21.5 h), or choose a different cut (e.g. knowingly accept
+     seam (a)'s temporary flag-on `stream:true` pending 400). If implementation finds a missing component outside
+     A-D/G/H, stop and report rather than add scope silently. 0010b is a separate goal after this merges and is
+     itself only an estimate to be re-costed at activation.
 
 ## Out of scope
 
@@ -1034,6 +1201,8 @@ effect row above.
   `overload-fallback-cross-wire-pending` stays until 0011.
 - **0015 emulator state.** `store:true`, `conversation`, `previous_response_id`, `item_reference` resolution,
   resource-route persistence and the bridge `store=true` acceptance with the emulator on.
+- **Round-trip property.** Deferred to a follow-up goal `0010c` (round-trip suite, contracted after 0010b); neither
+  0010a nor 0010b claims `encode_P(decode_P(x))` (canonical-ir.md section 7 states the deferral).
 - **0007b real-request corpus** if not merged; no `corpus-guard` work.
 - **Benchmark work (0022/0023/0024).** No `bench macro`/`compare`/`report`, no new scenario/threshold.
 - **0002f/0002g** guard waivers, parser migrations, analyzer-host work, `--goal` parameter and `evidence-clauses`.
@@ -1046,14 +1215,20 @@ effect row above.
 
 - **canonical-ir.md:** sections 1, 2, 3, 4, 5, 6 and 7 as listed in scope G (6 of 9 cells, adapter table, IR
   additions, bridge selector/intent/deprecated carve-outs, Chat encoder IR-driven fields, stream pipeline, bridge table
-  rule).
+  rule); on the rebased `fa372972` tree the new PR #34 references `:52`, `:65` and `:122` are retargeted as scope G
+  states (this contract commit already updates the branch's `13b86742` edits: `canonical-ir.md:250` and the
+  round-trip bullet at `:822-824` -> deferred to `0010c`; after rebase that bullet is `fa372972:canonical-ir.md:899`).
 - **parity-matrix.md:** row 89 goal `0010a`, row 90 goal `0010b`; status table model-without-`/responses` row and the
   `Translation failure` carve-out; delta rows `overload-fallback-cross-wire-pending` (one-rule wording) and
   `chat-token-field` (bridge + comparator); `deprecated-dropped` carve-out; Config table row for
   `responsesChatCompletionsFallback`; `messages-responses-pending` stays removed by 0009.
-- **slice-map.md + `.harness/slice-dependencies.txt`:** new edges named in scope G; no new slice or adapter count.
-- **design.md:** goal-table cell only at merge (`Done` first word), not in the activation commit; this contract commit
-  already replaced the old 0010 row with 0010a and 0010b rows (both `Provisional`).
+- **slice-map.md + `.harness/slice-dependencies.txt`:** the exact edge from scope G (`OpenAiResponsesProtocol ->
+  ModelResolution`); no new slice or adapter count.
+- **`src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesAdapter.cs`:** the `:9` comment "Goal 0010's" becomes
+  0010a's (only on the rebased `fa372972` tree; it does not exist on `13b86742`).
+- **design.md:** goal-table cell only at merge (`Done` first word), not in this contract commit; this contract commit
+  already replaced the old 0010 row with 0010a and 0010b rows (both `Provisional`). The rebase onto `fa372972` keeps
+  the 0009 `Done` row next to them.
 
 ## Change log
 
@@ -1073,11 +1248,11 @@ effect row above.
   5. **Response-side failure shape.** Non-stream bridge decode failures are 502 `translation_error` with `code` (the
      reference `fromTranslationFailure` shape); `ProxyErrorBody.TypeFor` gives `translation_error` at 5xx only when
      `Code` is set, keeping existing 0006/0007a 502 `error` bytes.
-  6. **IR carries what the bridge needs.** Refusal parts/deltas, phase on turns/response and `PhaseChanged`, tool/call
-     namespaces, exact `ArgumentsText`, top-level `ParallelToolCalls`, `Developer` role and the tool `StrictCarried`
+  6. **IR carries what the bridge needs.** Refusal parts/deltas, phase on turns/response and `PhaseChanged`, the call
+     namespace, exact `ArgumentsText`, top-level `ParallelToolCalls`, `Developer` role and the tool `StrictCarried`
      flag for the Responses/Chat decoders; no Responses-only echo in `Kernel/Conversation` (kept in
-     `OpenAiResponsesProtocol`). The 0007a union manifest and stream-union test gain rows; no 0007a/0009 evidence or
-     constant is edited.
+     `OpenAiResponsesProtocol`). The 0007a union manifest and three union-test methods gain rows; no 0007a/0009
+     evidence or constant is edited.
   7. **Cross-wire mappings (no ghc-proxy reference).** (Now 0010b scope.)
   8. **0008 pins.** 0010a keeps all 0008 pins untouched because the bridge is opt-in; 0010b owns the cross-wire pins.
   9. **Harness restraint.** Own `artifacts/counts/0010a`, own probe root, no `evidence-clauses`, no edits to
@@ -1111,3 +1286,39 @@ effect row above.
     Kernel; `m014` cites one proof test; base is the 0009 merge SHA (PR #34 unmerged at authoring);
     `context-management-empty` wording fixed; absent/null -> `max_output_tokens: null` stated (0009 encoder); Host
     client-abort case added.
+- **r2-fix (2026-12-26, contract lane, after Opus r2 review at `13b86742`).**
+  - **P1-1 (preferred option):** refusal/phase parsing lives only in `CopilotChatBridgeDecoder.Decode`/`DecodeSse`;
+    `CopilotChatResponseDecoder`/`CopilotChatSseDecoder` and `AnthropicMessagesResponseEncoder`/`StreamEncoder` are
+    unchanged, no signature change, no `lossy_refusal_flattened`. Section H lists the `0007a` union manifest + three
+    union-test methods, the `AnthropicToChatRequestTests.RequestEncoderRejectsEveryOutputFormat` rewrite
+    (`RequireExpressible`), the `0006 ErrorDialectTests` `translation-failure-response` row (`translation_error`), and
+    `HostFixture.cs`; constraint 7 states the exact pin list.
+  - **P1-2:** the bridge model is `claude-haiku-4.5` (unchanged mock S1/S2); tool-calling/error-frame/malformed-JSON
+    Host cases use `HostFixture.StartAsync(modelsBody: ...)` + `MockControlState.SetScript` with a chat-only model
+    advertising `tool_calls`; the mock pin is dropped and the "fixed script" claim corrected (S1 non-stream, S2 stream,
+    S5 streaming `claude-sonnet-5` only); smoke uses `claude-haiku-4.5` streaming S2.
+  - **P1-3:** re-costed from 11.25 h to **21.25 h** against the 0009 yardstick (2,648 reference lines, 246 bridge rows,
+    291 cases, ~1,000 fixture files, 14 mutations); seams (a) non-stream first (16.75 h + temporary `stream:true`
+    pending 400), (b) IR/codecs alone (dead code), (c) request side alone (no response path, temporary pending error),
+    (d) move selection to 0010b (~1.25 h saving), (e) thinning rows — none yields two <= 12 h contracts without dead
+    code or a temporary pin. Owner decision flagged: waiver for 0010a or another cut; no dispatch on 11.25 h.
+  - **P2-1:** `malformed-upstream-json` is 500 `error` (`runtime-error-message` delta); `invalid_upstream_response` only
+    on the stream `chunk-not-object` `error` event; Host case updated. **P2-2:** `message-status-other` row added with
+    `lossy_message_status`, R2 54 / request 151 / Codec 277; validator accepts any string at
+    `OpenAiResponsesRequestValidator.Content.cs:229`. **P2-3:** 0010a sha-claims `selection.oracle.json`; 0010b
+    re-records it + its manifest entry as a named inherited pin (0009 precedent). **P2-4:** round-trip deferred to
+    `0010c` in canonical-ir section 7 (this contract commit edits the branch bullet; after rebase it is
+    `fa372972:canonical-ir.md:899`). **P2-5:** base-red adds the copied default-source, `GHCP_HOME`/`config.json`
+    Host class `ResponsesChatBridgeConfigTests` (2 cases; base `@failed = 1`, head `@failed = 0`); Host total 14.
+    **P2-6:** rebase onto `fa372972` stated; PR #34's `canonical-ir.md:52,65,122` and `OpenAiResponsesAdapter.cs:9`
+    added to the design edit list (0010a owns the Responses/custom-tool sites, 0010b the Chat decoder).
+    **P2-7:** scope B contradictions fixed (`ArgumentsText` restricted to `CopilotChatRequestEncoder`, "three cells
+    marked 0010b", `FunctionTool.Namespace` dropped from 0010a). **P2-8:** 0010b hours marked an estimate to re-cost
+    at activation. **P2-9:** `m003` targets `GhcpConfigFile.EffectiveResponsesChatCompletionsFallback`, executed by
+    `BridgeSelectionConfig.defaults` through `GhcpOptionsResolver.ResolveAsync` + the `StartCommand` mapping.
+  - **P3:** bridge branch before `ResponsesWire.BuildPassthrough`; slice edges exact (`OpenAiResponsesProtocol ->
+    ModelResolution` only), `ClampEffort` called from `GenerativePipeline`, `SemanticFieldList` in `WireSelection`;
+    overload delta flag-on disclosure + `json_object` exemption via `JsonObjectFormat`; `reasoning-generate-summary`
+    pinned (upgrade then one `lossy_reasoning_summary`); `FunctionTool.Namespace` moved out of 0010a;
+    `HostFixture.cs` listed in section H; base-SHA/activation wording replaced by the implementation PR;
+    `MessagesCountTokensHandler.cs:154`.
