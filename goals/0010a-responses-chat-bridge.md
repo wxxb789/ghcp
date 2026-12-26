@@ -519,7 +519,7 @@ Each row below (validator-first or translator) has exactly one 0010a fixture who
 | `input-absent` | `:358-360` | 200; no turns; `instructions` still leads |
 | `input-string` | `:361-365` | 200; one user text message |
 | `subagent-marker-stripped` | `core/capi/subagent-marker.ts:252-321`; reference ingest `ingest/responses.ts:11`; native op 1 `CopilotResponsesPatchPlan.cs:70-71,336-342` | 200; the `__SUBAGENT_MARKER__` reminder is stripped from `instructions`, string `input`, and message `input_text`/`output_text` content parts; an emptied `instructions`/string `input` is omitted and an item emptied by stripping is dropped; fixture from the strategy oracle |
-| `subagent-marker-headers` | `core/capi/subagent-marker.ts:33-52`; `handler.ts:69-72`; `GenerativePipelineRunner.cs:473-479` | 200; a marker sets `X-Interaction-Type: conversation-subagent`, `X-Agent-Task-Id` (marker `agent_id` or `session_id`), and `X-Client-Session-Id` (root session or marker `session_id`) through `SubagentMarker.Apply`; fixture from the strategy oracle |
+| `subagent-marker-headers` | `core/capi/subagent-marker.ts:33-52`; `handler.ts:69-72`; `CopilotResponsesPatchPlan.cs:280` | 200; a marker sets `X-Interaction-Type: conversation-subagent`, `X-Agent-Task-Id` (marker `agent_id` or `session_id`), and `X-Client-Session-Id` (root session or marker `session_id`) through `SubagentMarker.Apply`; fixture from the strategy oracle |
 | `message-text` | `:183-222`, `:379-381` | 200; user/assistant/system/developer message with string content; `status:"completed"` accepted |
 | `message-content-blocks` | `:134-181` | 200; text + image blocks; single text block becomes string `content` in Chat |
 | `message-empty-content` | `:142-150` | 200; absent/null/empty content -> one empty text block -> Chat `content:""` |
@@ -636,7 +636,7 @@ message (`plan-builder.ts:255-285`). Headers are `CopilotChatRequestShaping.Head
 `copilot-vision-request:true` when any message or tool-output content has an image (`plan-builder.ts:333-335`,
 `request-context.ts:56-72`; canonical-ir.md section 5). Subagent-marker headers: when the decoded request carried a
 marker, the headers use `SubagentMarker.Apply(clientContext, facts.Marker)` (0009 precedent
-`GenerativePipelineRunner.cs:473-479`; `CopilotRequestHeaders/SubagentMarker.cs:11`): `X-Interaction-Type` becomes
+`CopilotResponsesPatchPlan.cs:280`; `CopilotRequestHeaders/SubagentMarker.cs:11`): `X-Interaction-Type` becomes
 `conversation-subagent` unless the client context already carries a non-user interaction type, `X-Agent-Task-Id`
 keeps the context value or takes the marker `agent_id`/`session_id`, and `X-Client-Session-Id` keeps the context
 value, the root `x-session-id`, or the marker `session_id` (`core/capi/subagent-marker.ts:33-52`); the stripped
@@ -1159,7 +1159,7 @@ effect row above.
    the 11.25 h figure at `13b86742` was not credible and is withdrawn.
 
    **Owner waiver (decided 2026-12-26, owner question).** The owner granted a waiver of the 12 h size rule for 0010a
-   as one contract at 21.25 h, on the 0009 N6 precedent (`goals/0009-messages-responses-translation.md:770-792`).
+   as one contract at 21.25 h, on the 0009 N6 precedent (`goals/0009-messages-responses-translation.md:799-822`).
    The waiver is scoped to this goal, dated 2026-12-26, and reads: *no seam gives two contracts of 12 h or less
    without dead code, temporary pins or thinned rows (seam (a) is 16.75 h, itself over 12 h; seam (b) is dead
    scaffolding; seam (c) is about 13 h once its own G/H share is included), so 0010a ships as one 21.25 h PR; the
@@ -1167,7 +1167,7 @@ effect row above.
    goal name, its goal-table cell and the parity rows stay unchanged. The stop clause stays in force: "If the goal
    overruns, stop and report".
 
-   **Yardstick.** 0009 is costed at 22.0 h (`goals/0009-messages-responses-translation.md:752-768`, owner waiver of
+   **Yardstick.** 0009 is costed at 22.0 h (`goals/0009-messages-responses-translation.md:781-797`, owner waiver of
    the 12 h rule): reference `anthropic-to-responses.ts` 463 + `responses-to-anthropic.ts` 231 +
    `responses-stream-translator.ts` 616 + `response-items.ts` 300 + `signature-codec.ts` 63 +
    `function-call-stream-guard.ts` 90 = **1,763** translator lines; 421 fixture files added (`git diff

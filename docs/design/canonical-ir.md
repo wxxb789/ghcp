@@ -899,11 +899,12 @@ with a trailing space (an unprojectable payload, an error event on the translate
   event lists omit `id` (neither side forwards one); `messages-sse-multiline` is the listed delta.
   Route-level error fixtures assert status, dialect, `type` and non-empty `message` for runtime
   exception text (delta `runtime-error-message`).
-- Round-trip property: not claimed by 0010a or 0010b. Goal 0007a deferred `encode_P(decode_P(x))`
-  to 0010a/0010b/0010c and 0009 did not add it; neither 0010a (Responses request decoder and client response
-  encoders only) nor 0010b (translated cross-wire cells) names an "exact" fixture set with a count.
-  A follow-up goal `0010c` (round-trip suite, contracted after 0010b) owns the fixture set, the
-  case count and the restated property.
+- Round-trip property: Goal 0007a deferred `encode_P(decode_P(x))` (for each protocol P, JSON-equivalent
+  to `x` for the "exact" fixture set) to 0010, and 0009 did not add it. After 0010 split into
+  0010a/0010b, neither claims it or names an "exact" fixture set with a count: 0010a is the Responses
+  request decoder and client response encoders, 0010b the translated cross-wire cells. Follow-up goal
+  `0010c` (round-trip suite, contracted after 0010b) owns the fixture set, the case count and the
+  restated property.
 - Goal 0007a adds `AnthropicToChat`, `WireSelection`, `JsJson` and synthetic `Corpus` fixtures;
   SHA-256 provenance manifests identify the pinned ghc-proxy checkout and every generated oracle.
   Roslyn counts adapters and enumerates IR union members for unsupported-case tests. Unknown
