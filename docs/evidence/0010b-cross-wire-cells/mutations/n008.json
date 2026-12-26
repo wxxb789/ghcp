@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "25ca2f19c01bf0809718e904694c55698da5d524",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ChatToResponsesRequestTests/*\" --report-trx --report-trx-filename n008.red.trx --results-directory docs/evidence/0010b-cross-wire-cells/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.Tools.cs",
+    "line": 47,
+    "old": "        if (tool.Strict is not null && !tool.StrictCarried)",
+    "new": "        if (tool.Strict is not null)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.Tools.cs",
+    "line": 47
+  }
+}

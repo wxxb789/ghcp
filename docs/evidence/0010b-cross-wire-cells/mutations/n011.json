@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "25ca2f19c01bf0809718e904694c55698da5d524",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/CrossWireUsageTests/*\" --report-trx --report-trx-filename n011.red.trx --results-directory docs/evidence/0010b-cross-wire-cells/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseEncoder.cs",
+    "line": 189,
+    "old": "            WriteNumber(writer, \"cached_tokens\", cached);",
+    "new": "            // WriteNumber(writer, \"cached_tokens\", cached);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseEncoder.cs",
+    "line": 189
+  }
+}
