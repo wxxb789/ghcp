@@ -9,6 +9,13 @@ namespace Ghcp.HostTests;
 public static class HostStoreFixture
 {
     public static async Task WriteStoredCredentialAsync(string home, string token)
+        => await WriteStoredCredentialAsync(home, accountName: null, token, gheDomain: null);
+
+    public static async Task WriteStoredCredentialAsync(
+        string home,
+        string? accountName,
+        string token,
+        string? gheDomain)
     {
         await using ServiceProvider provider = BuildProvider(home);
         var store = new GitHubTokenStore(
@@ -16,9 +23,9 @@ public static class HostStoreFixture
             provider.GetRequiredService<ICredentialProtector>());
         await store.SaveAccountAsync(
             GitHubTokenStore.CredentialsPath(home),
-            accountName: null,
+            accountName,
             token,
-            gheDomain: null,
+            gheDomain,
             onRepairWarning: null,
             CancellationToken.None);
     }

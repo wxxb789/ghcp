@@ -1,0 +1,298 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="8876c781-89eb-4a27-af1f-7736d5c44508" name="lhan@CPC-lhan-AWGGLB 2026-12-26 08:14:14.1774584" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T08:14:12.5992305Z" queuing="2026-12-26T08:14:12.5992305Z" start="2026-12-26T08:14:12.5992305Z" finish="2026-12-26T08:14:14.1784233Z" />
+  <TestSettings name="default" id="38df5243-c4f2-4936-97db-768f7561993f">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_08_14_14.1774584" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="f4009bff-f7f5-4df9-9162-4e989eb395bb" testId="6a214ec8-fd38-993c-49e1-0b19ddb5e12e" testName="RateLimitIsPartitionedPerAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9337040" startTime="2026-12-26T08:14:12.9971626+00:00" endTime="2026-12-26T08:14:13.9308666+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f4009bff-f7f5-4df9-9162-4e989eb395bb">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.RateLimitIsPartitionedPerAccount(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 223
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2b57fdd0-afe0-4e5d-951a-6f5207013f3b" testId="8ab841d4-8c22-3f6e-08a0-507982ca1283" testName="AccountCooldownDoesNotBlockTheOtherAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9495679" startTime="2026-12-26T08:14:12.9812755+00:00" endTime="2026-12-26T08:14:13.9308434+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2b57fdd0-afe0-4e5d-951a-6f5207013f3b">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.AccountCooldownDoesNotBlockTheOtherAccount(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 160
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9c166e13-356b-4af0-a359-b4903bf130b9" testId="f54e4408-5e06-3f50-4a0c-34de507f7b53" testName="ManualApprovalGateIsSharedAcrossRuntimes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9338870" startTime="2026-12-26T08:14:12.9971097+00:00" endTime="2026-12-26T08:14:13.9309967+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9c166e13-356b-4af0-a359-b4903bf130b9">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.ManualApprovalGateIsSharedAcrossRuntimes(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 362
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="42e4179d-08a8-480f-a0fb-e73cdc09504b" testId="dd141839-4055-f3ae-d4ee-cd47b7a581ba" testName="HealthReflectsTheSelectedTokenAndCatalog" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9337314" startTime="2026-12-26T08:14:12.9968129+00:00" endTime="2026-12-26T08:14:13.9305443+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="42e4179d-08a8-480f-a0fb-e73cdc09504b">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.HealthReflectsTheSelectedTokenAndCatalog(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 286
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="55ddf3c4-e54d-4e6d-b3e7-16e3ed4924e7" testId="e6f21fe5-267b-b9b1-133f-346bbaf79197" testName="UnauthorizedRefreshOnlyRefreshesTheSelectedAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9498767" startTime="2026-12-26T08:14:12.9811612+00:00" endTime="2026-12-26T08:14:13.9310379+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="55ddf3c4-e54d-4e6d-b3e7-16e3ed4924e7">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.UnauthorizedRefreshOnlyRefreshesTheSelectedAccount(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 247
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="618a536a-a539-48b8-aff7-9ff825438072" testId="3d220986-6740-6b2d-3e8b-e658096bcb98" testName="AdmissionObserversAndSnapshotsArePerAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9341501" startTime="2026-12-26T08:14:12.9966932+00:00" endTime="2026-12-26T08:14:13.9308433+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="618a536a-a539-48b8-aff7-9ff825438072">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.AdmissionObserversAndSnapshotsArePerAccount(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 334
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="319a8453-884e-4900-b374-237891ddfbab" testId="92e88631-f3de-c6ef-489e-5124a7c62775" testName="TokenEndpointReturnsTheSelectedCopilotToken" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9465288" startTime="2026-12-26T08:14:12.9846043+00:00" endTime="2026-12-26T08:14:13.9311331+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="319a8453-884e-4900-b374-237891ddfbab">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.TokenEndpointReturnsTheSelectedCopilotToken(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 305
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="61fe963a-938c-40e9-808a-7c5dd3c0d81b" testId="4a3e2633-aceb-1818-8a83-bb17a9aeb4b3" testName="StartupInitializesEachTokenAndCatalogOnce" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9496955" startTime="2026-12-26T08:14:12.9812062+00:00" endTime="2026-12-26T08:14:13.9309017+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="61fe963a-938c-40e9-808a-7c5dd3c0d81b">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.StartupInitializesEachTokenAndCatalogOnce(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 265
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e88a57bb-1d66-4b90-8678-320051f094c8" testId="759a8595-b84e-0e14-9a0f-570b5ab22225" testName="EachAccountExchangesAndSendsItsOwnTokens" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9337480" startTime="2026-12-26T08:14:12.9968104+00:00" endTime="2026-12-26T08:14:13.9305584+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e88a57bb-1d66-4b90-8678-320051f094c8">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.EachAccountExchangesAndSendsItsOwnTokens(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 80
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="bf7a1135-c630-4384-a10f-f22d7adfa95c" testId="d8249afc-4263-9d5b-cb93-4872dcb05d74" testName="ModelResolutionFollowsTheSelectedCatalog" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9449637" startTime="2026-12-26T08:14:12.9834529+00:00" endTime="2026-12-26T08:14:13.9284166+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bf7a1135-c630-4384-a10f-f22d7adfa95c">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.ModelResolutionFollowsTheSelectedCatalog(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 126
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e9a619f0-9ffc-4cd7-bba5-6fbd338a627a" testId="376ccbc0-bed4-792b-8a29-bd6ece6fb13e" testName="QueueSlotsArePartitionedPerAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9343823" startTime="2026-12-26T08:14:12.9961619+00:00" endTime="2026-12-26T08:14:13.9305442+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e9a619f0-9ffc-4cd7-bba5-6fbd338a627a">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.QueueSlotsArePartitionedPerAccount(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 187
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1fa3efe1-f471-4fd8-a34f-fa8f0cf44253" testId="d85b65f2-906c-211e-e3ab-771a512dd5ec" testName="EachAccountLoadsAndServesItsOwnCatalog" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9473922" startTime="2026-12-26T08:14:12.9834028+00:00" endTime="2026-12-26T08:14:13.9307950+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1fa3efe1-f471-4fd8-a34f-fa8f0cf44253">
+      <Output>
+        <ErrorInfo>
+          <Message>InvalidOperationException: the Copilot bearer source is already initialized</Message>
+          <StackTrace>   at Ghcp.Features.CopilotTokenExchange.CopilotBearerSource.InitializeAsync(CancellationToken cancellationToken) in /_/src/Ghcp/Features/CopilotTokenExchange/CopilotBearerSource.cs:line 99
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.InitializeAsync(AccountRuntime runtime, AccountRuntimeAccessor accessor, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 214
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 162
+   at Ghcp.Features.AccountRouting.RoutedAccountStartup.BuildRoutedAsync(RoutedAccountStartupInput input, GhcpRuntimeOptions options, AccountRuntimeAccessor accessor, AccountRuntimeTable table, CancellationToken cancellationToken) in /_/src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs:line 172
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 167
+   at Ghcp.Hosting.GhcpApplication.CreateAsync(GhcpRuntimeOptions options, RoutedAccountStartupInput routed, Action`1 configureBuilder, CancellationToken cancellationToken) in /_/src/Ghcp/Hosting/GhcpApplication.cs:line 177
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 100
+   at Ghcp.HostTests.RoutedHostApp.StartAsync(IReadOnlyList`1 accounts, AccountRoutingConfig routing, Action`1 configureBuilder, TimeProvider timeProvider, Int64 upstreamQueueConcurrency, Int32 upstreamQueueMaxRetries, Int64 rateLimitSeconds, Boolean wait, Boolean manual, String captureDirectory, Boolean kestrel) in /_/tests/Ghcp.HostTests/RoutedHostApp.cs:line 146
+   at Ghcp.HostTests.MultiAccountIsolationTests.EachAccountLoadsAndServesItsOwnCatalog(CancellationToken ct) in /_/tests/Ghcp.HostTests/MultiAccountIsolationTests.cs:line 108
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="RateLimitIsPartitionedPerAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="6a214ec8-fd38-993c-49e1-0b19ddb5e12e">
+      <Execution id="f4009bff-f7f5-4df9-9162-4e989eb395bb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="RateLimitIsPartitionedPerAccount" />
+    </UnitTest>
+    <UnitTest name="AccountCooldownDoesNotBlockTheOtherAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8ab841d4-8c22-3f6e-08a0-507982ca1283">
+      <Execution id="2b57fdd0-afe0-4e5d-951a-6f5207013f3b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="AccountCooldownDoesNotBlockTheOtherAccount" />
+    </UnitTest>
+    <UnitTest name="ManualApprovalGateIsSharedAcrossRuntimes" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="f54e4408-5e06-3f50-4a0c-34de507f7b53">
+      <Execution id="9c166e13-356b-4af0-a359-b4903bf130b9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="ManualApprovalGateIsSharedAcrossRuntimes" />
+    </UnitTest>
+    <UnitTest name="HealthReflectsTheSelectedTokenAndCatalog" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="dd141839-4055-f3ae-d4ee-cd47b7a581ba">
+      <Execution id="42e4179d-08a8-480f-a0fb-e73cdc09504b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="HealthReflectsTheSelectedTokenAndCatalog" />
+    </UnitTest>
+    <UnitTest name="UnauthorizedRefreshOnlyRefreshesTheSelectedAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e6f21fe5-267b-b9b1-133f-346bbaf79197">
+      <Execution id="55ddf3c4-e54d-4e6d-b3e7-16e3ed4924e7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="UnauthorizedRefreshOnlyRefreshesTheSelectedAccount" />
+    </UnitTest>
+    <UnitTest name="AdmissionObserversAndSnapshotsArePerAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3d220986-6740-6b2d-3e8b-e658096bcb98">
+      <Execution id="618a536a-a539-48b8-aff7-9ff825438072" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="AdmissionObserversAndSnapshotsArePerAccount" />
+    </UnitTest>
+    <UnitTest name="TokenEndpointReturnsTheSelectedCopilotToken" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="92e88631-f3de-c6ef-489e-5124a7c62775">
+      <Execution id="319a8453-884e-4900-b374-237891ddfbab" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="TokenEndpointReturnsTheSelectedCopilotToken" />
+    </UnitTest>
+    <UnitTest name="StartupInitializesEachTokenAndCatalogOnce" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="4a3e2633-aceb-1818-8a83-bb17a9aeb4b3">
+      <Execution id="61fe963a-938c-40e9-808a-7c5dd3c0d81b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="StartupInitializesEachTokenAndCatalogOnce" />
+    </UnitTest>
+    <UnitTest name="EachAccountExchangesAndSendsItsOwnTokens" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="759a8595-b84e-0e14-9a0f-570b5ab22225">
+      <Execution id="e88a57bb-1d66-4b90-8678-320051f094c8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="EachAccountExchangesAndSendsItsOwnTokens" />
+    </UnitTest>
+    <UnitTest name="ModelResolutionFollowsTheSelectedCatalog" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d8249afc-4263-9d5b-cb93-4872dcb05d74">
+      <Execution id="bf7a1135-c630-4384-a10f-f22d7adfa95c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="ModelResolutionFollowsTheSelectedCatalog" />
+    </UnitTest>
+    <UnitTest name="QueueSlotsArePartitionedPerAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="376ccbc0-bed4-792b-8a29-bd6ece6fb13e">
+      <Execution id="e9a619f0-9ffc-4cd7-bba5-6fbd338a627a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="QueueSlotsArePartitionedPerAccount" />
+    </UnitTest>
+    <UnitTest name="EachAccountLoadsAndServesItsOwnCatalog" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d85b65f2-906c-211e-e3ab-771a512dd5ec">
+      <Execution id="1fa3efe1-f471-4fd8-a34f-fa8f0cf44253" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.MultiAccountIsolationTests" name="EachAccountLoadsAndServesItsOwnCatalog" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="6a214ec8-fd38-993c-49e1-0b19ddb5e12e" executionId="f4009bff-f7f5-4df9-9162-4e989eb395bb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8ab841d4-8c22-3f6e-08a0-507982ca1283" executionId="2b57fdd0-afe0-4e5d-951a-6f5207013f3b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f54e4408-5e06-3f50-4a0c-34de507f7b53" executionId="9c166e13-356b-4af0-a359-b4903bf130b9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dd141839-4055-f3ae-d4ee-cd47b7a581ba" executionId="42e4179d-08a8-480f-a0fb-e73cdc09504b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e6f21fe5-267b-b9b1-133f-346bbaf79197" executionId="55ddf3c4-e54d-4e6d-b3e7-16e3ed4924e7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3d220986-6740-6b2d-3e8b-e658096bcb98" executionId="618a536a-a539-48b8-aff7-9ff825438072" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="92e88631-f3de-c6ef-489e-5124a7c62775" executionId="319a8453-884e-4900-b374-237891ddfbab" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4a3e2633-aceb-1818-8a83-bb17a9aeb4b3" executionId="61fe963a-938c-40e9-808a-7c5dd3c0d81b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="759a8595-b84e-0e14-9a0f-570b5ab22225" executionId="e88a57bb-1d66-4b90-8678-320051f094c8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d8249afc-4263-9d5b-cb93-4872dcb05d74" executionId="bf7a1135-c630-4384-a10f-f22d7adfa95c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="376ccbc0-bed4-792b-8a29-bd6ece6fb13e" executionId="e9a619f0-9ffc-4cd7-bba5-6fbd338a627a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d85b65f2-906c-211e-e3ab-771a512dd5ec" executionId="1fa3efe1-f471-4fd8-a34f-fa8f0cf44253" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="12" executed="12" passed="0" failed="12" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T08:14:14.1979284">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

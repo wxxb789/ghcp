@@ -1,3 +1,4 @@
+using Ghcp.Features.AccountRouting;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.ModelCatalog;
 using Catalog = Ghcp.Features.ModelCatalog.ModelCatalog;
@@ -10,13 +11,13 @@ namespace Ghcp.Features.ModelResolution;
 /// </summary>
 public sealed class ModelResolver
 {
-    private readonly Catalog _catalog;
+    private readonly AccountRuntimeAccessor _accessor;
     private readonly ModelFallbackSelection _fallback;
 
-    public ModelResolver(Catalog catalog, ModelFallbackSelection? fallback = null)
+    public ModelResolver(AccountRuntimeAccessor accessor, ModelFallbackSelection? fallback = null)
     {
-        ArgumentNullException.ThrowIfNull(catalog);
-        _catalog = catalog;
+        ArgumentNullException.ThrowIfNull(accessor);
+        _accessor = accessor;
         _fallback = fallback ?? ModelFallbackSelection.CreateDefault();
     }
 
@@ -25,29 +26,30 @@ public sealed class ModelResolver
         ModelResolutionScope scope = ModelResolutionScope.Chat)
     {
         ArgumentNullException.ThrowIfNull(requestedModel);
+        Catalog catalog = _accessor.Current.Catalog;
 
-        CopilotModel? exact = _catalog.FindById(requestedModel);
+        CopilotModel? exact = catalog.FindById(requestedModel);
         if (exact is not null)
         {
             return new ModelResolutionResult(requestedModel, requestedModel, exact, ModelResolutionReason.Exact);
         }
 
-        string? normalized = _catalog.FindByNormalizedId(requestedModel);
+        string? normalized = catalog.FindByNormalizedId(requestedModel);
         if (normalized is not null)
         {
             return new ModelResolutionResult(
                 requestedModel,
                 normalized,
-                _catalog.FindById(normalized),
+                catalog.FindById(normalized),
                 ModelResolutionReason.Normalized);
         }
 
         if (scope == ModelResolutionScope.Messages
             && ClaudeFamilyTable.TryResolve(requestedModel, out ClaudeFamily family))
         {
-            ModelFallbackValues values = _fallback.Resolve(_catalog.ModelIdSet);
+            ModelFallbackValues values = _fallback.Resolve(catalog.ModelIdSet);
             string mapped = ClaudeFamilyTable.DefaultFor(family, values);
-            return new ModelResolutionResult(requestedModel, mapped, _catalog.FindById(mapped), ModelResolutionReason.Family);
+            return new ModelResolutionResult(requestedModel, mapped, catalog.FindById(mapped), ModelResolutionReason.Family);
         }
 
         return new ModelResolutionResult(requestedModel, requestedModel, null, ModelResolutionReason.Exact);

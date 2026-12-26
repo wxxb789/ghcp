@@ -35,6 +35,12 @@ public sealed record MockUpstreamOptions
 
     public string? AcceptedGitHubToken { get; init; }
 
+    /// <summary>
+    /// Optional ordered account list for multi-account routing tests. Empty by default: every
+    /// existing mock behavior stays byte-identical.
+    /// </summary>
+    public IReadOnlyList<MockAccount> Accounts { get; init; } = [];
+
     public bool HoldStreamUntilReleased { get; init; }
 
     public string? ApiBaseOverride { get; init; }

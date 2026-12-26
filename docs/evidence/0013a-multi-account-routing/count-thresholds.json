@@ -1,0 +1,37 @@
+[
+  {
+    "class": "AccountHostnameRoutingTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 27
+  },
+  {
+    "class": "AccountRoutingRuntimeTableTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "AccountRoutingThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "AccountRoutingMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "AccountRoutingProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "AccountRoutingRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 25
+  },
+  {
+    "class": "MultiAccountIsolationTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 12
+  }
+]

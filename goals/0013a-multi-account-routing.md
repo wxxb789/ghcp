@@ -1,6 +1,6 @@
 # 0013a - Multi-account hostname routing and per-target isolation
 
-Status: Ready (2026-12-26, contract lane r5 after review r3)
+Status: Done (PR #38, 2026-12-26; contract lane r6 after PR #38 review fix round 1)
 
 **Split and ordering.** Split from the former 0013 (2026-12-26) under the 12 h ceiling with no waiver: 0013a is the
 hostname-routing and per-target-isolation half (~9.0 h); [0013b](0013b-account-registry-ghe.md) holds
@@ -14,7 +14,7 @@ and hosting wiring. 0013a needs none of 0013b, is mergeable alone, and ships no 
 pin: 0004's `gheDomain` refusals stay exactly as they are until 0013b replaces them, and 0003's credential refusal is
 extended to any routed credential with a non-empty `gheDomain` (section B). 0013b's independent branch is
 `feat/0013b-account-registry-ghe`, cut from `main` after 0013a merges. Case split (former 214 = 149 Codec + 65 Host,
-exact sums): 0013a 29 Codec + 35 Host = 64; 0013b 89 Codec + 39 Host = 128; total 118 Codec + 74 Host = 192 (the
+exact sums): 0013a 33 Codec + 37 Host = 70; 0013b 89 Codec + 39 Host = 128; total 122 Codec + 76 Host = 198 (the
 former 6 evidence cases become 3 per half: thresholds equality, mutation-plan judgment, and provenance plus
 smoke-check assertion). Relative to r4 (0013b 91 Codec + 36 Host), r5 moved the two bootstrap guard rows
 (`already enabled 409`, `hostname equals base 400`) from `AccountManagementMutationTests` to 0016 (11 -> 9 Codec)
@@ -357,7 +357,7 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
     `mutation-plan.json` with derived `result` (`caught` only for a `red` evidence row with both logs).
   - `generate-account-routing-oracle.ts` (Bun, pinned reference `ee0b3d56`, manifest records `ghcProxyCommit` and
     `ghcProxyClean`) drives ghc-proxy's `src/lib/account-routing.ts` to generate
-    `tests/Ghcp.CodecTests/Fixtures/AccountRouting/selection-oracle.json` — the 15 selection rows (13 parity rows
+    `tests/Ghcp.CodecTests/Fixtures/AccountRouting/selection-oracle.json` — the 19 selection rows (17 parity rows
     plus the 2 `routing-idna-ascii` delta rows `bücher.localhost` and `%41.localhost`, marked `"delta"`). The
     fixture root mirrors the slice (`AccountRouting`); no `NamingGuard` allowlist entry is needed and no fixture
     root collides with another goal's. The GHE oracle (`GitHubEnterpriseDomain`) is 0013b's generator.
@@ -516,22 +516,22 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
    `self-test --filter cli.zero-match-filter` step and by `self-test --filter N --json`; it is not in the guards
    `selftest.json` (the guards run filters product-process cases out).
 3. **Filtered counts (R-COUNTS; each threshold equals the number of cases its row lists)** — the table
-   `probes/parse-count-thresholds.ts` parses (0013a total: Codec 29, Host 35):
+   `probes/parse-count-thresholds.ts` parses (0013a total: Codec 33, Host 37):
 
    | Class | Project | Threshold | Composition |
    |---|---|---|---|
-   | `AccountHostnameRoutingTests` | `Ghcp.CodecTests` | 23 | 8 compile cases (`CompileNormalizesAndMarksOnlyGithubTargets`, `CompileRejectsReservedM365AccountName`, `CompileRejectsMissingDefaultAccount`, `CompileRejectsHostnameForMissingAccount`, `CompileRequiresOneDedicatedHostnameForDefaultAccount`, `CompileRejectsTwoHostnamesForOneAccount`, `CompileAcceptsUnreferencedCredentialAccounts`, `CompileMarksReservedM365TargetKind`) + 15 `ResolveMatchesRoutingOracle` rows from `Fixtures/AccountRouting/selection-oracle.json` (base, 127.0.0.1, dedicated, uppercase dedicated, trailing-dot dedicated, uppercase/trailing-dot base, localhost under non-localhost base, unknown, IPv4, IPv6, bad-label, ends-in-number, bücher.localhost delta, %41.localhost delta, empty) |
+   | `AccountHostnameRoutingTests` | `Ghcp.CodecTests` | 27 | 8 compile cases (`CompileNormalizesAndMarksOnlyGithubTargets`, `CompileRejectsReservedM365AccountName`, `CompileRejectsMissingDefaultAccount`, `CompileRejectsHostnameForMissingAccount`, `CompileRequiresOneDedicatedHostnameForDefaultAccount`, `CompileRejectsTwoHostnamesForOneAccount`, `CompileAcceptsUnreferencedCredentialAccounts`, `CompileMarksReservedM365TargetKind`) + 19 `ResolveMatchesRoutingOracle` rows from `Fixtures/AccountRouting/selection-oracle.json` (base, 127.0.0.1, dedicated, uppercase dedicated, trailing-dot dedicated, uppercase/trailing-dot base, localhost under non-localhost base, unknown, IPv4, IPv4 empty part `127..1`, IPv4 leading empty part `.1`, IPv4 short hex `0x`, IPv4 five parts `1.2.3.4.5`, IPv6, bad-label, ends-in-number, bücher.localhost delta, %41.localhost delta, empty) |
    | `AccountRoutingRuntimeTableTests` | `Ghcp.CodecTests` | 3 | configure empty, missing default runtime, missing hostname runtime |
    | `AccountRoutingThresholdsTests` | `Ghcp.CodecTests` | 1 | committed `docs/evidence/0013a-multi-account-routing/count-thresholds.json` equals parsed `count-thresholds.oracle.json` entry for entry |
    | `AccountRoutingMutationPlanTests` | `Ghcp.CodecTests` | 1 | every planned mutation id unique, `caught`, red+green logs exist (early return only while `mutation-plan.json` is absent) |
    | `AccountRoutingProvenanceTests` | `Ghcp.CodecTests` | 1 | routing fixture tree (`Fixtures/AccountRouting`) claimed exactly once with matching sha256; probe manifests list goal+evidence inputs, pinned commit/clean; generator closure reaches pinned ghc-proxy src and parser declares mdast/GFM inputs; then the two 0013a smoke check names are `pass` in `artifacts/smoke.json`/`GHCP_SMOKE_RESULTS` (the smoke assertion is last; early return only while that artifact is absent after every other assertion passed) |
-   | `AccountRoutingRouteTests` | `Ghcp.HostTests` | 23 | loopback alias default; base hostname default; dedicated hostname selects account; unknown hostname 421 OpenAI; unknown on `/v1/messages` Anthropic; unknown on `/v1/messages/count_tokens` Anthropic; trailing-slash Messages path Anthropic; unknown host on unknown path is 421 not 404; unknown host on health/models/token/usage all 421; forwarded host ignored for selection and rejection; Host case/trailing-dot/port normalized; IPv4 canonical forms (`127.1`, `127.0.0.1.`, `2130706433`, `0x7f.0.0.1`) select default; non-loopback numeric IPv4 (`127.2`) 421 quotes canonical hostname `127.0.0.2`; legacy no-routing accepts any hostname; rejection no Retry-After and zero upstream; IPv6 loopback not aliased 421; rejection message quotes hostname as JSON string; explicit routing with absent credentials fails compile with `accountRouting selects missing default account "x".`; explicit routing refuses m365 target until 0019b; routed credential with `gheDomain` refused before token exchange; routing+github-token flag ghc-proxy message; routing+github-token env message; empty/whitespace github-token does not reject routing |
+   | `AccountRoutingRouteTests` | `Ghcp.HostTests` | 25 | loopback alias default; base hostname default; dedicated hostname selects account; unknown hostname 421 OpenAI; unknown on `/v1/messages` Anthropic; unknown on `/v1/messages/count_tokens` Anthropic; trailing-slash Messages path Anthropic; unknown host on unknown path is 421 not 404; unknown host on health/models/token/usage all 421; forwarded host ignored for selection and rejection; Host case/trailing-dot/port normalized; IPv4 canonical forms (`127.1`, `127.0.0.1.`, `2130706433`, `0x7f.0.0.1`) select default; non-loopback numeric IPv4 (`127.2`) 421 quotes canonical hostname `127.0.0.2`; IPv4 edge forms (`127..1`, `.1`, `0x`, `1.2.3.4.5`) answer 421 quoting the canonical/raw hostname (`0x` canonicalizes to `0.0.0.0`, empty parts and five parts fail the WHATWG IPv4 parser); legacy no-routing accepts any hostname; no-flag legacy/routed runtimes skip the guard so chat uses the scanner validator; routed bearers are disposed when the host disposes; rejection no Retry-After and zero upstream; IPv6 loopback not aliased 421; rejection message quotes hostname as JSON string; explicit routing with absent credentials fails compile with `accountRouting selects missing default account "x".`; explicit routing refuses m365 target until 0019b; routed credential with `gheDomain` refused before token exchange; routing+github-token flag ghc-proxy message; routing+github-token env message; empty/whitespace github-token does not reject routing |
    | `MultiAccountIsolationTests` | `Ghcp.HostTests` | 12 | each account exchanges+sends its own tokens; each account loads/serves its own catalog; model resolution follows selected catalog; account cooldown does not block the other; queue slots partitioned; rate limit partitioned; 401 refresh only selected account; startup initializes each token+catalog once; health reflects selected token+catalog; token endpoint returns selected Copilot token; admission observers/snapshots per account; manual approval gate shared globally across runtimes |
 
    **AOT parity.** The CodecTests `@total` and `@passed` from the JIT TRX equal those from the TRX the AOT
    executable writes under `test --aot`, on every tier-1 RID the matrix runs. All suites above are
    platform-neutral (no Windows-only cases); every Codec suite is CodecTests and both route/isolation suites are
-   HostTests. Codec total 29; Host total 35.
+   HostTests. Codec total 33; Host total 37.
 4. **Behavior checks behind the counts.**
    - Every routing selection row asserts the exact compiled `defaultAccount`/`account` identity; the delta rows
      assert `null` for the ASCII fallback while the fixture keeps `"delta": "routing-idna-ascii"`, and every
@@ -619,7 +619,7 @@ second account to a runtime. (The `gheDomain`, `ConfigFileStore`, journal, legac
 
    | Work | Hours |
    |---|---|
-   | A. `AccountRouting` compile/resolve, WHATWG IPv4 host canonicalization, runtime table/accessor, routed startup composition (override rejections, compile failure, GHE refusal, m365 refusal), 421 middleware/dialects + 23+3 Codec + 23 Host route cases | 3.5 |
+   | A. `AccountRouting` compile/resolve, WHATWG IPv4 host canonicalization, runtime table/accessor, routed startup composition (override rejections, compile failure, GHE refusal, m365 refusal), 421 middleware/dialects + 27+3 Codec + 25 Host route cases | 3.5 |
    | B. Per-account runtime partitioning (bearer, catalog, queue, dispatcher, rate limiter, handlers/runners/usage through the accessor) + 12 Host isolation cases | 3.0 |
    | C. Probes/oracle generator/fixtures (`AccountRouting`), 3 evidence tests, count thresholds, multi-account mock extension | 1.0 |
    | D. Smoke checks (new `.harness/SmokeAccountRouting.fs`), `ci.yml` step, timeout-policy/test list edits, design docs, gate/AOT, evidence assembly | 0.75 |
@@ -717,3 +717,7 @@ non-`Done` cell.
   mutation serialization queue; 0013b adds three `GheCommandTests` rows for legacy unnamed device-flow persistence
   (`start` origin, `start` stored-domain-change re-auth, `check-usage` origin). 0013a is unchanged at 29 Codec + 35
   Host = 64; 0013b is 89 Codec + 39 Host = 128; combined 118 Codec + 74 Host = 192.
+- **r6 (2026-12-26, PR #38 review fix round 1).** Added the four IPv4 edge-form oracle rows (`127..1`, `.1`, `0x`,
+  `1.2.3.4.5`) and two Host route rows (no-flag runtimes skip the guard; routed bearers disposed on shutdown), and
+  restored the no-flag scanner fast path with a nullable guard. 0013a is now 33 Codec + 37 Host = 70; 0013b is
+  unchanged at 89 Codec + 39 Host = 128; combined 122 Codec + 76 Host = 198.

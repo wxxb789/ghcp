@@ -688,6 +688,7 @@ module Smoke =
             runGoal0004bCases root ghcp.Executable mock.Executable results
             runGoal0004cCases root ghcp.Executable mock.Executable results
             SmokeRecovery.run root ghcp.Executable mock.Executable results
+            SmokeAccountRouting.run root ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

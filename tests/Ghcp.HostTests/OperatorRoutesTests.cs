@@ -194,7 +194,7 @@ public sealed class OperatorRoutesTests
             Content = new StringContent("""{"data":"nope"}""", Encoding.UTF8, "application/json"),
         });
         var catalog = new ModelCatalogCache(new UpstreamDispatcher(new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion, new FakeTimeProvider()), new OperatorStaticBearer());
-        var modelsHandler = new ModelsListHandler(catalog);
+        var modelsHandler = new ModelsListHandler(HostRuntimeFixture.Accessor(catalog: catalog));
         var context = new DefaultHttpContext { RequestAborted = ct };
         context.Response.Body = new MemoryStream();
 
@@ -230,7 +230,7 @@ public sealed class OperatorRoutesTests
             new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion, clock,
             recovery: new UpstreamRecoveryOptions(maxRetries: retries));
         var catalog = new ModelCatalogCache(dispatcher, new OperatorStaticBearer());
-        var modelsHandler = new ModelsListHandler(catalog);
+        var modelsHandler = new ModelsListHandler(HostRuntimeFixture.Accessor(catalog: catalog));
         using var body = new MemoryStream();
         var context = new DefaultHttpContext { RequestAborted = ct };
         context.Response.Body = body;
@@ -261,7 +261,8 @@ public sealed class OperatorRoutesTests
             GitHubToken = MockCredentials.GitHubToken,
             GitHubApiBaseUrl = new Uri("https://github.api.test/"),
         };
-        var usageHandler = new UsageStatusHandler(CopilotUsageClient.FromOptions(options, dispatcher));
+        var usageHandler = new UsageStatusHandler(
+            new CopilotUsageClient(dispatcher, options.GitHubApiBaseUrl, options.GitHubToken));
         var context = new DefaultHttpContext { RequestAborted = ct };
         context.Response.Body = new MemoryStream();
 
@@ -325,7 +326,8 @@ public sealed class OperatorRoutesTests
             GitHubToken = MockCredentials.GitHubToken,
             GitHubApiBaseUrl = new Uri("https://github.api.test/"),
         };
-        return new UsageStatusHandler(CopilotUsageClient.FromOptions(options, dispatcher));
+        return new UsageStatusHandler(
+            new CopilotUsageClient(dispatcher, options.GitHubApiBaseUrl, options.GitHubToken));
     }
 
     // Blocks the headers wait until the deadline or the client cancels the transport, then reports
@@ -351,7 +353,7 @@ public sealed class OperatorRoutesTests
         var catalog = new ModelCatalogCache(
             new UpstreamDispatcher(new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion, new FakeTimeProvider()),
             new OperatorStaticBearer());
-        var modelsHandler = new ModelsListHandler(catalog);
+        var modelsHandler = new ModelsListHandler(HostRuntimeFixture.Accessor(catalog: catalog));
         var context = new DefaultHttpContext { RequestAborted = ct };
         context.Response.Body = new MemoryStream();
 
@@ -373,7 +375,7 @@ public sealed class OperatorRoutesTests
         });
         var catalog = new ModelCatalogCache(new UpstreamDispatcher(new HostCatalogFactory(handler), CopilotHeaders.FallbackEditorVersion, new FakeTimeProvider()), new OperatorStaticBearer());
         var bearer = new OperatorStaticBearer();
-        var health = new HealthHandler(bearer, catalog);
+        var health = new HealthHandler(HostRuntimeFixture.Accessor(bearer, catalog));
 
         JsonDocument before = await RunHealthAsync(health);
         await Assert.That(before.RootElement.GetProperty("modelsLoaded").GetBoolean()).IsFalse();

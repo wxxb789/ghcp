@@ -1,3 +1,4 @@
+using Ghcp.Features.AccountRouting;
 using Ghcp.Features.ChatCompletions;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.GenerativePipeline;
@@ -31,8 +32,15 @@ public static class GhcpApplication
 {
     public static readonly TimeSpan DefaultShutdownTimeout = TimeSpan.FromSeconds(30);
 
+    public static Task<WebApplication> CreateAsync(
+        GhcpRuntimeOptions options,
+        Action<WebApplicationBuilder>? configureBuilder,
+        CancellationToken cancellationToken) =>
+        CreateAsync(options, routed: null, configureBuilder, cancellationToken);
+
     public static async Task<WebApplication> CreateAsync(
         GhcpRuntimeOptions options,
+        RoutedAccountStartupInput? routed,
         Action<WebApplicationBuilder>? configureBuilder,
         CancellationToken cancellationToken)
     {
@@ -60,13 +68,51 @@ public static class GhcpApplication
 
         builder.Services.AddSingleton(timeProvider);
         builder.Services.AddSingleton(options);
-        AddRequestGuard(builder.Services, options);
+        if (options.Manual)
+        {
+            // The prompt has its own writer: a host-injected diagnostic console error must not
+            // replace the fail-closed standard error the approval console defaults to.
+            PlatformRegistration.AddGhcpApprovalConsole(builder.Services, options.ApprovalConsoleError);
+        }
+
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddSingleton<AccountRuntimeTable>();
+        builder.Services.AddSingleton<AccountRuntimeAccessor>();
         CopilotHttpClientSetup.AddUpstreamClients(
             builder.Services,
             options.PrimaryHandlerFactory,
             options.UpstreamProxy,
             options.ConfigureSocketsHandler,
             options.TrustAnchors);
+        builder.Services.AddSingleton(new ResponsesShapingOptions(
+            options.UseFunctionApplyPatch,
+            options.ResponsesChatCompletionsFallback));
+        builder.Services.AddSingleton(options.OverloadFallbacks);
+        builder.Services.AddSingleton(sp =>
+            sp.GetRequiredService<GhcpRuntimeOptions>().ModelFallback ?? ModelFallbackSelection.CreateDefault());
+        builder.Services.AddSingleton(sp => new CopilotUsageClient(sp.GetRequiredService<AccountRuntimeAccessor>()));
+        builder.Services.AddSingleton(sp => new ModelResolver(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<ModelFallbackSelection>()));
+        builder.Services.AddSingleton(sp => new GenerativePipelineRunner(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<ModelResolver>(),
+            sp.GetService<ILogger<GenerativePipelineRunner>>(),
+            sp.GetRequiredService<ResponsesShapingOptions>(),
+            sp.GetRequiredService<OverloadFallbackMap>()));
+        builder.Services.AddSingleton<ChatCompletionsHandler>();
+        builder.Services.AddSingleton<MessagesHandler>();
+        builder.Services.AddSingleton(sp => new MessagesCountTokensHandler(
+            sp.GetRequiredService<ModelResolver>(),
+            sp.GetRequiredService<AccountRuntimeAccessor>()));
+        builder.Services.AddSingleton<ResponsesHandler>();
+        builder.Services.AddSingleton(sp => new ResponsesResourcesHandler(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<ResponsesShapingOptions>()));
+        builder.Services.AddSingleton(sp => new ModelsListHandler(sp.GetRequiredService<AccountRuntimeAccessor>()));
+        builder.Services.AddSingleton(sp => new TokenStatusHandler(sp.GetRequiredService<AccountRuntimeAccessor>()));
+        builder.Services.AddSingleton(sp => new UsageStatusHandler(sp.GetRequiredService<CopilotUsageClient>()));
+        builder.Services.AddSingleton(sp => new HealthHandler(sp.GetRequiredService<AccountRuntimeAccessor>()));
         builder.Services.AddSingleton(sp => new CopilotBearerSource(
             options.GitHubApiBaseUrl,
             options.GitHubToken,
@@ -95,35 +141,63 @@ public static class GhcpApplication
                 options.UpstreamJitter),
             ConfiguredDuration(options.UpstreamTimeoutSeconds),
             sp.GetRequiredService<ILogger<UpstreamDispatcher>>()));
-        builder.Services.AddSingleton(new ResponsesShapingOptions(
-            options.UseFunctionApplyPatch,
-            options.ResponsesChatCompletionsFallback));
-        builder.Services.AddSingleton(options.OverloadFallbacks);
-        builder.Services.AddSingleton(
-            sp => CopilotUsageClient.FromOptions(options, sp.GetRequiredService<UpstreamDispatcher>()));
         builder.Services.AddSingleton<ModelCatalogCache>();
-        builder.Services.AddSingleton(sp =>
-            sp.GetRequiredService<GhcpRuntimeOptions>().ModelFallback ?? ModelFallbackSelection.CreateDefault());
-        builder.Services.AddSingleton<ModelResolver>();
-        builder.Services.AddSingleton<GenerativePipelineRunner>();
-        builder.Services.AddSingleton<ChatCompletionsHandler>();
-        builder.Services.AddSingleton<MessagesHandler>();
-        builder.Services.AddSingleton<MessagesCountTokensHandler>();
-        builder.Services.AddSingleton<ResponsesHandler>();
-        builder.Services.AddSingleton<ResponsesResourcesHandler>();
-        builder.Services.AddSingleton<ModelsListHandler>();
-        builder.Services.AddSingleton<TokenStatusHandler>();
-        builder.Services.AddSingleton<UsageStatusHandler>();
-        builder.Services.AddSingleton<HealthHandler>();
 
         configureBuilder?.Invoke(builder);
         WebApplication app = builder.Build();
 
+        IHttpClientFactory httpClientFactory = app.Services.GetRequiredService<IHttpClientFactory>();
+        ILoggerFactory loggerFactory = app.Services.GetRequiredService<ILoggerFactory>();
+        var hostingFactories = new RoutedHostingFactories(
+            queue => new UpstreamDispatcher(
+                httpClientFactory,
+                options.EditorVersion,
+                timeProvider,
+                queue,
+                new UpstreamRecoveryOptions(
+                    options.UpstreamQueueMaxRetries,
+                    TimeSpan.FromSeconds(options.UpstreamRecoveryBudgetSeconds),
+                    ConfiguredDuration(options.UpstreamQueueBaseDelaySeconds),
+                    ConfiguredDuration(options.UpstreamQueueMaxDelaySeconds),
+                    options.UpstreamJitter),
+                ConfiguredDuration(options.UpstreamTimeoutSeconds),
+                loggerFactory.CreateLogger<UpstreamDispatcher>()),
+            () => new RequestRateLimiter(
+                options.RateLimitSeconds,
+                options.Wait,
+                timeProvider,
+                loggerFactory.CreateLogger<RequestRateLimiter>()));
+        var hostingContext = new RoutedHostingContext(
+            httpClientFactory,
+            loggerFactory,
+            timeProvider,
+            options.EditorVersion,
+            ShowToken: routed is null && options.ShowToken,
+            consoleOut,
+            app.Services.GetService<IUpstreamAdmissionObserver>(),
+            options.Manual
+                ? new ManualApprovalGate(
+                    app.Services.GetRequiredService<IApprovalConsole>(),
+                    app.Services.GetRequiredService<ILogger<ManualApprovalGate>>())
+                : null);
+        var startup = new RoutedAccountStartup(hostingContext, hostingFactories);
+        AccountRuntimeAccessor runtimeAccessor = app.Services.GetRequiredService<AccountRuntimeAccessor>();
+        AccountRuntimeTable runtimeTable = app.Services.GetRequiredService<AccountRuntimeTable>();
         try
         {
-            CopilotBearerSource bearerSource = app.Services.GetRequiredService<CopilotBearerSource>();
-            await bearerSource.InitializeAsync(cancellationToken);
-            await app.Services.GetRequiredService<ModelCatalogCache>().InitializeAsync(cancellationToken);
+            if (routed is not null)
+            {
+                await startup.BuildRoutedAsync(routed, options, runtimeAccessor, runtimeTable, cancellationToken);
+            }
+            else
+            {
+                var legacy = new RoutedLegacyRuntime(
+                    app.Services.GetRequiredService<CopilotBearerSource>(),
+                    app.Services.GetRequiredService<ModelCatalogCache>(),
+                    app.Services.GetRequiredService<UpstreamAdmissionQueue>(),
+                    app.Services.GetRequiredService<UpstreamDispatcher>());
+                await startup.BuildLegacyAsync(options, legacy, runtimeAccessor, runtimeTable, cancellationToken);
+            }
         }
         catch
         {
@@ -131,9 +205,25 @@ public static class GhcpApplication
             throw;
         }
 
+        if (routed is not null)
+        {
+            app.Lifetime.ApplicationStopped.Register(() =>
+            {
+                foreach (AccountRuntime runtime in runtimeTable.Runtimes.Values)
+                {
+                    if (runtime.Bearer is IAsyncDisposable disposable)
+                    {
+                        disposable.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                    }
+                }
+            });
+        }
+
         var drainTracker = new ShutdownDrainTracker(shutdownTimeout, timeProvider, consoleError);
         RegisterShutdownMessages(app, consoleOut, drainTracker);
         app.Lifetime.ApplicationStopped.Register(drainTracker.Dispose);
+        app.Use((context, next) =>
+            AccountRoutingSelectionMiddleware.InvokeAsync(context, next, runtimeTable, runtimeAccessor));
         app.Use(async (context, next) =>
         {
             using IDisposable registration = drainTracker.TrackRequest(context);
@@ -158,29 +248,6 @@ public static class GhcpApplication
         });
         GhcpEndpointMap.Map(app);
         return app;
-    }
-
-    private static void AddRequestGuard(IServiceCollection services, GhcpRuntimeOptions options)
-    {
-        if (options.Manual)
-        {
-            // The prompt has its own writer: a host-injected diagnostic console error must not
-            // replace the fail-closed standard error the approval console defaults to.
-            PlatformRegistration.AddGhcpApprovalConsole(services, options.ApprovalConsoleError);
-        }
-
-        if (options.RateLimitSeconds > 0 || options.Manual)
-        {
-            services.AddSingleton<IRequestGuard>(sp => new RequestGuardChain(
-                options.RateLimitSeconds > 0 ? new RequestRateLimiter(
-                    options.RateLimitSeconds,
-                    options.Wait,
-                    sp.GetRequiredService<TimeProvider>(),
-                    sp.GetRequiredService<ILogger<RequestRateLimiter>>()) : null,
-                options.Manual ? new ManualApprovalGate(
-                    sp.GetRequiredService<IApprovalConsole>(),
-                    sp.GetRequiredService<ILogger<ManualApprovalGate>>()) : null));
-        }
     }
 
     private static TimeSpan ConfiguredDuration(long seconds) =>

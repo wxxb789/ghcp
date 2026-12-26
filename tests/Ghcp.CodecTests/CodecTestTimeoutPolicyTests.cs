@@ -42,6 +42,11 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(CopilotMessagesWireRequestTests), violations);
         Inspect(typeof(CopilotResponsesWireRequestTests), violations);
         Inspect(typeof(EditorVersionResolverTests), violations);
+        Inspect(typeof(AccountHostnameRoutingTests), violations);
+        Inspect(typeof(AccountRoutingRuntimeTableTests), violations);
+        Inspect(typeof(AccountRoutingThresholdsTests), violations);
+        Inspect(typeof(AccountRoutingMutationPlanTests), violations);
+        Inspect(typeof(AccountRoutingProvenanceTests), violations);
 
         await Assert.That(violations).IsEmpty();
     }

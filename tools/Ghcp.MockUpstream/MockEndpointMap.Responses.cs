@@ -27,11 +27,16 @@ public static partial class MockEndpointMap
         MockStreamGate gate)
     {
         byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
-        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
-        capture.Append(ResponsesPath, requestBody, context.Request, credentialsValid);
+        MockAccount? account = CopilotAccount(context, control);
+        bool credentialsValid = CopilotCredentialsValid(context, control, account);
+        capture.Append(ResponsesPath, requestBody, context.Request, credentialsValid, account?.Name);
         control.IncrementPath(ResponsesPath);
+        if (account is not null)
+        {
+            control.IncrementAccountPath(account.Name, ResponsesPath);
+        }
 
-        if (await TryWriteScriptAsync(context, control, ResponsesPath))
+        if (await TryWriteScriptAsync(context, control, ResponsesPath, account?.Name))
         {
             return;
         }
@@ -70,11 +75,16 @@ public static partial class MockEndpointMap
         MockCaptureWriter capture)
     {
         byte[] requestBody = await ReadBodyAsync(context.Request, context.RequestAborted);
-        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
-        capture.Append(ResponsesInputTokensPath, requestBody, context.Request, credentialsValid);
+        MockAccount? account = CopilotAccount(context, control);
+        bool credentialsValid = CopilotCredentialsValid(context, control, account);
+        capture.Append(ResponsesInputTokensPath, requestBody, context.Request, credentialsValid, account?.Name);
         control.IncrementPath(ResponsesInputTokensPath);
+        if (account is not null)
+        {
+            control.IncrementAccountPath(account.Name, ResponsesInputTokensPath);
+        }
 
-        if (await TryWriteScriptAsync(context, control, ResponsesInputTokensPath))
+        if (await TryWriteScriptAsync(context, control, ResponsesInputTokensPath, account?.Name))
         {
             return;
         }
@@ -101,11 +111,16 @@ public static partial class MockEndpointMap
         MockCaptureWriter capture)
     {
         string path = RawPath(context);
-        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
-        capture.Append(path, [], context.Request, credentialsValid);
+        MockAccount? account = CopilotAccount(context, control);
+        bool credentialsValid = CopilotCredentialsValid(context, control, account);
+        capture.Append(path, [], context.Request, credentialsValid, account?.Name);
         control.IncrementPath(path);
+        if (account is not null)
+        {
+            control.IncrementAccountPath(account.Name, path);
+        }
 
-        if (await TryWriteScriptAsync(context, control, path))
+        if (await TryWriteScriptAsync(context, control, path, account?.Name))
         {
             return;
         }
@@ -132,11 +147,16 @@ public static partial class MockEndpointMap
         MockCaptureWriter capture)
     {
         string path = RawPath(context);
-        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
-        capture.Append(path, [], context.Request, credentialsValid);
+        MockAccount? account = CopilotAccount(context, control);
+        bool credentialsValid = CopilotCredentialsValid(context, control, account);
+        capture.Append(path, [], context.Request, credentialsValid, account?.Name);
         control.IncrementPath(path);
+        if (account is not null)
+        {
+            control.IncrementAccountPath(account.Name, path);
+        }
 
-        if (await TryWriteScriptAsync(context, control, path))
+        if (await TryWriteScriptAsync(context, control, path, account?.Name))
         {
             return;
         }
@@ -163,11 +183,16 @@ public static partial class MockEndpointMap
         MockCaptureWriter capture)
     {
         string path = RawPath(context);
-        bool credentialsValid = MockCredentials.AcceptsCopilotRequest(context.Request, control.IsCopilotTokenActive);
-        capture.Append(path, [], context.Request, credentialsValid);
+        MockAccount? account = CopilotAccount(context, control);
+        bool credentialsValid = CopilotCredentialsValid(context, control, account);
+        capture.Append(path, [], context.Request, credentialsValid, account?.Name);
         control.IncrementPath(path);
+        if (account is not null)
+        {
+            control.IncrementAccountPath(account.Name, path);
+        }
 
-        if (await TryWriteScriptAsync(context, control, path))
+        if (await TryWriteScriptAsync(context, control, path, account?.Name))
         {
             return;
         }

@@ -40,7 +40,8 @@ public sealed class ChatCompletionsHandlerTests
             new UnreachableHttpClientFactory(),
             CopilotHeaders.FallbackEditorVersion);
         var catalog = new ModelCatalog(dispatcher, source);
-        return new ChatCompletionsHandler(new GenerativePipelineRunner(dispatcher, source, new ModelResolver(catalog)));
+        var accessor = HostRuntimeFixture.Accessor(source, catalog, dispatcher);
+        return new ChatCompletionsHandler(new GenerativePipelineRunner(accessor, new ModelResolver(accessor)));
     }
 
     private sealed class StaticBearer(UpstreamBearer bearer) : IUpstreamBearerSource

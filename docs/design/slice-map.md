@@ -137,6 +137,10 @@ src/Ghcp/
     # --- credentials and targets ---
     GitHubTokenStore/  GitHubDeviceFlow/  CopilotTokenExchange/  GitHubEnterpriseDomain/  GhcProxyImport/
     M365Target/  M365TargetGate/  M365BrokerCredential/  AccountRouting/  AccountRegistry/
+    AccountRouting/ (0013a)            CompiledAccountRouting AccountTargetKind AccountRoutingCompiler
+                                       AccountRuntime AccountRuntimeTable AccountRuntimeAccessor
+                                       AccountRoutingSelectionMiddleware AccountRuntimeFeature
+                                       RoutedAccountStartup RoutedAccountStartupInput
     # --- configuration ---
     GhcpConfiguration/                 GhcpOptions GhcpOptionsResolver GhcpConfigFile GhcpConfigKeyRegistry ConfigFileReader
                                        DnsHostname AccountRoutingSchema M365EndpointSchema IntegerArguments (0004)
@@ -173,8 +177,8 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
-| `Hosting` | all slices for the endpoint map and the unknown-route fallback |
-| Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `RouteTarget`) |
+| `Hosting` | all slices for the endpoint map, the unknown-route fallback, the first-pipeline hostname-selection middleware, the process-wide `AccountRuntimeTable`/`AccountRuntimeAccessor` and the per-target dispatcher/rate-limiter factories passed to `AccountRouting`'s routed startup composition |
+| Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `AccountRuntime`) |
 | `AccountRouting` (0013a) | `GhcpConfiguration`, `CopilotTokenExchange`, `ModelCatalog`, `UpstreamAdmission`, `RequestGuard` (`UpstreamDispatch` through the existing `Any -> UpstreamDispatch` row; `Hosting` supplies per-target dispatcher/limiter factories, so no `UpstreamRecovery` edge is needed); 0013b adds `GitHubEnterpriseDomain` (per-account GHE URLs/account-type promotion). `GenerativePipeline`, `ModelResolution` and `UsageStatus` reach the current runtime through the `Any -> AccountRouting` row |
 | `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal); `AccountRouting` through the `Any -> AccountRouting` row. The add/remove/default mutations, in-journal publish/republish and credential write operations are 0016's; the `m365` methods are 0019b's |
 | `Dashboard*` | read-only snapshot types published by the slice they project |

@@ -174,7 +174,8 @@ public sealed class MessagesToResponsesRequestTests
             new CatalogBearerSource());
         await catalog.InitializeAsync(ct);
         string fixtureModel = meta.GetProperty("catalog")[0].GetProperty("id").GetString()!;
-        ModelResolutionResult resolution = new ModelResolver(catalog).Resolve(fixtureModel, ModelResolutionScope.Messages);
+        ModelResolutionResult resolution = new ModelResolver(CodecRuntimeFixture.Accessor(catalog))
+            .Resolve(fixtureModel, ModelResolutionScope.Messages);
         return new ModelProfile(resolution.Model, resolution.Reason);
     }
 }

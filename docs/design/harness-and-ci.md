@@ -120,6 +120,18 @@ New guards and test tools follow the same parser rule.
 - `smoke` runs nine cases: the Goal 0001 (a)-(f) cases plus a `ghcp start --host 0.0.0.0` run against
   the `--token-status 401` mock, which asserts the non-loopback exposure warning on stderr (the call
   site in `StartCommand.RunAsync`, not the warning function in isolation).
+- Goal 0013a adds two smoke checks in `.harness/SmokeAccountRouting.fs` (called once from
+  `Smoke.fs` so it stays under its LOC ratchet): `Goal 0013a hostname routing and 421` provisions one
+  named account through the published `auth`, serves it with `accountRouting`, asserts the three
+  accepted hosts plus forwarded-host ignoring, and the exact 421 OpenAI body with JSON content type,
+  no `Retry-After` and zero new mock requests; `Goal 0013a routing rejects process-wide credential
+  overrides` asserts both non-whitespace override refusals exit 1 with the exact sentences. The
+  tier-1 matrix adds a `trx-counts --capture --trx artifacts/counts/0013a --thresholds
+  docs/evidence/0013a-multi-account-routing/count-thresholds.json` step after `Capture Goal 0009`.
+  Its evidence layout is `docs/evidence/0013a-multi-account-routing.md` plus `mutations/` (schema-2
+  descriptors and red/green TRX logs), `probes/` (threshold and mutation-plan oracles, the pinned
+  account-routing fixture generator and `check-generators`), and `count-thresholds.json`; no
+  `evidence-clauses` receipt is used.
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
   bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the
@@ -725,6 +737,7 @@ lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its st
 | `SmokeSupport.fs` | shared smoke helpers: child processes, mock control, HTTP checks and config ACLs |
 | `Smoke.fs` | AOT binary smoke runner, including Goal 0019a M365 status/install/token CLI checks |
 | `SmokeChat.fs` | Goal 0005/0006 smoke helpers: captured upstream chat/Messages request readback, canonical JSON comparison and S1/S3/S4 upstream-shape assertions |
+| `SmokeAccountRouting.fs` | Goal 0013a smoke checks: routed hostname selection/421 and process-wide credential override refusals |
 | `BenchMacro.fs`, `BenchStatistics.fs`, `BenchCompare.fs`, `BenchReport.fs`, `BenchMicro.fs` | `bench macro` orchestration, bootstrap CIs and floors, `bench compare`, `bench report` rendering, `bench micro` |
 | `TestEgress.fs`, `EgressGuard.fs` | canary run + egress report evaluation, the detector-reference guard (0002b) |
 | `EvidenceGuard.fs` | mutation evidence table and row checks over Markdig, TRX/JSON and descriptor data, plus the v1 hash freeze (0002c, 0002e) |

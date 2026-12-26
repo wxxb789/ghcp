@@ -1,0 +1,19 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0013a-multi-account-routing.md",
+    "docs/evidence/0013a-multi-account-routing.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AccountRouting/selection-oracle.json",
+      "sha256": "eaea1a4fa6f3543d063b3b1a25874773580413894a288eff179ca2e46cbedfe0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/AccountRouting/manifest.json",
+      "sha256": "e2575fce0d1679b83a248fbd752acfc7a68bb5ace892ee411719883cf16ac70b"
+    }
+  ]
+}

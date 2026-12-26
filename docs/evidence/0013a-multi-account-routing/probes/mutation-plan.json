@@ -1,0 +1,74 @@
+[
+  {
+    "area": "Selection, overrides and 421",
+    "entry": "drop the 127.0.0.1 default alias in resolveAccountName",
+    "id": "r01",
+    "result": "caught"
+  },
+  {
+    "area": "Selection, overrides and 421",
+    "entry": "skip DnsHostname normalization in selection (lowercase/trailing-dot rows)",
+    "id": "r02",
+    "result": "caught"
+  },
+  {
+    "area": "Selection, overrides and 421",
+    "entry": "return 404 instead of 421 in the rejection response",
+    "id": "r03",
+    "result": "caught"
+  },
+  {
+    "area": "Selection, overrides and 421",
+    "entry": "always emit the OpenAI envelope (no Anthropic path branch)",
+    "id": "r04",
+    "result": "caught"
+  },
+  {
+    "area": "Selection, overrides and 421",
+    "entry": "use X-Forwarded-Host ahead of Host in the selection middleware",
+    "id": "r05",
+    "result": "caught"
+  },
+  {
+    "area": "Selection, overrides and 421",
+    "entry": "skip the routed-credential gheDomain refusal before token exchange",
+    "id": "r06",
+    "result": "caught"
+  },
+  {
+    "area": "Selection, overrides and 421",
+    "entry": "replace WHATWG IPv4 host canonicalization with the raw Host string before the 127.0.0.1 alias check",
+    "id": "r07",
+    "result": "caught"
+  },
+  {
+    "area": "Per-account isolation",
+    "entry": "share one CopilotBearerSource across runtimes: in the composition loop that keeps the first built runtime in a local, replace the one line CreateBearer(target) with firstRuntime?.Bearer ?? CreateBearer(target)",
+    "id": "i01",
+    "result": "caught"
+  },
+  {
+    "area": "Per-account isolation",
+    "entry": "share one ModelCatalog: replace CreateCatalog(target, bearer, dispatcher) with firstRuntime?.Catalog ?? CreateCatalog(target, bearer, dispatcher)",
+    "id": "i02",
+    "result": "caught"
+  },
+  {
+    "area": "Per-account isolation",
+    "entry": "share one UpstreamAdmissionQueue: replace CreateQueue(target, options) with firstRuntime?.Queue ?? CreateQueue(target, options)",
+    "id": "i03",
+    "result": "caught"
+  },
+  {
+    "area": "Per-account isolation",
+    "entry": "share one RequestRateLimiter: replace CreateRateLimiter(target, options) with firstRuntime?.Limiter ?? CreateRateLimiter(target, options) (each one physical line; the composition loop keeps the first runtime in a local so each shape is one line)",
+    "id": "i04",
+    "result": "caught"
+  },
+  {
+    "area": "Per-account isolation",
+    "entry": "make AccountRuntimeAccessor.Current return the default runtime instead of the request-scoped one",
+    "id": "i05",
+    "result": "caught"
+  }
+]
