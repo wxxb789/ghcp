@@ -1,0 +1,57 @@
+[
+  {
+    "class": "ThreeByThreeMatrix",
+    "project": "Ghcp.CodecTests",
+    "threshold": 18
+  },
+  {
+    "class": "BridgeSelectionConfig",
+    "project": "Ghcp.CodecTests",
+    "threshold": 5
+  },
+  {
+    "class": "ResponsesToChatRequest",
+    "project": "Ghcp.CodecTests",
+    "threshold": 153
+  },
+  {
+    "class": "ResponsesToChatResponse",
+    "project": "Ghcp.CodecTests",
+    "threshold": 50
+  },
+  {
+    "class": "ResponsesToChatStream",
+    "project": "Ghcp.CodecTests",
+    "threshold": 46
+  },
+  {
+    "class": "ResponsesChatBridgeProvenance",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "ResponsesChatBridgeThresholds",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "ResponsesChatBridgeMutationPlan",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "ResponsesChatBridgeMatrixCoverage",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "ResponsesChatBridgeParity",
+    "project": "Ghcp.HostTests",
+    "threshold": 12
+  },
+  {
+    "class": "ResponsesChatBridgeConfig",
+    "project": "Ghcp.HostTests",
+    "threshold": 2
+  }
+]

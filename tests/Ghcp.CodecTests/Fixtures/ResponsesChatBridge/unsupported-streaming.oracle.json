@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Model bridge-no-stream does not advertise streaming.",
+      "type": "translation_error",
+      "code": "unsupported_streaming"
+    }
+  }
+}

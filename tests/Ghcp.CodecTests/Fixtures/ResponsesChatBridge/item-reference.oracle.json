@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "item_reference requires server-side Responses state and is not resolvable by Chat.",
+      "type": "translation_error",
+      "code": "unsupported_responses_state"
+    }
+  }
+}

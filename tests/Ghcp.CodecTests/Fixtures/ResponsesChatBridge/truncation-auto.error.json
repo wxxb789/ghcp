@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_truncation",
+  "param": null,
+  "message": "truncation=auto cannot be represented through Chat Completions."
+}

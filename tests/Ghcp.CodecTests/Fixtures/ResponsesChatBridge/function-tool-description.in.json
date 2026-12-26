@@ -1,0 +1,29 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "description": 5,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  ]
+}

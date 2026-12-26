@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_safety_identifier",
+  "param": null,
+  "message": "safety_identifier has no safe Chat Completions equivalent."
+}

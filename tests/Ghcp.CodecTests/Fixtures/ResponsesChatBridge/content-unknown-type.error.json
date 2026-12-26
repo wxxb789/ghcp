@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_input_content",
+  "param": null,
+  "message": "input[0].content[0].type=audio is not supported by the Chat bridge."
+}

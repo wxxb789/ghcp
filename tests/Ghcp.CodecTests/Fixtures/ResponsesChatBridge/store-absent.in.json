@@ -1,0 +1,10 @@
+{
+  "model": "bridge-model",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

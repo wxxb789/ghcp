@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Model bridge-no-parallel does not advertise parallel tool calls.",
+      "type": "translation_error",
+      "code": "unsupported_parallel_tool_calls"
+    }
+  }
+}

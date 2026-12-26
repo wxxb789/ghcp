@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Tool choice lookup is ambiguous without a namespace.",
+      "type": "translation_error",
+      "code": "unsupported_namespace"
+    }
+  }
+}

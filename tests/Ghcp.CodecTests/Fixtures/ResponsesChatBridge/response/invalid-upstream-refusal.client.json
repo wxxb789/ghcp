@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Upstream Chat Completions refusal is invalid.",
+    "type": "translation_error",
+    "code": "invalid_upstream_refusal"
+  }
+}

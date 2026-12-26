@@ -96,6 +96,8 @@ src/Ghcp/
         <Protocol>RequestDecoder <Protocol>ResponseEncoder <Protocol>StreamEncoder <Protocol>ErrorEncoder
         OpenAiChatProtocol: OpenAiChatAdapter OpenAiChatRequestValidator OpenAiChatRequestFacts OpenAiChatValidationResult
         OpenAiChatProtocol: OpenAiErrorEncoder (moved from ChatCompletions in 0006)
+        OpenAiResponsesProtocol: OpenAiResponsesAdapter OpenAiResponsesRequestDecoder OpenAiResponsesResponseEncoder
+                                 OpenAiResponsesStreamEncoder OpenAiResponsesRequestFacts OpenAiResponsesBridgeContext
         AnthropicMessagesProtocol: AnthropicMessagesRequestValidator AnthropicMessagesRequestFacts
                                    AnthropicMessagesValidationResult AnthropicErrorEncoder
                                    AnthropicMessagesAdapter AnthropicMessagesRequestDecoder
@@ -112,6 +114,7 @@ src/Ghcp/
     # --- generative pipeline (one implementation for all three generative routes) ---
     GenerativePipeline/                GenerativePipelineRunner PatchOutcome, owns the request lease for all tiers;
                                        0009 also runs the translated Messages -> Responses branch here
+                                       0010a also runs the translated Responses -> Chat bridge branch here
                                        OverloadFallbackEligibility OverloadFallbackModelDisclosure
     WireSelection/                     WireSelector WireSelection PassthroughDecision CopilotFidelityTable
                                        SemanticFieldList IgnoredFieldList
@@ -162,6 +165,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `MessagesCountTokens` | `AnthropicMessagesProtocol` (validator, decoder, error encoder), `CopilotChatWire` (token-count payload), `ModelCatalog` (`capabilities.tokenizer`), `ModelResolution` (Messages-scope resolution). The pooled request buffer (`Kernel/Conversation/RequestBufferLease`) and the guard interface (`Kernel/InboundGuard/IRequestGuard`) are `Kernel` types, not slice edges |
 | `Responses` | `GenerativePipeline` (runner entry point only), `OpenAiChatProtocol` (`OpenAiErrorEncoder`) |
 | `ResponsesResources` | `OpenAiResponsesProtocol`, `CopilotResponsesWire`, `OpenAiChatProtocol` |
+| `OpenAiResponsesProtocol` | `ModelResolution` (request decoder takes `ModelProfile`) |
 | `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `UpstreamRecovery`, `RequestActivity` |
 | `UpstreamDispatch` | `UpstreamAdmission`, `UpstreamRecovery` |
 | `UpstreamAdmission` | `UpstreamRecovery` (cooldown scope and local errors) |

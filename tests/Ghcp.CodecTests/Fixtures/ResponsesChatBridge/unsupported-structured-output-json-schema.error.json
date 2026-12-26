@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_structured_output",
+  "param": null,
+  "message": "JSON Schema output is not advertised by model bridge-no-structured."
+}

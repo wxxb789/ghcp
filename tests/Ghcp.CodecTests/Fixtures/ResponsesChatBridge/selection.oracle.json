@@ -1,0 +1,1078 @@
+{
+  "catalog": [
+    {
+      "id": "bridge-model",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {
+          "max_output_tokens": 32000
+        }
+      }
+    },
+    {
+      "id": "grok-4.5",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-low-medium",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-tools",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": false,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-parallel",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-stream",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": false,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-vision",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": false,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-structured",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": false,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-effort",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-responses-only",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-messages-only",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-image-only",
+      "supported_endpoints": [
+        "/v1/images/generations"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    }
+  ],
+  "cells": {
+    "chat-chat-minimal": {
+      "client": "chat",
+      "model": "bridge-model",
+      "payload": {
+        "model": "bridge-model",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotChat",
+        "clientProtocol": "OpenAiChat",
+        "rejection": null
+      }
+    },
+    "chat-chat-tool": {
+      "client": "chat",
+      "model": "bridge-model",
+      "payload": {
+        "model": "bridge-model",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "call_1",
+                "type": "function",
+                "function": {
+                  "name": "lookup",
+                  "arguments": "{\"query\":\"q\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_1",
+            "content": "ok"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotChat",
+        "clientProtocol": "OpenAiChat",
+        "rejection": null
+      }
+    },
+    "chat-messages-minimal": {
+      "client": "chat",
+      "model": "bridge-messages-only",
+      "payload": {
+        "model": "bridge-messages-only",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotChat",
+        "clientProtocol": "OpenAiChat",
+        "rejection": null
+      }
+    },
+    "chat-messages-tool": {
+      "client": "chat",
+      "model": "bridge-messages-only",
+      "payload": {
+        "model": "bridge-messages-only",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "call_1",
+                "type": "function",
+                "function": {
+                  "name": "lookup",
+                  "arguments": "{\"query\":\"q\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_1",
+            "content": "ok"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotChat",
+        "clientProtocol": "OpenAiChat",
+        "rejection": null
+      }
+    },
+    "chat-responses-minimal": {
+      "client": "chat",
+      "model": "bridge-responses-only",
+      "payload": {
+        "model": "bridge-responses-only",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotChat",
+        "clientProtocol": "OpenAiChat",
+        "rejection": null
+      }
+    },
+    "chat-responses-tool": {
+      "client": "chat",
+      "model": "bridge-responses-only",
+      "payload": {
+        "model": "bridge-responses-only",
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "call_1",
+                "type": "function",
+                "function": {
+                  "name": "lookup",
+                  "arguments": "{\"query\":\"q\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "call_1",
+            "content": "ok"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotChat",
+        "clientProtocol": "OpenAiChat",
+        "rejection": null
+      }
+    },
+    "messages-chat-minimal": {
+      "client": "messages",
+      "model": "bridge-model",
+      "payload": {
+        "model": "bridge-model",
+        "max_tokens": 32,
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "Translated",
+        "wire": "CopilotChat",
+        "clientProtocol": "AnthropicMessages",
+        "rejection": null
+      },
+      "flagged": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "Translated",
+        "wire": "CopilotChat",
+        "clientProtocol": "AnthropicMessages",
+        "rejection": null
+      }
+    },
+    "messages-chat-tool": {
+      "client": "messages",
+      "model": "bridge-model",
+      "payload": {
+        "model": "bridge-model",
+        "max_tokens": 32,
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_1",
+                "name": "lookup",
+                "input": {
+                  "query": "q"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_1",
+                "content": "ok"
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup",
+            "input_schema": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "Translated",
+        "wire": "CopilotChat",
+        "clientProtocol": "AnthropicMessages",
+        "rejection": null
+      },
+      "flagged": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "Translated",
+        "wire": "CopilotChat",
+        "clientProtocol": "AnthropicMessages",
+        "rejection": null
+      }
+    },
+    "messages-messages-minimal": {
+      "client": "messages",
+      "model": "bridge-messages-only",
+      "payload": {
+        "model": "bridge-messages-only",
+        "max_tokens": 32,
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/v1/messages",
+        "pathLabel": "/v1/messages",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotMessages",
+        "clientProtocol": "AnthropicMessages",
+        "rejection": null
+      }
+    },
+    "messages-messages-tool": {
+      "client": "messages",
+      "model": "bridge-messages-only",
+      "payload": {
+        "model": "bridge-messages-only",
+        "max_tokens": 32,
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_1",
+                "name": "lookup",
+                "input": {
+                  "query": "q"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_1",
+                "content": "ok"
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup",
+            "input_schema": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/v1/messages",
+        "pathLabel": "/v1/messages",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotMessages",
+        "clientProtocol": "AnthropicMessages",
+        "rejection": null
+      }
+    },
+    "messages-responses-minimal": {
+      "client": "messages",
+      "model": "bridge-responses-only",
+      "payload": {
+        "model": "bridge-responses-only",
+        "max_tokens": 32,
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/responses",
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
+        "clientProtocol": "AnthropicMessages",
+        "rejection": null
+      }
+    },
+    "messages-responses-tool": {
+      "client": "messages",
+      "model": "bridge-responses-only",
+      "payload": {
+        "model": "bridge-responses-only",
+        "max_tokens": 32,
+        "messages": [
+          {
+            "role": "user",
+            "content": "hello"
+          },
+          {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "toolu_1",
+                "name": "lookup",
+                "input": {
+                  "query": "q"
+                }
+              }
+            ]
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "tool_use_id": "toolu_1",
+                "content": "ok"
+              }
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup",
+            "input_schema": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/responses",
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
+        "clientProtocol": "AnthropicMessages",
+        "rejection": null
+      }
+    },
+    "responses-chat-minimal": {
+      "client": "responses",
+      "model": "bridge-model",
+      "payload": {
+        "model": "bridge-model",
+        "store": false,
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 400,
+        "dispatchPath": null,
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": {
+          "httpStatus": 400,
+          "kind": "InvalidRequest",
+          "message": "The selected model does not support the responses endpoint.",
+          "param": "model",
+          "code": null
+        }
+      },
+      "flagged": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "Translated",
+        "wire": "CopilotChat",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": null
+      }
+    },
+    "responses-chat-tool": {
+      "client": "responses",
+      "model": "bridge-model",
+      "payload": {
+        "model": "bridge-model",
+        "store": false,
+        "input": [
+          {
+            "type": "function_call",
+            "call_id": "call_1",
+            "name": "lookup",
+            "arguments": "{\"query\":\"q\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_1",
+            "output": "ok"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": "now"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "lookup",
+            "description": "Look a fixture up.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 400,
+        "dispatchPath": null,
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": {
+          "httpStatus": 400,
+          "kind": "InvalidRequest",
+          "message": "The selected model does not support the responses endpoint.",
+          "param": "model",
+          "code": null
+        }
+      },
+      "flagged": {
+        "status": 200,
+        "dispatchPath": "/chat/completions",
+        "pathLabel": "/chat/completions",
+        "tier": "Translated",
+        "wire": "CopilotChat",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": null
+      }
+    },
+    "responses-messages-minimal": {
+      "client": "responses",
+      "model": "bridge-messages-only",
+      "payload": {
+        "model": "bridge-messages-only",
+        "store": false,
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 400,
+        "dispatchPath": null,
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": {
+          "httpStatus": 400,
+          "kind": "InvalidRequest",
+          "message": "The selected model does not support the responses endpoint.",
+          "param": "model",
+          "code": null
+        }
+      },
+      "flagged": {
+        "status": 400,
+        "dispatchPath": null,
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": {
+          "httpStatus": 400,
+          "kind": "InvalidRequest",
+          "message": "The selected model does not support the responses endpoint.",
+          "param": "model",
+          "code": null
+        }
+      }
+    },
+    "responses-messages-tool": {
+      "client": "responses",
+      "model": "bridge-messages-only",
+      "payload": {
+        "model": "bridge-messages-only",
+        "store": false,
+        "input": [
+          {
+            "type": "function_call",
+            "call_id": "call_1",
+            "name": "lookup",
+            "arguments": "{\"query\":\"q\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_1",
+            "output": "ok"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": "now"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "lookup",
+            "description": "Look a fixture up.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 400,
+        "dispatchPath": null,
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": {
+          "httpStatus": 400,
+          "kind": "InvalidRequest",
+          "message": "The selected model does not support the responses endpoint.",
+          "param": "model",
+          "code": null
+        }
+      },
+      "flagged": {
+        "status": 400,
+        "dispatchPath": null,
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": {
+          "httpStatus": 400,
+          "kind": "InvalidRequest",
+          "message": "The selected model does not support the responses endpoint.",
+          "param": "model",
+          "code": null
+        }
+      }
+    },
+    "responses-responses-minimal": {
+      "client": "responses",
+      "model": "bridge-responses-only",
+      "payload": {
+        "model": "bridge-responses-only",
+        "store": false,
+        "input": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/responses",
+        "pathLabel": "/responses",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": null
+      },
+      "flagged": {
+        "status": 200,
+        "dispatchPath": "/responses",
+        "pathLabel": "/responses",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": null
+      }
+    },
+    "responses-responses-tool": {
+      "client": "responses",
+      "model": "bridge-responses-only",
+      "payload": {
+        "model": "bridge-responses-only",
+        "store": false,
+        "input": [
+          {
+            "type": "function_call",
+            "call_id": "call_1",
+            "name": "lookup",
+            "arguments": "{\"query\":\"q\"}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "call_1",
+            "output": "ok"
+          },
+          {
+            "type": "message",
+            "role": "user",
+            "content": "now"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "name": "lookup",
+            "description": "Look a fixture up.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          }
+        ]
+      },
+      "stream": false,
+      "default": {
+        "status": 200,
+        "dispatchPath": "/responses",
+        "pathLabel": "/responses",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": null
+      },
+      "flagged": {
+        "status": 200,
+        "dispatchPath": "/responses",
+        "pathLabel": "/responses",
+        "tier": "PassthroughPatched",
+        "wire": "CopilotResponses",
+        "clientProtocol": "OpenAiResponses",
+        "rejection": null
+      }
+    }
+  }
+}

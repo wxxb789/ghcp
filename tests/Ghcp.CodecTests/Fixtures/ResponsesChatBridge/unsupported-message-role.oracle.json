@@ -1,0 +1,21 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Invalid request payload",
+      "type": "invalid_request_error",
+      "param": "openai.responses",
+      "details": [
+        {
+          "path": [
+            "input",
+            0,
+            "role"
+          ],
+          "message": "Invalid option: expected one of \"user\"|\"assistant\"|\"system\"|\"developer\"",
+          "code": "invalid_value"
+        }
+      ]
+    }
+  }
+}

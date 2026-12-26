@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "invalid_function_call_history",
+  "param": null,
+  "message": "A new tool call appeared before the prior parallel batch was resolved."
+}

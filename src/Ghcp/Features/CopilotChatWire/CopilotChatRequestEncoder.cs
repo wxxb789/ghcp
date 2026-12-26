@@ -12,7 +12,7 @@ public static partial class CopilotChatRequestEncoder
         ConversationRequest request,
         CopilotChatEncoderMode mode = CopilotChatEncoderMode.Normal)
     {
-        RequireExpressible(request);
+        RequireEncodable(request);
         bool shaped = mode == CopilotChatEncoderMode.Normal;
 
         var effects = new List<string>(request.Extensions.Fields.Length);
@@ -83,6 +83,12 @@ public static partial class CopilotChatRequestEncoder
             WriteToolChoice(writer, choice, effects);
         }
 
+        if (request.ParallelToolCalls is { } parallelToolCalls)
+        {
+            writer.WriteBoolean("parallel_tool_calls", parallelToolCalls);
+        }
+
+        WriteOutputFormat(writer, request.OutputFormat);
         WriteReasoning(writer, request, effects);
         if (shaped && CopilotChatRequestShaping.StreamOptions(request.Streaming.Stream) is { } streamOptions)
         {
@@ -108,7 +114,7 @@ public static partial class CopilotChatRequestEncoder
         for (int index = 0; index < declarations.Length; index++)
         {
             var tool = (ConversationToolDeclaration.FunctionTool)declarations[index];
-            if (tool.Strict is not null)
+            if (tool.Strict is not null && !tool.StrictCarried)
             {
                 effects.Add("lossy_field_ignored:tools[*].strict");
             }
@@ -120,6 +126,11 @@ public static partial class CopilotChatRequestEncoder
             WriteOptionalText(writer, "description", tool.Description);
             writer.WritePropertyName("parameters");
             tool.ParametersSchema.WriteTo(writer);
+            if (tool.Strict is { } strict && tool.StrictCarried)
+            {
+                writer.WriteBoolean("strict", strict);
+            }
+
             writer.WriteEndObject();
             if (shaped && checkpoints.OnTool(index))
             {
@@ -205,6 +216,12 @@ public static partial class CopilotChatRequestEncoder
             throw new ConversationTranslationException(ConversationUnsupportedFeature.OutputFormat);
         }
 
+        RequireEncodable(request);
+    }
+
+    /// <summary>The Encode path: everything RequireExpressible rejects except OutputFormat, which the Chat wire can now write.</summary>
+    internal static void RequireEncodable(ConversationRequest request)
+    {
         if (request.Metadata.ServiceTier is not null)
         {
             throw new ConversationTranslationException(ConversationUnsupportedFeature.ServiceTier);
@@ -232,6 +249,40 @@ public static partial class CopilotChatRequestEncoder
                     throw new ConversationTranslationException(ConversationUnsupportedFeature.InlineToolDefinition);
                 }
             }
+        }
+    }
+
+    private static void WriteOutputFormat(Utf8JsonWriter writer, ConversationOutputFormat? format)
+    {
+        switch (format)
+        {
+            case ConversationOutputFormat.JsonObjectFormat:
+                writer.WriteStartObject("response_format");
+                writer.WriteString("type", "json_object");
+                writer.WriteEndObject();
+                break;
+            case ConversationOutputFormat.JsonSchemaFormat schema:
+                writer.WriteStartObject("response_format");
+                writer.WriteString("type", "json_schema");
+                writer.WriteStartObject("json_schema");
+                if (schema.Name is { } name)
+                {
+                    WriteText(writer, "name", name);
+                }
+
+                writer.WritePropertyName("schema");
+                schema.Schema.WriteTo(writer);
+                WriteOptionalText(writer, "description", schema.Description);
+                if (schema.Strict is { } strict)
+                {
+                    writer.WriteBoolean("strict", strict);
+                }
+
+                writer.WriteEndObject();
+                writer.WriteEndObject();
+                break;
+            default:
+                break;
         }
     }
 

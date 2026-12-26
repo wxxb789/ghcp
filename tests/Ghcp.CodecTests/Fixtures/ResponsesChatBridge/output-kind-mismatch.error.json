@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "invalid_function_call_history",
+  "param": null,
+  "message": "Tool output call_1 does not match its call type."
+}

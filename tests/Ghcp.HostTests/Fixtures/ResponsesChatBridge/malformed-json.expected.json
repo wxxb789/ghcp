@@ -1,0 +1,6 @@
+{
+  "error": {
+    "message": "Invalid upstream Chat Completions response.",
+    "type": "error"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "max_tokens": 32000,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "my_ns__look_up_",
+        "description": "Look a fixture up.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "parameters": {
+          "type": "object"
+        },
+        "strict": true
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_fy6e8n",
+        "parameters": {
+          "type": "object"
+        },
+        "strict": true
+      },
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ]
+}

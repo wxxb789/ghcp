@@ -1,0 +1,10 @@
+{
+  "status": 502,
+  "body": {
+    "error": {
+      "message": "Upstream Chat Completions response omitted finish_reason.",
+      "type": "translation_error",
+      "code": "missing_finish_reason"
+    }
+  }
+}

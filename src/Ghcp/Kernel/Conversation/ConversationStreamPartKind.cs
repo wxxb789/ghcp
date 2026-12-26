@@ -5,4 +5,5 @@ public enum ConversationStreamPartKind
     Text,
     Reasoning,
     ToolCall,
+    Refusal,
 }

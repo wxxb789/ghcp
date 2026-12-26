@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Upstream Chat Completions returned an error finish reason.",
+    "type": "translation_error",
+    "code": "upstream_chat_error"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "temperature": 0.4,
+  "top_p": 0.8
+}

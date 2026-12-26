@@ -32,6 +32,18 @@ public sealed class ModelProfile
 
     public bool SupportsStructuredOutputs => CopilotModelQuirks.SupportsStructuredOutputs(Model);
 
+    public bool? AdvertisesToolCalls => Model?.Capabilities?.Supports?.ToolCalls;
+
+    public bool? AdvertisesParallelToolCalls => Model?.Capabilities?.Supports?.ParallelToolCalls;
+
+    public bool? AdvertisesStreaming => Model?.Capabilities?.Supports?.Streaming;
+
+    public bool? AdvertisesVision => Model?.Capabilities?.Supports?.Vision;
+
+    public bool? AdvertisesStructuredOutputs => Model?.Capabilities?.Supports?.StructuredOutputs;
+
+    public IReadOnlyList<string>? AdvertisedReasoningEffort => Model?.Capabilities?.Supports?.ReasoningEffort;
+
     public bool SupportsAdaptiveThinking => CopilotModelQuirks.SupportsAdaptiveThinking(Model);
 
     public IReadOnlyList<string> ReasoningEffort => CopilotModelQuirks.ReasoningEffort(Model);

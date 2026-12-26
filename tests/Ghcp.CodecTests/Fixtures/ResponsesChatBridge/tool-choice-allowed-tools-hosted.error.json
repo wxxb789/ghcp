@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_tool_choice",
+  "param": null,
+  "message": "allowed_tools cannot select hosted tool type web_search."
+}

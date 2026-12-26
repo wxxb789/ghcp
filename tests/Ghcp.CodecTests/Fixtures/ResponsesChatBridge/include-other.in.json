@@ -1,0 +1,14 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "include": [
+    "file_search_call.results"
+  ]
+}

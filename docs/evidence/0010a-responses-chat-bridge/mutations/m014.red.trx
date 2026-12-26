@@ -1,0 +1,642 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="4db16b81-c1df-417c-a7e0-9b827a46522a" name="lhan@CPC-lhan-AWGGLB 2026-12-26 07:45:38.5880849" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T07:45:37.1840539Z" queuing="2026-12-26T07:45:37.1840539Z" start="2026-12-26T07:45:37.1840539Z" finish="2026-12-26T07:45:38.589Z" />
+  <TestSettings name="default" id="5d1cf42b-3f8e-4fab-941c-3798998f304a">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_07_45_38.5880849" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="2766e531-d28c-4315-bd4e-1ae8bab55cef" testId="9910ec48-9bdc-a3fb-855c-5ac20bda4765" testName="ResponseCaseMatchesTheReference(tool-call-namespace-reverse-map)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3237706" startTime="2026-12-26T07:45:37.6743446+00:00" endTime="2026-12-26T07:45:37.9981152+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2766e531-d28c-4315-bd4e-1ae8bab55cef" />
+    <UnitTestResult executionId="958341e6-3758-4694-9c85-242f817cba87" testId="08107dc4-ca1b-b587-2df6-62bd503f60ef" testName="ResponseCaseMatchesTheReference(text-and-refusal)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3253888" startTime="2026-12-26T07:45:37.6728102+00:00" endTime="2026-12-26T07:45:37.9981990+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="958341e6-3758-4694-9c85-242f817cba87" />
+    <UnitTestResult executionId="95ff8d7c-b23e-4b44-9044-46d08276cde7" testId="52529df3-4b49-8b3b-afb4-6ef189ce70a5" testName="ResponseCaseMatchesTheReference(empty-content)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2290599" startTime="2026-12-26T07:45:37.7691460+00:00" endTime="2026-12-26T07:45:37.9982059+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="95ff8d7c-b23e-4b44-9044-46d08276cde7" />
+    <UnitTestResult executionId="8bd52819-43e5-4591-b047-ac047230c052" testId="85719bdc-bf7d-4026-88cf-2d5add7cd0c2" testName="ResponseCaseMatchesTheReference(usage-full)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2504240" startTime="2026-12-26T07:45:37.7478853+00:00" endTime="2026-12-26T07:45:37.9983093+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8bd52819-43e5-4591-b047-ac047230c052" />
+    <UnitTestResult executionId="230aeb35-7ac9-4c65-a384-94a4fa586048" testId="2d3789ea-117e-6a05-b47f-9726aa09b073" testName="ResponseCaseMatchesTheReference(tool-call-parallel)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3237376" startTime="2026-12-26T07:45:37.6744602+00:00" endTime="2026-12-26T07:45:37.9981978+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="230aeb35-7ac9-4c65-a384-94a4fa586048" />
+    <UnitTestResult executionId="aa32895a-8dbd-4324-ae96-60f82ac2d156" testId="dda8d800-65e6-8484-d04e-d1baff07f49b" testName="ResponseCaseMatchesTheReference(envelope-echo)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2301246" startTime="2026-12-26T07:45:37.7680723+00:00" endTime="2026-12-26T07:45:37.9981969+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="aa32895a-8dbd-4324-ae96-60f82ac2d156" />
+    <UnitTestResult executionId="f16cdac3-8f15-4a90-b64c-3a6f2bb6a574" testId="14c6c3a5-b917-38dc-6c96-cee3418571d7" testName="ResponseCaseMatchesTheReference(canonical-name-unique-match)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2359240" startTime="2026-12-26T07:45:37.7621886+00:00" endTime="2026-12-26T07:45:37.9981126+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f16cdac3-8f15-4a90-b64c-3a6f2bb6a574" />
+    <UnitTestResult executionId="6fca6aca-398f-4fcc-85ab-f1142c605f95" testId="ee5fdbb5-beac-1e3f-daea-8d5f87d5700c" testName="ResponseCaseMatchesTheReference(reasoning-omitted)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3236786" startTime="2026-12-26T07:45:37.6752672+00:00" endTime="2026-12-26T07:45:37.9989458+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6fca6aca-398f-4fcc-85ab-f1142c605f95" />
+    <UnitTestResult executionId="4639ad50-55f3-44d9-8b1d-b4d9f500e79d" testId="e9b5dd8f-480f-c0ac-f4a7-711a9217c19f" testName="ResponseCaseMatchesTheReference(usage-absent)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2594317" startTime="2026-12-26T07:45:37.7387426+00:00" endTime="2026-12-26T07:45:37.9981743+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4639ad50-55f3-44d9-8b1d-b4d9f500e79d" />
+    <UnitTestResult executionId="50a760a3-0abd-4aab-a64d-5b51c67a2a39" testId="802fef3a-f1c4-aa9b-e4a8-190168d6e027" testName="ResponseCaseMatchesTheReference(conflicting-phase)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2383942" startTime="2026-12-26T07:45:37.7597489+00:00" endTime="2026-12-26T07:45:37.9981431+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="50a760a3-0abd-4aab-a64d-5b51c67a2a39" />
+    <UnitTestResult executionId="2c85660d-e7c4-42c4-9b4f-a7dde09b5f70" testId="310f3fa1-66a8-dc32-d7ee-2872caccdcc2" testName="ResponseCaseMatchesTheReference(tool-call-function)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3237181" startTime="2026-12-26T07:45:37.6745063+00:00" endTime="2026-12-26T07:45:37.9982244+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2c85660d-e7c4-42c4-9b4f-a7dde09b5f70" />
+    <UnitTestResult executionId="9885c0a1-8f7e-432e-96a0-7034599844cf" testId="e2a45fbe-2237-fa3c-2206-198ad10b3c4e" testName="ResponseCaseMatchesTheReference(refusal-only)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3236425" startTime="2026-12-26T07:45:37.6744993+00:00" endTime="2026-12-26T07:45:37.9981418+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9885c0a1-8f7e-432e-96a0-7034599844cf" />
+    <UnitTestResult executionId="b23d56db-9bed-4341-99f6-d126d9110dd4" testId="f36a2a1a-feac-4680-3a2d-19bb5da56b04" testName="ResponseCaseMatchesTheReference(apply-patch-reverse-map)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3243842" startTime="2026-12-26T07:45:37.6744104+00:00" endTime="2026-12-26T07:45:37.9987946+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b23d56db-9bed-4341-99f6-d126d9110dd4" />
+    <UnitTestResult executionId="14986e00-3d16-42f3-90a4-3a74c8689ccc" testId="6f35bcc6-a80f-b56d-e59c-f38d985c9bf6" testName="ResponseCaseMatchesTheReference(tool-call-custom)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3229641" startTime="2026-12-26T07:45:37.6754024+00:00" endTime="2026-12-26T07:45:37.9983665+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="14986e00-3d16-42f3-90a4-3a74c8689ccc" />
+    <UnitTestResult executionId="c70e7500-c578-4abc-b321-ca72a89bc16b" testId="ad7168d1-b34d-ffa6-82dc-ed64d994971b" testName="ResponseCaseMatchesTheReference(text)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3235353" startTime="2026-12-26T07:45:37.6745897+00:00" endTime="2026-12-26T07:45:37.9981250+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c70e7500-c578-4abc-b321-ca72a89bc16b" />
+    <UnitTestResult executionId="e2c0e175-6d86-420d-b139-aaa90ff23810" testId="6e89a169-31d7-02df-47ee-5a3485a8645b" testName="ResponseCaseMatchesTheReference(tool-call-function-invalid-arguments)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3536544" startTime="2026-12-26T07:45:37.6741933+00:00" endTime="2026-12-26T07:45:38.0278477+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e2c0e175-6d86-420d-b139-aaa90ff23810">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-call-function-invalid-arguments: actual {"error":{"message":"Upstream function call arguments are not complete JSON.","type":"error","code":"invalid_upstream_tool_arguments"}} expected {"error":{"message":"Upstream function call arguments are not complete JSON.","type":"translation_error","code":"invalid_upstream_tool_arguments"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("tool-call-function-invalid-arguments: actual {"error":{"message":"Upstream function call arguments are not complete JSON.","type":"error","code":"invalid_upstream_tool_arguments"}} expected {"error":{"message":"Upstream function call arguments are not complete JSON.","type":"translation_error","code":"invalid_upstream_tool_arguments"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="12cc084e-026f-4bf6-b92b-8318b71b38e0" testId="8773f92f-4062-76d5-ca8e-c9121df01f6e" testName="ResponseCaseMatchesTheReference(conflicting-upstream-tool-call)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2554883" startTime="2026-12-26T07:45:37.7705801+00:00" endTime="2026-12-26T07:45:38.0260684+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="12cc084e-026f-4bf6-b92b-8318b71b38e0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because conflicting-upstream-tool-call: actual {"error":{"message":"Upstream Chat Completions contained duplicate tool call indices.","type":"error","code":"conflicting_upstream_tool_call"}} expected {"error":{"message":"Upstream Chat Completions contained duplicate tool call indices.","type":"translation_error","code":"conflicting_upstream_tool_call"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("conflicting-upstream-tool-call: actual {"error":{"message":"Upstream Chat Completions contained duplicate tool call indices.","type":"error","code":"conflicting_upstream_tool_call"}} expected {"error":{"message":"Upstream Chat Completions contained duplicate tool call indices.","type":"translation_error","code":"conflicting_upstream_tool_call"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e8058159-1c3f-4ac9-9d5b-911f67a4d8f5" testId="0eb85715-622b-e4ea-d1a3-b38829309e25" testName="ResponseCaseMatchesTheReference(tool-choice-required-violation)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3516784" startTime="2026-12-26T07:45:37.6745972+00:00" endTime="2026-12-26T07:45:38.0262756+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e8058159-1c3f-4ac9-9d5b-911f67a4d8f5">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-choice-required-violation: actual {"error":{"message":"Upstream Chat Completions omitted a required tool call.","type":"error","code":"tool_choice_violation"}} expected {"error":{"message":"Upstream Chat Completions omitted a required tool call.","type":"translation_error","code":"tool_choice_violation"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("tool-choice-required-violation: actual {"error":{"message":"Upstream Chat Completions omitted a required tool call.","type":"error","code":"tool_choice_violation"}} expected {"error":{"message":"Upstream Chat Completions omitted a required tool call.","type":"translation_error","code":"tool_choice_violation"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="61b9a0ae-b015-4506-b73d-9cad8eef0ab3" testId="8af06297-70fb-710e-ec18-9e0b4cf56efe" testName="ResponseCaseMatchesTheReference(multiple-choices)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2724919" startTime="2026-12-26T07:45:37.7536652+00:00" endTime="2026-12-26T07:45:38.0261571+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="61b9a0ae-b015-4506-b73d-9cad8eef0ab3">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because multiple-choices: actual {"error":{"message":"Upstream Chat Completions response contained multiple choices.","type":"error","code":"multiple_upstream_choices"}} expected {"error":{"message":"Upstream Chat Completions response contained multiple choices.","type":"translation_error","code":"multiple_upstream_choices"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("multiple-choices: actual {"error":{"message":"Upstream Chat Completions response contained multiple choices.","type":"error","code":"multiple_upstream_choices"}} expected {"error":{"message":"Upstream Chat Completions response contained multiple choices.","type":"translation_error","code":"multiple_upstream_choices"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e7050141-54b1-46da-a2eb-f11375993276" testId="635a16f9-caa9-9b3c-73f7-46fabcdd74d0" testName="ResponseCaseMatchesTheReference(tool-choice-allowed-violation)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3507181" startTime="2026-12-26T07:45:37.6753790+00:00" endTime="2026-12-26T07:45:38.0260971+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e7050141-54b1-46da-a2eb-f11375993276">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-choice-allowed-violation: actual {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"error","code":"unknown_upstream_tool"}} expected {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"translation_error","code":"unknown_upstream_tool"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("tool-choice-allowed-violation: actual {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"error","code":"unknown_upstream_tool"}} expected {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"translation_error","code":"unknown_upstream_tool"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="26c717fc-81fb-4eda-8bdc-9ae2345912e8" testId="a7a78e1f-b027-0541-685e-f4d88c48663c" testName="ResponseCaseMatchesTheReference(tool-call-historical-only-unknown)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3514510" startTime="2026-12-26T07:45:37.6746168+00:00" endTime="2026-12-26T07:45:38.0260678+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="26c717fc-81fb-4eda-8bdc-9ae2345912e8">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-call-historical-only-unknown: actual {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"error","code":"unknown_upstream_tool"}} expected {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"translation_error","code":"unknown_upstream_tool"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("tool-call-historical-only-unknown: actual {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"error","code":"unknown_upstream_tool"}} expected {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"translation_error","code":"unknown_upstream_tool"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="08278e7d-18f5-4c58-a93d-dcf1fb6633ce" testId="a5d97b7b-9fcb-1311-2880-81b2a94349fb" testName="ResponseCaseMatchesTheReference(conflicting-message-and-delta)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2687213" startTime="2026-12-26T07:45:37.7573822+00:00" endTime="2026-12-26T07:45:38.0261035+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="08278e7d-18f5-4c58-a93d-dcf1fb6633ce">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because conflicting-message-and-delta: actual {"error":{"message":"Upstream Chat Completions choice contains conflicting message and delta fields.","type":"error","code":"conflicting_upstream_choice"}} expected {"error":{"message":"Upstream Chat Completions choice contains conflicting message and delta fields.","type":"translation_error","code":"conflicting_upstream_choice"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("conflicting-message-and-delta: actual {"error":{"message":"Upstream Chat Completions choice contains conflicting message and delta fields.","type":"error","code":"conflicting_upstream_choice"}} expected {"error":{"message":"Upstream Chat Completions choice contains conflicting message and delta fields.","type":"translation_error","code":"conflicting_upstream_choice"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="64a930b1-1379-4261-9c5a-c4040f46b5f4" testId="89261574-9312-ef10-dad7-75e5c82624ca" testName="ResponseCaseMatchesTheReference(parallel-tool-calls-violation)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3516941" startTime="2026-12-26T07:45:37.6744627+00:00" endTime="2026-12-26T07:45:38.0261568+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="64a930b1-1379-4261-9c5a-c4040f46b5f4">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because parallel-tool-calls-violation: actual {"error":{"message":"Upstream Chat Completions returned multiple tool calls while parallel_tool_calls was disabled.","type":"error","code":"parallel_tool_calls_violation"}} expected {"error":{"message":"Upstream Chat Completions returned multiple tool calls while parallel_tool_calls was disabled.","type":"translation_error","code":"parallel_tool_calls_violation"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("parallel-tool-calls-violation: actual {"error":{"message":"Upstream Chat Completions returned multiple tool calls while parallel_tool_calls was disabled.","type":"error","code":"parallel_tool_calls_violation"}} expected {"error":{"message":"Upstream Chat Completions returned multiple tool calls while parallel_tool_calls was disabled.","type":"translation_error","code":"parallel_tool_calls_violation"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0fde363d-463d-492f-abe2-f5430867bd32" testId="6d198096-ecca-61fe-1ceb-72316fdbbea3" testName="ResponseCaseMatchesTheReference(tool-call-custom-invalid-wrapper)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3519439" startTime="2026-12-26T07:45:37.6743750+00:00" endTime="2026-12-26T07:45:38.0263189+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0fde363d-463d-492f-abe2-f5430867bd32">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-call-custom-invalid-wrapper: actual {"error":{"message":"Upstream custom tool arguments must contain a string input.","type":"error","code":"invalid_custom_tool_call"}} expected {"error":{"message":"Upstream custom tool arguments must contain a string input.","type":"translation_error","code":"invalid_custom_tool_call"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("tool-call-custom-invalid-wrapper: actual {"error":{"message":"Upstream custom tool arguments must contain a string input.","type":"error","code":"invalid_custom_tool_call"}} expected {"error":{"message":"Upstream custom tool arguments must contain a string input.","type":"translation_error","code":"invalid_custom_tool_call"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="033d5767-7fa7-4700-818f-e13e3ac4553f" testId="28fab8e5-8958-c6e6-d289-961d403ed5ae" testName="ResponseCaseMatchesTheReference(no-message-or-delta)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2788620" startTime="2026-12-26T07:45:37.7472064+00:00" endTime="2026-12-26T07:45:38.0260684+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="033d5767-7fa7-4700-818f-e13e3ac4553f">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because no-message-or-delta: actual {"error":{"message":"Upstream Chat Completions choice has neither message nor delta.","type":"error","code":"invalid_upstream_choice"}} expected {"error":{"message":"Upstream Chat Completions choice has neither message nor delta.","type":"translation_error","code":"invalid_upstream_choice"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("no-message-or-delta: actual {"error":{"message":"Upstream Chat Completions choice has neither message nor delta.","type":"error","code":"invalid_upstream_choice"}} expected {"error":{"message":"Upstream Chat Completions choice has neither message nor delta.","type":"translation_error","code":"invalid_upstream_choice"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4deb1738-78d3-449f-ba4a-3dbabece7223" testId="87a6e048-0604-4186-6e93-9674422509dd" testName="ResponseCaseMatchesTheReference(upstream-error-chunk)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2571732" startTime="2026-12-26T07:45:37.7726955+00:00" endTime="2026-12-26T07:45:38.0298687+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4deb1738-78d3-449f-ba4a-3dbabece7223">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because upstream-error-chunk: actual {"error":{"message":"Boom happens","type":"error","code":"upstream_chat_error"}} expected {"error":{"message":"Boom happens","type":"translation_error","code":"upstream_chat_error"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("upstream-error-chunk: actual {"error":{"message":"Boom happens","type":"error","code":"upstream_chat_error"}} expected {"error":{"message":"Boom happens","type":"translation_error","code":"upstream_chat_error"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6b771dc3-21ad-46e2-86f8-5bba9c70bae2" testId="b5096a35-14cc-db3e-43e6-7d2ba8941ac5" testName="ResponseCaseMatchesTheReference(unsupported-upstream-content)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2814135" startTime="2026-12-26T07:45:37.7447098+00:00" endTime="2026-12-26T07:45:38.0261233+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6b771dc3-21ad-46e2-86f8-5bba9c70bae2">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because unsupported-upstream-content: actual {"error":{"message":"Upstream Chat Completions content part is unsupported.","type":"error","code":"unsupported_upstream_content"}} expected {"error":{"message":"Upstream Chat Completions content part is unsupported.","type":"translation_error","code":"unsupported_upstream_content"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("unsupported-upstream-content: actual {"error":{"message":"Upstream Chat Completions content part is unsupported.","type":"error","code":"unsupported_upstream_content"}} expected {"error":{"message":"Upstream Chat Completions content part is unsupported.","type":"translation_error","code":"unsupported_upstream_content"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="eec5093a-9a8a-4581-91c6-3da25118ac8b" testId="4823294b-528b-a336-1a83-0596fb0c66ce" testName="ResponseCaseMatchesTheReference(missing-finish-reason)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2822630" startTime="2026-12-26T07:45:37.7483590+00:00" endTime="2026-12-26T07:45:38.0306220+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="eec5093a-9a8a-4581-91c6-3da25118ac8b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because missing-finish-reason: actual {"error":{"message":"Upstream Chat Completions response omitted finish_reason.","type":"error","code":"missing_finish_reason"}} expected {"error":{"message":"Upstream Chat Completions response omitted finish_reason.","type":"translation_error","code":"missing_finish_reason"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("missing-finish-reason: actual {"error":{"message":"Upstream Chat Completions response omitted finish_reason.","type":"error","code":"missing_finish_reason"}} expected {"error":{"message":"Upstream Chat Completions response omitted finish_reason.","type":"translation_error","code":"missing_finish_reason"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3bf5dcf4-5680-49f5-93da-4ebe86ce6aee" testId="bacf3918-9ffe-ccd3-efc3-43fdfe9b6b3e" testName="ResponseCaseMatchesTheReference(missing-tool-identity)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2767395" startTime="2026-12-26T07:45:37.7493679+00:00" endTime="2026-12-26T07:45:38.0261074+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3bf5dcf4-5680-49f5-93da-4ebe86ce6aee">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because missing-tool-identity: actual {"error":{"message":"Upstream Chat Completions returned an incomplete tool call identity.","type":"error","code":"missing_upstream_tool_identity"}} expected {"error":{"message":"Upstream Chat Completions returned an incomplete tool call identity.","type":"translation_error","code":"missing_upstream_tool_identity"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("missing-tool-identity: actual {"error":{"message":"Upstream Chat Completions returned an incomplete tool call identity.","type":"error","code":"missing_upstream_tool_identity"}} expected {"error":{"message":"Upstream Chat Completions returned an incomplete tool call identity.","type":"translation_error","code":"missing_upstream_tool_identity"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d997dba3-db04-4e6d-950e-f9a561956956" testId="3c3245c8-529f-f1b2-108c-25a99d0c085a" testName="ResponseCaseMatchesTheReference(non-object-upstream-json)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3516718" startTime="2026-12-26T07:45:37.6744228+00:00" endTime="2026-12-26T07:45:38.0260946+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d997dba3-db04-4e6d-950e-f9a561956956">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because non-object-upstream-json: actual {"error":{"message":"Upstream Chat Completions chunk is not an object.","type":"error","code":"invalid_upstream_response"}} expected {"error":{"message":"Upstream Chat Completions chunk is not an object.","type":"translation_error","code":"invalid_upstream_response"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("non-object-upstream-json: actual {"error":{"message":"Upstream Chat Completions chunk is not an object.","type":"error","code":"invalid_upstream_response"}} expected {"error":{"message":"Upstream Chat Completions chunk is not an object.","type":"translation_error","code":"invalid_upstream_response"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c60b0f1b-8636-478c-bfb9-d7d56255ac4e" testId="fd8765f7-ad3d-a460-ea51-0edd67fa8266" testName="ResponseCaseMatchesTheReference(tool-choice-none-violation)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3516568" startTime="2026-12-26T07:45:37.6744842+00:00" endTime="2026-12-26T07:45:38.0261410+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c60b0f1b-8636-478c-bfb9-d7d56255ac4e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-choice-none-violation: actual {"error":{"message":"Upstream Chat Completions returned a tool call while tool_choice was none.","type":"error","code":"tool_choice_violation"}} expected {"error":{"message":"Upstream Chat Completions returned a tool call while tool_choice was none.","type":"translation_error","code":"tool_choice_violation"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("tool-choice-none-violation: actual {"error":{"message":"Upstream Chat Completions returned a tool call while tool_choice was none.","type":"error","code":"tool_choice_violation"}} expected {"error":{"message":"Upstream Chat Completions returned a tool call while tool_choice was none.","type":"translation_error","code":"tool_choice_violation"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3a8b1fdf-9937-4e05-affa-d6de0d4be9a6" testId="312ff61c-1d5e-d215-1ca5-f5b5b4329749" testName="ResponseCaseMatchesTheReference(unknown-tool)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2839163" startTime="2026-12-26T07:45:37.7423351+00:00" endTime="2026-12-26T07:45:38.0262514+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3a8b1fdf-9937-4e05-affa-d6de0d4be9a6">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because unknown-tool: actual {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"error","code":"unknown_upstream_tool"}} expected {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"translation_error","code":"unknown_upstream_tool"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("unknown-tool: actual {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"error","code":"unknown_upstream_tool"}} expected {"error":{"message":"Upstream Chat Completions returned an unknown tool call.","type":"translation_error","code":"unknown_upstream_tool"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c95115a9-c738-4f70-b34b-33ddfab3c387" testId="09363571-ff0b-0cfd-34d9-fd07706239b3" testName="ResponseCaseMatchesTheReference(finish-length-incomplete)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0041329" startTime="2026-12-26T07:45:38.0461766+00:00" endTime="2026-12-26T07:45:38.0503095+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c95115a9-c738-4f70-b34b-33ddfab3c387" />
+    <UnitTestResult executionId="ccba8c2f-e9f8-4098-9adc-6c6ceec711b0" testId="d568d32d-ea13-8276-7aba-05df76c3d42c" testName="ResponseCaseMatchesTheReference(usage-invalid)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042583" startTime="2026-12-26T07:45:38.0461738+00:00" endTime="2026-12-26T07:45:38.0504321+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ccba8c2f-e9f8-4098-9adc-6c6ceec711b0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because usage-invalid: actual {"error":{"message":"Upstream Chat Completions usage is invalid.","type":"error","code":"invalid_upstream_usage"}} expected {"error":{"message":"Upstream Chat Completions usage is invalid.","type":"translation_error","code":"invalid_upstream_usage"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("usage-invalid: actual {"error":{"message":"Upstream Chat Completions usage is invalid.","type":"error","code":"invalid_upstream_usage"}} expected {"error":{"message":"Upstream Chat Completions usage is invalid.","type":"translation_error","code":"invalid_upstream_usage"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b905b5a0-3826-49fa-9162-24169a6b7dd0" testId="f6b98f44-1c6b-edbf-cf74-2537acb494da" testName="ResponseCaseMatchesTheReference(invalid-finish-reason)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0043278" startTime="2026-12-26T07:45:38.0461619+00:00" endTime="2026-12-26T07:45:38.0504897+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b905b5a0-3826-49fa-9162-24169a6b7dd0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-finish-reason: actual {"error":{"message":"Upstream Chat Completions finish_reason is invalid.","type":"error","code":"invalid_finish_reason"}} expected {"error":{"message":"Upstream Chat Completions finish_reason is invalid.","type":"translation_error","code":"invalid_finish_reason"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("invalid-finish-reason: actual {"error":{"message":"Upstream Chat Completions finish_reason is invalid.","type":"error","code":"invalid_finish_reason"}} expected {"error":{"message":"Upstream Chat Completions finish_reason is invalid.","type":"translation_error","code":"invalid_finish_reason"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="be2448d8-12da-448c-97a0-97facfd181e8" testId="f53e2ec5-00f3-746f-c43d-d22055d604ef" testName="ResponseCaseMatchesTheReference(finish-error-502)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0044112" startTime="2026-12-26T07:45:38.0461802+00:00" endTime="2026-12-26T07:45:38.0505914+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="be2448d8-12da-448c-97a0-97facfd181e8">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because finish-error-502: actual {"error":{"message":"Upstream Chat Completions returned an error finish reason.","type":"error","code":"upstream_chat_error"}} expected {"error":{"message":"Upstream Chat Completions returned an error finish reason.","type":"translation_error","code":"upstream_chat_error"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("finish-error-502: actual {"error":{"message":"Upstream Chat Completions returned an error finish reason.","type":"error","code":"upstream_chat_error"}} expected {"error":{"message":"Upstream Chat Completions returned an error finish reason.","type":"translation_error","code":"upstream_chat_error"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1d425d1a-69cf-4c87-b547-51e387dfcf4d" testId="62dc2d39-8ec3-fefd-8429-9178be7f0f3f" testName="ResponseCaseMatchesTheReference(failed-finish-envelope-502-translation-error)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042762" startTime="2026-12-26T07:45:38.0461790+00:00" endTime="2026-12-26T07:45:38.0504552+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1d425d1a-69cf-4c87-b547-51e387dfcf4d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because failed-finish-envelope-502-translation-error: actual {"error":{"message":"Upstream Chat Completions returned an error finish reason.","type":"error","code":"upstream_chat_error"}} expected {"error":{"message":"Upstream Chat Completions returned an error finish reason.","type":"translation_error","code":"upstream_chat_error"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("failed-finish-envelope-502-translation-error: actual {"error":{"message":"Upstream Chat Completions returned an error finish reason.","type":"error","code":"upstream_chat_error"}} expected {"error":{"message":"Upstream Chat Completions returned an error finish reason.","type":"translation_error","code":"upstream_chat_error"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="314ea9aa-28f0-4344-9ca3-5afa1c6b1b9d" testId="42a87441-a599-a421-8d67-2259e65e4e11" testName="ResponseCaseMatchesTheReference(invalid-upstream-message)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0042779" startTime="2026-12-26T07:45:38.0515117+00:00" endTime="2026-12-26T07:45:38.0557896+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="314ea9aa-28f0-4344-9ca3-5afa1c6b1b9d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-message: actual {"error":{"message":"Upstream Chat Completions message is invalid.","type":"error","code":"invalid_upstream_message"}} expected {"error":{"message":"Upstream Chat Completions message is invalid.","type":"translation_error","code":"invalid_upstream_message"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("invalid-upstream-message: actual {"error":{"message":"Upstream Chat Completions message is invalid.","type":"error","code":"invalid_upstream_message"}} expected {"error":{"message":"Upstream Chat Completions message is invalid.","type":"translation_error","code":"invalid_upstream_message"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="40439fcb-0c6b-476c-a644-a9793b335a5c" testId="0c900db0-6344-54a4-6664-879b5b433024" testName="ResponseCaseMatchesTheReference(invalid-upstream-refusal)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0149360" startTime="2026-12-26T07:45:38.0516432+00:00" endTime="2026-12-26T07:45:38.0665792+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="40439fcb-0c6b-476c-a644-a9793b335a5c">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-refusal: actual {"error":{"message":"Upstream Chat Completions refusal is invalid.","type":"error","code":"invalid_upstream_refusal"}} expected {"error":{"message":"Upstream Chat Completions refusal is invalid.","type":"translation_error","code":"invalid_upstream_refusal"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("invalid-upstream-refusal: actual {"error":{"message":"Upstream Chat Completions refusal is invalid.","type":"error","code":"invalid_upstream_refusal"}} expected {"error":{"message":"Upstream Chat Completions refusal is invalid.","type":"translation_error","code":"invalid_upstream_refusal"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="154ea986-1062-4e25-815a-701c23e64416" testId="3a2ca152-74b2-a27f-8f97-62148c2c3185" testName="ResponseCaseMatchesTheReference(finish-stop)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0173996" startTime="2026-12-26T07:45:38.0506102+00:00" endTime="2026-12-26T07:45:38.0680098+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="154ea986-1062-4e25-815a-701c23e64416" />
+    <UnitTestResult executionId="3fe921c3-f404-4a89-9312-b7a6e215eda7" testId="9cf280ae-6bba-f17b-b0b5-e309f6773ef6" testName="ResponseCaseMatchesTheReference(invalid-upstream-content)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0175765" startTime="2026-12-26T07:45:38.0517431+00:00" endTime="2026-12-26T07:45:38.0693196+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3fe921c3-f404-4a89-9312-b7a6e215eda7">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-content: actual {"error":{"message":"Upstream Chat Completions content is invalid.","type":"error","code":"invalid_upstream_content"}} expected {"error":{"message":"Upstream Chat Completions content is invalid.","type":"translation_error","code":"invalid_upstream_content"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("invalid-upstream-content: actual {"error":{"message":"Upstream Chat Completions content is invalid.","type":"error","code":"invalid_upstream_content"}} expected {"error":{"message":"Upstream Chat Completions content is invalid.","type":"translation_error","code":"invalid_upstream_content"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="88d0d798-eba5-4b7a-9163-bd8dda12023f" testId="d1b04d7b-2cc4-f459-75e6-0aec1e4e1274" testName="ResponseCaseMatchesTheReference(message-phase)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0034514" startTime="2026-12-26T07:45:38.0672019+00:00" endTime="2026-12-26T07:45:38.0706533+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="88d0d798-eba5-4b7a-9163-bd8dda12023f" />
+    <UnitTestResult executionId="bae4a8e5-f025-4bdd-8b71-a4ff6192b76f" testId="7ba0560d-b48a-a293-5276-718e67ae7962" testName="ResponseCaseMatchesTheReference(malformed-upstream-json)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0035340" startTime="2026-12-26T07:45:38.0675435+00:00" endTime="2026-12-26T07:45:38.0710775+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bae4a8e5-f025-4bdd-8b71-a4ff6192b76f" />
+    <UnitTestResult executionId="289f7d7b-f833-49bf-9f7a-59cfa499f337" testId="7cf8fc0e-c1b3-fcfd-a126-98351ea379cf" testName="ResponseCaseMatchesTheReference(missing-choices)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0038305" startTime="2026-12-26T07:45:38.0666502+00:00" endTime="2026-12-26T07:45:38.0704807+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="289f7d7b-f833-49bf-9f7a-59cfa499f337">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because missing-choices: actual {"error":{"message":"Upstream Chat Completions response has no choices array.","type":"error","code":"missing_upstream_choices"}} expected {"error":{"message":"Upstream Chat Completions response has no choices array.","type":"translation_error","code":"missing_upstream_choices"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("missing-choices: actual {"error":{"message":"Upstream Chat Completions response has no choices array.","type":"error","code":"missing_upstream_choices"}} expected {"error":{"message":"Upstream Chat Completions response has no choices array.","type":"translation_error","code":"missing_upstream_choices"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7fd40522-aeef-466e-88d9-7b5809af0785" testId="5de92d0a-d1b6-c463-5b79-74f4f6ea2f94" testName="ResponseCaseMatchesTheReference(finish-tool-calls)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0033796" startTime="2026-12-26T07:45:38.0684385+00:00" endTime="2026-12-26T07:45:38.0718181+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7fd40522-aeef-466e-88d9-7b5809af0785" />
+    <UnitTestResult executionId="347a5f3b-6ded-40d6-8276-10513298e13d" testId="ae981baa-8556-a189-4f3a-b3ededb8a6d0" testName="ResponseCaseMatchesTheReference(finish-content-filter-incomplete)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0033897" startTime="2026-12-26T07:45:38.0718523+00:00" endTime="2026-12-26T07:45:38.0752420+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="347a5f3b-6ded-40d6-8276-10513298e13d" />
+    <UnitTestResult executionId="f1760a02-563e-4dfd-9566-4c7c379e0f27" testId="e7f8c24e-66fd-3c5f-aa03-0e98ca0ae21d" testName="ResponseCaseMatchesTheReference(finish-unknown-502)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0033767" startTime="2026-12-26T07:45:38.0718523+00:00" endTime="2026-12-26T07:45:38.0752290+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f1760a02-563e-4dfd-9566-4c7c379e0f27">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because finish-unknown-502: actual {"error":{"message":"Upstream Chat Completions returned an unsupported finish reason.","type":"error","code":"unknown_finish_reason"}} expected {"error":{"message":"Upstream Chat Completions returned an unsupported finish reason.","type":"translation_error","code":"unknown_finish_reason"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("finish-unknown-502: actual {"error":{"message":"Upstream Chat Completions returned an unsupported finish reason.","type":"error","code":"unknown_finish_reason"}} expected {"error":{"message":"Upstream Chat Completions returned an unsupported finish reason.","type":"translation_error","code":"unknown_finish_reason"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3c34f630-eb09-4690-b98d-60e6124141f3" testId="d7856a6f-6253-58a3-ac2f-7c676b1d44c6" testName="ResponseCaseMatchesTheReference(invalid-upstream-tool-calls)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0034094" startTime="2026-12-26T07:45:38.0719414+00:00" endTime="2026-12-26T07:45:38.0753508+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c34f630-eb09-4690-b98d-60e6124141f3">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-tool-calls: actual {"error":{"message":"Upstream Chat Completions tool_calls is invalid.","type":"error","code":"invalid_upstream_tool_calls"}} expected {"error":{"message":"Upstream Chat Completions tool_calls is invalid.","type":"translation_error","code":"invalid_upstream_tool_calls"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("invalid-upstream-tool-calls: actual {"error":{"message":"Upstream Chat Completions tool_calls is invalid.","type":"error","code":"invalid_upstream_tool_calls"}} expected {"error":{"message":"Upstream Chat Completions tool_calls is invalid.","type":"translation_error","code":"invalid_upstream_tool_calls"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="24bcefbc-db00-4ebe-86b8-b56b63c3156f" testId="bd1f18e0-5d35-3e2f-42b9-917825a41a12" testName="ResponseCaseMatchesTheReference(invalid-upstream-tool-call)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0216330" startTime="2026-12-26T07:45:38.0554319+00:00" endTime="2026-12-26T07:45:38.0770649+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="24bcefbc-db00-4ebe-86b8-b56b63c3156f">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-tool-call: actual {"error":{"message":"Upstream Chat Completions tool call is invalid.","type":"error","code":"invalid_upstream_tool_call"}} expected {"error":{"message":"Upstream Chat Completions tool call is invalid.","type":"translation_error","code":"invalid_upstream_tool_call"}}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(JsonElement.Parse(error), JsonElement.Parse(expected))).IsTrue().Because("invalid-upstream-tool-call: actual {"error":{"message":"Upstream Chat Completions tool call is invalid.","type":"error","code":"invalid_upstream_tool_call"}} expected {"error":{"message":"Upstream Chat Completions tool call is invalid.","type":"translation_error","code":"invalid_upstream_tool_call"}}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatResponseTests.ResponseCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatResponseTests.cs:line 196
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="83237e15-c316-4e34-8128-75f16a7e4c32" testId="a90f7e62-3358-e99a-9540-77d0e0091d57" testName="ResponseCaseMatchesTheReference(usage-missing-total)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0061599" startTime="2026-12-26T07:45:38.0715110+00:00" endTime="2026-12-26T07:45:38.0776709+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="83237e15-c316-4e34-8128-75f16a7e4c32" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-call-namespace-reverse-map)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="9910ec48-9bdc-a3fb-855c-5ac20bda4765">
+      <Execution id="2766e531-d28c-4315-bd4e-1ae8bab55cef" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(text-and-refusal)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="08107dc4-ca1b-b587-2df6-62bd503f60ef">
+      <Execution id="958341e6-3758-4694-9c85-242f817cba87" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(empty-content)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="52529df3-4b49-8b3b-afb4-6ef189ce70a5">
+      <Execution id="95ff8d7c-b23e-4b44-9044-46d08276cde7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(usage-full)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="85719bdc-bf7d-4026-88cf-2d5add7cd0c2">
+      <Execution id="8bd52819-43e5-4591-b047-ac047230c052" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-call-parallel)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="2d3789ea-117e-6a05-b47f-9726aa09b073">
+      <Execution id="230aeb35-7ac9-4c65-a384-94a4fa586048" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(envelope-echo)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="dda8d800-65e6-8484-d04e-d1baff07f49b">
+      <Execution id="aa32895a-8dbd-4324-ae96-60f82ac2d156" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(canonical-name-unique-match)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="14c6c3a5-b917-38dc-6c96-cee3418571d7">
+      <Execution id="f16cdac3-8f15-4a90-b64c-3a6f2bb6a574" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(reasoning-omitted)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="ee5fdbb5-beac-1e3f-daea-8d5f87d5700c">
+      <Execution id="6fca6aca-398f-4fcc-85ab-f1142c605f95" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(usage-absent)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="e9b5dd8f-480f-c0ac-f4a7-711a9217c19f">
+      <Execution id="4639ad50-55f3-44d9-8b1d-b4d9f500e79d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(conflicting-phase)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="802fef3a-f1c4-aa9b-e4a8-190168d6e027">
+      <Execution id="50a760a3-0abd-4aab-a64d-5b51c67a2a39" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-call-function)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="310f3fa1-66a8-dc32-d7ee-2872caccdcc2">
+      <Execution id="2c85660d-e7c4-42c4-9b4f-a7dde09b5f70" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(refusal-only)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="e2a45fbe-2237-fa3c-2206-198ad10b3c4e">
+      <Execution id="9885c0a1-8f7e-432e-96a0-7034599844cf" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(apply-patch-reverse-map)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="f36a2a1a-feac-4680-3a2d-19bb5da56b04">
+      <Execution id="b23d56db-9bed-4341-99f6-d126d9110dd4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-call-custom)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="6f35bcc6-a80f-b56d-e59c-f38d985c9bf6">
+      <Execution id="14986e00-3d16-42f3-90a4-3a74c8689ccc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(text)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="ad7168d1-b34d-ffa6-82dc-ed64d994971b">
+      <Execution id="c70e7500-c578-4abc-b321-ca72a89bc16b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-call-function-invalid-arguments)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="6e89a169-31d7-02df-47ee-5a3485a8645b">
+      <Execution id="e2c0e175-6d86-420d-b139-aaa90ff23810" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(conflicting-upstream-tool-call)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="8773f92f-4062-76d5-ca8e-c9121df01f6e">
+      <Execution id="12cc084e-026f-4bf6-b92b-8318b71b38e0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-choice-required-violation)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="0eb85715-622b-e4ea-d1a3-b38829309e25">
+      <Execution id="e8058159-1c3f-4ac9-9d5b-911f67a4d8f5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(multiple-choices)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="8af06297-70fb-710e-ec18-9e0b4cf56efe">
+      <Execution id="61b9a0ae-b015-4506-b73d-9cad8eef0ab3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-choice-allowed-violation)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="635a16f9-caa9-9b3c-73f7-46fabcdd74d0">
+      <Execution id="e7050141-54b1-46da-a2eb-f11375993276" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-call-historical-only-unknown)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="a7a78e1f-b027-0541-685e-f4d88c48663c">
+      <Execution id="26c717fc-81fb-4eda-8bdc-9ae2345912e8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(conflicting-message-and-delta)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="a5d97b7b-9fcb-1311-2880-81b2a94349fb">
+      <Execution id="08278e7d-18f5-4c58-a93d-dcf1fb6633ce" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(parallel-tool-calls-violation)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="89261574-9312-ef10-dad7-75e5c82624ca">
+      <Execution id="64a930b1-1379-4261-9c5a-c4040f46b5f4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-call-custom-invalid-wrapper)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="6d198096-ecca-61fe-1ceb-72316fdbbea3">
+      <Execution id="0fde363d-463d-492f-abe2-f5430867bd32" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(no-message-or-delta)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="28fab8e5-8958-c6e6-d289-961d403ed5ae">
+      <Execution id="033d5767-7fa7-4700-818f-e13e3ac4553f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(upstream-error-chunk)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="87a6e048-0604-4186-6e93-9674422509dd">
+      <Execution id="4deb1738-78d3-449f-ba4a-3dbabece7223" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(unsupported-upstream-content)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="b5096a35-14cc-db3e-43e6-7d2ba8941ac5">
+      <Execution id="6b771dc3-21ad-46e2-86f8-5bba9c70bae2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(missing-finish-reason)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="4823294b-528b-a336-1a83-0596fb0c66ce">
+      <Execution id="eec5093a-9a8a-4581-91c6-3da25118ac8b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(missing-tool-identity)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="bacf3918-9ffe-ccd3-efc3-43fdfe9b6b3e">
+      <Execution id="3bf5dcf4-5680-49f5-93da-4ebe86ce6aee" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(non-object-upstream-json)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="3c3245c8-529f-f1b2-108c-25a99d0c085a">
+      <Execution id="d997dba3-db04-4e6d-950e-f9a561956956" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(tool-choice-none-violation)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="fd8765f7-ad3d-a460-ea51-0edd67fa8266">
+      <Execution id="c60b0f1b-8636-478c-bfb9-d7d56255ac4e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(unknown-tool)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="312ff61c-1d5e-d215-1ca5-f5b5b4329749">
+      <Execution id="3a8b1fdf-9937-4e05-affa-d6de0d4be9a6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(finish-length-incomplete)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="09363571-ff0b-0cfd-34d9-fd07706239b3">
+      <Execution id="c95115a9-c738-4f70-b34b-33ddfab3c387" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(usage-invalid)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="d568d32d-ea13-8276-7aba-05df76c3d42c">
+      <Execution id="ccba8c2f-e9f8-4098-9adc-6c6ceec711b0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(invalid-finish-reason)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="f6b98f44-1c6b-edbf-cf74-2537acb494da">
+      <Execution id="b905b5a0-3826-49fa-9162-24169a6b7dd0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(finish-error-502)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="f53e2ec5-00f3-746f-c43d-d22055d604ef">
+      <Execution id="be2448d8-12da-448c-97a0-97facfd181e8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(failed-finish-envelope-502-translation-error)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="62dc2d39-8ec3-fefd-8429-9178be7f0f3f">
+      <Execution id="1d425d1a-69cf-4c87-b547-51e387dfcf4d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(invalid-upstream-message)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="42a87441-a599-a421-8d67-2259e65e4e11">
+      <Execution id="314ea9aa-28f0-4344-9ca3-5afa1c6b1b9d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(invalid-upstream-refusal)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="0c900db0-6344-54a4-6664-879b5b433024">
+      <Execution id="40439fcb-0c6b-476c-a644-a9793b335a5c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(finish-stop)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="3a2ca152-74b2-a27f-8f97-62148c2c3185">
+      <Execution id="154ea986-1062-4e25-815a-701c23e64416" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(invalid-upstream-content)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="9cf280ae-6bba-f17b-b0b5-e309f6773ef6">
+      <Execution id="3fe921c3-f404-4a89-9312-b7a6e215eda7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(message-phase)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="d1b04d7b-2cc4-f459-75e6-0aec1e4e1274">
+      <Execution id="88d0d798-eba5-4b7a-9163-bd8dda12023f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(malformed-upstream-json)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="7ba0560d-b48a-a293-5276-718e67ae7962">
+      <Execution id="bae4a8e5-f025-4bdd-8b71-a4ff6192b76f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(missing-choices)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="7cf8fc0e-c1b3-fcfd-a126-98351ea379cf">
+      <Execution id="289f7d7b-f833-49bf-9f7a-59cfa499f337" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(finish-tool-calls)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="5de92d0a-d1b6-c463-5b79-74f4f6ea2f94">
+      <Execution id="7fd40522-aeef-466e-88d9-7b5809af0785" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(finish-content-filter-incomplete)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="ae981baa-8556-a189-4f3a-b3ededb8a6d0">
+      <Execution id="347a5f3b-6ded-40d6-8276-10513298e13d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(finish-unknown-502)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="e7f8c24e-66fd-3c5f-aa03-0e98ca0ae21d">
+      <Execution id="f1760a02-563e-4dfd-9566-4c7c379e0f27" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(invalid-upstream-tool-calls)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="d7856a6f-6253-58a3-ac2f-7c676b1d44c6">
+      <Execution id="3c34f630-eb09-4690-b98d-60e6124141f3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(invalid-upstream-tool-call)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="bd1f18e0-5d35-3e2f-42b9-917825a41a12">
+      <Execution id="24bcefbc-db00-4ebe-86b8-b56b63c3156f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="ResponseCaseMatchesTheReference(usage-missing-total)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="a90f7e62-3358-e99a-9540-77d0e0091d57">
+      <Execution id="83237e15-c316-4e34-8128-75f16a7e4c32" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatResponseTests" name="ResponseCaseMatchesTheReference" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="9910ec48-9bdc-a3fb-855c-5ac20bda4765" executionId="2766e531-d28c-4315-bd4e-1ae8bab55cef" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="08107dc4-ca1b-b587-2df6-62bd503f60ef" executionId="958341e6-3758-4694-9c85-242f817cba87" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="52529df3-4b49-8b3b-afb4-6ef189ce70a5" executionId="95ff8d7c-b23e-4b44-9044-46d08276cde7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="85719bdc-bf7d-4026-88cf-2d5add7cd0c2" executionId="8bd52819-43e5-4591-b047-ac047230c052" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2d3789ea-117e-6a05-b47f-9726aa09b073" executionId="230aeb35-7ac9-4c65-a384-94a4fa586048" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dda8d800-65e6-8484-d04e-d1baff07f49b" executionId="aa32895a-8dbd-4324-ae96-60f82ac2d156" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="14c6c3a5-b917-38dc-6c96-cee3418571d7" executionId="f16cdac3-8f15-4a90-b64c-3a6f2bb6a574" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ee5fdbb5-beac-1e3f-daea-8d5f87d5700c" executionId="6fca6aca-398f-4fcc-85ab-f1142c605f95" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e9b5dd8f-480f-c0ac-f4a7-711a9217c19f" executionId="4639ad50-55f3-44d9-8b1d-b4d9f500e79d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="802fef3a-f1c4-aa9b-e4a8-190168d6e027" executionId="50a760a3-0abd-4aab-a64d-5b51c67a2a39" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="310f3fa1-66a8-dc32-d7ee-2872caccdcc2" executionId="2c85660d-e7c4-42c4-9b4f-a7dde09b5f70" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e2a45fbe-2237-fa3c-2206-198ad10b3c4e" executionId="9885c0a1-8f7e-432e-96a0-7034599844cf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f36a2a1a-feac-4680-3a2d-19bb5da56b04" executionId="b23d56db-9bed-4341-99f6-d126d9110dd4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6f35bcc6-a80f-b56d-e59c-f38d985c9bf6" executionId="14986e00-3d16-42f3-90a4-3a74c8689ccc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ad7168d1-b34d-ffa6-82dc-ed64d994971b" executionId="c70e7500-c578-4abc-b321-ca72a89bc16b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6e89a169-31d7-02df-47ee-5a3485a8645b" executionId="e2c0e175-6d86-420d-b139-aaa90ff23810" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8773f92f-4062-76d5-ca8e-c9121df01f6e" executionId="12cc084e-026f-4bf6-b92b-8318b71b38e0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0eb85715-622b-e4ea-d1a3-b38829309e25" executionId="e8058159-1c3f-4ac9-9d5b-911f67a4d8f5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8af06297-70fb-710e-ec18-9e0b4cf56efe" executionId="61b9a0ae-b015-4506-b73d-9cad8eef0ab3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="635a16f9-caa9-9b3c-73f7-46fabcdd74d0" executionId="e7050141-54b1-46da-a2eb-f11375993276" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a7a78e1f-b027-0541-685e-f4d88c48663c" executionId="26c717fc-81fb-4eda-8bdc-9ae2345912e8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a5d97b7b-9fcb-1311-2880-81b2a94349fb" executionId="08278e7d-18f5-4c58-a93d-dcf1fb6633ce" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="89261574-9312-ef10-dad7-75e5c82624ca" executionId="64a930b1-1379-4261-9c5a-c4040f46b5f4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6d198096-ecca-61fe-1ceb-72316fdbbea3" executionId="0fde363d-463d-492f-abe2-f5430867bd32" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="28fab8e5-8958-c6e6-d289-961d403ed5ae" executionId="033d5767-7fa7-4700-818f-e13e3ac4553f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="87a6e048-0604-4186-6e93-9674422509dd" executionId="4deb1738-78d3-449f-ba4a-3dbabece7223" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b5096a35-14cc-db3e-43e6-7d2ba8941ac5" executionId="6b771dc3-21ad-46e2-86f8-5bba9c70bae2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4823294b-528b-a336-1a83-0596fb0c66ce" executionId="eec5093a-9a8a-4581-91c6-3da25118ac8b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bacf3918-9ffe-ccd3-efc3-43fdfe9b6b3e" executionId="3bf5dcf4-5680-49f5-93da-4ebe86ce6aee" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3c3245c8-529f-f1b2-108c-25a99d0c085a" executionId="d997dba3-db04-4e6d-950e-f9a561956956" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fd8765f7-ad3d-a460-ea51-0edd67fa8266" executionId="c60b0f1b-8636-478c-bfb9-d7d56255ac4e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="312ff61c-1d5e-d215-1ca5-f5b5b4329749" executionId="3a8b1fdf-9937-4e05-affa-d6de0d4be9a6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="09363571-ff0b-0cfd-34d9-fd07706239b3" executionId="c95115a9-c738-4f70-b34b-33ddfab3c387" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d568d32d-ea13-8276-7aba-05df76c3d42c" executionId="ccba8c2f-e9f8-4098-9adc-6c6ceec711b0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f6b98f44-1c6b-edbf-cf74-2537acb494da" executionId="b905b5a0-3826-49fa-9162-24169a6b7dd0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f53e2ec5-00f3-746f-c43d-d22055d604ef" executionId="be2448d8-12da-448c-97a0-97facfd181e8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="62dc2d39-8ec3-fefd-8429-9178be7f0f3f" executionId="1d425d1a-69cf-4c87-b547-51e387dfcf4d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="42a87441-a599-a421-8d67-2259e65e4e11" executionId="314ea9aa-28f0-4344-9ca3-5afa1c6b1b9d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0c900db0-6344-54a4-6664-879b5b433024" executionId="40439fcb-0c6b-476c-a644-a9793b335a5c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3a2ca152-74b2-a27f-8f97-62148c2c3185" executionId="154ea986-1062-4e25-815a-701c23e64416" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9cf280ae-6bba-f17b-b0b5-e309f6773ef6" executionId="3fe921c3-f404-4a89-9312-b7a6e215eda7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d1b04d7b-2cc4-f459-75e6-0aec1e4e1274" executionId="88d0d798-eba5-4b7a-9163-bd8dda12023f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7ba0560d-b48a-a293-5276-718e67ae7962" executionId="bae4a8e5-f025-4bdd-8b71-a4ff6192b76f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7cf8fc0e-c1b3-fcfd-a126-98351ea379cf" executionId="289f7d7b-f833-49bf-9f7a-59cfa499f337" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5de92d0a-d1b6-c463-5b79-74f4f6ea2f94" executionId="7fd40522-aeef-466e-88d9-7b5809af0785" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ae981baa-8556-a189-4f3a-b3ededb8a6d0" executionId="347a5f3b-6ded-40d6-8276-10513298e13d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e7f8c24e-66fd-3c5f-aa03-0e98ca0ae21d" executionId="f1760a02-563e-4dfd-9566-4c7c379e0f27" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d7856a6f-6253-58a3-ac2f-7c676b1d44c6" executionId="3c34f630-eb09-4690-b98d-60e6124141f3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bd1f18e0-5d35-3e2f-42b9-917825a41a12" executionId="24bcefbc-db00-4ebe-86b8-b56b63c3156f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a90f7e62-3358-e99a-9540-77d0e0091d57" executionId="83237e15-c316-4e34-8128-75f16a7e4c32" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="50" executed="50" passed="22" failed="28" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T07:45:38.6073265">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

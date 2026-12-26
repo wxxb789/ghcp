@@ -28,6 +28,7 @@ public sealed class AnthropicToChatResponseUnionTests
             (nameof(ConversationPart.ToolAdditionPart), new ConversationPart.ToolAdditionPart(text), null),
             (nameof(ConversationPart.ToolRemovalPart), new ConversationPart.ToolRemovalPart(text), null),
             (nameof(ConversationPart.ToolReferencePart), new ConversationPart.ToolReferencePart(text), null),
+            (nameof(ConversationPart.RefusalPart), new ConversationPart.RefusalPart(text), null),
         };
 
         await AnthropicToChatUnionFixture.AssertCoverageAsync(nameof(ConversationPart), cases.Select(item => item.Name));

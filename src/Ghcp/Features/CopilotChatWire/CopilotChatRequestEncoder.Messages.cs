@@ -10,7 +10,8 @@ public static partial class CopilotChatRequestEncoder
     private readonly record struct ChatProjectedMessage(
         ConversationRole Role,
         ReadOnlyMemory<ConversationPart> Parts,
-        ConversationPart.ToolResultPart? ToolResult = null);
+        ConversationPart.ToolResultPart? ToolResult = null,
+        ConversationText? Phase = null);
 
     private static List<ChatProjectedMessage> ProjectMessages(
         ConversationRequest request,
@@ -24,9 +25,13 @@ public static partial class CopilotChatRequestEncoder
         int? lastNonUserIndex = null;
         bool agent = false;
 
-        void Add(ConversationRole role, ReadOnlyMemory<ConversationPart> parts, ConversationPart.ToolResultPart? result = null)
+        void Add(
+            ConversationRole role,
+            ReadOnlyMemory<ConversationPart> parts,
+            ConversationPart.ToolResultPart? result = null,
+            ConversationText? phase = null)
         {
-            if (role == ConversationRole.System)
+            if (role is ConversationRole.System or ConversationRole.Developer)
             {
                 firstSystemIndex ??= messages.Count;
             }
@@ -36,7 +41,7 @@ public static partial class CopilotChatRequestEncoder
                 lastNonUserIndex = messages.Count;
             }
 
-            messages.Add(new ChatProjectedMessage(role, parts, result));
+            messages.Add(new ChatProjectedMessage(role, parts, result, phase));
         }
 
         if (request.Instructions.Length != 0)
@@ -73,7 +78,7 @@ public static partial class CopilotChatRequestEncoder
                     break;
                 case ConversationRole.Assistant:
                     agent = true;
-                    Add(ConversationRole.Assistant, parts);
+                    Add(ConversationRole.Assistant, parts, phase: turn.Phase);
                     bool hadCall = false;
                     bool hadResult = false;
                     bool reordered = false;
@@ -105,6 +110,7 @@ public static partial class CopilotChatRequestEncoder
 
                     break;
                 case ConversationRole.System:
+                case ConversationRole.Developer:
                     bool hasPromptContent = false;
                     foreach (ConversationPart part in parts)
                     {
@@ -120,7 +126,7 @@ public static partial class CopilotChatRequestEncoder
 
                     if (hasPromptContent)
                     {
-                        Add(ConversationRole.System, parts);
+                        Add(turn.Role, parts);
                     }
 
                     break;
@@ -157,6 +163,7 @@ public static partial class CopilotChatRequestEncoder
             ConversationRole.Assistant => "assistant",
             ConversationRole.Tool => "tool",
             ConversationRole.System => "system",
+            ConversationRole.Developer => "developer",
             _ => throw new ArgumentOutOfRangeException(nameof(message)),
         });
 
@@ -184,6 +191,10 @@ public static partial class CopilotChatRequestEncoder
         if (message.Role == ConversationRole.Assistant)
         {
             WriteToolCalls(writer, message.Parts.Span);
+            if (message.Phase is { } phase)
+            {
+                WriteText(writer, "phase", phase);
+            }
         }
 
         if (cache)
@@ -320,7 +331,14 @@ public static partial class CopilotChatRequestEncoder
             writer.WriteStartObject("function");
             WriteText(writer, "name", call.Name);
             writer.WritePropertyName("arguments");
-            JsJsonWriter.WriteString(writer, JsJsonWriter.Stringify(call.ArgumentsJson.Span));
+            if (call.ArgumentsText is { } argumentsText)
+            {
+                argumentsText.WriteTo(writer);
+            }
+            else
+            {
+                JsJsonWriter.WriteString(writer, JsJsonWriter.Stringify(call.ArgumentsJson.Span));
+            }
             writer.WriteEndObject();
             writer.WriteEndObject();
         }

@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_structured_output",
+  "param": null,
+  "message": "tools[0].strict=true cannot be preserved for model bridge-no-structured."
+}

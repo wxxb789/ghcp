@@ -231,6 +231,7 @@ public static class OpenAiResponsesRequestScanner
         bool streamNull = root.FindProperty("stream") is { Kind: JsonRewriteNodeKind.Null };
         bool storeChanged = root.FindProperty("store") is not { Kind: JsonRewriteNodeKind.False };
         JsonRewriteNode? format = root.FindProperty("text")?.FindProperty("format");
+        string? formatType = GetString(format, "type");
 
         return new OpenAiResponsesRequestFacts
         {
@@ -248,6 +249,7 @@ public static class OpenAiResponsesRequestScanner
             FallbackVision = JsonVisionContent.Contains(input),
             ReasoningEffortRequested = reasoningEffortRequested,
             StructuredOutputRequested = format?.FindProperty("type") is not null && GetString(format, "type") != "text",
+            JsonObjectFormat = formatType == "json_object",
             StreamNull = streamNull,
             StoreChanged = storeChanged,
             InstructionsEmptied = instructionsEmptied,

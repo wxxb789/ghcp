@@ -1,0 +1,10 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "reasoning",
+      "summary": "bad"
+    }
+  ]
+}

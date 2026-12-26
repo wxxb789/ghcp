@@ -1,0 +1,51 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "description": "Look a fixture up.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "namespace": "a"
+    },
+    {
+      "type": "function",
+      "name": "lookup",
+      "description": "Look a fixture up.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "namespace": "b"
+    }
+  ],
+  "tool_choice": {
+    "type": "function",
+    "name": "lookup"
+  }
+}

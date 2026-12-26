@@ -17,7 +17,8 @@ public readonly struct ConversationStreamEvent
         ConversationJson raw = default,
         ConversationStopReason stopReason = default,
         ConversationTokenUsage? usage = null,
-        ProxyError? error = null)
+        ProxyError? error = null,
+        long? created = null)
     {
         Kind = kind;
         Index = index;
@@ -28,6 +29,7 @@ public readonly struct ConversationStreamEvent
         StopReason = stopReason;
         Usage = usage;
         Error = error;
+        Created = created;
     }
 
     public ConversationStreamEventKind Kind { get; }
@@ -48,6 +50,12 @@ public readonly struct ConversationStreamEvent
 
     public ConversationText? Signature => Kind == ConversationStreamEventKind.SignatureDelta ? _firstText : null;
 
+    public ConversationText RefusalText =>
+        Kind == ConversationStreamEventKind.RefusalDelta ? _firstText.GetValueOrDefault() : default;
+
+    public ConversationText Phase =>
+        Kind == ConversationStreamEventKind.PhaseChanged ? _firstText.GetValueOrDefault() : default;
+
     public ConversationText Text => Kind is ConversationStreamEventKind.TextDelta or ConversationStreamEventKind.ReasoningDelta
         or ConversationStreamEventKind.ToolArgumentsDelta ? _firstText.GetValueOrDefault() : default;
 
@@ -59,7 +67,12 @@ public readonly struct ConversationStreamEvent
 
     public ProxyError? Error { get; }
 
-    public readonly record struct ResponseStartedEvent(ConversationText Id, ConversationText Model, ConversationTokenUsage? Usage = null);
+    public long? Created { get; }
+
+    public readonly record struct ResponseStartedEvent(ConversationText Id, ConversationText Model, ConversationTokenUsage? Usage = null)
+    {
+        public long? Created { get; init; }
+    }
 
     public readonly record struct PartStartedEvent(
         int Index, ConversationStreamPartKind Kind, ConversationText? CallId = null, ConversationText? Name = null);
@@ -69,6 +82,10 @@ public readonly struct ConversationStreamEvent
     public readonly record struct ReasoningDeltaEvent(int Index, ConversationText Text);
 
     public readonly record struct SignatureDeltaEvent(int Index, ConversationText Signature);
+
+    public readonly record struct RefusalDeltaEvent(int Index, ConversationText Text);
+
+    public readonly record struct PhaseChangedEvent(ConversationText Phase);
 
     public readonly record struct ToolArgumentsDeltaEvent(int Index, ConversationText Text);
 
@@ -86,7 +103,7 @@ public readonly struct ConversationStreamEvent
     public readonly record struct KeepAliveEvent;
 
     public static implicit operator ConversationStreamEvent(ResponseStartedEvent value) =>
-        new(ConversationStreamEventKind.ResponseStarted, firstText: value.Id, secondText: value.Model, usage: value.Usage);
+        new(ConversationStreamEventKind.ResponseStarted, firstText: value.Id, secondText: value.Model, usage: value.Usage, created: value.Created);
 
     public static implicit operator ConversationStreamEvent(PartStartedEvent value) =>
         new(ConversationStreamEventKind.PartStarted, value.Index, value.Kind, firstText: value.CallId, secondText: value.Name);
@@ -99,6 +116,12 @@ public readonly struct ConversationStreamEvent
 
     public static implicit operator ConversationStreamEvent(SignatureDeltaEvent value) =>
         new(ConversationStreamEventKind.SignatureDelta, value.Index, firstText: value.Signature);
+
+    public static implicit operator ConversationStreamEvent(RefusalDeltaEvent value) =>
+        new(ConversationStreamEventKind.RefusalDelta, value.Index, firstText: value.Text);
+
+    public static implicit operator ConversationStreamEvent(PhaseChangedEvent value) =>
+        new(ConversationStreamEventKind.PhaseChanged, firstText: value.Phase);
 
     public static implicit operator ConversationStreamEvent(ToolArgumentsDeltaEvent value) =>
         new(ConversationStreamEventKind.ToolArgumentsDelta, value.Index, firstText: value.Text);

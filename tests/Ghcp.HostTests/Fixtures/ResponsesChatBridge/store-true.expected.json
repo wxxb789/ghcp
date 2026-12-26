@@ -1,0 +1,8 @@
+{
+  "error": {
+    "message": "store defaults to true and requires the local Responses emulator; set store=false for stateless Chat translation.",
+    "type": "invalid_request_error",
+    "param": "store",
+    "code": "unsupported_responses_state"
+  }
+}

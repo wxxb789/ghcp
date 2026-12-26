@@ -10,11 +10,18 @@ public static class WireSelector
     private const string ImageOnlyMessage =
         "This model only supports Images. Use /v1/images/generations or /v1/images/edits.";
 
-    public static WireSelection Select(ClientProtocol clientProtocol, RequestFacts facts, ModelProfile profile)
+    public static WireSelection Select(ClientProtocol clientProtocol, RequestFacts facts, ModelProfile profile) =>
+        Select(clientProtocol, facts, profile, default);
+
+    public static WireSelection Select(
+        ClientProtocol clientProtocol,
+        RequestFacts facts,
+        ModelProfile profile,
+        WireSelectionOptions options)
     {
         if (clientProtocol == ClientProtocol.OpenAiResponses)
         {
-            return SelectResponses(profile);
+            return SelectResponses(profile, options);
         }
 
         if (profile.IsImageOnly)
@@ -51,19 +58,30 @@ public static class WireSelector
             hasFormat ? SemanticFieldList.OutputFormatError : null);
     }
 
-    private static WireSelection SelectResponses(ModelProfile profile)
+    private static WireSelection SelectResponses(ModelProfile profile, WireSelectionOptions options)
     {
-        string? rejection = profile.Model switch
+        if (profile.Model is null)
         {
-            null => "The selected model could not be resolved.",
-            _ when !profile.SupportsEndpoint("/responses") => "The selected model does not support the responses endpoint.",
-            _ => null,
-        };
-        return new WireSelection(
-            new PassthroughDecision(
-                rejection is null ? PassthroughTier.PassthroughPatched : PassthroughTier.Translated,
-                ClientProtocol.OpenAiResponses,
-                UpstreamWire.CopilotResponses),
-            rejection is null ? null : new ProxyError(ProxyErrorKind.InvalidRequest, 400, rejection, "model"));
+            return Rejected("The selected model could not be resolved.");
+        }
+
+        if (profile.SupportsEndpoint("/responses"))
+        {
+            return new WireSelection(new PassthroughDecision(
+                PassthroughTier.PassthroughPatched, ClientProtocol.OpenAiResponses, UpstreamWire.CopilotResponses));
+        }
+
+        if (options.ResponsesChatCompletionsFallback && profile.SupportsEndpoint("/chat/completions"))
+        {
+            return new WireSelection(new PassthroughDecision(
+                PassthroughTier.Translated, ClientProtocol.OpenAiResponses, UpstreamWire.CopilotChat));
+        }
+
+        return Rejected("The selected model does not support the responses endpoint.");
     }
+
+    private static WireSelection Rejected(string message) =>
+        new(
+            new PassthroughDecision(PassthroughTier.Translated, ClientProtocol.OpenAiResponses, UpstreamWire.CopilotResponses),
+            new ProxyError(ProxyErrorKind.InvalidRequest, 400, message, "model"));
 }

@@ -1,0 +1,13 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "temperature": 0.4,
+  "top_p": 0.8,
+  "tools": [],
+  "max_completion_tokens": 32000
+}

@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Tool choice missing is not declared.",
+      "type": "translation_error",
+      "code": "unsupported_tool_choice"
+    }
+  }
+}

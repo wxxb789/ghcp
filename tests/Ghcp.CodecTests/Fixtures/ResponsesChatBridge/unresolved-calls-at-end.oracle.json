@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "The request ended with unresolved function calls.",
+      "type": "translation_error",
+      "code": "invalid_function_call_history"
+    }
+  }
+}

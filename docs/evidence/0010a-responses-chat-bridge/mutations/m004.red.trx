@@ -1,0 +1,1046 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="a9a7aef0-00e4-49b2-b35d-e62b9afc25ae" name="lhan@CPC-lhan-AWGGLB 2026-12-26 07:39:18.1873745" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T07:39:16.6393217Z" queuing="2026-12-26T07:39:16.6393217Z" start="2026-12-26T07:39:16.6393217Z" finish="2026-12-26T07:39:18.1883566Z" />
+  <TestSettings name="default" id="cedf9142-7cc5-457f-832c-89be35c3b886">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_07_39_18.1873745" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="1de89037-0502-4407-862b-957cd78ceab6" testId="e5cb93ab-b047-80ad-cfcf-c440279af0dc" testName="StreamCaseMatchesTheReference(invalid-upstream-tool-calls-stream)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4026764" startTime="2026-12-26T07:39:17.1013848+00:00" endTime="2026-12-26T07:39:17.5040612+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1de89037-0502-4407-862b-957cd78ceab6">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-tool-calls-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("invalid-upstream-tool-calls-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5363b13e-72e7-4f84-a227-9cc3dd0cc8b8" testId="d078c85a-88c1-e232-4576-855eedf6c935" testName="StreamCaseMatchesTheReference(live-reasoning-issue-once)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4046765" startTime="2026-12-26T07:39:17.0994098+00:00" endTime="2026-12-26T07:39:17.5040863+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5363b13e-72e7-4f84-a227-9cc3dd0cc8b8">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because live-reasoning-issue-once: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("live-reasoning-issue-once: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="01fe4772-28a0-4394-855c-e137cc43a821" testId="e4500aef-e4d6-ecef-e0ed-7e2cb40147f7" testName="StreamCaseMatchesTheReference(conflicting-finish-reasons)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4030432" startTime="2026-12-26T07:39:17.1010125+00:00" endTime="2026-12-26T07:39:17.5040557+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="01fe4772-28a0-4394-855c-e137cc43a821">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because conflicting-finish-reasons: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("conflicting-finish-reasons: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="21b9110b-cb3f-44eb-b0c6-c3f3ab1dad90" testId="329e4152-4ef9-8b9e-4b9c-b0752fb57bb4" testName="StreamCaseMatchesTheReference(chunk-not-object)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4035890" startTime="2026-12-26T07:39:17.1005791+00:00" endTime="2026-12-26T07:39:17.5041681+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="21b9110b-cb3f-44eb-b0c6-c3f3ab1dad90">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because chunk-not-object: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("chunk-not-object: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8421a6a7-76df-49fa-900b-8ce5e25377eb" testId="179f41f4-6096-4ed6-683f-7b6466dfcfe7" testName="StreamCaseMatchesTheReference(done-terminal)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4017094" startTime="2026-12-26T07:39:17.1023158+00:00" endTime="2026-12-26T07:39:17.5040252+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8421a6a7-76df-49fa-900b-8ce5e25377eb">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because done-terminal: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("done-terminal: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="640f1b5a-e8f2-4b63-a704-7a73675364d0" testId="45805d09-5320-09c5-8d3a-60b335c230c2" testName="StreamCaseMatchesTheReference(phase-commentary)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4227456" startTime="2026-12-26T07:39:17.0813323+00:00" endTime="2026-12-26T07:39:17.5040779+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="640f1b5a-e8f2-4b63-a704-7a73675364d0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because phase-commentary: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("phase-commentary: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="81870295-b81a-4d68-97ba-1532dc8edd28" testId="bc568338-9a5d-b128-75de-1395fff72fd8" testName="StreamCaseMatchesTheReference(output-char-limit)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4228497" startTime="2026-12-26T07:39:17.0813575+00:00" endTime="2026-12-26T07:39:17.5042072+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="81870295-b81a-4d68-97ba-1532dc8edd28">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because output-char-limit: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("output-char-limit: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a8ca3435-65d9-4ee2-860b-33aaff621ffc" testId="ed8b2982-eb4a-378a-39c0-9800efbf8ab6" testName="StreamCaseMatchesTheReference(text-done-only)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4229473" startTime="2026-12-26T07:39:17.0813304+00:00" endTime="2026-12-26T07:39:17.5042777+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a8ca3435-65d9-4ee2-860b-33aaff621ffc">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because text-done-only: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("text-done-only: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="48fe5a8c-9f47-4ac4-9e06-7d3838ffd557" testId="e2288812-3e27-0719-358c-15a7544863ca" testName="StreamCaseMatchesTheReference(error-frame-clean)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4001586" startTime="2026-12-26T07:39:17.1039470+00:00" endTime="2026-12-26T07:39:17.5041056+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="48fe5a8c-9f47-4ac4-9e06-7d3838ffd557">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because error-frame-clean: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("error-frame-clean: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="fcc7db2b-a815-4b80-9516-14963e6e5eca" testId="c8f0ad31-aef5-7ad7-994d-7890fdb6101a" testName="StreamCaseMatchesTheReference(text-multiple-deltas)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4227367" startTime="2026-12-26T07:39:17.0813029+00:00" endTime="2026-12-26T07:39:17.5040396+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fcc7db2b-a815-4b80-9516-14963e6e5eca">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because text-multiple-deltas: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("text-multiple-deltas: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ba47181b-476d-4df3-9ad6-cb3e30f43937" testId="5b65985f-f5e5-1430-9695-ae54accaa1cf" testName="StreamCaseMatchesTheReference(refusal-delta)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4229800" startTime="2026-12-26T07:39:17.0811370+00:00" endTime="2026-12-26T07:39:17.5041170+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ba47181b-476d-4df3-9ad6-cb3e30f43937">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because refusal-delta: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("refusal-delta: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="44bf03b5-7881-4ef5-9dd1-f445a702c3e3" testId="9bc85fc1-33e7-f13a-4c17-c1c88489af2c" testName="StreamCaseMatchesTheReference(multiple-choices)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4230561" startTime="2026-12-26T07:39:17.0811758+00:00" endTime="2026-12-26T07:39:17.5042319+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="44bf03b5-7881-4ef5-9dd1-f445a702c3e3">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because multiple-choices: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("multiple-choices: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="eab4eaae-ae62-4c39-bc8b-186a913e301a" testId="387ba273-7319-1d00-1918-c2e517afc67e" testName="StreamCaseMatchesTheReference(missing-choices)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4228540" startTime="2026-12-26T07:39:17.0812492+00:00" endTime="2026-12-26T07:39:17.5041032+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="eab4eaae-ae62-4c39-bc8b-186a913e301a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because missing-choices: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("missing-choices: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="af3d983c-af71-4483-b46a-876d4e0e5cf7" testId="d393727b-cbc3-0f2e-ef28-bbe86f15004d" testName="StreamCaseMatchesTheReference(malformed-json-chunk)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4053956" startTime="2026-12-26T07:39:17.0989800+00:00" endTime="2026-12-26T07:39:17.5043756+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="af3d983c-af71-4483-b46a-876d4e0e5cf7">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because malformed-json-chunk: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("malformed-json-chunk: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="eb0c1bdb-d911-4158-adc8-cd78c6db3d34" testId="52ea174f-e194-caaf-c1fb-7de7fc69befc" testName="StreamCaseMatchesTheReference(parallel-violation-at-close)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4227783" startTime="2026-12-26T07:39:17.0813263+00:00" endTime="2026-12-26T07:39:17.5041046+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="eb0c1bdb-d911-4158-adc8-cd78c6db3d34">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because parallel-violation-at-close: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":false,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}},{"type":"function","name":"other","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":false,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."},{"type":"function","name":"other","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("parallel-violation-at-close: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":false,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}},{"type":"function","name":"other","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":false,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."},{"type":"function","name":"other","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7e042dff-e6a6-49fd-9913-78c541ee6053" testId="57574975-a1c7-fe0a-f0ef-1196186dd10c" testName="StreamCaseMatchesTheReference(reasoning-omitted-once)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4227617" startTime="2026-12-26T07:39:17.0813680+00:00" endTime="2026-12-26T07:39:17.5041297+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7e042dff-e6a6-49fd-9913-78c541ee6053">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because reasoning-omitted-once: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("reasoning-omitted-once: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8e44c9b7-3746-443c-8475-9ea708c52da9" testId="15c19648-7289-b680-db53-cc20a7b71d96" testName="StreamCaseMatchesTheReference(conflicting-mode)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4000587" startTime="2026-12-26T07:39:17.1044370+00:00" endTime="2026-12-26T07:39:17.5044957+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8e44c9b7-3746-443c-8475-9ea708c52da9">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because conflicting-mode: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("conflicting-mode: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5f97d527-3fc3-45cc-8e36-6620f1880bd5" testId="abbb402c-2045-908c-50a2-383c245fbe21" testName="StreamCaseMatchesTheReference(model-drift)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4229538" startTime="2026-12-26T07:39:17.0811067+00:00" endTime="2026-12-26T07:39:17.5040605+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5f97d527-3fc3-45cc-8e36-6620f1880bd5">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because model-drift: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("model-drift: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8cd9cd48-41af-40c0-9b04-b886811659e6" testId="3477a720-8afe-8e4e-2446-12cfd906f36e" testName="StreamCaseMatchesTheReference(stream-request-with-message-chunk)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4230631" startTime="2026-12-26T07:39:17.0812459+00:00" endTime="2026-12-26T07:39:17.5043090+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8cd9cd48-41af-40c0-9b04-b886811659e6">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because stream-request-with-message-chunk: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("stream-request-with-message-chunk: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4aa95431-debd-4c50-a79c-3fbc099756f0" testId="1efc668e-2ca3-f7ba-9be8-bf4d803e59a1" testName="StreamCaseMatchesTheReference(tool-choice-violation-at-close)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4232209" startTime="2026-12-26T07:39:17.0812950+00:00" endTime="2026-12-26T07:39:17.5045159+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4aa95431-debd-4c50-a79c-3fbc099756f0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-choice-violation-at-close: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"required","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"required","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("tool-choice-violation-at-close: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"required","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"required","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4566f97e-ae37-4862-9427-4befe84e4507" testId="e6737db3-a855-cb0e-93e4-8eb4d4dc938f" testName="StreamCaseMatchesTheReference(tool-parallel)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4041553" startTime="2026-12-26T07:39:17.1003043+00:00" endTime="2026-12-26T07:39:17.5044596+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4566f97e-ae37-4862-9427-4befe84e4507">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-parallel: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}},{"type":"function","name":"other","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."},{"type":"function","name":"other","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("tool-parallel: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}},{"type":"function","name":"other","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."},{"type":"function","name":"other","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="84fef9a5-2c7e-4dfc-942b-36b90ce8764d" testId="c4fc8b49-9575-60a4-fa00-34dc0dda1d00" testName="StreamCaseMatchesTheReference(empty-data-chunk)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4014704" startTime="2026-12-26T07:39:17.1026581+00:00" endTime="2026-12-26T07:39:17.5041285+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="84fef9a5-2c7e-4dfc-942b-36b90ce8764d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because empty-data-chunk: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("empty-data-chunk: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="dc5cc61f-f2c5-435c-a367-c03cec096ce9" testId="255cf467-e955-8ed3-c2b3-8cbf70470e23" testName="StreamCaseMatchesTheReference(choices-empty-before-finish)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4227224" startTime="2026-12-26T07:39:17.0812932+00:00" endTime="2026-12-26T07:39:17.5040156+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dc5cc61f-f2c5-435c-a367-c03cec096ce9">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because choices-empty-before-finish: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("choices-empty-before-finish: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2c1aa275-cf12-4a09-9a1b-222a2d5e294c" testId="f570568e-6e68-89c4-478d-2f9518ea099d" testName="StreamCaseMatchesTheReference(eof-before-finish)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4006168" startTime="2026-12-26T07:39:17.1034686+00:00" endTime="2026-12-26T07:39:17.5040854+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2c1aa275-cf12-4a09-9a1b-222a2d5e294c">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because eof-before-finish: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("eof-before-finish: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="27a75340-efef-48ed-a8cc-c62b0ec3c160" testId="2f2473d3-b62f-3317-f749-57ec49df7dbe" testName="StreamCaseMatchesTheReference(tool-custom-input-delta-done)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4231310" startTime="2026-12-26T07:39:17.0812105+00:00" endTime="2026-12-26T07:39:17.5043415+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="27a75340-efef-48ed-a8cc-c62b0ec3c160">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-custom-input-delta-done: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"custom","name":"write_note","description":"Write a note."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"custom","name":"write_note","description":"Write a note."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("tool-custom-input-delta-done: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"custom","name":"write_note","description":"Write a note."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"custom","name":"write_note","description":"Write a note."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5cbc69e7-45f3-4a59-979c-78cad4b33bf8" testId="8e7b0306-382b-176d-75ff-ad346adfa4d2" testName="StreamCaseMatchesTheReference(text-delta)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4226445" startTime="2026-12-26T07:39:17.0813701+00:00" endTime="2026-12-26T07:39:17.5040146+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5cbc69e7-45f3-4a59-979c-78cad4b33bf8">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because text-delta: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("text-delta: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9d65fba5-5898-435f-be2e-a4c2737e2ddc" testId="7fed2fcd-904d-a64c-888a-a351c2af0289" testName="StreamCaseMatchesTheReference(conflicting-upstream-tool-call-stream)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4010985" startTime="2026-12-26T07:39:17.1030108+00:00" endTime="2026-12-26T07:39:17.5041093+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9d65fba5-5898-435f-be2e-a4c2737e2ddc">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because conflicting-upstream-tool-call-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("conflicting-upstream-tool-call-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9d54160a-fd91-4886-b28c-a6f9480d7dc0" testId="d90f9bcd-16c9-3f59-e1d2-f37392cede5b" testName="StreamCaseMatchesTheReference(tool-function-args-delta-done)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4228479" startTime="2026-12-26T07:39:17.0813529+00:00" endTime="2026-12-26T07:39:17.5042008+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9d54160a-fd91-4886-b28c-a6f9480d7dc0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-function-args-delta-done: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("tool-function-args-delta-done: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0c4f9aa9-ea41-4f9c-bbce-164b6db300e4" testId="637a2d6c-550b-4ec8-550f-99f57b307d6b" testName="StreamCaseMatchesTheReference(invalid-upstream-tool-call-stream)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4046345" startTime="2026-12-26T07:39:17.0997951+00:00" endTime="2026-12-26T07:39:17.5044296+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0c4f9aa9-ea41-4f9c-bbce-164b6db300e4">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-tool-call-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("invalid-upstream-tool-call-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8e67633b-1a4a-42c4-8e38-50b3bff9a8d6" testId="e6be3d51-231e-90e2-1641-a08060599bc4" testName="StreamCaseMatchesTheReference(tool-lane-buffers-args-until-id-name)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4060322" startTime="2026-12-26T07:39:17.0982878+00:00" endTime="2026-12-26T07:39:17.5043200+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8e67633b-1a4a-42c4-8e38-50b3bff9a8d6">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-lane-buffers-args-until-id-name: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("tool-lane-buffers-args-until-id-name: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e0a021c6-b940-43db-9e08-94ef9130f89f" testId="b0c7fc68-16c9-1821-d4fb-8265b44574e4" testName="StreamCaseMatchesTheReference(sequence-number-monotonic)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4226870" startTime="2026-12-26T07:39:17.0813484+00:00" endTime="2026-12-26T07:39:17.5040354+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e0a021c6-b940-43db-9e08-94ef9130f89f">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because sequence-number-monotonic: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("sequence-number-monotonic: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="34809e57-c2b6-4873-9f45-828af06170ea" testId="17eedbce-fc08-b841-ddf9-82447e31a959" testName="StreamCaseMatchesTheReference(invalid-upstream-delta)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0060362" startTime="2026-12-26T07:39:17.5707524+00:00" endTime="2026-12-26T07:39:17.5767886+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="34809e57-c2b6-4873-9f45-828af06170ea">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-delta: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("invalid-upstream-delta: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="923e5433-f80c-466d-b5c3-c91d7a06150a" testId="c27d4d80-1eeb-e725-5a96-5dfcbe6de878" testName="StreamCaseMatchesTheReference(invalid-tool-arguments-at-close)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0061158" startTime="2026-12-26T07:39:17.5706728+00:00" endTime="2026-12-26T07:39:17.5767886+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="923e5433-f80c-466d-b5c3-c91d7a06150a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-tool-arguments-at-close: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("invalid-tool-arguments-at-close: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="99c4b161-a9cf-43b2-8269-627a918b629a" testId="0bcb5e9b-24a2-a14d-9317-6c6a72dbd5d0" testName="StreamCaseMatchesTheReference(first-chunk-created-in-progress)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0063273" startTime="2026-12-26T07:39:17.5706763+00:00" endTime="2026-12-26T07:39:17.5770036+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="99c4b161-a9cf-43b2-8269-627a918b629a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because first-chunk-created-in-progress: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("first-chunk-created-in-progress: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="03779ef8-a00f-490d-82d1-f7fd24eec84c" testId="6870818f-e9ac-ff8c-fc8f-15f9b20d08d1" testName="StreamCaseMatchesTheReference(error-frame-sanitized)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0062783" startTime="2026-12-26T07:39:17.5706533+00:00" endTime="2026-12-26T07:39:17.5769316+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="03779ef8-a00f-490d-82d1-f7fd24eec84c">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because error-frame-sanitized: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("error-frame-sanitized: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f83f5a61-1af0-44f0-8eae-9fd8603782bb" testId="e4138837-a9fc-c368-53fe-b43bd3b4de35" testName="StreamCaseMatchesTheReference(invalid-phase)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0064182" startTime="2026-12-26T07:39:17.5707928+00:00" endTime="2026-12-26T07:39:17.5772110+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f83f5a61-1af0-44f0-8eae-9fd8603782bb">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-phase: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("invalid-phase: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="043fc087-cf76-4d63-9b0d-8ac715719c9e" testId="9c5ba6f1-5f94-1c49-4fce-e47bbde66836" testName="StreamCaseMatchesTheReference(invalid-finish-reason-stream)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0065279" startTime="2026-12-26T07:39:17.5706679+00:00" endTime="2026-12-26T07:39:17.5771958+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="043fc087-cf76-4d63-9b0d-8ac715719c9e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-finish-reason-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("invalid-finish-reason-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b1f5d9e3-8052-4ad1-ae7c-3d9f6f0ea106" testId="427653f8-7de7-2853-0a9b-8b008daadc36" testName="StreamCaseMatchesTheReference(finish-content-filter-incomplete-stream)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0066486" startTime="2026-12-26T07:39:17.5710013+00:00" endTime="2026-12-26T07:39:17.5776499+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b1f5d9e3-8052-4ad1-ae7c-3d9f6f0ea106">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because finish-content-filter-incomplete-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("finish-content-filter-incomplete-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c91c3b18-16c2-4cdf-8c28-a53e1f503655" testId="d7840d10-2844-66c9-729d-98708537a435" testName="StreamCaseMatchesTheReference(usage-only-tail)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0067329" startTime="2026-12-26T07:39:17.5710757+00:00" endTime="2026-12-26T07:39:17.5778086+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c91c3b18-16c2-4cdf-8c28-a53e1f503655">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because usage-only-tail: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("usage-only-tail: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="21098d15-b6b6-4c68-aa93-99eb664c7f49" testId="c41ed1c3-1649-4da8-5f80-7ae39bacf509" testName="StreamCaseMatchesTheReference(index-nonzero)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0079587" startTime="2026-12-26T07:39:17.5712514+00:00" endTime="2026-12-26T07:39:17.5792101+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="21098d15-b6b6-4c68-aa93-99eb664c7f49">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because index-nonzero: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("index-nonzero: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="53dabcc7-57c9-4350-bc69-a68773876479" testId="df72e19b-1f64-fcab-658a-c377eb52de09" testName="StreamCaseMatchesTheReference(finish-length-incomplete-stream)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0101976" startTime="2026-12-26T07:39:17.5706679+00:00" endTime="2026-12-26T07:39:17.5808655+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="53dabcc7-57c9-4350-bc69-a68773876479">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because finish-length-incomplete-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("finish-length-incomplete-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8a4a31ae-52dc-4cba-b8d3-740c1330f315" testId="c821396e-e58b-7304-2b41-bbe9b795cfc3" testName="StreamCaseMatchesTheReference(failed-finish)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0116441" startTime="2026-12-26T07:39:17.5706532+00:00" endTime="2026-12-26T07:39:17.5822973+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8a4a31ae-52dc-4cba-b8d3-740c1330f315">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because failed-finish: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("failed-finish: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4d447e63-0b5e-423a-ac5d-e57d9fb71f96" testId="bcc35e6e-a2ef-18dc-f9bc-2eab00a24c65" testName="StreamCaseMatchesTheReference(invalid-upstream-content-stream)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0120246" startTime="2026-12-26T07:39:17.5706727+00:00" endTime="2026-12-26T07:39:17.5826973+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4d447e63-0b5e-423a-ac5d-e57d9fb71f96">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-content-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("invalid-upstream-content-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b2cca24f-1061-4192-ac79-63bcf97644bd" testId="73b65343-9033-b73d-df07-31ff222ac7f3" testName="StreamCaseMatchesTheReference(unsupported-upstream-content-stream)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0114983" startTime="2026-12-26T07:39:17.5714561+00:00" endTime="2026-12-26T07:39:17.5829544+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b2cca24f-1061-4192-ac79-63bcf97644bd">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because unsupported-upstream-content-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("unsupported-upstream-content-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9994b132-50ff-4275-970f-29e128671fc7" testId="5af22821-b0cf-9b36-3b34-aa123c757873" testName="StreamCaseMatchesTheReference(invalid-upstream-refusal-stream)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0127930" startTime="2026-12-26T07:39:17.5709698+00:00" endTime="2026-12-26T07:39:17.5837628+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9994b132-50ff-4275-970f-29e128671fc7">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because invalid-upstream-refusal-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("invalid-upstream-refusal-stream: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3c63399a-27ee-4ea6-b3aa-835a6d7fb856" testId="eb37a09d-56b9-f0d7-d36d-6a808850e41a" testName="StreamCaseMatchesTheReference(tool-lane-limit)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5971609" startTime="2026-12-26T07:39:17.0987137+00:00" endTime="2026-12-26T07:39:17.6958746+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c63399a-27ee-4ea6-b3aa-835a6d7fb856">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because tool-lane-limit: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+but found False
+
+at Assert.That(equal).IsTrue().Because("tool-lane-limit: event 1 response.in_progress
+actual {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","description":"Look a fixture up.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null},"sequence_number":0}
+expected {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesToChatStreamTests.AssertSameJsonEvents(String caseName, List`1 expected, List`1 actual) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 90
+   at Ghcp.CodecTests.ResponsesToChatStreamTests.StreamCaseMatchesTheReference(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesToChatStreamTests.cs:line 64
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="StreamCaseMatchesTheReference(invalid-upstream-tool-calls-stream)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="e5cb93ab-b047-80ad-cfcf-c440279af0dc">
+      <Execution id="1de89037-0502-4407-862b-957cd78ceab6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(live-reasoning-issue-once)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="d078c85a-88c1-e232-4576-855eedf6c935">
+      <Execution id="5363b13e-72e7-4f84-a227-9cc3dd0cc8b8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(conflicting-finish-reasons)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="e4500aef-e4d6-ecef-e0ed-7e2cb40147f7">
+      <Execution id="01fe4772-28a0-4394-855c-e137cc43a821" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(chunk-not-object)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="329e4152-4ef9-8b9e-4b9c-b0752fb57bb4">
+      <Execution id="21b9110b-cb3f-44eb-b0c6-c3f3ab1dad90" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(done-terminal)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="179f41f4-6096-4ed6-683f-7b6466dfcfe7">
+      <Execution id="8421a6a7-76df-49fa-900b-8ce5e25377eb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(phase-commentary)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="45805d09-5320-09c5-8d3a-60b335c230c2">
+      <Execution id="640f1b5a-e8f2-4b63-a704-7a73675364d0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(output-char-limit)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="bc568338-9a5d-b128-75de-1395fff72fd8">
+      <Execution id="81870295-b81a-4d68-97ba-1532dc8edd28" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(text-done-only)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="ed8b2982-eb4a-378a-39c0-9800efbf8ab6">
+      <Execution id="a8ca3435-65d9-4ee2-860b-33aaff621ffc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(error-frame-clean)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="e2288812-3e27-0719-358c-15a7544863ca">
+      <Execution id="48fe5a8c-9f47-4ac4-9e06-7d3838ffd557" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(text-multiple-deltas)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="c8f0ad31-aef5-7ad7-994d-7890fdb6101a">
+      <Execution id="fcc7db2b-a815-4b80-9516-14963e6e5eca" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(refusal-delta)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="5b65985f-f5e5-1430-9695-ae54accaa1cf">
+      <Execution id="ba47181b-476d-4df3-9ad6-cb3e30f43937" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(multiple-choices)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="9bc85fc1-33e7-f13a-4c17-c1c88489af2c">
+      <Execution id="44bf03b5-7881-4ef5-9dd1-f445a702c3e3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(missing-choices)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="387ba273-7319-1d00-1918-c2e517afc67e">
+      <Execution id="eab4eaae-ae62-4c39-bc8b-186a913e301a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(malformed-json-chunk)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="d393727b-cbc3-0f2e-ef28-bbe86f15004d">
+      <Execution id="af3d983c-af71-4483-b46a-876d4e0e5cf7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(parallel-violation-at-close)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="52ea174f-e194-caaf-c1fb-7de7fc69befc">
+      <Execution id="eb0c1bdb-d911-4158-adc8-cd78c6db3d34" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(reasoning-omitted-once)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="57574975-a1c7-fe0a-f0ef-1196186dd10c">
+      <Execution id="7e042dff-e6a6-49fd-9913-78c541ee6053" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(conflicting-mode)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="15c19648-7289-b680-db53-cc20a7b71d96">
+      <Execution id="8e44c9b7-3746-443c-8475-9ea708c52da9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(model-drift)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="abbb402c-2045-908c-50a2-383c245fbe21">
+      <Execution id="5f97d527-3fc3-45cc-8e36-6620f1880bd5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(stream-request-with-message-chunk)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="3477a720-8afe-8e4e-2446-12cfd906f36e">
+      <Execution id="8cd9cd48-41af-40c0-9b04-b886811659e6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(tool-choice-violation-at-close)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="1efc668e-2ca3-f7ba-9be8-bf4d803e59a1">
+      <Execution id="4aa95431-debd-4c50-a79c-3fbc099756f0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(tool-parallel)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="e6737db3-a855-cb0e-93e4-8eb4d4dc938f">
+      <Execution id="4566f97e-ae37-4862-9427-4befe84e4507" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(empty-data-chunk)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="c4fc8b49-9575-60a4-fa00-34dc0dda1d00">
+      <Execution id="84fef9a5-2c7e-4dfc-942b-36b90ce8764d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(choices-empty-before-finish)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="255cf467-e955-8ed3-c2b3-8cbf70470e23">
+      <Execution id="dc5cc61f-f2c5-435c-a367-c03cec096ce9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(eof-before-finish)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="f570568e-6e68-89c4-478d-2f9518ea099d">
+      <Execution id="2c1aa275-cf12-4a09-9a1b-222a2d5e294c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(tool-custom-input-delta-done)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="2f2473d3-b62f-3317-f749-57ec49df7dbe">
+      <Execution id="27a75340-efef-48ed-a8cc-c62b0ec3c160" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(text-delta)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="8e7b0306-382b-176d-75ff-ad346adfa4d2">
+      <Execution id="5cbc69e7-45f3-4a59-979c-78cad4b33bf8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(conflicting-upstream-tool-call-stream)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="7fed2fcd-904d-a64c-888a-a351c2af0289">
+      <Execution id="9d65fba5-5898-435f-be2e-a4c2737e2ddc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(tool-function-args-delta-done)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="d90f9bcd-16c9-3f59-e1d2-f37392cede5b">
+      <Execution id="9d54160a-fd91-4886-b28c-a6f9480d7dc0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(invalid-upstream-tool-call-stream)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="637a2d6c-550b-4ec8-550f-99f57b307d6b">
+      <Execution id="0c4f9aa9-ea41-4f9c-bbce-164b6db300e4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(tool-lane-buffers-args-until-id-name)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="e6be3d51-231e-90e2-1641-a08060599bc4">
+      <Execution id="8e67633b-1a4a-42c4-8e38-50b3bff9a8d6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(sequence-number-monotonic)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="b0c7fc68-16c9-1821-d4fb-8265b44574e4">
+      <Execution id="e0a021c6-b940-43db-9e08-94ef9130f89f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(invalid-upstream-delta)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="17eedbce-fc08-b841-ddf9-82447e31a959">
+      <Execution id="34809e57-c2b6-4873-9f45-828af06170ea" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(invalid-tool-arguments-at-close)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="c27d4d80-1eeb-e725-5a96-5dfcbe6de878">
+      <Execution id="923e5433-f80c-466d-b5c3-c91d7a06150a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(first-chunk-created-in-progress)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="0bcb5e9b-24a2-a14d-9317-6c6a72dbd5d0">
+      <Execution id="99c4b161-a9cf-43b2-8269-627a918b629a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(error-frame-sanitized)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="6870818f-e9ac-ff8c-fc8f-15f9b20d08d1">
+      <Execution id="03779ef8-a00f-490d-82d1-f7fd24eec84c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(invalid-phase)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="e4138837-a9fc-c368-53fe-b43bd3b4de35">
+      <Execution id="f83f5a61-1af0-44f0-8eae-9fd8603782bb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(invalid-finish-reason-stream)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="9c5ba6f1-5f94-1c49-4fce-e47bbde66836">
+      <Execution id="043fc087-cf76-4d63-9b0d-8ac715719c9e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(finish-content-filter-incomplete-stream)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="427653f8-7de7-2853-0a9b-8b008daadc36">
+      <Execution id="b1f5d9e3-8052-4ad1-ae7c-3d9f6f0ea106" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(usage-only-tail)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="d7840d10-2844-66c9-729d-98708537a435">
+      <Execution id="c91c3b18-16c2-4cdf-8c28-a53e1f503655" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(index-nonzero)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="c41ed1c3-1649-4da8-5f80-7ae39bacf509">
+      <Execution id="21098d15-b6b6-4c68-aa93-99eb664c7f49" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(finish-length-incomplete-stream)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="df72e19b-1f64-fcab-658a-c377eb52de09">
+      <Execution id="53dabcc7-57c9-4350-bc69-a68773876479" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(failed-finish)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="c821396e-e58b-7304-2b41-bbe9b795cfc3">
+      <Execution id="8a4a31ae-52dc-4cba-b8d3-740c1330f315" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(invalid-upstream-content-stream)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="bcc35e6e-a2ef-18dc-f9bc-2eab00a24c65">
+      <Execution id="4d447e63-0b5e-423a-ac5d-e57d9fb71f96" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(unsupported-upstream-content-stream)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="73b65343-9033-b73d-df07-31ff222ac7f3">
+      <Execution id="b2cca24f-1061-4192-ac79-63bcf97644bd" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(invalid-upstream-refusal-stream)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="5af22821-b0cf-9b36-3b34-aa123c757873">
+      <Execution id="9994b132-50ff-4275-970f-29e128671fc7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+    <UnitTest name="StreamCaseMatchesTheReference(tool-lane-limit)" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="eb37a09d-56b9-f0d7-d36d-6a808850e41a">
+      <Execution id="3c63399a-27ee-4ea6-b3aa-835a6d7fb856" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesToChatStreamTests" name="StreamCaseMatchesTheReference" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="e5cb93ab-b047-80ad-cfcf-c440279af0dc" executionId="1de89037-0502-4407-862b-957cd78ceab6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d078c85a-88c1-e232-4576-855eedf6c935" executionId="5363b13e-72e7-4f84-a227-9cc3dd0cc8b8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e4500aef-e4d6-ecef-e0ed-7e2cb40147f7" executionId="01fe4772-28a0-4394-855c-e137cc43a821" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="329e4152-4ef9-8b9e-4b9c-b0752fb57bb4" executionId="21b9110b-cb3f-44eb-b0c6-c3f3ab1dad90" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="179f41f4-6096-4ed6-683f-7b6466dfcfe7" executionId="8421a6a7-76df-49fa-900b-8ce5e25377eb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="45805d09-5320-09c5-8d3a-60b335c230c2" executionId="640f1b5a-e8f2-4b63-a704-7a73675364d0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bc568338-9a5d-b128-75de-1395fff72fd8" executionId="81870295-b81a-4d68-97ba-1532dc8edd28" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ed8b2982-eb4a-378a-39c0-9800efbf8ab6" executionId="a8ca3435-65d9-4ee2-860b-33aaff621ffc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e2288812-3e27-0719-358c-15a7544863ca" executionId="48fe5a8c-9f47-4ac4-9e06-7d3838ffd557" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c8f0ad31-aef5-7ad7-994d-7890fdb6101a" executionId="fcc7db2b-a815-4b80-9516-14963e6e5eca" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5b65985f-f5e5-1430-9695-ae54accaa1cf" executionId="ba47181b-476d-4df3-9ad6-cb3e30f43937" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9bc85fc1-33e7-f13a-4c17-c1c88489af2c" executionId="44bf03b5-7881-4ef5-9dd1-f445a702c3e3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="387ba273-7319-1d00-1918-c2e517afc67e" executionId="eab4eaae-ae62-4c39-bc8b-186a913e301a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d393727b-cbc3-0f2e-ef28-bbe86f15004d" executionId="af3d983c-af71-4483-b46a-876d4e0e5cf7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="52ea174f-e194-caaf-c1fb-7de7fc69befc" executionId="eb0c1bdb-d911-4158-adc8-cd78c6db3d34" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="57574975-a1c7-fe0a-f0ef-1196186dd10c" executionId="7e042dff-e6a6-49fd-9913-78c541ee6053" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="15c19648-7289-b680-db53-cc20a7b71d96" executionId="8e44c9b7-3746-443c-8475-9ea708c52da9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="abbb402c-2045-908c-50a2-383c245fbe21" executionId="5f97d527-3fc3-45cc-8e36-6620f1880bd5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3477a720-8afe-8e4e-2446-12cfd906f36e" executionId="8cd9cd48-41af-40c0-9b04-b886811659e6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1efc668e-2ca3-f7ba-9be8-bf4d803e59a1" executionId="4aa95431-debd-4c50-a79c-3fbc099756f0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e6737db3-a855-cb0e-93e4-8eb4d4dc938f" executionId="4566f97e-ae37-4862-9427-4befe84e4507" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c4fc8b49-9575-60a4-fa00-34dc0dda1d00" executionId="84fef9a5-2c7e-4dfc-942b-36b90ce8764d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="255cf467-e955-8ed3-c2b3-8cbf70470e23" executionId="dc5cc61f-f2c5-435c-a367-c03cec096ce9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f570568e-6e68-89c4-478d-2f9518ea099d" executionId="2c1aa275-cf12-4a09-9a1b-222a2d5e294c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2f2473d3-b62f-3317-f749-57ec49df7dbe" executionId="27a75340-efef-48ed-a8cc-c62b0ec3c160" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8e7b0306-382b-176d-75ff-ad346adfa4d2" executionId="5cbc69e7-45f3-4a59-979c-78cad4b33bf8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7fed2fcd-904d-a64c-888a-a351c2af0289" executionId="9d65fba5-5898-435f-be2e-a4c2737e2ddc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d90f9bcd-16c9-3f59-e1d2-f37392cede5b" executionId="9d54160a-fd91-4886-b28c-a6f9480d7dc0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="637a2d6c-550b-4ec8-550f-99f57b307d6b" executionId="0c4f9aa9-ea41-4f9c-bbce-164b6db300e4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e6be3d51-231e-90e2-1641-a08060599bc4" executionId="8e67633b-1a4a-42c4-8e38-50b3bff9a8d6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b0c7fc68-16c9-1821-d4fb-8265b44574e4" executionId="e0a021c6-b940-43db-9e08-94ef9130f89f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="17eedbce-fc08-b841-ddf9-82447e31a959" executionId="34809e57-c2b6-4873-9f45-828af06170ea" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c27d4d80-1eeb-e725-5a96-5dfcbe6de878" executionId="923e5433-f80c-466d-b5c3-c91d7a06150a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0bcb5e9b-24a2-a14d-9317-6c6a72dbd5d0" executionId="99c4b161-a9cf-43b2-8269-627a918b629a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6870818f-e9ac-ff8c-fc8f-15f9b20d08d1" executionId="03779ef8-a00f-490d-82d1-f7fd24eec84c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e4138837-a9fc-c368-53fe-b43bd3b4de35" executionId="f83f5a61-1af0-44f0-8eae-9fd8603782bb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9c5ba6f1-5f94-1c49-4fce-e47bbde66836" executionId="043fc087-cf76-4d63-9b0d-8ac715719c9e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="427653f8-7de7-2853-0a9b-8b008daadc36" executionId="b1f5d9e3-8052-4ad1-ae7c-3d9f6f0ea106" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d7840d10-2844-66c9-729d-98708537a435" executionId="c91c3b18-16c2-4cdf-8c28-a53e1f503655" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c41ed1c3-1649-4da8-5f80-7ae39bacf509" executionId="21098d15-b6b6-4c68-aa93-99eb664c7f49" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="df72e19b-1f64-fcab-658a-c377eb52de09" executionId="53dabcc7-57c9-4350-bc69-a68773876479" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c821396e-e58b-7304-2b41-bbe9b795cfc3" executionId="8a4a31ae-52dc-4cba-b8d3-740c1330f315" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bcc35e6e-a2ef-18dc-f9bc-2eab00a24c65" executionId="4d447e63-0b5e-423a-ac5d-e57d9fb71f96" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="73b65343-9033-b73d-df07-31ff222ac7f3" executionId="b2cca24f-1061-4192-ac79-63bcf97644bd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5af22821-b0cf-9b36-3b34-aa123c757873" executionId="9994b132-50ff-4275-970f-29e128671fc7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="eb37a09d-56b9-f0d7-d36d-6a808850e41a" executionId="3c63399a-27ee-4ea6-b3aa-835a6d7fb856" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="46" executed="46" passed="0" failed="46" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T07:39:18.21666">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

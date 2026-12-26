@@ -1,0 +1,14 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "prompt": {
+    "id": "pmpt_fixture"
+  }
+}

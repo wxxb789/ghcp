@@ -27,7 +27,7 @@ public sealed class ErrorDialectTests
         yield return ("approval-rejected", ProxyErrorKind.ApprovalRejected, 403, "forbidden");
         yield return ("timeout", ProxyErrorKind.Timeout, 504, "timeout_error");
         yield return ("translation-failure-request", ProxyErrorKind.TranslationFailure, 400, "translation_error");
-        yield return ("translation-failure-response", ProxyErrorKind.TranslationFailure, 502, "error");
+        yield return ("translation-failure-response", ProxyErrorKind.TranslationFailure, 502, "translation_error");
         yield return ("upstream-429", ProxyErrorKind.UpstreamError, 429, "rate_limit_error");
         yield return ("upstream-529", ProxyErrorKind.UpstreamError, 529, "overloaded_error");
         yield return ("upstream-other", ProxyErrorKind.UpstreamError, 500, "upstream_error");

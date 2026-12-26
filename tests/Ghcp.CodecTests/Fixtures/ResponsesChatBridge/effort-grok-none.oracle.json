@@ -1,0 +1,11 @@
+{
+  "model": "grok-4.5",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [],
+  "reasoning_effort": "low"
+}

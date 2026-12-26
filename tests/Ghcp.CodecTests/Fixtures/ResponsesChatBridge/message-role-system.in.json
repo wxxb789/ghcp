@@ -1,0 +1,11 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "system",
+      "content": "sys"
+    }
+  ]
+}

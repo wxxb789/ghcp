@@ -6,4 +6,5 @@ public enum ConversationRole
     Assistant,
     Tool,
     System,
+    Developer,
 }

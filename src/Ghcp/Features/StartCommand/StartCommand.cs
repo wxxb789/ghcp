@@ -356,6 +356,7 @@ public static class StartCommand
             Wait = options.Wait.Value,
             Manual = options.Manual.Value,
             UseFunctionApplyPatch = options.File.EffectiveUseFunctionApplyPatch,
+            ResponsesChatCompletionsFallback = options.File.EffectiveResponsesChatCompletionsFallback,
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,

@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_namespace",
+  "param": null,
+  "message": "Tool output call_1 used a different namespace than its call."
+}

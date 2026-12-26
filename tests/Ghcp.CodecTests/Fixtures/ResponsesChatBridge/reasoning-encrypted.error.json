@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_encrypted_reasoning",
+  "param": null,
+  "message": "input[0].encrypted_content cannot be decrypted or replayed through Chat."
+}

@@ -1,0 +1,21 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "type": "custom",
+      "name": "apply_patch",
+      "description": "Write a note."
+    }
+  ],
+  "tool_choice": {
+    "type": "apply_patch"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "system",
+      "content": "Lead.",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_tokens": 32000,
+  "tools": []
+}
