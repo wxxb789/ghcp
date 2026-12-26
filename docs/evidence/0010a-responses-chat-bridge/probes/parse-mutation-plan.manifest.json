@@ -5,11 +5,11 @@
   "inputs": [
     {
       "path": "goals/0010a-responses-chat-bridge.md",
-      "sha256": "3e13c0727c30cb46bd0ae112071215fb85c743bcc68137c260dc775acc33cc0c"
+      "sha256": "9e1001190ecbd8ff25c8f513e652c4aff5f8939d0e9f149745fa11477b8e4370"
     },
     {
       "path": "docs/evidence/0010a-responses-chat-bridge.md",
-      "sha256": "1886a3e28c7633dae3e666d57b64e2343c57709132d1a424ca0aa970612d1bbb"
+      "sha256": "eb8666a5da0bc879b99ab916b5f60e2d2c5f1a64e98dcba337db31160e9d04db"
     }
   ],
   "files": [

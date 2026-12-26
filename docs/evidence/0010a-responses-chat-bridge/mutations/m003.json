@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "commit": "0899291907ccd697da92bc3a9f8ec471c7bebe0d",
+  "commit": "be813410164774c4852c105d72597020a0cd9aa8",
   "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj --output detailed --treenode-filter \"/*/*/BridgeSelectionConfigTests/*\" --report-trx --report-trx-filename m003.red.trx --results-directory docs/evidence/0010a-responses-chat-bridge/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs",

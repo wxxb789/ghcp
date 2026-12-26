@@ -1,6 +1,6 @@
 # 0010a - Responses client to Copilot Chat: the Responses -> Chat create bridge
 
-Status: Ready (2026-12-26, contract lane r3 fix after review r3; split from 0010 at `72de82de` after review r1).
+Status: Done (PR #39, 2026-12-26; contract lane r3 fix after review r3; split from 0010 at `72de82de` after review r1).
 The Size section is re-costed to **21.25 h** against the 0009 yardstick (over the 12 h rule); the owner granted the
 scoped 12 h waiver for 0010a as one contract at 21.25 h on 2026-12-26 (0009 N6 precedent; recorded in Size).
 
