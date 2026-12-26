@@ -6,14 +6,12 @@ using System.Text.Json.Nodes;
 using Ghcp.Features.AccountRegistry;
 using Ghcp.MockUpstream;
 using Ghcp.Platform;
-
 namespace Ghcp.HostTests;
 
 [Timeout(10_000)]
 public sealed class AccountMigrationStartTests
 {
     private static readonly string[] MigratedHosts = ["127.0.0.1", "localhost", "default-account.localhost"];
-
     private const string RoutingDefault =
         "{\n"
         + "  \"keep\": true,\n"
@@ -25,14 +23,12 @@ public sealed class AccountMigrationStartTests
         + "    }\n"
         + "  }\n"
         + "}";
-
     private static Dictionary<string, string> MockBaseUrls(HostMockServer mock) =>
         new(StringComparer.Ordinal)
         {
             ["GHCP_GITHUB_BASE_URL"] = mock.Url,
             ["GHCP_GITHUB_API_BASE_URL"] = mock.Url,
         };
-
     private static string RoutingFor(bool keepBool, string keepValue, string account) =>
         "{\n"
         + $"  \"keep\": {keepValue},\n"
@@ -44,7 +40,6 @@ public sealed class AccountMigrationStartTests
         + "    }\n"
         + "  }\n"
         + "}";
-
     [Test]
     public async Task SingleAccountMigratesAndWritesAccountRouting(CancellationToken ct)
     {
@@ -58,14 +53,12 @@ public sealed class AccountMigrationStartTests
                 Path.Combine(home, "credentials.json"), ct);
             TestHostEnvironment environment =
                 AccountMigrationStartFixture.Environment(home, extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             await Assert.That(result.BoundUrl).IsNotNull();
             await Assert.That(result.BoundUrl!.StartsWith("http://localhost:", StringComparison.Ordinal)).IsTrue();
@@ -80,7 +73,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task PreservesOtherConfigKeysAndCredentialBytes(CancellationToken ct)
     {
@@ -96,14 +88,12 @@ public sealed class AccountMigrationStartTests
                 Path.Combine(home, "credentials.json"), ct);
             TestHostEnvironment environment =
                 AccountMigrationStartFixture.Environment(home, extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             const string expected =
                 "{\n"
@@ -127,7 +117,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task UsesActiveAccountNameAndCredentialGheDomain(CancellationToken ct)
     {
@@ -142,14 +131,12 @@ public sealed class AccountMigrationStartTests
                 """{"gheDomain":"not-a-ghe-domain"}""");
             TestHostEnvironment environment =
                 AccountMigrationStartFixture.Environment(home, extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             const string expected =
                 "{\n"
@@ -172,7 +159,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task DeviceFlowThenMigrationWritesDefaultRouting(CancellationToken ct)
     {
@@ -185,14 +171,12 @@ public sealed class AccountMigrationStartTests
                 home,
                 interactive: true,
                 extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             const string expected =
                 "{\n"
@@ -217,7 +201,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task MultiAccountWarnsAndStaysLegacy(CancellationToken ct)
     {
@@ -230,14 +213,12 @@ public sealed class AccountMigrationStartTests
             await HostStoreFixture.WriteOwnerOnlyConfigAsync(home, """{"keep":true}""");
             TestHostEnvironment environment =
                 AccountMigrationStartFixture.Environment(home, extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             await Assert.That(result.Error).Contains(
                 "ghcp: warning: " + LegacyAccountMigration.MultipleAccountsWarning);
@@ -250,7 +231,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task IncompatibleNameWarnsAndStaysLegacy(CancellationToken ct)
     {
@@ -265,14 +245,12 @@ public sealed class AccountMigrationStartTests
                 Path.Combine(home, "credentials.json"), ct);
             TestHostEnvironment environment =
                 AccountMigrationStartFixture.Environment(home, extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             await Assert.That(result.Error).Contains(
                 "ghcp: warning: " + LegacyAccountMigration.IncompatibleNameWarning);
@@ -287,7 +265,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task GithubTokenFlagSkipsMigrationWithWarning(CancellationToken ct)
     {
@@ -298,7 +275,6 @@ public sealed class AccountMigrationStartTests
             await HostStoreFixture.WriteOwnerOnlyConfigAsync(home, """{"keep":1}""");
             TestHostEnvironment environment =
                 AccountMigrationStartFixture.Environment(home, extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(
@@ -308,7 +284,6 @@ public sealed class AccountMigrationStartTests
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             await Assert.That(result.Error).Contains(
                 "ghcp: warning: " + LegacyAccountMigration.OverrideWarning);
@@ -321,7 +296,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task GithubTokenEnvSkipsMigrationWithWarning(CancellationToken ct)
     {
@@ -334,14 +308,12 @@ public sealed class AccountMigrationStartTests
             envVars["GHCP_GITHUB_TOKEN"] = MockCredentials.GitHubToken;
             TestHostEnvironment environment =
                 AccountMigrationStartFixture.Environment(home, extra: envVars);
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             await Assert.That(result.Error).Contains(
                 "ghcp: warning: " + LegacyAccountMigration.OverrideWarning);
@@ -353,7 +325,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task GheFlagSkipsMigrationWithWarningIncludingEmpty(CancellationToken ct)
     {
@@ -370,7 +341,6 @@ public sealed class AccountMigrationStartTests
                         environment,
                         whileBound: null,
                         ct);
-
                 await Assert.That(result.ExitCode).IsEqualTo(2);
                 await Assert.That(result.BoundUrl).IsNull();
                 await Assert.That(result.Error).Contains(
@@ -384,7 +354,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task EmptyOrWhitespaceGithubTokenDoesNotSkipMigration(CancellationToken ct)
     {
@@ -398,14 +367,12 @@ public sealed class AccountMigrationStartTests
             envVars["GHCP_GITHUB_TOKEN"] = "  ";
             TestHostEnvironment environment =
                 AccountMigrationStartFixture.Environment(home, extra: envVars);
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(token: "   "),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             await Assert.That(result.Error.Contains(LegacyAccountMigration.OverrideWarning, StringComparison.Ordinal))
                 .IsFalse();
@@ -416,7 +383,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task MigrationPersistenceFailureExitsOneAndRollsBack(CancellationToken ct)
     {
@@ -433,7 +399,6 @@ public sealed class AccountMigrationStartTests
             TestHostEnvironment environment = AccountMigrationStartFixture.Environment(
                 home,
                 extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
@@ -441,7 +406,6 @@ public sealed class AccountMigrationStartTests
                     whileBound: null,
                     ct,
                     storeOverride: store);
-
             await Assert.That(result.ExitCode).IsEqualTo(1);
             await Assert.That(result.BoundUrl).IsNull();
             await Assert.That(result.Error).Contains("ghcp: Could not enable named-account routing.");
@@ -456,7 +420,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task StartupRecoversUnfinishedJournalBeforeConfig(CancellationToken ct)
     {
@@ -470,18 +433,15 @@ public sealed class AccountMigrationStartTests
                 configContent: """{"keep":3}""",
                 credentialsExists: true,
                 credentialsContent: credentialsJson);
-
             TestHostEnvironment environment = AccountMigrationStartFixture.Environment(
                 home,
                 extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(0);
             await Assert.That(result.BoundUrl).IsNotNull();
             const string expected =
@@ -505,7 +465,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task RefusesLiveOwnerJournal(CancellationToken ct)
     {
@@ -522,14 +481,12 @@ public sealed class AccountMigrationStartTests
                 credentialsContent: null);
             byte[] journalBefore = await File.ReadAllBytesAsync(journalPath, ct);
             TestHostEnvironment environment = AccountMigrationStartFixture.Environment(home);
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct);
-
             await Assert.That(result.ExitCode).IsEqualTo(1);
             await Assert.That(result.BoundUrl).IsNull();
             await Assert.That(result.Error).Contains(
@@ -543,7 +500,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task RecoversDeadOwnerJournalThenMigrates(CancellationToken ct)
     {
@@ -560,15 +516,13 @@ public sealed class AccountMigrationStartTests
             TestHostEnvironment environment = AccountMigrationStartFixture.Environment(
                 home,
                 extra: MockBaseUrls(mock));
-
             AccountMigrationStartFixture.StartRunResult result =
                 await AccountMigrationStartFixture.StartAsync(
                     AccountMigrationStartFixture.LegacyOptions(),
                     environment,
                     whileBound: null,
                     ct,
-                    livenessOverride: new ExitedLiveness());
-
+                    livenessOverride: new AccountMigrationExitedLiveness());
             await Assert.That(result.ExitCode).IsEqualTo(0);
             await Assert.That(result.BoundUrl).IsNotNull();
             const string expected =
@@ -592,7 +546,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task MigratedSingleAccountServesLoopbackBaseDedicated(CancellationToken ct)
     {
@@ -605,7 +558,6 @@ public sealed class AccountMigrationStartTests
             TestHostEnvironment environment = AccountMigrationStartFixture.Environment(
                 home,
                 extra: MockBaseUrls(mock));
-
             await AccountMigrationStartFixture.StartAsync(
                 AccountMigrationStartFixture.LegacyOptions(),
                 environment,
@@ -621,7 +573,6 @@ public sealed class AccountMigrationStartTests
                         using HttpResponseMessage response = await client.SendAsync(request, ct);
                         await Assert.That((int)response.StatusCode).IsEqualTo(200).Because(host);
                     }
-
                     await Assert.That(mock.Control.GetPathCount(MockEndpointMap.ModelsPath)).IsGreaterThanOrEqualTo(1);
                     int modelsBeforeUnknown = mock.Control.GetPathCount(MockEndpointMap.ModelsPath);
                     using var unknownRequest = new HttpRequestMessage(HttpMethod.Get, url + "/models");
@@ -635,7 +586,6 @@ public sealed class AccountMigrationStartTests
                         .IsEqualTo(modelsBeforeUnknown);
                 },
                 ct);
-
             await Assert.That(AccountMigrationStartFixture.ReadConfig(home)).IsEqualTo(RoutingDefault);
         }
         finally
@@ -643,7 +593,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     [Test]
     public async Task RoutingPlusGheFlagIsRejectedWithGhcProxyMessage(CancellationToken ct)
     {
@@ -664,7 +613,6 @@ public sealed class AccountMigrationStartTests
                     error,
                     environment,
                     OutboundGuard.Configure);
-
                 await Assert.That(exit).IsEqualTo(1);
                 await Assert.That(error.ToString().ReplaceLineEndings("\n")).IsEqualTo(
                     "ghcp: --ghe-domain cannot be used with accountRouting; configure the tenant on each named credential.\n");
@@ -677,7 +625,6 @@ public sealed class AccountMigrationStartTests
             AccountMigrationStartFixture.DeleteDirectory(home);
         }
     }
-
     private static string CreateRawCredentials(string account, string token)
     {
         var accounts = new JsonObject
@@ -695,7 +642,6 @@ public sealed class AccountMigrationStartTests
         };
         return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
     }
-
     private static async Task WriteJournalAsync(
         string home,
         int version,
@@ -725,7 +671,6 @@ public sealed class AccountMigrationStartTests
                 ["token"] = ownerToken,
             };
         }
-
         root["config"] = configSnapshot;
         root["credentials"] = credentialsSnapshot;
         await File.WriteAllTextAsync(
@@ -733,18 +678,14 @@ public sealed class AccountMigrationStartTests
             root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
             CancellationToken.None);
     }
-
-    private sealed class ExitedLiveness : IProcessLiveness
+    private sealed class AccountMigrationExitedLiveness : IProcessLiveness
     {
         public ProcessLivenessResult Probe(int pid) => ProcessLivenessResult.Exited;
     }
-
     private sealed class FailingConfigStore(bool failFirstConfigWrite) : IOwnerOnlyFileStore
     {
         private bool _failed;
-
         public void EnsureDirectory(string directoryPath) => Directory.CreateDirectory(directoryPath);
-
         public async Task<byte[]?> ReadAllBytesAsync(
             string filePath,
             Action<string>? onRepairWarning,
@@ -752,7 +693,6 @@ public sealed class AccountMigrationStartTests
             File.Exists(filePath)
                 ? await File.ReadAllBytesAsync(filePath, cancellationToken)
                 : null;
-
         public async Task WriteAtomicallyAsync(
             string filePath,
             Func<Stream, CancellationToken, Task> writeContent,
@@ -765,17 +705,14 @@ public sealed class AccountMigrationStartTests
                 _failed = true;
                 throw new IOException("config write failed");
             }
-
             string? directory = Path.GetDirectoryName(filePath);
             if (!string.IsNullOrEmpty(directory))
             {
                 Directory.CreateDirectory(directory);
             }
-
             await using var stream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
             await writeContent(stream, cancellationToken);
         }
-
         public async Task<bool> TryWriteAtomicallyIfAbsentAsync(
             string filePath,
             Func<Stream, CancellationToken, Task> writeContent,
@@ -785,19 +722,16 @@ public sealed class AccountMigrationStartTests
             {
                 return false;
             }
-
             await using var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
             await writeContent(stream, cancellationToken);
             return true;
         }
-
         public Task DeleteIfExistsAsync(string filePath, CancellationToken cancellationToken)
         {
             if (File.Exists(filePath))
             {
                 File.Delete(filePath);
             }
-
             return Task.CompletedTask;
         }
     }

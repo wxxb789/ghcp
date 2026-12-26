@@ -344,7 +344,7 @@ public sealed class AccountManagementMutationTests
                 [Runtime(runtimeName)],
                 Paths,
                 Store,
-                new ExitedLiveness(),
+                new MutationExitedLiveness(),
                 configStore,
                 tokenStore);
             return new MigrationSetup(registry, table, configStore);
@@ -362,7 +362,7 @@ public sealed class AccountManagementMutationTests
         }
     }
 
-    private sealed class ExitedLiveness : IProcessLiveness
+    private sealed class MutationExitedLiveness : IProcessLiveness
     {
         public ProcessLivenessResult Probe(int pid) => ProcessLivenessResult.Exited;
     }

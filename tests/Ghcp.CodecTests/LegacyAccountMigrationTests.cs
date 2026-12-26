@@ -106,7 +106,7 @@ public sealed class LegacyAccountMigrationTests
                 table,
                 paths,
                 fileStore,
-                new ExitedLiveness(),
+                new LegacyMigrationExitedLiveness(),
                 configStore,
                 tokenStore,
                 warn: null,
@@ -178,7 +178,7 @@ public sealed class LegacyAccountMigrationTests
                     table,
                     paths,
                     fileStore,
-                    new ExitedLiveness(),
+                    new LegacyMigrationExitedLiveness(),
                     configStore,
                     tokenStore,
                     warn: null,
@@ -224,7 +224,7 @@ public sealed class LegacyAccountMigrationTests
         }
     }
 
-    private sealed class ExitedLiveness : IProcessLiveness
+    private sealed class LegacyMigrationExitedLiveness : IProcessLiveness
     {
         public ProcessLivenessResult Probe(int pid) => ProcessLivenessResult.Exited;
     }

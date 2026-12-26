@@ -151,7 +151,7 @@ public sealed class ConfigFileStoreTests
     public async Task UpdateExceptionLeavesFileUnchanged(CancellationToken ct)
     {
         using ConfigSandbox sandbox = ConfigSandbox.Text("""{"keep":true}""");
-        var logger = new RecordingLogger();
+        var logger = new ConfigFileStoreRecordingLogger();
         ConfigFileStore store = CreateStore(sandbox, out _, logger);
         byte[] before = await File.ReadAllBytesAsync(sandbox.ConfigPath, ct);
 
@@ -258,7 +258,7 @@ public sealed class ConfigFileStoreTests
     {
         using ConfigSandbox sandbox = ConfigSandbox.Text("""{"a":1}""");
         var failing = new UnreadableFileStore();
-        var logger = new RecordingLogger();
+        var logger = new ConfigFileStoreRecordingLogger();
         var store = new ConfigFileStore(
             sandbox.ConfigPath,
             failing,
@@ -371,7 +371,7 @@ public sealed class ConfigFileStoreTests
     {
         using ConfigSandbox sandbox = ConfigSandbox.Text("""{"keep":1}""");
         var failing = new FailingWriteFileStore();
-        var logger = new RecordingLogger();
+        var logger = new ConfigFileStoreRecordingLogger();
         var store = new ConfigFileStore(sandbox.ConfigPath, failing, _ => { }, logger);
         GhcpConfigFile beforeSnapshot = store.Current;
 
@@ -437,7 +437,7 @@ public sealed class ConfigFileStoreTests
     private static ConfigFileStore CreateStore(
         ConfigSandbox sandbox,
         out List<string> warnings,
-        RecordingLogger? logger = null)
+        ConfigFileStoreRecordingLogger? logger = null)
     {
         var collected = new List<string>();
         warnings = collected;
@@ -451,7 +451,7 @@ public sealed class ConfigFileStoreTests
     private static ConfigFileStore CreateStore(ConfigSandbox sandbox, GatedFileStore store) =>
         new(sandbox.ConfigPath, store, _ => { });
 
-    private sealed class RecordingLogger : ILogger
+    private sealed class ConfigFileStoreRecordingLogger : ILogger
     {
         public List<string> Messages { get; } = [];
 
