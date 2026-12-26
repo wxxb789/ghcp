@@ -1,0 +1,18 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a fixture.",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [],
+  "max_completion_tokens": 32000
+}

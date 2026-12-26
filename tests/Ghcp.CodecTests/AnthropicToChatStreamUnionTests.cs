@@ -29,6 +29,8 @@ public sealed class AnthropicToChatStreamUnionTests
                 ["message_delta", "message_stop"]),
             (nameof(ConversationStreamEvent.StreamFailedEvent), new ConversationStreamEvent.StreamFailedEvent(ProxyError.Internal("test")), ["error"]),
             (nameof(ConversationStreamEvent.KeepAliveEvent), new ConversationStreamEvent.KeepAliveEvent(), ["ping"]),
+            (nameof(ConversationStreamEvent.RefusalDeltaEvent), new ConversationStreamEvent.RefusalDeltaEvent(2, text), null),
+            (nameof(ConversationStreamEvent.PhaseChangedEvent), new ConversationStreamEvent.PhaseChangedEvent(text), null),
         };
 
         await AnthropicToChatUnionFixture.AssertCoverageAsync(nameof(ConversationStreamEvent), cases.Select(item => item.Name));
@@ -70,6 +72,15 @@ public sealed class AnthropicToChatStreamUnionTests
         ConversationText name = ConversationText.FromOwned("lookup");
         foreach (ConversationStreamPartKind kind in Enum.GetValues<ConversationStreamPartKind>())
         {
+            if (kind == ConversationStreamPartKind.Refusal)
+            {
+                var refusedOutput = new ArrayBufferWriter<byte>();
+                using var refusedEncoder = new AnthropicMessagesStreamEncoder(refusedOutput);
+                await Assert.That(() => refusedEncoder.Write(new ConversationStreamEvent.PartStartedEvent(2, kind, id, name)))
+                    .Throws<NotSupportedException>();
+                continue;
+            }
+
             string expected = kind switch
             {
                 ConversationStreamPartKind.Text => "text",

@@ -1,0 +1,11 @@
+{
+  "model": "claude-haiku-4.5",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "stream": false
+}

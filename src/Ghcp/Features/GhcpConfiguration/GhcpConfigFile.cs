@@ -36,6 +36,9 @@ public sealed class GhcpConfigFile
 
     public bool? ResponsesChatCompletionsFallback { get; init; }
 
+    /// <summary>ghc-proxy parity: the Responses -> Chat bridge is opt-in and off by default.</summary>
+    public bool EffectiveResponsesChatCompletionsFallback => ResponsesChatCompletionsFallback ?? false;
+
     public bool? AcceptToolReference { get; init; }
 
     public int? ResponsesOfficialEmulatorTtlSeconds { get; init; }

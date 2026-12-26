@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Upstream Chat Completions returned multiple tool calls while parallel_tool_calls was disabled.",
+    "type": "translation_error",
+    "code": "parallel_tool_calls_violation"
+  }
+}

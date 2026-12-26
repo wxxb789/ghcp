@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Upstream Chat Completions chunk is not an object.",
+    "type": "translation_error",
+    "code": "invalid_upstream_response"
+  }
+}

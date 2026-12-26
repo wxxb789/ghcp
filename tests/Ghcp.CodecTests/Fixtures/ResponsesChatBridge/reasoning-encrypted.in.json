@@ -1,0 +1,11 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "reasoning",
+      "summary": [],
+      "encrypted_content": "enc"
+    }
+  ]
+}

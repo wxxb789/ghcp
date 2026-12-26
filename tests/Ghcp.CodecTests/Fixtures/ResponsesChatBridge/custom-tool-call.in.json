@@ -1,0 +1,24 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "custom_tool_call",
+      "call_id": "call_1",
+      "name": "write_note",
+      "input": "note"
+    },
+    {
+      "type": "custom_tool_call_output",
+      "call_id": "call_1",
+      "output": "done"
+    }
+  ],
+  "tools": [
+    {
+      "type": "custom",
+      "name": "write_note",
+      "description": "Write a note."
+    }
+  ]
+}

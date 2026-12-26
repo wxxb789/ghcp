@@ -1,0 +1,10 @@
+{
+  "status": 502,
+  "body": {
+    "error": {
+      "message": "Upstream Chat Completions response has no choices array.",
+      "type": "translation_error",
+      "code": "missing_upstream_choices"
+    }
+  }
+}

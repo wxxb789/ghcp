@@ -1,0 +1,36 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "max_tokens": 32000,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "lookup",
+        "description": "Look a fixture up.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "A query.",
+              "title": "Ignored title"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        }
+      },
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ]
+}

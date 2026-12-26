@@ -1,0 +1,42 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "call_1",
+          "type": "function",
+          "function": {
+            "name": "lookup",
+            "arguments": "{\"query\":\"q\"}"
+          }
+        },
+        {
+          "id": "call_2",
+          "type": "function",
+          "function": {
+            "name": "lookup",
+            "arguments": "{\"query\":\"b\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_2",
+      "content": "ok",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "max_tokens": 32000,
+  "tools": []
+}

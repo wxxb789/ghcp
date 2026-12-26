@@ -565,6 +565,28 @@ module Smoke =
                     captureDirectory
                     (fun name passed detail -> results.Add { Name = name; Passed = passed; Detail = detail })
 
+                let bridgeHome = Directory.CreateTempSubdirectory("ghcp-smoke-0010a-")
+
+                try
+                    writeConfig bridgeHome.FullName """{"responsesChatCompletionsFallback":true}""" false
+                    let bridgePort, bridgeChild =
+                        startGhcpWithEnv
+                            root
+                            ghcp.Executable
+                            [ "GHCP_HOME", Some bridgeHome.FullName ]
+                            (mockStartArgs mockPort)
+
+                    withChild bridgeChild (fun _ ->
+                        SmokeChat.runResponsesChatBridgeCase
+                            root
+                            stageClient
+                            bridgePort
+                            captureDirectory
+                            (fun name passed detail ->
+                                results.Add { Name = name; Passed = passed; Detail = detail }))
+                finally
+                    Directory.Delete(bridgeHome.FullName, recursive = true)
+
                 let controlUrl = sprintf "http://127.0.0.1:%d/__mock/control" mockPort
                 let s1Request = File.ReadAllBytes(scenePath root "s1" "request.json")
 

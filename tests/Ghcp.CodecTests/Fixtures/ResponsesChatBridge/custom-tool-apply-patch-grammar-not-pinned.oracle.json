@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "The apply_patch grammar is not in the pinned bridge allowlist or the shim is disabled.",
+      "type": "translation_error",
+      "code": "unsupported_apply_patch_grammar"
+    }
+  }
+}

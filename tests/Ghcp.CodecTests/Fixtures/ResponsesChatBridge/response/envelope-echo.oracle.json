@@ -1,0 +1,67 @@
+{
+  "id": "resp_fixture_1",
+  "object": "response",
+  "created_at": 1700000000,
+  "model": "bridge-model",
+  "previous_response_id": null,
+  "conversation": null,
+  "output": [
+    {
+      "id": "msg_fixture_1",
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "Echo.",
+          "annotations": []
+        }
+      ]
+    }
+  ],
+  "output_text": "Echo.",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "total_tokens": 15
+  },
+  "error": null,
+  "incomplete_details": null,
+  "instructions": "Lead.",
+  "metadata": {
+    "fixture": "value"
+  },
+  "parallel_tool_calls": true,
+  "temperature": 0.4,
+  "tool_choice": "auto",
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "description": "Look a fixture up."
+    },
+    {
+      "type": "custom",
+      "name": "write_note",
+      "description": "Write a note."
+    }
+  ],
+  "top_p": 0.8,
+  "truncation": "disabled",
+  "store": false,
+  "user": "user-fixture",
+  "service_tier": null
+}

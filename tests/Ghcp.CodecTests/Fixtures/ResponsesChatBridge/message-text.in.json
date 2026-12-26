@@ -1,0 +1,26 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": "reply"
+    },
+    {
+      "type": "message",
+      "role": "system",
+      "content": "sys"
+    },
+    {
+      "type": "message",
+      "role": "developer",
+      "content": "dev"
+    }
+  ]
+}

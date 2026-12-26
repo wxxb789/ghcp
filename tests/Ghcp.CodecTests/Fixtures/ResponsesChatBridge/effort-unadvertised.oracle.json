@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "reasoning.effort=high is not advertised by model bridge-no-effort.",
+      "type": "translation_error",
+      "code": "unsupported_reasoning_effort"
+    }
+  }
+}

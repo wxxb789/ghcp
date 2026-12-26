@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Tool lookup is declared more than once.",
+      "type": "translation_error",
+      "code": "duplicate_tool"
+    }
+  }
+}

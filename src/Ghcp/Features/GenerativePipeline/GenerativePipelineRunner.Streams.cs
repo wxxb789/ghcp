@@ -5,6 +5,7 @@ using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
 using Ghcp.Features.CopilotResponsesWire;
+using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
@@ -21,12 +22,40 @@ public sealed partial class GenerativePipelineRunner
     private static async Task<PatchTerminal> WriteGenerationJsonAsync(
         ClientProtocol protocol,
         GenerationOutput output,
+        OpenAiResponsesBridgeContext? bridgeContext,
         UpstreamExchange exchange,
         HttpResponse response,
         List<string> effects,
         OverloadFallbackModelDisclosure? disclosure,
         CancellationToken clientAbort)
     {
+        if (protocol == ClientProtocol.OpenAiResponses && output == GenerationOutput.TranslatedResponsesBridge)
+        {
+            byte[] translated = await ReadBodyBytesAsync(exchange, clientAbort);
+            exchange.Token.ThrowIfCancellationRequested();
+            ConversationResponse decoded;
+            try
+            {
+                decoded = CopilotChatBridgeDecoder.Decode(
+                    translated,
+                    effects.Add,
+                    bridgeContext!.OutputCharLimit,
+                    bridgeContext.RequestModel);
+            }
+            catch (ProxyErrorException error) when (exchange.Token.IsCancellationRequested)
+            {
+                throw new OperationCanceledException(error.Message, error, exchange.Token);
+            }
+
+            byte[] encoded = OpenAiResponsesResponseEncoder.Encode(decoded, bridgeContext!, disclosure?.Model);
+            exchange.Token.ThrowIfCancellationRequested();
+            CopyDiagnosticHeaders(exchange.Response, response);
+            response.StatusCode = 200;
+            response.ContentType = "application/json";
+            await response.Body.WriteAsync(encoded, clientAbort);
+            return PatchTerminal.None;
+        }
+
         if (protocol == ClientProtocol.AnthropicMessages
             && output is GenerationOutput.TranslatedMessages or GenerationOutput.TranslatedMessagesResponses)
         {
@@ -119,6 +148,7 @@ public sealed partial class GenerativePipelineRunner
     private static async Task<PatchTerminal> WriteGenerationStreamAsync(
         ClientProtocol protocol,
         GenerationOutput output,
+        OpenAiResponsesBridgeContext? bridgeContext,
         UpstreamExchange exchange,
         HttpResponse response,
         List<string> effects,
@@ -129,6 +159,19 @@ public sealed partial class GenerativePipelineRunner
         var deadlineAbort = new SseOutput.DeadlineAbort(response);
         try
         {
+            if (protocol == ClientProtocol.OpenAiResponses && output == GenerationOutput.TranslatedResponsesBridge)
+            {
+                return await WriteTranslatedResponsesBridgeStreamAsync(
+                    exchange,
+                    response,
+                    effects,
+                    disclosure,
+                    bridgeContext!,
+                    deadlineAbort,
+                    token,
+                    clientAbort);
+            }
+
             if (protocol == ClientProtocol.AnthropicMessages && output == GenerationOutput.TranslatedMessages)
             {
                 return await WriteTranslatedMessagesStreamAsync(
@@ -286,6 +329,52 @@ public sealed partial class GenerativePipelineRunner
             // The upstream's own terminal event already framed the end of the message, so only the
             // client may interrupt that final flush.
             flushFinal: () => SseOutput.FlushEndAsync(output, clientAbort));
+        if (!emitted)
+        {
+            response.StatusCode = 200;
+        }
+
+        if (failed || deadlineAbort.Requested)
+        {
+            effects.Add("stream_upstream_failed");
+        }
+
+        return PatchTerminal.None;
+    }
+
+    private static async Task<PatchTerminal> WriteTranslatedResponsesBridgeStreamAsync(
+        UpstreamExchange exchange,
+        HttpResponse response,
+        List<string> effects,
+        OverloadFallbackModelDisclosure? disclosure,
+        OpenAiResponsesBridgeContext bridgeContext,
+        SseOutput.DeadlineAbort deadlineAbort,
+        CancellationToken token,
+        CancellationToken clientAbort)
+    {
+        PipeWriter output = response.BodyWriter;
+        using var encoder = new OpenAiResponsesStreamEncoder(output, bridgeContext, disclosure?.Model);
+        bool emitted = false;
+        bool failed = await CopilotChatBridgeDecoder.DecodeSseAsync(
+            ct => exchange.Response.Content.ReadAsStreamAsync(ct),
+            item =>
+            {
+                if (!emitted)
+                {
+                    emitted = true;
+                    response.StatusCode = 200;
+                    response.ContentType = "text/event-stream";
+                    response.Headers.CacheControl = "no-cache";
+                }
+
+                encoder.Write(item);
+            },
+            _ => SseOutput.FlushAsync(output, deadlineAbort, clientAbort, token),
+            token,
+            effects.Add,
+            flushFinal: () => SseOutput.FlushEndAsync(output, clientAbort),
+            maxOutputChars: bridgeContext.OutputCharLimit,
+            requestModel: bridgeContext.RequestModel);
         if (!emitted)
         {
             response.StatusCode = 200;

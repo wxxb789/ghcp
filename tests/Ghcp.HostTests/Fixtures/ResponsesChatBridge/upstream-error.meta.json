@@ -1,0 +1,6 @@
+{
+  "requestStream": true,
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "upstreamCalls": 1
+}

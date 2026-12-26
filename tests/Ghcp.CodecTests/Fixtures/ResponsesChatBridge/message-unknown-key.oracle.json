@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "input[0].unexpected is not supported by the Responses-to-Chat bridge.",
+      "type": "translation_error",
+      "code": "unsupported_responses_field"
+    }
+  }
+}

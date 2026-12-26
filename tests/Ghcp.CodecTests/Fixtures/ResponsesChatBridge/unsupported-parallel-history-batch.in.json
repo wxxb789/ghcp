@@ -1,0 +1,23 @@
+{
+  "model": "bridge-no-parallel",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "type": "function_call",
+      "call_id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\":\"q\"}"
+    },
+    {
+      "type": "function_call",
+      "call_id": "call_2",
+      "name": "lookup",
+      "arguments": "{\"query\":\"b\"}"
+    }
+  ]
+}

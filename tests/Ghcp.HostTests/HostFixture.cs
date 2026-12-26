@@ -99,7 +99,8 @@ public static class HostFixture
         long rateLimitSeconds = 0,
         bool wait = false,
         bool manual = false,
-        int? idleTimeoutSeconds = 120) =>
+        int? idleTimeoutSeconds = 120,
+        bool responsesChatCompletionsFallback = false) =>
         new()
         {
             Host = "127.0.0.1",
@@ -123,6 +124,7 @@ public static class HostFixture
             Wait = wait,
             Manual = manual,
             IdleTimeoutSeconds = idleTimeoutSeconds,
+            ResponsesChatCompletionsFallback = responsesChatCompletionsFallback,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -193,6 +195,7 @@ public static class HostFixture
         bool wait = false,
         bool manual = false,
         int? idleTimeoutSeconds = 120,
+        bool responsesChatCompletionsFallback = false,
         [CallerFilePath] string sourcePath = "")
     {
         if (timeProvider is null && HostTestTimeoutPolicyTests.MustInjectTimeProvider(sourcePath))
@@ -226,7 +229,8 @@ public static class HostFixture
                     new Uri($"https://{GitHubApiHost}/"), primaryHandler, editorVersion, useFunctionApplyPatch,
                     timeProvider, jitter, upstreamQueueConcurrency, upstreamQueueMaxRetries,
                     upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
-                    upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds),
+                    upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds,
+                    responsesChatCompletionsFallback),
                 builder =>
                 {
                     builder.WebHost.UseTestServer();

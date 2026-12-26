@@ -1,0 +1,17 @@
+{
+  "model": "bridge-no-vision",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==",
+          "detail": "low"
+        }
+      ]
+    }
+  ]
+}

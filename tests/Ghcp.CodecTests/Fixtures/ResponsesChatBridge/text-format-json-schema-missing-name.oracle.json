@@ -1,0 +1,40 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Invalid request payload",
+      "type": "invalid_request_error",
+      "param": "openai.responses",
+      "details": [
+        {
+          "path": [
+            "text",
+            "format",
+            "type"
+          ],
+          "message": "Invalid input: expected \"text\"",
+          "code": "invalid_value"
+        },
+        {
+          "path": [
+            "text",
+            "format",
+            "type"
+          ],
+          "message": "Invalid input: expected \"json_object\"",
+          "code": "invalid_value"
+        },
+        {
+          "path": [
+            "text",
+            "format",
+            "name"
+          ],
+          "message": "Invalid input: expected string, received undefined",
+          "code": "invalid_type",
+          "expected": "string"
+        }
+      ]
+    }
+  }
+}

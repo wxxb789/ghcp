@@ -1,0 +1,23 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": "reply",
+      "annotations": [
+        {
+          "type": "url_citation",
+          "url": "https://example.com",
+          "title": "T"
+        }
+      ],
+      "logprobs": [
+        {
+          "token": "reply"
+        }
+      ]
+    }
+  ]
+}

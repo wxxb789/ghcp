@@ -1,0 +1,18 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "text": {
+    "format": {
+      "type": "json_schema",
+      "name": "fixture_schema",
+      "schema": []
+    }
+  }
+}

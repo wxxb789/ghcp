@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_hosted_tool",
+  "param": null,
+  "message": "Tool type web_search cannot be executed through Chat Completions."
+}

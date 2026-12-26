@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "input[0].content[0].file_id cannot be resolved by the Chat bridge.",
+      "type": "translation_error",
+      "code": "unsupported_input_file"
+    }
+  }
+}

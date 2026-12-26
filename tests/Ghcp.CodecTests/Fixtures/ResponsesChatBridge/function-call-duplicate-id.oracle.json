@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Duplicate function call ID call_1.",
+      "type": "translation_error",
+      "code": "invalid_function_call_history"
+    }
+  }
+}

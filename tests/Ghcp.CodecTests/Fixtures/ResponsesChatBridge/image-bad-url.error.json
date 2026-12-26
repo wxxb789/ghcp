@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_input_image",
+  "param": null,
+  "message": "input[0].content[0].image_url must be an HTTP(S) or data URL."
+}

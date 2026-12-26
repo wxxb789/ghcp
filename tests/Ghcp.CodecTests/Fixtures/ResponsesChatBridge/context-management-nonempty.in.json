@@ -1,0 +1,17 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "context_management": [
+    {
+      "type": "compaction",
+      "compact_threshold": 100
+    }
+  ]
+}

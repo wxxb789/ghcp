@@ -1,0 +1,79 @@
+{
+  "id": "resp_fixture_1",
+  "object": "response",
+  "created_at": 1700000000,
+  "model": "bridge-model",
+  "previous_response_id": null,
+  "conversation": null,
+  "output": [
+    {
+      "id": "fc_fixture_1",
+      "type": "function_call",
+      "call_id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\":\"a\"}",
+      "status": "completed"
+    },
+    {
+      "id": "fc_fixture_2",
+      "type": "function_call",
+      "call_id": "call_2",
+      "name": "other",
+      "arguments": "{\"query\":\"b\"}",
+      "status": "completed"
+    }
+  ],
+  "output_text": "",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "total_tokens": 15
+  },
+  "error": null,
+  "incomplete_details": null,
+  "instructions": null,
+  "metadata": null,
+  "parallel_tool_calls": true,
+  "temperature": null,
+  "tool_choice": "auto",
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "description": "Look a fixture up."
+    },
+    {
+      "type": "function",
+      "name": "other",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "description": "Look a fixture up."
+    }
+  ],
+  "top_p": null,
+  "truncation": null,
+  "store": false,
+  "user": null,
+  "service_tier": null
+}

@@ -1,0 +1,14 @@
+{
+  "model": "bridge-low-medium",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "reasoning": {
+    "effort": "high"
+  }
+}

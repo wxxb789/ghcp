@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_max_tool_calls",
+  "param": null,
+  "message": "max_tool_calls has no Chat Completions equivalent."
+}

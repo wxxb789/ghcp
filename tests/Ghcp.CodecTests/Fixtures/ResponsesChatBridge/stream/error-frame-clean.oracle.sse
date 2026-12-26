@@ -1,0 +1,12 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_fixture_1","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":0}
+
+event: response.in_progress
+data: {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+
+event: error
+data: {"type":"error","code":"upstream_chat_error","message":"Clean upstream failure.","param":null,"sequence_number":2}
+
+event: response.failed
+data: {"type":"response.failed","response":{"id":"resp_fixture_3","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"failed","usage":null,"error":{"message":"Clean upstream failure.","type":"server_error"},"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":3}
+

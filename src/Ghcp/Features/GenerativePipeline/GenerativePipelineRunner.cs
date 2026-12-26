@@ -40,6 +40,7 @@ public sealed partial class GenerativePipelineRunner
     private readonly IRequestGuard? _guard;
     private readonly OverloadFallbackMap _overloadFallbacks;
     private readonly bool _useFunctionApplyPatch;
+    private readonly bool _responsesChatCompletionsFallback;
 
     public GenerativePipelineRunner(
         UpstreamDispatcher dispatcher,
@@ -61,6 +62,7 @@ public sealed partial class GenerativePipelineRunner
         _guard = guard;
         _overloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty;
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
+        _responsesChatCompletionsFallback = shapingOptions?.ResponsesChatCompletionsFallback ?? false;
     }
 
     public Task<PatchOutcome?> ExecuteAsync(
@@ -161,7 +163,7 @@ public sealed partial class GenerativePipelineRunner
         bool offerLocalModelCooldown = FindFallbackTarget(
             source.ResolvedModel,
             request,
-            plan.Selection.Decision.Wire) is not null;
+            plan.Selection) is not null;
         var effects = new List<string>();
         UpstreamRecoveryRecord recovery = _dispatcher.CreateRecovery(source.ResolvedModel, effects);
         using var output = new JsonRewriteBuffer(Math.Max(256, request.Body.Length + 64));
@@ -187,7 +189,7 @@ public sealed partial class GenerativePipelineRunner
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (error.Recovery.SourceModel is not { } sourceId
-                    || FindFallbackTarget(sourceId, request, plan.Selection.Decision.Wire) is not { } target
+                    || FindFallbackTarget(sourceId, request, plan.Selection) is not { } target
                     || !error.TryClaimFallback())
                 {
                     throw;
@@ -229,6 +231,7 @@ public sealed partial class GenerativePipelineRunner
                 terminal = await WriteGenerationStreamAsync(
                     clientProtocol,
                     plan.Output,
+                    plan.BridgeContext,
                     exchange,
                     response,
                     effects,
@@ -240,6 +243,7 @@ public sealed partial class GenerativePipelineRunner
                 terminal = await WriteGenerationJsonAsync(
                     clientProtocol,
                     plan.Output,
+                    plan.BridgeContext,
                     exchange,
                     response,
                     effects,
@@ -344,7 +348,11 @@ public sealed partial class GenerativePipelineRunner
         RequestBufferLease lease)
     {
         var profile = new ModelProfile(resolution.Model, resolution.Reason);
-        SelectedWire selection = WireSelector.Select(request.Protocol, request.Facts, profile);
+        SelectedWire selection = WireSelector.Select(
+            request.Protocol,
+            request.Facts,
+            profile,
+            new WireSelectionOptions(_responsesChatCompletionsFallback));
         switch (request.ProtocolFacts)
         {
             case OpenAiChatRequestFacts chatFacts:
@@ -361,6 +369,7 @@ public sealed partial class GenerativePipelineRunner
                     selection,
                     "Failed to create chat completions",
                     GenerationOutput.Passthrough,
+                    null,
                     null);
             case AnthropicMessagesRequestFacts messagesFacts:
                 if (selection.Rejection is { } messagesRejection)
@@ -394,8 +403,31 @@ public sealed partial class GenerativePipelineRunner
                     selection,
                     "Failed to create messages",
                     GenerationOutput.Passthrough,
+                    null,
                     null);
             case OpenAiResponsesRequestFacts responsesFacts:
+                if (selection.Rejection is null
+                    && selection.Decision.Tier == PassthroughTier.Translated
+                    && selection.Decision.Wire == UpstreamWire.CopilotChat)
+                {
+                    ResponsesChatBridgeEncoded bridge = ResponsesChatBridgeRequest.Encode(
+                        lease,
+                        responsesFacts,
+                        profile,
+                        resolution,
+                        clientContext,
+                        _useFunctionApplyPatch);
+                    return new(
+                        [],
+                        bridge.Encoded.Headers,
+                        bridge.Effects,
+                        selection,
+                        "Failed to create chat completions",
+                        GenerationOutput.TranslatedResponsesBridge,
+                        bridge.Encoded.Body,
+                        bridge.Context);
+                }
+
                 CopilotResponsesPatchPlan responses = ResponsesWire.BuildPassthrough(
                     responsesFacts,
                     resolution,
@@ -413,6 +445,7 @@ public sealed partial class GenerativePipelineRunner
                     selection,
                     "Failed to create responses",
                     GenerationOutput.Passthrough,
+                    null,
                     null);
             default:
                 throw UnsupportedProtocol();
@@ -446,7 +479,8 @@ public sealed partial class GenerativePipelineRunner
             selection,
             "Failed to create chat completions",
             GenerationOutput.TranslatedMessages,
-            encoded.Body);
+            encoded.Body,
+            null);
     }
 
     private static GenerationPlan PrepareTranslatedResponses(
@@ -484,7 +518,8 @@ public sealed partial class GenerativePipelineRunner
             selection,
             "Failed to create responses",
             GenerationOutput.TranslatedMessagesResponses,
-            encoded.Body);
+            encoded.Body,
+            null);
     }
 
     private static ReadOnlyMemory<byte> Encode(
@@ -608,6 +643,7 @@ public sealed partial class GenerativePipelineRunner
         Passthrough,
         TranslatedMessages,
         TranslatedMessagesResponses,
+        TranslatedResponsesBridge,
     }
 
     private readonly record struct GenerationRequest(
@@ -627,5 +663,6 @@ public sealed partial class GenerativePipelineRunner
         SelectedWire Selection,
         string DefaultError,
         GenerationOutput Output,
-        ReadOnlyMemory<byte>? PreEncodedBody);
+        ReadOnlyMemory<byte>? PreEncodedBody,
+        OpenAiResponsesBridgeContext? BridgeContext);
 }

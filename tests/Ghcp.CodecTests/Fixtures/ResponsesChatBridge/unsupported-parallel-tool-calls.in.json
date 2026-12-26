@@ -1,0 +1,12 @@
+{
+  "model": "bridge-no-parallel",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "parallel_tool_calls": true
+}

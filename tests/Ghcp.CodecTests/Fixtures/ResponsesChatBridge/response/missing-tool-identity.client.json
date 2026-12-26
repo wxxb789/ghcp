@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Upstream Chat Completions returned an incomplete tool call identity.",
+    "type": "translation_error",
+    "code": "missing_upstream_tool_identity"
+  }
+}

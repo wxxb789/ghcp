@@ -264,6 +264,95 @@ module SmokeChat =
             retrieveOk
             (sprintf "status %d, body %s" retrieveStatus (SmokeSupport.truncate retrieveBody))
 
+    let runResponsesChatBridgeCase
+        (root: string)
+        (client: HttpClient)
+        (ghcpPort: int)
+        (captureDirectory: string)
+        (addResult: string -> bool -> string -> unit)
+        : unit =
+        let baseUrl = sprintf "http://127.0.0.1:%d" ghcpPort
+        let request = Encoding.UTF8.GetBytes """{"model":"claude-haiku-4.5","store":false,"input":[{"type":"message","role":"user","content":"hello"}],"stream":true}"""
+        let status, body, mediaType = postBytes client (baseUrl + "/responses") request
+
+        let eventsOk, eventsDetail, deltasText =
+            try
+                use stream = new MemoryStream(body, writable = false)
+                let events = SseParser.Create(stream).Enumerate() |> Seq.toArray
+                let names = events |> Array.map (fun item -> item.EventType)
+                let expectedNames =
+                    Array.concat
+                        [ [| "response.created"; "response.in_progress"; "response.output_item.added"; "response.content_part.added" |]
+                          Array.create 200 "response.output_text.delta"
+                          [| "response.output_text.done"; "response.content_part.done"; "response.output_item.done"; "response.completed" |] ]
+                let sequenceOk =
+                    events
+                    |> Array.mapi (fun index item ->
+                        try
+                            use document = JsonDocument.Parse item.Data
+                            document.RootElement.GetProperty("sequence_number").GetInt32() = index
+                        with _ -> false)
+                    |> Array.forall id
+                let deltaText =
+                    events
+                    |> Array.filter (fun item -> item.EventType = "response.output_text.delta")
+                    |> Array.map (fun item ->
+                        use document = JsonDocument.Parse item.Data
+                        document.RootElement.GetProperty("delta").GetString())
+                    |> String.concat ""
+                let completedOk =
+                    try
+                        let last = events[events.Length - 1]
+                        use document = JsonDocument.Parse last.Data
+                        let response = document.RootElement.GetProperty("response")
+                        let output = response.GetProperty("output")[0]
+                        let content = output.GetProperty("content")[0]
+                        response.GetProperty("status").GetString() = "completed"
+                        && output.GetProperty("status").GetString() = "completed"
+                        && content.GetProperty("text").GetString() = deltaText
+                        && deltaText.Length > 0
+                    with _ -> false
+                names = expectedNames && sequenceOk && completedOk,
+                sprintf "events %d, names %b, sequence %b, completed %b" names.Length (names = expectedNames) sequenceOk completedOk,
+                deltaText
+            with ex -> false, ex.Message, ""
+
+        let upstreamOk, upstreamDetail =
+            match readCapturedByPath "/chat/completions" captureDirectory with
+            | None -> false, "no captured /chat/completions request"
+            | Some(captured, _, _) ->
+                try
+                    use actual = JsonDocument.Parse captured
+                    let rootElement = actual.RootElement
+                    let tools = rootElement.GetProperty("tools")
+                    let streamOptions = rootElement.GetProperty("stream_options")
+                    let messages = rootElement.GetProperty("messages")
+                    let shaped =
+                        rootElement.GetProperty("model").GetString() = "claude-haiku-4.5"
+                        && rootElement.GetProperty("stream").GetBoolean()
+                        && rootElement.GetProperty("max_completion_tokens").GetInt32() = 32000
+                        && tools.ValueKind = JsonValueKind.Array
+                        && tools.GetArrayLength() = 0
+                        && streamOptions.GetProperty("include_usage").GetBoolean()
+                        && messages.GetArrayLength() = 1
+                        && messages[0].GetProperty("role").GetString() = "user"
+                        && messages[0].GetProperty("content").GetString() = "hello"
+                    shaped,
+                    sprintf
+                        "model %s, stream %b, max_completion_tokens %s, tools %d, include_usage %b"
+                        (rootElement.GetProperty("model").GetString())
+                        (rootElement.GetProperty("stream").GetBoolean())
+                        (rootElement.GetProperty("max_completion_tokens").GetRawText())
+                        (tools.GetArrayLength())
+                        (streamOptions.GetProperty("include_usage").GetBoolean())
+                with ex ->
+                    false, sprintf "invalid captured Chat JSON (%s)" (ex.GetType().Name)
+
+        addResult
+            "responses-chat-bridge"
+            (status = 200 && mediaType = "text/event-stream" && eventsOk && upstreamOk && deltasText.Length > 0)
+            (sprintf "status %d, type %s, %s, upstream %b" status mediaType eventsDetail upstreamOk)
+
     let private checkTranslatedMessages root (client: HttpClient) url captureDirectory addResult =
         let scene fileName = SmokeSupport.scenePath root "s5" fileName
         let status, body, mediaType =

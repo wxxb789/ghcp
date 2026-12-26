@@ -1,0 +1,12 @@
+{
+  "model": "claude-sonnet-5",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "stream": false
+}

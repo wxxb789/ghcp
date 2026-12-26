@@ -6,7 +6,7 @@ namespace Ghcp.Features.OpenAiResponsesProtocol;
 
 /// <summary>
 /// The Responses client's inbound entry point. The `/responses` routes validate through it; the
-/// IR decoder for this protocol is Goal 0010's, so the adapter carries no conversation projection.
+/// IR decoder and the response/stream encoders are Goal 0010a's; the Chat client decoder is 0010b's.
 /// </summary>
 public sealed class OpenAiResponsesAdapter : IInboundConversationAdapter
 {

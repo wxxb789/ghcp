@@ -1,0 +1,10 @@
+{
+  "status": 502,
+  "body": {
+    "error": {
+      "message": "Upstream Chat Completions returned an unsupported finish reason.",
+      "type": "translation_error",
+      "code": "unknown_finish_reason"
+    }
+  }
+}

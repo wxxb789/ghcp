@@ -95,7 +95,9 @@ public static class GhcpApplication
                 options.UpstreamJitter),
             ConfiguredDuration(options.UpstreamTimeoutSeconds),
             sp.GetRequiredService<ILogger<UpstreamDispatcher>>()));
-        builder.Services.AddSingleton(new ResponsesShapingOptions(options.UseFunctionApplyPatch));
+        builder.Services.AddSingleton(new ResponsesShapingOptions(
+            options.UseFunctionApplyPatch,
+            options.ResponsesChatCompletionsFallback));
         builder.Services.AddSingleton(options.OverloadFallbacks);
         builder.Services.AddSingleton(
             sp => CopilotUsageClient.FromOptions(options, sp.GetRequiredService<UpstreamDispatcher>()));

@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Tool output call_1 has no matching function call.",
+      "type": "translation_error",
+      "code": "invalid_function_call_history"
+    }
+  }
+}

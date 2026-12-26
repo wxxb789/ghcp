@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Upstream Chat Completions response contained multiple choices.",
+    "type": "translation_error",
+    "code": "multiple_upstream_choices"
+  }
+}

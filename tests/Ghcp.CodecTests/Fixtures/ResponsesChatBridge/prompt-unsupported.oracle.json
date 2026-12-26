@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Server-side prompt templates are not resolved by the Chat bridge.",
+      "type": "translation_error",
+      "code": "unsupported_prompt"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "safety_identifier has no safe Chat Completions equivalent.",
+      "type": "translation_error",
+      "code": "unsupported_safety_identifier"
+    }
+  }
+}

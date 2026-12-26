@@ -1,0 +1,12 @@
+{
+  "model": "bridge-no-stream",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "stream": true
+}

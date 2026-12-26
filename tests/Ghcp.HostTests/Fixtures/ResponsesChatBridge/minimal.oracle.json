@@ -1,0 +1,43 @@
+{
+  "id": "resp_fixture_1",
+  "object": "response",
+  "created_at": 1700000000,
+  "model": "gpt-4.1",
+  "previous_response_id": null,
+  "conversation": null,
+  "output": [
+    {
+      "id": "msg_fixture_1",
+      "type": "message",
+      "role": "assistant",
+      "status": "completed",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "The walking skeleton proves the AOT binary serves a byte-identical chat completion through the forward-raw tier against the deterministic mock upstream.",
+          "annotations": []
+        }
+      ]
+    }
+  ],
+  "output_text": "The walking skeleton proves the AOT binary serves a byte-identical chat completion through the forward-raw tier against the deterministic mock upstream.",
+  "status": "completed",
+  "usage": {
+    "input_tokens": 64,
+    "output_tokens": 32,
+    "total_tokens": 96
+  },
+  "error": null,
+  "incomplete_details": null,
+  "instructions": null,
+  "metadata": null,
+  "parallel_tool_calls": true,
+  "temperature": null,
+  "tool_choice": "auto",
+  "tools": [],
+  "top_p": null,
+  "truncation": null,
+  "store": false,
+  "user": null,
+  "service_tier": null
+}

@@ -76,6 +76,38 @@ internal static class OverloadFallbackEligibility
                 thinking: false)
                 ?? CheckStructuredOutput(request.StructuredOutputRequested, target);
 
+    /// <summary>
+    /// A translated Responses source (the 0010a Chat bridge) selects its target on the same wire with
+    /// the same options; json_object needs no structured-output capability on the bridge.
+    /// </summary>
+    public static string? Rejection(
+        OpenAiResponsesRequestFacts request,
+        ModelProfile target,
+        WireSelectionOptions options,
+        UpstreamWire sourceWire)
+    {
+        if (sourceWire != UpstreamWire.CopilotChat)
+        {
+            return Rejection(request, target);
+        }
+
+        var selection = WireSelector.Select(ClientProtocol.OpenAiResponses, request.GenericFacts, target, options);
+        if (selection.Rejection is not null || selection.Decision.Wire != sourceWire)
+        {
+            return "cross-wire-pending";
+        }
+
+        return CheckCapabilities(
+                target,
+                tools: request.HasTools,
+                parallelTools: request.ParallelToolCalls,
+                stream: request.StreamTrue,
+                vision: request.FallbackVision,
+                reasoning: request.ReasoningEffortRequested,
+                thinking: false)
+            ?? CheckStructuredOutput(request.StructuredOutputRequested && !request.JsonObjectFormat, target);
+    }
+
     private static string? CheckStructuredOutput(bool requested, ModelProfile target) =>
         requested && target.Model?.Capabilities?.Supports?.StructuredOutputs != true
             ? "unsupported-structured-output"

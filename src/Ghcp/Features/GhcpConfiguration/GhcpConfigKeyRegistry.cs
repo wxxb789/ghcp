@@ -100,7 +100,7 @@ public static class GhcpConfigKeyRegistry
         new("responsesApiParameterFiltersReplaceDefault", "0011", false, value => ConfigJson.Bool(value, "responsesApiParameterFiltersReplaceDefault")),
         new("chatCompletionsUseMaxCompletionTokens", "0005", true, ParseIgnoredTokenArray),
         new("responsesOfficialEmulator", "0015", false, value => ConfigJson.Bool(value, "responsesOfficialEmulator")),
-        new("responsesChatCompletionsFallback", "0010", false, value => ConfigJson.Bool(value, "responsesChatCompletionsFallback")),
+        new("responsesChatCompletionsFallback", "0010a", true, value => ConfigJson.Bool(value, "responsesChatCompletionsFallback")),
         new("acceptToolReference", "0011", false, value => ConfigJson.Bool(value, "acceptToolReference")),
         new("responsesOfficialEmulatorTtlSeconds", "0015", false, value => ConfigJson.Number(value, 1, int.MaxValue, "responsesOfficialEmulatorTtlSeconds")),
         new("modelReasoningEfforts", "0011", false, ParseReasoningEfforts),

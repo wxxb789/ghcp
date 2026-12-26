@@ -1,0 +1,10 @@
+{
+  "status": 502,
+  "body": {
+    "error": {
+      "message": "Upstream Chat Completions returned a tool call while tool_choice was none.",
+      "type": "translation_error",
+      "code": "tool_choice_violation"
+    }
+  }
+}

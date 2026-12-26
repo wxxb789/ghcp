@@ -1,0 +1,11 @@
+{
+  "model": "bridge-low-medium",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [],
+  "reasoning_effort": "medium"
+}

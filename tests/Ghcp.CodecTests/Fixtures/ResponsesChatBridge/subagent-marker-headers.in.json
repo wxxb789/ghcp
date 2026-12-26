@@ -1,0 +1,5 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": "Hello.\n<system-reminder>\nSubagentStart hook additional context: __SUBAGENT_MARKER__{\"session_id\":\"subagent-session-1\",\"agent_id\":\"subagent-agent-1\",\"agent_type\":\"opencode-subagent\"}\n</system-reminder>"
+}

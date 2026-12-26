@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Upstream Chat Completions tool_calls is invalid.",
+    "type": "translation_error",
+    "code": "invalid_upstream_tool_calls"
+  }
+}
