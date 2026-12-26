@@ -11,7 +11,7 @@ namespace Ghcp.HostTests;
 public sealed class ConfigCommandTests
 {
     [Test, Timeout(10_000)]
-    public async Task StartAndAuthRefuseANonEmptyGheDomain(CancellationToken ct)
+    public async Task StartAndAuthAcceptConfiguredGheDomain(CancellationToken ct)
     {
         (int startExit, _, string startError) = await RunAsync(
             """{"gheDomain":"x.ghe.com"}""",
@@ -20,10 +20,12 @@ public sealed class ConfigCommandTests
             """{"gheDomain":"x.ghe.com"}""",
             ["auth", "--account", "work"], ct);
 
-        await Assert.That(startExit).IsEqualTo(1);
-        await Assert.That(startError).Contains("config.json gheDomain needs Goal 0013");
+        await Assert.That(startExit).IsEqualTo(2);
+        await Assert.That(startError).Contains("no GitHub token");
+        await Assert.That(startError.Contains("Goal 0013", StringComparison.Ordinal)).IsFalse();
         await Assert.That(authExit).IsEqualTo(1);
-        await Assert.That(authError).Contains("config.json gheDomain needs Goal 0013");
+        await Assert.That(authError).Contains("Failed to get device code");
+        await Assert.That(authError.Contains("Goal 0013", StringComparison.Ordinal)).IsFalse();
     }
 
     [Test, Timeout(10_000)]
@@ -34,7 +36,8 @@ public sealed class ConfigCommandTests
             ["start"], ct);
 
         await Assert.That(startExit).IsEqualTo(2);
-        await Assert.That(startError).Contains("--github-token");
+        await Assert.That(startError).Contains("no GitHub token");
+        await Assert.That(startError.Contains("Goal 0013", StringComparison.Ordinal)).IsFalse();
     }
 
     [Test, Timeout(10_000)]

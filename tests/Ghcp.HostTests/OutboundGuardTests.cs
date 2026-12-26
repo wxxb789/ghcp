@@ -84,7 +84,9 @@ public sealed class OutboundGuardTests
 
         await Assert.That(code).IsEqualTo(1);
         await Assert.That(destinations.SequenceEqual(new[] { new DnsEndPoint("api.github.com", 443) })).IsTrue();
-        await Assert.That(error.ToString().Trim()).IsEqualTo("ghcp: token exchange failed: GitHub API unreachable");
+        await Assert.That(error.ToString().ReplaceLineEndings("\n")).IsEqualTo(
+            "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active.\n"
+            + "ghcp: token exchange failed: GitHub API unreachable\n");
     }
 
     private static Exception? FindGuardFailure(Exception exception)

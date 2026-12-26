@@ -1,7 +1,9 @@
 using System.CommandLine;
 using System.Net;
+using System.Text.Json.Nodes;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.GitHubDeviceFlow;
+using Ghcp.Features.GitHubEnterpriseDomain;
 using Ghcp.Features.GitHubTokenStore;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Platform;
@@ -49,6 +51,11 @@ public static class AuthCommand
             Description = "Debug logging and one line per resolved option.",
         };
 
+        var gheDomain = new Option<string?>("--ghe-domain", "--ghe")
+        {
+            Description = "Company GHE domain for GitHub Enterprise Cloud (e.g. company.ghe.com).",
+        };
+
         var command = new Command("auth", "Authenticate with GitHub via device flow and save credentials.");
         command.Options.Add(account);
         command.Options.Add(showToken);
@@ -56,6 +63,7 @@ public static class AuthCommand
         command.Options.Add(githubBaseUrl);
         command.Options.Add(githubApiBaseUrl);
         command.Options.Add(verbose);
+        command.Options.Add(gheDomain);
 
         command.SetAction((parseResult, cancellationToken) => RunAsync(
             new AuthCommandOptions(
@@ -64,7 +72,8 @@ public static class AuthCommand
                 parseResult.GetValue(openBrowser),
                 parseResult.GetValue(githubBaseUrl),
                 parseResult.GetValue(githubApiBaseUrl),
-                parseResult.GetValue(verbose)),
+                parseResult.GetValue(verbose),
+                parseResult.GetValue(gheDomain)),
             environment,
             TimeProvider.System,
             consoleOut,
@@ -108,8 +117,23 @@ public static class AuthCommand
             normalizedAccount = valid;
         }
 
+        if (requested.GheDomain is { Length: > 0 } gheValue)
+        {
+            try
+            {
+                GheDomainNormalizer.Normalize(gheValue);
+            }
+            catch (GheDomainException ex)
+            {
+                consoleError.WriteLine("ghcp: " + ex.Message);
+                return 2;
+            }
+        }
+
         GhcpOptions options;
         string credentialsPath;
+        string appDirectory;
+        IOwnerOnlyFileStore platformFileStore;
         IWebProxy? proxy = null;
         UpstreamTrustAnchors? loadedAnchors;
         try
@@ -118,7 +142,8 @@ public static class AuthCommand
             PlatformRegistration.AddGhcpPlatform(platformServices, environment, timeProvider);
             await using ServiceProvider platform = platformServices.BuildServiceProvider();
 
-            string appDirectory = platform.GetRequiredService<IAppDataLocation>().GetAppDirectory();
+            appDirectory = platform.GetRequiredService<IAppDataLocation>().GetAppDirectory();
+            platformFileStore = platform.GetRequiredService<IOwnerOnlyFileStore>();
             credentialsPath = GitHubTokenStore.GitHubTokenStore.CredentialsPath(appDirectory);
 
             options = await GhcpOptionsResolver.ResolveAsync(
@@ -129,15 +154,10 @@ public static class AuthCommand
                     GitHubBaseUrl = requested.GitHubBaseUrl,
                 },
                 environment,
-                platform.GetRequiredService<IOwnerOnlyFileStore>(),
+                platformFileStore,
                 Path.Combine(appDirectory, "config.json"),
                 warning => consoleError.WriteLine("ghcp: warning: " + warning),
                 cancellationToken);
-
-            if (options.File.GheDomain is { } gheDomain && gheDomain.Trim().Length > 0)
-            {
-                throw new GhcpConfigurationException("config.json gheDomain needs Goal 0013");
-            }
 
             // The resolved upstream mode is one setting for every named GitHub client. `auth` has no
             // --proxy-env flag, so only GHCP_USE_ENV_PROXY can turn it on.
@@ -204,9 +224,35 @@ public static class AuthCommand
 
         try
         {
+            GitHubCredentialSnapshot? storedCredentials = await store.ReadAsync(
+                credentialsPath,
+                warning => consoleError.WriteLine("ghcp: warning: " + warning),
+                cancellationToken);
+            GitHubStoredCredential? storedAccount = normalizedAccount is not null
+                ? storedCredentials is not null
+                    && storedCredentials.Accounts.TryGetValue(normalizedAccount, out GitHubStoredCredential? selected)
+                    ? selected
+                    : null
+                : storedCredentials is null
+                    ? null
+                    : storedCredentials.Accounts[storedCredentials.ActiveAccount];
+            string? configuredDomain = storedCredentials is not null
+                ? storedAccount?.GheDomain
+                : options.File.GheDomain;
+            var gheTarget = new GheDomainTarget();
+            Uri? baseOverride = options.GitHubBaseUrl.Source == GhcpOptionSource.Default
+                ? null
+                : options.GitHubBaseUrl.Value;
+            Uri? apiOverride = options.GitHubApiBaseUrl.Source == GhcpOptionSource.Default
+                ? null
+                : options.GitHubApiBaseUrl.Value;
+            GheDomainApplication.Apply(gheTarget, configuredDomain, requested.GheDomain);
+            GitHubEnterpriseUrls urls =
+                GitHubEnterpriseUrls.Resolve(gheTarget.GheDomain, baseOverride, apiOverride);
+
             (string token, GitHubUserIdentity identity) = await deviceFlow.AuthorizeAsync(
-                options.GitHubBaseUrl.Value,
-                options.GitHubApiBaseUrl.Value,
+                urls.BaseUrl,
+                urls.ApiBaseUrl,
                 requested.OpenBrowser,
                 requested.ShowToken,
                 consoleOut,
@@ -217,9 +263,21 @@ public static class AuthCommand
                 credentialsPath,
                 normalizedAccount,
                 token,
-                gheDomain: null,
+                gheDomain: gheTarget.GheDomain,
                 warning => consoleError.WriteLine("ghcp: warning: " + warning),
                 cancellationToken);
+
+            if (normalizedAccount is null)
+            {
+                var configStore = new ConfigFileStore(
+                    Path.Combine(appDirectory, "config.json"),
+                    platformFileStore,
+                    warning => consoleError.WriteLine("ghcp: warning: " + warning),
+                    provider.GetRequiredService<ILoggerFactory>().CreateLogger<ConfigFileStore>(),
+                    options.File);
+                JsonNode? value = gheTarget.GheDomain is null ? null : JsonValue.Create(gheTarget.GheDomain);
+                await configStore.WriteFieldAsync("gheDomain", value, failOnReadError: false, cancellationToken);
+            }
 
             string label = normalizedAccount is null
                 ? $"GitHub credential for {identity.Login} written to credentials.json."
@@ -227,7 +285,12 @@ public static class AuthCommand
             consoleOut.WriteLine(label);
             return 0;
         }
-        catch (Exception ex) when (ex is GitHubDeviceFlowException or GitHubTokenStoreException or IOException or UnauthorizedAccessException)
+        catch (GheDomainException ex)
+        {
+            consoleError.WriteLine("ghcp: " + ex.Message);
+            return 1;
+        }
+        catch (Exception ex) when (ex is GitHubDeviceFlowException or GitHubTokenStoreException or ConfigFileStoreException or IOException or UnauthorizedAccessException)
         {
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;

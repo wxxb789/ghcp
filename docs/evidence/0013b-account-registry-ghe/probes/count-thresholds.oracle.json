@@ -1,0 +1,62 @@
+[
+  {
+    "class": "ConfigFileStoreTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 22
+  },
+  {
+    "class": "AccountManagementTransactionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 17
+  },
+  {
+    "class": "AccountManagementMutationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 9
+  },
+  {
+    "class": "LegacyAccountMigrationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 6
+  },
+  {
+    "class": "GheDomainTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 26
+  },
+  {
+    "class": "OwnerOnlyCreateIfAbsentTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "ProcessLivenessTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "AccountRegistryThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "AccountRegistryMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "AccountRegistryProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "AccountMigrationStartTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 16
+  },
+  {
+    "class": "GheCommandTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 23
+  }
+]

@@ -39,6 +39,18 @@ public sealed class ConfigFileReader
         }
 
         string text = Encoding.UTF8.GetString(bytes);
+        return ReadDecodedText(text, warn, configurationLogger);
+    }
+
+    /// <summary>Parses already-decoded config.json text with the same rules as a fresh file read.</summary>
+    public GhcpConfigFile ReadDecodedText(
+        string text,
+        Action<string> warn,
+        ILogger? configurationLogger = null)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(warn);
+
         if (text.Length > 0 && text[0] == '\uFEFF')
         {
             text = text[1..];

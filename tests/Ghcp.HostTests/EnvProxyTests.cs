@@ -75,7 +75,9 @@ public sealed class EnvProxyTests
                 mock, environment, proxyEnvFlag: true, ct);
 
             await Assert.That(exitCode).IsEqualTo(0);
-            await Assert.That(error).IsEmpty();
+            await Assert.That(error).IsEqualTo(
+                "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active."
+                + Environment.NewLine);
             await Assert.That(proxy.Entries.Any(e => e.Authority == mock.Authority)).IsTrue();
             await Assert.That(proxy.Entries.Count).IsGreaterThanOrEqualTo(2);
             await Assert.That(mock.Control.GetPathCount(MockEndpointMap.TokenPath)).IsEqualTo(1);
@@ -104,7 +106,9 @@ public sealed class EnvProxyTests
                 mock, environment, proxyEnvFlag: false, ct);
 
             await Assert.That(exitCode).IsEqualTo(0);
-            await Assert.That(error).IsEmpty();
+            await Assert.That(error).IsEqualTo(
+                "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active."
+                + Environment.NewLine);
             await Assert.That(proxy.Entries.Count).IsEqualTo(0);
             await Assert.That(mock.Control.GetPathCount(MockEndpointMap.TokenPath)).IsEqualTo(1);
             await Assert.That(mock.Control.GetPathCount(MockEndpointMap.ModelsPath)).IsEqualTo(1);

@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0013b-account-registry-ghe.md",
+    "docs/evidence/0013b-account-registry-ghe.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0013b-account-registry-ghe/probes/mutation-plan.json",
+      "sha256": "d74c398f0a755ff20d0345f8cd3cd855cba349b2984d990297a687f51161d5d7"
+    }
+  ]
+}

@@ -42,7 +42,9 @@ src/Ghcp/
   Platform/                            the ONLY place allowed to branch on OS (platform-guard)
     IAppDataLocation.cs                app dir resolution (GHCP_HOME override handled here)
     ICredentialProtector.cs            token value envelope (DPAPI on Windows, identity on Unix)
-    IOwnerOnlyFileStore.cs             atomic owner-only writes (0600/0700 on Unix; per-user ACL on Windows)
+    IOwnerOnlyFileStore.cs             atomic owner-only writes (0600/0700 on Unix; per-user ACL on Windows) plus
+                                       TryWriteAtomicallyIfAbsentAsync (exclusive create-if-absent for journal begin, 0013b)
+    IProcessLiveness.cs                owner liveness probe for journal recovery (Running | Exited | Unavailable(cause), 0013b)
     IExternalProcessLauncher.cs        open URL in browser; run a child process with timeout (code --version):
                                        Unix PATH resolution through IPlatformEnvironment (execute bit), Windows
                                        validated fully qualified regular .exe path with no PATH search, 64 KiB

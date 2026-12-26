@@ -16,6 +16,8 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
 
     private const int ErrorSharingViolationHResult = unchecked((int)0x80070020);
     private const int ErrorLockViolationHResult = unchecked((int)0x80070021);
+    private const int ErrorFileExistsHResult = unchecked((int)0x80070050);
+    private const int ErrorAlreadyExistsHResult = unchecked((int)0x800700B7);
 
     private readonly TimeProvider _timeProvider;
     private readonly Action<int>? _onRenameRetry;
@@ -96,6 +98,69 @@ public sealed class WindowsOwnerOnlyFileStore : IOwnerOnlyFileStore
         {
             FileDeletion.TryDelete(tempPath);
         }
+    }
+
+    public async Task<bool> TryWriteAtomicallyIfAbsentAsync(
+        string filePath,
+        Func<Stream, CancellationToken, Task> writeContent,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        ArgumentNullException.ThrowIfNull(writeContent);
+
+        string? directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            EnsureDirectory(directory);
+        }
+
+        string tempPath = $"{filePath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            var options = new FileStreamOptions
+            {
+                Mode = FileMode.CreateNew,
+                Access = FileAccess.Write,
+                Share = FileShare.None,
+                Options = FileOptions.Asynchronous,
+            };
+
+            await using (var stream = new FileStream(tempPath, options))
+            {
+                await writeContent(stream, cancellationToken);
+                await stream.FlushAsync(cancellationToken);
+                stream.Flush(flushToDisk: true);
+            }
+
+            try
+            {
+                File.Move(tempPath, filePath, overwrite: false);
+            }
+            catch (IOException ex) when (ex.HResult is ErrorFileExistsHResult or ErrorAlreadyExistsHResult)
+            {
+                return false;
+            }
+
+            EnsureProtectedFileDacl(new FileInfo(filePath), onRepairWarning: null);
+            return true;
+        }
+        finally
+        {
+            FileDeletion.TryDelete(tempPath);
+        }
+    }
+
+    public Task DeleteIfExistsAsync(string filePath, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!File.Exists(filePath))
+        {
+            return Task.CompletedTask;
+        }
+
+        File.Delete(filePath);
+        return Task.CompletedTask;
     }
 
     private async Task MoveWithRetryAsync(string sourcePath, string destinationPath, CancellationToken cancellationToken)

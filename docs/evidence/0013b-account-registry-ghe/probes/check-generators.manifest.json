@@ -1,0 +1,14 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0013b-account-registry-ghe.md",
+    "docs/evidence/0013b-account-registry-ghe.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0013b-account-registry-ghe/probes/generators.check.json",
+      "sha256": "8e3ec03a6d213ab97b3d07ab8aea1b3c85cd2d8916717f08e681658a46414758"
+    }
+  ]
+}

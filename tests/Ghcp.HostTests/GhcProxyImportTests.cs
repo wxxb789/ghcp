@@ -297,6 +297,32 @@ public sealed class GhcProxyImportTests
         public async Task<byte[]?> ReadAllBytesAsync(string filePath, Action<string>? onRepairWarning, CancellationToken cancellationToken) =>
             File.Exists(filePath) ? await File.ReadAllBytesAsync(filePath, cancellationToken) : null;
 
+        public async Task<bool> TryWriteAtomicallyIfAbsentAsync(
+            string filePath,
+            Func<Stream, CancellationToken, Task> writeContent,
+            CancellationToken cancellationToken)
+        {
+            if (File.Exists(filePath))
+            {
+                return false;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+            await using var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            await writeContent(stream, cancellationToken);
+            return true;
+        }
+
+        public Task DeleteIfExistsAsync(string filePath, CancellationToken cancellationToken)
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+
+            return Task.CompletedTask;
+        }
+
         public async Task WriteAtomicallyAsync(string filePath, Func<Stream, CancellationToken, Task> writeContent, CancellationToken cancellationToken)
         {
             if (++_writes == 2)
@@ -327,6 +353,32 @@ public sealed class GhcProxyImportTests
             }
 
             return WriteAsync(filePath, writeContent, cancellationToken);
+        }
+
+        public async Task<bool> TryWriteAtomicallyIfAbsentAsync(
+            string filePath,
+            Func<Stream, CancellationToken, Task> writeContent,
+            CancellationToken cancellationToken)
+        {
+            if (File.Exists(filePath))
+            {
+                return false;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+            await using var stream = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            await writeContent(stream, cancellationToken);
+            return true;
+        }
+
+        public Task DeleteIfExistsAsync(string filePath, CancellationToken cancellationToken)
+        {
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+
+            return Task.CompletedTask;
         }
 
         private static async Task WriteAsync(string filePath, Func<Stream, CancellationToken, Task> writeContent, CancellationToken cancellationToken)

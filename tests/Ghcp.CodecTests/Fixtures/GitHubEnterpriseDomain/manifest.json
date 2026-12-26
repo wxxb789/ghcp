@@ -1,0 +1,10 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GitHubEnterpriseDomain/ghe-oracle.json",
+      "sha256": "8cac298f468f601ceb3faeaced1f133695f7de9f1a15a8bc166978071dd50bfb"
+    }
+  ]
+}

@@ -416,34 +416,34 @@ public sealed class AccountRoutingRouteTests
     }
 
     [Test]
-    public async Task RoutedCredentialWithGheDomainIsRefusedBeforeTokenExchange(CancellationToken ct)
+    public async Task RoutedCredentialWithGheDomainDerivesUrlsAndPromotesAccountType(CancellationToken ct)
     {
-        MockAccount account = RoutedHostApp.Account("a");
-        await using HostMockServer mock = await HostMockServer.StartAsync(accounts: [account]);
-        string home = HostFixture.NewTempDirectory("ghcp-routing-ghe");
-        try
+        var routing = new AccountRoutingConfig(
+            "localhost",
+            "a",
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["a.localhost"] = "a" });
+        var credentials = new Dictionary<string, RoutedAccountCredential>(StringComparer.Ordinal)
         {
-            await HostStoreFixture.WriteOwnerOnlyConfigAsync(
-                home,
-                """{"accountRouting":{"baseHostname":"localhost","defaultAccount":"a","hostnames":{"a.localhost":"a"}}}""");
-            await HostStoreFixture.WriteStoredCredentialAsync(
-                home, account.Name, account.GitHubToken, "corp.ghe.com");
-            var vars = new Dictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["GHCP_GITHUB_API_BASE_URL"] = mock.Url,
-                ["GHCP_GITHUB_BASE_URL"] = mock.Url,
-            };
-            (int exit, _, string error) = await RunCliAsync(home, ["start"], vars);
-            await Assert.That(exit).IsEqualTo(1);
-            await Assert.That(error).Contains("GHE accounts need Goal 0013.");
-            await Assert.That(mock.Control.GetPathCount(MockEndpointMap.TokenPath)).IsEqualTo(0);
-            await Assert.That(mock.Control.GetPathCount(MockEndpointMap.ModelsPath)).IsEqualTo(0);
-        }
-        finally
-        {
-            Directory.Delete(home, recursive: true);
-        }
+            ["a"] = new RoutedAccountCredential("a", "ghu_FAKE_a", "corp.ghe.com"),
+        };
+        RoutedAccountStartupInput derived = RoutedAccountStartup.Prepare(
+            routing,
+            credentials,
+            new Uri("https://api.github.com/"),
+            accountType: "individual",
+            gitHubApiBaseUrlOverridden: false);
+        await Assert.That(derived.Targets.Single().GitHubApiBaseUrl.AbsoluteUri)
+            .IsEqualTo("https://api.corp.ghe.com/");
+        await Assert.That(derived.Targets.Single().AccountType).IsEqualTo("enterprise");
 
+        var mockApi = new Uri("https://127.0.0.1:4141/");
+        RoutedAccountStartupInput overridden = RoutedAccountStartup.Prepare(
+            routing,
+            credentials,
+            mockApi,
+            accountType: "individual",
+            gitHubApiBaseUrlOverridden: true);
+        await Assert.That(overridden.Targets.Single().GitHubApiBaseUrl).IsEqualTo(mockApi);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

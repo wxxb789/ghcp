@@ -1,0 +1,388 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="10940929-f039-4741-81c8-932d9a8e3e5e" name="lhan@CPC-lhan-AWGGLB 2026-12-26 14:40:42.1981482" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T14:40:41.3441127Z" queuing="2026-12-26T14:40:41.3441127Z" start="2026-12-26T14:40:41.3441127Z" finish="2026-12-26T14:40:42.1987861Z" />
+  <TestSettings name="default" id="9df3562c-a1d4-432e-ac4d-636e5351bd30">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_14_40_42.1981482" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="5d3ec29e-445b-46d9-b95c-f39706f9485c" testId="202d6408-3ebc-8730-d812-3936baf5cf72" testName="NonObjectWithFailOnReadErrorThrows" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0600785" startTime="2026-12-26T14:40:41.6774289+00:00" endTime="2026-12-26T14:40:41.7375074+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5d3ec29e-445b-46d9-b95c-f39706f9485c" />
+    <UnitTestResult executionId="8b9c6fbb-261a-4904-b1df-49147761f350" testId="747bd477-1854-4da3-0ae2-34c9f90f69f4" testName="DepthOver1024IsReadError" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0599657" startTime="2026-12-26T14:40:41.6776371+00:00" endTime="2026-12-26T14:40:41.7376028+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8b9c6fbb-261a-4904-b1df-49147761f350" />
+    <UnitTestResult executionId="40de44c3-af3c-4bc0-9d9e-854704ccd3a9" testId="a7626487-a618-f60e-5210-14fe15380a7c" testName="UpdateExceptionLeavesFileUnchanged" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0471518" startTime="2026-12-26T14:40:41.6775512+00:00" endTime="2026-12-26T14:40:41.7247030+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="40de44c3-af3c-4bc0-9d9e-854704ccd3a9" />
+    <UnitTestResult executionId="5d43e5a4-9d9c-4aca-bfa9-0427d44879e4" testId="a68462bf-5885-5694-8959-0285338e9996" testName="OwnerOnlyStoreFailedWriteLeavesOldBytes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0286990" startTime="2026-12-26T14:40:41.7085293+00:00" endTime="2026-12-26T14:40:41.7372283+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5d43e5a4-9d9c-4aca-bfa9-0427d44879e4" />
+    <UnitTestResult executionId="5d410be6-276c-4e05-8316-704e94f157c3" testId="214536aa-7b01-1cf8-8c65-81b67a760fb8" testName="UnreadableWithFailOnReadErrorThrows" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0611334" startTime="2026-12-26T14:40:41.6774510+00:00" endTime="2026-12-26T14:40:41.7385844+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5d410be6-276c-4e05-8316-704e94f157c3" />
+    <UnitTestResult executionId="34532826-a6d7-49e4-9333-1944a45d8990" testId="ad90a69b-307c-bb6f-73ea-5161144829e7" testName="RemovingLastKeyWritesEmptyObject" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0194064" startTime="2026-12-26T14:40:41.7189916+00:00" endTime="2026-12-26T14:40:41.7383980+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="34532826-a6d7-49e4-9333-1944a45d8990" />
+    <UnitTestResult executionId="a8865fd5-1f2b-4a53-bc45-7f1824820c64" testId="c86fad79-ddb6-5ec8-46b1-1d3cef86400f" testName="MalformedJsonWithFailOnReadErrorThrows" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0469578" startTime="2026-12-26T14:40:41.6777253+00:00" endTime="2026-12-26T14:40:41.7246831+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a8865fd5-1f2b-4a53-bc45-7f1824820c64" />
+    <UnitTestResult executionId="6be2a178-e044-4354-9805-4e1ccfd0efe8" testId="21bb01f3-fa42-f5d8-0f77-168f8b91de5a" testName="ConcurrentUpdatesAreSerializedThroughTheGate" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0850504" startTime="2026-12-26T14:40:41.6775225+00:00" endTime="2026-12-26T14:40:41.7625729+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6be2a178-e044-4354-9805-4e1ccfd0efe8" />
+    <UnitTestResult executionId="3c1b03f1-fced-4772-b5d6-84f88b451a71" testId="62a380b7-6843-8614-09c2-6c9538ba6030" testName="UpdateReceivesRawStoredValueOrNull" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0484505" startTime="2026-12-26T14:40:41.7147601+00:00" endTime="2026-12-26T14:40:41.7632106+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c1b03f1-fced-4772-b5d6-84f88b451a71" />
+    <UnitTestResult executionId="56dd5da7-eb67-4504-89eb-f701c1394e33" testId="307a6557-a48f-8945-76ea-265c964b826b" testName="UpdatedAccountRoutingSerializesCanonicalKeyOrder" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1053841" startTime="2026-12-26T14:40:41.6775943+00:00" endTime="2026-12-26T14:40:41.7829784+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="56dd5da7-eb67-4504-89eb-f701c1394e33">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "before": "x",
+  "accountRouting": {
+    "baseHostname": "localhost",
+    "defaultAccount": "de…"
+but found multiline string with differences starting at line 12:
+  10:   "after": 1
+  11: }
++ 12:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo(expected)</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.UpdatedAccountRoutingSerializesCanonicalKeyOrder(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 146
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2ac2c4cd-fa99-468f-afcb-6d56172bce7c" testId="175d92ab-7faf-b716-add1-0523324a9ded" testName="AbsentUpdateRemovesKey" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1053230" startTime="2026-12-26T14:40:41.6777632+00:00" endTime="2026-12-26T14:40:41.7830862+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2ac2c4cd-fa99-468f-afcb-6d56172bce7c">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "b": 2
+}"
+but found multiline string with differences starting at line 4:
+  2:   "b": 2
+  3: }
++ 4:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo("{\n  \"b\": 2\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.AbsentUpdateRemovesKey(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 56
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="82d0d4d0-0dbe-41b5-85e1-a12971f0ca7c" testId="750c0878-ebd1-fa54-d8a1-5c2442b9c54e" testName="UnknownLexemesAndEscapesArePreserved" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1053308" startTime="2026-12-26T14:40:41.6777587+00:00" endTime="2026-12-26T14:40:41.7830895+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="82d0d4d0-0dbe-41b5-85e1-a12971f0ca7c">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "num": 1.0,
+  "exp": 1e2,
+  "exp2": 1E+2,
+  "big": 12345678901234567890,
+  "esc": "\u00e9\/",
+ …"
+but found multiline string with differences starting at line 11:
+  9:   "gheDomain": "company.ghe.com"
+  10: }
++ 11:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo(expected)</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.UnknownLexemesAndEscapesArePreserved(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 92
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a53f98b2-3095-462c-a483-272a79f5b749" testId="ecade4bc-3d21-a126-9845-65f64c0dd6d2" testName="IntegerLikeKeyOrderIsPreserved" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1055762" startTime="2026-12-26T14:40:41.6774941+00:00" endTime="2026-12-26T14:40:41.7830703+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a53f98b2-3095-462c-a483-272a79f5b749">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "10": "ten",
+  "2": "two",
+  "a": "b"
+}"
+but found multiline string with differences starting at line 6:
+  4:   "a": "b"
+  5: }
++ 6:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo("{\n  \"10\": \"ten\",\n  \"2\": \"two\",\n  \"a\": \"b\"\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.IntegerLikeKeyOrderIsPreserved(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 103
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f85b3269-bb6f-4813-a6bd-bd0b3d4c2318" testId="26ae823e-35b9-2a69-da9a-23a94e16744f" testName="BomIsStrippedAndNotRewritten" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1056700" startTime="2026-12-26T14:40:41.6773719+00:00" endTime="2026-12-26T14:40:41.7830419+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f85b3269-bb6f-4813-a6bd-bd0b3d4c2318">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "a": 2
+}"
+but found multiline string with differences starting at line 4:
+  2:   "a": 2
+  3: }
++ 4:
+
+at Assert.That(Encoding.UTF8.GetString(bytes)).IsEqualTo("{\n  \"a\": 2\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.BomIsStrippedAndNotRewritten(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 309
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="31f9ed99-45ea-42b4-b4c1-a7e3b7100bdb" testId="7edcf1ca-c835-538e-24e5-4e2f9f09a53a" testName="WritesTwoSpaceLfNoTrailingNewline" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1054665" startTime="2026-12-26T14:40:41.6776967+00:00" endTime="2026-12-26T14:40:41.7831632+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="31f9ed99-45ea-42b4-b4c1-a7e3b7100bdb">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "existing": 2
+}"
+but found multiline string with differences starting at line 4:
+  2:   "existing": 2
+  3: }
++ 4:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo("{\n  \"existing\": 2\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.WritesTwoSpaceLfNoTrailingNewline(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 20
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5a010413-9797-4c74-aa35-bf60a1bc4ee6" testId="ca11a26b-f621-73dc-4905-781750fd495d" testName="NewKeyIsAppendedAfterExistingKeys" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0792791" startTime="2026-12-26T14:40:41.7036978+00:00" endTime="2026-12-26T14:40:41.7829769+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5a010413-9797-4c74-aa35-bf60a1bc4ee6">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "a": 1,
+  "b": 2,
+  "c": 3
+}"
+but found multiline string with differences starting at line 6:
+  4:   "c": 3
+  5: }
++ 6:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo("{\n  \"a\": 1,\n  \"b\": 2,\n  \"c\": 3\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.NewKeyIsAppendedAfterExistingKeys(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 32
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="15373fb5-99a6-45b9-a13b-dcb4d6decb0d" testId="1beb05d8-370b-be82-1ee3-1d3a177714f6" testName="DuplicateKeysCollapseToFirstPositionWithLastValue" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1054851" startTime="2026-12-26T14:40:41.6774748+00:00" endTime="2026-12-26T14:40:41.7829599+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="15373fb5-99a6-45b9-a13b-dcb4d6decb0d">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "a": 3,
+  "b": 4
+}"
+but found multiline string with differences starting at line 5:
+  3:   "b": 4
+  4: }
++ 5:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo("{\n  \"a\": 3,\n  \"b\": 4\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.DuplicateKeysCollapseToFirstPositionWithLastValue(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 115
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="26cb0f1f-10dd-4688-b106-3a9059600328" testId="d70abf03-050e-4c2f-3017-c62026ce0e5b" testName="ExistingKeyUpdateKeepsPosition" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0599633" startTime="2026-12-26T14:40:41.7230551+00:00" endTime="2026-12-26T14:40:41.7830184+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="26cb0f1f-10dd-4688-b106-3a9059600328">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "a": 1,
+  "b": 9,
+  "c": 3
+}"
+but found multiline string with differences starting at line 6:
+  4:   "c": 3
+  5: }
++ 6:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo("{\n  \"a\": 1,\n  \"b\": 9,\n  \"c\": 3\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.ExistingKeyUpdateKeepsPosition(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 44
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="58c17283-8886-4f0c-82ce-e3953f8b81e1" testId="54910de1-3b09-6ab0-5bb6-a2ef66f9dd71" testName="InvalidUtf8IsReplaced" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1056126" startTime="2026-12-26T14:40:41.6773889+00:00" endTime="2026-12-26T14:40:41.7830015+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="58c17283-8886-4f0c-82ce-e3953f8b81e1">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "a": "�",
+  "b": 1
+}"
+but found multiline string with differences starting at line 5:
+  3:   "b": 1
+  4: }
++ 5:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo(expected)</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.InvalidUtf8IsReplaced(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 322
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e9cd885a-0f50-422a-82fe-a08d976900f2" testId="e802c4c3-2600-7026-29c0-eec7da4ae6f0" testName="EmptyWhitespaceAndBomOnlyStartFresh" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1054008" startTime="2026-12-26T14:40:41.6776694+00:00" endTime="2026-12-26T14:40:41.7830702+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e9cd885a-0f50-422a-82fe-a08d976900f2">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "gheDomain": "company.ghe.com"
+}"
+but found multiline string with differences starting at line 4:
+  2:   "gheDomain": "company.ghe.com"
+  3: }
++ 4:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo("{\n  \"gheDomain\": \"company.ghe.com\"\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.EmptyWhitespaceAndBomOnlyStartFresh(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 206
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="53fb9646-d61d-4a7a-866b-b02759af5e45" testId="836849c3-6dab-8868-2573-646787282d9c" testName="MalformedWithoutFailOnReadErrorWarnsAndStartsFresh" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1053777" startTime="2026-12-26T14:40:41.6776175+00:00" endTime="2026-12-26T14:40:41.7829952+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="53fb9646-d61d-4a7a-866b-b02759af5e45">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "gheDomain": "company.ghe.com"
+}"
+but found multiline string with differences starting at line 4:
+  2:   "gheDomain": "company.ghe.com"
+  3: }
++ 4:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo("{\n  \"gheDomain\": \"company.ghe.com\"\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.MalformedWithoutFailOnReadErrorWarnsAndStartsFresh(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 292
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="830f6f70-b5e2-4969-aea3-75fb6462f03e" testId="217d503f-7f46-c796-fd69-626e5ea33d18" testName="MissingFileStartsFreshWithoutWarning" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1058028" startTime="2026-12-26T14:40:41.6774103+00:00" endTime="2026-12-26T14:40:41.7832131+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="830f6f70-b5e2-4969-aea3-75fb6462f03e">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{
+  "gheDomain": "company.ghe.com"
+}"
+but found multiline string with differences starting at line 4:
+  2:   "gheDomain": "company.ghe.com"
+  3: }
++ 4:
+
+at Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct)).IsEqualTo("{\n  \"gheDomain\": \"company.ghe.com\"\n}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ConfigFileStoreTests.MissingFileStartsFreshWithoutWarning(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 185
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="NonObjectWithFailOnReadErrorThrows" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="202d6408-3ebc-8730-d812-3936baf5cf72">
+      <Execution id="5d3ec29e-445b-46d9-b95c-f39706f9485c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="NonObjectWithFailOnReadErrorThrows" />
+    </UnitTest>
+    <UnitTest name="DepthOver1024IsReadError" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="747bd477-1854-4da3-0ae2-34c9f90f69f4">
+      <Execution id="8b9c6fbb-261a-4904-b1df-49147761f350" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="DepthOver1024IsReadError" />
+    </UnitTest>
+    <UnitTest name="UpdateExceptionLeavesFileUnchanged" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a7626487-a618-f60e-5210-14fe15380a7c">
+      <Execution id="40de44c3-af3c-4bc0-9d9e-854704ccd3a9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UpdateExceptionLeavesFileUnchanged" />
+    </UnitTest>
+    <UnitTest name="OwnerOnlyStoreFailedWriteLeavesOldBytes" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a68462bf-5885-5694-8959-0285338e9996">
+      <Execution id="5d43e5a4-9d9c-4aca-bfa9-0427d44879e4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="OwnerOnlyStoreFailedWriteLeavesOldBytes" />
+    </UnitTest>
+    <UnitTest name="UnreadableWithFailOnReadErrorThrows" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="214536aa-7b01-1cf8-8c65-81b67a760fb8">
+      <Execution id="5d410be6-276c-4e05-8316-704e94f157c3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UnreadableWithFailOnReadErrorThrows" />
+    </UnitTest>
+    <UnitTest name="RemovingLastKeyWritesEmptyObject" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ad90a69b-307c-bb6f-73ea-5161144829e7">
+      <Execution id="34532826-a6d7-49e4-9333-1944a45d8990" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="RemovingLastKeyWritesEmptyObject" />
+    </UnitTest>
+    <UnitTest name="MalformedJsonWithFailOnReadErrorThrows" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c86fad79-ddb6-5ec8-46b1-1d3cef86400f">
+      <Execution id="a8865fd5-1f2b-4a53-bc45-7f1824820c64" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="MalformedJsonWithFailOnReadErrorThrows" />
+    </UnitTest>
+    <UnitTest name="ConcurrentUpdatesAreSerializedThroughTheGate" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="21bb01f3-fa42-f5d8-0f77-168f8b91de5a">
+      <Execution id="6be2a178-e044-4354-9805-4e1ccfd0efe8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="ConcurrentUpdatesAreSerializedThroughTheGate" />
+    </UnitTest>
+    <UnitTest name="UpdateReceivesRawStoredValueOrNull" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="62a380b7-6843-8614-09c2-6c9538ba6030">
+      <Execution id="3c1b03f1-fced-4772-b5d6-84f88b451a71" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UpdateReceivesRawStoredValueOrNull" />
+    </UnitTest>
+    <UnitTest name="UpdatedAccountRoutingSerializesCanonicalKeyOrder" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="307a6557-a48f-8945-76ea-265c964b826b">
+      <Execution id="56dd5da7-eb67-4504-89eb-f701c1394e33" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UpdatedAccountRoutingSerializesCanonicalKeyOrder" />
+    </UnitTest>
+    <UnitTest name="AbsentUpdateRemovesKey" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="175d92ab-7faf-b716-add1-0523324a9ded">
+      <Execution id="2ac2c4cd-fa99-468f-afcb-6d56172bce7c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="AbsentUpdateRemovesKey" />
+    </UnitTest>
+    <UnitTest name="UnknownLexemesAndEscapesArePreserved" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="750c0878-ebd1-fa54-d8a1-5c2442b9c54e">
+      <Execution id="82d0d4d0-0dbe-41b5-85e1-a12971f0ca7c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UnknownLexemesAndEscapesArePreserved" />
+    </UnitTest>
+    <UnitTest name="IntegerLikeKeyOrderIsPreserved" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ecade4bc-3d21-a126-9845-65f64c0dd6d2">
+      <Execution id="a53f98b2-3095-462c-a483-272a79f5b749" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="IntegerLikeKeyOrderIsPreserved" />
+    </UnitTest>
+    <UnitTest name="BomIsStrippedAndNotRewritten" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="26ae823e-35b9-2a69-da9a-23a94e16744f">
+      <Execution id="f85b3269-bb6f-4813-a6bd-bd0b3d4c2318" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="BomIsStrippedAndNotRewritten" />
+    </UnitTest>
+    <UnitTest name="WritesTwoSpaceLfNoTrailingNewline" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7edcf1ca-c835-538e-24e5-4e2f9f09a53a">
+      <Execution id="31f9ed99-45ea-42b4-b4c1-a7e3b7100bdb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="WritesTwoSpaceLfNoTrailingNewline" />
+    </UnitTest>
+    <UnitTest name="NewKeyIsAppendedAfterExistingKeys" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ca11a26b-f621-73dc-4905-781750fd495d">
+      <Execution id="5a010413-9797-4c74-aa35-bf60a1bc4ee6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="NewKeyIsAppendedAfterExistingKeys" />
+    </UnitTest>
+    <UnitTest name="DuplicateKeysCollapseToFirstPositionWithLastValue" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1beb05d8-370b-be82-1ee3-1d3a177714f6">
+      <Execution id="15373fb5-99a6-45b9-a13b-dcb4d6decb0d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="DuplicateKeysCollapseToFirstPositionWithLastValue" />
+    </UnitTest>
+    <UnitTest name="ExistingKeyUpdateKeepsPosition" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d70abf03-050e-4c2f-3017-c62026ce0e5b">
+      <Execution id="26cb0f1f-10dd-4688-b106-3a9059600328" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="ExistingKeyUpdateKeepsPosition" />
+    </UnitTest>
+    <UnitTest name="InvalidUtf8IsReplaced" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="54910de1-3b09-6ab0-5bb6-a2ef66f9dd71">
+      <Execution id="58c17283-8886-4f0c-82ce-e3953f8b81e1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="InvalidUtf8IsReplaced" />
+    </UnitTest>
+    <UnitTest name="EmptyWhitespaceAndBomOnlyStartFresh" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e802c4c3-2600-7026-29c0-eec7da4ae6f0">
+      <Execution id="e9cd885a-0f50-422a-82fe-a08d976900f2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="EmptyWhitespaceAndBomOnlyStartFresh" />
+    </UnitTest>
+    <UnitTest name="MalformedWithoutFailOnReadErrorWarnsAndStartsFresh" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="836849c3-6dab-8868-2573-646787282d9c">
+      <Execution id="53fb9646-d61d-4a7a-866b-b02759af5e45" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="MalformedWithoutFailOnReadErrorWarnsAndStartsFresh" />
+    </UnitTest>
+    <UnitTest name="MissingFileStartsFreshWithoutWarning" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="217d503f-7f46-c796-fd69-626e5ea33d18">
+      <Execution id="830f6f70-b5e2-4969-aea3-75fb6462f03e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="MissingFileStartsFreshWithoutWarning" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="202d6408-3ebc-8730-d812-3936baf5cf72" executionId="5d3ec29e-445b-46d9-b95c-f39706f9485c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="747bd477-1854-4da3-0ae2-34c9f90f69f4" executionId="8b9c6fbb-261a-4904-b1df-49147761f350" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a7626487-a618-f60e-5210-14fe15380a7c" executionId="40de44c3-af3c-4bc0-9d9e-854704ccd3a9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a68462bf-5885-5694-8959-0285338e9996" executionId="5d43e5a4-9d9c-4aca-bfa9-0427d44879e4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="214536aa-7b01-1cf8-8c65-81b67a760fb8" executionId="5d410be6-276c-4e05-8316-704e94f157c3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ad90a69b-307c-bb6f-73ea-5161144829e7" executionId="34532826-a6d7-49e4-9333-1944a45d8990" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c86fad79-ddb6-5ec8-46b1-1d3cef86400f" executionId="a8865fd5-1f2b-4a53-bc45-7f1824820c64" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="21bb01f3-fa42-f5d8-0f77-168f8b91de5a" executionId="6be2a178-e044-4354-9805-4e1ccfd0efe8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="62a380b7-6843-8614-09c2-6c9538ba6030" executionId="3c1b03f1-fced-4772-b5d6-84f88b451a71" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="307a6557-a48f-8945-76ea-265c964b826b" executionId="56dd5da7-eb67-4504-89eb-f701c1394e33" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="175d92ab-7faf-b716-add1-0523324a9ded" executionId="2ac2c4cd-fa99-468f-afcb-6d56172bce7c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="750c0878-ebd1-fa54-d8a1-5c2442b9c54e" executionId="82d0d4d0-0dbe-41b5-85e1-a12971f0ca7c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ecade4bc-3d21-a126-9845-65f64c0dd6d2" executionId="a53f98b2-3095-462c-a483-272a79f5b749" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="26ae823e-35b9-2a69-da9a-23a94e16744f" executionId="f85b3269-bb6f-4813-a6bd-bd0b3d4c2318" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7edcf1ca-c835-538e-24e5-4e2f9f09a53a" executionId="31f9ed99-45ea-42b4-b4c1-a7e3b7100bdb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ca11a26b-f621-73dc-4905-781750fd495d" executionId="5a010413-9797-4c74-aa35-bf60a1bc4ee6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1beb05d8-370b-be82-1ee3-1d3a177714f6" executionId="15373fb5-99a6-45b9-a13b-dcb4d6decb0d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d70abf03-050e-4c2f-3017-c62026ce0e5b" executionId="26cb0f1f-10dd-4688-b106-3a9059600328" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="54910de1-3b09-6ab0-5bb6-a2ef66f9dd71" executionId="58c17283-8886-4f0c-82ce-e3953f8b81e1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e802c4c3-2600-7026-29c0-eec7da4ae6f0" executionId="e9cd885a-0f50-422a-82fe-a08d976900f2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="836849c3-6dab-8868-2573-646787282d9c" executionId="53fb9646-d61d-4a7a-866b-b02759af5e45" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="217d503f-7f46-c796-fd69-626e5ea33d18" executionId="830f6f70-b5e2-4969-aea3-75fb6462f03e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="22" executed="22" passed="9" failed="13" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T14:40:42.2121546">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

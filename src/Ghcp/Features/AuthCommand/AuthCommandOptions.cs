@@ -6,4 +6,5 @@ public sealed record AuthCommandOptions(
     bool OpenBrowser,
     string? GitHubBaseUrl,
     string? GitHubApiBaseUrl,
-    bool Verbose = false);
+    bool Verbose = false,
+    string? GheDomain = null);

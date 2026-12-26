@@ -1,10 +1,14 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
 namespace Ghcp.Platform.Unix;
 
 [UnsupportedOSPlatform("windows")]
-public sealed class UnixOwnerOnlyFileStore : IOwnerOnlyFileStore
+public sealed partial class UnixOwnerOnlyFileStore : IOwnerOnlyFileStore
 {
+    private const int AlreadyExistsErrno = 17;
+
     public const UnixFileMode DirectoryMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
 
     public const UnixFileMode FileMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
@@ -125,4 +129,73 @@ public sealed class UnixOwnerOnlyFileStore : IOwnerOnlyFileStore
             FileDeletion.TryDelete(tempPath);
         }
     }
+
+    public async Task<bool> TryWriteAtomicallyIfAbsentAsync(
+        string filePath,
+        Func<Stream, CancellationToken, Task> writeContent,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        ArgumentNullException.ThrowIfNull(writeContent);
+
+        string? directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrEmpty(directory))
+        {
+            EnsureDirectory(directory);
+        }
+
+        string tempPath = $"{filePath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            var options = new FileStreamOptions
+            {
+                Mode = System.IO.FileMode.CreateNew,
+                Access = FileAccess.Write,
+                Share = FileShare.None,
+                Options = FileOptions.Asynchronous,
+                UnixCreateMode = FileMode,
+            };
+
+            await using (var stream = new FileStream(tempPath, options))
+            {
+                await writeContent(stream, cancellationToken);
+                await stream.FlushAsync(cancellationToken);
+                stream.Flush(flushToDisk: true);
+            }
+
+            if (PosixLink(tempPath, filePath) == 0)
+            {
+                return true;
+            }
+
+            int error = Marshal.GetLastPInvokeError();
+            if (error == AlreadyExistsErrno)
+            {
+                return false;
+            }
+
+            throw new IOException(
+                $"Could not create {filePath} exclusively: {new Win32Exception(error).Message} (errno {error}).");
+        }
+        finally
+        {
+            FileDeletion.TryDelete(tempPath);
+        }
+    }
+
+    public Task DeleteIfExistsAsync(string filePath, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!File.Exists(filePath))
+        {
+            return Task.CompletedTask;
+        }
+
+        File.Delete(filePath);
+        return Task.CompletedTask;
+    }
+
+    [LibraryImport("libc", EntryPoint = "link", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial int PosixLink(string oldPath, string newPath);
 }

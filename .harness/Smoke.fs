@@ -42,8 +42,7 @@ module Smoke =
                     withObservedGhcp root ghcpExecutable (env home) args false (checkBanner client mockUrl))
 
                 recordCase results "Goal 0004 config hard failures" (fun () ->
-                    [ "accountRouting", """{"accountRouting":42}""", "accountRouting is invalid"
-                      "gheDomain", """{"gheDomain":"example.ghe.com"}""", "gheDomain needs Goal 0013" ]
+                    [ ("accountRouting", """{"accountRouting":42}""", "accountRouting is invalid") ]
                     |> List.map (fun (key, json, error) ->
                         let home = Path.Combine(scratch.FullName, key)
                         writeConfig home json false
@@ -695,6 +694,7 @@ module Smoke =
             runGoal0004cCases root ghcp.Executable mock.Executable results
             SmokeRecovery.run root ghcp.Executable mock.Executable results
             SmokeAccountRouting.run root ghcp.Executable mock.Executable results
+            SmokeAccountRegistry.run root ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

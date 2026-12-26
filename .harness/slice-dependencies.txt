@@ -75,3 +75,10 @@ AccountRouting -> CopilotTokenExchange
 AccountRouting -> ModelCatalog
 AccountRouting -> UpstreamAdmission
 AccountRouting -> RequestGuard
+AccountRouting -> GitHubEnterpriseDomain
+AccountRegistry -> GhcpConfiguration
+AccountRegistry -> GitHubTokenStore
+StartCommand -> AccountRegistry
+StartCommand -> GitHubEnterpriseDomain
+AuthCommand -> GitHubEnterpriseDomain
+CheckUsageCommand -> GitHubEnterpriseDomain

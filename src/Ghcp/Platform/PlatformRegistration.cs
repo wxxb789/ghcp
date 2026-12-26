@@ -34,6 +34,7 @@ public static class PlatformRegistration
         IOwnerOnlyFileStore ownerOnlyFileStore;
         IExternalProcessLauncher externalProcessLauncher;
         IEditorInstallProbe editorInstallProbe;
+        IProcessLiveness processLiveness;
 
         if (OperatingSystem.IsWindows())
         {
@@ -42,6 +43,7 @@ public static class PlatformRegistration
             ownerOnlyFileStore = new WindowsOwnerOnlyFileStore(resolvedTime);
             externalProcessLauncher = new WindowsExternalProcessLauncher(resolvedTime);
             editorInstallProbe = new WindowsEditorInstallProbe(resolvedEnvironment);
+            processLiveness = new WindowsProcessLiveness();
             AddWindowsM365(services, resolvedTime);
         }
         else if (OperatingSystem.IsMacOS())
@@ -51,6 +53,7 @@ public static class PlatformRegistration
             ownerOnlyFileStore = new UnixOwnerOnlyFileStore();
             externalProcessLauncher = new MacOsExternalProcessLauncher(resolvedEnvironment, resolvedTime);
             editorInstallProbe = new UnixEditorInstallProbe(resolvedEnvironment);
+            processLiveness = new UnixProcessLiveness();
             AddUnsupportedM365(services);
         }
         else if (OperatingSystem.IsLinux())
@@ -60,6 +63,7 @@ public static class PlatformRegistration
             ownerOnlyFileStore = new UnixOwnerOnlyFileStore();
             externalProcessLauncher = new LinuxExternalProcessLauncher(resolvedEnvironment, resolvedTime);
             editorInstallProbe = new UnixEditorInstallProbe(resolvedEnvironment);
+            processLiveness = new UnixProcessLiveness();
             AddUnsupportedM365(services);
         }
         else
@@ -72,6 +76,7 @@ public static class PlatformRegistration
         services.AddSingleton(ownerOnlyFileStore);
         services.AddSingleton(externalProcessLauncher);
         services.AddSingleton(editorInstallProbe);
+        services.AddSingleton(processLiveness);
 
         return services;
     }

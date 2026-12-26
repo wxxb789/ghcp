@@ -337,12 +337,13 @@ module SmokeSupport =
         let printedBanner = stdout.ToArray() |> Array.take banner.Length
         require (printedBanner = banner) ("unexpected stdout banner: " + String.Join(" | ", printedBanner))
         let warnings = stderr.ToArray() |> Array.filter (fun line -> line.Contains("ghcp: warning:", StringComparison.Ordinal))
-        require (warnings.Length = 1 && warnings.[0].Contains("invalid fields", StringComparison.Ordinal)
+        require (warnings.Length = 2 && warnings.[0].Contains("invalid fields", StringComparison.Ordinal)
                  && warnings.[0].Contains("compactUseSmallModel", StringComparison.Ordinal)
-                 && not (warnings.[0].Contains("unknown fields", StringComparison.Ordinal)))
+                 && not (warnings.[0].Contains("unknown fields", StringComparison.Ordinal))
+                 && warnings.[1] = "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active.")
             ("unexpected stderr warnings: " + String.Join(" | ", warnings))
 
-        sprintf "one config warning, operator routes OK, TCP connected after banner: %s" (String.Join(" | ", banner |> Array.filter ((<>) "")))
+        sprintf "config and migration warnings, operator routes OK, TCP connected after banner: %s" (String.Join(" | ", banner |> Array.filter ((<>) "")))
 
     let checkDrain root executable args env (client: HttpClient) mockUrl capture signal =
         Proc.withSignalConsole (fun () ->

@@ -69,7 +69,9 @@ public sealed class BannerDrainTests
             await Assert.That(exitCode).IsEqualTo(0);
             await Assert.That(probe.ConnectFailure).IsNull();
             await Assert.That(probe.Text).IsEqualTo(expectedBanner);
-            await Assert.That(error.ToString()).IsEmpty();
+            await Assert.That(error.ToString()).IsEqualTo(
+                "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active."
+                + Environment.NewLine);
         }
         finally
         {
@@ -115,7 +117,7 @@ public sealed class BannerDrainTests
                     GhcpVersion.Informational,
                     "mock-user",
                     mock.Url,
-                    $"http://127.0.0.1:{probe.Port}",
+                    $"http://localhost:{probe.Port}",
                     new ModelFallbackValues("claude-opus-5.5", "claude-sonnet-5", "claude-haiku-4.5")),
                 color: false) + "\n" + "Shutting down gracefully..." + Environment.NewLine;
 
@@ -181,7 +183,9 @@ public sealed class BannerDrainTests
 
             await Assert.That(exitCode).IsEqualTo(0);
             await Assert.That(probe.Text).IsEqualTo(expectedBanner);
-            await Assert.That(error.ToString()).IsEmpty();
+            await Assert.That(error.ToString()).IsEqualTo(
+                "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active."
+                + Environment.NewLine);
         }
         finally
         {
