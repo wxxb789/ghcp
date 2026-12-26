@@ -273,21 +273,26 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   caller id get distinct internal ids. **Precedence (binding, Option A):** the correlation id wins on every routed
   response after hostname selection — dashboard guard 403, 404/405 fallback, local 500 and upstream errors —
   including over any upstream diagnostic `x-request-id`; upstream diagnostic copying in
-  `GenerativePipelineRunner`/`UpstreamFailureException` excludes `x-request-id` so the upstream value never reaches
-  the client. Reference behavior agrees: Elysia `mergeHeaders` keeps returned Response headers over `set.headers`
+  `GenerativePipelineRunner`/`UpstreamFailureException`/`ResponsesResourcesHandler` (`IsDiagnosticHeader`) excludes
+  `x-request-id` so the upstream value never reaches the client, and `RequestCorrelationMiddleware` writes
+  `ResponseRequestId` in `OnStarting` so the correlation id wins before headers flush even if a handler writes one.
+  Reference behavior agrees: Elysia `mergeHeaders` keeps returned Response headers over `set.headers`
   and `HTTPError` carries only `retry-after`, so ghc-proxy's own correlation id wins on upstream errors; there is
   no dated probe showing ghc-proxy emits an upstream `x-request-id` on these routes. The 421 hostname refusal keeps
   its reference headers only (no `x-request-id`). `docs/design/parity-matrix.md` `diagnostic-headers` records this
-  precedence; Section H pins the existing test/fixture updates. Caller id/account name log sanitizers exact
+  precedence; Section H pins existing test-expectation updates only (fixture bytes untouched). Caller id/account
+  name log sanitizers exact
   reference (`_` replacement, max 128/64).
 - **`RequestConsoleLog`**: `RequestConsoleLogWriter` + `RecoveryEventLog` (final names). Access line exact
   reference format `<- METHOD path status duration [ model=orig -[TAG]-> next ] [ account=..] rid=<first8>
   [callerRid=..]`; `path` = pathname + query for parseable URLs else raw; model mapping from the completed
   `ObservedRequest` (same record as dashboard); level: >=500 error, >=400 warn, else debug; `shouldLogRequest` =
   `status >= 400 || options.Verbose` (existing `--verbose` flag maps reference debug level; no new option is added).
-  Debug access lines go to `GhcpRuntimeOptions.ConsoleOut`; warn/error access lines and recovery summaries go to
-  `GhcpRuntimeOptions.ConsoleError`. A null writer suppresses that stream's output while the activity store still
-  records every request; tests capture both writers or pass null. Recovery summaries: structured line
+  Hosting reads the existing `GhcpRuntimeOptions.ConsoleOut`/`ConsoleError`/`Verbose` values and passes the two
+  `TextWriter`s and the `Verbose` bool to `RequestConsoleLogWriter` (no `RequestConsoleLog -> GhcpConfiguration`
+  dependency); debug access lines go to the passed stdout writer, warn/error access lines and recovery summaries go
+  to the passed stderr writer. A null writer suppresses that stream's output while the activity store still records
+  every request; tests capture both writers or pass null. Recovery summaries: structured line
   `Upstream <rate limit|overload|recovery> <decision/event> account=.. status=.. model=.. scope=.. retry=.. connection=..
   wait=.. source=.. queueWait=.. slots=.. queue=.. budget=.. rid=<first8>`; routine events (cooldown, grant with
   queueWait 0, retry with status and decision retry) are suppressed at default logger; caller/account sanitized;
@@ -428,7 +433,8 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   enabled; legacy omits `accountName`), (3) `LoopbackCorsMiddleware` (public routes; protected paths skipped), (4)
   drain tracker/non-canonical-path middleware (unchanged), (5) endpoint map; responses/errors complete the activity
   record and write console log. Preflight OPTIONS and dashboard paths never start an activity entry. No new
-  `GhcpRuntimeOptions` member is added: console logging uses existing `ConsoleOut`/`ConsoleError`/`Verbose`.
+  `GhcpRuntimeOptions` member is added: Hosting reads existing `ConsoleOut`/`ConsoleError`/`Verbose` and passes the
+  two `TextWriter`s and `Verbose` bool to `RequestConsoleLogWriter`.
   `RequestActivityAccessor` binds request id/store for handlers/runner; no `HttpContext` ambient static.
 - **Generative pipeline** (`GenerativePipelineRunner` + partials): record requested model after validation; model
   mapping trace from `ModelResolver` (`Normalized`/changed -> `AUTO_CORRECT`; `Family` -> `MODEL_RESOLVE`; exact no-op
@@ -443,9 +449,11 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   `aborted` (real failure wins over a later abort); Responses terminal `ResponseFailed`/`ResponseStreamEof` records
   `Upstream HTTP 200 (response_failed)`/`Upstream HTTP 200 (response_stream_eof)` and failed state even on HTTP 200
   (both direct Responses and Messages-via-Responses); no raw error/body strings. `PatchOutcome` carries normalized
-  effect/terminal metadata to the handler but wire bytes and existing 0009/0010a/0012 fixtures stay unchanged.
+  effect/terminal metadata to the handler but wire bytes and existing 0009/0010a/0012 fixture bytes stay unchanged.
 - **Non-generative handlers:** `ResponsesResourcesHandler` creates one `UpstreamRecoveryRecord` with an effects
-  collector and records its normalized effects for input_tokens/resources; `ModelsListHandler` + `ModelCatalog`
+  collector and records its normalized effects for input_tokens/resources; its `CopyDiagnosticHeaders` /
+  `IsDiagnosticHeader` path excludes `x-request-id` so 2xx retrieve never copies the upstream diagnostic id;
+  `ModelsListHandler` + `ModelCatalog`
   accept an optional recovery/effects collector so a model-cache-miss queue wait/retry/cooldown attributes to the
   active request (no signature break for startup catalog initialization; existing callers default null); `Health`,
   `TokenStatus`, `UsageStatus`, `MessagesCountTokens` record requested model/error/abort as applicable through the
@@ -619,11 +627,15 @@ table and wires everything):
 >   green on the head artifact. The producer itself exits 0 on base because old checks still pass; the required
 >   judgement is the check-name/status assertion over `artifacts/0016a/base/smoke.json`.
 > - Existing suites whose behavior changes only add headers/fields that their assertions do not pin (`OperatorRoutesTests`,
->   `AccountRoutingRouteTests`, `ResponsesResourcesTests`, `ModelsListProjectionTests`, `ModelCatalogTests`,
->   `CheckUsage*Tests`, `UpstreamRecoveryRouteTests`, `AccountMigrationStartTests`, `GheCommandTests`) stay green with no
->   count or name change. `UpstreamFailureTests`, `ErrorRouteTests`/ErrorDialect fixtures, and
->   `ChatParityTests.UpstreamErrorBodyPassesThroughWithDiagnosticHeaders` are updated only for the pinned correlation-id
->   precedence in Section H items 21-22; base-red is the new classes/smoke names, not a copied-class pin.
+>   `AccountRoutingRouteTests`, `ModelsListProjectionTests`, `ModelCatalogTests`, `CheckUsage*Tests`,
+>   `AccountMigrationStartTests`, `GheCommandTests`) stay green with no count or name change. Fixture-driven tests
+>   whose expected fixtures pin an upstream `x-request-id` — `ErrorRouteTests` (8 ErrorDialect fixtures),
+>   `UpstreamRecoveryRouteTests.TerminalCapacityMatchesPinnedOracle` (30 UpstreamRecovery/Route fixtures), and
+>   `ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract` (7 ResponsesResources fixtures) — update only
+>   their response `x-request-id` assertion per Section H item 21 while all 45 fixture files stay byte-identical;
+>   `UpstreamFailureTests`, `UpstreamFailureException`, `ResponsesResourcesHandler` and
+>   `ChatParityTests.UpstreamErrorBodyPassesThroughWithDiagnosticHeaders` are updated per Section H items 7 and 22-23.
+>   `OracleProvenanceTests` stays green; base-red is the new classes/smoke names, not a copied-class pin.
 >
 > **R-COUNTS table — 0016a total: Codec 89, Host 62 (151).**
 
@@ -695,16 +707,18 @@ table and wires everything):
      `0016a-observability-dashboard-api` is appended to `.harness/evidence-frozen.txt`.
 7. **Constraints that must hold.** No wire-visible change to any existing generative/resource/operator route except
    the added `x-request-id`, CORS/Vary headers and the new `/dashboard/api/*` routes; the correlation id replaces an
-   upstream diagnostic `x-request-id` per the pinned precedence (other upstream diagnostic headers unchanged; the
-   ErrorDialect expected-header fixtures are updated per Section H 21, all other 0009/0010a/0012 fixtures, smoke
-   cases and frozen evidence stay unchanged); `/models` bytes unchanged; no new package, no new config key, no
+   upstream diagnostic `x-request-id` per the pinned precedence (other upstream diagnostic headers unchanged; the three
+   fixture-driven tests update only their `x-request-id` expectation per Section H 21 while all 45 fixture files and the
+   0006/0008/0012 sha256 manifests stay byte-identical, so all 0009/0010a/0012 fixture bytes, smoke cases and frozen
+   evidence stay unchanged); `/models` bytes unchanged; no new package, no new config key, no
    new guard implementation, no new CLI flag; no `OperatingSystem.Is*` outside `Platform/`; no new NuGet package; no
    `ui/`, pnpm or `tools/Ghcp.ContractExport` in this goal (0016c); no account mutations or account API routes
    (0016b); no `POST refresh`/metadata refresher (0016c); no M365 routes/target (0019b); no `disableAccountRouting`;
    files stay <=1,000 lines and no file crosses
    the 800-line ratchet (split new slices so `GenerativePipelineRunner` partials, `GhcpApplication` and handlers stay
-   under limits). Stop and report before code if the pinned reference checkout is not clean at `ee0b3d56`, a fixture
-   oracle cannot be regenerated, or a named behavior cannot be tested without leaving loopback.
+   under limits). Stop and report before code if the pinned reference checkout is not clean at `ee0b3d56`, a new
+   goal-specific fixture/oracle cannot be generated (frozen 0006/0008/0012 fixture bytes stay untouched), or a named
+   behavior cannot be tested without leaving loopback.
 8. **Size.** Honest estimate **11.75 h** (<= 12 h, no waiver; band 11-12.5 h). Component sum:
 
    | Work | Hours |
@@ -746,8 +760,10 @@ table and wires everything):
 1. **Existing 0013b/0013a/0009/0010a/0012 frozen artifacts stay untouched:** no edits to 0013a/0013b goal files,
    evidence trees, `docs/evidence/0013b-account-registry-ghe/mutations/*`, `count-thresholds.json`, or other goals'
    evidence; 0013a/0013b are frozen Done goals. 0012 oracle, mutation logs and all untouched 0009/0010a fixtures
-   stay unchanged; the 8 ErrorDialect `.expected.json` fixtures/ErrorRouteTests/ChatParityTests/UpstreamFailureTests
-   are updated only for the correlation-id precedence in items 21-23.
+   stay unchanged; all 45 expected/oracle fixture files that pin an upstream `x-request-id` (ErrorDialect 8,
+   UpstreamRecovery/Route 30, ResponsesResources 7) and their 0006/0008/0012 sha256 manifests stay byte-identical;
+   only the three fixture-driven tests' `x-request-id` expectations in item 21 and the handler/source pins in items
+   7 and 22-23 change for correlation precedence, so `OracleProvenanceTests` stays green.
 2. **`src/Ghcp/Hosting/GhcpApplication.cs`** (`:41-249`): register `RequestActivityStore`, `RequestActivityAccessor`,
    `RequestCorrelationAccessor`, `DashboardQuotaCache`, `DashboardBehaviorInput`, monitor handlers,
    `AccountRegistryAccessor`, logger/console writers and the registry factory; install correlation/activity/CORS
@@ -775,8 +791,12 @@ table and wires everything):
    updates.
 7. **`src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs`, `ModelsList/ModelsListHandler.cs`,
    `ModelCatalog/ModelCatalog.cs`**: add recovery/effect collection without breaking existing method signatures used by
-   startup/tests (optional/default parameters); existing `ResponsesResourcesTests`, `ResponsesResourcesEdgeTests`,
-   `OperatorRoutesTests`, `ModelCatalogTests` stay green.
+   startup/tests (optional/default parameters); exclude `x-request-id` from `ResponsesResourcesHandler.IsDiagnosticHeader`
+   (`:352-356`) on its `CopyDiagnosticHeaders` path (`:329-356`) so 2xx retrieve never copies the upstream diagnostic id
+   (the `RequestCorrelationMiddleware` `OnStarting` write pinned in Scope is the precedence writer); existing
+   `ResponsesResourcesEdgeTests`, `OperatorRoutesTests`, `ModelCatalogTests` stay green, other `ResponsesResourcesTests`
+   stay green, and `ResponsesResourcesTests.ResourceFixtureMatchesOracleAndGhcpContract` updates only the
+   `x-request-id` expectation per item 21 with fixture bytes unchanged.
 8. **`src/Ghcp/Features/ModelCatalog/CopilotModel*.cs` + `CopilotModelsJsonContext.cs`** (`CopilotModel.cs`,
    `CopilotModelCapabilities.cs`, `CopilotModelLimits.cs`, plus new `CopilotModelVisionLimits.cs`,
    `CopilotModelPolicy.cs`, `CopilotModelBilling.cs`, `CopilotModelTokenPrices.cs`, `CopilotModelTokenPriceTier.cs`):
@@ -824,27 +844,52 @@ table and wires everything):
 20. **`docs/design/*` and `docs/design.md`**: implementation PR edits listed above; activation PR already adds split
     rows/prerequisite links, goal tags and the `diagnostic-headers`/canonical-ir correlation precedence; no edit to
     frozen goals 0013a/0013b or other Done goals.
-21. **`tests/Ghcp.HostTests/ErrorRouteTests.cs` + `tests/Ghcp.HostTests/Fixtures/ErrorDialect/*.expected.json`**
-    (the 8 expected fixtures whose `headers`/`diagnostic-headers` delta currently pin `x-request-id`: two
-    `mock-correlation-0001`, six `fixture-upstream-request`): regenerate the expected header/delta fixtures in the
-    implementation PR to drop upstream `x-request-id` from passed-through headers; update `ErrorRouteTests` to assert
-    the response `x-request-id` is a non-empty correlation id distinct from the fixture upstream value (or the
-    caller-supplied value), while `retry-after`/`x-github-request-id`/`x-ratelimit-*` remain asserted.
+21. **Fixture-driven tests with frozen expected/oracle fixtures — 0 fixture files edited (45 fixtures over 3 roots):**
+    keep all existing expected/oracle fixture bytes and the 0006/0008/0012 sha256 manifests unchanged; do not
+    regenerate any fixture. Under correlation-id precedence, update only the response `x-request-id` assertion in:
+    - `tests/Ghcp.HostTests/ErrorRouteTests.cs` — 8 `Fixtures/ErrorDialect` fixtures (two `mock-correlation-0001`,
+      six `fixture-upstream-request`; six `-queue` files are 0012-manifested);
+    - `tests/Ghcp.HostTests/UpstreamRecoveryRouteTests.cs` `TerminalCapacityMatchesPinnedOracle` — 30
+      `Fixtures/UpstreamRecovery/Route` fixtures (chat/messages/responses 429/529; all 0012-manifested);
+    - `tests/Ghcp.HostTests/ResponsesResourcesTests.cs` `ResourceFixtureMatchesOracleAndGhcpContract` — 7
+      `Fixtures/ResponsesResources` fixtures (6 `-queue`: input_items 529, input_tokens 429; plus
+      `retrieve-diagnostic-headers-2xx`; all 0012/0008-manifested).
+    For every expected `x-request-id` (`mock-correlation-0001`, `fixture-upstream-request`, `upstream-req-2xx`), assert
+    the response header equals the caller id the test supplies, or a non-empty UUID when none is supplied, and is not
+    equal to the fixture upstream value; all other expected headers (`retry-after`, `x-github-request-id`,
+    `x-ratelimit-*`, etc.) keep their fixture value assertions. The 0006/0008/0012 frozen bytes stay untouched and
+    `OracleProvenanceTests.EveryScopedFileHasExactlyOneMatchingManifestEntry` stays green.
 22. **`tests/Ghcp.HostTests/ChatParityTests.cs` (`UpstreamErrorBodyPassesThroughWithDiagnosticHeaders`)** and
     **`tests/Ghcp.HostTests/UpstreamFailureTests.cs`** (`UpstreamErrorStatusBodyAndDiagnosticsAreForwarded` (2
     argument rows), `InvalidSuccessfulBodyDoesNotLeakUpstreamDiagnostics` (5 argument rows),
-    `InvalidTranslatedMessagesBodyDoesNotLeakUpstreamDiagnostics`): update assertions for correlation precedence —
-    response `x-request-id` is non-empty and equals the correlation id (caller value if supplied, else generated
-    UUID), never the upstream fixture value (`upstream-request`, `mock-correlation-0001`, `invalid-body-request`,
-    `translated-invalid-request`); other upstream diagnostics (`retry-after`, `x-github-request-id`,
-    `x-ratelimit-*`) keep their existing pass-through/absence assertions.
-23. **`src/Ghcp/Features/UpstreamDispatch/UpstreamFailureException.cs`**: drop `x-request-id` from
-    `CaptureDiagnostics` (`:131-139`) so upstream error envelopes never copy the upstream diagnostic id; keep
-    `retry-after`, `x-github-request-id` and `x-ratelimit-*` copying; existing `UpstreamFailureTests` updates are
-    pinned in item 22.
+    `InvalidTranslatedMessagesBodyDoesNotLeakUpstreamDiagnostics`): update assertions for correlation precedence.
+    `ChatParityTests` calls `ChatCompletionsHandler.HandleAsync` on a bare `DefaultHttpContext` with no
+    `RequestCorrelationMiddleware`, so its handler-level response `x-request-id` is absent (empty/missing); assert
+    `response.Header("x-request-id")` is empty, skip `x-request-id` in the pass-through header loop, and never equal
+    `upstream-request` (other headers `retry-after`, `x-github-request-id`, `x-ratelimit-remaining` stay asserted).
+    `UpstreamFailureTests` runs the host middleware: response `x-request-id` is non-empty and equals the correlation id
+    (caller value if supplied, else generated UUID), never the upstream fixture value (`mock-correlation-0001`,
+    `invalid-body-request`, `translated-invalid-request`); other upstream diagnostics keep their existing
+    pass-through/absence assertions.
+23. **`src/Ghcp/Features/UpstreamDispatch/UpstreamFailureException.cs`** and
+    **`src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs`**: drop `x-request-id` from
+    `UpstreamFailureException.CaptureDiagnostics` (`:131-139`) and from `ResponsesResourcesHandler.IsDiagnosticHeader`
+    (`:352-356`, used by `CopyDiagnosticHeaders` `:329-356`) so upstream error envelopes and 2xx retrieve never copy the
+    upstream diagnostic id; keep `retry-after`, `x-github-request-id` and `x-ratelimit-*` copying; existing test
+    updates are pinned in items 21-22.
 
 ## Change log
 
+- **Activation r3 (2026-12-27, contract lane; r3 review fixes folded into this contract).** Chose no-fixture-edit
+  strategy: all 45 expected/oracle fixture files that pin upstream `x-request-id` (ErrorDialect 8,
+  UpstreamRecovery/Route 30, ResponsesResources 7) and 0006/0008/0012 sha256 manifests stay byte-identical; updated
+  the three fixture-driven test pins (`ErrorRouteTests`, `UpstreamRecoveryRouteTests`, `ResponsesResourcesTests`) to
+  assert correlation-id precedence in test code; pinned `ResponsesResourcesHandler.IsDiagnosticHeader` exclusion and
+  `RequestCorrelationMiddleware.OnStarting` write order; corrected `ChatParityTests` handler-level expectation
+  (absent header, no middleware); moved fixture-driven suites out of "stay green unchanged" text; clarified
+  `RequestConsoleLog` receives two writers and `Verbose` from Hosting (no `GhcpConfiguration` row). Row counts
+  unchanged (89 Codec + 62 Host = 151), mutations 17, Size 11.75 h unchanged (r2 row B already priced
+  precedence/test updates and r3 removes fixture editing).
 - **Activation r2 (2026-12-27, contract lane; r2 review fixes folded into this contract).** Pinned correlation-id
   precedence Option A over upstream diagnostic `x-request-id` (parity: Elysia `mergeHeaders` keeps response headers
   over `set.headers`, `HTTPError` carries only `retry-after`; no probe shows ghc-proxy emits upstream id on these
