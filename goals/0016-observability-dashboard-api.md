@@ -29,7 +29,16 @@ snapshots (`contract/dashboard/*.schema.json`). The TS client is generated from 
    - Every dashboard API response carries the five base headers, including `Cache-Control:
      no-store` (security.md).
    - CORS is loopback-only.
-   - Account API mutations run through the 0013b transaction.
+   - Account API mutations (`AccountRegistry.addAccount` / `removeAccount` / `setDefaultAccount`, moved from
+     0013b by the P2-1 owner ruling) run through the 0013b transaction/journal with in-journal runtime-table
+     publication and its rollback/republish rules; their 409/404/400/500 messages, the registry snapshot
+     `GetSnapshot()` (sorted by name with `StringComparer.InvariantCulture`, matching ghc-proxy
+     `manager.ts:196-202`'s `localeCompare`), the 27 moved `AccountManagementMutationTests` cases, and the
+     `GitHubTokenStore` create-only and remove-account operations (including the
+     `credentials.json at <path> ... . The file was left unchanged.` messages) land here. Active-account
+     replacement picks the first remaining account name sorted with `StringComparer.Ordinal` (code-unit order,
+     matching `credentials.ts:182`'s `.sort()`), and a removed account's refresh loop is stopped only after the
+     journal commits.
    - A redaction test confirms no fixture token, prompt or body string appears in any projection
      or log line.
    - `ui-contract --check` (schema snapshots only) passes, and fails on an induced contract drift
