@@ -1,0 +1,206 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="b019d705-c29a-416d-92ba-9e3ac8dddb83" name="lhan@CPC-lhan-AWGGLB 2026-12-26 08:13:39.4976869" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T08:13:37.9681864Z" queuing="2026-12-26T08:13:37.9681864Z" start="2026-12-26T08:13:37.9681864Z" finish="2026-12-26T08:13:39.4985815Z" />
+  <TestSettings name="default" id="525924e1-a306-40e7-b858-39acce75e05a">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_08_13_39.4976869" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="5d0bf8f1-55d8-43e5-84ac-709bb6086706" testId="891f18a5-d748-bddd-645f-584e133af14e" testName="ExplicitRoutingWithAbsentCredentialsFailsCompile" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2992292" startTime="2026-12-26T08:13:38.4095814+00:00" endTime="2026-12-26T08:13:38.7088106+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5d0bf8f1-55d8-43e5-84ac-709bb6086706" />
+    <UnitTestResult executionId="a9d88d96-ef87-48b3-8a8d-6819ecd24865" testId="94588f3c-e2ac-25ad-8e5e-1154d470fc91" testName="RoutingRejectsGitHubTokenFlag" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2992656" startTime="2026-12-26T08:13:38.4096482+00:00" endTime="2026-12-26T08:13:38.7089138+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a9d88d96-ef87-48b3-8a8d-6819ecd24865" />
+    <UnitTestResult executionId="1564e36f-0c0d-4c41-9f23-16adcc5664f8" testId="d102f61d-a2e3-d2f9-1d4f-3c1a0b6edf44" testName="EmptyOrWhitespaceGitHubTokenDoesNotRejectRouting" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2396122" startTime="2026-12-26T08:13:38.4690386+00:00" endTime="2026-12-26T08:13:38.7086508+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1564e36f-0c0d-4c41-9f23-16adcc5664f8" />
+    <UnitTestResult executionId="57d8dc82-4d9c-4f3b-abee-068fe7e14a5d" testId="026ac54f-1629-d519-bafd-262f78c54bd9" testName="RoutingRejectsGitHubTokenEnvironment" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2988673" startTime="2026-12-26T08:13:38.4095013+00:00" endTime="2026-12-26T08:13:38.7083686+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="57d8dc82-4d9c-4f3b-abee-068fe7e14a5d" />
+    <UnitTestResult executionId="2b01a700-3471-4324-b37d-3ee6532c8f9b" testId="3c71b8cb-32c1-2db8-a1a7-7ee3b0fd9f80" testName="ExplicitRoutingRefusesM365TargetUntilGoal0019b" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2989214" startTime="2026-12-26T08:13:38.4097018+00:00" endTime="2026-12-26T08:13:38.7086232+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2b01a700-3471-4324-b37d-3ee6532c8f9b" />
+    <UnitTestResult executionId="7a787aee-8f89-4910-af2c-f19db6ce52b2" testId="f20625ac-db6c-0996-105d-6209da485c33" testName="RoutedCredentialWithGheDomainIsRefusedBeforeTokenExchange" computerName="CPC-lhan-AWGGLB" duration="00:00:00.4515722" startTime="2026-12-26T08:13:38.4095372+00:00" endTime="2026-12-26T08:13:38.8611094+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7a787aee-8f89-4910-af2c-f19db6ce52b2" />
+    <UnitTestResult executionId="e17420bb-01dd-48da-ba85-4adc7f56c88f" testId="b8d6375d-b28b-57fc-fdfa-12d14a2f62a4" testName="Ipv6LoopbackIsNotAliasedAndIs421" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8359625" startTime="2026-12-26T08:13:38.4096187+00:00" endTime="2026-12-26T08:13:39.2455812+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e17420bb-01dd-48da-ba85-4adc7f56c88f" />
+    <UnitTestResult executionId="acf234bc-c595-482d-a8df-e7e4fac97e77" testId="86cfae51-193f-da13-cbe3-84dd9d7aafb4" testName="RejectionMessageQuotesTheHostnameAsJson" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8365037" startTime="2026-12-26T08:13:38.4094054+00:00" endTime="2026-12-26T08:13:39.2459091+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="acf234bc-c595-482d-a8df-e7e4fac97e77" />
+    <UnitTestResult executionId="69a52887-f271-4abe-9624-e0c49ea0dc66" testId="012360d3-f431-6345-37e8-4cf729025277" testName="UnknownHostOnOperatorRoutesAllAnswers421" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8380416" startTime="2026-12-26T08:13:38.4094103+00:00" endTime="2026-12-26T08:13:39.2474519+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="69a52887-f271-4abe-9624-e0c49ea0dc66" />
+    <UnitTestResult executionId="b37ccaea-d0d4-48c4-9e97-635dfe5f3591" testId="394b712c-ac24-d7ad-76c4-cae616089a16" testName="UnknownHostnameAnswersOpenAi421" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7738652" startTime="2026-12-26T08:13:38.4737857+00:00" endTime="2026-12-26T08:13:39.2476509+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b37ccaea-d0d4-48c4-9e97-635dfe5f3591" />
+    <UnitTestResult executionId="4757ee3f-d143-4e73-90e6-535ccd204534" testId="48a40ca6-0ec1-ec5c-2418-391a8125e30e" testName="UnknownHostOnUnknownPathIs421Not404" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8408760" startTime="2026-12-26T08:13:38.4095987+00:00" endTime="2026-12-26T08:13:39.2504747+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4757ee3f-d143-4e73-90e6-535ccd204534" />
+    <UnitTestResult executionId="8d461f58-5935-48e2-abc0-3b057320e287" testId="ad422f74-4060-07b6-aa7f-0c6037911b5a" testName="UnknownHostOnCountTokensAnswersAnthropic421" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8409168" startTime="2026-12-26T08:13:38.4095648+00:00" endTime="2026-12-26T08:13:39.2504816+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8d461f58-5935-48e2-abc0-3b057320e287" />
+    <UnitTestResult executionId="3df0012c-c6c8-4ebf-8d8e-d420074152ff" testId="91c3d508-54f8-b286-f23f-55a0f41288ca" testName="UnknownHostOnMessagesAnswersAnthropic421" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6979031" startTime="2026-12-26T08:13:38.5529154+00:00" endTime="2026-12-26T08:13:39.2508185+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3df0012c-c6c8-4ebf-8d8e-d420074152ff" />
+    <UnitTestResult executionId="ecc3fd9f-1be6-448c-8fae-964f57d12b60" testId="6e79a27f-81a8-a306-4774-54e48aa448dd" testName="TrailingSlashMessagesPathAnswersAnthropic421" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8416003" startTime="2026-12-26T08:13:38.4096518+00:00" endTime="2026-12-26T08:13:39.2512521+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ecc3fd9f-1be6-448c-8fae-964f57d12b60" />
+    <UnitTestResult executionId="bdab00f3-0981-4e92-8fea-9fb7b1aa8cce" testId="dd9e3a2f-a3f4-58ad-2ce1-6910b92e6403" testName="RejectionDoesNotReadTheBodyPromptOrReachUpstream" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8422920" startTime="2026-12-26T08:13:38.4095771+00:00" endTime="2026-12-26T08:13:39.2518691+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bdab00f3-0981-4e92-8fea-9fb7b1aa8cce" />
+    <UnitTestResult executionId="95399f37-fc1f-41d2-9750-0f6453c58a2c" testId="19fa2d98-5b4b-0fb1-adee-236705a7f541" testName="LegacyNoRoutingAcceptsAnyHostname" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8409393" startTime="2026-12-26T08:13:38.4096390+00:00" endTime="2026-12-26T08:13:39.2505783+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="95399f37-fc1f-41d2-9750-0f6453c58a2c">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6fb6f61d-f02b-45e9-a424-12fb58a24bde" testId="d3f1f4b3-d522-e72a-8213-32e730b3ded1" testName="LoopbackAliasSelectsDefaultAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8476595" startTime="2026-12-26T08:13:38.4095148+00:00" endTime="2026-12-26T08:13:39.2571743+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6fb6f61d-f02b-45e9-a424-12fb58a24bde" />
+    <UnitTestResult executionId="2e675636-2c7a-4d43-8263-16c6195de0ac" testId="e31c06e1-95b4-5446-84d0-0ad2e2c811ac" testName="BaseHostnameSelectsDefaultAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7044820" startTime="2026-12-26T08:13:38.5529639+00:00" endTime="2026-12-26T08:13:39.2574459+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2e675636-2c7a-4d43-8263-16c6195de0ac" />
+    <UnitTestResult executionId="3e13fffe-de15-4eab-90e7-b845dbd7d1e3" testId="a7965c29-077e-9649-1b25-8bbc68d63928" testName="DedicatedHostnameSelectsAccount" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7064840" startTime="2026-12-26T08:13:38.5512032+00:00" endTime="2026-12-26T08:13:39.2576872+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3e13fffe-de15-4eab-90e7-b845dbd7d1e3" />
+    <UnitTestResult executionId="2117a82b-9a0a-4fe3-866a-e6f67f65b1bf" testId="3a7e32f2-d63d-c983-7857-785b7c00038e" testName="ForwardedHostIsIgnoredForSelectionAndRejection" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8490798" startTime="2026-12-26T08:13:38.4095549+00:00" endTime="2026-12-26T08:13:39.2586347+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2117a82b-9a0a-4fe3-866a-e6f67f65b1bf" />
+    <UnitTestResult executionId="a3820744-67aa-4b4c-bbe8-484a879bf73b" testId="99b8b060-15ec-6722-9712-a20333437a9f" testName="HostCaseTrailingDotAndPortAreNormalized" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6314735" startTime="2026-12-26T08:13:38.6271919+00:00" endTime="2026-12-26T08:13:39.2586654+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a3820744-67aa-4b4c-bbe8-484a879bf73b" />
+    <UnitTestResult executionId="99c76cae-6b33-454f-80f6-2eb0e8fc9c75" testId="7adbb1ff-8da3-2ea8-3a5b-24da40526845" testName="NonLoopbackNumericIpv4Is421QuotingTheCanonicalHostname" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9208733" startTime="2026-12-26T08:13:38.4094406+00:00" endTime="2026-12-26T08:13:39.3303139+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="99c76cae-6b33-454f-80f6-2eb0e8fc9c75">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "{"error":{"message":"No account is configured for hostname \"127.0.0.2\".","type":"invalid_request_…"
+but received "{"error":{"message":"No account is configured for hostname \"127.2\".","type":"invalid_request_erro…" which differs at index 65:
+                            ↓
+   "ured for hostname \"127.2\".","type":"invalid_requ…"
+   "ured for hostname \"127.0.0.2\".","type":"invalid_…"
+                            ↑
+
+at Assert.That(result.Body).IsEqualTo(expected)</Message>
+          <StackTrace>   at Ghcp.HostTests.AccountRoutingRouteTests.NonLoopbackNumericIpv4Is421QuotingTheCanonicalHostname(CancellationToken ct) in /_/tests/Ghcp.HostTests/AccountRoutingRouteTests.cs:line 233
+   at Ghcp.HostTests.AccountRoutingRouteTests.NonLoopbackNumericIpv4Is421QuotingTheCanonicalHostname(CancellationToken ct) in /_/tests/Ghcp.HostTests/AccountRoutingRouteTests.cs:line 234
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="acda44c8-b0a9-4835-9f9e-e08023867bae" testId="387420c5-94d3-2f52-a94c-0488f083868b" testName="WhatwgIpv4FormsSelectTheDefaultAlias" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9206948" startTime="2026-12-26T08:13:38.4096083+00:00" endTime="2026-12-26T08:13:39.3303031+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="acda44c8-b0a9-4835-9f9e-e08023867bae">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 200, because 127.1: {"error":{"message":"No account is configured for hostname \"127.1\".","type":"invalid_request_error"}}
+but found 421
+
+at Assert.That(result.Status).IsEqualTo(200).Because("127.1: {"error":{"message":"No account is configured for hostname \"127.1\".","type":"invalid_request_error"}}")</Message>
+          <StackTrace>   at Ghcp.HostTests.AccountRoutingRouteTests.SelectedTokenAsync(RoutedHostApp app, String host) in /_/tests/Ghcp.HostTests/AccountRoutingRouteTests.cs:line 78
+   at Ghcp.HostTests.AccountRoutingRouteTests.WhatwgIpv4FormsSelectTheDefaultAlias(CancellationToken ct) in /_/tests/Ghcp.HostTests/AccountRoutingRouteTests.cs:line 219
+   at Ghcp.HostTests.AccountRoutingRouteTests.WhatwgIpv4FormsSelectTheDefaultAlias(CancellationToken ct) in /_/tests/Ghcp.HostTests/AccountRoutingRouteTests.cs:line 222
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ExplicitRoutingWithAbsentCredentialsFailsCompile" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="891f18a5-d748-bddd-645f-584e133af14e">
+      <Execution id="5d0bf8f1-55d8-43e5-84ac-709bb6086706" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="ExplicitRoutingWithAbsentCredentialsFailsCompile" />
+    </UnitTest>
+    <UnitTest name="RoutingRejectsGitHubTokenFlag" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="94588f3c-e2ac-25ad-8e5e-1154d470fc91">
+      <Execution id="a9d88d96-ef87-48b3-8a8d-6819ecd24865" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="RoutingRejectsGitHubTokenFlag" />
+    </UnitTest>
+    <UnitTest name="EmptyOrWhitespaceGitHubTokenDoesNotRejectRouting" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d102f61d-a2e3-d2f9-1d4f-3c1a0b6edf44">
+      <Execution id="1564e36f-0c0d-4c41-9f23-16adcc5664f8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="EmptyOrWhitespaceGitHubTokenDoesNotRejectRouting" />
+    </UnitTest>
+    <UnitTest name="RoutingRejectsGitHubTokenEnvironment" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="026ac54f-1629-d519-bafd-262f78c54bd9">
+      <Execution id="57d8dc82-4d9c-4f3b-abee-068fe7e14a5d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="RoutingRejectsGitHubTokenEnvironment" />
+    </UnitTest>
+    <UnitTest name="ExplicitRoutingRefusesM365TargetUntilGoal0019b" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3c71b8cb-32c1-2db8-a1a7-7ee3b0fd9f80">
+      <Execution id="2b01a700-3471-4324-b37d-3ee6532c8f9b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="ExplicitRoutingRefusesM365TargetUntilGoal0019b" />
+    </UnitTest>
+    <UnitTest name="RoutedCredentialWithGheDomainIsRefusedBeforeTokenExchange" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="f20625ac-db6c-0996-105d-6209da485c33">
+      <Execution id="7a787aee-8f89-4910-af2c-f19db6ce52b2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="RoutedCredentialWithGheDomainIsRefusedBeforeTokenExchange" />
+    </UnitTest>
+    <UnitTest name="Ipv6LoopbackIsNotAliasedAndIs421" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b8d6375d-b28b-57fc-fdfa-12d14a2f62a4">
+      <Execution id="e17420bb-01dd-48da-ba85-4adc7f56c88f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="Ipv6LoopbackIsNotAliasedAndIs421" />
+    </UnitTest>
+    <UnitTest name="RejectionMessageQuotesTheHostnameAsJson" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="86cfae51-193f-da13-cbe3-84dd9d7aafb4">
+      <Execution id="acf234bc-c595-482d-a8df-e7e4fac97e77" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="RejectionMessageQuotesTheHostnameAsJson" />
+    </UnitTest>
+    <UnitTest name="UnknownHostOnOperatorRoutesAllAnswers421" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="012360d3-f431-6345-37e8-4cf729025277">
+      <Execution id="69a52887-f271-4abe-9624-e0c49ea0dc66" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="UnknownHostOnOperatorRoutesAllAnswers421" />
+    </UnitTest>
+    <UnitTest name="UnknownHostnameAnswersOpenAi421" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="394b712c-ac24-d7ad-76c4-cae616089a16">
+      <Execution id="b37ccaea-d0d4-48c4-9e97-635dfe5f3591" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="UnknownHostnameAnswersOpenAi421" />
+    </UnitTest>
+    <UnitTest name="UnknownHostOnUnknownPathIs421Not404" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="48a40ca6-0ec1-ec5c-2418-391a8125e30e">
+      <Execution id="4757ee3f-d143-4e73-90e6-535ccd204534" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="UnknownHostOnUnknownPathIs421Not404" />
+    </UnitTest>
+    <UnitTest name="UnknownHostOnCountTokensAnswersAnthropic421" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="ad422f74-4060-07b6-aa7f-0c6037911b5a">
+      <Execution id="8d461f58-5935-48e2-abc0-3b057320e287" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="UnknownHostOnCountTokensAnswersAnthropic421" />
+    </UnitTest>
+    <UnitTest name="UnknownHostOnMessagesAnswersAnthropic421" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="91c3d508-54f8-b286-f23f-55a0f41288ca">
+      <Execution id="3df0012c-c6c8-4ebf-8d8e-d420074152ff" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="UnknownHostOnMessagesAnswersAnthropic421" />
+    </UnitTest>
+    <UnitTest name="TrailingSlashMessagesPathAnswersAnthropic421" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="6e79a27f-81a8-a306-4774-54e48aa448dd">
+      <Execution id="ecc3fd9f-1be6-448c-8fae-964f57d12b60" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="TrailingSlashMessagesPathAnswersAnthropic421" />
+    </UnitTest>
+    <UnitTest name="RejectionDoesNotReadTheBodyPromptOrReachUpstream" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="dd9e3a2f-a3f4-58ad-2ce1-6910b92e6403">
+      <Execution id="bdab00f3-0981-4e92-8fea-9fb7b1aa8cce" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="RejectionDoesNotReadTheBodyPromptOrReachUpstream" />
+    </UnitTest>
+    <UnitTest name="LegacyNoRoutingAcceptsAnyHostname" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="19fa2d98-5b4b-0fb1-adee-236705a7f541">
+      <Execution id="95399f37-fc1f-41d2-9750-0f6453c58a2c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="LegacyNoRoutingAcceptsAnyHostname" />
+    </UnitTest>
+    <UnitTest name="LoopbackAliasSelectsDefaultAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d3f1f4b3-d522-e72a-8213-32e730b3ded1">
+      <Execution id="6fb6f61d-f02b-45e9-a424-12fb58a24bde" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="LoopbackAliasSelectsDefaultAccount" />
+    </UnitTest>
+    <UnitTest name="BaseHostnameSelectsDefaultAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e31c06e1-95b4-5446-84d0-0ad2e2c811ac">
+      <Execution id="2e675636-2c7a-4d43-8263-16c6195de0ac" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="BaseHostnameSelectsDefaultAccount" />
+    </UnitTest>
+    <UnitTest name="DedicatedHostnameSelectsAccount" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a7965c29-077e-9649-1b25-8bbc68d63928">
+      <Execution id="3e13fffe-de15-4eab-90e7-b845dbd7d1e3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="DedicatedHostnameSelectsAccount" />
+    </UnitTest>
+    <UnitTest name="ForwardedHostIsIgnoredForSelectionAndRejection" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3a7e32f2-d63d-c983-7857-785b7c00038e">
+      <Execution id="2117a82b-9a0a-4fe3-866a-e6f67f65b1bf" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="ForwardedHostIsIgnoredForSelectionAndRejection" />
+    </UnitTest>
+    <UnitTest name="HostCaseTrailingDotAndPortAreNormalized" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="99b8b060-15ec-6722-9712-a20333437a9f">
+      <Execution id="a3820744-67aa-4b4c-bbe8-484a879bf73b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="HostCaseTrailingDotAndPortAreNormalized" />
+    </UnitTest>
+    <UnitTest name="NonLoopbackNumericIpv4Is421QuotingTheCanonicalHostname" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="7adbb1ff-8da3-2ea8-3a5b-24da40526845">
+      <Execution id="99c76cae-6b33-454f-80f6-2eb0e8fc9c75" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="NonLoopbackNumericIpv4Is421QuotingTheCanonicalHostname" />
+    </UnitTest>
+    <UnitTest name="WhatwgIpv4FormsSelectTheDefaultAlias" storage="q:\repos\ghcp-wt\g0013a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="387420c5-94d3-2f52-a94c-0488f083868b">
+      <Execution id="acda44c8-b0a9-4835-9f9e-e08023867bae" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountRoutingRouteTests" name="WhatwgIpv4FormsSelectTheDefaultAlias" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="891f18a5-d748-bddd-645f-584e133af14e" executionId="5d0bf8f1-55d8-43e5-84ac-709bb6086706" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="94588f3c-e2ac-25ad-8e5e-1154d470fc91" executionId="a9d88d96-ef87-48b3-8a8d-6819ecd24865" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d102f61d-a2e3-d2f9-1d4f-3c1a0b6edf44" executionId="1564e36f-0c0d-4c41-9f23-16adcc5664f8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="026ac54f-1629-d519-bafd-262f78c54bd9" executionId="57d8dc82-4d9c-4f3b-abee-068fe7e14a5d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3c71b8cb-32c1-2db8-a1a7-7ee3b0fd9f80" executionId="2b01a700-3471-4324-b37d-3ee6532c8f9b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f20625ac-db6c-0996-105d-6209da485c33" executionId="7a787aee-8f89-4910-af2c-f19db6ce52b2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b8d6375d-b28b-57fc-fdfa-12d14a2f62a4" executionId="e17420bb-01dd-48da-ba85-4adc7f56c88f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="86cfae51-193f-da13-cbe3-84dd9d7aafb4" executionId="acf234bc-c595-482d-a8df-e7e4fac97e77" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="012360d3-f431-6345-37e8-4cf729025277" executionId="69a52887-f271-4abe-9624-e0c49ea0dc66" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="394b712c-ac24-d7ad-76c4-cae616089a16" executionId="b37ccaea-d0d4-48c4-9e97-635dfe5f3591" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="48a40ca6-0ec1-ec5c-2418-391a8125e30e" executionId="4757ee3f-d143-4e73-90e6-535ccd204534" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ad422f74-4060-07b6-aa7f-0c6037911b5a" executionId="8d461f58-5935-48e2-abc0-3b057320e287" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="91c3d508-54f8-b286-f23f-55a0f41288ca" executionId="3df0012c-c6c8-4ebf-8d8e-d420074152ff" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6e79a27f-81a8-a306-4774-54e48aa448dd" executionId="ecc3fd9f-1be6-448c-8fae-964f57d12b60" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dd9e3a2f-a3f4-58ad-2ce1-6910b92e6403" executionId="bdab00f3-0981-4e92-8fea-9fb7b1aa8cce" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="19fa2d98-5b4b-0fb1-adee-236705a7f541" executionId="95399f37-fc1f-41d2-9750-0f6453c58a2c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d3f1f4b3-d522-e72a-8213-32e730b3ded1" executionId="6fb6f61d-f02b-45e9-a424-12fb58a24bde" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e31c06e1-95b4-5446-84d0-0ad2e2c811ac" executionId="2e675636-2c7a-4d43-8263-16c6195de0ac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a7965c29-077e-9649-1b25-8bbc68d63928" executionId="3e13fffe-de15-4eab-90e7-b845dbd7d1e3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3a7e32f2-d63d-c983-7857-785b7c00038e" executionId="2117a82b-9a0a-4fe3-866a-e6f67f65b1bf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="99b8b060-15ec-6722-9712-a20333437a9f" executionId="a3820744-67aa-4b4c-bbe8-484a879bf73b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7adbb1ff-8da3-2ea8-3a5b-24da40526845" executionId="99c76cae-6b33-454f-80f6-2eb0e8fc9c75" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="387420c5-94d3-2f52-a94c-0488f083868b" executionId="acda44c8-b0a9-4835-9f9e-e08023867bae" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="23" executed="23" passed="21" failed="2" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T08:13:39.5145191">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>
