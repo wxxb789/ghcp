@@ -81,11 +81,13 @@ public sealed class RoutedAccountStartup
 
     public async Task BuildLegacyAsync(
         GhcpRuntimeOptions options,
+        RoutedLegacyRuntime legacy,
         AccountRuntimeAccessor accessor,
         AccountRuntimeTable table,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(legacy);
         ArgumentNullException.ThrowIfNull(accessor);
         ArgumentNullException.ThrowIfNull(table);
 
@@ -95,13 +97,22 @@ public sealed class RoutedAccountStartup
             options.GitHubApiBaseUrl,
             options.AccountType,
             GheDomain: null);
-        AccountRuntime runtime = BuildRuntime(
-            target,
-            AccountTargetKind.Github,
-            hostname: null,
-            isDefault: true,
-            options,
-            firstRuntime: null);
+        RequestRateLimiter? limiter = CreateRateLimiter(target, options);
+        var runtime = new AccountRuntime
+        {
+            Name = target.AccountName,
+            TargetKind = AccountTargetKind.Github,
+            Hostname = null,
+            IsDefault = true,
+            GitHubToken = target.GitHubToken,
+            GitHubApiBaseUrl = target.GitHubApiBaseUrl,
+            Bearer = legacy.Bearer,
+            Catalog = legacy.Catalog,
+            Queue = legacy.Queue,
+            Dispatcher = legacy.Dispatcher,
+            Limiter = limiter,
+            Guard = new RequestGuardChain(limiter, _context.ApprovalGate),
+        };
         try
         {
             await InitializeAsync(runtime, accessor, cancellationToken);

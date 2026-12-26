@@ -111,12 +111,35 @@ public static class GhcpApplication
         builder.Services.AddSingleton(sp => new TokenStatusHandler(sp.GetRequiredService<AccountRuntimeAccessor>()));
         builder.Services.AddSingleton(sp => new UsageStatusHandler(sp.GetRequiredService<CopilotUsageClient>()));
         builder.Services.AddSingleton(sp => new HealthHandler(sp.GetRequiredService<AccountRuntimeAccessor>()));
-        builder.Services.AddSingleton<CopilotBearerSource>(sp => sp.GetRequiredService<AccountRuntimeTable>().DefaultRuntime.Bearer);
-        builder.Services.AddSingleton<IUpstreamBearerSource>(sp => sp.GetRequiredService<AccountRuntimeTable>().DefaultRuntime.Bearer);
-        builder.Services.AddSingleton<ModelCatalogCache>(sp => sp.GetRequiredService<AccountRuntimeTable>().DefaultRuntime.Catalog);
-        builder.Services.AddSingleton(sp => sp.GetRequiredService<AccountRuntimeTable>().DefaultRuntime.Queue);
-        builder.Services.AddSingleton(sp => sp.GetRequiredService<AccountRuntimeTable>().DefaultRuntime.Dispatcher);
-        builder.Services.AddSingleton<IRequestGuard>(sp => sp.GetRequiredService<AccountRuntimeTable>().DefaultRuntime.Guard);
+        builder.Services.AddSingleton(sp => new CopilotBearerSource(
+            options.GitHubApiBaseUrl,
+            options.GitHubToken,
+            accountType,
+            options.EditorVersion,
+            sp.GetRequiredService<IHttpClientFactory>(),
+            sp.GetRequiredService<TimeProvider>(),
+            options.ShowToken,
+            consoleOut,
+            sp.GetRequiredService<ILogger<CopilotBearerSource>>()));
+        builder.Services.AddSingleton<IUpstreamBearerSource>(sp => sp.GetRequiredService<CopilotBearerSource>());
+        builder.Services.AddSingleton(sp => new UpstreamAdmissionQueue(
+            timeProvider,
+            options.UpstreamQueueConcurrency,
+            observer: sp.GetService<IUpstreamAdmissionObserver>()));
+        builder.Services.AddSingleton(sp => new UpstreamDispatcher(
+            sp.GetRequiredService<IHttpClientFactory>(),
+            options.EditorVersion,
+            timeProvider,
+            sp.GetRequiredService<UpstreamAdmissionQueue>(),
+            new UpstreamRecoveryOptions(
+                options.UpstreamQueueMaxRetries,
+                TimeSpan.FromSeconds(options.UpstreamRecoveryBudgetSeconds),
+                ConfiguredDuration(options.UpstreamQueueBaseDelaySeconds),
+                ConfiguredDuration(options.UpstreamQueueMaxDelaySeconds),
+                options.UpstreamJitter),
+            ConfiguredDuration(options.UpstreamTimeoutSeconds),
+            sp.GetRequiredService<ILogger<UpstreamDispatcher>>()));
+        builder.Services.AddSingleton<ModelCatalogCache>();
 
         configureBuilder?.Invoke(builder);
         WebApplication app = builder.Build();
@@ -168,7 +191,12 @@ public static class GhcpApplication
             }
             else
             {
-                await startup.BuildLegacyAsync(options, runtimeAccessor, runtimeTable, cancellationToken);
+                var legacy = new RoutedLegacyRuntime(
+                    app.Services.GetRequiredService<CopilotBearerSource>(),
+                    app.Services.GetRequiredService<ModelCatalogCache>(),
+                    app.Services.GetRequiredService<UpstreamAdmissionQueue>(),
+                    app.Services.GetRequiredService<UpstreamDispatcher>());
+                await startup.BuildLegacyAsync(options, legacy, runtimeAccessor, runtimeTable, cancellationToken);
             }
         }
         catch
