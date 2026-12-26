@@ -1,0 +1,624 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_fixture_1","object":"response","created_at":1700000000,"model":"gpt-4.1","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":0}
+
+event: response.in_progress
+data: {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"gpt-4.1","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":0,"item":{"id":"msg_fixture_1","type":"message","role":"assistant","status":"in_progress","content":[]},"sequence_number":2}
+
+event: response.content_part.added
+data: {"type":"response.content_part.added","output_index":0,"item_id":"msg_fixture_2","content_index":0,"part":{"type":"output_text","text":"","annotations":[]},"sequence_number":3}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_3","content_index":0,"delta":"tok-0000-payload-xyz","sequence_number":4}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_4","content_index":0,"delta":"tok-0001-payload-xyz","sequence_number":5}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_5","content_index":0,"delta":"tok-0002-payload-xyz","sequence_number":6}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_6","content_index":0,"delta":"tok-0003-payload-xyz","sequence_number":7}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_7","content_index":0,"delta":"tok-0004-payload-xyz","sequence_number":8}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_8","content_index":0,"delta":"tok-0005-payload-xyz","sequence_number":9}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_9","content_index":0,"delta":"tok-0006-payload-xyz","sequence_number":10}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_10","content_index":0,"delta":"tok-0007-payload-xyz","sequence_number":11}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_11","content_index":0,"delta":"tok-0008-payload-xyz","sequence_number":12}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_12","content_index":0,"delta":"tok-0009-payload-xyz","sequence_number":13}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_13","content_index":0,"delta":"tok-0010-payload-xyz","sequence_number":14}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_14","content_index":0,"delta":"tok-0011-payload-xyz","sequence_number":15}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_15","content_index":0,"delta":"tok-0012-payload-xyz","sequence_number":16}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_16","content_index":0,"delta":"tok-0013-payload-xyz","sequence_number":17}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_17","content_index":0,"delta":"tok-0014-payload-xyz","sequence_number":18}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_18","content_index":0,"delta":"tok-0015-payload-xyz","sequence_number":19}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_19","content_index":0,"delta":"tok-0016-payload-xyz","sequence_number":20}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_20","content_index":0,"delta":"tok-0017-payload-xyz","sequence_number":21}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_21","content_index":0,"delta":"tok-0018-payload-xyz","sequence_number":22}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_22","content_index":0,"delta":"tok-0019-payload-xyz","sequence_number":23}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_23","content_index":0,"delta":"tok-0020-payload-xyz","sequence_number":24}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_24","content_index":0,"delta":"tok-0021-payload-xyz","sequence_number":25}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_25","content_index":0,"delta":"tok-0022-payload-xyz","sequence_number":26}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_26","content_index":0,"delta":"tok-0023-payload-xyz","sequence_number":27}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_27","content_index":0,"delta":"tok-0024-payload-xyz","sequence_number":28}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_28","content_index":0,"delta":"tok-0025-payload-xyz","sequence_number":29}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_29","content_index":0,"delta":"tok-0026-payload-xyz","sequence_number":30}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_30","content_index":0,"delta":"tok-0027-payload-xyz","sequence_number":31}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_31","content_index":0,"delta":"tok-0028-payload-xyz","sequence_number":32}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_32","content_index":0,"delta":"tok-0029-payload-xyz","sequence_number":33}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_33","content_index":0,"delta":"tok-0030-payload-xyz","sequence_number":34}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_34","content_index":0,"delta":"tok-0031-payload-xyz","sequence_number":35}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_35","content_index":0,"delta":"tok-0032-payload-xyz","sequence_number":36}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_36","content_index":0,"delta":"tok-0033-payload-xyz","sequence_number":37}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_37","content_index":0,"delta":"tok-0034-payload-xyz","sequence_number":38}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_38","content_index":0,"delta":"tok-0035-payload-xyz","sequence_number":39}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_39","content_index":0,"delta":"tok-0036-payload-xyz","sequence_number":40}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_40","content_index":0,"delta":"tok-0037-payload-xyz","sequence_number":41}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_41","content_index":0,"delta":"tok-0038-payload-xyz","sequence_number":42}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_42","content_index":0,"delta":"tok-0039-payload-xyz","sequence_number":43}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_43","content_index":0,"delta":"tok-0040-payload-xyz","sequence_number":44}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_44","content_index":0,"delta":"tok-0041-payload-xyz","sequence_number":45}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_45","content_index":0,"delta":"tok-0042-payload-xyz","sequence_number":46}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_46","content_index":0,"delta":"tok-0043-payload-xyz","sequence_number":47}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_47","content_index":0,"delta":"tok-0044-payload-xyz","sequence_number":48}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_48","content_index":0,"delta":"tok-0045-payload-xyz","sequence_number":49}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_49","content_index":0,"delta":"tok-0046-payload-xyz","sequence_number":50}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_50","content_index":0,"delta":"tok-0047-payload-xyz","sequence_number":51}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_51","content_index":0,"delta":"tok-0048-payload-xyz","sequence_number":52}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_52","content_index":0,"delta":"tok-0049-payload-xyz","sequence_number":53}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_53","content_index":0,"delta":"tok-0050-payload-xyz","sequence_number":54}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_54","content_index":0,"delta":"tok-0051-payload-xyz","sequence_number":55}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_55","content_index":0,"delta":"tok-0052-payload-xyz","sequence_number":56}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_56","content_index":0,"delta":"tok-0053-payload-xyz","sequence_number":57}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_57","content_index":0,"delta":"tok-0054-payload-xyz","sequence_number":58}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_58","content_index":0,"delta":"tok-0055-payload-xyz","sequence_number":59}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_59","content_index":0,"delta":"tok-0056-payload-xyz","sequence_number":60}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_60","content_index":0,"delta":"tok-0057-payload-xyz","sequence_number":61}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_61","content_index":0,"delta":"tok-0058-payload-xyz","sequence_number":62}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_62","content_index":0,"delta":"tok-0059-payload-xyz","sequence_number":63}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_63","content_index":0,"delta":"tok-0060-payload-xyz","sequence_number":64}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_64","content_index":0,"delta":"tok-0061-payload-xyz","sequence_number":65}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_65","content_index":0,"delta":"tok-0062-payload-xyz","sequence_number":66}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_66","content_index":0,"delta":"tok-0063-payload-xyz","sequence_number":67}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_67","content_index":0,"delta":"tok-0064-payload-xyz","sequence_number":68}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_68","content_index":0,"delta":"tok-0065-payload-xyz","sequence_number":69}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_69","content_index":0,"delta":"tok-0066-payload-xyz","sequence_number":70}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_70","content_index":0,"delta":"tok-0067-payload-xyz","sequence_number":71}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_71","content_index":0,"delta":"tok-0068-payload-xyz","sequence_number":72}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_72","content_index":0,"delta":"tok-0069-payload-xyz","sequence_number":73}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_73","content_index":0,"delta":"tok-0070-payload-xyz","sequence_number":74}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_74","content_index":0,"delta":"tok-0071-payload-xyz","sequence_number":75}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_75","content_index":0,"delta":"tok-0072-payload-xyz","sequence_number":76}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_76","content_index":0,"delta":"tok-0073-payload-xyz","sequence_number":77}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_77","content_index":0,"delta":"tok-0074-payload-xyz","sequence_number":78}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_78","content_index":0,"delta":"tok-0075-payload-xyz","sequence_number":79}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_79","content_index":0,"delta":"tok-0076-payload-xyz","sequence_number":80}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_80","content_index":0,"delta":"tok-0077-payload-xyz","sequence_number":81}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_81","content_index":0,"delta":"tok-0078-payload-xyz","sequence_number":82}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_82","content_index":0,"delta":"tok-0079-payload-xyz","sequence_number":83}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_83","content_index":0,"delta":"tok-0080-payload-xyz","sequence_number":84}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_84","content_index":0,"delta":"tok-0081-payload-xyz","sequence_number":85}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_85","content_index":0,"delta":"tok-0082-payload-xyz","sequence_number":86}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_86","content_index":0,"delta":"tok-0083-payload-xyz","sequence_number":87}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_87","content_index":0,"delta":"tok-0084-payload-xyz","sequence_number":88}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_88","content_index":0,"delta":"tok-0085-payload-xyz","sequence_number":89}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_89","content_index":0,"delta":"tok-0086-payload-xyz","sequence_number":90}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_90","content_index":0,"delta":"tok-0087-payload-xyz","sequence_number":91}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_91","content_index":0,"delta":"tok-0088-payload-xyz","sequence_number":92}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_92","content_index":0,"delta":"tok-0089-payload-xyz","sequence_number":93}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_93","content_index":0,"delta":"tok-0090-payload-xyz","sequence_number":94}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_94","content_index":0,"delta":"tok-0091-payload-xyz","sequence_number":95}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_95","content_index":0,"delta":"tok-0092-payload-xyz","sequence_number":96}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_96","content_index":0,"delta":"tok-0093-payload-xyz","sequence_number":97}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_97","content_index":0,"delta":"tok-0094-payload-xyz","sequence_number":98}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_98","content_index":0,"delta":"tok-0095-payload-xyz","sequence_number":99}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_99","content_index":0,"delta":"tok-0096-payload-xyz","sequence_number":100}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_100","content_index":0,"delta":"tok-0097-payload-xyz","sequence_number":101}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_101","content_index":0,"delta":"tok-0098-payload-xyz","sequence_number":102}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_102","content_index":0,"delta":"tok-0099-payload-xyz","sequence_number":103}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_103","content_index":0,"delta":"tok-0100-payload-xyz","sequence_number":104}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_104","content_index":0,"delta":"tok-0101-payload-xyz","sequence_number":105}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_105","content_index":0,"delta":"tok-0102-payload-xyz","sequence_number":106}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_106","content_index":0,"delta":"tok-0103-payload-xyz","sequence_number":107}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_107","content_index":0,"delta":"tok-0104-payload-xyz","sequence_number":108}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_108","content_index":0,"delta":"tok-0105-payload-xyz","sequence_number":109}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_109","content_index":0,"delta":"tok-0106-payload-xyz","sequence_number":110}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_110","content_index":0,"delta":"tok-0107-payload-xyz","sequence_number":111}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_111","content_index":0,"delta":"tok-0108-payload-xyz","sequence_number":112}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_112","content_index":0,"delta":"tok-0109-payload-xyz","sequence_number":113}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_113","content_index":0,"delta":"tok-0110-payload-xyz","sequence_number":114}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_114","content_index":0,"delta":"tok-0111-payload-xyz","sequence_number":115}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_115","content_index":0,"delta":"tok-0112-payload-xyz","sequence_number":116}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_116","content_index":0,"delta":"tok-0113-payload-xyz","sequence_number":117}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_117","content_index":0,"delta":"tok-0114-payload-xyz","sequence_number":118}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_118","content_index":0,"delta":"tok-0115-payload-xyz","sequence_number":119}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_119","content_index":0,"delta":"tok-0116-payload-xyz","sequence_number":120}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_120","content_index":0,"delta":"tok-0117-payload-xyz","sequence_number":121}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_121","content_index":0,"delta":"tok-0118-payload-xyz","sequence_number":122}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_122","content_index":0,"delta":"tok-0119-payload-xyz","sequence_number":123}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_123","content_index":0,"delta":"tok-0120-payload-xyz","sequence_number":124}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_124","content_index":0,"delta":"tok-0121-payload-xyz","sequence_number":125}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_125","content_index":0,"delta":"tok-0122-payload-xyz","sequence_number":126}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_126","content_index":0,"delta":"tok-0123-payload-xyz","sequence_number":127}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_127","content_index":0,"delta":"tok-0124-payload-xyz","sequence_number":128}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_128","content_index":0,"delta":"tok-0125-payload-xyz","sequence_number":129}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_129","content_index":0,"delta":"tok-0126-payload-xyz","sequence_number":130}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_130","content_index":0,"delta":"tok-0127-payload-xyz","sequence_number":131}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_131","content_index":0,"delta":"tok-0128-payload-xyz","sequence_number":132}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_132","content_index":0,"delta":"tok-0129-payload-xyz","sequence_number":133}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_133","content_index":0,"delta":"tok-0130-payload-xyz","sequence_number":134}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_134","content_index":0,"delta":"tok-0131-payload-xyz","sequence_number":135}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_135","content_index":0,"delta":"tok-0132-payload-xyz","sequence_number":136}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_136","content_index":0,"delta":"tok-0133-payload-xyz","sequence_number":137}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_137","content_index":0,"delta":"tok-0134-payload-xyz","sequence_number":138}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_138","content_index":0,"delta":"tok-0135-payload-xyz","sequence_number":139}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_139","content_index":0,"delta":"tok-0136-payload-xyz","sequence_number":140}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_140","content_index":0,"delta":"tok-0137-payload-xyz","sequence_number":141}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_141","content_index":0,"delta":"tok-0138-payload-xyz","sequence_number":142}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_142","content_index":0,"delta":"tok-0139-payload-xyz","sequence_number":143}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_143","content_index":0,"delta":"tok-0140-payload-xyz","sequence_number":144}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_144","content_index":0,"delta":"tok-0141-payload-xyz","sequence_number":145}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_145","content_index":0,"delta":"tok-0142-payload-xyz","sequence_number":146}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_146","content_index":0,"delta":"tok-0143-payload-xyz","sequence_number":147}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_147","content_index":0,"delta":"tok-0144-payload-xyz","sequence_number":148}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_148","content_index":0,"delta":"tok-0145-payload-xyz","sequence_number":149}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_149","content_index":0,"delta":"tok-0146-payload-xyz","sequence_number":150}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_150","content_index":0,"delta":"tok-0147-payload-xyz","sequence_number":151}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_151","content_index":0,"delta":"tok-0148-payload-xyz","sequence_number":152}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_152","content_index":0,"delta":"tok-0149-payload-xyz","sequence_number":153}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_153","content_index":0,"delta":"tok-0150-payload-xyz","sequence_number":154}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_154","content_index":0,"delta":"tok-0151-payload-xyz","sequence_number":155}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_155","content_index":0,"delta":"tok-0152-payload-xyz","sequence_number":156}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_156","content_index":0,"delta":"tok-0153-payload-xyz","sequence_number":157}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_157","content_index":0,"delta":"tok-0154-payload-xyz","sequence_number":158}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_158","content_index":0,"delta":"tok-0155-payload-xyz","sequence_number":159}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_159","content_index":0,"delta":"tok-0156-payload-xyz","sequence_number":160}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_160","content_index":0,"delta":"tok-0157-payload-xyz","sequence_number":161}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_161","content_index":0,"delta":"tok-0158-payload-xyz","sequence_number":162}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_162","content_index":0,"delta":"tok-0159-payload-xyz","sequence_number":163}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_163","content_index":0,"delta":"tok-0160-payload-xyz","sequence_number":164}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_164","content_index":0,"delta":"tok-0161-payload-xyz","sequence_number":165}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_165","content_index":0,"delta":"tok-0162-payload-xyz","sequence_number":166}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_166","content_index":0,"delta":"tok-0163-payload-xyz","sequence_number":167}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_167","content_index":0,"delta":"tok-0164-payload-xyz","sequence_number":168}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_168","content_index":0,"delta":"tok-0165-payload-xyz","sequence_number":169}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_169","content_index":0,"delta":"tok-0166-payload-xyz","sequence_number":170}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_170","content_index":0,"delta":"tok-0167-payload-xyz","sequence_number":171}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_171","content_index":0,"delta":"tok-0168-payload-xyz","sequence_number":172}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_172","content_index":0,"delta":"tok-0169-payload-xyz","sequence_number":173}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_173","content_index":0,"delta":"tok-0170-payload-xyz","sequence_number":174}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_174","content_index":0,"delta":"tok-0171-payload-xyz","sequence_number":175}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_175","content_index":0,"delta":"tok-0172-payload-xyz","sequence_number":176}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_176","content_index":0,"delta":"tok-0173-payload-xyz","sequence_number":177}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_177","content_index":0,"delta":"tok-0174-payload-xyz","sequence_number":178}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_178","content_index":0,"delta":"tok-0175-payload-xyz","sequence_number":179}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_179","content_index":0,"delta":"tok-0176-payload-xyz","sequence_number":180}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_180","content_index":0,"delta":"tok-0177-payload-xyz","sequence_number":181}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_181","content_index":0,"delta":"tok-0178-payload-xyz","sequence_number":182}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_182","content_index":0,"delta":"tok-0179-payload-xyz","sequence_number":183}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_183","content_index":0,"delta":"tok-0180-payload-xyz","sequence_number":184}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_184","content_index":0,"delta":"tok-0181-payload-xyz","sequence_number":185}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_185","content_index":0,"delta":"tok-0182-payload-xyz","sequence_number":186}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_186","content_index":0,"delta":"tok-0183-payload-xyz","sequence_number":187}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_187","content_index":0,"delta":"tok-0184-payload-xyz","sequence_number":188}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_188","content_index":0,"delta":"tok-0185-payload-xyz","sequence_number":189}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_189","content_index":0,"delta":"tok-0186-payload-xyz","sequence_number":190}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_190","content_index":0,"delta":"tok-0187-payload-xyz","sequence_number":191}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_191","content_index":0,"delta":"tok-0188-payload-xyz","sequence_number":192}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_192","content_index":0,"delta":"tok-0189-payload-xyz","sequence_number":193}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_193","content_index":0,"delta":"tok-0190-payload-xyz","sequence_number":194}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_194","content_index":0,"delta":"tok-0191-payload-xyz","sequence_number":195}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_195","content_index":0,"delta":"tok-0192-payload-xyz","sequence_number":196}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_196","content_index":0,"delta":"tok-0193-payload-xyz","sequence_number":197}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_197","content_index":0,"delta":"tok-0194-payload-xyz","sequence_number":198}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_198","content_index":0,"delta":"tok-0195-payload-xyz","sequence_number":199}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_199","content_index":0,"delta":"tok-0196-payload-xyz","sequence_number":200}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_200","content_index":0,"delta":"tok-0197-payload-xyz","sequence_number":201}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_201","content_index":0,"delta":"tok-0198-payload-xyz","sequence_number":202}
+
+event: response.output_text.delta
+data: {"type":"response.output_text.delta","output_index":0,"item_id":"msg_fixture_202","content_index":0,"delta":"tok-0199-payload-xyz","sequence_number":203}
+
+event: response.output_text.done
+data: {"type":"response.output_text.done","output_index":0,"item_id":"msg_fixture_203","content_index":0,"text":"tok-0000-payload-xyztok-0001-payload-xyztok-0002-payload-xyztok-0003-payload-xyztok-0004-payload-xyztok-0005-payload-xyztok-0006-payload-xyztok-0007-payload-xyztok-0008-payload-xyztok-0009-payload-xyztok-0010-payload-xyztok-0011-payload-xyztok-0012-payload-xyztok-0013-payload-xyztok-0014-payload-xyztok-0015-payload-xyztok-0016-payload-xyztok-0017-payload-xyztok-0018-payload-xyztok-0019-payload-xyztok-0020-payload-xyztok-0021-payload-xyztok-0022-payload-xyztok-0023-payload-xyztok-0024-payload-xyztok-0025-payload-xyztok-0026-payload-xyztok-0027-payload-xyztok-0028-payload-xyztok-0029-payload-xyztok-0030-payload-xyztok-0031-payload-xyztok-0032-payload-xyztok-0033-payload-xyztok-0034-payload-xyztok-0035-payload-xyztok-0036-payload-xyztok-0037-payload-xyztok-0038-payload-xyztok-0039-payload-xyztok-0040-payload-xyztok-0041-payload-xyztok-0042-payload-xyztok-0043-payload-xyztok-0044-payload-xyztok-0045-payload-xyztok-0046-payload-xyztok-0047-payload-xyztok-0048-payload-xyztok-0049-payload-xyztok-0050-payload-xyztok-0051-payload-xyztok-0052-payload-xyztok-0053-payload-xyztok-0054-payload-xyztok-0055-payload-xyztok-0056-payload-xyztok-0057-payload-xyztok-0058-payload-xyztok-0059-payload-xyztok-0060-payload-xyztok-0061-payload-xyztok-0062-payload-xyztok-0063-payload-xyztok-0064-payload-xyztok-0065-payload-xyztok-0066-payload-xyztok-0067-payload-xyztok-0068-payload-xyztok-0069-payload-xyztok-0070-payload-xyztok-0071-payload-xyztok-0072-payload-xyztok-0073-payload-xyztok-0074-payload-xyztok-0075-payload-xyztok-0076-payload-xyztok-0077-payload-xyztok-0078-payload-xyztok-0079-payload-xyztok-0080-payload-xyztok-0081-payload-xyztok-0082-payload-xyztok-0083-payload-xyztok-0084-payload-xyztok-0085-payload-xyztok-0086-payload-xyztok-0087-payload-xyztok-0088-payload-xyztok-0089-payload-xyztok-0090-payload-xyztok-0091-payload-xyztok-0092-payload-xyztok-0093-payload-xyztok-0094-payload-xyztok-0095-payload-xyztok-0096-payload-xyztok-0097-payload-xyztok-0098-payload-xyztok-0099-payload-xyztok-0100-payload-xyztok-0101-payload-xyztok-0102-payload-xyztok-0103-payload-xyztok-0104-payload-xyztok-0105-payload-xyztok-0106-payload-xyztok-0107-payload-xyztok-0108-payload-xyztok-0109-payload-xyztok-0110-payload-xyztok-0111-payload-xyztok-0112-payload-xyztok-0113-payload-xyztok-0114-payload-xyztok-0115-payload-xyztok-0116-payload-xyztok-0117-payload-xyztok-0118-payload-xyztok-0119-payload-xyztok-0120-payload-xyztok-0121-payload-xyztok-0122-payload-xyztok-0123-payload-xyztok-0124-payload-xyztok-0125-payload-xyztok-0126-payload-xyztok-0127-payload-xyztok-0128-payload-xyztok-0129-payload-xyztok-0130-payload-xyztok-0131-payload-xyztok-0132-payload-xyztok-0133-payload-xyztok-0134-payload-xyztok-0135-payload-xyztok-0136-payload-xyztok-0137-payload-xyztok-0138-payload-xyztok-0139-payload-xyztok-0140-payload-xyztok-0141-payload-xyztok-0142-payload-xyztok-0143-payload-xyztok-0144-payload-xyztok-0145-payload-xyztok-0146-payload-xyztok-0147-payload-xyztok-0148-payload-xyztok-0149-payload-xyztok-0150-payload-xyztok-0151-payload-xyztok-0152-payload-xyztok-0153-payload-xyztok-0154-payload-xyztok-0155-payload-xyztok-0156-payload-xyztok-0157-payload-xyztok-0158-payload-xyztok-0159-payload-xyztok-0160-payload-xyztok-0161-payload-xyztok-0162-payload-xyztok-0163-payload-xyztok-0164-payload-xyztok-0165-payload-xyztok-0166-payload-xyztok-0167-payload-xyztok-0168-payload-xyztok-0169-payload-xyztok-0170-payload-xyztok-0171-payload-xyztok-0172-payload-xyztok-0173-payload-xyztok-0174-payload-xyztok-0175-payload-xyztok-0176-payload-xyztok-0177-payload-xyztok-0178-payload-xyztok-0179-payload-xyztok-0180-payload-xyztok-0181-payload-xyztok-0182-payload-xyztok-0183-payload-xyztok-0184-payload-xyztok-0185-payload-xyztok-0186-payload-xyztok-0187-payload-xyztok-0188-payload-xyztok-0189-payload-xyztok-0190-payload-xyztok-0191-payload-xyztok-0192-payload-xyztok-0193-payload-xyztok-0194-payload-xyztok-0195-payload-xyztok-0196-payload-xyztok-0197-payload-xyztok-0198-payload-xyztok-0199-payload-xyz","sequence_number":204}
+
+event: response.content_part.done
+data: {"type":"response.content_part.done","output_index":0,"item_id":"msg_fixture_204","content_index":0,"part":{"type":"output_text","text":"tok-0000-payload-xyztok-0001-payload-xyztok-0002-payload-xyztok-0003-payload-xyztok-0004-payload-xyztok-0005-payload-xyztok-0006-payload-xyztok-0007-payload-xyztok-0008-payload-xyztok-0009-payload-xyztok-0010-payload-xyztok-0011-payload-xyztok-0012-payload-xyztok-0013-payload-xyztok-0014-payload-xyztok-0015-payload-xyztok-0016-payload-xyztok-0017-payload-xyztok-0018-payload-xyztok-0019-payload-xyztok-0020-payload-xyztok-0021-payload-xyztok-0022-payload-xyztok-0023-payload-xyztok-0024-payload-xyztok-0025-payload-xyztok-0026-payload-xyztok-0027-payload-xyztok-0028-payload-xyztok-0029-payload-xyztok-0030-payload-xyztok-0031-payload-xyztok-0032-payload-xyztok-0033-payload-xyztok-0034-payload-xyztok-0035-payload-xyztok-0036-payload-xyztok-0037-payload-xyztok-0038-payload-xyztok-0039-payload-xyztok-0040-payload-xyztok-0041-payload-xyztok-0042-payload-xyztok-0043-payload-xyztok-0044-payload-xyztok-0045-payload-xyztok-0046-payload-xyztok-0047-payload-xyztok-0048-payload-xyztok-0049-payload-xyztok-0050-payload-xyztok-0051-payload-xyztok-0052-payload-xyztok-0053-payload-xyztok-0054-payload-xyztok-0055-payload-xyztok-0056-payload-xyztok-0057-payload-xyztok-0058-payload-xyztok-0059-payload-xyztok-0060-payload-xyztok-0061-payload-xyztok-0062-payload-xyztok-0063-payload-xyztok-0064-payload-xyztok-0065-payload-xyztok-0066-payload-xyztok-0067-payload-xyztok-0068-payload-xyztok-0069-payload-xyztok-0070-payload-xyztok-0071-payload-xyztok-0072-payload-xyztok-0073-payload-xyztok-0074-payload-xyztok-0075-payload-xyztok-0076-payload-xyztok-0077-payload-xyztok-0078-payload-xyztok-0079-payload-xyztok-0080-payload-xyztok-0081-payload-xyztok-0082-payload-xyztok-0083-payload-xyztok-0084-payload-xyztok-0085-payload-xyztok-0086-payload-xyztok-0087-payload-xyztok-0088-payload-xyztok-0089-payload-xyztok-0090-payload-xyztok-0091-payload-xyztok-0092-payload-xyztok-0093-payload-xyztok-0094-payload-xyztok-0095-payload-xyztok-0096-payload-xyztok-0097-payload-xyztok-0098-payload-xyztok-0099-payload-xyztok-0100-payload-xyztok-0101-payload-xyztok-0102-payload-xyztok-0103-payload-xyztok-0104-payload-xyztok-0105-payload-xyztok-0106-payload-xyztok-0107-payload-xyztok-0108-payload-xyztok-0109-payload-xyztok-0110-payload-xyztok-0111-payload-xyztok-0112-payload-xyztok-0113-payload-xyztok-0114-payload-xyztok-0115-payload-xyztok-0116-payload-xyztok-0117-payload-xyztok-0118-payload-xyztok-0119-payload-xyztok-0120-payload-xyztok-0121-payload-xyztok-0122-payload-xyztok-0123-payload-xyztok-0124-payload-xyztok-0125-payload-xyztok-0126-payload-xyztok-0127-payload-xyztok-0128-payload-xyztok-0129-payload-xyztok-0130-payload-xyztok-0131-payload-xyztok-0132-payload-xyztok-0133-payload-xyztok-0134-payload-xyztok-0135-payload-xyztok-0136-payload-xyztok-0137-payload-xyztok-0138-payload-xyztok-0139-payload-xyztok-0140-payload-xyztok-0141-payload-xyztok-0142-payload-xyztok-0143-payload-xyztok-0144-payload-xyztok-0145-payload-xyztok-0146-payload-xyztok-0147-payload-xyztok-0148-payload-xyztok-0149-payload-xyztok-0150-payload-xyztok-0151-payload-xyztok-0152-payload-xyztok-0153-payload-xyztok-0154-payload-xyztok-0155-payload-xyztok-0156-payload-xyztok-0157-payload-xyztok-0158-payload-xyztok-0159-payload-xyztok-0160-payload-xyztok-0161-payload-xyztok-0162-payload-xyztok-0163-payload-xyztok-0164-payload-xyztok-0165-payload-xyztok-0166-payload-xyztok-0167-payload-xyztok-0168-payload-xyztok-0169-payload-xyztok-0170-payload-xyztok-0171-payload-xyztok-0172-payload-xyztok-0173-payload-xyztok-0174-payload-xyztok-0175-payload-xyztok-0176-payload-xyztok-0177-payload-xyztok-0178-payload-xyztok-0179-payload-xyztok-0180-payload-xyztok-0181-payload-xyztok-0182-payload-xyztok-0183-payload-xyztok-0184-payload-xyztok-0185-payload-xyztok-0186-payload-xyztok-0187-payload-xyztok-0188-payload-xyztok-0189-payload-xyztok-0190-payload-xyztok-0191-payload-xyztok-0192-payload-xyztok-0193-payload-xyztok-0194-payload-xyztok-0195-payload-xyztok-0196-payload-xyztok-0197-payload-xyztok-0198-payload-xyztok-0199-payload-xyz","annotations":[]},"sequence_number":205}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":0,"item":{"id":"msg_fixture_205","type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"tok-0000-payload-xyztok-0001-payload-xyztok-0002-payload-xyztok-0003-payload-xyztok-0004-payload-xyztok-0005-payload-xyztok-0006-payload-xyztok-0007-payload-xyztok-0008-payload-xyztok-0009-payload-xyztok-0010-payload-xyztok-0011-payload-xyztok-0012-payload-xyztok-0013-payload-xyztok-0014-payload-xyztok-0015-payload-xyztok-0016-payload-xyztok-0017-payload-xyztok-0018-payload-xyztok-0019-payload-xyztok-0020-payload-xyztok-0021-payload-xyztok-0022-payload-xyztok-0023-payload-xyztok-0024-payload-xyztok-0025-payload-xyztok-0026-payload-xyztok-0027-payload-xyztok-0028-payload-xyztok-0029-payload-xyztok-0030-payload-xyztok-0031-payload-xyztok-0032-payload-xyztok-0033-payload-xyztok-0034-payload-xyztok-0035-payload-xyztok-0036-payload-xyztok-0037-payload-xyztok-0038-payload-xyztok-0039-payload-xyztok-0040-payload-xyztok-0041-payload-xyztok-0042-payload-xyztok-0043-payload-xyztok-0044-payload-xyztok-0045-payload-xyztok-0046-payload-xyztok-0047-payload-xyztok-0048-payload-xyztok-0049-payload-xyztok-0050-payload-xyztok-0051-payload-xyztok-0052-payload-xyztok-0053-payload-xyztok-0054-payload-xyztok-0055-payload-xyztok-0056-payload-xyztok-0057-payload-xyztok-0058-payload-xyztok-0059-payload-xyztok-0060-payload-xyztok-0061-payload-xyztok-0062-payload-xyztok-0063-payload-xyztok-0064-payload-xyztok-0065-payload-xyztok-0066-payload-xyztok-0067-payload-xyztok-0068-payload-xyztok-0069-payload-xyztok-0070-payload-xyztok-0071-payload-xyztok-0072-payload-xyztok-0073-payload-xyztok-0074-payload-xyztok-0075-payload-xyztok-0076-payload-xyztok-0077-payload-xyztok-0078-payload-xyztok-0079-payload-xyztok-0080-payload-xyztok-0081-payload-xyztok-0082-payload-xyztok-0083-payload-xyztok-0084-payload-xyztok-0085-payload-xyztok-0086-payload-xyztok-0087-payload-xyztok-0088-payload-xyztok-0089-payload-xyztok-0090-payload-xyztok-0091-payload-xyztok-0092-payload-xyztok-0093-payload-xyztok-0094-payload-xyztok-0095-payload-xyztok-0096-payload-xyztok-0097-payload-xyztok-0098-payload-xyztok-0099-payload-xyztok-0100-payload-xyztok-0101-payload-xyztok-0102-payload-xyztok-0103-payload-xyztok-0104-payload-xyztok-0105-payload-xyztok-0106-payload-xyztok-0107-payload-xyztok-0108-payload-xyztok-0109-payload-xyztok-0110-payload-xyztok-0111-payload-xyztok-0112-payload-xyztok-0113-payload-xyztok-0114-payload-xyztok-0115-payload-xyztok-0116-payload-xyztok-0117-payload-xyztok-0118-payload-xyztok-0119-payload-xyztok-0120-payload-xyztok-0121-payload-xyztok-0122-payload-xyztok-0123-payload-xyztok-0124-payload-xyztok-0125-payload-xyztok-0126-payload-xyztok-0127-payload-xyztok-0128-payload-xyztok-0129-payload-xyztok-0130-payload-xyztok-0131-payload-xyztok-0132-payload-xyztok-0133-payload-xyztok-0134-payload-xyztok-0135-payload-xyztok-0136-payload-xyztok-0137-payload-xyztok-0138-payload-xyztok-0139-payload-xyztok-0140-payload-xyztok-0141-payload-xyztok-0142-payload-xyztok-0143-payload-xyztok-0144-payload-xyztok-0145-payload-xyztok-0146-payload-xyztok-0147-payload-xyztok-0148-payload-xyztok-0149-payload-xyztok-0150-payload-xyztok-0151-payload-xyztok-0152-payload-xyztok-0153-payload-xyztok-0154-payload-xyztok-0155-payload-xyztok-0156-payload-xyztok-0157-payload-xyztok-0158-payload-xyztok-0159-payload-xyztok-0160-payload-xyztok-0161-payload-xyztok-0162-payload-xyztok-0163-payload-xyztok-0164-payload-xyztok-0165-payload-xyztok-0166-payload-xyztok-0167-payload-xyztok-0168-payload-xyztok-0169-payload-xyztok-0170-payload-xyztok-0171-payload-xyztok-0172-payload-xyztok-0173-payload-xyztok-0174-payload-xyztok-0175-payload-xyztok-0176-payload-xyztok-0177-payload-xyztok-0178-payload-xyztok-0179-payload-xyztok-0180-payload-xyztok-0181-payload-xyztok-0182-payload-xyztok-0183-payload-xyztok-0184-payload-xyztok-0185-payload-xyztok-0186-payload-xyztok-0187-payload-xyztok-0188-payload-xyztok-0189-payload-xyztok-0190-payload-xyztok-0191-payload-xyztok-0192-payload-xyztok-0193-payload-xyztok-0194-payload-xyztok-0195-payload-xyztok-0196-payload-xyztok-0197-payload-xyztok-0198-payload-xyztok-0199-payload-xyz","annotations":[]}]},"sequence_number":206}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_fixture_3","object":"response","created_at":1700000000,"model":"gpt-4.1","previous_response_id":null,"conversation":null,"output":[{"id":"msg_fixture_206","type":"message","role":"assistant","status":"completed","content":[{"type":"output_text","text":"tok-0000-payload-xyztok-0001-payload-xyztok-0002-payload-xyztok-0003-payload-xyztok-0004-payload-xyztok-0005-payload-xyztok-0006-payload-xyztok-0007-payload-xyztok-0008-payload-xyztok-0009-payload-xyztok-0010-payload-xyztok-0011-payload-xyztok-0012-payload-xyztok-0013-payload-xyztok-0014-payload-xyztok-0015-payload-xyztok-0016-payload-xyztok-0017-payload-xyztok-0018-payload-xyztok-0019-payload-xyztok-0020-payload-xyztok-0021-payload-xyztok-0022-payload-xyztok-0023-payload-xyztok-0024-payload-xyztok-0025-payload-xyztok-0026-payload-xyztok-0027-payload-xyztok-0028-payload-xyztok-0029-payload-xyztok-0030-payload-xyztok-0031-payload-xyztok-0032-payload-xyztok-0033-payload-xyztok-0034-payload-xyztok-0035-payload-xyztok-0036-payload-xyztok-0037-payload-xyztok-0038-payload-xyztok-0039-payload-xyztok-0040-payload-xyztok-0041-payload-xyztok-0042-payload-xyztok-0043-payload-xyztok-0044-payload-xyztok-0045-payload-xyztok-0046-payload-xyztok-0047-payload-xyztok-0048-payload-xyztok-0049-payload-xyztok-0050-payload-xyztok-0051-payload-xyztok-0052-payload-xyztok-0053-payload-xyztok-0054-payload-xyztok-0055-payload-xyztok-0056-payload-xyztok-0057-payload-xyztok-0058-payload-xyztok-0059-payload-xyztok-0060-payload-xyztok-0061-payload-xyztok-0062-payload-xyztok-0063-payload-xyztok-0064-payload-xyztok-0065-payload-xyztok-0066-payload-xyztok-0067-payload-xyztok-0068-payload-xyztok-0069-payload-xyztok-0070-payload-xyztok-0071-payload-xyztok-0072-payload-xyztok-0073-payload-xyztok-0074-payload-xyztok-0075-payload-xyztok-0076-payload-xyztok-0077-payload-xyztok-0078-payload-xyztok-0079-payload-xyztok-0080-payload-xyztok-0081-payload-xyztok-0082-payload-xyztok-0083-payload-xyztok-0084-payload-xyztok-0085-payload-xyztok-0086-payload-xyztok-0087-payload-xyztok-0088-payload-xyztok-0089-payload-xyztok-0090-payload-xyztok-0091-payload-xyztok-0092-payload-xyztok-0093-payload-xyztok-0094-payload-xyztok-0095-payload-xyztok-0096-payload-xyztok-0097-payload-xyztok-0098-payload-xyztok-0099-payload-xyztok-0100-payload-xyztok-0101-payload-xyztok-0102-payload-xyztok-0103-payload-xyztok-0104-payload-xyztok-0105-payload-xyztok-0106-payload-xyztok-0107-payload-xyztok-0108-payload-xyztok-0109-payload-xyztok-0110-payload-xyztok-0111-payload-xyztok-0112-payload-xyztok-0113-payload-xyztok-0114-payload-xyztok-0115-payload-xyztok-0116-payload-xyztok-0117-payload-xyztok-0118-payload-xyztok-0119-payload-xyztok-0120-payload-xyztok-0121-payload-xyztok-0122-payload-xyztok-0123-payload-xyztok-0124-payload-xyztok-0125-payload-xyztok-0126-payload-xyztok-0127-payload-xyztok-0128-payload-xyztok-0129-payload-xyztok-0130-payload-xyztok-0131-payload-xyztok-0132-payload-xyztok-0133-payload-xyztok-0134-payload-xyztok-0135-payload-xyztok-0136-payload-xyztok-0137-payload-xyztok-0138-payload-xyztok-0139-payload-xyztok-0140-payload-xyztok-0141-payload-xyztok-0142-payload-xyztok-0143-payload-xyztok-0144-payload-xyztok-0145-payload-xyztok-0146-payload-xyztok-0147-payload-xyztok-0148-payload-xyztok-0149-payload-xyztok-0150-payload-xyztok-0151-payload-xyztok-0152-payload-xyztok-0153-payload-xyztok-0154-payload-xyztok-0155-payload-xyztok-0156-payload-xyztok-0157-payload-xyztok-0158-payload-xyztok-0159-payload-xyztok-0160-payload-xyztok-0161-payload-xyztok-0162-payload-xyztok-0163-payload-xyztok-0164-payload-xyztok-0165-payload-xyztok-0166-payload-xyztok-0167-payload-xyztok-0168-payload-xyztok-0169-payload-xyztok-0170-payload-xyztok-0171-payload-xyztok-0172-payload-xyztok-0173-payload-xyztok-0174-payload-xyztok-0175-payload-xyztok-0176-payload-xyztok-0177-payload-xyztok-0178-payload-xyztok-0179-payload-xyztok-0180-payload-xyztok-0181-payload-xyztok-0182-payload-xyztok-0183-payload-xyztok-0184-payload-xyztok-0185-payload-xyztok-0186-payload-xyztok-0187-payload-xyztok-0188-payload-xyztok-0189-payload-xyztok-0190-payload-xyztok-0191-payload-xyztok-0192-payload-xyztok-0193-payload-xyztok-0194-payload-xyztok-0195-payload-xyztok-0196-payload-xyztok-0197-payload-xyztok-0198-payload-xyztok-0199-payload-xyz","annotations":[]}]}],"output_text":"tok-0000-payload-xyztok-0001-payload-xyztok-0002-payload-xyztok-0003-payload-xyztok-0004-payload-xyztok-0005-payload-xyztok-0006-payload-xyztok-0007-payload-xyztok-0008-payload-xyztok-0009-payload-xyztok-0010-payload-xyztok-0011-payload-xyztok-0012-payload-xyztok-0013-payload-xyztok-0014-payload-xyztok-0015-payload-xyztok-0016-payload-xyztok-0017-payload-xyztok-0018-payload-xyztok-0019-payload-xyztok-0020-payload-xyztok-0021-payload-xyztok-0022-payload-xyztok-0023-payload-xyztok-0024-payload-xyztok-0025-payload-xyztok-0026-payload-xyztok-0027-payload-xyztok-0028-payload-xyztok-0029-payload-xyztok-0030-payload-xyztok-0031-payload-xyztok-0032-payload-xyztok-0033-payload-xyztok-0034-payload-xyztok-0035-payload-xyztok-0036-payload-xyztok-0037-payload-xyztok-0038-payload-xyztok-0039-payload-xyztok-0040-payload-xyztok-0041-payload-xyztok-0042-payload-xyztok-0043-payload-xyztok-0044-payload-xyztok-0045-payload-xyztok-0046-payload-xyztok-0047-payload-xyztok-0048-payload-xyztok-0049-payload-xyztok-0050-payload-xyztok-0051-payload-xyztok-0052-payload-xyztok-0053-payload-xyztok-0054-payload-xyztok-0055-payload-xyztok-0056-payload-xyztok-0057-payload-xyztok-0058-payload-xyztok-0059-payload-xyztok-0060-payload-xyztok-0061-payload-xyztok-0062-payload-xyztok-0063-payload-xyztok-0064-payload-xyztok-0065-payload-xyztok-0066-payload-xyztok-0067-payload-xyztok-0068-payload-xyztok-0069-payload-xyztok-0070-payload-xyztok-0071-payload-xyztok-0072-payload-xyztok-0073-payload-xyztok-0074-payload-xyztok-0075-payload-xyztok-0076-payload-xyztok-0077-payload-xyztok-0078-payload-xyztok-0079-payload-xyztok-0080-payload-xyztok-0081-payload-xyztok-0082-payload-xyztok-0083-payload-xyztok-0084-payload-xyztok-0085-payload-xyztok-0086-payload-xyztok-0087-payload-xyztok-0088-payload-xyztok-0089-payload-xyztok-0090-payload-xyztok-0091-payload-xyztok-0092-payload-xyztok-0093-payload-xyztok-0094-payload-xyztok-0095-payload-xyztok-0096-payload-xyztok-0097-payload-xyztok-0098-payload-xyztok-0099-payload-xyztok-0100-payload-xyztok-0101-payload-xyztok-0102-payload-xyztok-0103-payload-xyztok-0104-payload-xyztok-0105-payload-xyztok-0106-payload-xyztok-0107-payload-xyztok-0108-payload-xyztok-0109-payload-xyztok-0110-payload-xyztok-0111-payload-xyztok-0112-payload-xyztok-0113-payload-xyztok-0114-payload-xyztok-0115-payload-xyztok-0116-payload-xyztok-0117-payload-xyztok-0118-payload-xyztok-0119-payload-xyztok-0120-payload-xyztok-0121-payload-xyztok-0122-payload-xyztok-0123-payload-xyztok-0124-payload-xyztok-0125-payload-xyztok-0126-payload-xyztok-0127-payload-xyztok-0128-payload-xyztok-0129-payload-xyztok-0130-payload-xyztok-0131-payload-xyztok-0132-payload-xyztok-0133-payload-xyztok-0134-payload-xyztok-0135-payload-xyztok-0136-payload-xyztok-0137-payload-xyztok-0138-payload-xyztok-0139-payload-xyztok-0140-payload-xyztok-0141-payload-xyztok-0142-payload-xyztok-0143-payload-xyztok-0144-payload-xyztok-0145-payload-xyztok-0146-payload-xyztok-0147-payload-xyztok-0148-payload-xyztok-0149-payload-xyztok-0150-payload-xyztok-0151-payload-xyztok-0152-payload-xyztok-0153-payload-xyztok-0154-payload-xyztok-0155-payload-xyztok-0156-payload-xyztok-0157-payload-xyztok-0158-payload-xyztok-0159-payload-xyztok-0160-payload-xyztok-0161-payload-xyztok-0162-payload-xyztok-0163-payload-xyztok-0164-payload-xyztok-0165-payload-xyztok-0166-payload-xyztok-0167-payload-xyztok-0168-payload-xyztok-0169-payload-xyztok-0170-payload-xyztok-0171-payload-xyztok-0172-payload-xyztok-0173-payload-xyztok-0174-payload-xyztok-0175-payload-xyztok-0176-payload-xyztok-0177-payload-xyztok-0178-payload-xyztok-0179-payload-xyztok-0180-payload-xyztok-0181-payload-xyztok-0182-payload-xyztok-0183-payload-xyztok-0184-payload-xyztok-0185-payload-xyztok-0186-payload-xyztok-0187-payload-xyztok-0188-payload-xyztok-0189-payload-xyztok-0190-payload-xyztok-0191-payload-xyztok-0192-payload-xyztok-0193-payload-xyztok-0194-payload-xyztok-0195-payload-xyztok-0196-payload-xyztok-0197-payload-xyztok-0198-payload-xyztok-0199-payload-xyz","status":"completed","usage":{"input_tokens":64,"output_tokens":200,"total_tokens":264},"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":207}
+

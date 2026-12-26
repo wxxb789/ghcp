@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl-fixture","object":"chat.completion.chunk","created":1700000000,"model":"bridge-model","choices":[{"index":0,"delta":{"role":"assistant","phase":"commentary"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-fixture","object":"chat.completion.chunk","created":1700000000,"model":"bridge-model","choices":[{"index":0,"delta":{"role":"assistant","content":"Narrate."},"finish_reason":"stop"}]}
+
+data: [DONE]
+

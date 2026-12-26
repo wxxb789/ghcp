@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "prompt_cache_retention cannot be guaranteed through Chat Completions.",
+      "type": "translation_error",
+      "code": "unsupported_prompt_cache_retention"
+    }
+  }
+}

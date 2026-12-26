@@ -1,0 +1,10 @@
+{
+  "status": 502,
+  "body": {
+    "error": {
+      "message": "Upstream function call arguments are not complete JSON.",
+      "type": "translation_error",
+      "code": "invalid_upstream_tool_arguments"
+    }
+  }
+}

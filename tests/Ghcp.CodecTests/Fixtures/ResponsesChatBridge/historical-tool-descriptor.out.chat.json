@@ -1,0 +1,29 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "call_1",
+          "type": "function",
+          "function": {
+            "name": "history_tool",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_1",
+      "content": "ok",
+      "copilot_cache_control": {
+        "type": "ephemeral"
+      }
+    }
+  ],
+  "tools": [],
+  "max_completion_tokens": 32000
+}

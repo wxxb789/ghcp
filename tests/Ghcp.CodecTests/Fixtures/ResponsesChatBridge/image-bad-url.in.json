@@ -1,0 +1,16 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "image_url": "ftp://example.com/a.png"
+        }
+      ]
+    }
+  ]
+}

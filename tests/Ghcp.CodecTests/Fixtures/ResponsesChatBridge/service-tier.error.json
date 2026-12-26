@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_service_tier",
+  "param": null,
+  "message": "service_tier has no safe Chat Completions mapping."
+}

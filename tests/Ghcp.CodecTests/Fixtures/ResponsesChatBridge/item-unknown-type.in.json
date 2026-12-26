@@ -1,0 +1,10 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "web_search_call",
+      "id": "ws_1"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Boom happens",
+    "type": "translation_error",
+    "code": "upstream_chat_error"
+  }
+}

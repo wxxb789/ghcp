@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "Compaction history cannot be replayed through Chat Completions.",
+      "type": "translation_error",
+      "code": "unsupported_responses_compaction"
+    }
+  }
+}

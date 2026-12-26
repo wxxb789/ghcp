@@ -1,0 +1,55 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\":\"q\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_1",
+      "output": [
+        {
+          "type": "input_text",
+          "text": "Look."
+        },
+        {
+          "type": "input_image",
+          "image_url": "https://example.com/a.png"
+        }
+      ]
+    },
+    {
+      "type": "function_call",
+      "call_id": "call_2",
+      "name": "lookup",
+      "arguments": "{\"query\":\"b\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_2",
+      "output": []
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "description": "Look a fixture up.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  ]
+}

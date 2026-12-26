@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "input[0].arguments is not valid JSON.",
+      "type": "translation_error",
+      "code": "invalid_function_call_history"
+    }
+  }
+}

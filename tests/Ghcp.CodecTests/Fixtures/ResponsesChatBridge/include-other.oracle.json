@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "include=file_search_call.results cannot be represented through Chat Completions.",
+      "type": "translation_error",
+      "code": "unsupported_include"
+    }
+  }
+}

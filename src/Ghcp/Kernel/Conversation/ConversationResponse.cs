@@ -12,4 +12,6 @@ public sealed record ConversationResponse(
     public long? Created { get; init; }
 
     public ConversationText? ServiceTier { get; init; }
+
+    public ConversationText? Phase { get; init; }
 }

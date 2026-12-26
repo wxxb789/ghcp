@@ -36,6 +36,8 @@ public sealed class OpenAiResponsesRequestFacts
 
     internal bool StructuredOutputRequested { get; init; }
 
+    internal bool JsonObjectFormat { get; init; }
+
     public bool StreamNull { get; init; }
 
     public bool StoreChanged { get; init; }

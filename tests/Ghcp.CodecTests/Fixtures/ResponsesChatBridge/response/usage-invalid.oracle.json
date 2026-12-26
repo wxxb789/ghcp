@@ -1,0 +1,10 @@
+{
+  "status": 502,
+  "body": {
+    "error": {
+      "message": "Upstream Chat Completions usage is invalid.",
+      "type": "translation_error",
+      "code": "invalid_upstream_usage"
+    }
+  }
+}

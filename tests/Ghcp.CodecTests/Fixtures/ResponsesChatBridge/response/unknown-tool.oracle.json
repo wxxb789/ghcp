@@ -1,0 +1,10 @@
+{
+  "status": 502,
+  "body": {
+    "error": {
+      "message": "Upstream Chat Completions returned an unknown tool call.",
+      "type": "translation_error",
+      "code": "unknown_upstream_tool"
+    }
+  }
+}

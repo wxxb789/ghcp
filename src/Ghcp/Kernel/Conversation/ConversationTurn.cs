@@ -8,4 +8,7 @@ public sealed record ConversationTurn(ConversationRole Role, ConversationPart[] 
     /// `content` as a string there and as an array of content items otherwise.
     /// </summary>
     public bool ContentIsString { get; init; }
+
+    /// <summary>The Responses assistant `commentary`/`final_answer` phase, when the wire carried one.</summary>
+    public ConversationText? Phase { get; init; }
 }

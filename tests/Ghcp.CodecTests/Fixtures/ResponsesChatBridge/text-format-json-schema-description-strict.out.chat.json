@@ -1,0 +1,22 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [],
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "fixture_schema",
+      "schema": {
+        "type": "object"
+      },
+      "description": "A schema.",
+      "strict": true
+    }
+  },
+  "max_completion_tokens": 32000
+}

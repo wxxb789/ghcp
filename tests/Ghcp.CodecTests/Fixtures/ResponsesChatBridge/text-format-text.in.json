@@ -1,0 +1,16 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "text": {
+    "format": {
+      "type": "text"
+    }
+  }
+}

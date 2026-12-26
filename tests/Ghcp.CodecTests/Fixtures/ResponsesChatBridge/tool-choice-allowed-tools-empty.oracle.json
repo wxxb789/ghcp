@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "allowed_tools.tools must contain at least one function or custom tool.",
+      "type": "translation_error",
+      "code": "unsupported_tool_choice"
+    }
+  }
+}

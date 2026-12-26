@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_reasoning_effort",
+  "param": null,
+  "message": "reasoning.effort=high is not advertised by model bridge-no-effort."
+}

@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "input[0].content[0].detail=original is not supported by Chat.",
+      "type": "translation_error",
+      "code": "unsupported_image_detail"
+    }
+  }
+}

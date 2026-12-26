@@ -1,0 +1,14 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "max_tokens": 32000,
+  "tools": [],
+  "response_format": {
+    "type": "json_object"
+  }
+}

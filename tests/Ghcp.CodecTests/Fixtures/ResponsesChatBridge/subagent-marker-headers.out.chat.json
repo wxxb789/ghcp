@@ -1,0 +1,11 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Hello."
+    }
+  ],
+  "tools": [],
+  "max_completion_tokens": 32000
+}

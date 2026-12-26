@@ -141,7 +141,11 @@ public static class ProxyErrorBody
             ProxyErrorKind.RateLimited => "rate_limit_error",
             ProxyErrorKind.ApprovalRejected => "forbidden",
             ProxyErrorKind.Timeout => "timeout_error",
-            ProxyErrorKind.TranslationFailure => error.HttpStatus >= 500 ? "error" : "translation_error",
+            // The bridge's non-stream upstream failure is a 502 translation_error with a code; every
+            // other 5xx translation failure keeps the historical error type.
+            ProxyErrorKind.TranslationFailure => error.HttpStatus >= 500
+                ? (error.Code is not null ? "translation_error" : "error")
+                : "translation_error",
             ProxyErrorKind.LocalRefusal or ProxyErrorKind.MisdirectedHost => "invalid_request_error",
             ProxyErrorKind.UpstreamError => error.HttpStatus switch
             {

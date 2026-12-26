@@ -1,0 +1,7 @@
+{
+  "error": {
+    "message": "Upstream Chat Completions contained duplicate tool call indices.",
+    "type": "translation_error",
+    "code": "conflicting_upstream_tool_call"
+  }
+}

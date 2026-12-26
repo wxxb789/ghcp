@@ -445,8 +445,20 @@ public sealed class AnthropicToChatRequestTests
         await AnthropicToChatUnionFixture.AssertCoverageAsync(nameof(ConversationOutputFormat), cases.Select(item => item.Name));
         foreach ((string name, ConversationOutputFormat format) in cases)
         {
-            await AssertEncoderRejectionAsync(new ConversationRequest("claude-sonnet-5", "claude-sonnet-5") { OutputFormat = format },
-                name, "unsupported_output_config_format");
+            var request = new ConversationRequest("claude-sonnet-5", "claude-sonnet-5") { OutputFormat = format };
+            try
+            {
+                CopilotChatRequestEncoder.RequireExpressible(request);
+            }
+            catch (ConversationTranslationException exception)
+            {
+                ProxyError error = new AnthropicMessagesAdapter().MapTranslationFailure(exception, UpstreamWire.CopilotChat);
+                await Assert.That(error.HttpStatus).IsEqualTo(400).Because(name);
+                await Assert.That(error.Code).IsEqualTo("unsupported_output_config_format").Because(name);
+                continue;
+            }
+
+            throw new InvalidDataException($"RequireExpressible accepted the unsupported {name} case.");
         }
     }
 

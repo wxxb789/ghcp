@@ -1,0 +1,22 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "type": "custom",
+      "name": "write_note",
+      "description": "Write a note."
+    }
+  ],
+  "tool_choice": {
+    "type": "custom",
+    "name": "write_note"
+  }
+}

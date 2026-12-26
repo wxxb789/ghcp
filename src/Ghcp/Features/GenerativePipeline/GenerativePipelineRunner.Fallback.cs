@@ -5,9 +5,11 @@ using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.UpstreamRecovery;
+using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Wire;
+using SelectedWire = Ghcp.Features.WireSelection.WireSelection;
 
 namespace Ghcp.Features.GenerativePipeline;
 
@@ -17,7 +19,7 @@ public sealed partial class GenerativePipelineRunner
         ModelResolver modelResolver,
         string sourceModel,
         GenerationRequest request,
-        UpstreamWire sourceWire)
+        SelectedWire selection)
     {
         if (sourceModel.Length == 0
             || !_overloadFallbacks.TryGetTarget(sourceModel, out string? targetId)
@@ -38,12 +40,20 @@ public sealed partial class GenerativePipelineRunner
         }
 
         var profile = new ModelProfile(resolution.Model, resolution.Reason);
+        UpstreamWire sourceWire = selection.Decision.Wire;
         string? rejection = request.ProtocolFacts switch
         {
             OpenAiChatRequestFacts chat => OverloadFallbackEligibility.Rejection(chat, profile),
             AnthropicMessagesRequestFacts messages =>
                 OverloadFallbackEligibility.Rejection(messages, profile, sourceWire),
-            OpenAiResponsesRequestFacts responses => OverloadFallbackEligibility.Rejection(responses, profile),
+            OpenAiResponsesRequestFacts responses =>
+                selection.Decision.Tier == PassthroughTier.Translated && sourceWire == UpstreamWire.CopilotChat
+                    ? OverloadFallbackEligibility.Rejection(
+                        responses,
+                        profile,
+                        new WireSelectionOptions(_responsesChatCompletionsFallback),
+                        UpstreamWire.CopilotChat)
+                    : OverloadFallbackEligibility.Rejection(responses, profile),
             _ => throw UnsupportedProtocol(),
         };
 

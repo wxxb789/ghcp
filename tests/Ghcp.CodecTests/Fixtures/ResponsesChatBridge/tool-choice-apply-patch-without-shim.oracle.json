@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "tool_choice.apply_patch requires the function apply_patch shim.",
+      "type": "translation_error",
+      "code": "unsupported_tool_choice"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_responses_state",
+  "param": null,
+  "message": "conversation and previous_response_id must be resolved by the local emulator before Chat translation."
+}

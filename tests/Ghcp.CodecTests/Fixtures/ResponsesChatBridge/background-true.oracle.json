@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "body": {
+    "error": {
+      "message": "background=true is not supported by the Chat bridge.",
+      "type": "translation_error",
+      "code": "unsupported_background"
+    }
+  }
+}

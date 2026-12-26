@@ -1,0 +1,21 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    {
+      "path": "goals/0010a-responses-chat-bridge.md",
+      "sha256": "4b5a1416be87f484af509953694bb65fe76a0aad475f40c803f989433ece1a1e"
+    },
+    {
+      "path": "docs/evidence/0010a-responses-chat-bridge.md",
+      "sha256": "eb8666a5da0bc879b99ab916b5f60e2d2c5f1a64e98dcba337db31160e9d04db"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0010a-responses-chat-bridge/probes/mutation-plan.json",
+      "sha256": "9d3e29fa8c120668efab070551b74404204b65dc8276e2536c194b25b3e0b3ab"
+    }
+  ]
+}

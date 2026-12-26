@@ -1,0 +1,36 @@
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_fixture_1","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."},{"type":"function","name":"other","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":0}
+
+event: response.in_progress
+data: {"type":"response.in_progress","response":{"id":"resp_fixture_2","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[],"output_text":"","status":"in_progress","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."},{"type":"function","name":"other","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":1}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":0,"item":{"id":"fc_fixture_1","type":"function_call","call_id":"call_1","name":"lookup","arguments":"","status":"in_progress"},"sequence_number":2}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","output_index":0,"item_id":"fc_fixture_2","delta":"{\"query\":","sequence_number":3}
+
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":1,"item":{"id":"fc_fixture_3","type":"function_call","call_id":"call_2","name":"other","arguments":"","status":"in_progress"},"sequence_number":4}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","output_index":1,"item_id":"fc_fixture_4","delta":"{\"query\":\"b\"}","sequence_number":5}
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","output_index":0,"item_id":"fc_fixture_5","delta":"\"a\"}","sequence_number":6}
+
+event: response.function_call_arguments.done
+data: {"type":"response.function_call_arguments.done","output_index":0,"item_id":"fc_fixture_6","name":"lookup","arguments":"{\"query\":\"a\"}","sequence_number":7}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":0,"item":{"id":"fc_fixture_7","type":"function_call","call_id":"call_1","name":"lookup","arguments":"{\"query\":\"a\"}","status":"completed"},"sequence_number":8}
+
+event: response.function_call_arguments.done
+data: {"type":"response.function_call_arguments.done","output_index":1,"item_id":"fc_fixture_8","name":"other","arguments":"{\"query\":\"b\"}","sequence_number":9}
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":1,"item":{"id":"fc_fixture_9","type":"function_call","call_id":"call_2","name":"other","arguments":"{\"query\":\"b\"}","status":"completed"},"sequence_number":10}
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_fixture_3","object":"response","created_at":1700000000,"model":"bridge-model","previous_response_id":null,"conversation":null,"output":[{"id":"fc_fixture_10","type":"function_call","call_id":"call_1","name":"lookup","arguments":"{\"query\":\"a\"}","status":"completed"},{"id":"fc_fixture_11","type":"function_call","call_id":"call_2","name":"other","arguments":"{\"query\":\"b\"}","status":"completed"}],"output_text":"","status":"completed","usage":null,"error":null,"incomplete_details":null,"instructions":null,"metadata":null,"parallel_tool_calls":true,"temperature":null,"tool_choice":"auto","tools":[{"type":"function","name":"lookup","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."},{"type":"function","name":"other","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]},"description":"Look a fixture up."}],"top_p":null,"truncation":null,"store":false,"user":null,"service_tier":null},"sequence_number":11}
+

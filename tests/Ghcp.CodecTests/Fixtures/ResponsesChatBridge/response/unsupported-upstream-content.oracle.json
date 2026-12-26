@@ -1,0 +1,10 @@
+{
+  "status": 502,
+  "body": {
+    "error": {
+      "message": "Upstream Chat Completions content part is unsupported.",
+      "type": "translation_error",
+      "code": "unsupported_upstream_content"
+    }
+  }
+}

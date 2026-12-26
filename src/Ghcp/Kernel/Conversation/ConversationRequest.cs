@@ -10,6 +10,8 @@ public sealed record ConversationRequest(string RequestedModel, string ResolvedM
 
     public ConversationToolChoice? ToolChoice { get; init; }
 
+    public bool? ParallelToolCalls { get; init; }
+
     public ConversationGeneration Generation { get; init; } = new();
 
     public ConversationReasoning Reasoning { get; init; } = new();

@@ -1,0 +1,35 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "instructions": "Lead.\n<system-reminder>\nSubagentStart hook additional context: __SUBAGENT_MARKER__{\"session_id\":\"subagent-session-1\",\"agent_id\":\"subagent-agent-1\",\"agent_type\":\"opencode-subagent\"}\n</system-reminder>",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Before."
+        },
+        {
+          "type": "input_text",
+          "text": "<system-reminder>\nSubagentStart hook additional context: __SUBAGENT_MARKER__{\"session_id\":\"subagent-session-1\",\"agent_id\":\"subagent-agent-1\",\"agent_type\":\"opencode-subagent\"}\n</system-reminder>"
+        },
+        {
+          "type": "output_text",
+          "text": "After."
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "<system-reminder>\nSubagentStart hook additional context: __SUBAGENT_MARKER__{\"session_id\":\"subagent-session-1\",\"agent_id\":\"subagent-agent-1\",\"agent_type\":\"opencode-subagent\"}\n</system-reminder>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "status": 502,
+  "body": {
+    "error": {
+      "message": "Upstream custom tool arguments must contain a string input.",
+      "type": "translation_error",
+      "code": "invalid_custom_tool_call"
+    }
+  }
+}

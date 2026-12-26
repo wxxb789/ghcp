@@ -1,0 +1,13 @@
+{
+  "model": "bridge-no-structured",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [],
+  "response_format": {
+    "type": "json_object"
+  }
+}

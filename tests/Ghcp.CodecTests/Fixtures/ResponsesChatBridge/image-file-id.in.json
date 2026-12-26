@@ -1,0 +1,16 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_image",
+          "file_id": "file_1"
+        }
+      ]
+    }
+  ]
+}

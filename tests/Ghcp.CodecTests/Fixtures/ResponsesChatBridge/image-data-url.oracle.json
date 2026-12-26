@@ -1,0 +1,19 @@
+{
+  "model": "bridge-model",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==",
+            "detail": "low"
+          }
+        }
+      ]
+    }
+  ],
+  "max_tokens": 32000,
+  "tools": []
+}

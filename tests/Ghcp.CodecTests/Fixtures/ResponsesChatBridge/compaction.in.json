@@ -1,0 +1,11 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "compaction",
+      "id": "cmp_1",
+      "encrypted_content": "cenc"
+    }
+  ]
+}

@@ -15,4 +15,6 @@ public enum ConversationStreamEventKind
     StreamFailed,
     KeepAlive,
     SignatureDelta,
+    RefusalDelta,
+    PhaseChanged,
 }

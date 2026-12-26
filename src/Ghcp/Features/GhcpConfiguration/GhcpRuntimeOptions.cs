@@ -58,6 +58,8 @@ public sealed class GhcpRuntimeOptions
 
     public bool UseFunctionApplyPatch { get; init; } = true;
 
+    public bool ResponsesChatCompletionsFallback { get; init; }
+
     public long UpstreamQueueConcurrency { get; init; } = DefaultUpstreamQueueConcurrency;
 
     public int UpstreamQueueMaxRetries { get; init; } = DefaultUpstreamQueueMaxRetries;

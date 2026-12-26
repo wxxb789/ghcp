@@ -1,0 +1,17 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": "reply",
+      "status": "in_progress"
+    }
+  ]
+}

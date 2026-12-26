@@ -1,0 +1,9 @@
+{
+  "status": 500,
+  "body": {
+    "error": {
+      "message": "JSON Parse error: Expected '}'",
+      "type": "error"
+    }
+  }
+}

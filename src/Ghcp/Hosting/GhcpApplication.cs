@@ -84,7 +84,9 @@ public static class GhcpApplication
             options.UpstreamProxy,
             options.ConfigureSocketsHandler,
             options.TrustAnchors);
-        builder.Services.AddSingleton(new ResponsesShapingOptions(options.UseFunctionApplyPatch));
+        builder.Services.AddSingleton(new ResponsesShapingOptions(
+            options.UseFunctionApplyPatch,
+            options.ResponsesChatCompletionsFallback));
         builder.Services.AddSingleton(options.OverloadFallbacks);
         builder.Services.AddSingleton(sp =>
             sp.GetRequiredService<GhcpRuntimeOptions>().ModelFallback ?? ModelFallbackSelection.CreateDefault());

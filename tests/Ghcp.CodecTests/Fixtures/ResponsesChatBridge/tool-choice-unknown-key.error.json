@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_responses_field",
+  "param": null,
+  "message": "tool_choice.unexpected is not supported by the Responses-to-Chat bridge."
+}

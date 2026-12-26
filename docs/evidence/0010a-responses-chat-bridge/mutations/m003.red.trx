@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="65e2e9e6-2f63-4e75-ac75-ead85c5bcdde" name="lhan@CPC-lhan-AWGGLB 2026-12-26 07:38:09.1470190" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T07:38:07.660255Z" queuing="2026-12-26T07:38:07.660255Z" start="2026-12-26T07:38:07.660255Z" finish="2026-12-26T07:38:09.1479727Z" />
+  <TestSettings name="default" id="4a1b04e0-efee-47f2-9ee6-45c89a7f76d9">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_07_38_09.1470190" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="ec625dc9-597a-4b3d-b7fd-08fd4e44a8fb" testId="29eb966b-fc46-0264-3d63-7f229043c708" testName="defaults" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1148011" startTime="2026-12-26T07:38:08.3463766+00:00" endTime="2026-12-26T07:38:08.4611777+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ec625dc9-597a-4b3d-b7fd-08fd4e44a8fb">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be false
+but found True
+
+at Assert.That(effective).IsFalse()</Message>
+          <StackTrace>   at Ghcp.CodecTests.BridgeSelectionConfigTests.defaults(CancellationToken ct) in /_/tests/Ghcp.CodecTests/BridgeSelectionConfigTests.cs:line 54
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ffd94386-1e05-45b8-8bf5-c57342beffe7" testId="11944b0d-f054-f96e-b471-7a86b71e39ad" testName="FallbackOnNoSupportedEndpoint400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2291983" startTime="2026-12-26T07:38:08.3463179+00:00" endTime="2026-12-26T07:38:08.5755162+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ffd94386-1e05-45b8-8bf5-c57342beffe7" />
+    <UnitTestResult executionId="ef3a8a08-4884-4ee3-891f-9400f1953268" testId="4e9c2eba-954b-55fc-df3d-4141ebc52689" testName="FallbackOnResponsesCapablePassthrough" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2305778" startTime="2026-12-26T07:38:08.3544297+00:00" endTime="2026-12-26T07:38:08.5850075+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ef3a8a08-4884-4ee3-891f-9400f1953268" />
+    <UnitTestResult executionId="0691cb32-5dd6-4dd6-a1b1-999942fedf9c" testId="c4e581e9-450a-d6de-5a55-2a2cc73df881" testName="FallbackOnChatAndMessagesServed" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2306054" startTime="2026-12-26T07:38:08.3544076+00:00" endTime="2026-12-26T07:38:08.5850130+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0691cb32-5dd6-4dd6-a1b1-999942fedf9c" />
+    <UnitTestResult executionId="ea62414b-bc08-4fbd-992b-b2c20119e96c" testId="98c87eff-8be9-0e35-dd65-8f814392772a" testName="FallbackOnChatOnlyServed" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2461061" startTime="2026-12-26T07:38:08.3462663+00:00" endTime="2026-12-26T07:38:08.5923724+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ea62414b-bc08-4fbd-992b-b2c20119e96c" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="defaults" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="29eb966b-fc46-0264-3d63-7f229043c708">
+      <Execution id="ec625dc9-597a-4b3d-b7fd-08fd4e44a8fb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.BridgeSelectionConfigTests" name="defaults" />
+    </UnitTest>
+    <UnitTest name="FallbackOnNoSupportedEndpoint400" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="11944b0d-f054-f96e-b471-7a86b71e39ad">
+      <Execution id="ffd94386-1e05-45b8-8bf5-c57342beffe7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.BridgeSelectionConfigTests" name="FallbackOnNoSupportedEndpoint400" />
+    </UnitTest>
+    <UnitTest name="FallbackOnResponsesCapablePassthrough" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="4e9c2eba-954b-55fc-df3d-4141ebc52689">
+      <Execution id="ef3a8a08-4884-4ee3-891f-9400f1953268" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.BridgeSelectionConfigTests" name="FallbackOnResponsesCapablePassthrough" />
+    </UnitTest>
+    <UnitTest name="FallbackOnChatAndMessagesServed" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="c4e581e9-450a-d6de-5a55-2a2cc73df881">
+      <Execution id="0691cb32-5dd6-4dd6-a1b1-999942fedf9c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.BridgeSelectionConfigTests" name="FallbackOnChatAndMessagesServed" />
+    </UnitTest>
+    <UnitTest name="FallbackOnChatOnlyServed" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.codectests\bin\debug\net11.0\ghcp.codectests.dll" id="98c87eff-8be9-0e35-dd65-8f814392772a">
+      <Execution id="ea62414b-bc08-4fbd-992b-b2c20119e96c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.CodecTests\bin\Debug\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.BridgeSelectionConfigTests" name="FallbackOnChatOnlyServed" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="29eb966b-fc46-0264-3d63-7f229043c708" executionId="ec625dc9-597a-4b3d-b7fd-08fd4e44a8fb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="11944b0d-f054-f96e-b471-7a86b71e39ad" executionId="ffd94386-1e05-45b8-8bf5-c57342beffe7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4e9c2eba-954b-55fc-df3d-4141ebc52689" executionId="ef3a8a08-4884-4ee3-891f-9400f1953268" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c4e581e9-450a-d6de-5a55-2a2cc73df881" executionId="0691cb32-5dd6-4dd6-a1b1-999942fedf9c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="98c87eff-8be9-0e35-dd65-8f814392772a" executionId="ea62414b-bc08-4fbd-992b-b2c20119e96c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="5" executed="5" passed="4" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T07:38:09.1671958">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

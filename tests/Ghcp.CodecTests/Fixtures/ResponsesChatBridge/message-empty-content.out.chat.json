@@ -1,0 +1,6 @@
+{
+  "model": "bridge-model",
+  "messages": [],
+  "tools": [],
+  "max_completion_tokens": 32000
+}

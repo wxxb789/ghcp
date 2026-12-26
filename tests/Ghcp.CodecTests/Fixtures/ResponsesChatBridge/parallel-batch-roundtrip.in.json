@@ -1,0 +1,28 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "function_call",
+      "call_id": "call_1",
+      "name": "lookup",
+      "arguments": "{\"query\":\"q\"}"
+    },
+    {
+      "type": "function_call",
+      "call_id": "call_2",
+      "name": "lookup",
+      "arguments": "{\"query\":\"b\"}"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_1",
+      "output": "ok"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_2",
+      "output": "ok"
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "matrixRow": {
+    "table": "R3",
+    "row": "tools-absent"
+  },
+  "catalog": [
+    {
+      "id": "bridge-model",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {
+          "max_output_tokens": 32000
+        }
+      }
+    },
+    {
+      "id": "grok-4.5",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-low-medium",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-tools",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": false,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-parallel",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-stream",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": false,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-vision",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": false,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-structured",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": false,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-no-effort",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-responses-only",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-messages-only",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    },
+    {
+      "id": "bridge-image-only",
+      "supported_endpoints": [
+        "/v1/images/generations"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high",
+            "none"
+          ]
+        },
+        "limits": {}
+      }
+    }
+  ],
+  "inboundHeaders": {
+    "content-type": "application/json"
+  },
+  "oracleStatus": 200,
+  "expectedStatus": 200,
+  "upstreamCalls": 1,
+  "upstreamHeaders": {
+    "x-initiator": "user",
+    "x-interaction-type": "conversation-user",
+    "x-interaction-id": "trace-fixture-1"
+  }
+}

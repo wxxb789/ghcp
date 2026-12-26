@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_tool_calls",
+  "param": null,
+  "message": "Model bridge-no-tools does not advertise Chat tool calls."
+}

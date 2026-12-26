@@ -1,0 +1,20 @@
+{
+  "model": "bridge-model",
+  "store": false,
+  "input": [
+    {
+      "type": "reasoning",
+      "summary": [
+        {
+          "type": "summary_text",
+          "text": "Why."
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

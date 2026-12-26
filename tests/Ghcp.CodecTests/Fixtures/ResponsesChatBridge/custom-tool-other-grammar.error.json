@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_apply_patch_grammar",
+  "param": null,
+  "message": "Custom grammar for other cannot be represented by Chat Completions."
+}
