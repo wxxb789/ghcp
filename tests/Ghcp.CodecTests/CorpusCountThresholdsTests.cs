@@ -10,7 +10,7 @@ namespace Ghcp.CodecTests;
 /// </summary>
 public sealed class CorpusCountThresholdsTests
 {
-    private sealed record ThresholdRow(string @class, string project, int threshold);
+    private sealed record ThresholdRow(string className, string project, int threshold);
 
     private static ThresholdRow[] Rows(string json)
     {
@@ -21,7 +21,7 @@ public sealed class CorpusCountThresholdsTests
                 entry.GetProperty("project").GetString()!,
                 entry.GetProperty("threshold").GetInt32()))
             .OrderBy(static entry => entry.project, StringComparer.Ordinal)
-            .ThenBy(static entry => entry.@class, StringComparer.Ordinal)
+            .ThenBy(static entry => entry.className, StringComparer.Ordinal)
             .ToArray();
     }
 
@@ -38,7 +38,7 @@ public sealed class CorpusCountThresholdsTests
 
         for (int index = 0; index < expected.Length; index++)
         {
-            if (!string.Equals(actual[index].@class, expected[index].@class, StringComparison.Ordinal)
+            if (!string.Equals(actual[index].className, expected[index].className, StringComparison.Ordinal)
                 || !string.Equals(actual[index].project, expected[index].project, StringComparison.Ordinal)
                 || !SameThreshold(actual[index].threshold, expected[index].threshold))
             {
@@ -60,7 +60,7 @@ public sealed class CorpusCountThresholdsTests
             foreach (ThresholdRow row in rows)
             {
                 writer.WriteStartObject();
-                writer.WriteString("class", row.@class);
+                writer.WriteString("class", row.className);
                 writer.WriteString("project", row.project);
                 writer.WriteNumber("threshold", row.threshold);
                 writer.WriteEndObject();
