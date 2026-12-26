@@ -1,0 +1,559 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-list-1.oracle.json",
+      "sha256": "846688ff5fd821858433f876d3a09ecd054209183553a692fc04443c24e1f0b1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-list-1.out.chat.json",
+      "sha256": "655608ec44a480b4e7c87a0401460d895023aefde2048dca274f8d4cd9994225"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-list-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-list-2.oracle.json",
+      "sha256": "98c9643ec498851787a5d218e539b8c5d2ca999e27e265e5b5e4a6012ad9eb5f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-list-2.out.chat.json",
+      "sha256": "faace245ac818abc679c0e405478f0e0cf5335b892143fbdaae6a4c9fc07c810"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-list-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-pwd-1.oracle.json",
+      "sha256": "8cbab4149934c2debe22d61b3e5beb0da62c67538f175169000c224ba385139f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-pwd-1.out.chat.json",
+      "sha256": "c5e1b5ed64db6e5ec0d8526ce558100f1ec87ef0b8598fa200522aee9fd8b6fb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-pwd-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-pwd-2.oracle.json",
+      "sha256": "0ab258b1a523dda9031b80cf3d13eaf9870222510f67f9240ba5fd09ab846362"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-pwd-2.out.chat.json",
+      "sha256": "51cea5efac2bf6f4936fa66a3d66cbcb001ff16c26c5d9c0a90684a1aa9e95c0"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/bash-pwd-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/edit-file-1.oracle.json",
+      "sha256": "b53f6b04f8935bbbf237be10c3ad4c0bb64f695a6e63c133161aeb34423c0897"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/edit-file-1.out.chat.json",
+      "sha256": "fa66ada359baba31b221b7939def4a2faaa8510f2d7644448e48fc3d3a1aba0c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/edit-file-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/edit-file-2.oracle.json",
+      "sha256": "3b04422377b5fc173aa6b89f66accf415f211332024ab92379a233a60e211fe9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/edit-file-2.out.chat.json",
+      "sha256": "a043d467940ca417edb307bf2ddb707f550de62b3d608626bb5e5b71010ec21c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/edit-file-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/edit-file-3.oracle.json",
+      "sha256": "91eaaba0ad1d86f0b31b6e441520242a6b8b3e5fcb465fac5610ace0d6a3ee0c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/edit-file-3.out.chat.json",
+      "sha256": "ebad393461068570e1a02268f33d2946bad4d77146bdae06832b681c2c374b9c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/edit-file-3.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/glob-files-1.oracle.json",
+      "sha256": "bcc188393bcba800b6f4d6d06751a56b6bb68210ce047d8ab56f92b06e4d0364"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/glob-files-1.out.chat.json",
+      "sha256": "07f483d998e25ce65d22f74d5530e164ce568ca0bfe051343df566af3c917a3f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/glob-files-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/glob-files-2.oracle.json",
+      "sha256": "de0f67fc5dcb27319b505f939fefe875307ce15092499d2e727369101a06ba0c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/glob-files-2.out.chat.json",
+      "sha256": "6f638b11cae9c2ab146f167522806624bf474ae2b71efddbb30abc11c4a4c800"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/glob-files-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/grep-token-1.oracle.json",
+      "sha256": "ef435877b98bb8e686ae0cefa2bee2ed35cf61f084a2ce820ea6cf6125e0b6a5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/grep-token-1.out.chat.json",
+      "sha256": "b5ca4ef4cc41e56470ff8903483174bd771af8f8ed7dcb17ba7f5aab87303c73"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/grep-token-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/grep-token-2.oracle.json",
+      "sha256": "6ab86d808836cdf6fa0493ed95762c8ca4b3e46755b2ad9d07395d52ac8a0164"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/grep-token-2.out.chat.json",
+      "sha256": "ec99ef3b3eed9b4e516b8f15adec8a72b3d9629398d6cb1322aaeb1999ac10a9"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/grep-token-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/image-read-1.oracle.json",
+      "sha256": "0a0a0e7a5d8f10048f53f6d733b1985653f450a726a577bd68e49e4bc5553a07"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/image-read-1.out.chat.json",
+      "sha256": "dd23bea3ef3ccdf56185629b8ea85f1518eb6e889d207d694ca8eecb483481f6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/image-read-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/image-read-2.oracle.json",
+      "sha256": "a493f375e47b432f3cf4418bbf861e6a87d7f8517d4f065b7783de14c26f983c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/image-read-2.out.chat.json",
+      "sha256": "aefb4c552302297f961125da222ab182c1a7bf4d335ac52743d017890ccb41fd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/image-read-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/long-context-1.oracle.json",
+      "sha256": "94d1851ac12138a05348c26e3a400621acd4ffb5eee44afea3e4eaae64f6bb1a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/long-context-1.out.chat.json",
+      "sha256": "2721d16ad644a69abe54d64fdb56821d9e4c8295710b850b0e5a84829b00c3e3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/long-context-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/long-context-2.oracle.json",
+      "sha256": "7a712d1617c42be4e6cf566698dd7eecb5530076bcb25800800a1783cdb7b9f5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/long-context-2.out.chat.json",
+      "sha256": "dfcea5c61391316b31738b9cc15853357b977bd3f4abc4565fad06e6bd0bf4d6"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/long-context-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/model-opus-5.5-1.oracle.json",
+      "sha256": "65f1bde961a0996323ea9539fb5c52ae4fc3ad91c2aabcc3cd3681edb2cb7ccc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/model-opus-5.5-1.out.chat.json",
+      "sha256": "baeac381bddee056f50df0fe1c59735666bba97b3a495e1b54de943b85375a69"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/model-opus-5.5-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/model-sonnet-5-1.oracle.json",
+      "sha256": "4057337735a0b5f4633efa6eca4d920ed698cc555fa09257aab94dcea2a97424"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/model-sonnet-5-1.out.chat.json",
+      "sha256": "e8960fbe1cafaf62a85a84e4046baa12c7ef943814b99bb607a0b9e2d8b8bc17"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/model-sonnet-5-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-1.oracle.json",
+      "sha256": "99985d46acb4e91602f75aafe5c03fa060a8be518b8e7cd1930bc8d9446671cc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-1.out.chat.json",
+      "sha256": "2f1ac69ee31003fd82cdc9fb90b39e97147f198170cc56a887327fdf69ead620"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-2.oracle.json",
+      "sha256": "d64f2db46fd2546021ff3f3e00ca57a2496dcc8b8cb081739b1faa003283a227"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-2.out.chat.json",
+      "sha256": "1a1ed7db03062910795d7f910efff565dcac80cc7ab8d79d2cdc5a1b959925d5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-3.oracle.json",
+      "sha256": "fa250fdd2cfbd1cfb2b849c41be01f2752ee476cb2c4fcbcb24d8bc1e252c59f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-3.out.chat.json",
+      "sha256": "eba4589ea0699263dce10e731682f9bb39b169830f73793a72ef426999f05116"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-3.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-1.oracle.json",
+      "sha256": "a9cc82ff8c20023240e37509c6d8bd5884abe5b1d289532d568ebba0cdf9e964"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-1.out.chat.json",
+      "sha256": "02674238b4dc40c384ecc18af58b026fe6a5b62618bd7e5b589e6cf8d868e617"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-2.oracle.json",
+      "sha256": "e3be6177c08f361643ab1fa79fad85dbe731f10b68bcac4794d4df1fa405e816"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-2.out.chat.json",
+      "sha256": "731d6bb25eebc91cd0afe31041749950e785e5438b038e2e8d66c59f9a0c9480"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-3.oracle.json",
+      "sha256": "14469a0ee266c77d3c03c090f7198cbef3901fec33a22eeb320c576535423efc"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-3.out.chat.json",
+      "sha256": "c15e62780458e54f31c4e25c08cc68fb9927e412610c3992525ef5370cf9b020"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-3.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-4.oracle.json",
+      "sha256": "2cdf4f2ca871d0729946eb5288a9e8a088d7fd3bbb4e0e5dd076b903c84ebcde"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-4.out.chat.json",
+      "sha256": "383c0a2c36f16344e2241befd065c34b92850ca60ab993ee4cdd81ebe38e2428"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/multi-step-three-4.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/parallel-tools-1.oracle.json",
+      "sha256": "c70208662c7b2ad2e7f9fac9ce7f05bfe63deb36cc808035ffd3c37937c9ddcb"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/parallel-tools-1.out.chat.json",
+      "sha256": "9e9a695431668f03316173b0e751e9ea772901f39e6d6fc5f71abdf7effba8da"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/parallel-tools-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/parallel-tools-2.oracle.json",
+      "sha256": "040ab7eb7a4fd84dae81f46f092a4d9cdfcffcec0fc385454bc6812a2dbea169"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/parallel-tools-2.out.chat.json",
+      "sha256": "6b9304e4803744344a7fa275fce4ad1f22f5d5afddd8e65b5307dec76ee8f11f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/parallel-tools-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/plain-question-1.oracle.json",
+      "sha256": "a5cccd7c3ec391aade8f3b1d8836d1e8db224501f1a3b18ee281fc23de3f4de7"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/plain-question-1.out.chat.json",
+      "sha256": "1f789e5f1ae6e8adaa01149bae4046d6d721fcf80e77a8196e39f99f599f27f3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/plain-question-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/plain-second-1.oracle.json",
+      "sha256": "4430c313fd2fcb1d5e8ad90dee1f10b51dc4f36fb7499cee2005d9f1a18ee63a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/plain-second-1.out.chat.json",
+      "sha256": "e34469e85877e2d16f062d75c013731853a750388301f30287f6b28ab6cb188c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/plain-second-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/plain-third-1.oracle.json",
+      "sha256": "7739d62bb8620e71ad8dda57e49879c83f1de8225ea681b06b91851ee9ca25a1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/plain-third-1.out.chat.json",
+      "sha256": "e830cf889b2e89ccc03c88cb62a0c43a6623b37c1c8ef4d0ffb1062772b0e94a"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/plain-third-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/prompt-image-1.oracle.json",
+      "sha256": "6959328a01ad0e4817f9f88cffcbb8bde5e58cc2cc87e38fc104fccd19c3306f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/prompt-image-1.out.chat.json",
+      "sha256": "1ece42131c99be3c8f2fbcabf11e05e12fa1b7d7718206d5bb8f36f02d65c526"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/prompt-image-1.meta.json",
+      "sha256": "4c8018e83a3f4a0bbd55017bd7e23f0b2e1f264e03ed343cc53ba66ab614d90c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-one-1.oracle.json",
+      "sha256": "1814fba50a39a87ac20d0a571256e2e8882bde2abf0f0380e40a07eb2fb2b434"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-one-1.out.chat.json",
+      "sha256": "e62e0afbd6f15857485c098659a2ed1e75ea19d46b0f7b4594ab8a9538f0ef7d"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-one-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-one-2.oracle.json",
+      "sha256": "b0cead051048a29639d596bc7e285da8024eec9edb9cbdc1c5f4e54824a26fd8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-one-2.out.chat.json",
+      "sha256": "4f276e25c8ea3551b49f1ff630718b134c1fe54b22e034118d43fb3d42fe7c8c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-one-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.oracle.json",
+      "sha256": "e75e09af005d98acc2d4bb5b4fcc7753adaa64742445bfa6eb3b8a26ea158952"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.out.chat.json",
+      "sha256": "380e9561e9888b3524734c48e1f056152c4017a8d49909b945b2d671c39f32ea"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-2.oracle.json",
+      "sha256": "753685d5cf07c58ddadb2e970d5d82eaa22993e0b1f12f5d4086f39ef64d7766"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-2.out.chat.json",
+      "sha256": "fb9057addcb1226aaf88964ca0c898dcd665ae63aa2492e8fc663d47a3a93aca"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/read-two-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-1.oracle.json",
+      "sha256": "a13053bdc72e5aa6e239882e1b13db6ceba50dd2ca3afca2a2e2b098cee82459"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-1.out.chat.json",
+      "sha256": "d5a3f27222f3518cb7794e458b122fb3b4609a2e45c3a2545d2142bcd7ded248"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-2.oracle.json",
+      "sha256": "2828fd2a05513688ce59e4dfe501d2dd704c1ae58bb071684475bc4d186d54cd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-2.out.chat.json",
+      "sha256": "d0c04e7707c5203d66f6b92452f0d5f076ad5673544258d4ef0f184f09962e08"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-2.meta.json",
+      "sha256": "58c899c6614b6228401cf625c7f43cc5f9cc6da5994ed70685270c613d638847"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-3.oracle.json",
+      "sha256": "da82da00c2a2d97d1ce4f2d8df092d429cfbc614ccfa76c35f0a97cae13d4a1b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-3.out.chat.json",
+      "sha256": "ffdabafb3a0923c0daf88a0579e038afc2823971fc38fae292c0e5d4f2239867"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-3.meta.json",
+      "sha256": "58c899c6614b6228401cf625c7f43cc5f9cc6da5994ed70685270c613d638847"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-4.oracle.json",
+      "sha256": "c771bacc3855a2647269f92c0403a100dd8e643a7bd0f6492d2abf4500802c85"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-4.out.chat.json",
+      "sha256": "45eed499504c223bdbd311fc3711cb9695062b42965f3d7935729ad4d6af10bd"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/subagent-4.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/summarize-throughput-thinking-1.oracle.json",
+      "sha256": "9535c613f74f57ce4548c20cf85e9aad0c51e3e88349871e4dfd1d34f3bdbb88"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/summarize-throughput-thinking-1.out.chat.json",
+      "sha256": "c3fbe6fdd268bf61260d635aadcc61a006b4c61f1908a23155e0efaf3ba6c2d2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/summarize-throughput-thinking-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/think-hard-1.oracle.json",
+      "sha256": "86e87d1a2df30b99374bcbf666c7a4839b120f33553fedb65ec640d588d2541f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/think-hard-1.out.chat.json",
+      "sha256": "4d53aff63f1f0b3929be91f6ee6bad88ac93d0fbea9b49cf7049a8d769aabf18"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/think-hard-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/tool-error-1.oracle.json",
+      "sha256": "aa4510e97842f628ff51ed044c386b9b6f2c449785c2ffb682c5e3ca11dd6177"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/tool-error-1.out.chat.json",
+      "sha256": "c00798d5cbd5e4ac6b8cb7b60e9c9640934284b7f66811d6153f95423f160dea"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/tool-error-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/tool-error-2.oracle.json",
+      "sha256": "647b3231ae889b1835c762b8421356a792939d8405314881eef415690c95b872"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/tool-error-2.out.chat.json",
+      "sha256": "c9cf78b227ff8188461f385e710e14564f19b1ba8f65fbc2a65d92fd37cf6458"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/tool-error-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-file-1.oracle.json",
+      "sha256": "05c3fcf201bce318c1f013dfb0a7f0ec5975d8e865975fe655950c83ec7eca15"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-file-1.out.chat.json",
+      "sha256": "9ea3f5afbf2068370245bd3cb2a7fa5886b2f020a60691cc0db94ad56b6b0942"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-file-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-file-2.oracle.json",
+      "sha256": "ae09b413350d286753c6df6f5ee582e2318a9a1742f3f87f63aa3196123bfc79"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-file-2.out.chat.json",
+      "sha256": "31920c0129a0cccd411ace6ad075fed8ec8af86568022fd5b30bd6267c6180b2"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-file-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-new-1.oracle.json",
+      "sha256": "1098e4cbc6bf743410947c2a9036798fd74eef427f4fc98ebf6bb9c1e06d2871"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-new-1.out.chat.json",
+      "sha256": "7751f6cdb0010014a4dd49beed8400112016b392dc087db91b6102b8c21d45e8"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-new-1.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-new-2.oracle.json",
+      "sha256": "bd67a7d3d3d5820d45833991542c324b9fd2a624ea6323c1d092679e8457d01c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-new-2.out.chat.json",
+      "sha256": "e81a33abcc89521e4ee1f15dbca8ef299d7b5071ebf80c0678696ae5897239d5"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Corpus/messages/claude-code/write-new-2.meta.json",
+      "sha256": "8a0bab4aabb06420fd48ca35207363845e1b342516717d0724f8c59006e81855"
+    }
+  ]
+}

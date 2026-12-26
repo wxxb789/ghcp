@@ -11,5 +11,6 @@
   "System.CommandLine",
   "System.Security.Cryptography.ProtectedData",
   "TUnit",
-  "TUnit.Core"
+  "TUnit.Core",
+  "YamlDotNet"
 ]

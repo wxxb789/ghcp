@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-guard.manifest.enforcement.method","passed":true,"notRun":false,"rule":"","ms":143,"rules":[],"detail":"corpus-guard.manifest.enforcement.method, corpus-guard.manifest.files, corpus-guard.manifest.counts (real 41, all 51) ok"}]}

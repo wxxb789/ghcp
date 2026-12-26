@@ -17,5 +17,6 @@
 0012-upstream-queue-recovery
 0002e-structured-test-output-evidence-v2
 0007c-rewriter-number-hardening
+0007b-real-request-corpus
 0007d-count-tokens-tokenizer
 0009-messages-responses-translation

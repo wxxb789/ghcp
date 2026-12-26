@@ -266,6 +266,7 @@ module ScrapeChecks =
         | "ParsedText.toParserInput" -> matches "ParsedText -> string" "exact" [] "scrape.primitive-corpus-to-parser-input"
         | "ParsedText.display" -> matches "ParsedText -> string" "exact" [] "scrape.primitive-corpus-display"
         | "ParsedText.length" -> matches "ParsedText -> int" "exact" [] "scrape.primitive-corpus-length"
+        | "ParsedText.isCredentialBlob" -> matches "ParsedText -> bool" "exact" [] "scrape.primitive-corpus-credential-blob"
         | _ -> false
 
     let private goal0002eCaller = function

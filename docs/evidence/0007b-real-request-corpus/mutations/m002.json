@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "d628f3449d035aeacebff899a20aa017a54c8bf4",
+  "command": "dotnet fsi build.fsx self-test --filter corpus-guard.minimum.duplicates --json docs/evidence/0007b-real-request-corpus/mutations/m002.red.json",
+  "mutation": {
+    "path": ".harness/CorpusGuard.fs",
+    "line": 160,
+    "old": "                distinctDigests (recorded @ synthetic)",
+    "new": "                List.length (recorded @ synthetic)"
+  },
+  "restored": {
+    "path": ".harness/CorpusGuard.fs",
+    "line": 160
+  }
+}

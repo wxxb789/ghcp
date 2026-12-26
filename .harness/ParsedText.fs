@@ -101,6 +101,46 @@ module RuleTable =
     let annotations = entry "annotations"
     let one = entry "one"
     let two = entry "two"
+    let colon = entry ":"
+    let semicolon = entry ";"
+    let at = entry "@"
+    let tilde = entry "~"
+    let underscore = entry "_"
+    let plus = entry "+"
+    let minus = entry "-"
+    let equalsSign = entry "="
+    let arrow = entry "\u2192"
+    let hyphenArrow = entry "->"
+    let hashedTilde = entry "~0"
+    let hashedSlash = entry "~1"
+    let dashes = entry "--"
+    let newline = entry "\n"
+    let workspaceProjectRoot = entry "/workspace/project"
+    let dataImagePrefix = entry "data:image/"
+    let linuxPrefix = entry "linux-"
+    let fillerToken = entry "ghcp-filler"
+    let usersSegment = entry "Users"
+    let homeSegment = entry "home"
+    let userSegment = entry "user"
+    let rootSegment = entry "root"
+    let tldCom = entry "com"
+    let tldOrg = entry "org"
+    let tldNet = entry "net"
+    let tldInvalid = entry "invalid"
+    let tldIo = entry "io"
+    let tldDev = entry "dev"
+    let tldAi = entry "ai"
+    let tldSh = entry "sh"
+    let tldCo = entry "co"
+    let tldUk = entry "uk"
+    let tldDe = entry "de"
+    let tldFr = entry "fr"
+    let tldJp = entry "jp"
+    let tldCn = entry "cn"
+    let tldTest = entry "test"
+    let tldExample = entry "example"
+    let tldLocal = entry "local"
+    let tldInternal = entry "internal"
 
     let trustBannedNames =
         [ "X509Store"; "SslStreamCertificateContext"; "X509VerificationFlags"
@@ -185,6 +225,40 @@ type ParsedText =
     /// The realized text of a leaf, for a guard message and nothing else: never a comparison, key, receiver or
     /// condition. `toParserInput` is the unwrap for parsers.
     static member display (value: ParsedText) : string = value.Raw
+
+    /// The leaf cut at every separator a guard scans across, each piece trimmed of trailing sentence punctuation.
+    /// The whitespace half of the class is every Unicode whitespace character, exactly the set the pre-migration
+    /// `Rune.IsWhiteSpace` scanner split at (no whitespace rune lives above the BMP).
+    static member scannedTokens (value: ParsedText) : ParsedText list =
+        value.Raw.Split(
+            [| '\t'; '\n'; '\v'; '\f'; '\r'; ' '; '\u0085'; '\u00A0'; '\u1680'; '\u2000'; '\u2001'; '\u2002'
+               '\u2003'; '\u2004'; '\u2005'; '\u2006'; '\u2007'; '\u2008'; '\u2009'; '\u200A'; '\u2028'; '\u2029'
+               '\u202F'; '\u205F'; '\u3000'
+               '"'; '\''; '`'; '('; ')'; '<'; '>'; '['; ']'; '{'; '}'; ','; ';'; '='; '|' |],
+            StringSplitOptions.RemoveEmptyEntries
+        )
+        |> Array.map (fun piece -> ParsedText(piece.TrimEnd('.', ':', '!', '?')))
+        |> Array.filter (fun piece -> piece <> ParsedText(""))
+        |> Array.toList
+
+    /// True for a 32-character-or-longer token over the base64 alphabet (which contains every hex digit): the
+    /// contract's "base64 or hex token" class, judged as characters so an odd-length or unpadded token still counts.
+    static member isCredentialBlob (value: ParsedText) : bool =
+        value.Raw.Length >= 32
+        && value.Raw
+           |> Seq.forall (fun character ->
+               Char.IsAsciiLetterOrDigit character || character = '+' || character = '/' || character = '=')
+
+    /// The leaf without its surrounding whitespace.
+    static member trimmed (value: ParsedText) : ParsedText = ParsedText(value.Raw.Trim())
+
+    /// Membership of a literal or run-time needle, for the personal-address scan only.
+    static member containsNeedle (value: ParsedText, needle: string) : bool =
+        value.Raw.Contains(needle, StringComparison.Ordinal)
+
+    /// The leaf with each needle replaced, for a JSON pointer segment and the substitution list only.
+    static member replacedNeedles (value: ParsedText, replacements: (string * string) list) : string =
+        List.fold (fun text (search, replacement) -> text.Replace(search, replacement, StringComparison.Ordinal)) value.Raw replacements
 
     static member ofJsonString (element: JsonElement) : ParsedText =
         ParsedText(element.GetString() |> Option.ofObj |> Option.defaultValue "")

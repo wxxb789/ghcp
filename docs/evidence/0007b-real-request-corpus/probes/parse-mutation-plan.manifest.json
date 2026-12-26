@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "files": [
+    {
+      "path": "docs/evidence/0007b-real-request-corpus/probes/mutation-plan.json",
+      "sha256": "82056434b0282eafa2517c4f220fb9e31aa23ac4debaa9e9b5b3c4d850ce259c"
+    },
+    {
+      "path": "docs/evidence/0007b-real-request-corpus/probes/count-thresholds.oracle.json",
+      "sha256": "d80283aac4699fc2468712622fb9fccb38aa3b355977d7fec98d2602cfd08442"
+    }
+  ]
+}

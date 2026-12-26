@@ -1,0 +1,206 @@
+[
+  {
+    "area": "Minimum",
+    "entry": "the threshold compare changed from >= to >",
+    "id": "m001",
+    "result": "caught"
+  },
+  {
+    "area": "Minimum",
+    "entry": "allUnique computed over files, not sha256",
+    "id": "m002",
+    "result": "caught"
+  },
+  {
+    "area": "Minimum",
+    "entry": "synthetic counted as real",
+    "id": "m003",
+    "result": "caught"
+  },
+  {
+    "area": "Root-probe exception",
+    "entry": "exception removed (the r5 served rule, the item 3 red log)",
+    "id": "m004",
+    "result": "caught"
+  },
+  {
+    "area": "Root-probe exception",
+    "entry": "the HEAD branch removed on its own",
+    "id": "m005",
+    "result": "caught"
+  },
+  {
+    "area": "Root-probe exception",
+    "entry": "method compare made case-insensitive",
+    "id": "m006",
+    "result": "caught"
+  },
+  {
+    "area": "Root-probe exception",
+    "entry": "query-string check removed",
+    "id": "m007",
+    "result": "caught"
+  },
+  {
+    "area": "Root-probe exception",
+    "entry": "HEAD /x accepted",
+    "id": "m008",
+    "result": "caught"
+  },
+  {
+    "area": "Root-probe exception",
+    "entry": "the raw-target compare removed (so GET /./ and HEAD /x/.. are accepted)",
+    "id": "m009",
+    "result": "caught"
+  },
+  {
+    "area": "Root-probe exception",
+    "entry": "the exception written to the JSONL",
+    "id": "m010",
+    "result": "caught"
+  },
+  {
+    "area": "Root-probe exception",
+    "entry": "HEAD counted under GET's counter or one probe counted twice",
+    "id": "m011",
+    "result": "caught"
+  },
+  {
+    "area": "Root-probe exception",
+    "entry": "driver abort on served: false removed",
+    "id": "m012",
+    "result": "caught"
+  },
+  {
+    "area": "Manifest",
+    "entry": "enforcement.method check removed",
+    "id": "m013",
+    "result": "caught"
+  },
+  {
+    "area": "Manifest",
+    "entry": "workflowRunId null accepted",
+    "id": "m014",
+    "result": "caught"
+  },
+  {
+    "area": "Manifest",
+    "entry": "cliPackage.version vs cli-pin.json check removed",
+    "id": "m015",
+    "result": "caught"
+  },
+  {
+    "area": "Manifest",
+    "entry": "the ignoredRequests at-most-once check removed",
+    "id": "m016",
+    "result": "caught"
+  },
+  {
+    "area": "Manifest",
+    "entry": "any method accepted on /",
+    "id": "m017",
+    "result": "caught"
+  },
+  {
+    "area": "Manifest",
+    "entry": "the filler exemption on the 200-byte branch removed",
+    "id": "m018",
+    "result": "caught"
+  },
+  {
+    "area": "Content",
+    "entry": "one class removed (its plant passes)",
+    "id": "m019",
+    "result": "caught"
+  },
+  {
+    "area": "Content",
+    "entry": "JSON unescaping skipped (an escaped plant passes)",
+    "id": "m020",
+    "result": "caught"
+  },
+  {
+    "area": "Prose",
+    "entry": "filler length off by one",
+    "id": "m021",
+    "result": "caught"
+  },
+  {
+    "area": "Prose",
+    "entry": "cache_control dropped from a replaced block",
+    "id": "m022",
+    "result": "caught"
+  },
+  {
+    "area": "Prose",
+    "entry": "block order changed",
+    "id": "m023",
+    "result": "caught"
+  },
+  {
+    "area": "Prose",
+    "entry": "a tool description left verbatim",
+    "id": "m024",
+    "result": "caught"
+  },
+  {
+    "area": "Prose",
+    "entry": "the prose-unlisted threshold check removed",
+    "id": "m025",
+    "result": "caught"
+  },
+  {
+    "area": "Prose",
+    "entry": "a length floor reintroduced on user-turn/tool_result text (the 40-byte plant passes)",
+    "id": "m026",
+    "result": "caught"
+  },
+  {
+    "area": "Prose",
+    "entry": "the structural raw-vs-redacted check removed",
+    "id": "m027",
+    "result": "caught"
+  },
+  {
+    "area": "Provenance",
+    "entry": "scratchDeleted check removed",
+    "id": "m028",
+    "result": "caught"
+  },
+  {
+    "area": "Provenance",
+    "entry": "an artifact entry outside the layout accepted",
+    "id": "m029",
+    "result": "caught"
+  },
+  {
+    "area": "Provenance",
+    "entry": "an extra artifact name accepted",
+    "id": "m030",
+    "result": "caught"
+  },
+  {
+    "area": "Provenance",
+    "entry": "package.json version compare removed",
+    "id": "m031",
+    "result": "caught"
+  },
+  {
+    "area": "Provenance",
+    "entry": "a threshold lowered in count-thresholds.json",
+    "id": "m032",
+    "result": "caught"
+  },
+  {
+    "area": "Replay",
+    "entry": "a corpus oracle byte edited",
+    "id": "m033",
+    "result": "caught"
+  },
+  {
+    "area": "Replay",
+    "entry": "a capture byte edited (manifest sha)",
+    "id": "m034",
+    "result": "caught"
+  }
+]

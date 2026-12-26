@@ -516,6 +516,51 @@
       "reason": "Character count of a parsed leaf, with no view of its content; accepted only in the corpus harness file set, where the guard sizes a token before decoding it.",
       "decision": "primitive-ParsedText.length",
       "mustFail": "scrape.primitive-corpus-length"
+    },
+    {
+      "binding": "ParsedText.trimmed",
+      "signature": "ParsedText -> ParsedText",
+      "callers": [],
+      "kind": "producer",
+      "reason": "Typed parser leaf without its surrounding whitespace; the corpus driver and guard use it instead of String.Trim.",
+      "decision": "primitive-ParsedText.trimmed",
+      "mustFail": "scrape.primitive-corpus-trimmed"
+    },
+    {
+      "binding": "ParsedText.scannedTokens",
+      "signature": "ParsedText -> ParsedText list",
+      "callers": [],
+      "kind": "producer",
+      "reason": "Fixed whitespace and delimiter-class tokenizer with trailing . : ! ? trimmed and empty pieces dropped; the corpus guard, prose check and redactor tokenize through it.",
+      "decision": "primitive-ParsedText.scannedTokens",
+      "mustFail": "scrape.primitive-corpus-tokens"
+    },
+    {
+      "binding": "ParsedText.containsNeedle",
+      "signature": "ParsedText * string -> bool",
+      "callers": [],
+      "kind": "exact",
+      "reason": "Ordinal substring test with a needle the closed rule table cannot name: the machine name and the scanned credential prefixes.",
+      "decision": "primitive-ParsedText.containsNeedle",
+      "mustFail": "scrape.primitive-corpus-contains-needle"
+    },
+    {
+      "binding": "ParsedText.isCredentialBlob",
+      "signature": "ParsedText -> bool",
+      "callers": [],
+      "kind": "exact",
+      "reason": "Lexical credential class: a 32-character-or-longer token over the base64 alphabet (which contains every hex digit), judged as characters so odd-length hex and unpadded base64 still count; accepted only in the corpus harness file set.",
+      "decision": "primitive-ParsedText.isCredentialBlob",
+      "mustFail": "scrape.primitive-corpus-credential-blob"
+    },
+    {
+      "binding": "ParsedText.replacedNeedles",
+      "signature": "ParsedText * (string * string) list -> string",
+      "callers": [],
+      "kind": "exact",
+      "reason": "Ordered ordinal in-leaf replacement fold for the redactor's run-time values; returns the realized text because a substituted leaf is written back verbatim and a re-wrap would need a lossy unwrap.",
+      "decision": "primitive-ParsedText.replacedNeedles",
+      "mustFail": "scrape.primitive-corpus-replaced-needle"
     }
   ]
 }

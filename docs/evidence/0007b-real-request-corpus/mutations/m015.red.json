@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-guard.manifest.cliPackage.version","passed":false,"notRun":false,"rule":"","ms":155,"rules":[],"detail":" (real 40, all 50) missing corpus-guard.manifest.cliPackage.version"}]}

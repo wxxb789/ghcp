@@ -1,0 +1,63 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="da350f0b-e4a7-4919-9c7d-2577447ce1e0" name="lhan@CPC-lhan-AWGGLB 2026-12-26 06:33:26.3043151" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T06:33:03.6449297Z" queuing="2026-12-26T06:33:03.6449297Z" start="2026-12-26T06:33:03.6449297Z" finish="2026-12-26T06:33:26.3049298Z" />
+  <TestSettings name="default" id="a0d049b9-a096-48fa-9a69-a0e728450f97">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_06_33_26.3043151" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="5f082085-5c59-41f8-8340-18b2b82d9956" testId="e72d1ce7-79fa-1a39-7429-4797323f0651" testName="RunTimeValuesAreSubstitutedAndNeverLeak" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0140772" startTime="2026-12-26T06:33:25.8330704+00:00" endTime="2026-12-26T06:33:25.8471476+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5f082085-5c59-41f8-8340-18b2b82d9956" />
+    <UnitTestResult executionId="61909b29-02b6-48d5-b698-12cae2fbe090" testId="527b03b2-9c5f-d958-7cec-3bfbb0478cea" testName="CleanBodyRedactsToIdenticalBytes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0140711" startTime="2026-12-26T06:33:25.8330842+00:00" endTime="2026-12-26T06:33:25.8471553+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="61909b29-02b6-48d5-b698-12cae2fbe090" />
+    <UnitTestResult executionId="a68d771a-4f68-44eb-a72f-9a154f7b6df6" testId="fffe46f4-f227-d79a-792f-78cc12ec2739" testName="ProseFillKeepsStructureBlockOrderAndCacheControl" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0328849" startTime="2026-12-26T06:33:25.8330517+00:00" endTime="2026-12-26T06:33:25.8659366+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a68d771a-4f68-44eb-a72f-9a154f7b6df6">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because 6 prose blocks, cache_control kept=true, description 200 bytes=true, tab-and-newline tool_result filled=true, structural rejection=false
+but found False
+
+at Assert.That(proof.Passed).IsTrue().Because("6 prose blocks, cache_control kept=true, description 200 bytes=true, tab-and-newline tool_result filled=true, structural rejection=false")</Message>
+          <StackTrace>   at Ghcp.CodecTests.RedactorStructureTests.ProseFillKeepsStructureBlockOrderAndCacheControl(CancellationToken ct) in Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\RedactorStructureTests.cs:line 35
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="RunTimeValuesAreSubstitutedAndNeverLeak" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e72d1ce7-79fa-1a39-7429-4797323f0651">
+      <Execution id="5f082085-5c59-41f8-8340-18b2b82d9956" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="RunTimeValuesAreSubstitutedAndNeverLeak" />
+    </UnitTest>
+    <UnitTest name="CleanBodyRedactsToIdenticalBytes" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="527b03b2-9c5f-d958-7cec-3bfbb0478cea">
+      <Execution id="61909b29-02b6-48d5-b698-12cae2fbe090" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="CleanBodyRedactsToIdenticalBytes" />
+    </UnitTest>
+    <UnitTest name="ProseFillKeepsStructureBlockOrderAndCacheControl" storage="q:\repos\ghcp-wt\g0007b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fffe46f4-f227-d79a-792f-78cc12ec2739">
+      <Execution id="a68d771a-4f68-44eb-a72f-9a154f7b6df6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0007b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.RedactorStructureTests" name="ProseFillKeepsStructureBlockOrderAndCacheControl" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="e72d1ce7-79fa-1a39-7429-4797323f0651" executionId="5f082085-5c59-41f8-8340-18b2b82d9956" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="527b03b2-9c5f-d958-7cec-3bfbb0478cea" executionId="61909b29-02b6-48d5-b698-12cae2fbe090" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fffe46f4-f227-d79a-792f-78cc12ec2739" executionId="a68d771a-4f68-44eb-a72f-9a154f7b6df6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="3" executed="3" passed="2" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T06:33:26.3247897">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

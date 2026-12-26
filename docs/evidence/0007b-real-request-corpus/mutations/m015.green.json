@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-guard.manifest.cliPackage.version","passed":true,"notRun":false,"rule":"","ms":167,"rules":[],"detail":"corpus-guard.manifest.cliPackage.version (real 40, all 50) ok"}]}

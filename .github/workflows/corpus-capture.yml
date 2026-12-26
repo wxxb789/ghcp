@@ -41,11 +41,15 @@ jobs:
             printf 'null\n' > "${RUNNER_TEMP}/package-missing.json"
             package="${RUNNER_TEMP}/package-missing.json"
           fi
+          npm view --json "@anthropic-ai/claude-code@${CLI_VERSION}" > "${RUNNER_TEMP}/registry.json" 2>/dev/null
+          integrity="$(jq -r '.dist.integrity // "null"' "${RUNNER_TEMP}/registry.json")"
           jq -n --slurpfile package "${package}" \
             --rawfile versionLine "${RUNNER_TEMP}/version-line.txt" \
             --arg requestedVersion "${CLI_VERSION}" \
+            --arg integrity "${integrity}" \
             --argjson installExit "${install_exit}" --argjson versionExit "${version_exit}" \
             '{requestedVersion: $requestedVersion, name: $package[0].name, version: $package[0].version,
+              integrity: $integrity,
               versionLine: ($versionLine | rtrimstr("\n")),
               installExit: $installExit, versionExit: $versionExit}' \
             > "${RUNNER_TEMP}/cli-install.json"

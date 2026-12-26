@@ -62,7 +62,11 @@ type ScanPlan =
     /// disables the exemption.
     static member private Goal0007bRegistries =
         set [ "d56a37a8452c5410345558f30ed8b895f450e7ecf9ac4b9acf1e138fe1dcba4e"
-              "f815514d818a4fbe438e8ca399da2e4f78bd269b64b401bdeccaa3c4252c4e65" ]
+              "f815514d818a4fbe438e8ca399da2e4f78bd269b64b401bdeccaa3c4252c4e65"
+              // The registry goal 0007b lands: main's entries plus the four this goal applies.
+              "89531902ba6d99ce54f09ff1284080641cfbb542e54575b5727ad8737aa5be25"
+              // The review round's lexical credential class, restoring the pre-migration blob rule at full strength.
+              "baa713b69ff02737a9c64152c6bcb36c40e0e3b5f0cc78e43f5dafec0c0a29f1" ]
 
     member this.Goal0007bPrimitives =
         let digestOf (text: string) =

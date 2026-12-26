@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-guard.prose-user-text-40","passed":true,"notRun":false,"rule":"","ms":90,"rules":[],"detail":"corpus-guard.prose-user-text, corpus-guard.blob, corpus-guard.minimum (real 1, all 11) ok"}]}

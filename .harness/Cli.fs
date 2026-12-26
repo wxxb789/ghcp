@@ -31,6 +31,10 @@ module Cli =
         | ListExpectedSelfTestsCommand
         | WriteIrUnionsCommand
         | OracleRegenCommand
+        | CorpusCaptureCommand of arguments: string list
+        | CorpusGuardCommand of json: string option
+        | CorpusManifestCommand of arguments: string list
+        | CorpusRedactCommand of arguments: string list
         | EvidenceClausesCommand of trxDirectory: string
         | VerifyEvidenceClausesCommand
         | TrxCountsCommand of trxDirectory: string * thresholdsPath: string * outputPath: string
@@ -404,6 +408,20 @@ module Cli =
             |> Array.toList
             |> CliRuns.reportFindings "SOURCE-LITERAL-GUARD (IR unions)"
         | OracleRegenCommand -> OracleRegen.run root [| "--check" |]
+        | CorpusCaptureCommand arguments -> CorpusCapture.run root arguments
+        | CorpusManifestCommand arguments -> CorpusManifest.run root arguments
+        | CorpusRedactCommand arguments -> CorpusRedact.run root arguments
+        | CorpusGuardCommand json ->
+            let report = CorpusGuard.inspect root
+            json |> Option.iter (fun path -> CorpusGuard.writeJson (Path.GetFullPath(path, root)) report)
+
+            let code =
+                report.Findings
+                |> List.map CorpusGuard.format
+                |> CliRuns.reportFindings "CORPUS-GUARD"
+
+            Console.Out.WriteLine("  " + CorpusGuard.summary report)
+            code
         | EvidenceClausesCommand directory -> EvidenceClauses.run root directory
         | VerifyEvidenceClausesCommand -> EvidenceClauses.verify root
         | TrxCountsCommand(directory, thresholds, output) -> TrxCounters.run root directory thresholds output
@@ -499,6 +517,13 @@ module Cli =
                 | "self-test" -> parseSelfTest rest
                 | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
                 | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand
+                | "corpus-capture" -> Ok(CorpusCaptureCommand rest)
+                | "corpus-manifest" -> Ok(CorpusManifestCommand rest)
+                | "corpus-redact" -> Ok(CorpusRedactCommand rest)
+                | "corpus-guard" ->
+                    match parseOptions [ ([ "--json" ], true) ] rest with
+                    | Error message -> Error message
+                    | Ok values -> Ok(CorpusGuardCommand(find "--json" values))
                 | "evidence-clauses" ->
                     match rest with
                     | [ "--trx"; directory ] -> Ok(EvidenceClausesCommand directory)

@@ -1,0 +1,1 @@
+{"schema":1,"cases":[{"name":"corpus-guard.manifest.ignoredRequests-method","passed":false,"notRun":false,"rule":"","ms":146,"rules":[],"detail":"corpus-guard.manifest.files, corpus-guard.manifest.counts (real 41, all 51) missing corpus-guard.manifest.ignoredRequests"}]}

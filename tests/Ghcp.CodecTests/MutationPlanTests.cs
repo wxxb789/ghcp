@@ -9,6 +9,26 @@ public sealed class MutationPlanTests
     public async Task EveryPlannedMutationHasAnEvidenceDisposition(CancellationToken ct)
     {
         using JsonDocument plan = FixtureJson.ReadDocument(Path.Combine(RepoRoot(), Probes, "mutation-plan.json"));
+        await AssertPlan(plan, ct);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task EveryCorpusPlannedMutationHasAnEvidenceDisposition(CancellationToken ct)
+    {
+        using JsonDocument plan = FixtureJson.ReadDocument(Path.Combine(
+            RepoRoot(),
+            "docs",
+            "evidence",
+            "0007b-real-request-corpus",
+            "probes",
+            "mutation-plan.json"));
+        await AssertPlan(plan, ct);
+        await Assert.That(plan.RootElement.GetArrayLength()).IsEqualTo(34);
+    }
+
+    private static async Task AssertPlan(JsonDocument plan, CancellationToken ct)
+    {
+        _ = ct;
         var ids = new HashSet<string>(StringComparer.Ordinal);
         int notRun = 0;
         foreach (JsonElement row in plan.RootElement.EnumerateArray())

@@ -128,7 +128,20 @@ module ScrapePrimitives =
             "ParsedText.trimmed", set [ "ParsedText.get_Raw" ]
             "ParsedText.toParserInput", set [ "ParsedText.get_Raw" ]
             "ParsedText.display", set [ "ParsedText.get_Raw" ]
-            "ParsedText.length", set [ "ParsedText.get_Raw" ] ]
+            "ParsedText.length", set [ "ParsedText.get_Raw" ]
+            // The credential class is a character-class test over the leaf, nothing else.
+            "ParsedText.isCredentialBlob",
+            set [ "ParsedText.get_Raw"; "System.String.get_Length"
+                  "Microsoft.FSharp.Collections.SeqModule.ForAll"; "System.Char.IsAsciiLetterOrDigit" ]
+            // The corpus guard's scanner: one character-class split, the declared punctuation trimmed off each
+            // piece, emptied pieces dropped, and the pieces handed on as typed leaves.
+            "ParsedText.scannedTokens",
+            set [ "ParsedText.get_Raw"; "System.String.Split"; "System.String.TrimEnd"
+                  "Microsoft.FSharp.Collections.ArrayModule.Map"; "Microsoft.FSharp.Collections.ArrayModule.Filter"
+                  "Microsoft.FSharp.Collections.ArrayModule.ToList" ]
+            "ParsedText.containsNeedle", set [ "ParsedText.get_Raw"; "System.String.Contains" ]
+            "ParsedText.replacedNeedles",
+            set [ "ParsedText.get_Raw"; "Microsoft.FSharp.Collections.ListModule.Fold"; "System.String.Replace" ] ]
 
     let analyzePrimitive context (entry: PrimitiveEntry) (body: FSharpExpr) =
         let fail (expr: FSharpExpr) reason = addFinding context "SCRAPE.primitive-body" expr.Range.StartLine (sprintf "primitive %s: %s" entry.Binding reason)
@@ -344,7 +357,12 @@ module ScrapePrimitives =
                                 && typeName t = "Ghcp.Harness.ParsedText"
                                 && calls trim "System.String" "TrimEnd"
                                 && not trimArgs.IsEmpty
-                                && (trimArgs |> List.forall (fun item -> (literalDelimiter item).IsSome))
+                                // The declared punctuation arrives either as the params array or spread.
+                                && (trimArgs
+                                    |> List.forall (fun item ->
+                                        match item with
+                                        | NewArray(_, items) -> not items.IsEmpty && (items |> List.forall (fun piece -> (literalDelimiter piece).IsSome))
+                                        | piece -> (literalDelimiter piece).IsSome))
                             | Call(None, factory, _, _, [Value _]) | Value factory ->
                                 let info = memberFacts factory
                                 info.InHarness && bindingName info = target
@@ -368,7 +386,8 @@ module ScrapePrimitives =
                     let typedAccessor = binding = "ParsedText.get_Raw"
                                         && (entry.Binding = "ParsedText.equals" || entry.Binding = "ParsedText.startsWith"
                                             || entry.Binding = "ParsedText.contains" || entry.Binding = "ParsedText.containsIgnoreCase"
-                                            || entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.replacedNeedles")
+                                            || entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.replacedNeedles"
+                                            || entry.Binding = "ParsedText.scannedTokens")
                     // The corpus redactor applies its whole substitution table in one reviewed fold, so no
                     // substituted leaf ever re-enters a primitive.
                     let replacedNeedles =
@@ -386,7 +405,8 @@ module ScrapePrimitives =
                             | None -> false)
                     let wholeTruncate = entry.Binding = "Display.truncate" && isArrayOrList && isNamed "Truncate"
                     let typedListConversion = transparent && isNamed "ToList"
-                                              && (entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.ofCapturedLine" || entry.Binding = "GitZ.records")
+                                              && (entry.Binding = "ParsedText.tokens" || entry.Binding = "ParsedText.ofCapturedLine"
+                                                  || entry.Binding = "ParsedText.scannedTokens" || entry.Binding = "GitZ.records")
                     if not (eq || consumes || count || allowedMember || typedAccessor || replacedNeedles || wholeTruncate || typedListConversion || failureFormat || numericOperator || parserDispatch
                             || (coreOperator && (isNamed "Not" || isNamed "op_BitwiseOr"))) then
                         let operation = classifyBanned info receiver types args |> Option.defaultWith (fun () -> owner + "." + info.CompiledName)
