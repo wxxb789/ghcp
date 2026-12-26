@@ -1,6 +1,6 @@
 # 0013a - Multi-account hostname routing and per-target isolation
 
-Status: Ready (2026-12-26, contract lane r5 after review r3)
+Status: Done (PR #38, 2026-12-26; contract lane r5 after review r3)
 
 **Split and ordering.** Split from the former 0013 (2026-12-26) under the 12 h ceiling with no waiver: 0013a is the
 hostname-routing and per-target-isolation half (~9.0 h); [0013b](0013b-account-registry-ghe.md) holds
