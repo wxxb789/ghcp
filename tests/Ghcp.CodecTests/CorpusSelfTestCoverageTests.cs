@@ -49,31 +49,20 @@ public sealed class CorpusSelfTestCoverageTests
             .IsGreaterThanOrEqualTo(12);
         await Assert.That(expected.Any(static name => name.StartsWith("parsers-only.", StringComparison.Ordinal))).IsTrue()
             .Because("every new or changed harness, test and tool file needs a parsers-only case");
-        string baseline = await TranslationEvidenceGit.Revision(root, ct, "merge-base", "HEAD", "origin/main");
-        string head = await TranslationEvidenceGit.Revision(root, ct, "rev-parse", "HEAD");
-        if (baseline != head)
+        string[] listed = expected.Where(static name => name.StartsWith("parsers-only.", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        using JsonDocument parsers = FixtureJson.ReadDocument(Path.Combine(evidence, "selftest-parsers-only.json"));
+        string[] harnessFiles = parsers.RootElement.EnumerateArray()
+            .Select(static item => "parsers-only." + item.GetString()!)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+        await Assert.That(string.Join(",", harnessFiles)).IsEqualTo(string.Join(",", listed))
+            .Because("the harness parsers-only file list must equal the contract literal");
+        foreach (string name in listed)
         {
-            string[] changed = (await TranslationEvidenceGit.AddedOrModifiedPaths(root, baseline, ct))
-                .Where(static path => path.StartsWith(".harness/", StringComparison.Ordinal)
-                    || path.StartsWith("tests/", StringComparison.Ordinal)
-                    || path.StartsWith("tools/", StringComparison.Ordinal))
-                .Where(static path => Path.GetExtension(path) is ".fs" or ".fsi" or ".fsx" or ".cs")
-                .Select(static path => "parsers-only." + path)
-                .Order(StringComparer.Ordinal)
-                .ToArray();
-            string[] listed = expected.Where(static name => name.StartsWith("parsers-only.", StringComparison.Ordinal))
-                .Order(StringComparer.Ordinal)
-                .ToArray();
-            await Assert.That(string.Join(",", listed)).IsEqualTo(string.Join(",", changed))
-                .Because("the parsers-only literal must name every changed harness, test and tool source file");
-
-            using JsonDocument parsers = FixtureJson.ReadDocument(Path.Combine(evidence, "selftest-parsers-only.json"));
-            string[] harnessFiles = parsers.RootElement.EnumerateArray()
-                .Select(static item => "parsers-only." + item.GetString()!)
-                .Order(StringComparer.Ordinal)
-                .ToArray();
-            await Assert.That(string.Join(",", harnessFiles)).IsEqualTo(string.Join(",", listed))
-                .Because("the harness parsers-only file list must equal the contract literal");
+            string path = name["parsers-only.".Length..];
+            await Assert.That(File.Exists(Path.Combine(root, path))).IsTrue().Because(name);
         }
 
         string resultsPath = Environment.GetEnvironmentVariable("GHCP_SELFTEST_RESULTS")

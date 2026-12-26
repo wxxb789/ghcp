@@ -518,9 +518,10 @@ The guard uses no regex and no gitleaks.
    passes.
    - The corpus summary is generated from the manifest and the guard JSON: counts per kind, expected 400s, lossy paths
      seen, `producer`, `enforcement.method`, `workflowRunId` and `ignoredRequests`.
-   - `clauses.json` and `clauses.check.json` are produced as in 0007a.
-   - `evidence-clauses --verify` passes on the PR head; the allowed paths are `docs/evidence/`,
-     `goals/0007b-real-request-corpus.md`, `docs/design.md` and `.harness/evidence-frozen.txt`.
+   - `clauses.json` and `clauses.check.json` (a local receipt: `runId` null, no fabricated run id) follow 0007a's
+     shape; `CorpusClausesTests` validates the map and the receipt (the shared `evidence-clauses --verify` harness
+     is 0007a-only). The allowed paths are `docs/evidence/`, `goals/0007b-real-request-corpus.md`,
+     `docs/design.md` and `.harness/evidence-frozen.txt`.
    - Merge: the squash title is `feat: Goal 0007b <title> (#N)`; `Done` becomes the first word of `Status:` and of
      the goal-table cell; `0007b-real-request-corpus` is appended to `.harness/evidence-frozen.txt`.
 9. **Design edits (same PR).**
@@ -559,6 +560,14 @@ The guard uses no regex and no gitleaks.
 
 ## Change log
 
+- **r7 (2026-12-26, PR #28 fix round 4).**
+  - P1-2: `CorpusSelfTestCoverageTests` no longer compares the frozen `parsers-only.*` literal to the live
+    `git diff merge-base..HEAD` set (that check only held on the open PR branch and would fail every later PR
+    after the squash merge). It now asserts that `selftest-parsers-only.json` equals the literal and that every
+    listed file exists; the self-test cases prove each file is an enumerated parser-rule source.
+  - P2-1: item 8 records the 0007b clause receipt mechanism (`clauses.check.json` local receipt +
+    `CorpusClausesTests`); the shared `evidence-clauses --verify` harness covers 0007a only.
+  - P1-1: `using` order in `CorpusCountThresholdsTests.cs` fixed for `dotnet format --verify-no-changes`.
 - **r6 (2026-12-26, PR #28 fix round 3).** Completed Done-when items 5-8 and cleared the r2 review blockers:
   - P1-B: restored 0007a's `CountThresholdsTests.ThresholdsMatchContract` unchanged and added the separate
     `CorpusCountThresholdsTests` with its own `CorpusCountThresholds` row, comparing 0007b's
