@@ -1,0 +1,167 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="ae65de83-1e4a-4ea9-8ce6-590dc054e893" name="lhan@CPC-lhan-AWGGLB 2026-12-26 14:38:24.9018172" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T14:38:23.9125342Z" queuing="2026-12-26T14:38:23.9125342Z" start="2026-12-26T14:38:23.9125342Z" finish="2026-12-26T14:38:24.9023963Z" />
+  <TestSettings name="default" id="1d8f06dd-430d-4a29-a8ab-efb2ce296be7">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_14_38_24.9018172" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="661bfe05-d8b3-4bcf-a6a5-df7eecb85b79" testId="e84b7396-21af-57fe-0cf8-ee6b9fe9f89a" testName="RoutingPlusGheFlagIsRejectedWithGhcProxyMessage" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1334904" startTime="2026-12-26T14:38:24.1228712+00:00" endTime="2026-12-26T14:38:24.2563616+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="661bfe05-d8b3-4bcf-a6a5-df7eecb85b79" />
+    <UnitTestResult executionId="de321c08-74af-4788-bcd6-0977e9075f42" testId="091bc32d-abab-083d-84a7-10aae08fd675" testName="RefusesLiveOwnerJournal" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1317295" startTime="2026-12-26T14:38:24.1246254+00:00" endTime="2026-12-26T14:38:24.2563549+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="de321c08-74af-4788-bcd6-0977e9075f42" />
+    <UnitTestResult executionId="7e6a09aa-d91e-4a33-b535-1bffd6ab6461" testId="aef7e6a7-8c15-9fbc-500d-c6b32ea61178" testName="GheFlagSkipsMigrationWithWarningIncludingEmpty" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2005962" startTime="2026-12-26T14:38:24.1248483+00:00" endTime="2026-12-26T14:38:24.3254445+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7e6a09aa-d91e-4a33-b535-1bffd6ab6461">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to contain "ghcp: warning: Dashboard named-account migration is unavailable while a process-wide GitHub token or GHE tenant override is active."
+but received "ghcp: warning: config.json contains unknown fields: keep
+ghcp: no GitHub token: pass --github-token, set GHCP_GITHUB_TOKEN, or run `ghcp auth` (stdin and stderr are redirected)
+"
+
+at Assert.That(result.Error).Contains("ghcp: warning: " + LegacyAccountMigration.OverrideWarning)</Message>
+          <StackTrace>   at Ghcp.HostTests.AccountMigrationStartTests.GheFlagSkipsMigrationWithWarningIncludingEmpty(CancellationToken ct) in /_/tests/Ghcp.HostTests/AccountMigrationStartTests.cs:line 376
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3e615883-3599-4ed0-ae1a-22ad70206d1a" testId="8a9f889f-989d-0f44-ca80-f32f190da68f" testName="GithubTokenFlagSkipsMigrationWithWarning" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2636464" startTime="2026-12-26T14:38:24.1244994+00:00" endTime="2026-12-26T14:38:24.3881458+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3e615883-3599-4ed0-ae1a-22ad70206d1a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 0
+but found 1
+
+at Assert.That(result.ExitCode).IsEqualTo(0)</Message>
+          <StackTrace>   at Ghcp.HostTests.AccountMigrationStartTests.GithubTokenFlagSkipsMigrationWithWarning(CancellationToken ct) in /_/tests/Ghcp.HostTests/AccountMigrationStartTests.cs:line 312
+   at Ghcp.HostTests.AccountMigrationStartTests.GithubTokenFlagSkipsMigrationWithWarning(CancellationToken ct) in /_/tests/Ghcp.HostTests/AccountMigrationStartTests.cs:line 321
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="380d01d0-5cc1-43b5-ad8d-6de5d0f319b2" testId="4039f326-6d5a-ed20-9f08-e2f27c6b8f2e" testName="GithubTokenEnvSkipsMigrationWithWarning" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2636649" startTime="2026-12-26T14:38:24.1244848+00:00" endTime="2026-12-26T14:38:24.3881497+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="380d01d0-5cc1-43b5-ad8d-6de5d0f319b2">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 0
+but found 1
+
+at Assert.That(result.ExitCode).IsEqualTo(0)</Message>
+          <StackTrace>   at Ghcp.HostTests.AccountMigrationStartTests.GithubTokenEnvSkipsMigrationWithWarning(CancellationToken ct) in /_/tests/Ghcp.HostTests/AccountMigrationStartTests.cs:line 345
+   at Ghcp.HostTests.AccountMigrationStartTests.GithubTokenEnvSkipsMigrationWithWarning(CancellationToken ct) in /_/tests/Ghcp.HostTests/AccountMigrationStartTests.cs:line 353
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2f9c5861-3a61-42ed-b010-a96b7eb8a8bc" testId="e6f042c8-9a62-68b2-0911-a318b8679fd7" testName="MultiAccountWarnsAndStaysLegacy" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6029396" startTime="2026-12-26T14:38:24.1248490+00:00" endTime="2026-12-26T14:38:24.7277886+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2f9c5861-3a61-42ed-b010-a96b7eb8a8bc" />
+    <UnitTestResult executionId="d6bb2cd8-eec3-45a4-98e3-3a6e74e00af9" testId="dc21fb59-39b4-7db4-f0ea-525026cd2269" testName="IncompatibleNameWarnsAndStaysLegacy" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6031744" startTime="2026-12-26T14:38:24.1247013+00:00" endTime="2026-12-26T14:38:24.7278757+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d6bb2cd8-eec3-45a4-98e3-3a6e74e00af9" />
+    <UnitTestResult executionId="cb250bbe-0975-4c7e-8920-ab94104895b1" testId="fa064756-5a1a-8b22-cb8c-f434cdce4c5a" testName="MigrationPersistenceFailureExitsOneAndRollsBack" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6194339" startTime="2026-12-26T14:38:24.1247250+00:00" endTime="2026-12-26T14:38:24.7441589+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cb250bbe-0975-4c7e-8920-ab94104895b1" />
+    <UnitTestResult executionId="1effe2d9-a7a0-4923-a0f8-a905fa151e2f" testId="cce299ca-ddec-5098-4679-10f289c2c65f" testName="EmptyOrWhitespaceGithubTokenDoesNotSkipMigration" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6235080" startTime="2026-12-26T14:38:24.1245807+00:00" endTime="2026-12-26T14:38:24.7480887+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1effe2d9-a7a0-4923-a0f8-a905fa151e2f" />
+    <UnitTestResult executionId="a403c30a-b2f3-450f-891c-e65545c91966" testId="91bd5b2f-85a1-8128-d44f-7b1b12f43b50" testName="PreservesOtherConfigKeysAndCredentialBytes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6237393" startTime="2026-12-26T14:38:24.1246430+00:00" endTime="2026-12-26T14:38:24.7483823+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a403c30a-b2f3-450f-891c-e65545c91966" />
+    <UnitTestResult executionId="927fcd8a-3bf9-4a76-bba4-f9d11316fce6" testId="a4d9fad0-7abe-5154-c727-9c417ea6a302" testName="SingleAccountMigratesAndWritesAccountRouting" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6247752" startTime="2026-12-26T14:38:24.1245160+00:00" endTime="2026-12-26T14:38:24.7492912+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="927fcd8a-3bf9-4a76-bba4-f9d11316fce6" />
+    <UnitTestResult executionId="8bdcedb3-de1f-460d-9caf-3f377a759394" testId="adb7a104-e8c6-703c-8470-2678ae7c3b47" testName="UsesActiveAccountNameAndCredentialGheDomain" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6322051" startTime="2026-12-26T14:38:24.1244591+00:00" endTime="2026-12-26T14:38:24.7566642+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8bdcedb3-de1f-460d-9caf-3f377a759394" />
+    <UnitTestResult executionId="43c8c977-a0e2-49ba-b3dd-846e15371258" testId="d65110ec-bdc9-e14f-aece-9ffe592a93f5" testName="StartupRecoversUnfinishedJournalBeforeConfig" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6334122" startTime="2026-12-26T14:38:24.1246763+00:00" endTime="2026-12-26T14:38:24.7580885+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="43c8c977-a0e2-49ba-b3dd-846e15371258" />
+    <UnitTestResult executionId="96a575b3-5bc8-4904-a4d1-b18f264852fa" testId="46eb4121-3232-a522-3920-3e84f8e31b30" testName="RecoversDeadOwnerJournalThenMigrates" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6338927" startTime="2026-12-26T14:38:24.1244534+00:00" endTime="2026-12-26T14:38:24.7583461+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="96a575b3-5bc8-4904-a4d1-b18f264852fa" />
+    <UnitTestResult executionId="0108daf9-b13a-4e11-82af-c6cfce6dee9a" testId="1a8d8c20-71b6-267d-765f-81f21423733f" testName="DeviceFlowThenMigrationWritesDefaultRouting" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6336042" startTime="2026-12-26T14:38:24.1247860+00:00" endTime="2026-12-26T14:38:24.7583902+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0108daf9-b13a-4e11-82af-c6cfce6dee9a" />
+    <UnitTestResult executionId="ec949ca5-ddfd-40c7-bc51-77fc1f10927c" testId="05c59567-2478-c38e-2cd4-e36bc8148883" testName="MigratedSingleAccountServesLoopbackBaseDedicated" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6937896" startTime="2026-12-26T14:38:24.1245338+00:00" endTime="2026-12-26T14:38:24.8183234+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ec949ca5-ddfd-40c7-bc51-77fc1f10927c" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="RoutingPlusGheFlagIsRejectedWithGhcProxyMessage" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e84b7396-21af-57fe-0cf8-ee6b9fe9f89a">
+      <Execution id="661bfe05-d8b3-4bcf-a6a5-df7eecb85b79" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="RoutingPlusGheFlagIsRejectedWithGhcProxyMessage" />
+    </UnitTest>
+    <UnitTest name="RefusesLiveOwnerJournal" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="091bc32d-abab-083d-84a7-10aae08fd675">
+      <Execution id="de321c08-74af-4788-bcd6-0977e9075f42" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="RefusesLiveOwnerJournal" />
+    </UnitTest>
+    <UnitTest name="GheFlagSkipsMigrationWithWarningIncludingEmpty" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="aef7e6a7-8c15-9fbc-500d-c6b32ea61178">
+      <Execution id="7e6a09aa-d91e-4a33-b535-1bffd6ab6461" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="GheFlagSkipsMigrationWithWarningIncludingEmpty" />
+    </UnitTest>
+    <UnitTest name="GithubTokenFlagSkipsMigrationWithWarning" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8a9f889f-989d-0f44-ca80-f32f190da68f">
+      <Execution id="3e615883-3599-4ed0-ae1a-22ad70206d1a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="GithubTokenFlagSkipsMigrationWithWarning" />
+    </UnitTest>
+    <UnitTest name="GithubTokenEnvSkipsMigrationWithWarning" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="4039f326-6d5a-ed20-9f08-e2f27c6b8f2e">
+      <Execution id="380d01d0-5cc1-43b5-ad8d-6de5d0f319b2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="GithubTokenEnvSkipsMigrationWithWarning" />
+    </UnitTest>
+    <UnitTest name="MultiAccountWarnsAndStaysLegacy" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e6f042c8-9a62-68b2-0911-a318b8679fd7">
+      <Execution id="2f9c5861-3a61-42ed-b010-a96b7eb8a8bc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="MultiAccountWarnsAndStaysLegacy" />
+    </UnitTest>
+    <UnitTest name="IncompatibleNameWarnsAndStaysLegacy" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="dc21fb59-39b4-7db4-f0ea-525026cd2269">
+      <Execution id="d6bb2cd8-eec3-45a4-98e3-3a6e74e00af9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="IncompatibleNameWarnsAndStaysLegacy" />
+    </UnitTest>
+    <UnitTest name="MigrationPersistenceFailureExitsOneAndRollsBack" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="fa064756-5a1a-8b22-cb8c-f434cdce4c5a">
+      <Execution id="cb250bbe-0975-4c7e-8920-ab94104895b1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="MigrationPersistenceFailureExitsOneAndRollsBack" />
+    </UnitTest>
+    <UnitTest name="EmptyOrWhitespaceGithubTokenDoesNotSkipMigration" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="cce299ca-ddec-5098-4679-10f289c2c65f">
+      <Execution id="1effe2d9-a7a0-4923-a0f8-a905fa151e2f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="EmptyOrWhitespaceGithubTokenDoesNotSkipMigration" />
+    </UnitTest>
+    <UnitTest name="PreservesOtherConfigKeysAndCredentialBytes" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="91bd5b2f-85a1-8128-d44f-7b1b12f43b50">
+      <Execution id="a403c30a-b2f3-450f-891c-e65545c91966" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="PreservesOtherConfigKeysAndCredentialBytes" />
+    </UnitTest>
+    <UnitTest name="SingleAccountMigratesAndWritesAccountRouting" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="a4d9fad0-7abe-5154-c727-9c417ea6a302">
+      <Execution id="927fcd8a-3bf9-4a76-bba4-f9d11316fce6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="SingleAccountMigratesAndWritesAccountRouting" />
+    </UnitTest>
+    <UnitTest name="UsesActiveAccountNameAndCredentialGheDomain" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="adb7a104-e8c6-703c-8470-2678ae7c3b47">
+      <Execution id="8bdcedb3-de1f-460d-9caf-3f377a759394" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="UsesActiveAccountNameAndCredentialGheDomain" />
+    </UnitTest>
+    <UnitTest name="StartupRecoversUnfinishedJournalBeforeConfig" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d65110ec-bdc9-e14f-aece-9ffe592a93f5">
+      <Execution id="43c8c977-a0e2-49ba-b3dd-846e15371258" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="StartupRecoversUnfinishedJournalBeforeConfig" />
+    </UnitTest>
+    <UnitTest name="RecoversDeadOwnerJournalThenMigrates" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="46eb4121-3232-a522-3920-3e84f8e31b30">
+      <Execution id="96a575b3-5bc8-4904-a4d1-b18f264852fa" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="RecoversDeadOwnerJournalThenMigrates" />
+    </UnitTest>
+    <UnitTest name="DeviceFlowThenMigrationWritesDefaultRouting" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="1a8d8c20-71b6-267d-765f-81f21423733f">
+      <Execution id="0108daf9-b13a-4e11-82af-c6cfce6dee9a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="DeviceFlowThenMigrationWritesDefaultRouting" />
+    </UnitTest>
+    <UnitTest name="MigratedSingleAccountServesLoopbackBaseDedicated" storage="q:\repos\ghcp-wt\g0013b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="05c59567-2478-c38e-2cd4-e36bc8148883">
+      <Execution id="ec949ca5-ddfd-40c7-bc51-77fc1f10927c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0013b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.AccountMigrationStartTests" name="MigratedSingleAccountServesLoopbackBaseDedicated" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="e84b7396-21af-57fe-0cf8-ee6b9fe9f89a" executionId="661bfe05-d8b3-4bcf-a6a5-df7eecb85b79" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="091bc32d-abab-083d-84a7-10aae08fd675" executionId="de321c08-74af-4788-bcd6-0977e9075f42" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aef7e6a7-8c15-9fbc-500d-c6b32ea61178" executionId="7e6a09aa-d91e-4a33-b535-1bffd6ab6461" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8a9f889f-989d-0f44-ca80-f32f190da68f" executionId="3e615883-3599-4ed0-ae1a-22ad70206d1a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4039f326-6d5a-ed20-9f08-e2f27c6b8f2e" executionId="380d01d0-5cc1-43b5-ad8d-6de5d0f319b2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e6f042c8-9a62-68b2-0911-a318b8679fd7" executionId="2f9c5861-3a61-42ed-b010-a96b7eb8a8bc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dc21fb59-39b4-7db4-f0ea-525026cd2269" executionId="d6bb2cd8-eec3-45a4-98e3-3a6e74e00af9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fa064756-5a1a-8b22-cb8c-f434cdce4c5a" executionId="cb250bbe-0975-4c7e-8920-ab94104895b1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cce299ca-ddec-5098-4679-10f289c2c65f" executionId="1effe2d9-a7a0-4923-a0f8-a905fa151e2f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="91bd5b2f-85a1-8128-d44f-7b1b12f43b50" executionId="a403c30a-b2f3-450f-891c-e65545c91966" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a4d9fad0-7abe-5154-c727-9c417ea6a302" executionId="927fcd8a-3bf9-4a76-bba4-f9d11316fce6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="adb7a104-e8c6-703c-8470-2678ae7c3b47" executionId="8bdcedb3-de1f-460d-9caf-3f377a759394" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d65110ec-bdc9-e14f-aece-9ffe592a93f5" executionId="43c8c977-a0e2-49ba-b3dd-846e15371258" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="46eb4121-3232-a522-3920-3e84f8e31b30" executionId="96a575b3-5bc8-4904-a4d1-b18f264852fa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1a8d8c20-71b6-267d-765f-81f21423733f" executionId="0108daf9-b13a-4e11-82af-c6cfce6dee9a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="05c59567-2478-c38e-2cd4-e36bc8148883" executionId="ec949ca5-ddfd-40c7-bc51-77fc1f10927c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="16" executed="16" passed="13" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-26T14:38:24.9141464">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>
