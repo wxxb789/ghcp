@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "f67bc5d6e43ea5bf011b4a21f6794ee5339eb5f8",
+  "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/AccountMigrationStartTests/*\" --output detailed --report-trx --report-trx-filename m04.red.trx --results-directory docs/evidence/0013b-account-registry-ghe/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/StartCommand/StartCommand.Legacy.cs",
+    "line": 51,
+    "old": "        if (tokenOverride || gheFlag)",
+    "new": "        if (tokenOverride && gheFlag)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/StartCommand/StartCommand.Legacy.cs",
+    "line": 51
+  }
+}
