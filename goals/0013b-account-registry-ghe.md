@@ -1,6 +1,6 @@
 # 0013b - Account registry, ConfigFileStore, legacy migration and GHE Cloud
 
-Status: Ready (2026-12-26, contract lane r5 after review r3)
+Status: Done (PR #41, 2026-12-26)
 
 Prerequisite: **0013a merged**, plus 0009 merged (`fa372972`) and the merged goals 0012, 0003, 0004 and 0019/0019a
 listed below.

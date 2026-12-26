@@ -185,7 +185,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0011](../goals/0011-model-routing-policies.md) | Model routing and request policies; cross-wire overload fallback | Provisional | 0010a, 0010b, 0012 |
 | [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Done (PR #22) | 0006 |
 | [0013a](../goals/0013a-multi-account-routing.md) | Multi-account hostname routing and per-target isolation (split from 0013) | Done (PR #38) | 0012 |
-| [0013b](../goals/0013b-account-registry-ghe.md) | Account registry, ConfigFileStore, legacy migration and GHE Cloud (split from 0013) | Provisional | 0013a |
+| [0013b](../goals/0013b-account-registry-ghe.md) | Account registry, ConfigFileStore, legacy migration and GHE Cloud (split from 0013) | Done (PR #41) | 0013a |
 | [0014](../goals/0014-embeddings-images-decisions.md) | Embeddings, images, Decisions, System One | Provisional | 0012 |
 | [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Provisional | 0010a |
 | [0016](../goals/0016-observability-dashboard-api.md) | Observability, dashboard API, CORS, correlation, contract export | Provisional | 0013a, 0013b |
