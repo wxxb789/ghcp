@@ -39,7 +39,7 @@ backend A is [0019a](0019a-m365-broker-msalruntime.md). Per the P2-1 owner rulin
 waive the ceiling for one contract or split. The estimate includes the review-r1/r2 additions (0016c M365 refresh
 and overview-health branches, M365 accounts/models/overview projection branches with schema regeneration, endpoint
 rows, smoke provenance, and the schema decision). Yardsticks: 0013b 128 cases
-/ 11.0 h; 0016a 150 / 11.5 h; 0016b 79 / 10.5 h; 0016c 25 / 4.5 h; 0010a/0010b 21.25/22 h (waived). This goal:
+/ 11.0 h; 0016a 151 / 11.75 h; 0016b 80 / 10.75 h; 0016c 25 / 4.5 h; 0010a/0010b 21.25/22 h (waived). This goal:
 **220 cases** (117 Codec + 103 Host), two new code slices, a dispatcher header profile, a gate and dashboard/refresh
 mutations.
 
@@ -453,10 +453,11 @@ contract export. `DashboardM365` is the new slice; HTTP slice names follow Namin
   `M365DashboardApiTests.RefreshReportsM365GithubAndQuotaNotApplicable`.
 - **Contract schema decision (pinned; schema consequence).** 0019b keeps 0016c's `DashboardContractCatalog` at
   exactly **10 files** and does not add `dashboard-m365.schema.json`, but M365 value sets are schema-visible:
-  ghc-proxy has `Upstream = 'github' | 'm365'` and `DashboardGithubHealth.status` `ok|unknown|missing|not_applicable`
-  (`contract.ts:9,41`), while 0016a/0016b pin `upstream:"github"` and `ok|unknown|missing` (0016a:336-337,360-362;
-  0016b:258-261). Therefore 0019b updates the 0016a/0016b DTOs (overview auth upstream/github status, accounts
-  upstream/github status, models target/targets upstream) and regenerates the affected existing checked-in schemas
+  ghc-proxy has `Upstream = 'github' | 'm365'`, `DashboardQuotaStatus` including `not_applicable`, and
+  `DashboardGithubHealth.status` `ok|unknown|missing|not_applicable` (`contract.ts:9,28,41`), while 0016a/0016b pin
+  `upstream:"github"` and `ok|unknown|missing` (0016a:336-337,360-362;
+  0016b:258-261). Therefore 0019b updates the 0016a/0016b DTOs (overview auth upstream/quota/github status, accounts
+  upstream/quota/github status, models target/targets upstream) and regenerates the affected existing checked-in schemas
   `dashboard-overview.schema.json`, `dashboard-accounts.schema.json` and `dashboard-models.schema.json` through
   0016c's `Ghcp.ContractExport`; 0016c `DashboardContractExportTests`/fixtures are updated only where they pin the
   narrower value set, and `ui-contract --check` passes. `dashboard-metadata-refresh.schema.json` stays unchanged
@@ -827,7 +828,8 @@ design-doc row list matches the implementation PR's edits.
       `DashboardM365 -> M365Target`, `DashboardM365 -> M365BrokerCredential`, `DashboardM365 -> AccountRouting`,
       `DashboardM365 -> AccountRegistry`, `DashboardM365 -> DashboardAccessGuard`,
       `DashboardM365 -> GhcpConfiguration`;
-      `DashboardOverview -> M365Target`; `DashboardRefresh -> M365Target` (unconditional; 0016c is a prerequisite);
+      `DashboardAccounts -> M365Target`; `DashboardOverview -> M365Target`; `DashboardRefresh -> M365Target`
+      (unconditional; 0016c is a prerequisite);
       `StartCommand -> M365Target`, `StartCommand -> M365TargetGate`, `StartCommand -> M365BrokerCredential`;
       `M365Command` already has its edges. `M365BrokerCredential -> M365Target` is **not** an edge (credential throws
       Kernel `UpstreamTargetUnavailableException`; `M365Target` records state).
@@ -876,10 +878,10 @@ commit** for F rows (core rows on `039b0e2f`).
 | `src/Ghcp/Features/CopilotRequestHeaders/M365Headers.cs` (new) | M365 header profile/overlay; `CopilotHeaders` untouched. |
 | `src/Ghcp/Features/AccountRegistry/AccountRegistry.cs` | Add exact `RegisterM365TargetAsync`/`RemoveM365TargetAsync`/`ConfigureM365TargetAsync`/`PersistM365TargetAsync` + exact messages using 0016b transaction/publish; account/UPN/`authBackends` updates call `M365BrokerCredential.UpdateOptions` (`AccountRegistry -> M365BrokerCredential`); GitHub mutation behavior unchanged. |
 | `src/Ghcp/Features/DashboardM365/DashboardM365Endpoint.cs`, `DashboardM365Handler.cs`, `DashboardM365Projection.cs` (new) | HTTP slice names per R6; projection/routes use 0016a/0016b guard/CORS/base headers, no duplicate guard. |
-| `src/Ghcp/Features/DashboardAccounts/DashboardAccountsHandler.cs` (0016b) | Add M365 account row branch (`upstream:"m365"`, identity, tenant) for `GET /dashboard/api/accounts` (`handler.ts:138-142`). |
+| `src/Ghcp/Features/DashboardAccounts/DashboardAccountsHandler.cs` (0016b) | Add M365 account row branch (`upstream:"m365"`, identity, tenant from `M365TargetState`) for `GET /dashboard/api/accounts` (`handler.ts:138-142`); `DashboardAccounts -> M365Target` edge. |
 | `src/Ghcp/Features/DashboardModels/DashboardModelsHandler.cs` / projection (0016a) | Add M365 `target.upstream`/`targets[].upstream:"m365"` branches (`handler.ts:178,184`). |
-| `src/Ghcp/Kernel/DashboardWire/*` (0016a/0016b) | Widen upstream value sets to `github|m365`, `DashboardGithubHealth.status` to include `not_applicable`, and accounts identity/tenant M365 values; regenerate affected schemas. |
-| `src/Ghcp/Features/DashboardOverview/DashboardAccountHealth.cs`, `DashboardOverviewHandler.cs` (0016a) | Add M365 auth `upstream`/identity, quota/github `not_applicable` and availability-aware `copilotHealthy` branches (d02 anchor). |
+| `src/Ghcp/Kernel/DashboardWire/*` (0016a/0016b) | Widen upstream value sets to `github|m365`, quota status to include `not_applicable` (`contract.ts:28`), `DashboardGithubHealth.status` to include `not_applicable`, and accounts identity/tenant M365 values; regenerate affected schemas. |
+| `src/Ghcp/Features/DashboardOverview/DashboardAccountHealth.cs`, `DashboardOverviewHandler.cs` (0016a) | Add M365 auth `upstream`/identity, quota status `not_applicable` (widened `DashboardQuotaStatus`) and github `not_applicable`, plus availability-aware `copilotHealthy` branches (d02 anchor). |
 | `src/Ghcp/Features/DashboardRefresh/DashboardMetadataRefresher.cs` (0016c) | Add M365 refresh branch (`metadata-refresh.ts:142-153`): skip identity/quota, models still refresh. |
 | `src/Ghcp/Features/DashboardAccessGuard/*` (0016a) | No new code; M365 routes consume existing guard/CORS/base headers. |
 | `src/Ghcp/Features/Hosting/*` | Wire `M365TargetGateMiddleware`, `DashboardM365Endpoint`, route table and bind policy; default GitHub pipeline unchanged. |
@@ -902,6 +904,10 @@ existing roots; fixture directories mirror slice names).
 
 ## Change log
 
+- 2026-12-27 (activation r4, review-r3 fixes): added `DashboardAccounts -> M365Target` to clause 10 and the
+  Section H `DashboardAccountsHandler` pin; added quota status `not_applicable` (`contract.ts:28`) to the schema
+  consequence and `DashboardWire`/`DashboardOverview` pins; refreshed yardsticks to 0016a 151 / 11.75 h and
+  0016b 80 / 10.75 h; Status remains `Provisional` pending 0016c merge and owner decision.
 - 2026-12-27 (activation r3, review-r2 fixes): prerequisite is **0016c** (implies 0016a/0016b) with every F row,
   F base-red and Section H pin re-pinned on the 0016c merge commit; refresh/CI/smoke order and
   `DashboardRefresh -> M365Target` unconditional; added M365 accounts/models/overview projection branches with
