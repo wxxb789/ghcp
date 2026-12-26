@@ -8,7 +8,7 @@ namespace Ghcp.Features.OpenAiChatProtocol;
 /// <summary>Writes one translated stream's OpenAI Chat Completions SSE chunks.</summary>
 public sealed class OpenAiChatStreamEncoder : IDisposable
 {
-    private sealed class ToolLane
+    private sealed class ChatStreamToolLane
     {
         public string Id { get; init; } = string.Empty;
 
@@ -22,7 +22,7 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
     private readonly bool _includeUsage;
     private readonly string? _modelOverride;
     private readonly TimeProvider _timeProvider;
-    private readonly Dictionary<int, ToolLane> _tools = [];
+    private readonly Dictionary<int, ChatStreamToolLane> _tools = [];
     private ConversationText _id;
     private ConversationText _model;
     private long _created;
@@ -115,7 +115,7 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
             return;
         }
 
-        _tools[item.Index] = new ToolLane
+        _tools[item.Index] = new ChatStreamToolLane
         {
             Id = item.CallId is { IsEmpty: false } id ? id.Decode() : string.Empty,
             Name = item.Name is { IsEmpty: false } name ? name.Decode() : string.Empty,
@@ -124,9 +124,9 @@ public sealed class OpenAiChatStreamEncoder : IDisposable
 
     private void OnToolArgumentsDelta(ConversationStreamEvent item)
     {
-        if (!_tools.TryGetValue(item.Index, out ToolLane? lane))
+        if (!_tools.TryGetValue(item.Index, out ChatStreamToolLane? lane))
         {
-            lane = new ToolLane();
+            lane = new ChatStreamToolLane();
             _tools[item.Index] = lane;
         }
 

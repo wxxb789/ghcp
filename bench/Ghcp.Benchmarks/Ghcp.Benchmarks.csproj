@@ -35,7 +35,7 @@
     <Compile Include="../../src/Ghcp/Features/ModelCatalog/CopilotModel*.cs" />
     <Compile Include="../../src/Ghcp/Features/ModelResolution/ModelResolutionResult.cs" />
     <Compile Include="../../src/Ghcp/Features/ModelResolution/ModelResolutionReason.cs" />
-    <Compile Include="../../src/Ghcp/Features/OpenAiChatProtocol/*.cs" Exclude="../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatAdapter.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatDecoded.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestDecoder.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseContext.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseEncoder.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatStreamEncoder.cs" />
+    <Compile Include="../../src/Ghcp/Features/OpenAiChatProtocol/*.cs" Exclude="../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatAdapter.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatDecoded.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestDecoder.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatRequestDecoder.Parsing.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseContext.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatResponseEncoder.cs;../../src/Ghcp/Features/OpenAiChatProtocol/OpenAiChatStreamEncoder.cs" />
     <Compile Include="../../src/Ghcp/Features/WireSelection/AnthropicRequestField.cs" />
     <Compile Include="../../src/Ghcp/Features/WireSelection/SemanticFieldList.cs" />
     <Compile Include="../../src/Ghcp/Features/WireSelection/IgnoredFieldList.cs" />

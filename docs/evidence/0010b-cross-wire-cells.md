@@ -4,7 +4,7 @@ Goal 0010b closes the remaining three cells of the 3 x 3 client protocol x upstr
 Chat -> Responses, Chat -> Messages and Responses -> Messages. The three cells are on by default
 behind `crossWireReach`; `false` restores the pre-0010b selection (Chat stays patched Chat and a
 Messages-only model on Responses returns its 400). Base commit:
-`0a228aa5` (the Ready contract merge). No 0009 Messages -> Responses request, response or stream
+`0a228aa5b3355e8979a297e6b42f6bf7dfe29463` (the Ready contract merge). No 0009 Messages -> Responses request, response or stream
 fixture changed; the 0010a Responses -> Chat bridge fixtures changed only through the re-recorded
 selection oracle described below.
 
@@ -60,14 +60,28 @@ Committed in `count-thresholds.json`, parsed from the goal's contract table by
 
 ## Base-red must-fail
 
-The new Codec suites do not exist on the base `0a228aa5` (zero-match exit 8, no TRX), while the
-`ThreeByThreeMatrixTests` class exists on the base with 18 passing rows against the old oracle.
-On the head every suite passes with the contract counts. The copied-class Host plan copies only
-`tests/Ghcp.HostTests/CrossWireParityTests.cs` and `tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/`
-onto the base; `CrossWireParityTests` uses only base-existing surface and fails with `@total = 11`,
-`@failed = 11` there. Artifacts live under `artifacts/0010b/base/` (verification command and base/head
-TRX counters are recorded in the PR body). Smoke base has no `cross-wire-*` entries; head smoke has
-the three `docs/evidence/0010b-cross-wire-cells/smoke-expected.json` checks passing.
+On the base `0a228aa5`, the six new Codec filters exit 8 with zero-test TRX (`@total = 0`,
+`@outcome = Failed`): `CrossWireSelectionConfigTests`, `ChatToResponses*`,
+`ChatToMessages*`, `ResponsesToMessages*`, `CrossWireUsageTests`, `CrossWireProvenanceTests`.
+The inherited `ThreeByThreeMatrixTests` passes `18/18` against the old oracle; the head passes the
+same class `18/18` against the re-recorded oracle. The base pins
+`WireSelectorTests.MessagesOnlyCatalogModelDoesNotSwitchChatClientToAnotherWire` and
+`ResponsesParityTests.UnknownAndEndpointUnsupportedModelsReturn400` each pass `1/1` on the base.
+
+The copied-class Host plan copies only `tests/Ghcp.HostTests/CrossWireParityTests.cs` and
+`tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/` onto the base; the class uses only the
+base-existing `HostFixture.StartAsync` defaults, `OverloadFallbackMap`, `TestApp.Control`,
+`DelegateHttpHandler` and `MockEndpointMap` paths. On the base the filter fails `@total = 11`,
+`@failed = 11` (all eleven methods: `ChatToResponsesMinimal`, `ChatToResponsesTool`,
+`ChatToResponsesStream`, `ChatToMessagesMinimal`, `ChatToMessagesTool`, `ChatToMessagesStream`,
+`ResponsesToMessagesMinimal`, `ResponsesToMessagesTool`, `ResponsesToMessagesStream`,
+`FallbackToSameWireResponsesTargetSucceeds`, `FallbackToDifferentWireRejected`); on the head it
+passes `11/11` and `CrossWireReachOffTests` passes `3/3`.
+
+Base smoke JSON (`artifacts/0010b/base/base-smoke.json`) has 50 passing checks and none of
+`cross-wire-chat-responses`, `cross-wire-chat-messages`, `cross-wire-responses-messages`; head
+smoke (`artifacts/0010b/smoke.json`) has 53 passing checks with all three at `status = "pass"` and
+`responses-chat-bridge` still `pass`.
 
 ## Mutation proofs
 
@@ -118,7 +132,14 @@ Completed local verification (post-change, on this branch):
 - Codec new suites: 157/157 across the 18-row matrix and the 139 new cross-wire cases
   (27+12+10+28+5+5+21+5+5+8+5+3+1+1+3 = 139; plus the existing `ThreeByThreeMatrixTests` 18).
 - Host new suites: `CrossWireParity` 11/11, `CrossWireReachOff` 3/3 (14/14).
+- Pinned regressions pass: 0009 Messages -> Responses (50/21/33/3/3/1/1), 0010a
+  Responses -> Chat (153/50/46/3/1/3/1), 0012/0013a Host suites, `ThreeByThreeMatrixTests`
+  18/18, `BridgeSelectionConfigTests` 5/5, `WireSelectorTests` 52/52,
+  `CopilotResponsesWireRequestTests` 96/96, `CopilotMessagesWireRequestTests` 77/77,
+  `GhcpConfigResilienceTests` 28/28.
 - Mutation proofs: 14 ids, all red on the cited test and green after restore.
 - Smoke: the three `cross-wire-*` checks pass; 0010a `responses-chat-bridge` stays green.
+- `dotnet format Ghcp.slnx --verify-no-changes --no-restore` exits 0; Release build and
+  `build.fsx build` exit 0 with 0 warnings; `publish --rid win-x64` reports 0 IL warnings.
 
 The gate, self-test, AOT, filtered-count capture and base-red artifacts are recorded in the PR body.

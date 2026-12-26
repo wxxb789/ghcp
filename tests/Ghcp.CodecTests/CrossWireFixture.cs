@@ -19,13 +19,6 @@ using Microsoft.AspNetCore.Http;
 
 namespace Ghcp.CodecTests;
 
-internal sealed record CrossWireRequestRun(
-    byte[]? Body,
-    IReadOnlyDictionary<string, string> Headers,
-    IReadOnlyList<string> Effects,
-    ProxyError? Error,
-    OpenAiResponsesBridgeContext? BridgeContext = null);
-
 internal static class CrossWireFixture
 {
     private static readonly OpenAiChatAdapter ChatClient = new();
