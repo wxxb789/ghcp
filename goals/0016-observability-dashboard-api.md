@@ -37,7 +37,7 @@ operations; expect to split it into separate goals under the 12 h ceiling before
      0013b by the P2-1 owner ruling) and the dashboard `POST .../accounts/bootstrap` route
      (`src/routes/dashboard/route.ts:296-305`) run through the 0013b transaction/journal. The dashboard bootstrap
      route is the only caller with guards: it parses the hostname (400 `Invalid account hostname.`,
-     `manager.ts:240-246`) and the manager defaults `routingEnabled = true` (`manager.ts:178`), so the
+     `persistence.ts:240-246`) and the manager defaults `routingEnabled = true` (`manager.ts:178`), so the
      already-enabled 409 `Named-account routing is already enabled.` is reachable; the hostname-equals-base 400
      `A dedicated account hostname must differ from the base hostname.` follows the enabled check and is
      unreachable at runtime in ghc-proxy (it stays in the same ported guard). These dashboard-only branches move

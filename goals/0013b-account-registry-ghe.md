@@ -252,7 +252,7 @@ is 0019b's.)
     journal before retrying.` with the rollback failure as inner. In ghcp messages, `ghc-proxy` in the reference
     strings is replaced by `ghcp`; every other word is verbatim.
   - Moved to 0016 with the dashboard `POST .../accounts/bootstrap` route (`route.ts:296-305`): `parseHostname` 400
-    `Invalid account hostname.` (`manager.ts:240-246`), already-enabled 409 `Named-account routing is already
+    `Invalid account hostname.` (`persistence.ts:240-246`), already-enabled 409 `Named-account routing is already
     enabled.` and hostname-equals-base 400 `A dedicated account hostname must differ from the base hostname.`
     (0013b's startup caller passes the constant `"default-account.localhost"` on the routing-disabled legacy state,
     `start.ts:413-421`, so those three branches are unreachable here).
