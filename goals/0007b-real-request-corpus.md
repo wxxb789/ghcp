@@ -318,10 +318,15 @@ The guard uses no regex and no gitleaks.
   The display name carries `claude-code` or `synthetic`.
 - **Field lists.** Every key that occurs in a recorded body and is on neither list is added to `IgnoredFieldList` or
   `SemanticFieldList`, with a reason and a ghc-proxy file:line. The 0007a completeness test fails until that is done.
-- **Layout test.** `SyntheticCorpusLayoutTests` is replaced by `CorpusLayoutTests`, which asserts:
+- **Layout test.** `CorpusLayoutTests` asserts:
   - every file sits in a layout folder;
   - every `synthetic/` `meta.json` has `source: "synthetic"`;
   - every `claude-code/` `meta.json` has `source: "claude-code"`.
+
+  `SyntheticCorpusLayoutTests` stays alongside it with two tests scoped to the synthetic tree (every synthetic
+  `meta.json` declares `source: "synthetic"`, and only cases under `messages/synthetic/` do) so 0007a's frozen
+  `SyntheticCorpusLayout*` count threshold of 2 keeps matching a real class. 0007b's own item 6 list and
+  `count-thresholds.json` are unchanged.
 - **Provenance.** `TranslationOracleProvenanceTests` covers the new oracle files and the `generate-corpus-oracles`
   manifest. It pins the same ghc-proxy commit as 0007a (`ee0b3d5`).
 
@@ -552,6 +557,12 @@ The guard uses no regex and no gitleaks.
 
 ## Change log
 
+- **r5 (2026-12-26, operator Option A after PR #28 CI).** 0007a's frozen `SyntheticCorpusLayout*` count threshold
+  (2) stays enforced in CI, so `SyntheticCorpusLayoutTests` is restored alongside `CorpusLayoutTests` (2 tests
+  scoped to the synthetic tree and its delegation) instead of being replaced; `CorpusLayoutTests` keeps its 3
+  tests and this goal's item 6 list and `count-thresholds.json` stay unchanged. 0007a's frozen evidence, goal,
+  thresholds, oracle and mutation logs are untouched. The branch also merges `origin/main` at `fa372972`
+  (Goals 0007d and 0009) so the PR head includes the current base.
 - **r4 (2026-12-24, operator decision).** The pinned CLI 2.1.100 is the only candidate that installs cleanly and it
   probes the mock with `HEAD /`, which the r3 text listed as unlisted; the capture aborted with nothing published.
   `HEAD /` now belongs to the same single listed root-probe exception as `GET /`: answered `200` with an empty body,

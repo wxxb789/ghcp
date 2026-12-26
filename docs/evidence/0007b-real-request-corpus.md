@@ -28,6 +28,10 @@ workflow `corpus-capture.yml`, pinned CLI `@anthropic-ai/claude-code 2.1.100`.
   sidecars duplicated every filler leaf and produced 2,910 `prose-unlisted` findings on this head.
 - Everything is parsed: the workflow with YamlDotNet, the manifest and capture record with STJ, the
   goal with mdast (`parse-mutation-plan.ts`). No console text is read.
+- `SyntheticCorpusLayoutTests` stays alongside `CorpusLayoutTests` with two tests scoped to the synthetic
+  tree (every synthetic `meta.json` declares `source: "synthetic"`, and only `messages/synthetic/` cases do)
+  so 0007a's frozen `SyntheticCorpusLayout*` count threshold of 2 stays valid; `CorpusLayoutTests` adds the
+  layout-folder, claude-code-source and manifest-count checks.
 
 ## Corpus summary
 
@@ -48,7 +52,7 @@ workflow `corpus-capture.yml`, pinned CLI `@anthropic-ai/claude-code 2.1.100`.
 Run on this head, Windows 11, `win-x64`, .NET SDK 11.0.101:
 
 - `corpus-guard` PASS: `realUnique` 46, `allUnique` 74, 296 files, no findings.
-- `CodecTests CorpusTests` 75 passed. `CorpusLayoutTests` 3, `CorpusProvenanceTests` 3,
+- `CodecTests CorpusTests` 75 passed. `CorpusLayoutTests` 3, `SyntheticCorpusLayoutTests` 2, `CorpusProvenanceTests` 3,
   `TranslationOracleProvenanceTests` 3, `CountThresholdsTests` 1, `FidelityListsTests` 13,
   `RedactorStructureTests` 3, `SelfTestCoverageTests` 1.
 - `HostTests CaptureMockExceptionTests` 15, `CaptureWorkflowTests` 1.
