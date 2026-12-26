@@ -1,0 +1,161 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="eab9111d-572e-4ec4-bd0d-bcc5df9eaa85" name="lhan@CPC-lhan-AWGGLB 2026-12-26 07:45:18.7566367" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-26T07:45:17.2684541Z" queuing="2026-12-26T07:45:17.2684541Z" start="2026-12-26T07:45:17.2684541Z" finish="2026-12-26T07:45:18.7572686Z" />
+  <TestSettings name="default" id="1693ff4d-21f6-4c07-8523-182483c5b17d">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-26_07_45_18.7566367" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="df5aa9b1-1ba8-4e02-862d-881ee1c0c96b" testId="1978aaab-76c7-5573-fd20-9dd173ec892c" testName="InputTokensStays400WithFlagOn" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7539802" startTime="2026-12-26T07:45:17.5440838+00:00" endTime="2026-12-26T07:45:18.2980640+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="df5aa9b1-1ba8-4e02-862d-881ee1c0c96b">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="be549ece-901b-4c34-a5bf-564999839210" testId="e8bc3188-d61b-74d9-400b-838cc9456bfa" testName="StoreTrueReturns400WithStoreParamAndNoCapture" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7539740" startTime="2026-12-26T07:45:17.5440927+00:00" endTime="2026-12-26T07:45:18.2980667+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="be549ece-901b-4c34-a5bf-564999839210">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e4855453-4b46-45ab-a721-8c4addc521f2" testId="b169db62-0f40-59f8-bd77-eb111f5c51ac" testName="FlagOffRejectsChatOnlyModelWithNoCapture" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7539246" startTime="2026-12-26T07:45:17.5441530+00:00" endTime="2026-12-26T07:45:18.2980776+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e4855453-4b46-45ab-a721-8c4addc521f2">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a84572bf-3ce4-4d17-9d84-fb828ebcc038" testId="861fb430-d8e1-3baf-8316-74bb09bcb66d" testName="StoreAbsentReturns400WithStoreParamAndNoCapture" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7538966" startTime="2026-12-26T07:45:17.5441929+00:00" endTime="2026-12-26T07:45:18.2980895+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a84572bf-3ce4-4d17-9d84-fb828ebcc038">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7eeb2e24-5846-4aa7-acaf-c6bfb5c932a5" testId="f504bbf4-0d85-c03b-c334-bbdc413db811" testName="BridgeFallbackToDifferentWireRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8007065" startTime="2026-12-26T07:45:17.5441493+00:00" endTime="2026-12-26T07:45:18.3448558+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7eeb2e24-5846-4aa7-acaf-c6bfb5c932a5">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e635506b-5ec0-44cb-a74f-2519928e723b" testId="304165a1-a675-0113-9b47-c5397450d9db" testName="MalformedUpstreamJsonReturns500RuntimeError" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8189444" startTime="2026-12-26T07:45:17.5426624+00:00" endTime="2026-12-26T07:45:18.3616068+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e635506b-5ec0-44cb-a74f-2519928e723b">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9b7c4c3e-ea15-4361-ac13-0f7890696fe5" testId="cfee4d11-6f8d-98f1-674a-aa387074ee67" testName="BridgeStreamClientAbortCancelsUpstreamWithoutSynthesizedFrames" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8190919" startTime="2026-12-26T07:45:17.5425930+00:00" endTime="2026-12-26T07:45:18.3616849+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9b7c4c3e-ea15-4361-ac13-0f7890696fe5">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9ebe7617-b6b0-4e16-aea4-745dbfeb915e" testId="18c6673b-e94a-fe16-a311-8b4df67eb316" testName="BridgeFallbackToSameWireChatTargetSucceeds" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8273416" startTime="2026-12-26T07:45:17.5442260+00:00" endTime="2026-12-26T07:45:18.3715676+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9ebe7617-b6b0-4e16-aea4-745dbfeb915e">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="edee55a3-34cf-4db2-ba21-ca8cdf93be96" testId="44806b0d-63ef-fae7-8085-d4d4ee80f2c3" testName="ToolBridgeAnswersWithResponsesAndCapturedChatBody" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8336167" startTime="2026-12-26T07:45:17.5426370+00:00" endTime="2026-12-26T07:45:18.3762537+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="edee55a3-34cf-4db2-ba21-ca8cdf93be96">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="841fa019-c5c9-464d-8f8e-7bb214966724" testId="8d5fb9df-4ec0-9a6c-0bc0-9e1cfd12db3c" testName="UpstreamErrorFrameBecomesErrorAndFailedFrames" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8379967" startTime="2026-12-26T07:45:17.5426780+00:00" endTime="2026-12-26T07:45:18.3806747+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="841fa019-c5c9-464d-8f8e-7bb214966724">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="02a25987-09a8-44ed-a009-e3f65360bd37" testId="8e8eec82-accf-3d87-430b-c8f6f91cf087" testName="MinimalBridgeAnswersWithResponsesAndCapturedChatBody" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8379895" startTime="2026-12-26T07:45:17.5440422+00:00" endTime="2026-12-26T07:45:18.3820317+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="02a25987-09a8-44ed-a009-e3f65360bd37">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="65f8b1c4-387e-414b-8414-2b0eb3eb5769" testId="cf23aa04-2e3a-d1d4-f51b-9340e1ad231e" testName="StreamBridgeAnswersWithResponsesEvents" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8549199" startTime="2026-12-26T07:45:17.5425639+00:00" endTime="2026-12-26T07:45:18.3974838+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="65f8b1c4-387e-414b-8414-2b0eb3eb5769">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="InputTokensStays400WithFlagOn" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="1978aaab-76c7-5573-fd20-9dd173ec892c">
+      <Execution id="df5aa9b1-1ba8-4e02-862d-881ee1c0c96b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="InputTokensStays400WithFlagOn" />
+    </UnitTest>
+    <UnitTest name="StoreTrueReturns400WithStoreParamAndNoCapture" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="e8bc3188-d61b-74d9-400b-838cc9456bfa">
+      <Execution id="be549ece-901b-4c34-a5bf-564999839210" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="StoreTrueReturns400WithStoreParamAndNoCapture" />
+    </UnitTest>
+    <UnitTest name="FlagOffRejectsChatOnlyModelWithNoCapture" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="b169db62-0f40-59f8-bd77-eb111f5c51ac">
+      <Execution id="e4855453-4b46-45ab-a721-8c4addc521f2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="FlagOffRejectsChatOnlyModelWithNoCapture" />
+    </UnitTest>
+    <UnitTest name="StoreAbsentReturns400WithStoreParamAndNoCapture" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="861fb430-d8e1-3baf-8316-74bb09bcb66d">
+      <Execution id="a84572bf-3ce4-4d17-9d84-fb828ebcc038" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="StoreAbsentReturns400WithStoreParamAndNoCapture" />
+    </UnitTest>
+    <UnitTest name="BridgeFallbackToDifferentWireRejected" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="f504bbf4-0d85-c03b-c334-bbdc413db811">
+      <Execution id="7eeb2e24-5846-4aa7-acaf-c6bfb5c932a5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="BridgeFallbackToDifferentWireRejected" />
+    </UnitTest>
+    <UnitTest name="MalformedUpstreamJsonReturns500RuntimeError" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="304165a1-a675-0113-9b47-c5397450d9db">
+      <Execution id="e635506b-5ec0-44cb-a74f-2519928e723b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="MalformedUpstreamJsonReturns500RuntimeError" />
+    </UnitTest>
+    <UnitTest name="BridgeStreamClientAbortCancelsUpstreamWithoutSynthesizedFrames" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="cfee4d11-6f8d-98f1-674a-aa387074ee67">
+      <Execution id="9b7c4c3e-ea15-4361-ac13-0f7890696fe5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="BridgeStreamClientAbortCancelsUpstreamWithoutSynthesizedFrames" />
+    </UnitTest>
+    <UnitTest name="BridgeFallbackToSameWireChatTargetSucceeds" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="18c6673b-e94a-fe16-a311-8b4df67eb316">
+      <Execution id="9ebe7617-b6b0-4e16-aea4-745dbfeb915e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="BridgeFallbackToSameWireChatTargetSucceeds" />
+    </UnitTest>
+    <UnitTest name="ToolBridgeAnswersWithResponsesAndCapturedChatBody" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="44806b0d-63ef-fae7-8085-d4d4ee80f2c3">
+      <Execution id="edee55a3-34cf-4db2-ba21-ca8cdf93be96" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="ToolBridgeAnswersWithResponsesAndCapturedChatBody" />
+    </UnitTest>
+    <UnitTest name="UpstreamErrorFrameBecomesErrorAndFailedFrames" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="8d5fb9df-4ec0-9a6c-0bc0-9e1cfd12db3c">
+      <Execution id="841fa019-c5c9-464d-8f8e-7bb214966724" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="UpstreamErrorFrameBecomesErrorAndFailedFrames" />
+    </UnitTest>
+    <UnitTest name="MinimalBridgeAnswersWithResponsesAndCapturedChatBody" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="8e8eec82-accf-3d87-430b-c8f6f91cf087">
+      <Execution id="02a25987-09a8-44ed-a009-e3f65360bd37" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="MinimalBridgeAnswersWithResponsesAndCapturedChatBody" />
+    </UnitTest>
+    <UnitTest name="StreamBridgeAnswersWithResponsesEvents" storage="q:\repos\ghcp-wt\g0010a\tests\ghcp.hosttests\bin\debug\net11.0\ghcp.hosttests.dll" id="cf23aa04-2e3a-d1d4-f51b-9340e1ad231e">
+      <Execution id="65f8b1c4-387e-414b-8414-2b0eb3eb5769" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0010a\tests\Ghcp.HostTests\bin\Debug\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesChatBridgeParityTests" name="StreamBridgeAnswersWithResponsesEvents" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="1978aaab-76c7-5573-fd20-9dd173ec892c" executionId="df5aa9b1-1ba8-4e02-862d-881ee1c0c96b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e8bc3188-d61b-74d9-400b-838cc9456bfa" executionId="be549ece-901b-4c34-a5bf-564999839210" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b169db62-0f40-59f8-bd77-eb111f5c51ac" executionId="e4855453-4b46-45ab-a721-8c4addc521f2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="861fb430-d8e1-3baf-8316-74bb09bcb66d" executionId="a84572bf-3ce4-4d17-9d84-fb828ebcc038" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f504bbf4-0d85-c03b-c334-bbdc413db811" executionId="7eeb2e24-5846-4aa7-acaf-c6bfb5c932a5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="304165a1-a675-0113-9b47-c5397450d9db" executionId="e635506b-5ec0-44cb-a74f-2519928e723b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cfee4d11-6f8d-98f1-674a-aa387074ee67" executionId="9b7c4c3e-ea15-4361-ac13-0f7890696fe5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="18c6673b-e94a-fe16-a311-8b4df67eb316" executionId="9ebe7617-b6b0-4e16-aea4-745dbfeb915e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="44806b0d-63ef-fae7-8085-d4d4ee80f2c3" executionId="edee55a3-34cf-4db2-ba21-ca8cdf93be96" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8d5fb9df-4ec0-9a6c-0bc0-9e1cfd12db3c" executionId="841fa019-c5c9-464d-8f8e-7bb214966724" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8e8eec82-accf-3d87-430b-c8f6f91cf087" executionId="02a25987-09a8-44ed-a009-e3f65360bd37" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cf23aa04-2e3a-d1d4-f51b-9340e1ad231e" executionId="65f8b1c4-387e-414b-8414-2b0eb3eb5769" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="12" executed="12" passed="12" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>
