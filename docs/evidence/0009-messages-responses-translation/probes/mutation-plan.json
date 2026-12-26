@@ -1,0 +1,56 @@
+[
+  {
+    "area": "Mapping cell (C)",
+    "entry": "status:\"completed\" omitted from the encoded function_call (CopilotResponsesRequestEncoder)",
+    "id": "m001",
+    "result": "caught"
+  },
+  {
+    "area": "Mapping cell (C)",
+    "entry": "the encoder strips phase itself instead of leaving it to op 8",
+    "id": "m002",
+    "result": "caught"
+  },
+  {
+    "area": "Unsupported row (C)",
+    "entry": "the StopSequences rejection removed from the encoder",
+    "id": "m003",
+    "result": "caught"
+  },
+  {
+    "area": "Carrier round trip (A)",
+    "entry": "ConversationOpaqueCarrierCodec.Decode splits reasoning at the first @",
+    "id": "m004",
+    "result": "caught"
+  },
+  {
+    "area": "Structured routing (F)",
+    "entry": "text.format.description dropped by the encoder",
+    "id": "m005",
+    "result": "caught"
+  },
+  {
+    "area": "Whitespace guard (E)",
+    "entry": "MaxStructuralWhitespace 20 -> 21",
+    "id": "m006",
+    "result": "caught"
+  },
+  {
+    "area": "Usage mapping (G)",
+    "entry": "cached_tokens no longer subtracted from input_tokens",
+    "id": "m007",
+    "result": "caught"
+  },
+  {
+    "area": "Stream terminal (D)",
+    "entry": "the EOF StreamFailed removed from the decoder",
+    "id": "m008",
+    "result": "caught"
+  },
+  {
+    "area": "Adapter count (B)",
+    "entry": "the CopilotResponsesWire pair removed from SourceRules.expected",
+    "id": "m009",
+    "result": "caught"
+  }
+]

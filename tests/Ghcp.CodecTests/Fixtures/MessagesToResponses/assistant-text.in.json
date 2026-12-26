@@ -1,0 +1,18 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    },
+    {
+      "role": "assistant",
+      "content": "Fixture reply."
+    },
+    {
+      "role": "user",
+      "content": "again"
+    }
+  ]
+}

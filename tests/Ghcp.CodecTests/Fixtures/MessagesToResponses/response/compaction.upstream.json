@@ -1,0 +1,17 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "completed",
+  "output": [
+    {
+      "type": "compaction",
+      "id": "cmp_1",
+      "encrypted_content": "cenc"
+    }
+  ],
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5
+  }
+}

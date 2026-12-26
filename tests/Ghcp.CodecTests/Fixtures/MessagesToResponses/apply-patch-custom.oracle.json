@@ -1,0 +1,33 @@
+{
+  "model": "mock-responses-only",
+  "input": [
+    {
+      "type": "message",
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "instructions": null,
+  "max_output_tokens": 32,
+  "tools": [
+    {
+      "type": "function",
+      "name": "apply_patch",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Patch files."
+    }
+  ],
+  "tool_choice": "auto",
+  "metadata": null,
+  "safety_identifier": null,
+  "prompt_cache_key": null,
+  "store": false,
+  "parallel_tool_calls": true
+}

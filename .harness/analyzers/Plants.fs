@@ -56,8 +56,10 @@ module Plants =
                 [| interfaces
                    adapter "OpenAi" "OpenAiChatProtocol" "IInboundConversationAdapter"
                    adapter "Anthropic" "AnthropicMessagesProtocol" "IInboundConversationAdapter"
+                   adapter "Responses" "OpenAiResponsesProtocol" "IInboundConversationAdapter"
                    adapter "Chat" "CopilotChatWire" "IOutboundConversationWire"
-                   adapter "Messages" "CopilotMessagesWire" "IOutboundConversationWire" |]
+                   adapter "Messages" "CopilotMessagesWire" "IOutboundConversationWire"
+                   adapter "ResponsesWire" "CopilotResponsesWire" "IOutboundConversationWire" |]
             let duplicate = adapter "Duplicate" "CopilotChatWire" "IOutboundConversationWire"
             let repeated = scan "adapter-count" (Array.append adapterTrees [| duplicate |]) |> matches "adapter-count"
             let clean = scan "adapter-count" adapterTrees |> no "adapter-count"

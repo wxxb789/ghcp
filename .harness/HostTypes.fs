@@ -21,6 +21,29 @@ type HostIdentity =
       Sdk: string
       RuntimeDir: string }
 
+/// Memory the analyzer child had reached when it answered a request, measured inside the child.
+type AnalyzerRequestMemory =
+    { Label: string
+      WallMs: int64
+      PeakWorkingSetBytes: int64
+      PeakPrivateBytes: int64 }
+
+/// High-water memory a long-lived analyzer child reached while serving one scan root.
+type AnalyzerServerMemory =
+    { Root: string
+      Requests: AnalyzerRequestMemory list
+      PeakWorkingSetBytes: int64
+      PeakPrivateBytes: int64 }
+
+/// The regression verdict over every analyzer child an invocation started.
+type AnalyzerMemoryVerdict =
+    { PeakWorkingSetBytes: int64
+      PeakPrivateBytes: int64
+      BudgetBytes: int64
+      Servers: int
+      Requests: int
+      Ok: bool }
+
 module HostJson =
 
     let writeFinding (writer: Utf8JsonWriter) (rule: string) (path: string) (line: int) (message: string) =

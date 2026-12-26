@@ -4,24 +4,8 @@
   "bunVersion": "1.4.5",
   "files": [
     {
-      "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.request.json",
-      "sha256": "c37a94cc733c6cb5b8b865308b7e79d85ea7fcf77b0b175842dbdf67072a9d3a"
-    },
-    {
-      "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.upstream.json",
-      "sha256": "9a2a3a76a73daa72c1dd2578d5c908f06fb4e4e8ce6401edeb7c2547380ce2af"
-    },
-    {
-      "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.oracle.json",
-      "sha256": "6aeda895ebc3b21c9d64123fe12572fdf3c616404b3465f941c2505056f62d4d"
-    },
-    {
-      "path": "tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.expected.json",
-      "sha256": "5c906d36c4cd25fce56a011ca6d7ec0cb93553d3d7b1cdc1738f4b9d56e66f66"
-    },
-    {
       "path": "tests/Ghcp.CodecTests/Fixtures/WireSelection/messages.oracle.json",
-      "sha256": "985e8aaa944831680d9e7522bac318de305ccc6642b21a747d69390b9e6b62e0"
+      "sha256": "4d3b632e8f121861e102bcac4cbd8b6c702c0b0be22035a4610213e4ec7d339b"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/WireSelection/chat.oracle.json",

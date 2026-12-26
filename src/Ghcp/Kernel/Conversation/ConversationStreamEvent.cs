@@ -46,6 +46,8 @@ public readonly struct ConversationStreamEvent
 
     public ConversationText? StopSequence => Kind == ConversationStreamEventKind.ResponseCompleted ? _firstText : null;
 
+    public ConversationText? Signature => Kind == ConversationStreamEventKind.SignatureDelta ? _firstText : null;
+
     public ConversationText Text => Kind is ConversationStreamEventKind.TextDelta or ConversationStreamEventKind.ReasoningDelta
         or ConversationStreamEventKind.ToolArgumentsDelta ? _firstText.GetValueOrDefault() : default;
 
@@ -65,6 +67,8 @@ public readonly struct ConversationStreamEvent
     public readonly record struct TextDeltaEvent(int Index, ConversationText Text);
 
     public readonly record struct ReasoningDeltaEvent(int Index, ConversationText Text);
+
+    public readonly record struct SignatureDeltaEvent(int Index, ConversationText Signature);
 
     public readonly record struct ToolArgumentsDeltaEvent(int Index, ConversationText Text);
 
@@ -92,6 +96,9 @@ public readonly struct ConversationStreamEvent
 
     public static implicit operator ConversationStreamEvent(ReasoningDeltaEvent value) =>
         new(ConversationStreamEventKind.ReasoningDelta, value.Index, firstText: value.Text);
+
+    public static implicit operator ConversationStreamEvent(SignatureDeltaEvent value) =>
+        new(ConversationStreamEventKind.SignatureDelta, value.Index, firstText: value.Signature);
 
     public static implicit operator ConversationStreamEvent(ToolArgumentsDeltaEvent value) =>
         new(ConversationStreamEventKind.ToolArgumentsDelta, value.Index, firstText: value.Text);

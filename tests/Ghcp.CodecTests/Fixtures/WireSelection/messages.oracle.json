@@ -997,26 +997,8 @@
         "output_tokens": 0
       }
     },
-    "deltas": [
-      {
-        "id": "messages-responses-pending",
-        "patch": [
-          {
-            "op": "replace",
-            "path": "",
-            "value": {
-              "type": "error",
-              "error": {
-                "message": "Messages for this model are not supported until the Responses path exists (Goal 0009).",
-                "type": "invalid_request_error",
-                "param": "model"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "expectedStatus": 400
+    "deltas": [],
+    "expectedStatus": 200
   },
   {
     "name": "native-description-falls-through",
@@ -1219,26 +1201,8 @@
         "output_tokens": 0
       }
     },
-    "deltas": [
-      {
-        "id": "messages-responses-pending",
-        "patch": [
-          {
-            "op": "replace",
-            "path": "",
-            "value": {
-              "type": "error",
-              "error": {
-                "message": "Messages for this model are not supported until the Responses path exists (Goal 0009).",
-                "type": "invalid_request_error",
-                "param": "model"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "expectedStatus": 400
+    "deltas": [],
+    "expectedStatus": 200
   },
   {
     "name": "native-only-strict-format-400",
@@ -1831,26 +1795,8 @@
         "output_tokens": 0
       }
     },
-    "deltas": [
-      {
-        "id": "messages-responses-pending",
-        "patch": [
-          {
-            "op": "replace",
-            "path": "",
-            "value": {
-              "type": "error",
-              "error": {
-                "message": "Messages for this model are not supported until the Responses path exists (Goal 0009).",
-                "type": "invalid_request_error",
-                "param": "model"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "expectedStatus": 400
+    "deltas": [],
+    "expectedStatus": 200
   },
   {
     "name": "chat-and-responses",
@@ -2044,26 +1990,8 @@
         "output_tokens": 0
       }
     },
-    "deltas": [
-      {
-        "id": "messages-responses-pending",
-        "patch": [
-          {
-            "op": "replace",
-            "path": "",
-            "value": {
-              "type": "error",
-              "error": {
-                "message": "Messages for this model are not supported until the Responses path exists (Goal 0009).",
-                "type": "invalid_request_error",
-                "param": "model"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "expectedStatus": 400
+    "deltas": [],
+    "expectedStatus": 200
   },
   {
     "name": "responses-with-format",
@@ -2265,26 +2193,8 @@
         "output_tokens": 0
       }
     },
-    "deltas": [
-      {
-        "id": "messages-responses-pending",
-        "patch": [
-          {
-            "op": "replace",
-            "path": "",
-            "value": {
-              "type": "error",
-              "error": {
-                "message": "Messages for this model are not supported until the Responses path exists (Goal 0009).",
-                "type": "invalid_request_error",
-                "param": "model"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "expectedStatus": 400
+    "deltas": [],
+    "expectedStatus": 200
   },
   {
     "name": "normalized-responses-model",
@@ -2478,26 +2388,8 @@
         "output_tokens": 0
       }
     },
-    "deltas": [
-      {
-        "id": "messages-responses-pending",
-        "patch": [
-          {
-            "op": "replace",
-            "path": "",
-            "value": {
-              "type": "error",
-              "error": {
-                "message": "Messages for this model are not supported until the Responses path exists (Goal 0009).",
-                "type": "invalid_request_error",
-                "param": "model"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "expectedStatus": 400
+    "deltas": [],
+    "expectedStatus": 200
   },
   {
     "name": "chat-only",
@@ -4079,26 +3971,8 @@
         "output_tokens": 0
       }
     },
-    "deltas": [
-      {
-        "id": "messages-responses-pending",
-        "patch": [
-          {
-            "op": "replace",
-            "path": "",
-            "value": {
-              "type": "error",
-              "error": {
-                "message": "Messages for this model are not supported until the Responses path exists (Goal 0009).",
-                "type": "invalid_request_error",
-                "param": "model"
-              }
-            }
-          }
-        ]
-      }
-    ],
-    "expectedStatus": 400
+    "deltas": [],
+    "expectedStatus": 200
   },
   {
     "name": "output-config-removal-quirk",

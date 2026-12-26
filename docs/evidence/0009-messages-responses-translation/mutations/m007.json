@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "e3b69ccfffbb4fbd80e3a344da48fe88ea3a2fce",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --output detailed -- --treenode-filter \"/*/*/ResponsesUsage*/*\" --report-trx --report-trx-filename m007.red.trx --results-directory docs/evidence/0009-messages-responses-translation/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesResponseDecoder.cs",
+    "line": 525,
+    "old": "            InputTokens: input - (cached ?? 0),",
+    "new": "            InputTokens: input,"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesResponseDecoder.cs",
+    "line": 525
+  }
+}

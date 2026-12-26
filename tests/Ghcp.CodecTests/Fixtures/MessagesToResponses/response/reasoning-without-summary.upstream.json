@@ -1,0 +1,16 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "completed",
+  "output": [
+    {
+      "type": "reasoning",
+      "id": "rs_2"
+    }
+  ],
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5
+  }
+}

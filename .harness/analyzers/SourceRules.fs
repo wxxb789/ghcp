@@ -342,7 +342,9 @@ module SourceRules =
 
         let expected =
             [| "IInboundConversationAdapter", "OpenAiChatProtocol"; "IInboundConversationAdapter", "AnthropicMessagesProtocol"
-               "IOutboundConversationWire", "CopilotChatWire"; "IOutboundConversationWire", "CopilotMessagesWire" |]
+               "IInboundConversationAdapter", "OpenAiResponsesProtocol"
+               "IOutboundConversationWire", "CopilotChatWire"; "IOutboundConversationWire", "CopilotMessagesWire"
+               "IOutboundConversationWire", "CopilotResponsesWire" |]
         [| yield! bindings
            for (contract, slice) as key in expected do
                let actual = match instances.TryGetValue key with true, types -> types.Count | _ -> 0

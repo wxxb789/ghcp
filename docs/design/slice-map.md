@@ -110,7 +110,8 @@ src/Ghcp/
     # --- generative HTTP endpoints (thin: map -> GenerativePipeline) ---
     ChatCompletions/  Messages/  MessagesCountTokens/  Responses/  ResponsesResources/  ResponsesEmulator/
     # --- generative pipeline (one implementation for all three generative routes) ---
-    GenerativePipeline/                GenerativePipelineRunner PatchOutcome, owns the request lease for all tiers
+    GenerativePipeline/                GenerativePipelineRunner PatchOutcome, owns the request lease for all tiers;
+                                       0009 also runs the translated Messages -> Responses branch here
                                        OverloadFallbackEligibility OverloadFallbackModelDisclosure
     WireSelection/                     WireSelector WireSelection PassthroughDecision CopilotFidelityTable
                                        SemanticFieldList IgnoredFieldList

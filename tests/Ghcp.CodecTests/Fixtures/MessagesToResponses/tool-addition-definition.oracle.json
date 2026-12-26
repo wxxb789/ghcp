@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "body": {
+    "type": "error",
+    "error": {
+      "message": "A mid-conversation tool definition cannot be translated; declare the tool in `tools` instead.",
+      "type": "translation_error",
+      "code": "unsupported_tool_addition_definition"
+    }
+  }
+}

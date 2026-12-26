@@ -1,0 +1,12 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "completed",
+  "output": [],
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5
+  },
+  "output_text": "Fallback."
+}

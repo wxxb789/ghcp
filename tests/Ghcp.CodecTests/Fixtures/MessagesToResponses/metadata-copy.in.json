@@ -1,0 +1,14 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "metadata": {
+    "user_id": "plain-fixture",
+    "fixture_key": "kept"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

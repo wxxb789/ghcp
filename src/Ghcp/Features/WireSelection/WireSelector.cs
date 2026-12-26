@@ -10,9 +10,6 @@ public static class WireSelector
     private const string ImageOnlyMessage =
         "This model only supports Images. Use /v1/images/generations or /v1/images/edits.";
 
-    private const string ResponsesPendingMessage =
-        "Messages for this model are not supported until the Responses path exists (Goal 0009).";
-
     public static WireSelection Select(ClientProtocol clientProtocol, RequestFacts facts, ModelProfile profile)
     {
         if (clientProtocol == ClientProtocol.OpenAiResponses)
@@ -46,8 +43,7 @@ public static class WireSelector
         if (profile.ResolutionReason != ModelResolutionReason.Family && profile.SupportsEndpoint("/responses"))
         {
             return new WireSelection(
-                new PassthroughDecision(PassthroughTier.Translated, clientProtocol, UpstreamWire.CopilotResponses),
-                new ProxyError(ProxyErrorKind.InvalidRequest, 400, ResponsesPendingMessage, "model"));
+                new PassthroughDecision(PassthroughTier.Translated, clientProtocol, UpstreamWire.CopilotResponses));
         }
 
         return new WireSelection(

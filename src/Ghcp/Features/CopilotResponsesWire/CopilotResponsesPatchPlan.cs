@@ -207,6 +207,84 @@ public sealed class CopilotResponsesPatchPlan
             effects);
     }
 
+    /// <summary>
+    /// The translated Messages -&gt; Responses cell. The encoder already wrote the translator's shape
+    /// and clamped the reasoning effort, so only the shaping the reference's
+    /// <c>shapeResponsesUpstreamPayload</c> applies to every Responses dispatch runs here: op 8
+    /// (phase strip), op 9 (default reasoning parameter filter), op 10 (output-token floor) and
+    /// op 11 (<c>stream:null</c> removal). The passthrough-only ops 0-7 and the passthrough effort
+    /// clamp (op 12) never run.
+    /// </summary>
+    public static CopilotResponsesPatchPlan BuildTranslated(
+        CopilotResponsesTranslatedFacts facts,
+        ModelProfile profile,
+        CopilotRequestContext clientContext)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        ArgumentNullException.ThrowIfNull(profile);
+        ArgumentNullException.ThrowIfNull(clientContext);
+
+        var ops = new List<JsonRewriteOp>(8);
+        var effects = new List<string>();
+        void AddEffect(string effect)
+        {
+            if (!effects.Contains(effect))
+            {
+                effects.Add(effect);
+            }
+        }
+
+        // Op 8: phase strip on input messages (no type or type:message).
+        ops.Add(JsonRewriteOp.RemoveAtPath("input[*].phase", JsonPatchPredicate.ResponsesMessagePhase));
+        if (facts.PhaseCount > 0)
+        {
+            AddEffect($"responses.phase_filtered:{facts.PhaseCount}");
+        }
+
+        // Op 9: default reasoning parameter filter. Presence is key presence: the encoder writes
+        // temperature/top_p as null, and the reference deletes on `key in payload`.
+        if (profile.IsReasoningModel)
+        {
+            int filtered = 0;
+            if (facts.TemperaturePresent)
+            {
+                ops.Add(JsonRewriteOp.RemoveAtPath("temperature"));
+                filtered++;
+            }
+
+            if (facts.TopPPresent)
+            {
+                ops.Add(JsonRewriteOp.RemoveAtPath("top_p"));
+                filtered++;
+            }
+
+            if (filtered > 0)
+            {
+                AddEffect($"responses.parameter_filter:{filtered}");
+            }
+        }
+
+        // Op 10: max_output_tokens floor.
+        ops.Add(ClampOutputTokens);
+        if (facts.MaxOutputTokens is { } requestedTokens && requestedTokens < 16)
+        {
+            AddEffect("responses.output_tokens_raised");
+        }
+
+        // Op 11: stream:null removal (M365 rejects null).
+        if (facts.StreamNull)
+        {
+            ops.Add(JsonRewriteOp.RemoveAtPath("stream"));
+        }
+
+        CopilotRequestContext normalizedContext = SubagentMarker.Apply(clientContext, facts.Marker);
+        Dictionary<string, string> headers = InitiatorResolution.BuildResponsesHeaders(
+            normalizedContext,
+            facts.HasAgentInitiator,
+            facts.Vision);
+        return new CopilotResponsesPatchPlan(ops, headers, effects);
+    }
+
     private static void AddLegacyOps(
         OpenAiResponsesRequestFacts facts,
         List<JsonRewriteOp> ops,
@@ -284,7 +362,7 @@ public sealed class CopilotResponsesPatchPlan
         ops.Add(JsonRewriteOp.RemoveArrayElementsWhere("input", JsonPatchPredicate.SubagentMarkerEmptied));
     }
 
-    private static bool ClampEffort(string effort, ModelProfile profile, out string? clamped)
+    internal static bool ClampEffort(string effort, ModelProfile profile, out string? clamped)
     {
         clamped = null;
         IReadOnlyList<string> advertised = profile.ReasoningEffort;

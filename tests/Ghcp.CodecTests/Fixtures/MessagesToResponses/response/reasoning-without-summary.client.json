@@ -1,0 +1,19 @@
+{
+  "id": "resp_fixture",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "Thinking...",
+      "signature": "@rs_2"
+    }
+  ],
+  "model": "mock-responses-only",
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5
+  }
+}

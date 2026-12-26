@@ -7,4 +7,5 @@ public enum ConversationUnsupportedFeature
     ServiceTier,
     BuiltinTool,
     InlineToolDefinition,
+    StopSequences,
 }

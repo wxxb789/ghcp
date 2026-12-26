@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.Json;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsJson;
@@ -277,24 +276,19 @@ public static partial class CopilotChatRequestEncoder
                 return;
             case ConversationPart.DocumentPart document:
                 effects.Add("lossy_document_flattened");
-                flattened = FormatDocument(document, inToolResult);
+                flattened = ConversationFlattening.FormatDocument(document, inToolResult);
                 break;
             case ConversationPart.SearchResultPart search:
                 effects.Add("lossy_search_result_flattened");
-                flattened = FormatSearchResult(search);
+                flattened = ConversationFlattening.FormatSearchResult(search);
                 break;
             case ConversationPart.ToolReferencePart reference:
                 effects.Add("lossy_tool_reference_flattened");
-                flattened = $"[tool reference: {reference.Name.Decode()}]";
+                flattened = ConversationFlattening.ToolReference(reference);
                 break;
             case ConversationPart.ToolRemovalPart removal:
                 effects.Add("lossy_system_tool_removal_flattened");
-                string? server = removal.ServerName?.Decode();
-                string name = removal.Name.Decode();
-                string label = string.IsNullOrEmpty(server)
-                    ? (name.Length == 0 ? "unknown tool" : name)
-                    : (name.Length == 0 ? server : $"{server}/{name}");
-                flattened = $"[tool removed: {label}]";
+                flattened = ConversationFlattening.ToolRemoval(removal);
                 break;
             default:
                 throw new NotSupportedException("The conversation part has no Chat text representation.");
@@ -303,41 +297,6 @@ public static partial class CopilotChatRequestEncoder
         JsJsonWriter.WriteString(writer, flattened);
     }
 
-    private static string FormatDocument(ConversationPart.DocumentPart document, bool inToolResult)
-    {
-        if (!inToolResult)
-        {
-            return $"[document attachment omitted: {document.SourceType.Decode()}]";
-        }
-
-        if (document.Text is { } content)
-        {
-            string value = TrimJs(content.Decode());
-            return value.Length == 0 ? "[document]" : "[document]\n" + value;
-        }
-
-        return document.Reference is { } reference ? $"[document: {reference.Decode()}]" : "[document]";
-    }
-
-    private static string FormatSearchResult(ConversationPart.SearchResultPart search)
-    {
-        var text = new StringBuilder("[search result]\nTitle: ");
-        text.Append(search.Title.Decode()).Append("\nSource: ").Append(search.Source.Decode());
-        string separator = "\nContent:\n";
-        foreach (ConversationText content in search.Content)
-        {
-            string part = TrimJs(content.Decode());
-            if (part.Length != 0)
-            {
-                text.Append(separator).Append(part);
-                separator = "\n";
-            }
-        }
-
-        return text.ToString();
-    }
-
-    private static string TrimJs(string value) => SubagentMarkerText.TrimStartJs(SubagentMarkerText.TrimEndJs(value));
 
     private static void WriteToolCalls(Utf8JsonWriter writer, ReadOnlySpan<ConversationPart> parts)
     {

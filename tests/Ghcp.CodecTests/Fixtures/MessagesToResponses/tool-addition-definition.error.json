@@ -1,0 +1,6 @@
+{
+  "status": 400,
+  "type": "translation_error",
+  "code": "unsupported_tool_addition_definition",
+  "param": null
+}

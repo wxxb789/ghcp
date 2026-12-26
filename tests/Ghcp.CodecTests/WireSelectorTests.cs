@@ -53,9 +53,6 @@ public sealed class WireSelectorTests
                 case "messages-family-native":
                     oraclePath = "/v1/messages";
                     break;
-                case "messages-responses-pending":
-                    expected = delta.GetProperty("patch")[0].GetProperty("value");
-                    break;
             }
         }
 
@@ -287,13 +284,13 @@ public sealed class WireSelectorTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task FormatOnResponsesOnlyModelIsRejectedPending(CancellationToken ct)
+    public async Task FormatOnResponsesOnlyModelSelectsTheTranslatedResponsesCell(CancellationToken ct)
     {
         var facts = new RequestFacts { OutputConfigFormat = OutputConfigFormatState.Present };
         WireSelection decision = DecideMessages(facts, MessagesModel(["/responses"], structuredOutputs: false));
         await Assert.That(decision.Decision.Tier).IsEqualTo(PassthroughTier.Translated);
-        await Assert.That(decision.Rejection!.HttpStatus).IsEqualTo(400);
-        await Assert.That(decision.Rejection.Param).IsEqualTo("model");
+        await Assert.That(decision.Decision.Wire).IsEqualTo(UpstreamWire.CopilotResponses);
+        await Assert.That(decision.Rejection).IsNull();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
@@ -310,14 +307,13 @@ public sealed class WireSelectorTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task ModelWithResponsesEndpointIsPendingEvenWithFormat(CancellationToken ct)
+    public async Task ModelWithResponsesEndpointSelectsResponsesEvenWithFormat(CancellationToken ct)
     {
         var facts = new RequestFacts { OutputConfigFormat = OutputConfigFormatState.Present };
         WireSelection decision = DecideMessages(facts, MessagesModel(["/v1/messages", "/responses"], structuredOutputs: false));
         await Assert.That(decision.Decision.Tier).IsEqualTo(PassthroughTier.Translated);
-        await Assert.That(decision.Rejection!.HttpStatus).IsEqualTo(400);
-        await Assert.That(decision.Rejection.Param).IsEqualTo("model");
-        await Assert.That(decision.Rejection.Message).IsEqualTo("Messages for this model are not supported until the Responses path exists (Goal 0009).");
+        await Assert.That(decision.Decision.Wire).IsEqualTo(UpstreamWire.CopilotResponses);
+        await Assert.That(decision.Rejection).IsNull();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
@@ -351,8 +347,8 @@ public sealed class WireSelectorTests
     }
     [Test, Arguments("/chat/completions", ModelResolutionReason.Family, UpstreamWire.CopilotChat, false),
      Arguments("/responses", ModelResolutionReason.Family, UpstreamWire.CopilotChat, false),
-     Arguments("/responses", ModelResolutionReason.Normalized, UpstreamWire.CopilotResponses, true),
-     Arguments("/responses", ModelResolutionReason.Exact, UpstreamWire.CopilotResponses, true),
+     Arguments("/responses", ModelResolutionReason.Normalized, UpstreamWire.CopilotResponses, false),
+     Arguments("/responses", ModelResolutionReason.Exact, UpstreamWire.CopilotResponses, false),
      Timeout(10_000)]
     public async Task ResponsesEligibilityDependsOnTheResolution(string endpoint, ModelResolutionReason reason, UpstreamWire wire, bool rejected, CancellationToken ct)
     {

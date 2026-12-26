@@ -195,6 +195,7 @@ public static partial class AnthropicMessagesRequestDecoder
                 JsonRewriteNode message = validated[index++];
                 ConversationRole role = default;
                 ConversationPart[] parts = [];
+                bool contentIsString = false;
                 while (ReadProperty() is { } property)
                 {
                     switch (property)
@@ -209,6 +210,7 @@ public static partial class AnthropicMessagesRequestDecoder
                             };
                             break;
                         case "content":
+                            contentIsString = _reader.TokenType == JsonTokenType.String;
                             parts = ReadPartSequence(message.FindProperty("content")!, "messages[*].content[*]", stripMarkers: true);
                             break;
                         default:
@@ -219,7 +221,7 @@ public static partial class AnthropicMessagesRequestDecoder
 
                 if (parts.Length != 0)
                 {
-                    turns.Add(new ConversationTurn(role, parts));
+                    turns.Add(new ConversationTurn(role, parts) { ContentIsString = contentIsString });
                 }
             }
 

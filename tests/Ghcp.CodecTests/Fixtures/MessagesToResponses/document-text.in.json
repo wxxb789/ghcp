@@ -1,0 +1,18 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "document",
+          "source": {
+            "type": "text",
+            "data": "Fixture document text."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "model": "mock-responses-only",
+  "status": "completed",
+  "output": [
+    {
+      "type": "function_call",
+      "name": "lookup",
+      "arguments": "{\"q\":\"v\"}"
+    }
+  ],
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5
+  }
+}

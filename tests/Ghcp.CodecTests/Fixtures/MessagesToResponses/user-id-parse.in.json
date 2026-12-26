@@ -1,0 +1,13 @@
+{
+  "model": "mock-responses-only",
+  "max_tokens": 32,
+  "metadata": {
+    "user_id": "user_fixture_account_session_fixture"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

@@ -53,9 +53,10 @@ public static partial class MockEndpointMap
             await Task.Delay(TimeSpan.FromMilliseconds(options.TtfbMs), TimeProvider.System, context.RequestAborted);
         }
 
-        if (IsStreaming(requestBody))
+        if (IsStreaming(requestBody, out bool s6Model))
         {
-            await WriteSseAsync(context, scenarios.Require("S7").Response, options, gate);
+            // The translated-cell fixture model streams the reasoning-carrier scenario.
+            await WriteSseAsync(context, scenarios.Require(s6Model ? "S6" : "S7").Response, options, gate);
         }
         else
         {

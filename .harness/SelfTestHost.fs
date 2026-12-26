@@ -220,5 +220,6 @@ module SelfTestHost =
           "scan.generated-compile-inputs", [], lazy (let _, generated, detail = evaluatedInputs.Value in generated, detail)
           "scan.rid-neutral-test-inputs", [], lazy (checkRidNeutralTestInputs root)
           "scan.baseline-lower-only", [], lazy (checkLowerOnly (), "waiver output remains unchanged after growth or scan errors")
+          "scan.analyzer-memory-budget", [], lazy (AnalyzerHostMemory.selfTest ())
           "scrape.unchecked-file", [ "SCRAPE.unchecked-file" ], lazy (checkUncheckedFile root)
           "scrape.release-only-compile-input", [ "SCRAPE.unchecked-file" ], lazy (checkReleaseOnlyInput root) ]

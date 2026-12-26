@@ -1,7 +1,3 @@
-wrote tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.request.json
-wrote tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.upstream.json
-wrote tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.oracle.json
-wrote tests/Ghcp.HostTests/Fixtures/ErrorDialect/messages-responses-pending.expected.json
 wrote tests/Ghcp.CodecTests/Fixtures/WireSelection/messages.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/WireSelection/chat.oracle.json
 wrote tests/Ghcp.CodecTests/Fixtures/ModelResolution/claude-family.oracle.json

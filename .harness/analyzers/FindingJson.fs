@@ -108,6 +108,7 @@ module JsonWrite =
 
             writer.WriteEndArray()
             writeHost writer host
+            HostMemory.writeJson writer
 
             match failure with
             | Some message ->

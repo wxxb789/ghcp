@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="3b8ffc36-dacd-4480-ab7a-bbeb6f6b2cb9" name="lhan@CPC-lhan-AWGGLB 2026-12-25 04:49:45.6167629" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-25T04:49:44.66704Z" queuing="2026-12-25T04:49:44.66704Z" start="2026-12-25T04:49:44.66704Z" finish="2026-12-25T04:49:45.6176655Z" />
+  <TestSettings name="default" id="6ec5ea17-d652-45a0-88bf-6cb95008612f">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-25_04_49_45.6167629" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="dbab71e3-a163-407f-94c2-2059a61d9fc0" testId="76789e3a-98e4-03d2-01f8-cffa31e875d5" testName="ChatFallbackRejectsTheFormatWithThePinnedError" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1374006" startTime="2026-12-25T04:49:45.0209285+00:00" endTime="2026-12-25T04:49:45.1583291+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dbab71e3-a163-407f-94c2-2059a61d9fc0" />
+    <UnitTestResult executionId="ee84550d-f16e-4d6f-940c-546a9d3c70ae" testId="5ded538b-62d4-4de8-e21e-bfe13bbffb87" testName="FormatTheNativeEndpointCannotServeSelectsTheResponsesCell" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1323504" startTime="2026-12-25T04:49:45.0209781+00:00" endTime="2026-12-25T04:49:45.1533285+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ee84550d-f16e-4d6f-940c-546a9d3c70ae" />
+    <UnitTestResult executionId="5913c7f7-4e5a-473e-8ce3-0460ea0fafc1" testId="6ec4d1ce-d0aa-4114-fec3-fea64fa9bc5b" testName="MissingNameDefaultsToAnthropicOutput" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1651475" startTime="2026-12-25T04:49:45.0209838+00:00" endTime="2026-12-25T04:49:45.1861313+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5913c7f7-4e5a-473e-8ce3-0460ea0fafc1" />
+    <UnitTestResult executionId="9f6692e9-bfc3-4321-b8cd-fdcec97ecb7e" testId="20b9f7b2-8f4b-d778-af36-4e3b7680127c" testName="JsonSchemaFormatMapsToTextFormat" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1674058" startTime="2026-12-25T04:49:45.0209080+00:00" endTime="2026-12-25T04:49:45.1883138+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9f6692e9-bfc3-4321-b8cd-fdcec97ecb7e" />
+    <UnitTestResult executionId="402d1644-75bc-45e3-97c4-d98e5b1bf7c8" testId="9c3ebb4f-dccc-4708-6088-56f551b2e764" testName="DescriptionAndStrictAreCarriedOnlyWhenSent" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1673681" startTime="2026-12-25T04:49:45.0209457+00:00" endTime="2026-12-25T04:49:45.1883138+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="402d1644-75bc-45e3-97c4-d98e5b1bf7c8" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ChatFallbackRejectsTheFormatWithThePinnedError" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="76789e3a-98e4-03d2-01f8-cffa31e875d5">
+      <Execution id="dbab71e3-a163-407f-94c2-2059a61d9fc0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesStructuredOutputTests" name="ChatFallbackRejectsTheFormatWithThePinnedError" />
+    </UnitTest>
+    <UnitTest name="FormatTheNativeEndpointCannotServeSelectsTheResponsesCell" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5ded538b-62d4-4de8-e21e-bfe13bbffb87">
+      <Execution id="ee84550d-f16e-4d6f-940c-546a9d3c70ae" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesStructuredOutputTests" name="FormatTheNativeEndpointCannotServeSelectsTheResponsesCell" />
+    </UnitTest>
+    <UnitTest name="MissingNameDefaultsToAnthropicOutput" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6ec4d1ce-d0aa-4114-fec3-fea64fa9bc5b">
+      <Execution id="5913c7f7-4e5a-473e-8ce3-0460ea0fafc1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesStructuredOutputTests" name="MissingNameDefaultsToAnthropicOutput" />
+    </UnitTest>
+    <UnitTest name="JsonSchemaFormatMapsToTextFormat" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="20b9f7b2-8f4b-d778-af36-4e3b7680127c">
+      <Execution id="9f6692e9-bfc3-4321-b8cd-fdcec97ecb7e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesStructuredOutputTests" name="JsonSchemaFormatMapsToTextFormat" />
+    </UnitTest>
+    <UnitTest name="DescriptionAndStrictAreCarriedOnlyWhenSent" storage="q:\repos\ghcp-wt\g0009\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9c3ebb4f-dccc-4708-6088-56f551b2e764">
+      <Execution id="402d1644-75bc-45e3-97c4-d98e5b1bf7c8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0009\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesStructuredOutputTests" name="DescriptionAndStrictAreCarriedOnlyWhenSent" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="76789e3a-98e4-03d2-01f8-cffa31e875d5" executionId="dbab71e3-a163-407f-94c2-2059a61d9fc0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5ded538b-62d4-4de8-e21e-bfe13bbffb87" executionId="ee84550d-f16e-4d6f-940c-546a9d3c70ae" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6ec4d1ce-d0aa-4114-fec3-fea64fa9bc5b" executionId="5913c7f7-4e5a-473e-8ce3-0460ea0fafc1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="20b9f7b2-8f4b-d778-af36-4e3b7680127c" executionId="9f6692e9-bfc3-4321-b8cd-fdcec97ecb7e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9c3ebb4f-dccc-4708-6088-56f551b2e764" executionId="402d1644-75bc-45e3-97c4-d98e5b1bf7c8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="5" executed="5" passed="5" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

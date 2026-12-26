@@ -41,6 +41,11 @@ public static class AnthropicMessagesResponseEncoder
             case ConversationPart.ReasoningPart reasoning:
                 writer.WriteString("type"u8, "thinking"u8);
                 WriteText(writer, "thinking"u8, reasoning.SummaryText ?? default);
+                if (reasoning.Carrier is { } carrier)
+                {
+                    WriteText(writer, "signature"u8, ConversationOpaqueCarrierCodec.Encode(reasoning));
+                }
+
                 break;
             case ConversationPart.ToolCallPart { Kind: ConversationToolCallKind.Function } tool:
                 writer.WriteString("type"u8, "tool_use"u8);

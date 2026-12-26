@@ -238,11 +238,14 @@ module DependencyRules =
                 if not element.HasElements then
                     checkValue element
 
-    let private checkResolvedReferences (set: CompilationSet) (plan: ScanPlan) (findings: ResizeArray<RuleFinding>) =
+    let private checkResolvedReferences
+        (projects: ProjectPlan list)
+        (compilations: (ProjectPlan * CSharpCompilation) list)
+        (findings: ResizeArray<RuleFinding>)
+        =
         let report path message = findings.Add { Rule = RuleId; Path = path; Line = 0; Message = message }
         let resolvedPaths = Dictionary<string, string list>(StringComparer.Ordinal)
-        let inspected = HashSet<CSharpCompilation>()
-        for project in plan.Projects do
+        for project in projects do
             let json = project.Properties.["GhcpResolvedReferencePaths"].GetString()
             let paths =
                 match resolvedPaths.TryGetValue json with
@@ -256,7 +259,8 @@ module DependencyRules =
                     value
             for path in paths do report project.RelativePath (sprintf "prohibited resolved reference path '%s'" path)
 
-        for project, compilation, _ in set.Projects do
+        let inspected = HashSet<CSharpCompilation>()
+        for project, compilation in compilations do
             if inspected.Add compilation then
                 for reference in compilation.References do
                     match compilation.GetAssemblyOrModuleSymbol reference with
@@ -291,10 +295,24 @@ module DependencyRules =
 
             walk document.RootElement
 
-    let run (set: CompilationSet) (plan: ScanPlan) : RuleFinding list =
+    /// Plan-only inputs, read once per scan rather than once per compiled cell.
+    let runPlan (plan: ScanPlan) : RuleFinding list =
+        let findings = ResizeArray<RuleFinding>()
+        checkResolvedReferences plan.Projects ([]: (ProjectPlan * CSharpCompilation) list) findings
+
+        for file in plan.Files do
+            if file.Kind = "xml" then
+                checkXml file findings
+            elif file.Kind = "lock" then
+                checkLock file findings
+
+        findings |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule) |> Seq.toList
+
+    /// Compilation-dependent checks for one build cell.
+    let runCell (set: CompilationSet) : RuleFinding list =
         let findings = ResizeArray<RuleFinding>()
         let usesProhibitedNamespace = Dictionary<CSharpCompilation, bool>()
-        checkResolvedReferences set plan findings
+        checkResolvedReferences ([]: ProjectPlan list) [ for project, compilation, _ in set.Projects -> project, compilation ] findings
 
         for source in set.Sources do
             if source.File.Kind = "cs" then
@@ -306,11 +324,5 @@ module DependencyRules =
                         usesProhibitedNamespace.Add(source.Compilation, value)
                         value
                 checkCSharp checkBoundReferences source findings
-
-        for file in plan.Files do
-            if file.Kind = "xml" then
-                checkXml file findings
-            elif file.Kind = "lock" then
-                checkLock file findings
 
         findings |> Seq.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule) |> Seq.toList

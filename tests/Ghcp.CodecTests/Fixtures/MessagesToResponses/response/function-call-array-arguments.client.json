@@ -1,0 +1,25 @@
+{
+  "id": "resp_fixture",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "tool_use",
+      "id": "call_1",
+      "name": "lookup",
+      "input": {
+        "arguments": [
+          1,
+          2
+        ]
+      }
+    }
+  ],
+  "model": "mock-responses-only",
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5
+  }
+}
