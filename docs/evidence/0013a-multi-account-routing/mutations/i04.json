@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "dc81876eea9d7fa8d08aa320473f3cb4e0a07bea",
+  "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/MultiAccountIsolationTests/*\" --output detailed --report-trx --report-trx-filename i04.red.trx --results-directory docs/evidence/0013a-multi-account-routing/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs",
+    "line": 190,
+    "old": "        RequestRateLimiter? limiter = CreateRateLimiter(target, options);",
+    "new": "        RequestRateLimiter? limiter = firstRuntime?.Limiter ?? CreateRateLimiter(target, options);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/AccountRouting/RoutedAccountStartup.cs",
+    "line": 190
+  }
+}

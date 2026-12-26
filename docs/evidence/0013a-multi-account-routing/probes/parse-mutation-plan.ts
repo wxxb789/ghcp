@@ -57,24 +57,31 @@ function section(document: Node, heading: string): Node[] {
 }
 
 function splitEntries(cell: Node): Node[][] {
-  const inline = cell.children?.[0]?.children ?? cell.children ?? []
+  const inline = cell.children?.[0]?.type === 'paragraph' ? (cell.children[0].children ?? []) : (cell.children ?? [])
   const entries: Node[][] = []
   let current: Node[] = []
+  let depth = 0
   for (const node of inline) {
     if (node.type !== 'text') {
       current.push(node)
       continue
     }
 
-    const parts = (node.value ?? '').split(';')
-    parts.forEach((part, index) => {
-      if (index > 0) {
+    let part = ''
+    for (const character of node.value ?? '') {
+      if (character === '(') depth += 1
+      else if (character === ')' && depth > 0) depth -= 1
+
+      if (character === ';' && depth === 0) {
+        if (part.length > 0) current.push({ type: 'text', value: part })
+        part = ''
         entries.push(current)
         current = []
+      } else {
+        part += character
       }
-
-      if (part.length > 0) current.push({ type: 'text', value: part })
-    })
+    }
+    if (part.length > 0) current.push({ type: 'text', value: part })
   }
 
   entries.push(current)

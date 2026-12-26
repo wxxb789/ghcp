@@ -1,0 +1,120 @@
+[
+  {
+    "file": "generate-account-routing-oracle.ts",
+    "kind": "reference",
+    "sha256": "01ffe7a86e403a1e548b84847a16ed75f9b0ce11533ea56d81f1177f1137b338",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/lib/account-routing.ts"
+    ],
+    "calls": [
+      "Error",
+      "Object.fromEntries",
+      "compileAccountRouting",
+      "inputs.map",
+      "oracle",
+      "resolveAccountName",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "parse-count-thresholds.ts",
+    "kind": "markdown",
+    "sha256": "e0d2e9722516583d25cf7f57f96159d5eff0fabdd98dbb6ef48441bfb70e4297",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs"
+    ],
+    "calls": [
+      "Error",
+      "Number.isInteger",
+      "Number.parseInt",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "name.trim",
+      "oracle",
+      "parse",
+      "project.trim",
+      "readFileSync",
+      "rows.map",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "section.push",
+      "tablesIn",
+      "textOf",
+      "threshold.replaceAll"
+    ],
+    "inputs": [
+      "docs/evidence/0013a-multi-account-routing.md",
+      "goals/0013a-multi-account-routing.md"
+    ]
+  },
+  {
+    "file": "parse-mutation-plan.ts",
+    "kind": "markdown",
+    "sha256": "335e8e636e0ad9acfecb77b1191dae4b5be06e6e235548ec9cc51f8a9c987428",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs",
+      "node:path"
+    ],
+    "calls": [
+      "Error",
+      "Map",
+      "blocks.push",
+      "cell.trim",
+      "children.findIndex",
+      "children.slice",
+      "current.push",
+      "deriveResult",
+      "entries.filter",
+      "entries.push",
+      "entryNodes.find",
+      "existsSync",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "hasLog",
+      "heads.every",
+      "link.includes",
+      "links.push",
+      "nodes.forEach",
+      "oracle",
+      "parse",
+      "planned.map",
+      "planned.push",
+      "planned.some",
+      "readFileSync",
+      "recorded.get",
+      "recorded.has",
+      "recorded.keys",
+      "recorded.set",
+      "resolve",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "section",
+      "splitEntries",
+      "tablesIn",
+      "textOf",
+      "walk"
+    ],
+    "inputs": [
+      "docs/evidence/0013a-multi-account-routing.md",
+      "goals/0013a-multi-account-routing.md"
+    ]
+  }
+]

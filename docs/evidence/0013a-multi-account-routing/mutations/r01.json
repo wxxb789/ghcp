@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "dc81876eea9d7fa8d08aa320473f3cb4e0a07bea",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/AccountHostnameRoutingTests/*\" --output detailed --report-trx --report-trx-filename r01.red.trx --results-directory docs/evidence/0013a-multi-account-routing/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/AccountRouting/AccountRoutingCompiler.cs",
+    "line": 107,
+    "old": "        if (string.Equals(requestHostname, LoopbackDefaultHostname, StringComparison.Ordinal))",
+    "new": "        if (string.Equals(requestHostname, LoopbackDefaultHostname + \".invalid\", StringComparison.Ordinal))"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/AccountRouting/AccountRoutingCompiler.cs",
+    "line": 107
+  }
+}
