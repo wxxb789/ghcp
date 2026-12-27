@@ -1,0 +1,269 @@
+{
+  "classes": [
+    {
+      "class": "ModelReasoningEffortPolicyTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 9,
+      "composition": [
+        "enabled without config -> high",
+        "enabled configured low",
+        "enabled config keyed by other model ignored",
+        "adaptive stays medium despite config",
+        "explicit effort wins over config",
+        "disabled -> none + lossy effort",
+        "clamp configured level to advertised",
+        "clamp config above advertised max",
+        "no advertised list passes through"
+      ]
+    },
+    {
+      "class": "AcceptToolReferencePolicyTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 6,
+      "composition": [
+        "validator rejects block by default (exact message, 400)",
+        "validator accepts with true",
+        "count_tokens validator rejects/accepts by flag",
+        "Messages -> Responses flatten text + effect",
+        "Messages -> Chat flatten text + effect",
+        "native Messages keeps the raw block"
+      ]
+    },
+    {
+      "class": "ResponsesCompactionTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 8,
+      "composition": [
+        "disabled leaves input",
+        "enabled drops before latest compaction",
+        "latest of several compactions wins",
+        "index after marker-removed item",
+        "index after unresolvable item filter",
+        "compaction first -> no op/effect",
+        "no compaction -> no op",
+        "effect count and phase effect counts survivors only"
+      ]
+    },
+    {
+      "class": "ResponsesContextManagementTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 9,
+      "composition": [
+        "disabled no inject",
+        "enabled+listed injects threshold 50000 exact JSON",
+        "max_prompt_tokens floor(0.9x)",
+        "model not listed no inject",
+        "exact match (glob does not match)",
+        "existing key preserved (including null)",
+        "effect once",
+        "translated path injects too",
+        "context management runs before parameter filters and an injected key can be stripped by a user filter (both effects)"
+      ]
+    },
+    {
+      "class": "ResponsesParameterFilterPolicyTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 11,
+      "composition": [
+        "non-reasoning default no strip",
+        "reasoning default strips temperature/top_p",
+        "only present keys removed/counted",
+        "replaceDefault disables default",
+        "user glob strips params",
+        "all matching rules union",
+        "overlapping params dedupe and count once",
+        "*-codex reasoning model still strips top_p (no exemption)",
+        "order: context management then filters then output floor",
+        "translated path uses root-key presence (null temp/top_p removed, absent configured key not counted)",
+        "BuildInputTokens applies none of the policies"
+      ]
+    },
+    {
+      "class": "RequestPolicyConfigTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 10,
+      "composition": [
+        "defaults of all seven keys",
+        "acceptToolReference parse",
+        "modelReasoningEfforts valid map",
+        "invalid effort level warns/defaults",
+        "autoCompact bool",
+        "autoContext + models parse",
+        "parameterFilters parse",
+        "invalid parameterFilters shape warns/defaults",
+        "replaceDefault bool",
+        "all seven keys applied (owner 0011b, no pending warning)"
+      ]
+    },
+    {
+      "class": "RequestPolicyThresholdsTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 1,
+      "composition": [
+        "committed count-thresholds.json equals parsed oracle rows (Codec 61, Host 12)"
+      ]
+    },
+    {
+      "class": "RequestPolicyMutationPlanTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 1,
+      "composition": [
+        "planned mutation ids unique, caught, red+green logs exist (early return only while plan file absent)"
+      ]
+    },
+    {
+      "class": "RequestPolicyProvenanceTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 3,
+      "composition": [
+        "fixture files under Fixtures/ModelRoutingPolicy/RequestPolicies claimed exactly once with matching sha256",
+        "probe manifests/generators sha claims",
+        "then the three 0011b smoke names pass in the smoke artifact (early return only while smoke artifact absent after every other assertion)"
+      ]
+    },
+    {
+      "class": "RequestPolicyMatrixCoverageTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 3,
+      "composition": [
+        "every 0011b parity-matrix row and config-key row maps to a test class in R-COUNTS",
+        "every config key owned 0011b is applied and covered",
+        "every behavior-table row maps to at least one class"
+      ]
+    },
+    {
+      "class": "RequestPolicyParityTests",
+      "project": "Ghcp.HostTests",
+      "threshold": 12,
+      "composition": [
+        "default rejects tool_reference 400",
+        "acceptToolReference forwards native Messages block",
+        "translated Messages -> Responses flattens and declares tool",
+        "count_tokens accepts only when configured",
+        "Messages -> Responses thinking enabled uses configured effort",
+        "same without config uses high",
+        "adaptive stays medium despite config",
+        "explicit effort wins",
+        "compaction drops input before latest compaction upstream",
+        "context management injects threshold 50000 upstream",
+        "custom parameter filter strips configured params (plus default reasoning params)",
+        "replaceDefault true keeps top_p while user removes temperature"
+      ]
+    }
+  ],
+  "behavior": [
+    {
+      "key": "acceptToolReference",
+      "default": "false",
+      "behavior": "Validator (Messages + count_tokens) accepts tool_reference blocks in tool_result.content; translated paths flatten to [tool reference: <name>]; native Messages forwards",
+      "effect": "existing lossy_tool_reference_flattened on translated paths"
+    },
+    {
+      "key": "modelReasoningEfforts",
+      "default": "{}",
+      "behavior": "Messages -> Responses thinking.enabled default; explicit output_config.effort wins; adaptive = medium; disabled = none; single clamp to advertised levels",
+      "effect": "existing clamp effect responses.reasoning_effort_lowered (Build only)"
+    },
+    {
+      "key": "responsesApiAutoCompactInput",
+      "default": "false",
+      "behavior": "Drop surviving input items before the latest type:\"compaction\" item; index after marker removal and unresolvable filter (passthrough) or in the encoded body (translated); op before phase; phase effect counts survivors",
+      "effect": "responses.input_compacted:<n>"
+    },
+    {
+      "key": "responsesApiAutoContextManagement + ...Models",
+      "default": "false, []",
+      "behavior": "Inject context_management:[{type:\"compaction\",compact_threshold:floor(max_prompt_tokens*0.9) or 50000}] when enabled, exact model id in list, root lacks the key; runs after phase and before parameter filters",
+      "effect": "responses.context_management"
+    },
+    {
+      "key": "responsesApiParameterFilters + ...ReplaceDefault",
+      "default": "[], false",
+      "behavior": "Default temperature/top_p for reasoning models unless replaceDefault; user glob rules union+dedupe; delete present root keys; no *-codex exemption; runs after context management and before output floor",
+      "effect": "responses.parameter_filter:<n>"
+    },
+    {
+      "key": "/responses input_tokens",
+      "default": "n/a",
+      "behavior": "None of compaction/context/parameter filters run (BuildInputTokens unchanged)",
+      "effect": "none"
+    }
+  ],
+  "configKeys": [
+    "responsesApiAutoCompactInput",
+    "responsesApiAutoContextManagement",
+    "responsesApiContextManagementModels",
+    "responsesApiParameterFilters",
+    "responsesApiParameterFiltersReplaceDefault",
+    "acceptToolReference",
+    "modelReasoningEfforts"
+  ],
+  "parityRows": [
+    {
+      "table": "Surface",
+      "surface": "Responses request policies, configurable: compaction slicing (responsesApiAutoCompactInput), context management (responsesApiAutoContextManagement, ...Models), configured parameter filters (responsesApiParameterFilters, ...ReplaceDefault)"
+    },
+    {
+      "table": "Surface",
+      "surface": "modelReasoningEfforts, acceptToolReference (chatCompletionsUseMaxCompletionTokens is a deleted shim; useFunctionApplyPatch applied in 0008): per-model default when Messages thinking.type == \"enabled\" translates to Responses and opt-in tool_reference blocks"
+    },
+    {
+      "table": "Surface",
+      "surface": "config.json keys responsesApiAutoCompactInput (boolean, default false), responsesApiAutoContextManagement (boolean, default false), responsesApiContextManagementModels (string array, exact model id match, default []), responsesApiParameterFilters (array of {models,params} glob rules, default []), responsesApiParameterFiltersReplaceDefault (boolean, default false), acceptToolReference (boolean, default false) and modelReasoningEfforts (map of model id to none,minimal,low,medium,high,xhigh,max, default {}, resolver default high), applied in this build; owned by 0011b; no CLI flag"
+    },
+    {
+      "table": "Id",
+      "surface": "gpt5-shims"
+    }
+  ],
+  "mutations": [
+    {
+      "id": "p01",
+      "proofTest": "Ghcp.HostTests.RequestPolicyParityTests.MessagesToolReferenceForwardedWhenAccepted"
+    },
+    {
+      "id": "p02",
+      "proofTest": "Ghcp.HostTests.RequestPolicyParityTests.CountTokensAcceptsToolReferenceOnlyWhenConfigured"
+    },
+    {
+      "id": "p03",
+      "proofTest": "Ghcp.CodecTests.ModelReasoningEffortPolicyTests.EnabledUsesConfiguredEffort"
+    },
+    {
+      "id": "p04",
+      "proofTest": "Ghcp.CodecTests.ModelReasoningEffortPolicyTests.AdaptiveStaysMediumDespiteConfig"
+    },
+    {
+      "id": "p05",
+      "proofTest": "Ghcp.CodecTests.ResponsesCompactionTests.DropsItemsBeforeLatestCompaction"
+    },
+    {
+      "id": "p06",
+      "proofTest": "Ghcp.CodecTests.ResponsesCompactionTests.IndexIsComputedAfterMarkerRemoval"
+    },
+    {
+      "id": "p07",
+      "proofTest": "Ghcp.CodecTests.ResponsesContextManagementTests.DisabledDoesNotInject"
+    },
+    {
+      "id": "p08",
+      "proofTest": "Ghcp.CodecTests.ResponsesContextManagementTests.DefaultThresholdIs50000"
+    },
+    {
+      "id": "p09",
+      "proofTest": "Ghcp.CodecTests.ResponsesContextManagementTests.ExistingContextManagementPreserved"
+    },
+    {
+      "id": "p10",
+      "proofTest": "Ghcp.CodecTests.ResponsesParameterFilterPolicyTests.DefaultStripsTemperatureAndTopPForReasoningModel"
+    },
+    {
+      "id": "p11",
+      "proofTest": "Ghcp.CodecTests.ResponsesParameterFilterPolicyTests.ReplaceDefaultDisablesDefaultWithoutRules"
+    },
+    {
+      "id": "p12",
+      "proofTest": "Ghcp.CodecTests.ResponsesParameterFilterPolicyTests.UserGlobRuleStripsParams"
+    }
+  ]
+}

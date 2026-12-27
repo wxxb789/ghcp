@@ -1,0 +1,19 @@
+{
+  "oracleSource": "hand-authored",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/CrossWireFallback/eligibility-cases.json",
+      "sha256": "b08055081dd0aec63a1ffe67a39203e488292fdfbac5a7001b29fb639eda4bd1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/CrossWireFallback/trace-cases.json",
+      "sha256": "4381ac82fd2d9c33dcd4588e35733bf4ef1b47dbd52cd999db028eb3e0c00eb3"
+    }
+  ],
+  "frozen": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/OverloadFallback/eligibility.oracle.json",
+      "sha256": "a00adb4d72ed47d8c43d9d9ee899a34ae27c004ea555d04beb1b1cc709cab8a2"
+    }
+  ]
+}

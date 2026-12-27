@@ -1,6 +1,6 @@
 # 0011b - Request policies: modelReasoningEfforts, acceptToolReference, Responses compaction, context management and parameter filters
 
-Status: Ready (2026-12-27, contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
+Status: Done (PR #51, 2026-12-27; contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
 0011b ~11.0 h, band 10.25-11.75 h; series 0011a + 0011b + 0011c ~29.25 h, band 26.75-32.5 h)
 
 Prerequisite: **0011a merged** (`goals/0011a-model-routing-policy.md`, Ready; base `main` at or after 0011a's
@@ -282,7 +282,7 @@ count_tokens handler both pass `acceptToolReference: false` (`GenerativePipeline
   `responses.parameter_filter:<removedCount>` once when > 0 (before `responses.output_tokens_raised`). Keys are
   always deleted, never nulled.
 - Facts: passthrough `OpenAiResponsesRequestFacts` gains `IReadOnlySet<string> RootKeys` (all top-level property
-  names, scanner-computed) and `bool ContextManagementPresent`; translated `CopilotResponsesTranslatedFacts`
+  names, scanner-computed); translated `CopilotResponsesTranslatedFacts`
   gains `IReadOnlySet<string> RootKeys` and `string Model` from `CopilotResponsesTranslatedScan.Scan` (root
   keys include the always-written `temperature`/`top_p` null keys, so default reasoning strips both and counts
   2; a configured key the encoder never wrote is absent and not counted). Existing facts `TemperaturePresent`/
@@ -373,7 +373,7 @@ stay unchanged.
 | H9 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs` (`:34-36,:337-338,:506,:576,:590` and constructor), `GenerativePipelineRunner.TranslatedChat.cs:37-38` | ctor gets `RequestPolicyOptions`; Messages validator passes `AcceptToolReference`; Responses adapter calls pass policies; translated plan sets `RewriteFacts` from `plan.PatchFacts` |
 | H10 | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:109,159` and constructor | ctor gets `RequestPolicyOptions` after existing parameters (after 0016a's optional `RequestActivityAccessor?` if merged); validator passes `AcceptToolReference` |
 | H11 | `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs:105,109-121` (796 lines), `.Tools.cs:117-181`, `CopilotResponsesAdapter.cs:25-38`, `CopilotResponsesPatchPlan.cs:46-180,218-286`, `CopilotResponsesTranslatedFacts.cs`, new `CopilotResponsesPatchPlan.Policies.cs`, `CopilotResponsesTranslatedScan.cs`, `ResponsesContextManagement.cs`, `ResponsesParameterFilterResolver.cs` | optional `RequestPolicyOptions?` parameters (default `RequestPolicyOptions.Default`) on public encode/build entry points; **extract the translated-facts initializer (`CopilotResponsesRequestEncoder.cs:109-121`) into a new partial `CopilotResponsesRequestEncoder.Facts.cs`** so the main file stays <= 796 lines (never > 800); `GenerationPlan` (not `PatchOutcome`) carries `RequestFacts? RewriteFacts`, set from `plan.PatchFacts` on the translated paths |
-| H12 | `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestFacts.cs` + `OpenAiResponsesRequestScanner.cs` | add `RootKeys`, `ContextManagementPresent`, `CompactionRemovedCount`, `PhaseCountAfterCompaction`; compute compaction marks on `finalItems` (after marker + unresolvable filter); no validator change |
+| H12 | `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestFacts.cs` + `OpenAiResponsesRequestScanner.cs` | add `RootKeys`, `CompactionRemovedCount`, `PhaseCountAfterCompaction`, `VisionAfterCompaction`; compute compaction marks on `finalItems` (after marker + unresolvable filter); no validator change |
 | H13 | `src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs:11-15` | add `JsonPatchPredicate.ResponsesBeforeLatestCompaction` to `FactsMarked`; DOM/stream executors already dispatch it (`JsonRewriteEngine.cs:304,653`, `JsonRewriteStream.Arrays.cs:381`) |
 | H14 | `src/Ghcp/Features/ModelCatalog/CopilotModelLimits.cs`, `src/Ghcp/Features/ModelResolution/ModelProfile.cs` | `MaxPromptTokens` `JsonElement` on limits **only if absent** (reuse 0016a's existing property when merged); numeric > 0 `ModelProfile.MaxPromptTokens` accessor (add only if absent) |
 | H15 | `.harness/slice-dependencies.txt`, `docs/design/slice-map.md` | add `CopilotResponsesWire -> ModelRoutingPolicy` (for `ModelGlob`) after the last existing edge/row; update the `CopilotResponsesWire` slice-map row; `RequestPolicyOptions`/`ResponseParameterFilterRule` are Kernel/Wire types (no slice edge) |
@@ -513,3 +513,8 @@ Responses shaping trio from config/effort/acceptToolReference and duplicate the 
   aligned `RewriteFacts` to `GenerationPlan`; removed draft deliberation in E/F with single threshold/no-match
   rules; fixed context-management/responses-upstream anchors; pinned shared-file placement after the last
   existing item; size **11.0 h, band 10.25-11.75 h**.
+- **2026-12-27 - implementation (PR #51).** Implemented the seven request-policy config keys, acceptToolReference
+  validation/forwarding, modelReasoningEfforts, Responses compaction slicing, context management injection and
+  configured parameter filters, with 61 Codec + 12 Host cases, 12 mutation proofs (`p01`-`p12`), probes, smoke
+  registration and the CI capture step. 0016a is not merged at base `984df9ab`, so H26-H27 remain pending and
+  are recorded in `docs/evidence/0011b-request-policies.md`.

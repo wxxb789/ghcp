@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/count-thresholds.oracle.json",
+      "sha256": "e880922ddc75b770b408cf93357c3cec031e5dbb2955b136d3889ce6f4de4d3e"
+    },
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/count-thresholds.json",
+      "sha256": "e880922ddc75b770b408cf93357c3cec031e5dbb2955b136d3889ce6f4de4d3e"
+    },
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/mutation-plan.json",
+      "sha256": "716ed959396f4cd29da4d9d92af7d786b13f18353fedbac6e0bd91e7e61e711a"
+    },
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/matrix-rows.oracle.json",
+      "sha256": "870674968e28248008ccc9ab3c189b85e6ea780c96e9d4e1b7e1655207d00f8e"
+    },
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/parse-cross-wire-fallback-tables.out.txt",
+      "sha256": "65068b4c0369d8c3506bcd3f1732e20ed60f7aded3dfb0a765631ca505b9f9db"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "goals/0011c-cross-wire-overload-fallback.md",
+      "sha256": "8eeca81e82210fd708960abc17b36bfee3b40a45c55240a2718e2fcb16db1f9f"
+    },
+    {
+      "path": "docs/design/parity-matrix.md",
+      "sha256": "cda783d4acd6f56ca7b9ce99e736e6fe79450dd4303760716d925f8aae5f273c"
+    }
+  ]
+}

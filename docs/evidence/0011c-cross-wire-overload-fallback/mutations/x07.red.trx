@@ -1,0 +1,85 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="cff1fa9e-acd4-48cf-8549-6945b780d431" name="lhan@CPC-lhan-AWGGLB 2026-12-27 06:13:27.1749098" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T06:13:26.3132214Z" queuing="2026-12-27T06:13:26.3132214Z" start="2026-12-27T06:13:26.3132214Z" finish="2026-12-27T06:13:27.1755063Z" />
+  <TestSettings name="default" id="3dace998-793c-4cee-820f-8d68518dd1df">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_06_13_27.1749098" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="43c8fcd2-0945-4bf1-9945-0cdf962ee5a0" testId="1bcffa23-b181-78e7-d338-318a6770794e" testName="OverloadTagTextIsOverloadFallback" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0437297" startTime="2026-12-27T06:13:26.6551128+00:00" endTime="2026-12-27T06:13:26.6988425+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="43c8fcd2-0945-4bf1-9945-0cdf962ee5a0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(trace.Count).IsEqualTo(1)</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireOverloadTraceTests.OverloadTagTextIsOverloadFallback(CancellationToken ct) in /_/tests/Ghcp.CodecTests/CrossWireOverloadTraceTests.cs:line 93
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9f56f181-f11b-4b13-9ca3-0053343aeacc" testId="5d89605c-fbd4-0cfe-9f7e-5e2339b4d62c" testName="SourceTracePreservedAndOverloadStepAppended" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0437481" startTime="2026-12-27T06:13:26.6550852+00:00" endTime="2026-12-27T06:13:26.6988333+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9f56f181-f11b-4b13-9ca3-0053343aeacc">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because (CONFIG_REWRITE, legacy-opus, claude-opus-4-1-20250805), (MODEL_RESOLVE, claude-opus-4-1-20250805, claude-opus-5.5)
+but found False
+
+at Assert.That(actual.Select(Shape).SequenceEqual(expected.Select(Shape))).IsTrue().Because("(CONFIG_REWRITE, legacy-opus, claude-opus-4-1-20250805), (MODEL_RESOLVE, claude-opus-4-1-20250805, claude-opus-5.5)")</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireOverloadTraceTests.SourceTracePreservedAndOverloadStepAppended(CancellationToken ct) in /_/tests/Ghcp.CodecTests/CrossWireOverloadTraceTests.cs:line 60
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c1a3ad4c-7833-4f28-9492-dcd3855931cd" testId="20d679ed-7cfb-0cea-7dcd-d0c03de1c13b" testName="EmptySourceTraceYieldsSingleOverloadStep" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0436884" startTime="2026-12-27T06:13:26.6551339+00:00" endTime="2026-12-27T06:13:26.6988223+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c1a3ad4c-7833-4f28-9492-dcd3855931cd">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be 1
+but found 0
+
+at Assert.That(actual.Count).IsEqualTo(1)</Message>
+          <StackTrace>   at Ghcp.CodecTests.CrossWireOverloadTraceTests.EmptySourceTraceYieldsSingleOverloadStep(CancellationToken ct) in /_/tests/Ghcp.CodecTests/CrossWireOverloadTraceTests.cs:line 82
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="OverloadTagTextIsOverloadFallback" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1bcffa23-b181-78e7-d338-318a6770794e">
+      <Execution id="43c8fcd2-0945-4bf1-9945-0cdf962ee5a0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CrossWireOverloadTraceTests" name="OverloadTagTextIsOverloadFallback" />
+    </UnitTest>
+    <UnitTest name="SourceTracePreservedAndOverloadStepAppended" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5d89605c-fbd4-0cfe-9f7e-5e2339b4d62c">
+      <Execution id="9f56f181-f11b-4b13-9ca3-0053343aeacc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CrossWireOverloadTraceTests" name="SourceTracePreservedAndOverloadStepAppended" />
+    </UnitTest>
+    <UnitTest name="EmptySourceTraceYieldsSingleOverloadStep" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="20d679ed-7cfb-0cea-7dcd-d0c03de1c13b">
+      <Execution id="c1a3ad4c-7833-4f28-9492-dcd3855931cd" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CrossWireOverloadTraceTests" name="EmptySourceTraceYieldsSingleOverloadStep" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="1bcffa23-b181-78e7-d338-318a6770794e" executionId="43c8fcd2-0945-4bf1-9945-0cdf962ee5a0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5d89605c-fbd4-0cfe-9f7e-5e2339b4d62c" executionId="9f56f181-f11b-4b13-9ca3-0053343aeacc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="20d679ed-7cfb-0cea-7dcd-d0c03de1c13b" executionId="c1a3ad4c-7833-4f28-9492-dcd3855931cd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="3" executed="3" passed="0" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T06:13:27.1865054">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "299a7dfbfc00398722d09169351bd0beb4d183f6",
+  "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/CrossWireOverloadFallbackTests/*\" --report-trx --report-trx-filename x09.red.trx --results-directory docs/evidence/0011c-cross-wire-overload-fallback/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs",
+    "line": 91,
+    "old": "            recovery.RetryLimit = recovery.RetryCount;",
+    "new": "            recovery.RetryLimit = recovery.RetryCount + 1;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs",
+    "line": 91
+  }
+}

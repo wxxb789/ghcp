@@ -75,6 +75,13 @@ public sealed class JsonPath
         return new JsonPath(path, [.. segments]);
     }
 
+    /// <summary>A single root property taken literally, never parsed as path syntax.</summary>
+    public static JsonPath FromRootProperty(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        return new JsonPath(name, [JsonPathSegment.ForProperty(name)]);
+    }
+
     public static string Format(IReadOnlyList<JsonPathSegment> segments)
     {
         var builder = new StringBuilder();

@@ -1,0 +1,166 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="f05ec304-90d9-42c7-8c1f-c0e126c39526" name="lhan@CPC-lhan-AWGGLB 2026-12-27 06:14:26.2513102" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T06:14:24.7900994Z" queuing="2026-12-27T06:14:24.7900994Z" start="2026-12-27T06:14:24.7900994Z" finish="2026-12-27T06:14:26.2520928Z" />
+  <TestSettings name="default" id="2a12d68d-25a9-454e-9b72-1ec5226cfaa9">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_06_14_26.2513102" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="d9307455-9c7d-444d-b0b2-724711411d89" testId="91a1b8c9-4b48-20fb-d18e-2ef699636eb0" testName="ResponsesSourceFallsBackToChatBridge" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7728437" startTime="2026-12-27T06:14:25.0909284+00:00" endTime="2026-12-27T06:14:25.8637721+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d9307455-9c7d-444d-b0b2-724711411d89">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="74697512-2300-46ae-8521-4bc18dce5c43" testId="927460ec-cd48-6034-84a0-a780819b063b" testName="ResponsesSourceFallsBackToMessagesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7739886" startTime="2026-12-27T06:14:25.0906304+00:00" endTime="2026-12-27T06:14:25.8646190+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="74697512-2300-46ae-8521-4bc18dce5c43">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c24483ec-9ef4-48df-870b-da5f2d359818" testId="bdfdf62f-17ec-f95f-c1fd-277e13d04b93" testName="ReachOffKeepsChatSourceOnChatPassthrough" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7664173" startTime="2026-12-27T06:14:25.0908574+00:00" endTime="2026-12-27T06:14:25.8572747+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c24483ec-9ef4-48df-870b-da5f2d359818">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="32987432-bfb0-4600-8470-371d0dafd634" testId="70942905-3aef-437d-5ffe-9a26792015da" testName="ChatSourceFallsBackToResponsesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7663226" startTime="2026-12-27T06:14:25.0908676+00:00" endTime="2026-12-27T06:14:25.8571902+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="32987432-bfb0-4600-8470-371d0dafd634">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1d98302d-de5e-4571-8e03-2a6a8794df34" testId="005a25e0-4dea-4fc7-f79d-74940b8b1bd6" testName="MessagesToChatStreamingDisclosesAndCompletes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7705622" startTime="2026-12-27T06:14:25.0909554+00:00" endTime="2026-12-27T06:14:25.8615176+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1d98302d-de5e-4571-8e03-2a6a8794df34">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="41de19ad-bb2a-4a12-9627-557041ddc95c" testId="2d9aa806-7864-8444-b7d7-0e002ef54202" testName="MessagesToResponsesStreamingDisclosesAndCompletes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7649000" startTime="2026-12-27T06:14:25.0968910+00:00" endTime="2026-12-27T06:14:25.8617910+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="41de19ad-bb2a-4a12-9627-557041ddc95c">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="485d09dd-71d3-425e-8dd7-bae195f6d499" testId="cfa249eb-2473-cec2-7333-e37e6c5b50fb" testName="MessagesSourceFallsBackToResponsesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7662918" startTime="2026-12-27T06:14:25.0910266+00:00" endTime="2026-12-27T06:14:25.8573184+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="485d09dd-71d3-425e-8dd7-bae195f6d499">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="68c7986c-db67-429f-88e2-26397ff6efab" testId="2ca392e9-971d-0c80-31e1-c310ebcc86ba" testName="ReachOffRejectsResponsesToMessagesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7663106" startTime="2026-12-27T06:14:25.0908768+00:00" endTime="2026-12-27T06:14:25.8571874+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="68c7986c-db67-429f-88e2-26397ff6efab">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4c732014-83ae-4290-aef6-15ac233412bf" testId="eea08ff1-c939-f40d-b5e5-dfb1e89751d1" testName="TranslatedMessagesSourceFallsBackToResponsesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7665528" startTime="2026-12-27T06:14:25.0906460+00:00" endTime="2026-12-27T06:14:25.8571988+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4c732014-83ae-4290-aef6-15ac233412bf">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1289df17-5eb9-4d6f-8856-2fc2ea706b37" testId="47d690df-7c8b-c581-b063-a2113182bd9d" testName="ChatSourceFallsBackToMessagesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7663496" startTime="2026-12-27T06:14:25.0909209+00:00" endTime="2026-12-27T06:14:25.8572705+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1289df17-5eb9-4d6f-8856-2fc2ea706b37">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="db60193f-f47c-4089-b991-25549f1c2de5" testId="7510d389-dfa2-3a59-b568-96044096a4df" testName="ChatToResponsesStreamingDisclosesAndCompletes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7730439" startTime="2026-12-27T06:14:25.0906476+00:00" endTime="2026-12-27T06:14:25.8636915+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="db60193f-f47c-4089-b991-25549f1c2de5">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c7b64405-d1fc-4f18-9294-72c237999693" testId="f574ad61-c336-73c5-ecdc-7fe58394cce2" testName="CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8123006" startTime="2026-12-27T06:14:25.0909722+00:00" endTime="2026-12-27T06:14:25.9032728+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c7b64405-d1fc-4f18-9294-72c237999693">
+      <Output>
+        <StdOut>warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/2)
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 2/2)
+Shutting down gracefully...
+Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ResponsesSourceFallsBackToChatBridge" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="91a1b8c9-4b48-20fb-d18e-2ef699636eb0">
+      <Execution id="d9307455-9c7d-444d-b0b2-724711411d89" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ResponsesSourceFallsBackToChatBridge" />
+    </UnitTest>
+    <UnitTest name="ResponsesSourceFallsBackToMessagesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="927460ec-cd48-6034-84a0-a780819b063b">
+      <Execution id="74697512-2300-46ae-8521-4bc18dce5c43" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ResponsesSourceFallsBackToMessagesTarget" />
+    </UnitTest>
+    <UnitTest name="ReachOffKeepsChatSourceOnChatPassthrough" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="bdfdf62f-17ec-f95f-c1fd-277e13d04b93">
+      <Execution id="c24483ec-9ef4-48df-870b-da5f2d359818" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ReachOffKeepsChatSourceOnChatPassthrough" />
+    </UnitTest>
+    <UnitTest name="ChatSourceFallsBackToResponsesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="70942905-3aef-437d-5ffe-9a26792015da">
+      <Execution id="32987432-bfb0-4600-8470-371d0dafd634" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ChatSourceFallsBackToResponsesTarget" />
+    </UnitTest>
+    <UnitTest name="MessagesToChatStreamingDisclosesAndCompletes" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="005a25e0-4dea-4fc7-f79d-74940b8b1bd6">
+      <Execution id="1d98302d-de5e-4571-8e03-2a6a8794df34" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="MessagesToChatStreamingDisclosesAndCompletes" />
+    </UnitTest>
+    <UnitTest name="MessagesToResponsesStreamingDisclosesAndCompletes" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="2d9aa806-7864-8444-b7d7-0e002ef54202">
+      <Execution id="41de19ad-bb2a-4a12-9627-557041ddc95c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="MessagesToResponsesStreamingDisclosesAndCompletes" />
+    </UnitTest>
+    <UnitTest name="MessagesSourceFallsBackToResponsesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="cfa249eb-2473-cec2-7333-e37e6c5b50fb">
+      <Execution id="485d09dd-71d3-425e-8dd7-bae195f6d499" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="MessagesSourceFallsBackToResponsesTarget" />
+    </UnitTest>
+    <UnitTest name="ReachOffRejectsResponsesToMessagesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="2ca392e9-971d-0c80-31e1-c310ebcc86ba">
+      <Execution id="68c7986c-db67-429f-88e2-26397ff6efab" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ReachOffRejectsResponsesToMessagesTarget" />
+    </UnitTest>
+    <UnitTest name="TranslatedMessagesSourceFallsBackToResponsesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="eea08ff1-c939-f40d-b5e5-dfb1e89751d1">
+      <Execution id="4c732014-83ae-4290-aef6-15ac233412bf" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="TranslatedMessagesSourceFallsBackToResponsesTarget" />
+    </UnitTest>
+    <UnitTest name="ChatSourceFallsBackToMessagesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="47d690df-7c8b-c581-b063-a2113182bd9d">
+      <Execution id="1289df17-5eb9-4d6f-8856-2fc2ea706b37" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ChatSourceFallsBackToMessagesTarget" />
+    </UnitTest>
+    <UnitTest name="ChatToResponsesStreamingDisclosesAndCompletes" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="7510d389-dfa2-3a59-b568-96044096a4df">
+      <Execution id="db60193f-f47c-4089-b991-25549f1c2de5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ChatToResponsesStreamingDisclosesAndCompletes" />
+    </UnitTest>
+    <UnitTest name="CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="f574ad61-c336-73c5-ecdc-7fe58394cce2">
+      <Execution id="c7b64405-d1fc-4f18-9294-72c237999693" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="91a1b8c9-4b48-20fb-d18e-2ef699636eb0" executionId="d9307455-9c7d-444d-b0b2-724711411d89" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="927460ec-cd48-6034-84a0-a780819b063b" executionId="74697512-2300-46ae-8521-4bc18dce5c43" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bdfdf62f-17ec-f95f-c1fd-277e13d04b93" executionId="c24483ec-9ef4-48df-870b-da5f2d359818" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="70942905-3aef-437d-5ffe-9a26792015da" executionId="32987432-bfb0-4600-8470-371d0dafd634" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="005a25e0-4dea-4fc7-f79d-74940b8b1bd6" executionId="1d98302d-de5e-4571-8e03-2a6a8794df34" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2d9aa806-7864-8444-b7d7-0e002ef54202" executionId="41de19ad-bb2a-4a12-9627-557041ddc95c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cfa249eb-2473-cec2-7333-e37e6c5b50fb" executionId="485d09dd-71d3-425e-8dd7-bae195f6d499" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2ca392e9-971d-0c80-31e1-c310ebcc86ba" executionId="68c7986c-db67-429f-88e2-26397ff6efab" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="eea08ff1-c939-f40d-b5e5-dfb1e89751d1" executionId="4c732014-83ae-4290-aef6-15ac233412bf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="47d690df-7c8b-c581-b063-a2113182bd9d" executionId="1289df17-5eb9-4d6f-8856-2fc2ea706b37" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7510d389-dfa2-3a59-b568-96044096a4df" executionId="db60193f-f47c-4089-b991-25549f1c2de5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f574ad61-c336-73c5-ecdc-7fe58394cce2" executionId="c7b64405-d1fc-4f18-9294-72c237999693" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="12" executed="12" passed="12" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

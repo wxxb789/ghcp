@@ -14,6 +14,7 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(ClientAbortPropagationTests),
         typeof(RequestGuardRouteTests),
         typeof(QueueConfigTests),
+        typeof(CrossWireOverloadFallbackTests),
     ];
 
     private static readonly Type[] OtherChangedTests =
@@ -54,6 +55,7 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(DashboardAccessGuardTests),
         typeof(DashboardMonitorRouteTests),
         typeof(ModelRoutingPolicyParityTests),
+        typeof(RequestPolicyParityTests),
     ];
 
     internal static bool MustInjectTimeProvider(string sourcePath) =>

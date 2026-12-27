@@ -107,7 +107,14 @@ public static class HostFixture
         TextWriter? consoleError = null,
         IReadOnlyList<ModelRewrite>? modelRewrites = null,
         string? smallModel = null,
-        bool compactUseSmallModel = false) =>
+        bool compactUseSmallModel = false,
+        bool acceptToolReference = false,
+        IReadOnlyDictionary<string, string>? modelReasoningEfforts = null,
+        bool responsesApiAutoCompactInput = false,
+        bool responsesApiAutoContextManagement = false,
+        IReadOnlyList<string>? responsesApiContextManagementModels = null,
+        IReadOnlyList<ResponsesApiParameterFilter>? responsesApiParameterFilters = null,
+        bool responsesApiParameterFiltersReplaceDefault = false) =>
         new()
         {
             Host = "127.0.0.1",
@@ -139,6 +146,15 @@ public static class HostFixture
             ModelRewrites = modelRewrites ?? Array.Empty<ModelRewrite>(),
             SmallModel = smallModel,
             CompactUseSmallModel = compactUseSmallModel,
+            AcceptToolReference = acceptToolReference,
+            ModelReasoningEfforts = modelReasoningEfforts ?? new Dictionary<string, string>(StringComparer.Ordinal),
+            ResponsesApiAutoCompactInput = responsesApiAutoCompactInput,
+            ResponsesApiAutoContextManagement = responsesApiAutoContextManagement,
+            ResponsesApiContextManagementModels =
+                responsesApiContextManagementModels ?? Array.Empty<string>(),
+            ResponsesApiParameterFilters =
+                responsesApiParameterFilters ?? Array.Empty<ResponsesApiParameterFilter>(),
+            ResponsesApiParameterFiltersReplaceDefault = responsesApiParameterFiltersReplaceDefault,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -217,6 +233,13 @@ public static class HostFixture
         IReadOnlyList<ModelRewrite>? modelRewrites = null,
         string? smallModel = null,
         bool compactUseSmallModel = false,
+        bool acceptToolReference = false,
+        IReadOnlyDictionary<string, string>? modelReasoningEfforts = null,
+        bool responsesApiAutoCompactInput = false,
+        bool responsesApiAutoContextManagement = false,
+        IReadOnlyList<string>? responsesApiContextManagementModels = null,
+        IReadOnlyList<ResponsesApiParameterFilter>? responsesApiParameterFilters = null,
+        bool responsesApiParameterFiltersReplaceDefault = false,
         [CallerFilePath] string sourcePath = "")
     {
         if (timeProvider is null && HostTestTimeoutPolicyTests.MustInjectTimeProvider(sourcePath))
@@ -252,7 +275,10 @@ public static class HostFixture
                     upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
                     upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds,
                     responsesChatCompletionsFallback, crossWireReach, verbose, consoleOut, consoleError,
-                    modelRewrites, smallModel, compactUseSmallModel),
+                    modelRewrites, smallModel, compactUseSmallModel,
+                    acceptToolReference, modelReasoningEfforts, responsesApiAutoCompactInput,
+                    responsesApiAutoContextManagement, responsesApiContextManagementModels,
+                    responsesApiParameterFilters, responsesApiParameterFiltersReplaceDefault),
                 builder =>
                 {
                     builder.WebHost.UseTestServer();

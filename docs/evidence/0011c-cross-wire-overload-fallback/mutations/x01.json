@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "299a7dfbfc00398722d09169351bd0beb4d183f6",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/CrossWireOverloadEligibilityTests/*\" --report-trx --report-trx-filename x01.red.trx --results-directory docs/evidence/0011c-cross-wire-overload-fallback/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs",
+    "line": 53,
+    "old": "            return \"unsupported-structured-output\";",
+    "new": "            return null;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs",
+    "line": 53
+  }
+}

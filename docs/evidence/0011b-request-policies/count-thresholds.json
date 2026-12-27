@@ -1,0 +1,57 @@
+[
+  {
+    "class": "ModelReasoningEffortPolicyTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 9
+  },
+  {
+    "class": "AcceptToolReferencePolicyTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 6
+  },
+  {
+    "class": "ResponsesCompactionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "ResponsesContextManagementTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 9
+  },
+  {
+    "class": "ResponsesParameterFilterPolicyTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 11
+  },
+  {
+    "class": "RequestPolicyConfigTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "RequestPolicyThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "RequestPolicyMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "RequestPolicyProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "RequestPolicyMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "RequestPolicyParityTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 12
+  }
+]

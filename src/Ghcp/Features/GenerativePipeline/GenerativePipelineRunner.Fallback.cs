@@ -9,17 +9,23 @@ using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Wire;
-using SelectedWire = Ghcp.Features.WireSelection.WireSelection;
 
 namespace Ghcp.Features.GenerativePipeline;
 
 public sealed partial class GenerativePipelineRunner
 {
+    internal static IReadOnlyList<ModelTraceStep> ComposeFallbackTrace(
+        string sourceModel,
+        string targetModel,
+        IReadOnlyList<ModelTraceStep> sourceTrace)
+    {
+        return [.. sourceTrace, new ModelTraceStep(ModelTraceTag.OverloadFallback, sourceModel, targetModel)];
+    }
+
     private ModelResolutionResult? FindFallbackTarget(
         ModelResolver modelResolver,
         string sourceModel,
-        GenerationRequest request,
-        SelectedWire selection)
+        GenerationRequest request)
     {
         if (sourceModel.Length == 0
             || !_overloadFallbacks.TryGetTarget(sourceModel, out string? targetId)
@@ -40,27 +46,16 @@ public sealed partial class GenerativePipelineRunner
         }
 
         var profile = new ModelProfile(resolution.Model, resolution.Reason);
-        UpstreamWire sourceWire = selection.Decision.Wire;
         var selectionOptions = new WireSelectionOptions(
             _responsesChatCompletionsFallback,
             DisableCrossWireReach: !_crossWireReach);
         string? rejection = request.ProtocolFacts switch
         {
-            OpenAiChatRequestFacts chat =>
-                selection.Decision.Tier == PassthroughTier.Translated
-                    ? OverloadFallbackEligibility.Rejection(chat, profile, selectionOptions, sourceWire)
-                    : OverloadFallbackEligibility.Rejection(chat, profile),
+            OpenAiChatRequestFacts chat => OverloadFallbackEligibility.Rejection(chat, profile),
             AnthropicMessagesRequestFacts messages =>
-                OverloadFallbackEligibility.Rejection(messages, profile, sourceWire),
+                OverloadFallbackEligibility.Rejection(messages, profile, selectionOptions),
             OpenAiResponsesRequestFacts responses =>
-                selection.Decision.Tier == PassthroughTier.Translated
-                    && sourceWire is UpstreamWire.CopilotChat or UpstreamWire.CopilotMessages
-                    ? OverloadFallbackEligibility.Rejection(
-                        responses,
-                        profile,
-                        selectionOptions,
-                        sourceWire)
-                    : OverloadFallbackEligibility.Rejection(responses, profile),
+                OverloadFallbackEligibility.Rejection(responses, profile, selectionOptions),
             _ => throw UnsupportedProtocol(),
         };
 
@@ -69,7 +64,8 @@ public sealed partial class GenerativePipelineRunner
 
     private async Task<(UpstreamExchange Exchange, GenerationPlan Plan)?> TryDispatchFallbackAsync(
         PipelineActiveRuntime active,
-        SelectedWire sourceSelection,
+        IReadOnlyList<ModelTraceStep> sourceTrace,
+        string sourceModel,
         GenerationRequest request,
         ModelResolutionResult target,
         HttpContext context,
@@ -85,15 +81,12 @@ public sealed partial class GenerativePipelineRunner
             // The original bytes and facts survive the source attempts. Only the target-dependent
             // plan changes; in particular the target's clamping starts from the client's max_tokens.
             var targetResolution = new ModelResolutionResult(request.Model, target.ResolvedModel, target.Model);
-            bool reachOff = request.ProtocolFacts is OpenAiChatRequestFacts
-                && sourceSelection.Decision.Tier == PassthroughTier.PassthroughPatched;
             GenerationPlan plan = Prepare(
                 request,
                 targetResolution,
                 context,
                 clientContext,
-                lease,
-                enableCrossWireReach: !reachOff);
+                lease);
             RecordFallbackAttemptEffects(_activityAccessor?.Current, plan.Effects);
             ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
             recovery.RetryLimit = recovery.RetryCount;
@@ -107,7 +100,11 @@ public sealed partial class GenerativePipelineRunner
                 timeout,
                 cancellationToken,
                 fallbackAttempt: true);
-            return (exchange, plan);
+            GenerationPlan traced = plan with
+            {
+                ModelTrace = ComposeFallbackTrace(sourceModel, target.ResolvedModel, sourceTrace),
+            };
+            return (exchange, traced);
         }
         catch (Exception error) when (error is FallbackCooldownException || !recovery.FallbackFetchStarted)
         {

@@ -37,7 +37,14 @@ module EvidenceLifecycle =
         match gitCache.TryFind key with
         | Some value -> value
         | None ->
-            let result = Proc.runCaptureIn root "git" arguments
+            let result =
+                Proc.runCaptureBounded
+                    Proc.RepoListingCaptureBytes
+                    root
+                    []
+                    (Some(TimeSpan.FromSeconds 120.0))
+                    "git"
+                    arguments
             gitCache <- gitCache.Add(key, result)
             result
 
@@ -48,7 +55,14 @@ module EvidenceLifecycle =
             match gitCache.TryFind key with
             | Some value -> value
             | None ->
-                let value = Proc.runCaptureIn root "git" arguments
+                let value =
+                    Proc.runCaptureBounded
+                        Proc.RepoListingCaptureBytes
+                        root
+                        []
+                        (Some(TimeSpan.FromSeconds 120.0))
+                        "git"
+                        arguments
                 gitCache <- gitCache.Add(key, value)
                 value
 
