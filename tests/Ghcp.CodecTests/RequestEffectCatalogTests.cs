@@ -160,6 +160,14 @@ public sealed class RequestEffectCatalogTests
             "",
         ]);
         await Assert.That(normalized.Count).IsEqualTo(0);
+
+        string head = "lossy_field_ignored:";
+        string maxLengthId = head + new string('a', RequestActivityLimits.MaxDynamicEffectLength - head.Length);
+        string overMaxLengthId = maxLengthId + "a";
+        IReadOnlyDictionary<string, int> boundary = RequestEffectNormalizer.NormalizeAll([maxLengthId, overMaxLengthId]);
+        await Assert.That(boundary.Count).IsEqualTo(1);
+        await Assert.That(boundary[maxLengthId]).IsEqualTo(1);
+        await Assert.That(boundary.ContainsKey(overMaxLengthId)).IsFalse();
     }
 
     [Test]

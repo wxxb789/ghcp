@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.RequestActivity;
 using Ghcp.Features.RequestCorrelation;
@@ -609,15 +610,45 @@ public sealed class RequestActivityRouteTests
             await Assert.That(Header(local500, "x-request-id")).IsNotEqualTo("invalid-body-request");
         }
 
-        var accessor = new RequestCorrelationAccessor();
-        var middleware = new RequestCorrelationMiddleware(accessor);
-        var context = new DefaultHttpContext();
-        RequestCorrelation? downstream = null;
-        await middleware.InvokeAsync(context, async _ =>
+        RequestCorrelationAccessor accessor = new();
+        RequestCorrelationMiddleware middleware = new(accessor);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var probeContext = new AwaitProbeSynchronizationContext();
+        SynchronizationContext? previousContext = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(probeContext);
+        RequestCorrelation? boundInNext = null;
+        Task invoke;
+        try
         {
-            await Task.Yield();
-            downstream = accessor.Current;
-        });
-        await Assert.That(downstream).IsNotNull();
+            invoke = middleware.InvokeAsync(new DefaultHttpContext(), _ =>
+            {
+                boundInNext = accessor.Current;
+                return release.Task;
+            });
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+        }
+
+        await Assert.That(boundInNext).IsNotNull();
+        await Assert.That(probeContext.PostCount).IsEqualTo(0);
+        release.SetResult();
+        await invoke;
+        await Assert.That(probeContext.PostCount).IsGreaterThan(0);
+        await Assert.That(accessor.Current).IsNull();
+    }
+
+    private sealed class AwaitProbeSynchronizationContext : SynchronizationContext
+    {
+        private int _postCount;
+
+        public int PostCount => Volatile.Read(ref _postCount);
+
+        public override void Post(SendOrPostCallback callback, object? state)
+        {
+            Interlocked.Increment(ref _postCount);
+            base.Post(callback, state);
+        }
     }
 }

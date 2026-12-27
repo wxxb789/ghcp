@@ -10,8 +10,8 @@ public sealed class LoopbackCorsMiddleware
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(next);
-        string pathname = context.Request.Path.Value ?? "/";
-        if (LoopbackCorsPolicy.IsProtectedPath(pathname))
+        string pathname = context.Request.Path.Value ?? string.Empty;
+        if (string.IsNullOrEmpty(pathname) || pathname[0] != '/' || LoopbackCorsPolicy.IsProtectedPath(pathname))
         {
             return next(context);
         }

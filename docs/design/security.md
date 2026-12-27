@@ -216,7 +216,10 @@ and replaces the file.
   `/usage`, one trailing slash normalized) get no CORS header and no preflight; public routes always
   send `Vary: Origin`, grant only parseable loopback hostname origins (`localhost`, `*.localhost`,
   loopback IP literals; `0.0.0.0` and `null` rejected) without credentials, and answer `OPTIONS` with
-  204, fallback/echo allow headers and `Access-Control-Max-Age: 600`. Registered `/dashboard/api/*`
+  204, fallback/echo allow headers and `Access-Control-Max-Age: 600`. The policy applies only to
+  origin-form targets whose path starts with `/`; empty/non-origin-form targets, including
+  asterisk-form `OPTIONS *`, fall through to routing's 404 `not_found_error` without CORS headers.
+  Registered `/dashboard/api/*`
   monitor routes run `DashboardAccessGuard`: loopback peer (missing rejected), loopback request host,
   `Sec-Fetch-Site` same-origin/none/absent, and exact `Origin` equality; every dashboard
   success/error/guard response carries the five base headers (`Cache-Control: no-store`,

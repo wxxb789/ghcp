@@ -1,5 +1,10 @@
 using System.Net;
+using System.Text.Json;
 using Ghcp.Features.RequestActivity;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using static Ghcp.HostTests.RecoveryRouteProbe;
 
@@ -109,6 +114,40 @@ public sealed class CorsRouteTests
         await Assert.That(Header(echoed, "access-control-allow-methods")).IsEqualTo("PATCH");
         await Assert.That(Header(echoed, "access-control-allow-headers")).IsEqualTo("x-custom, content-type");
         await Assert.That(Header(echoed, "access-control-max-age")).IsEqualTo("600");
+
+        TestServer server = (TestServer)app.Services.GetRequiredService<IServer>();
+        var completed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var responseBody = new MemoryStream();
+        HttpContext asterisk = await server.SendAsync(
+            context =>
+            {
+                context.Request.Method = HttpMethods.Options;
+                context.Request.Path = string.Empty;
+                context.Request.Scheme = "http";
+                context.Request.Host = new HostString("localhost", 4141);
+                context.Request.Headers.Origin = LoopbackOrigin;
+                IHttpRequestFeature? feature = context.Features.Get<IHttpRequestFeature>();
+                if (feature is not null)
+                {
+                    feature.RawTarget = "*";
+                }
+
+                context.Response.Body = responseBody;
+                context.Response.OnCompleted(() =>
+                {
+                    completed.TrySetResult();
+                    return Task.CompletedTask;
+                });
+            },
+            ct);
+        await completed.Task.WaitAsync(ct);
+        await Assert.That(asterisk.Response.StatusCode).IsEqualTo(404);
+        await Assert.That(asterisk.Response.Headers.ContainsKey("Access-Control-Allow-Origin")).IsFalse();
+        await Assert.That(asterisk.Response.Headers.ContainsKey("Vary")).IsFalse();
+        responseBody.Position = 0;
+        using JsonDocument error = await JsonDocument.ParseAsync(responseBody, cancellationToken: ct);
+        await Assert.That(error.RootElement.GetProperty("error").GetProperty("type").GetString())
+            .IsEqualTo("not_found_error");
     }
 
     [Test]

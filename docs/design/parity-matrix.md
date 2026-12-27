@@ -103,7 +103,7 @@ path's dialect. `ChatCompletionsHandlerTests` pins the 413 response as `invalid_
 | Timeouts (`--upstream-timeout`, `--idle-timeout`), client-abort propagation | `src/lib/request-timeout.ts`, `src/lib/upstream-signal.ts` | `UpstreamDispatch`, `Hosting` | P0 | 0012 |
 | Local rate limit (`--rate-limit/-r`, `--wait/-w`; `--wait` waiters capped at 1000 -> 503 `Rate limit queue full`) | `src/state/rate-limiter.ts` | `RequestGuard` | P1 | 0012 |
 | Manual approval (`--manual`; pending prompts capped at 1000 -> 503 `Approval queue full`) | `src/guard/approval.ts` | `RequestGuard` | P1 (D4) | 0012 |
-| CORS (loopback origins only, no credentials; operator routes excluded) | `src/lib/cors-policy.ts` | `LoopbackCors` | P0 | 0016a |
+| CORS (loopback origins only, no credentials; operator routes excluded; origin-form public paths only, asterisk-form `OPTIONS *` falls through to 404) | `src/lib/cors-policy.ts` | `LoopbackCors` | P0 | 0016a |
 | `x-request-id` correlation (preserve caller value or generate UUID; always wins over any upstream diagnostic `x-request-id` on routed responses) | `src/lib/request-logger.ts` | `RequestCorrelation` | P0 | 0016a |
 
 ## Auth, accounts, upstream targets

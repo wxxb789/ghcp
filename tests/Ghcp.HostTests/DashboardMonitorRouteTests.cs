@@ -354,6 +354,17 @@ public sealed class DashboardMonitorRouteTests
         using JsonDocument quotedDocument = await ReadJsonAsync(quoted, ct);
         await Assert.That(quotedDocument.RootElement.GetProperty("error").GetProperty("message").GetString())
             .IsEqualTo("Unknown target \"a\\\"b\\\\c\\nd\".");
+
+        string controlTarget = "a\u001f\u007f\u2028\u2029😀\b\f\n\r\t";
+        using HttpResponseMessage quotedControls = await SendRoutedAsync(
+            app,
+            "/dashboard/api/models?target=" + Uri.EscapeDataString(controlTarget),
+            "base.localhost",
+            ct: ct);
+        await Assert.That((int)quotedControls.StatusCode).IsEqualTo(404);
+        using JsonDocument controlsDocument = await ReadJsonAsync(quotedControls, ct);
+        await Assert.That(controlsDocument.RootElement.GetProperty("error").GetProperty("message").GetString())
+            .IsEqualTo("Unknown target \"a\\u001f\u007f\u2028\u2029😀\\b\\f\\n\\r\\t\".");
     }
 
     [Test]

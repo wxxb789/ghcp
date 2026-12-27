@@ -1,5 +1,5 @@
-using System.Text.Encodings.Web;
-using System.Text.Json;
+using System.Globalization;
+using System.Text;
 using Ghcp.Features.DashboardAccessGuard;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
@@ -25,13 +25,10 @@ public static class DashboardModelsEndpoint
             (DashboardModelCatalog? catalog, string? unknownTarget) = handler.Build(target);
             if (catalog is null)
             {
-                string quotedTarget = JsonEncodedText.Encode(
-                    unknownTarget ?? string.Empty,
-                    JavaScriptEncoder.UnsafeRelaxedJsonEscaping).ToString();
                 await DashboardErrorResponses.WriteErrorAsync(
                     context,
                     404,
-                    $"Unknown target \"{quotedTarget}\".");
+                    $"Unknown target {QuoteJsonString(unknownTarget ?? string.Empty)}.");
                 return;
             }
 
@@ -52,5 +49,53 @@ public static class DashboardModelsEndpoint
                 await DashboardErrorResponses.WriteErrorAsync(context, 500, "Dashboard request failed.");
             }
         }
+    }
+
+    private static string QuoteJsonString(string value)
+    {
+        var builder = new StringBuilder(value.Length + 2);
+        builder.Append('"');
+        foreach (char character in value)
+        {
+            switch (character)
+            {
+                case '"':
+                    builder.Append("\\\"");
+                    break;
+                case '\\':
+                    builder.Append("\\\\");
+                    break;
+                case '\b':
+                    builder.Append("\\b");
+                    break;
+                case '\f':
+                    builder.Append("\\f");
+                    break;
+                case '\n':
+                    builder.Append("\\n");
+                    break;
+                case '\r':
+                    builder.Append("\\r");
+                    break;
+                case '\t':
+                    builder.Append("\\t");
+                    break;
+                default:
+                    if (character < ' ')
+                    {
+                        builder.Append("\\u");
+                        builder.Append(((int)character).ToString("x4", CultureInfo.InvariantCulture));
+                    }
+                    else
+                    {
+                        builder.Append(character);
+                    }
+
+                    break;
+            }
+        }
+
+        builder.Append('"');
+        return builder.ToString();
     }
 }
