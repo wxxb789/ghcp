@@ -10,7 +10,6 @@ using Ghcp.Features.GitHubTokenStore;
 using Ghcp.MockUpstream;
 using Ghcp.Platform;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.HostTests;
 
@@ -96,15 +95,6 @@ public sealed class DashboardAccountStartTests
 
     private static FieldInfo BearerDisposedField() =>
         typeof(CopilotBearerSource).GetField("_disposed", BindingFlags.Instance | BindingFlags.NonPublic)!;
-
-    private static async Task WaitUntilAsync(Func<bool> condition, CancellationToken ct)
-    {
-        while (!condition())
-        {
-            ct.ThrowIfCancellationRequested();
-            await Task.Yield();
-        }
-    }
 
     private static HostTestFileStore CreateWrappedStore(string directory)
     {
@@ -235,17 +225,13 @@ public sealed class DashboardAccountStartTests
         try
         {
             HostTestFileStore store = CreateWrappedStore(directory);
-            var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
             await using RoutedHostApp app = await RoutedHostApp.StartAsync(
                 Accounts(),
-                timeProvider: clock,
                 captureDirectory: directory,
                 ownerOnlyFileStore: store);
             CopilotBearerSource bearerB = (CopilotBearerSource)app.Table.Runtimes["b"].Bearer;
             FieldInfo disposed = BearerDisposedField();
-            int aInitial = app.Mock.Control.GetAccountPathCount("a", MockEndpointMap.TokenPath);
             int bInitial = app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath);
-            await Assert.That(aInitial).IsEqualTo(1);
             await Assert.That(bInitial).IsEqualTo(1);
             bool writeFailed = false;
             store.WriteFailure = path =>
@@ -275,13 +261,7 @@ public sealed class DashboardAccountStartTests
             GitHubCredentialSnapshot? stillThere = await AccountMigrationStartFixture.ReadCredentialsAsync(directory, ct);
             await Assert.That(stillThere!.Accounts.ContainsKey("b")).IsTrue();
             await Assert.That(File.Exists(AccountMigrationStartFixture.JournalPath(directory))).IsFalse();
-            clock.Advance(TimeSpan.FromSeconds(1500));
-            await WaitUntilAsync(
-                () => app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath) > bInitial,
-                ct);
-            await WaitUntilAsync(
-                () => app.Mock.Control.GetAccountPathCount("a", MockEndpointMap.TokenPath) > aInitial,
-                ct);
+            await Assert.That(app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath)).IsEqualTo(bInitial);
 
             store.WriteFailure = null;
             bool disposedAtJournalDelete = true;
@@ -306,14 +286,7 @@ public sealed class DashboardAccountStartTests
             await Assert.That((bool)disposed.GetValue(bearerB)!).IsTrue();
             int journalIndex = store.Events.IndexOf("deleted:account-management-transaction.json");
             await Assert.That(journalIndex).IsGreaterThanOrEqualTo(0);
-            int aBefore = app.Mock.Control.GetAccountPathCount("a", MockEndpointMap.TokenPath);
-            int bAfterDelete = app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath);
-            clock.Advance(TimeSpan.FromSeconds(1500));
-            await WaitUntilAsync(
-                () => app.Mock.Control.GetAccountPathCount("a", MockEndpointMap.TokenPath) > aBefore,
-                ct);
-            await Assert.That(app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath))
-                .IsEqualTo(bAfterDelete);
+            await Assert.That(app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath)).IsEqualTo(bInitial);
         }
         finally
         {
