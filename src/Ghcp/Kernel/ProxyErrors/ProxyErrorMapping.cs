@@ -2,6 +2,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.RequestBody;
 using Ghcp.Kernel.UpstreamCredentials;
 using Microsoft.AspNetCore.Http;
 
@@ -58,7 +59,10 @@ public static class ProxyErrorMapping
 
         if (exception is BadHttpRequestException badRequest)
         {
-            return ProxyError.InvalidRequest(badRequest.StatusCode, badRequest.Message);
+            string message = badRequest.StatusCode == StatusCodes.Status413PayloadTooLarge
+                ? RequestLimits.TooLargeMessage
+                : badRequest.Message;
+            return ProxyError.InvalidRequest(badRequest.StatusCode, message);
         }
 
         if (exception is HttpRequestException or IOException or SocketException)

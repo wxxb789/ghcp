@@ -74,18 +74,17 @@ public sealed class RequestBufferLease : IDisposable
             {
                 ReadResult result = await reader.ReadAsync(cancellationToken);
                 ReadOnlySequence<byte> sequence = result.Buffer;
-                if (result.IsCanceled)
-                {
-                    reader.AdvanceTo(sequence.Start);
-                    throw new OperationCanceledException(cancellationToken);
-                }
-
+                SequencePosition consumed = sequence.Start;
                 try
                 {
+                    if (result.IsCanceled)
+                    {
+                        throw new OperationCanceledException(cancellationToken);
+                    }
+
                     long requiredLong = (long)length + sequence.Length;
                     if (requiredLong > maxBytes)
                     {
-                        reader.AdvanceTo(sequence.Start);
                         throw new BadHttpRequestException(
                             RequestLimits.TooLargeMessage, StatusCodes.Status413PayloadTooLarge);
                     }
@@ -102,10 +101,11 @@ public sealed class RequestBufferLease : IDisposable
 
                     sequence.CopyTo(buffer.AsSpan(length));
                     length = required;
+                    consumed = sequence.End;
                 }
                 finally
                 {
-                    reader.AdvanceTo(sequence.End);
+                    reader.AdvanceTo(consumed);
                 }
 
                 if (result.IsCompleted)

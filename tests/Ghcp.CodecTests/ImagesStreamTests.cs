@@ -1,3 +1,4 @@
+using System.IO.Pipelines;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.ImagesGenerations;
@@ -23,7 +24,16 @@ public sealed class ImagesStreamTests
     {
         await using var source = new MemoryStream(Encoding.UTF8.GetBytes(input));
         await using var destination = new MemoryStream();
-        await ImagesStreamWriter.CopyFramesAsync(source, destination, ct);
+        PipeWriter output = PipeWriter.Create(destination, new StreamPipeWriterOptions(leaveOpen: true));
+        try
+        {
+            await ImagesStreamWriter.PumpAsync(source, output, null, ct, ct);
+        }
+        finally
+        {
+            await output.CompleteAsync();
+        }
+
         return Encoding.UTF8.GetString(destination.ToArray());
     }
 

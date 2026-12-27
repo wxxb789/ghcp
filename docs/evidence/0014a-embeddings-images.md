@@ -36,3 +36,32 @@ the base binary, so `smoke-embeddings` and `smoke-images` fail with their real n
 | e12 | `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:180` — dispatch images as EffectFree | `Ghcp.HostTests.ImagesRouteTests.CapacityRetryReplaysButFiveHundredDoesNot` | [red](0014a-embeddings-images/mutations/e12.red.trx) | [green](0014a-embeddings-images/mutations/e12.green.trx) | red |
 | e13 | `src/Ghcp/Kernel/RequestBody/RequestLimits.cs:12` — set multipart cap to 32 MiB | `Ghcp.HostTests.ImagesRouteTests.BodyCapsBoundJsonAndMultipart` | [red](0014a-embeddings-images/mutations/e13.red.trx) | [green](0014a-embeddings-images/mutations/e13.green.trx) | red |
 | e14 | `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:200` — copy an invalid 2xx upstream body instead of answering 500 | `Ghcp.HostTests.ImagesRouteTests.InvalidUpstreamJsonBecomesFiveHundred` | [red](0014a-embeddings-images/mutations/e14.red.trx) | [green](0014a-embeddings-images/mutations/e14.green.trx) | red |
+
+## Review follow-up
+
+Review r1 fixes applied:
+
+- P1 (`RequestBufferLease.ReadAsync` overflow double `AdvanceTo`): one `AdvanceTo` per completed
+  read attempt. `EmbeddingsRouteTests.RequestBodyCapRejectsOver32Mb` now also drives a direct `Pipe`
+  overflow (more than `maxBytes`, no `Content-Length`) and asserts the `BadHttpRequestException` with
+  status 413, exact message and `ProxyErrorMapping` result.
+- P2 413 message: `ProxyErrorMapping` normalizes any 413 `BadHttpRequestException` (including
+  Kestrel's max-body-size detail) to `RequestLimits.TooLargeMessage`; `ProxyErrorMappingTests` and
+  `ChatCompletionsHandlerTests` assert the exact message.
+- P2 duplicate pump: removed the production-uncalled `CopyFramesAsync` and the 4-argument test-only
+  `PumpAsync`; `ImagesStreamTests` drives the single production `PumpAsync` loop.
+
+Remaining non-blocking P2 notes (recorded, not changed):
+
+- Forwarding the raw multipart `Content-Type` can be rejected by `System.Net.Http.Headers.MediaTypeHeaderValue.Parse`
+  when the inbound parser accepted a trailing semicolon; reconstructing `multipart/form-data; boundary=...`
+  would align both parsers (Neon F2.1).
+- `ImagesMultipartCodec.Serialize` writes decoded `filename*` values without escaping quotes or CR/LF
+  (Neon F2.2); text-part `Content-Type` and non-UTF-8 text bytes are not preserved (Opus P2 #6).
+- `ImagesHandler` has a mutation-only `requestedModel ?? string.Empty` inside the non-null branch and
+  `ImagesModelAdmission` repeats the null guard (Neon F2.4 / Opus P2 #5).
+- Some request/form properties have no production readers: `ImageEditRequest.Images`, `.Mask`,
+  `.Prompt` (test only), `ImageReference.ImageUrl`, `.FileId`, `ImagesMultipartForm.ContentType`
+  (Opus P2 #4).
+- Multipart handling holds the lease and copies parts and the serialized payload, peaking at about
+  three times the 64 MiB edit cap (Opus P2 #7).

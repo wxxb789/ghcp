@@ -6,6 +6,7 @@ using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Kernel.RequestBody;
 using Ghcp.Kernel.UpstreamCredentials;
 using Microsoft.AspNetCore.Http;
 
@@ -18,7 +19,8 @@ public sealed class ChatCompletionsHandlerTests
     {
         ChatCompletionsHandler handler = CreateHandler();
         var context = new DefaultHttpContext();
-        context.Request.Body = new ThrowingRequestBodyStream(new BadHttpRequestException("request body too large", 413));
+        context.Request.Body = new ThrowingRequestBodyStream(new BadHttpRequestException(
+            "Request body too large. The max request body size is 33554432 bytes.", 413));
         context.Response.Body = new MemoryStream();
 
         await handler.HandleAsync(context);
@@ -30,7 +32,7 @@ public sealed class ChatCompletionsHandlerTests
         JsonElement error = document.RootElement.GetProperty("error");
 
         await Assert.That(error.GetProperty("type").GetString()).IsEqualTo("invalid_request_error");
-        await Assert.That(error.GetProperty("message").GetString()).IsEqualTo("request body too large");
+        await Assert.That(error.GetProperty("message").GetString()).IsEqualTo(RequestLimits.TooLargeMessage);
     }
 
     private static ChatCompletionsHandler CreateHandler()

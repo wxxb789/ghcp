@@ -1,7 +1,11 @@
+using System.IO.Pipelines;
 using System.Net.Http.Headers;
 using System.Text;
+using Ghcp.Kernel.Conversation;
+using Ghcp.Kernel.ProxyErrors;
 using Ghcp.Kernel.RequestBody;
 using Ghcp.MockUpstream;
+using Microsoft.AspNetCore.Http;
 using static Ghcp.HostTests.RecoveryRouteProbe;
 
 namespace Ghcp.HostTests;
@@ -245,5 +249,27 @@ public sealed class EmbeddingsRouteTests
         await Assert.That(await BodyAsync(response, ct))
             .IsEqualTo("""{"error":{"message":"Request body too large.","type":"invalid_request_error"}}""");
         await Assert.That(app.Control.GetPathCount(MockEndpointMap.EmbeddingsPath)).IsEqualTo(0);
+
+        var pipe = new Pipe();
+        await pipe.Writer.WriteAsync(new byte[32], ct);
+        await pipe.Writer.CompleteAsync();
+        try
+        {
+            BadHttpRequestException overflow = (await Assert.ThrowsAsync<BadHttpRequestException>(
+                async () =>
+                {
+                    using RequestBufferLease lease = await RequestBufferLease.ReadAsync(pipe.Reader, maxBytes: 16, ct);
+                    await Assert.That(lease.Memory.Length).IsEqualTo(32);
+                }))!;
+            await Assert.That(overflow.StatusCode).IsEqualTo(413);
+            await Assert.That(overflow.Message).IsEqualTo(RequestLimits.TooLargeMessage);
+            ProxyError? mapped = ProxyErrorMapping.Map(overflow);
+            await Assert.That(mapped!.HttpStatus).IsEqualTo(413);
+            await Assert.That(mapped.Message).IsEqualTo(RequestLimits.TooLargeMessage);
+        }
+        finally
+        {
+            await pipe.Reader.CompleteAsync();
+        }
     }
 }

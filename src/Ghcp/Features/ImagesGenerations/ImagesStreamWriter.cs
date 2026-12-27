@@ -43,14 +43,6 @@ public static class ImagesStreamWriter
         writer.Write(timeout ? TimeoutErrorFrame : ServerErrorFrame);
     }
 
-    public static async Task CopyFramesAsync(Stream source, Stream destination, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(destination);
-        PipeWriter output = PipeWriter.Create(destination, new StreamPipeWriterOptions(leaveOpen: true));
-        await PumpAsync(source, output, flush: true, cancellationToken);
-    }
-
     public static async Task WriteStreamAsync(
         UpstreamExchange exchange,
         HttpResponse response,
@@ -75,67 +67,12 @@ public static class ImagesStreamWriter
             return;
         }
 
-        await PumpAsync(upstream, output, flush: true, recorder, clientAbort, exchange.Token);
+        await PumpAsync(upstream, output, recorder, clientAbort, exchange.Token);
     }
 
-    private static async Task PumpAsync(
+    internal static async Task PumpAsync(
         Stream source,
         PipeWriter output,
-        bool flush,
-        CancellationToken cancellationToken)
-    {
-        PipeReader reader = PipeReader.Create(source, new StreamPipeReaderOptions(leaveOpen: true));
-        using var frames = new SseFrameReader(SseFieldRule.FetchEventStream);
-        try
-        {
-            while (true)
-            {
-                ReadResult result = await reader.ReadAsync(cancellationToken);
-                ReadOnlySequence<byte> buffer = result.Buffer;
-                bool wrote = false;
-                SequencePosition consumed;
-                {
-                    var sequenceReader = new SequenceReader<byte>(buffer);
-                    while (frames.TryRead(ref sequenceReader, out SseFrame frame, result.IsCompleted))
-                    {
-                        if (SkipFrame(in frame))
-                        {
-                            continue;
-                        }
-
-                        WriteFrame(output, frame.Id, frame.Event, frame.Data);
-                        wrote = true;
-                    }
-
-                    consumed = sequenceReader.Position;
-                }
-
-                reader.AdvanceTo(consumed, buffer.End);
-                if (wrote && flush)
-                {
-                    FlushResult flushed = await output.FlushAsync(cancellationToken);
-                    if (flushed.IsCanceled || flushed.IsCompleted)
-                    {
-                        break;
-                    }
-                }
-
-                if (result.IsCanceled || result.IsCompleted)
-                {
-                    break;
-                }
-            }
-        }
-        finally
-        {
-            await reader.CompleteAsync();
-        }
-    }
-
-    private static async Task PumpAsync(
-        Stream source,
-        PipeWriter output,
-        bool flush,
         RequestActivityRecorder? recorder,
         CancellationToken clientAbort,
         CancellationToken upstreamToken)
