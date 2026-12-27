@@ -3,6 +3,7 @@ using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
+using Ghcp.Kernel.Wire;
 
 namespace Ghcp.Features.CopilotResponsesWire;
 
@@ -10,7 +11,7 @@ namespace Ghcp.Features.CopilotResponsesWire;
 /// The CopilotResponsesWire request op list (canonical-ir.md section 5, Goal 0008 order), its
 /// effect list and upstream request headers, built from validated facts before any rewrite.
 /// </summary>
-public sealed class CopilotResponsesPatchPlan
+public sealed partial class CopilotResponsesPatchPlan
 {
     public const string RemoteImageMessage =
         "The selected Copilot endpoint does not support external image URLs on the Responses API. Use file_id or data URL image input instead.";
@@ -30,11 +31,13 @@ public sealed class CopilotResponsesPatchPlan
     private CopilotResponsesPatchPlan(
         IReadOnlyList<JsonRewriteOp> requestOps,
         IReadOnlyDictionary<string, string> headers,
-        IReadOnlyList<string> effects)
+        IReadOnlyList<string> effects,
+        RequestFacts? patchFacts = null)
     {
         RequestOps = requestOps;
         Headers = headers;
         Effects = effects;
+        PatchFacts = patchFacts;
     }
 
     public IReadOnlyList<JsonRewriteOp> RequestOps { get; }
@@ -43,16 +46,20 @@ public sealed class CopilotResponsesPatchPlan
 
     public IReadOnlyList<string> Effects { get; }
 
+    public RequestFacts? PatchFacts { get; }
+
     public static CopilotResponsesPatchPlan Build(
         OpenAiResponsesRequestFacts facts,
         ModelResolutionResult resolution,
         ModelProfile profile,
-        CopilotRequestContext clientContext)
+        CopilotRequestContext clientContext,
+        RequestPolicyOptions? policies = null)
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(resolution);
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(clientContext);
+        policies ??= RequestPolicyOptions.Default;
 
         var ops = new List<JsonRewriteOp>(32);
         var effects = new List<string>();
@@ -119,53 +126,59 @@ public sealed class CopilotResponsesPatchPlan
 
         // Op 7 is the model decision (runner raises the selector's rejection after Build).
 
-        // Reserved slots for Goal 0011: compaction before op 8, context management between 8 and 9,
-        // configurable parameter filters with op 9.
+        // Op 7b: compaction slicing (0011b), before the phase strip.
+        if (policies.ResponsesApiAutoCompactInput)
+        {
+            AddCompactionOps(ops, AddEffect, facts.CompactionRemovedCount);
+        }
 
         // Op 8: phase strip on input messages (no type or type:message).
         ops.Add(JsonRewriteOp.RemoveAtPath("input[*].phase", JsonPatchPredicate.ResponsesMessagePhase));
-        if (facts.PhaseCount > 0)
+        int phaseCount = policies.ResponsesApiAutoCompactInput
+            ? facts.PhaseCountAfterCompaction
+            : facts.PhaseCount;
+        if (phaseCount > 0)
         {
-            AddEffect($"responses.phase_filtered:{facts.PhaseCount}");
+            AddEffect($"responses.phase_filtered:{phaseCount}");
         }
 
-        // Op 9: default reasoning parameter filter.
-        if (profile.IsReasoningModel)
-        {
-            int filtered = 0;
-            if (facts.TemperaturePresent)
-            {
-                ops.Add(JsonRewriteOp.RemoveAtPath("temperature"));
-                filtered++;
-            }
-
-            if (facts.TopPPresent)
-            {
-                ops.Add(JsonRewriteOp.RemoveAtPath("top_p"));
-                filtered++;
-            }
-
-            if (filtered > 0)
-            {
-                AddEffect($"responses.parameter_filter:{filtered}");
-            }
-        }
+        // Op 8b: context management injection, then op 9: default + configured parameter filters.
+        HashSet<string> effectiveRootKeys = EffectiveRootKeys(facts, resolution.Changed);
+        bool contextManagementInjected = AddContextManagementOps(
+            ops,
+            AddEffect,
+            policies,
+            profile,
+            resolution.ResolvedModel,
+            effectiveRootKeys);
+        HashSet<string> parameterFilters = AddParameterFilterOps(
+            ops,
+            AddEffect,
+            policies,
+            profile,
+            resolution.ResolvedModel,
+            effectiveRootKeys,
+            contextManagementInjected);
 
         // Op 10: max_output_tokens floor.
-        ops.Add(ClampOutputTokens);
-        if (facts.MaxOutputTokens is { } requestedTokens && requestedTokens < 16)
+        if (!parameterFilters.Contains("max_output_tokens"))
         {
-            AddEffect("responses.output_tokens_raised");
+            ops.Add(ClampOutputTokens);
+            if (facts.MaxOutputTokens is { } requestedTokens && requestedTokens < 16)
+            {
+                AddEffect("responses.output_tokens_raised");
+            }
         }
 
         // Op 11: stream:null removal (M365 rejects null).
-        if (facts.StreamNull)
+        if (facts.StreamNull && !parameterFilters.Contains("stream"))
         {
             ops.Add(JsonRewriteOp.RemoveAtPath("stream"));
         }
 
         // Op 12: reasoning.effort clamp to the advertised list.
-        if (facts.ReasoningEffort is { } effort
+        if (!parameterFilters.Contains("reasoning")
+            && facts.ReasoningEffort is { } effort
             && ClampEffort(effort, profile, out string? clamped))
         {
             ops.Add(JsonRewriteOp.SetAtPath("reasoning.effort", JsonRewriteValue.Text(clamped!)));
@@ -173,10 +186,11 @@ public sealed class CopilotResponsesPatchPlan
         }
 
         CopilotRequestContext normalizedContext = SubagentMarker.Apply(clientContext, facts.Marker);
+        bool hasVision = policies.ResponsesApiAutoCompactInput ? facts.VisionAfterCompaction : facts.Vision;
         Dictionary<string, string> headers = InitiatorResolution.BuildResponsesHeaders(
             normalizedContext,
             facts.HasAgentInitiator,
-            facts.Vision);
+            hasVision);
         return new CopilotResponsesPatchPlan(ops, headers, effects);
     }
 
@@ -218,11 +232,13 @@ public sealed class CopilotResponsesPatchPlan
     public static CopilotResponsesPatchPlan BuildTranslated(
         CopilotResponsesTranslatedFacts facts,
         ModelProfile profile,
-        CopilotRequestContext clientContext)
+        CopilotRequestContext clientContext,
+        RequestPolicyOptions? policies = null)
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(clientContext);
+        policies ??= RequestPolicyOptions.Default;
 
         var ops = new List<JsonRewriteOp>(8);
         var effects = new List<string>();
@@ -234,132 +250,61 @@ public sealed class CopilotResponsesPatchPlan
             }
         }
 
+        // Compaction slicing runs before the phase strip, like the passthrough plan.
+        if (policies.ResponsesApiAutoCompactInput)
+        {
+            AddCompactionOps(ops, AddEffect, facts.CompactionRemovedCount);
+        }
+
         // Op 8: phase strip on input messages (no type or type:message).
         ops.Add(JsonRewriteOp.RemoveAtPath("input[*].phase", JsonPatchPredicate.ResponsesMessagePhase));
-        if (facts.PhaseCount > 0)
+        int phaseCount = policies.ResponsesApiAutoCompactInput
+            ? facts.PhaseCountAfterCompaction
+            : facts.PhaseCount;
+        if (phaseCount > 0)
         {
-            AddEffect($"responses.phase_filtered:{facts.PhaseCount}");
+            AddEffect($"responses.phase_filtered:{phaseCount}");
         }
 
-        // Op 9: default reasoning parameter filter. Presence is key presence: the encoder writes
-        // temperature/top_p as null, and the reference deletes on `key in payload`.
-        if (profile.IsReasoningModel)
-        {
-            int filtered = 0;
-            if (facts.TemperaturePresent)
-            {
-                ops.Add(JsonRewriteOp.RemoveAtPath("temperature"));
-                filtered++;
-            }
-
-            if (facts.TopPPresent)
-            {
-                ops.Add(JsonRewriteOp.RemoveAtPath("top_p"));
-                filtered++;
-            }
-
-            if (filtered > 0)
-            {
-                AddEffect($"responses.parameter_filter:{filtered}");
-            }
-        }
+        bool contextManagementInjected = AddContextManagementOps(
+            ops,
+            AddEffect,
+            policies,
+            profile,
+            facts.Model,
+            facts.RootKeys);
+        HashSet<string> parameterFilters = AddParameterFilterOps(
+            ops,
+            AddEffect,
+            policies,
+            profile,
+            facts.Model,
+            facts.RootKeys,
+            contextManagementInjected);
 
         // Op 10: max_output_tokens floor.
-        ops.Add(ClampOutputTokens);
-        if (facts.MaxOutputTokens is { } requestedTokens && requestedTokens < 16)
+        if (!parameterFilters.Contains("max_output_tokens"))
         {
-            AddEffect("responses.output_tokens_raised");
+            ops.Add(ClampOutputTokens);
+            if (facts.MaxOutputTokens is { } requestedTokens && requestedTokens < 16)
+            {
+                AddEffect("responses.output_tokens_raised");
+            }
         }
 
         // Op 11: stream:null removal (M365 rejects null).
-        if (facts.StreamNull)
+        if (facts.StreamNull && !parameterFilters.Contains("stream"))
         {
             ops.Add(JsonRewriteOp.RemoveAtPath("stream"));
         }
 
         CopilotRequestContext normalizedContext = SubagentMarker.Apply(clientContext, facts.Marker);
+        bool hasVision = policies.ResponsesApiAutoCompactInput ? facts.VisionAfterCompaction : facts.Vision;
         Dictionary<string, string> headers = InitiatorResolution.BuildResponsesHeaders(
             normalizedContext,
             facts.HasAgentInitiator,
-            facts.Vision);
-        return new CopilotResponsesPatchPlan(ops, headers, effects);
-    }
-
-    private static void AddLegacyOps(
-        OpenAiResponsesRequestFacts facts,
-        List<JsonRewriteOp> ops,
-        Action<string> addEffect)
-    {
-        if (facts.PromptNonNull)
-        {
-            throw new ProxyErrorException(new ProxyError(
-                ProxyErrorKind.InvalidRequest,
-                400,
-                PromptRejectedMessage,
-                Param: "prompt"));
-        }
-
-        if (facts.McpConnectorIndex >= 0)
-        {
-            throw new ProxyErrorException(new ProxyError(
-                ProxyErrorKind.InvalidRequest,
-                400,
-                "The connector_id field is not supported by the Responses API.",
-                Param: $"tools[{facts.McpConnectorIndex}].connector_id"));
-        }
-
-        if (facts.GenerateSummaryPresent)
-        {
-            addEffect("deprecated_field_upgraded:reasoning.generate_summary");
-            if (facts.SummaryNonNull)
-            {
-                ops.Add(JsonRewriteOp.RemoveAtPath("reasoning.generate_summary"));
-            }
-            else
-            {
-                ops.Add(JsonRewriteOp.RenameKey("reasoning.generate_summary", "summary"));
-            }
-        }
-
-        if (facts.PromptCacheRetentionPresent)
-        {
-            ops.Add(JsonRewriteOp.RemoveAtPath("prompt_cache_retention"));
-            addEffect("lossy_field_ignored:prompt_cache_retention");
-        }
-
-        if (facts.PromptPropertyPresent && !facts.PromptNonNull)
-        {
-            ops.Add(JsonRewriteOp.RemoveAtPath("prompt"));
-        }
-    }
-
-    private static void AddMarkerOps(OpenAiResponsesRequestFacts facts, List<JsonRewriteOp> ops)
-    {
-        ops.Add(JsonRewriteOp.RewriteString("instructions", JsonStringTransform.SubagentMarkerStrip));
-        ops.Add(JsonRewriteOp.RewriteString("input", JsonStringTransform.SubagentMarkerStrip));
-        ops.Add(JsonRewriteOp.RewriteString(
-            "input[*].content",
-            JsonStringTransform.SubagentMarkerStrip,
-            JsonPatchPredicate.ResponsesMarkerString));
-        ops.Add(JsonRewriteOp.RewriteString(
-            "input[*].content[*].text",
-            JsonStringTransform.SubagentMarkerStrip,
-            JsonPatchPredicate.ResponsesMarkerString));
-
-        if (facts.InstructionsEmptied)
-        {
-            ops.Add(JsonRewriteOp.RemoveAtPath("instructions"));
-        }
-
-        if (facts.InputStringEmptied)
-        {
-            ops.Add(JsonRewriteOp.SetAtPath("input", JsonRewriteValue.Null));
-        }
-
-        // Content parts first: the DOM engine must not shift input item indices before the item
-        // removal below consumes its original-index facts marks.
-        ops.Add(JsonRewriteOp.RemoveArrayElementsWhere("input[*].content", JsonPatchPredicate.SubagentMarkerEmptied));
-        ops.Add(JsonRewriteOp.RemoveArrayElementsWhere("input", JsonPatchPredicate.SubagentMarkerEmptied));
+            hasVision);
+        return new CopilotResponsesPatchPlan(ops, headers, effects, facts.CompactionFacts);
     }
 
     internal static bool ClampEffort(string effort, ModelProfile profile, out string? clamped)
