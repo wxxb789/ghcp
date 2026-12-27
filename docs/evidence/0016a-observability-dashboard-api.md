@@ -75,3 +75,4 @@ regenerate byte-identically (`check-generators.ts` reports `probes: 4`). Head ve
 `UpstreamFailureTests` 10, `HostTestTimeoutPolicyTests` 1), evidence-guard and the harness guard
 set (0 findings), and `dotnet fsi build.fsx smoke --json artifacts/smoke.json` (`ok: true`, 55
 checks, the three `Goal 0016a ...` checks `pass`, win-x64).
+The S1 before/after macro benchmark (3 × 10,000 requests, 1,000 warmup, concurrency 1, win-x64; before `2f22c9a2`, after `9432c913`, clean checkouts) is stored under `bench/`: p50 404.05 → 416.10 us (+12.05 us, threshold 40.41), p99 617.70 → 638.70 us (+21.00 us, threshold 61.77), `compare: no regression`.
