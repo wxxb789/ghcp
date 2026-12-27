@@ -105,17 +105,7 @@ public sealed partial class GenerativePipelineRunner
         catch (Exception ex)
         {
             ProxyError? error = ProxyErrorMapping.Map(ex, cancellationToken.IsCancellationRequested);
-            if (recorder is not null)
-            {
-                if (cancellationToken.IsCancellationRequested && error is null)
-                {
-                    recorder.MarkAborted();
-                }
-                else
-                {
-                    recorder.RecordError(ActivityErrorSummary(ex, error));
-                }
-            }
+            RecordDispatchFailure(recorder, ex, error, cancellationToken);
 
             if (error is not null)
             {

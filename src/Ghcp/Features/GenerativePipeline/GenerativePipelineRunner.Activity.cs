@@ -119,6 +119,27 @@ public sealed partial class GenerativePipelineRunner
             : "responses-chat-completions";
     }
 
+    private static void RecordDispatchFailure(
+        RequestActivityRecorder? recorder,
+        Exception error,
+        ProxyError? mapped,
+        CancellationToken cancellationToken)
+    {
+        if (recorder is null)
+        {
+            return;
+        }
+
+        if (cancellationToken.IsCancellationRequested && mapped is null)
+        {
+            recorder.MarkAborted();
+        }
+        else
+        {
+            recorder.RecordError(ActivityErrorSummary(error, mapped));
+        }
+    }
+
     private static string ActivityErrorSummary(Exception error, ProxyError? mapped)
     {
         if (error is ProxyErrorException proxy)
