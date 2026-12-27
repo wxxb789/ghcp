@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "96fd8bc5e820715f49359d3d66014672978abad8",
+  "commit": "203d129d0f268e10fe308013f57c49a1c34e7974",
   "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesParameterFilterPolicyTests/*\" --report-trx --report-trx-filename p11.red.trx --results-directory docs/evidence/0011b-request-policies/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.Policies.cs",
-    "line": 58,
+    "line": 86,
     "old": "        bool replaceDefault = policies.ResponsesApiParameterFiltersReplaceDefault;",
     "new": "        bool replaceDefault = false;"
   },
   "restored": {
     "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.Policies.cs",
-    "line": 58
+    "line": 86
   }
 }

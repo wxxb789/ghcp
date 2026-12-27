@@ -1,16 +1,15 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="7d063c09-95b0-4d18-a266-218d7298def4" name="lhan@CPC-lhan-AWGGLB 2026-12-27 06:16:43.4735525" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-27T06:16:42.4502643Z" queuing="2026-12-27T06:16:42.4502643Z" start="2026-12-27T06:16:42.4502643Z" finish="2026-12-27T06:16:43.4743826Z" />
-  <TestSettings name="default" id="35542d8e-96c4-4a91-b811-c5a687e386b2">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_06_16_43.4735525" />
+<TestRun id="8d95cd7c-4f1b-4824-83c4-6d2a5ee02075" name="lhan@CPC-lhan-AWGGLB 2026-12-27 08:56:17.3408689" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T08:56:16.1033053Z" queuing="2026-12-27T08:56:16.1033053Z" start="2026-12-27T08:56:16.1033053Z" finish="2026-12-27T08:56:17.3428351Z" />
+  <TestSettings name="default" id="e55af1c1-a8ca-460d-8123-7cabdd17542a">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_08_56_17.3408689" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="827a5588-738b-41ea-a3f4-05fbcb09f2ab" testId="a13265db-f820-d99b-9f4a-4b2f7a1e302a" testName="NoCompactionProducesNoOpOrEffect" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2021860" startTime="2026-12-27T06:16:42.8110401+00:00" endTime="2026-12-27T06:16:43.0132261+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="827a5588-738b-41ea-a3f4-05fbcb09f2ab" />
-    <UnitTestResult executionId="73ff5cd1-1918-4022-8af0-ea5bc4803ee0" testId="3a3e211b-ed9e-ca48-c6eb-5ce2b72ebf92" testName="DisabledLeavesInput" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2021788" startTime="2026-12-27T06:16:42.8111208+00:00" endTime="2026-12-27T06:16:43.0132996+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="73ff5cd1-1918-4022-8af0-ea5bc4803ee0" />
-    <UnitTestResult executionId="05d40214-a520-40e2-82d9-2b709cae081f" testId="f8234c30-75e0-a9f5-fdf1-71827e2d5de9" testName="CompactionFirstProducesNoOpOrEffect" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2020904" startTime="2026-12-27T06:16:42.8111601+00:00" endTime="2026-12-27T06:16:43.0132505+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="05d40214-a520-40e2-82d9-2b709cae081f" />
-    <UnitTestResult executionId="8e61148c-0a99-4246-9b39-bc809a176e63" testId="3e4961a4-8725-4bb0-2f5e-d98db9b64650" testName="IndexIsComputedAfterMarkerRemoval" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2021262" startTime="2026-12-27T06:16:42.8111772+00:00" endTime="2026-12-27T06:16:43.0133034+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8e61148c-0a99-4246-9b39-bc809a176e63" />
-    <UnitTestResult executionId="87e590af-9933-4051-a01a-aaa0e2812623" testId="3a6b48f2-c76b-e6a6-afa6-a5de0c61ee7e" testName="IndexIsComputedAfterUnresolvableFilter" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2021392" startTime="2026-12-27T06:16:42.8110585+00:00" endTime="2026-12-27T06:16:43.0131977+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="87e590af-9933-4051-a01a-aaa0e2812623" />
-    <UnitTestResult executionId="44922e11-8fc4-4e99-a968-3aef09e05c0c" testId="6621616c-f956-2747-0d1d-522448da5d65" testName="LatestOfSeveralCompactionsWins" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2252019" startTime="2026-12-27T06:16:42.8111391+00:00" endTime="2026-12-27T06:16:43.0363410+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="44922e11-8fc4-4e99-a968-3aef09e05c0c">
+    <UnitTestResult executionId="6e9b4bf0-6c77-4e8e-ba9b-bf87760c7cfe" testId="f8234c30-75e0-a9f5-fdf1-71827e2d5de9" testName="CompactionFirstProducesNoOpOrEffect" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2735373" startTime="2026-12-27T08:56:16.5186471+00:00" endTime="2026-12-27T08:56:16.7921844+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6e9b4bf0-6c77-4e8e-ba9b-bf87760c7cfe" />
+    <UnitTestResult executionId="a103a23f-e099-434e-abe4-1f44b61e4c12" testId="a13265db-f820-d99b-9f4a-4b2f7a1e302a" testName="NoCompactionProducesNoOpOrEffect" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2730757" startTime="2026-12-27T08:56:16.5189371+00:00" endTime="2026-12-27T08:56:16.7920128+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a103a23f-e099-434e-abe4-1f44b61e4c12" />
+    <UnitTestResult executionId="82b7652b-682a-4e0f-afe3-20bbf9319f7f" testId="3e4961a4-8725-4bb0-2f5e-d98db9b64650" testName="IndexIsComputedAfterMarkerRemoval" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2735153" startTime="2026-12-27T08:56:16.5185677+00:00" endTime="2026-12-27T08:56:16.7920830+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="82b7652b-682a-4e0f-afe3-20bbf9319f7f" />
+    <UnitTestResult executionId="b562ec80-64d9-46a0-b89b-4e739966dece" testId="3a6b48f2-c76b-e6a6-afa6-a5de0c61ee7e" testName="IndexIsComputedAfterUnresolvableFilter" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2732610" startTime="2026-12-27T08:56:16.5189653+00:00" endTime="2026-12-27T08:56:16.7922263+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b562ec80-64d9-46a0-b89b-4e739966dece" />
+    <UnitTestResult executionId="1f8a9fc1-19ac-4158-9b44-5ea959fb9209" testId="6621616c-f956-2747-0d1d-522448da5d65" testName="LatestOfSeveralCompactionsWins" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3153076" startTime="2026-12-27T08:56:16.5187318+00:00" endTime="2026-12-27T08:56:16.8340394+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1f8a9fc1-19ac-4158-9b44-5ea959fb9209">
       <Output>
         <ErrorInfo>
           <Message>AssertionException: Expected to be true, because latest-of-several-wins: actual [
@@ -29,13 +28,26 @@ at Assert.That(FixtureJson.CanonicalEqual(actualInput, expected.GetProperty("inp
           { "type": "compaction", "id": "c-b", "encrypted_content": "cipher-b" },
           { "type": "message", "role": "user", "content": "post" }
         ]")</Message>
-          <StackTrace>   at Ghcp.CodecTests.ResponsesCompactionTests.AssertCaseAsync(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesCompactionTests.cs:line 27
-   at Ghcp.CodecTests.ResponsesCompactionTests.LatestOfSeveralCompactionsWins(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesCompactionTests.cs:line 61
+          <StackTrace>   at Ghcp.CodecTests.ResponsesCompactionTests.AssertCaseAsync(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\ResponsesCompactionTests.cs:line 27
+   at Ghcp.CodecTests.ResponsesCompactionTests.LatestOfSeveralCompactionsWins(CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\ResponsesCompactionTests.cs:line 82
    --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="f1af29d3-d6ca-4c29-b27d-6100729e5b08" testId="f758207c-6751-38ed-ef42-0b03036c9f05" testName="DropsItemsBeforeLatestCompaction" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2252242" startTime="2026-12-27T06:16:42.8110751+00:00" endTime="2026-12-27T06:16:43.0362993+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f1af29d3-d6ca-4c29-b27d-6100729e5b08">
+    <UnitTestResult executionId="9c820f8f-de4b-4382-b2ca-6ac9c3b2a603" testId="2d05c921-d1a3-2719-5981-f722a977f14b" testName="EffectCountAndPhaseEffectCountSurvivorsOnly" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3154347" startTime="2026-12-27T08:56:16.5188429+00:00" endTime="2026-12-27T08:56:16.8342776+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9c820f8f-de4b-4382-b2ca-6ac9c3b2a603">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because effect-count-and-phase-survivors: actual [{"type":"message","role":"user","content":[{"type":"input_text","text":"pre"},{"type":"input_image","image_url":"data:image/png;base64,aGk="}]},{"type":"compaction","id":"c1","encrypted_content":"cipher"},{"type":"message","role":"user","content":"post"}]
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(actualInput, expected.GetProperty("input"))).IsTrue().Because("effect-count-and-phase-survivors: actual [{"type":"message","role":"user","content":[{"type":"input_text","text":"pre"},{"type":"input_image","image_url":"data:image/png;base64,aGk="}]},{"type":"compaction","id":"c1","encrypted_content":"cipher"},{"type":"message","role":"user","content":"post"}]")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ResponsesCompactionTests.AssertCaseAsync(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\ResponsesCompactionTests.cs:line 27
+   at Ghcp.CodecTests.ResponsesCompactionTests.EffectCountAndPhaseEffectCountSurvivorsOnly(CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\ResponsesCompactionTests.cs:line 121
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="f78e6d88-ae02-4e7e-9526-f579a56083da" testId="f758207c-6751-38ed-ef42-0b03036c9f05" testName="DropsItemsBeforeLatestCompaction" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3150872" startTime="2026-12-27T08:56:16.5188928+00:00" endTime="2026-12-27T08:56:16.8339800+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f78e6d88-ae02-4e7e-9526-f579a56083da">
       <Output>
         <ErrorInfo>
           <Message>AssertionException: Expected to be true, because drops-before-latest: actual [
@@ -50,69 +62,57 @@ at Assert.That(FixtureJson.CanonicalEqual(actualInput, expected.GetProperty("inp
           { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
           { "type": "message", "role": "user", "content": "post" }
         ]")</Message>
-          <StackTrace>   at Ghcp.CodecTests.ResponsesCompactionTests.AssertCaseAsync(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesCompactionTests.cs:line 27
-   at Ghcp.CodecTests.ResponsesCompactionTests.DropsItemsBeforeLatestCompaction(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesCompactionTests.cs:line 53
+          <StackTrace>   at Ghcp.CodecTests.ResponsesCompactionTests.AssertCaseAsync(String caseName, CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\ResponsesCompactionTests.cs:line 27
+   at Ghcp.CodecTests.ResponsesCompactionTests.DropsItemsBeforeLatestCompaction(CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\ResponsesCompactionTests.cs:line 74
    --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="66eeced7-026e-4377-b692-31c66627965c" testId="2d05c921-d1a3-2719-5981-f722a977f14b" testName="EffectCountAndPhaseEffectCountSurvivorsOnly" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2251384" startTime="2026-12-27T06:16:42.8111907+00:00" endTime="2026-12-27T06:16:43.0363291+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="66eeced7-026e-4377-b692-31c66627965c">
-      <Output>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be true, because effect-count-and-phase-survivors: actual [{"type":"message","role":"user","content":"pre"},{"type":"compaction","id":"c1","encrypted_content":"cipher"},{"type":"message","role":"user","content":"post"}]
-but found False
-
-at Assert.That(FixtureJson.CanonicalEqual(actualInput, expected.GetProperty("input"))).IsTrue().Because("effect-count-and-phase-survivors: actual [{"type":"message","role":"user","content":"pre"},{"type":"compaction","id":"c1","encrypted_content":"cipher"},{"type":"message","role":"user","content":"post"}]")</Message>
-          <StackTrace>   at Ghcp.CodecTests.ResponsesCompactionTests.AssertCaseAsync(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesCompactionTests.cs:line 27
-   at Ghcp.CodecTests.ResponsesCompactionTests.EffectCountAndPhaseEffectCountSurvivorsOnly(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ResponsesCompactionTests.cs:line 100
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
+    <UnitTestResult executionId="1b4100e8-1fbe-4051-9f0c-c545c985ab66" testId="3a3e211b-ed9e-ca48-c6eb-5ce2b72ebf92" testName="DisabledLeavesInput" computerName="CPC-lhan-AWGGLB" duration="00:00:00.3754979" startTime="2026-12-27T08:56:16.5184952+00:00" endTime="2026-12-27T08:56:16.8939931+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1b4100e8-1fbe-4051-9f0c-c545c985ab66" />
   </Results>
   <TestDefinitions>
-    <UnitTest name="NoCompactionProducesNoOpOrEffect" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a13265db-f820-d99b-9f4a-4b2f7a1e302a">
-      <Execution id="827a5588-738b-41ea-a3f4-05fbcb09f2ab" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="NoCompactionProducesNoOpOrEffect" />
-    </UnitTest>
-    <UnitTest name="DisabledLeavesInput" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3a3e211b-ed9e-ca48-c6eb-5ce2b72ebf92">
-      <Execution id="73ff5cd1-1918-4022-8af0-ea5bc4803ee0" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="DisabledLeavesInput" />
-    </UnitTest>
     <UnitTest name="CompactionFirstProducesNoOpOrEffect" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f8234c30-75e0-a9f5-fdf1-71827e2d5de9">
-      <Execution id="05d40214-a520-40e2-82d9-2b709cae081f" />
+      <Execution id="6e9b4bf0-6c77-4e8e-ba9b-bf87760c7cfe" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="CompactionFirstProducesNoOpOrEffect" />
     </UnitTest>
+    <UnitTest name="NoCompactionProducesNoOpOrEffect" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a13265db-f820-d99b-9f4a-4b2f7a1e302a">
+      <Execution id="a103a23f-e099-434e-abe4-1f44b61e4c12" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="NoCompactionProducesNoOpOrEffect" />
+    </UnitTest>
     <UnitTest name="IndexIsComputedAfterMarkerRemoval" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3e4961a4-8725-4bb0-2f5e-d98db9b64650">
-      <Execution id="8e61148c-0a99-4246-9b39-bc809a176e63" />
+      <Execution id="82b7652b-682a-4e0f-afe3-20bbf9319f7f" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="IndexIsComputedAfterMarkerRemoval" />
     </UnitTest>
     <UnitTest name="IndexIsComputedAfterUnresolvableFilter" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3a6b48f2-c76b-e6a6-afa6-a5de0c61ee7e">
-      <Execution id="87e590af-9933-4051-a01a-aaa0e2812623" />
+      <Execution id="b562ec80-64d9-46a0-b89b-4e739966dece" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="IndexIsComputedAfterUnresolvableFilter" />
     </UnitTest>
     <UnitTest name="LatestOfSeveralCompactionsWins" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6621616c-f956-2747-0d1d-522448da5d65">
-      <Execution id="44922e11-8fc4-4e99-a968-3aef09e05c0c" />
+      <Execution id="1f8a9fc1-19ac-4158-9b44-5ea959fb9209" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="LatestOfSeveralCompactionsWins" />
     </UnitTest>
+    <UnitTest name="EffectCountAndPhaseEffectCountSurvivorsOnly" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2d05c921-d1a3-2719-5981-f722a977f14b">
+      <Execution id="9c820f8f-de4b-4382-b2ca-6ac9c3b2a603" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="EffectCountAndPhaseEffectCountSurvivorsOnly" />
+    </UnitTest>
     <UnitTest name="DropsItemsBeforeLatestCompaction" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f758207c-6751-38ed-ef42-0b03036c9f05">
-      <Execution id="f1af29d3-d6ca-4c29-b27d-6100729e5b08" />
+      <Execution id="f78e6d88-ae02-4e7e-9526-f579a56083da" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="DropsItemsBeforeLatestCompaction" />
     </UnitTest>
-    <UnitTest name="EffectCountAndPhaseEffectCountSurvivorsOnly" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2d05c921-d1a3-2719-5981-f722a977f14b">
-      <Execution id="66eeced7-026e-4377-b692-31c66627965c" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="EffectCountAndPhaseEffectCountSurvivorsOnly" />
+    <UnitTest name="DisabledLeavesInput" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3a3e211b-ed9e-ca48-c6eb-5ce2b72ebf92">
+      <Execution id="1b4100e8-1fbe-4051-9f0c-c545c985ab66" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ResponsesCompactionTests" name="DisabledLeavesInput" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="a13265db-f820-d99b-9f4a-4b2f7a1e302a" executionId="827a5588-738b-41ea-a3f4-05fbcb09f2ab" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="3a3e211b-ed9e-ca48-c6eb-5ce2b72ebf92" executionId="73ff5cd1-1918-4022-8af0-ea5bc4803ee0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="f8234c30-75e0-a9f5-fdf1-71827e2d5de9" executionId="05d40214-a520-40e2-82d9-2b709cae081f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="3e4961a4-8725-4bb0-2f5e-d98db9b64650" executionId="8e61148c-0a99-4246-9b39-bc809a176e63" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="3a6b48f2-c76b-e6a6-afa6-a5de0c61ee7e" executionId="87e590af-9933-4051-a01a-aaa0e2812623" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="6621616c-f956-2747-0d1d-522448da5d65" executionId="44922e11-8fc4-4e99-a968-3aef09e05c0c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="f758207c-6751-38ed-ef42-0b03036c9f05" executionId="f1af29d3-d6ca-4c29-b27d-6100729e5b08" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="2d05c921-d1a3-2719-5981-f722a977f14b" executionId="66eeced7-026e-4377-b692-31c66627965c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f8234c30-75e0-a9f5-fdf1-71827e2d5de9" executionId="6e9b4bf0-6c77-4e8e-ba9b-bf87760c7cfe" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a13265db-f820-d99b-9f4a-4b2f7a1e302a" executionId="a103a23f-e099-434e-abe4-1f44b61e4c12" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3e4961a4-8725-4bb0-2f5e-d98db9b64650" executionId="82b7652b-682a-4e0f-afe3-20bbf9319f7f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3a6b48f2-c76b-e6a6-afa6-a5de0c61ee7e" executionId="b562ec80-64d9-46a0-b89b-4e739966dece" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6621616c-f956-2747-0d1d-522448da5d65" executionId="1f8a9fc1-19ac-4158-9b44-5ea959fb9209" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2d05c921-d1a3-2719-5981-f722a977f14b" executionId="9c820f8f-de4b-4382-b2ca-6ac9c3b2a603" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f758207c-6751-38ed-ef42-0b03036c9f05" executionId="f78e6d88-ae02-4e7e-9526-f579a56083da" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3a3e211b-ed9e-ca48-c6eb-5ce2b72ebf92" executionId="1b4100e8-1fbe-4051-9f0c-c545c985ab66" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -121,7 +121,7 @@ at Assert.That(FixtureJson.CanonicalEqual(actualInput, expected.GetProperty("inp
   <ResultSummary outcome="Failed">
     <Counters total="8" executed="8" passed="5" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T06:16:43.4860963">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T08:56:17.3559505">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>

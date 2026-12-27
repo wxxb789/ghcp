@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "96fd8bc5e820715f49359d3d66014672978abad8",
+  "commit": "203d129d0f268e10fe308013f57c49a1c34e7974",
   "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesContextManagementTests/*\" --report-trx --report-trx-filename p07.red.trx --results-directory docs/evidence/0011b-request-policies/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.Policies.cs",
-    "line": 32,
-    "old": "        if (policies.ResponsesApiAutoContextManagement && ResponsesContextManagement.TryInject(",
-    "new": "        if (ResponsesContextManagement.TryInject("
+    "line": 34,
+    "old": "                policies.ResponsesApiAutoContextManagement,",
+    "new": "                true,"
   },
   "restored": {
     "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.Policies.cs",
-    "line": 32
+    "line": 34
   }
 }

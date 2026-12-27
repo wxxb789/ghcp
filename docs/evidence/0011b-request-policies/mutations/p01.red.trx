@@ -1,59 +1,53 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="9f43e131-e27d-4a76-bed2-8e9596dbb154" name="lhan@CPC-lhan-AWGGLB 2026-12-27 06:14:46.9778559" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-27T06:14:45.5998567Z" queuing="2026-12-27T06:14:45.5998567Z" start="2026-12-27T06:14:45.5998567Z" finish="2026-12-27T06:14:46.9789247Z" />
-  <TestSettings name="default" id="f1c7822f-f0d5-44d4-91de-da06b7c833b8">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_06_14_46.9778559" />
+<TestRun id="1b82064c-4b35-4ef7-b90e-0f2f57108530" name="lhan@CPC-lhan-AWGGLB 2026-12-27 08:54:45.3099744" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T08:54:43.6841532Z" queuing="2026-12-27T08:54:43.6841532Z" start="2026-12-27T08:54:43.6841532Z" finish="2026-12-27T08:54:45.3110028Z" />
+  <TestSettings name="default" id="a5872102-fd66-47a1-bb86-93758066bdcb">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_08_54_45.3099744" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="26e60b4d-9d97-47d4-9a65-e383b0024f4c" testId="b13aeb20-1b59-c5b6-e61f-b31d8ca863f6" testName="DefaultRejectsToolReference400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5950354" startTime="2026-12-27T06:14:45.8093658+00:00" endTime="2026-12-27T06:14:46.4044012+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="26e60b4d-9d97-47d4-9a65-e383b0024f4c">
+    <UnitTestResult executionId="898b4201-020b-469b-b609-a5c6dbb2369f" testId="b13aeb20-1b59-c5b6-e61f-b31d8ca863f6" testName="DefaultRejectsToolReference400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7203605" startTime="2026-12-27T08:54:43.9266992+00:00" endTime="2026-12-27T08:54:44.6470597+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="898b4201-020b-469b-b609-a5c6dbb2369f">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="95615139-a949-4939-909e-f936cf7db591" testId="46187bad-6b48-93d5-b1ec-a0c3e482de24" testName="MessagesExplicitEffortWins" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6263197" startTime="2026-12-27T06:14:45.8105656+00:00" endTime="2026-12-27T06:14:46.4368853+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="95615139-a949-4939-909e-f936cf7db591">
+    <UnitTestResult executionId="5685533e-6b6c-40ce-9826-635ac569fec0" testId="ba737e90-ca3c-3cdd-0883-f1bd8c875ec7" testName="MessagesThinkingEnabledUsesConfiguredEffort" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7635293" startTime="2026-12-27T08:54:43.9264912+00:00" endTime="2026-12-27T08:54:44.6900205+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5685533e-6b6c-40ce-9826-635ac569fec0">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="cb5dd5c4-976f-48e3-8a24-8689ba73eea3" testId="8b64acef-9790-88f8-adb0-21dc064933b7" testName="MessagesThinkingEnabledWithoutConfigUsesHigh" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6277532" startTime="2026-12-27T06:14:45.8093152+00:00" endTime="2026-12-27T06:14:46.4370684+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cb5dd5c4-976f-48e3-8a24-8689ba73eea3">
+    <UnitTestResult executionId="8c8366e3-385d-47d9-8e9c-ccf42439318d" testId="8b64acef-9790-88f8-adb0-21dc064933b7" testName="MessagesThinkingEnabledWithoutConfigUsesHigh" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7641813" startTime="2026-12-27T08:54:43.9266094+00:00" endTime="2026-12-27T08:54:44.6907907+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8c8366e3-385d-47d9-8e9c-ccf42439318d">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="a97d5765-63ad-4ca8-9496-f0a1633f3ba3" testId="ba737e90-ca3c-3cdd-0883-f1bd8c875ec7" testName="MessagesThinkingEnabledUsesConfiguredEffort" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6265824" startTime="2026-12-27T06:14:45.8105937+00:00" endTime="2026-12-27T06:14:46.4371761+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a97d5765-63ad-4ca8-9496-f0a1633f3ba3">
+    <UnitTestResult executionId="237d1ca5-04e9-464d-a696-836a3f24203c" testId="e2a8fe43-497e-2519-1dc7-98693b51271c" testName="MessagesAdaptiveStaysMediumDespiteConfig" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7647861" startTime="2026-12-27T08:54:43.9265740+00:00" endTime="2026-12-27T08:54:44.6913601+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="237d1ca5-04e9-464d-a696-836a3f24203c">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="bbb6d1a4-573c-4b3b-b4bd-f27057b1b72f" testId="d022152c-bd41-b242-bdc7-fc7d3658bc56" testName="CompactionDropsInputBeforeLatestCompactionUpstream" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6266860" startTime="2026-12-27T06:14:45.8106735+00:00" endTime="2026-12-27T06:14:46.4373595+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bbb6d1a4-573c-4b3b-b4bd-f27057b1b72f">
+    <UnitTestResult executionId="3972d351-4da6-47dc-aa81-9d33bf2a8c7c" testId="46187bad-6b48-93d5-b1ec-a0c3e482de24" testName="MessagesExplicitEffortWins" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7663323" startTime="2026-12-27T08:54:43.9252654+00:00" endTime="2026-12-27T08:54:44.6915977+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3972d351-4da6-47dc-aa81-9d33bf2a8c7c">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="7a48e66c-bb15-4b4b-8f46-2b5af9734914" testId="e2a8fe43-497e-2519-1dc7-98693b51271c" testName="MessagesAdaptiveStaysMediumDespiteConfig" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6279216" startTime="2026-12-27T06:14:45.8093566+00:00" endTime="2026-12-27T06:14:46.4372782+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7a48e66c-bb15-4b4b-8f46-2b5af9734914">
+    <UnitTestResult executionId="22d83a6d-8dae-49b6-84f8-f7c799bb89ab" testId="3ddf4291-5b92-f0f7-486e-56915a530c66" testName="CustomParameterFilterStripsConfiguredParamsPlusDefault" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7759897" startTime="2026-12-27T08:54:43.9250883+00:00" endTime="2026-12-27T08:54:44.7010780+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="22d83a6d-8dae-49b6-84f8-f7c799bb89ab">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="2d04c9e7-1cbd-4423-9b74-c4e7777de591" testId="3ddf4291-5b92-f0f7-486e-56915a530c66" testName="CustomParameterFilterStripsConfiguredParamsPlusDefault" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6336420" startTime="2026-12-27T06:14:45.8092911+00:00" endTime="2026-12-27T06:14:46.4429331+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2d04c9e7-1cbd-4423-9b74-c4e7777de591">
+    <UnitTestResult executionId="32b57dbf-5e21-4c8d-bcc1-a57ed3092de8" testId="639ddd92-77d0-6329-2e6e-0968d842ecdd" testName="ContextManagementInjectsThreshold50000Upstream" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7798815" startTime="2026-12-27T08:54:43.9265951+00:00" endTime="2026-12-27T08:54:44.7064766+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="32b57dbf-5e21-4c8d-bcc1-a57ed3092de8">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="54265f79-249c-4ca3-97b4-49dd6c4a3290" testId="639ddd92-77d0-6329-2e6e-0968d842ecdd" testName="ContextManagementInjectsThreshold50000Upstream" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6376464" startTime="2026-12-27T06:14:45.8106085+00:00" endTime="2026-12-27T06:14:46.4482549+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="54265f79-249c-4ca3-97b4-49dd6c4a3290">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="8697436e-b8f7-425f-a0d0-81a0de3fd9ba" testId="367d38c5-dc7b-917c-ed16-9f04701f1f54" testName="TranslatedMessagesToResponsesFlattensAndDeclaresTool" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6280609" startTime="2026-12-27T06:14:45.8105723+00:00" endTime="2026-12-27T06:14:46.4386332+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8697436e-b8f7-425f-a0d0-81a0de3fd9ba">
+    <UnitTestResult executionId="01d2203e-efb8-445d-a629-15e353b7d7ac" testId="367d38c5-dc7b-917c-ed16-9f04701f1f54" testName="TranslatedMessagesToResponsesFlattensAndDeclaresTool" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7697150" startTime="2026-12-27T08:54:43.9250350+00:00" endTime="2026-12-27T08:54:44.6947500+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="01d2203e-efb8-445d-a629-15e353b7d7ac">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
@@ -62,13 +56,13 @@
 but found 400
 
 at Assert.That(status).IsEqualTo(200).Because("{"type":"error","error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["messages",0,"content",0,"content",0],"message":"tool_reference blocks require acceptToolReference in config.json","code":"custom"}]}}")</Message>
-          <StackTrace>   at Ghcp.HostTests.RequestPolicyParityTests.TranslatedMessagesToResponsesFlattensAndDeclaresTool(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestPolicyParityTests.cs:line 121
-   at Ghcp.HostTests.RequestPolicyParityTests.TranslatedMessagesToResponsesFlattensAndDeclaresTool(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestPolicyParityTests.cs:line 128
+          <StackTrace>   at Ghcp.HostTests.RequestPolicyParityTests.TranslatedMessagesToResponsesFlattensAndDeclaresTool(CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\RequestPolicyParityTests.cs:line 121
+   at Ghcp.HostTests.RequestPolicyParityTests.TranslatedMessagesToResponsesFlattensAndDeclaresTool(CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\RequestPolicyParityTests.cs:line 128
    --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="17768717-2115-4a52-9086-8015a702b4ba" testId="413335af-3fe5-ad22-8929-a9a98b9c5212" testName="MessagesToolReferenceForwardedWhenAccepted" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6280562" startTime="2026-12-27T06:14:45.8105723+00:00" endTime="2026-12-27T06:14:46.4386285+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="17768717-2115-4a52-9086-8015a702b4ba">
+    <UnitTestResult executionId="efac77fc-92b0-4008-b2be-8fc1d93cfa8e" testId="413335af-3fe5-ad22-8929-a9a98b9c5212" testName="MessagesToolReferenceForwardedWhenAccepted" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7695777" startTime="2026-12-27T08:54:43.9252318+00:00" endTime="2026-12-27T08:54:44.6948095+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="efac77fc-92b0-4008-b2be-8fc1d93cfa8e">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
@@ -77,19 +71,26 @@ at Assert.That(status).IsEqualTo(200).Because("{"type":"error","error":{"message
 but found 400
 
 at Assert.That(status).IsEqualTo(200).Because("{"type":"error","error":{"message":"Invalid request payload","type":"invalid_request_error","param":"anthropic.messages","details":[{"path":["messages",0,"content",0,"content",0],"message":"tool_reference blocks require acceptToolReference in config.json","code":"custom"}]}}")</Message>
-          <StackTrace>   at Ghcp.HostTests.RequestPolicyParityTests.MessagesToolReferenceForwardedWhenAccepted(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestPolicyParityTests.cs:line 90
-   at Ghcp.HostTests.RequestPolicyParityTests.MessagesToolReferenceForwardedWhenAccepted(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestPolicyParityTests.cs:line 96
+          <StackTrace>   at Ghcp.HostTests.RequestPolicyParityTests.MessagesToolReferenceForwardedWhenAccepted(CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\RequestPolicyParityTests.cs:line 90
+   at Ghcp.HostTests.RequestPolicyParityTests.MessagesToolReferenceForwardedWhenAccepted(CancellationToken ct) in Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\RequestPolicyParityTests.cs:line 96
    --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="712654b9-511c-48f3-a508-895bb0ecb93c" testId="addc0d70-75d6-35a9-e7bf-64ca0018469f" testName="ReplaceDefaultTrueKeepsTopPWhileUserRemovesTemperature" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6405227" startTime="2026-12-27T06:14:45.8105937+00:00" endTime="2026-12-27T06:14:46.4511164+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="712654b9-511c-48f3-a508-895bb0ecb93c">
+    <UnitTestResult executionId="f1ce0266-3723-414b-af12-9e0fc6c09388" testId="addc0d70-75d6-35a9-e7bf-64ca0018469f" testName="ReplaceDefaultTrueKeepsTopPWhileUserRemovesTemperature" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7894387" startTime="2026-12-27T08:54:43.9251484+00:00" endTime="2026-12-27T08:54:44.7145871+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f1ce0266-3723-414b-af12-9e0fc6c09388">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="7da7f9c1-dd55-412c-8c7e-b16792edbf6f" testId="e2d0359a-babc-76d1-f110-911670c99904" testName="CountTokensAcceptsToolReferenceOnlyWhenConfigured" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8173331" startTime="2026-12-27T06:14:45.8093372+00:00" endTime="2026-12-27T06:14:46.6266703+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7da7f9c1-dd55-412c-8c7e-b16792edbf6f">
+    <UnitTestResult executionId="87dd976b-949e-4fd0-aea6-fac009b1f9eb" testId="d022152c-bd41-b242-bdc7-fc7d3658bc56" testName="CompactionDropsInputBeforeLatestCompactionUpstream" computerName="CPC-lhan-AWGGLB" duration="00:00:00.8046656" startTime="2026-12-27T08:54:43.9265609+00:00" endTime="2026-12-27T08:54:44.7312265+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="87dd976b-949e-4fd0-aea6-fac009b1f9eb">
+      <Output>
+        <StdOut>Shutting down gracefully...
+Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="ea169966-ce63-488b-9b82-cb7931d42362" testId="e2d0359a-babc-76d1-f110-911670c99904" testName="CountTokensAcceptsToolReferenceOnlyWhenConfigured" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9908292" startTime="2026-12-27T08:54:43.9264977+00:00" endTime="2026-12-27T08:54:44.9173269+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ea169966-ce63-488b-9b82-cb7931d42362">
       <Output>
         <StdOut>Shutting down gracefully...
 Shutting down gracefully...
@@ -99,67 +100,67 @@ Shutting down gracefully...
   </Results>
   <TestDefinitions>
     <UnitTest name="DefaultRejectsToolReference400" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b13aeb20-1b59-c5b6-e61f-b31d8ca863f6">
-      <Execution id="26e60b4d-9d97-47d4-9a65-e383b0024f4c" />
+      <Execution id="898b4201-020b-469b-b609-a5c6dbb2369f" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="DefaultRejectsToolReference400" />
     </UnitTest>
-    <UnitTest name="MessagesExplicitEffortWins" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="46187bad-6b48-93d5-b1ec-a0c3e482de24">
-      <Execution id="95615139-a949-4939-909e-f936cf7db591" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="MessagesExplicitEffortWins" />
-    </UnitTest>
-    <UnitTest name="MessagesThinkingEnabledWithoutConfigUsesHigh" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8b64acef-9790-88f8-adb0-21dc064933b7">
-      <Execution id="cb5dd5c4-976f-48e3-8a24-8689ba73eea3" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="MessagesThinkingEnabledWithoutConfigUsesHigh" />
-    </UnitTest>
     <UnitTest name="MessagesThinkingEnabledUsesConfiguredEffort" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="ba737e90-ca3c-3cdd-0883-f1bd8c875ec7">
-      <Execution id="a97d5765-63ad-4ca8-9496-f0a1633f3ba3" />
+      <Execution id="5685533e-6b6c-40ce-9826-635ac569fec0" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="MessagesThinkingEnabledUsesConfiguredEffort" />
     </UnitTest>
-    <UnitTest name="CompactionDropsInputBeforeLatestCompactionUpstream" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d022152c-bd41-b242-bdc7-fc7d3658bc56">
-      <Execution id="bbb6d1a4-573c-4b3b-b4bd-f27057b1b72f" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="CompactionDropsInputBeforeLatestCompactionUpstream" />
+    <UnitTest name="MessagesThinkingEnabledWithoutConfigUsesHigh" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8b64acef-9790-88f8-adb0-21dc064933b7">
+      <Execution id="8c8366e3-385d-47d9-8e9c-ccf42439318d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="MessagesThinkingEnabledWithoutConfigUsesHigh" />
     </UnitTest>
     <UnitTest name="MessagesAdaptiveStaysMediumDespiteConfig" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e2a8fe43-497e-2519-1dc7-98693b51271c">
-      <Execution id="7a48e66c-bb15-4b4b-8f46-2b5af9734914" />
+      <Execution id="237d1ca5-04e9-464d-a696-836a3f24203c" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="MessagesAdaptiveStaysMediumDespiteConfig" />
     </UnitTest>
+    <UnitTest name="MessagesExplicitEffortWins" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="46187bad-6b48-93d5-b1ec-a0c3e482de24">
+      <Execution id="3972d351-4da6-47dc-aa81-9d33bf2a8c7c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="MessagesExplicitEffortWins" />
+    </UnitTest>
     <UnitTest name="CustomParameterFilterStripsConfiguredParamsPlusDefault" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3ddf4291-5b92-f0f7-486e-56915a530c66">
-      <Execution id="2d04c9e7-1cbd-4423-9b74-c4e7777de591" />
+      <Execution id="22d83a6d-8dae-49b6-84f8-f7c799bb89ab" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="CustomParameterFilterStripsConfiguredParamsPlusDefault" />
     </UnitTest>
     <UnitTest name="ContextManagementInjectsThreshold50000Upstream" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="639ddd92-77d0-6329-2e6e-0968d842ecdd">
-      <Execution id="54265f79-249c-4ca3-97b4-49dd6c4a3290" />
+      <Execution id="32b57dbf-5e21-4c8d-bcc1-a57ed3092de8" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="ContextManagementInjectsThreshold50000Upstream" />
     </UnitTest>
     <UnitTest name="TranslatedMessagesToResponsesFlattensAndDeclaresTool" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="367d38c5-dc7b-917c-ed16-9f04701f1f54">
-      <Execution id="8697436e-b8f7-425f-a0d0-81a0de3fd9ba" />
+      <Execution id="01d2203e-efb8-445d-a629-15e353b7d7ac" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="TranslatedMessagesToResponsesFlattensAndDeclaresTool" />
     </UnitTest>
     <UnitTest name="MessagesToolReferenceForwardedWhenAccepted" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="413335af-3fe5-ad22-8929-a9a98b9c5212">
-      <Execution id="17768717-2115-4a52-9086-8015a702b4ba" />
+      <Execution id="efac77fc-92b0-4008-b2be-8fc1d93cfa8e" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="MessagesToolReferenceForwardedWhenAccepted" />
     </UnitTest>
     <UnitTest name="ReplaceDefaultTrueKeepsTopPWhileUserRemovesTemperature" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="addc0d70-75d6-35a9-e7bf-64ca0018469f">
-      <Execution id="712654b9-511c-48f3-a508-895bb0ecb93c" />
+      <Execution id="f1ce0266-3723-414b-af12-9e0fc6c09388" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="ReplaceDefaultTrueKeepsTopPWhileUserRemovesTemperature" />
     </UnitTest>
+    <UnitTest name="CompactionDropsInputBeforeLatestCompactionUpstream" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d022152c-bd41-b242-bdc7-fc7d3658bc56">
+      <Execution id="87dd976b-949e-4fd0-aea6-fac009b1f9eb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="CompactionDropsInputBeforeLatestCompactionUpstream" />
+    </UnitTest>
     <UnitTest name="CountTokensAcceptsToolReferenceOnlyWhenConfigured" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e2d0359a-babc-76d1-f110-911670c99904">
-      <Execution id="7da7f9c1-dd55-412c-8c7e-b16792edbf6f" />
+      <Execution id="ea169966-ce63-488b-9b82-cb7931d42362" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestPolicyParityTests" name="CountTokensAcceptsToolReferenceOnlyWhenConfigured" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="b13aeb20-1b59-c5b6-e61f-b31d8ca863f6" executionId="26e60b4d-9d97-47d4-9a65-e383b0024f4c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="46187bad-6b48-93d5-b1ec-a0c3e482de24" executionId="95615139-a949-4939-909e-f936cf7db591" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="8b64acef-9790-88f8-adb0-21dc064933b7" executionId="cb5dd5c4-976f-48e3-8a24-8689ba73eea3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="ba737e90-ca3c-3cdd-0883-f1bd8c875ec7" executionId="a97d5765-63ad-4ca8-9496-f0a1633f3ba3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="d022152c-bd41-b242-bdc7-fc7d3658bc56" executionId="bbb6d1a4-573c-4b3b-b4bd-f27057b1b72f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="e2a8fe43-497e-2519-1dc7-98693b51271c" executionId="7a48e66c-bb15-4b4b-8f46-2b5af9734914" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="3ddf4291-5b92-f0f7-486e-56915a530c66" executionId="2d04c9e7-1cbd-4423-9b74-c4e7777de591" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="639ddd92-77d0-6329-2e6e-0968d842ecdd" executionId="54265f79-249c-4ca3-97b4-49dd6c4a3290" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="367d38c5-dc7b-917c-ed16-9f04701f1f54" executionId="8697436e-b8f7-425f-a0d0-81a0de3fd9ba" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="413335af-3fe5-ad22-8929-a9a98b9c5212" executionId="17768717-2115-4a52-9086-8015a702b4ba" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="addc0d70-75d6-35a9-e7bf-64ca0018469f" executionId="712654b9-511c-48f3-a508-895bb0ecb93c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="e2d0359a-babc-76d1-f110-911670c99904" executionId="7da7f9c1-dd55-412c-8c7e-b16792edbf6f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b13aeb20-1b59-c5b6-e61f-b31d8ca863f6" executionId="898b4201-020b-469b-b609-a5c6dbb2369f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ba737e90-ca3c-3cdd-0883-f1bd8c875ec7" executionId="5685533e-6b6c-40ce-9826-635ac569fec0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8b64acef-9790-88f8-adb0-21dc064933b7" executionId="8c8366e3-385d-47d9-8e9c-ccf42439318d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e2a8fe43-497e-2519-1dc7-98693b51271c" executionId="237d1ca5-04e9-464d-a696-836a3f24203c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="46187bad-6b48-93d5-b1ec-a0c3e482de24" executionId="3972d351-4da6-47dc-aa81-9d33bf2a8c7c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3ddf4291-5b92-f0f7-486e-56915a530c66" executionId="22d83a6d-8dae-49b6-84f8-f7c799bb89ab" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="639ddd92-77d0-6329-2e6e-0968d842ecdd" executionId="32b57dbf-5e21-4c8d-bcc1-a57ed3092de8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="367d38c5-dc7b-917c-ed16-9f04701f1f54" executionId="01d2203e-efb8-445d-a629-15e353b7d7ac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="413335af-3fe5-ad22-8929-a9a98b9c5212" executionId="efac77fc-92b0-4008-b2be-8fc1d93cfa8e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="addc0d70-75d6-35a9-e7bf-64ca0018469f" executionId="f1ce0266-3723-414b-af12-9e0fc6c09388" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d022152c-bd41-b242-bdc7-fc7d3658bc56" executionId="87dd976b-949e-4fd0-aea6-fac009b1f9eb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e2d0359a-babc-76d1-f110-911670c99904" executionId="ea169966-ce63-488b-9b82-cb7931d42362" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -168,7 +169,7 @@ Shutting down gracefully...
   <ResultSummary outcome="Failed">
     <Counters total="12" executed="12" passed="10" failed="2" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T06:14:46.9948695">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T08:54:45.3287735">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>
