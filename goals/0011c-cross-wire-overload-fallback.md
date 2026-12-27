@@ -1,7 +1,7 @@
 # 0011c - Cross-wire overload fallback: selection-based eligibility, pristine re-encode on the target wire, disclosure and lease
 
-Status: Ready (2026-12-27, contract lane r1; split from former 0011 under the 12 h ceiling with no waiver:
-0011c ~7.25 h, band 6.5-8.5 h; series 0011a + 0011b + 0011c ~28.5 h, band 26-32 h)
+Status: Ready (2026-12-27, contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
+0011c ~7.25 h, band 6.5-8.5 h; series 0011a + 0011b + 0011c ~29.25 h, band 26.75-32.5 h)
 
 Prerequisite: **0011a merged** (`goals/0011a-model-routing-policy.md`, Ready; provides `ModelTraceStep` and
 `PatchOutcome.ModelTrace`), plus **0010b** (`462beb2c`, PR #45), **0012** (`28eb2963`, PR #22), **0010a**
@@ -54,20 +54,20 @@ re-encoding the pristine request for it.
     (`:107-134`): translated Chat-bridge or Messages sources call `Select(Responses, ..., options)` and require
     same wire, with the `json_object` exemption only when `sourceWire == CopilotChat`; else `cross-wire-pending`.
 - **Runner.** `GenerativePipelineRunner.Fallback.cs`: `FindFallbackTarget(modelResolver, sourceModel, request,
-  selection)` (`:18-58`) requires exact target resolution, `!RejectsImageOnlyModel`, builds
+  selection)` (`:18-68`) requires exact target resolution, `!RejectsImageOnlyModel`, builds
   `WireSelectionOptions(_responsesChatCompletionsFallback, DisableCrossWireReach: !_crossWireReach)` (`:44-46`),
-  and dispatches on protocol facts (`:47-57`) passing `selection.Decision.Tier`/`Wire` into the translated
-  overloads. `TryDispatchFallbackAsync(active, sourceSelection, request, target, ...)` (`:63-95`) computes
+  and dispatches on protocol facts (`:47-65`) passing `selection.Decision.Tier`/`Wire` into the translated
+  overloads. `TryDispatchFallbackAsync(active, sourceSelection, request, target, ...)` (`:70-122`) computes
   `reachOff = request.ProtocolFacts is OpenAiChatRequestFacts && sourceSelection.Decision.Tier ==
-  PassthroughTier.PassthroughPatched` (`:76-78`) and calls `Prepare(..., enableCrossWireReach: !reachOff)` (`:79-86`);
-  re-encodes via `Encode` (`:87`), sets `recovery.RetryLimit = recovery.RetryCount` (`:88`), dispatches once with
-  `fallbackAttempt: true` and the same `timeout` (`:89-97`); catches pre-fetch failures only (`:100-116`).
+  PassthroughTier.PassthroughPatched` (`:88-89`) and calls `Prepare(..., enableCrossWireReach: !reachOff)` (`:90-96`);
+  re-encodes via `Encode` (`:97`), sets `recovery.RetryLimit = recovery.RetryCount` (`:98`), dispatches once with
+  `fallbackAttempt: true` and the same `timeout` (`:99-108`); catches pre-fetch failures only (`:111-122`).
   Call sites: `GenerativePipelineRunner.cs:167-168` (offer local cooldown; passes `plan.Selection`) and `:184-205`
   (terminal 529 hop; passes `plan.Selection`). `GenerationPlan`/`PatchOutcome` trace is 0011a's `ModelTrace`;
   `TryDispatchFallbackAsync` currently replaces `plan` with the target's plan, so source trace would be lost
   without an explicit append. `OverloadFallbackModelDisclosure` (`OverloadFallbackModelDisclosure.cs:5-50`) replaces
   `model` (and `message.model` / `response.model`) in JSON and SSE frames; the runner constructs one when
-  `fallback` is non-null (`GenerativePipelineRunner.cs:231`), used by `WriteGenerationJsonAsync`/
+  `fallback` is non-null (`GenerativePipelineRunner.cs:234`), used by `WriteGenerationJsonAsync`/
   `WriteGenerationStreamAsync`. Lease: `ExecuteWithLeaseAsync` disposes `lease` once in `finally`
   (`GenerativePipelineRunner.cs:121-126`).
 - **Config/selection.** `GhcpRuntimeOptions.cs:66-68` carries `ResponsesChatCompletionsFallback` and
@@ -94,11 +94,11 @@ re-encoding the pristine request for it.
 | ghc-proxy file:line | Behavior | Repo consumer |
 |---|---|---|
 | `src/pipeline/fallback-eligibility.ts:8-50` | `checkFallbackRequirements`: tools, parallel tools, streaming, vision, reasoning effort (anything but `none`), thinking (adaptive or reasoning) -> exact reasons `unsupported-tools`, `unsupported-parallel-tools`, `unsupported-streaming`, `unsupported-vision`, `unsupported-reasoning`, `unsupported-thinking` | existing `OverloadFallbackEligibility.CheckCapabilities` (unchanged) |
-| `src/routes/chat-completions/fallback-eligibility.ts:12-42` | Chat target: capability checks; `response_format.type` non-`text`/absent requires `structured_outputs`; no endpoint check | Chat eligibility variant (unchanged) |
-| `src/routes/messages/fallback-eligibility.ts:14-49` | Messages target: strategy `unavailable` -> `unsupported-endpoint`; capabilities with `parallelToolCalls = hasTools`; `hasOutputConfigFormat && strategy == chat-completions` -> `unsupported-structured-output`; otherwise eligible | Messages eligibility via `WireSelector.Select(Messages, ...)` |
+| `src/routes/chat-completions/fallback-eligibility.ts:12-37` | Chat target: capability checks; `response_format.type` non-`text`/absent requires `structured_outputs`; no endpoint check | Chat eligibility variant (unchanged) |
+| `src/routes/messages/fallback-eligibility.ts:14-43` | Messages target: strategy `unavailable` -> `unsupported-endpoint`; capabilities with `parallelToolCalls = hasTools`; `hasOutputConfigFormat && strategy == chat-completions` -> `unsupported-structured-output`; otherwise eligible | Messages eligibility via `WireSelector.Select(Messages, ...)` |
 | `src/routes/messages/strategy-registry.ts:64-75` | `resolveMessagesStrategyName`: image-only unavailable; native when endpoint + output-format gates; responses-api when `/responses`; else chat-completions | `WireSelector.cs:55-75` (same order) |
-| `src/routes/responses/fallback-eligibility.ts:14-46` | Responses target: strategy absent -> `unsupported-endpoint`; capabilities; format non-`text`/absent requires `structured_outputs` except `json_object` on the chat bridge (`strategy == responses-chat-completions`) | Responses eligibility via `WireSelector.Select(Responses, ..., options)` + structured rule |
-| `src/routes/responses/capabilities.ts:5-15` | `resolveResponsesStrategyName`: `/responses` passthrough; else chat bridge only when `responsesChatCompletionsFallback` and `/chat/completions`; ghcp adds the reach-on `/v1/messages` Messages cell (D6) | `WireSelector.cs:76-103` |
+| `src/routes/responses/fallback-eligibility.ts:12-44` | Responses target: strategy absent -> `unsupported-endpoint`; capabilities; format non-`text`/absent requires `structured_outputs` except `json_object` on the chat bridge (`strategy == responses-chat-completions`) | Responses eligibility via `WireSelector.Select(Responses, ..., options)` + structured rule |
+| `src/routes/responses/capabilities.ts:4-12` | `resolveResponsesStrategyName`: `/responses` passthrough; else chat bridge only when `responsesChatCompletionsFallback` and `/chat/completions`; ghcp adds the reach-on `/v1/messages` Messages cell (D6) | `WireSelector.cs:76-103` |
 | `src/pipeline/runner.ts:140-240` | On terminal 529: `validateFallback` from the pristine payload, prepare a fallback attempt with the target model, re-resolve strategy/transform, force `retryLimit = retryCount`, single fallback fetch, no second hop, disclose served model in JSON/SSE, keep the original deadline | `GenerativePipelineRunner.Fallback.cs` + `OverloadFallbackModelDisclosure` |
 | `src/pipeline/runner.ts:410-425` | `validateFallback`: target id trimmed, not same as source, `findById` exact catalog hit, endpoint/eligibility decision | `FindFallbackTarget` (exact target resolution unchanged) |
 | `src/pipeline/runner.ts:427-490` | `discloseActualModel` replaces `model`, `message.model`, `response.model` in JSON and SSE data frames | existing `OverloadFallbackModelDisclosure` (unchanged; covered cross-wire) |
@@ -176,6 +176,12 @@ Replace the source-wire overloads; keep one public entry point per client protoc
   `plan.ModelTrace` into `TryDispatchFallbackAsync`, assigns `(exchange, plan) = hop`, and keeps `fallback = new
   OverloadFallback(sourceId, target.ResolvedModel)`. `Patch()` sets `PatchOutcome.ModelTrace = plan.ModelTrace`
   (0011a property). `PatchOutcome.OverloadFallback` is unchanged.
+- **Single trace producer reconciliation (0016a).** `PatchOutcome.ModelTrace` (the composed trace returned above)
+  is the only fallback trace producer. When 0016a is merged, `GenerativePipelineRunner.Activity.cs`
+  `RecordFallbackActivity` is replaced by recording `ObservedModelMapping(source.RequestedModel,
+  ProjectSteps(plan.ModelTrace))` from this composed trace (same 1:1 projection as 0011a H27), so 0016a stops
+  appending its own `OVERLOAD_FALLBACK` step and `model.overload_fallback` is emitted once from the step tag
+  (H22). If 0016a merges after 0011c, 0016a's implementation must consume `PatchOutcome.ModelTrace` here.
 - Lease: no change to `ExecuteWithLeaseAsync`; the single `lease` stays valid during the fallback dispatch (its
   buffer is read only by `Encode` from `request.Body` which wraps `lease.TransportMemory`) and is disposed once in
   `finally` after the client response is written. The hop must not dispose or re-lease it.
@@ -208,7 +214,7 @@ Replace the source-wire overloads; keep one public entry point per client protoc
 | `CrossWireOverloadTraceTests` | `Ghcp.CodecTests` | 3 | `SourceTracePreservedAndOverloadStepAppended` (rewrite/family source steps kept, single OVERLOAD_FALLBACK from source resolved id to target resolved id, target steps not appended); `EmptySourceTraceYieldsSingleOverloadStep`; `OverloadTagTextIsOverloadFallback` (`TagText == "OVERLOAD_FALLBACK"`) |
 | `CrossWireOverloadThresholdsTests` | `Ghcp.CodecTests` | 1 | committed `count-thresholds.json` equals parsed oracle rows (Codec 21, Host 12) |
 | `CrossWireOverloadMutationPlanTests` | `Ghcp.CodecTests` | 1 | planned mutation ids unique, `caught`, red+green logs exist (early return only while plan file absent) |
-| `CrossWireOverloadProvenanceTests` | `Ghcp.CodecTests` | 3 | fixture files under `Fixtures/ModelRoutingPolicy/CrossWireFallback` claimed exactly once with matching sha256; probe manifests/generators sha claims; frozen 0012 oracle sha unchanged, threshold/oracle sha claims and the two 0011c smoke names `pass` (early return only while smoke artifact absent after every other assertion) |
+| `CrossWireOverloadProvenanceTests` | `Ghcp.CodecTests` | 3 | fixture files under `Fixtures/GenerativePipeline/CrossWireFallback` claimed exactly once with matching sha256; probe manifests/generators sha claims; frozen 0012 oracle sha unchanged, threshold/oracle sha claims and the two 0011c smoke names `pass` (early return only while smoke artifact absent after every other assertion) |
 | `CrossWireOverloadMatrixCoverageTests` | `Ghcp.CodecTests` | 3 | every 0011c parity row and delta-removal row maps to a class in R-COUNTS; no `cross-wire-pending` string remains in `src/` or `tests/`; frozen 0012 oracle file is unchanged and every reach-on row has an eligibility case |
 | `CrossWireOverloadFallbackTests` | `Ghcp.HostTests` | 12 | `ChatSourceFallsBackToResponsesTarget` (gpt-4.1 -> thin-responses, script `/chat/completions` 529, `/responses` 200; capture `/responses` body model thin-responses, Chat JSON response model thin-responses); `ChatSourceFallsBackToMessagesTarget` (gpt-4.1 -> claude-sonnet-4.5, `/v1/messages` capture); `ChatToResponsesStreamingDisclosesAndCompletes`; `MessagesSourceFallsBackToResponsesTarget` (claude-opus-5.5 -> thin-responses, `/responses` capture, Messages JSON model); `MessagesToResponsesStreamingDisclosesAndCompletes`; `TranslatedMessagesSourceFallsBackToResponsesTarget` (claude-sonnet-5 chat-only source -> thin-responses); `MessagesToChatStreamingDisclosesAndCompletes`; `ResponsesSourceFallsBackToMessagesTarget` (gpt-4.1 -> claude-sonnet-4.5, reach on, `/v1/messages` capture); `ResponsesSourceFallsBackToChatBridge` (`responsesChatCompletionsFallback=true`, gpt-4.1 -> claude-sonnet-5, `/chat/completions` capture); `ReachOffKeepsChatSourceOnChatPassthrough` (`crossWireReach=false`, gpt-4.1 -> thin-responses, two `/chat/completions` calls); `ReachOffRejectsResponsesToMessagesTarget` (`crossWireReach=false`, gpt-4.1 -> claude-sonnet-4.5, source 529 returned, zero `/v1/messages` calls); `CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance` (hold target gate, assert lease valid/pristine during hop, one target call under retries=2, lease disposed once after, outcome `OverloadFallback` and `ModelTrace` ends with `OVERLOAD_FALLBACK`) |
 
@@ -218,7 +224,8 @@ test `SourceTracePreservedAndOverloadStepAppended`; the proof for `x08` is `Chat
 
 ## Fixtures, probes and oracles (0011c)
 
-- New fixture subfolder `tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/CrossWireFallback/`:
+- New fixture subfolder `tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/CrossWireFallback/` (under the existing
+  `GenerativePipeline` slice root, not the frozen `OverloadFallback` subfolder):
   `eligibility-cases.json` (client protocol, target catalog shape, options, request shape, expected reason for
   the reach-on/reach-off/chat-bridge delta rows) and `trace-cases.json` (source steps, source/target ids,
   expected trace). Hand-authored; one manifest (`oracleSource: "hand-authored"`).
@@ -247,34 +254,40 @@ after `SmokeRequestPolicy.run`. Mock catalogue (see `MockEndpointMap.ModelsBody`
 
 | Smoke case name | Config | Scripts | Request | Assertions |
 |---|---|---|---|---|
-| `cross-wire-overload-fallback` | `{"overloadFallbacks":{"gpt-4.1":"claude-sonnet-4.5"}}` | `{"/chat/completions":[{"status":529}], "/v1/messages":[{"status":200}]}` | Chat `POST /v1/chat/completions`, model `gpt-4.1`, messages user `hi`, `max_completion_tokens:128` | status 200; capture `/chat/completions` once with model `gpt-4.1`; capture `/v1/messages` once with model `claude-sonnet-4.5` and `max_tokens:128`; Chat response JSON `model == "claude-sonnet-4.5"` (disclosed) |
-| `cross-wire-overload-reach-off` | `{"overloadFallbacks":{"gpt-4.1":"claude-sonnet-4.5"},"crossWireReach":false}` | `{"/chat/completions":[{"status":529},{"status":200}]}` | Chat `POST /v1/chat/completions`, model `gpt-4.1`, messages user `hi` | status 200; capture `/chat/completions` exactly twice, models `gpt-4.1` then `claude-sonnet-4.5` (target stays Chat passthrough with reach off); zero `/v1/messages` captures; response JSON `model == "claude-sonnet-4.5"` |
+| `cross-wire-overload-fallback` | `{"overloadFallbacks":{"gpt-4.1":"claude-sonnet-4.5"},"upstreamQueueMaxRetries":0}` | `{"/chat/completions":[{"status":529}], "/v1/messages":[{"status":200}]}` | Chat `POST /v1/chat/completions`, model `gpt-4.1`, messages user `hi`, `max_completion_tokens:128` | status 200; **total 2 captures**: `/chat/completions` exactly once with model `gpt-4.1` (source 529, no same-model retry) and `/v1/messages` exactly once with model `claude-sonnet-4.5` and `max_tokens:128`; Chat response JSON `model == "claude-sonnet-4.5"` (disclosed) |
+| `cross-wire-overload-reach-off` | `{"overloadFallbacks":{"gpt-4.1":"claude-sonnet-4.5"},"crossWireReach":false,"upstreamQueueMaxRetries":0}` | `{"/chat/completions":[{"status":529},{"status":200}]}` | Chat `POST /v1/chat/completions`, model `gpt-4.1`, messages user `hi` | status 200; **total 2 captures**, both `/chat/completions`: models `gpt-4.1` then `claude-sonnet-4.5` (first step is the source 529 with no same-model retry; second is the fallback target staying Chat passthrough with reach off); zero `/v1/messages` captures; response JSON `model == "claude-sonnet-4.5"` |
 
 `docs/evidence/0011c-cross-wire-overload-fallback/smoke-expected.json` lists those two exact names; earlier smoke
-cases stay unchanged.
+cases stay unchanged. Both configs set `upstreamQueueMaxRetries:0` because the runtime default is 1
+(`GhcpRuntimeOptions.DefaultUpstreamQueueMaxRetries = 1`); without it a terminal 529 is first retried on the source
+model and the capture counts above would not hold.
 
 ## Section H pins (every existing test/file this implementation edits, and why)
 
 | # | File / symbol | Pin and required change |
 |---|---|---|
 | H1 | `src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:12-134` | replace source-wire overloads with the three selection-based signatures in Scope A; delete all `"cross-wire-pending"` literals; keep `CheckCapabilities`/`CheckStructuredOutput` behavior |
-| H2 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:18-116` and `GenerativePipelineRunner.cs:167-168,184-215,378-395,741-750` | drop the `selection` arg from `FindFallbackTarget`; replace `TryDispatchFallbackAsync`'s source selection arg with `sourceTrace` + `sourceModel`; remove `reachOff` and `Prepare`'s `enableCrossWireReach` parameter; append `OVERLOAD_FALLBACK` step; keep exact target resolve, one dispatch, retry-limit pin, deadline, pre-fetch catch; source selection in `Prepare` becomes `DisableCrossWireReach: !_crossWireReach` only |
+| H2 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:18-122` and `GenerativePipelineRunner.cs:167-168,184-215,378-395,741-750` | drop the `selection` arg from `FindFallbackTarget`; replace `TryDispatchFallbackAsync`'s source selection arg with `sourceTrace` + `sourceModel`; remove `reachOff` (`:88-89`) and `Prepare`'s `enableCrossWireReach` parameter; append `OVERLOAD_FALLBACK` step; keep exact target resolve, one dispatch, retry-limit pin, deadline, pre-fetch catch; source selection in `Prepare` becomes `DisableCrossWireReach: !_crossWireReach` only |
 | H3 | `tests/Ghcp.CodecTests/OverloadFallbackEligibilityTests.cs:26-48` (oracle row test), `:74-90` | delete the temporary messages override (`expected = "cross-wire-pending"` for non-native Messages rows); add the reach-on responses delta override: for `protocol == "responses"`, oracle `expected == "unsupported-endpoint"`, target not image-only and target advertises `/v1/messages`, expected becomes `request structured output requested && target structured_outputs != true ? "unsupported-structured-output" : null`; replace `TranslatedMessagesSourceFallsBackOnlyWithinChatWire` with `TranslatedMessagesSourceFallsBackAcrossWires` calling the new Messages overload with `new WireSelectionOptions()` and asserting null for `chatOnly`, `messagesOnly`, `responsesOnly`; oracle file bytes unchanged; class count remains 613 cases |
 | H4 | `tests/Ghcp.HostTests/OverloadFallbackRouteTests.cs:101-127` | remove the two eligible rows `(MessagesPath, MessagesSource, "chat-only", "")` and `(MessagesPath, MessagesSource, "unroutable", "")` from `Rejections()`; add two named positive `[Test]` methods (`MessagesChatOnlyTargetFallsBackToTranslatedChat`, `MessagesUnroutableTargetFallsBackToTranslatedChat`) so the class keeps **46** passing cases and the frozen 0012 threshold stays satisfied |
 | H5 | `tests/Ghcp.HostTests/OverloadFallbackRouteTests.cs:142-156` | `DashSpelledRequestUsesResolvedKeyAndChatDoesNotCheckEndpoints`: keep the method name; script target `thin-responses` success on `/responses` (`ResponsesJson`) instead of `/chat/completions`; assert one `/chat/completions` capture (source `gpt-4.1`) and one `/responses` capture (target `thin-responses`, translated Responses body), 200 Chat JSON model `thin-responses`; proves Chat eligibility is endpoint-agnostic while the hop selects the target's wire |
 | H6 | `tests/Ghcp.HostTests/OverloadFallbackRouteTests.cs:30-99,414-484` | `RetryThenFallbackReencodesAndDisclosesServedModel` (same-wire rows) and `TranslatedMessagesFallbackDisclosesTargetAndKeepsLeaseAlive` (translated Messages -> Chat) stay green unchanged; `FallbackFailureIsTerminalAndDoesNotHopAgain`, `LocalBackoff*`, `Cooled*`, `AccountRateLimit*`, `FallbackFetchSharesOriginalDeadline`, `HandlerCanPoisonPristineBytes*`, `RateLimitAndManualGuard*` stay green |
 | H7 | `docs/design/canonical-ir.md:334-338,568-575` | update the overload-fallback paragraph: target eligibility is selection-based per protocol (Chat endpoint-agnostic; Messages `WireSelector` + format-on-chat reject; Responses selector rejection -> `unsupported-endpoint` with `json_object` exempt only on the Chat bridge wire); drop the same-wire/`cross-wire-pending` and reach-off sentences; cite 0011c; keep one dispatch/no new retry/same deadline/disclosure |
-| H8 | `docs/design/parity-matrix.md:101,212` | row 101 tag `0012 (same wire), 0011c (cross wire)`; delete the `overload-fallback-cross-wire-pending` delta row (its Reason cell already says `0011 removes this restriction`; `Bytes` is `client`). `DeltaIds`/`DeltaRegistryTests` do not reference this id (verified: `grep overload-fallback tests/Ghcp.CodecTests/DeltaIds.cs` is empty), and no `bench/scenarios/known-deltas.json` exists in the repo; no test or JSON edit follows the row removal |
-| H9 | `.github/workflows/ci.yml` (after the 0011b capture step) | add `Capture Goal 0011c filtered test counts` with `--trx artifacts/counts/0011c --thresholds docs/evidence/0011c-cross-wire-overload-fallback/count-thresholds.json` |
-| H10 | `.harness/Ghcp.Harness.fsproj`, `.harness/Smoke.fs` | compile/call `SmokeCrossWireFallback` after `SmokeRequestPolicy` |
-| H11 | `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs`, `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:17-47` | add the six new Codec classes; add `typeof(CrossWireOverloadFallbackTests)` to `OtherChangedTests` (Host class uses `HostFixture` + capture; no new route class required unless it uses `Clock()` for retry gates - it does, so add to `NewRouteTests` instead if `MustInjectTimeProvider` requires it; **binding:** the fallback single-dispatch test uses `Clock()` and must be in `NewRouteTests` if the source file name matches the list) |
+| H8 | `docs/design/parity-matrix.md:101,212` | row 101 tag `0012 (same wire), 0011c (cross wire)`; delete the `overload-fallback-cross-wire-pending` delta row (its Reason cell says `0011c removes this restriction`; `Bytes` is `client`). `DeltaIds`/`DeltaRegistryTests` do not reference this id (verified: `grep overload-fallback tests/Ghcp.CodecTests/DeltaIds.cs` is empty), and no `bench/scenarios/known-deltas.json` exists in the repo; no test or JSON edit follows the row removal |
+| H9 | `.github/workflows/ci.yml` (after the last existing capture step; currently 0011b/0011a when merged, else 0013b) | add `Capture Goal 0011c filtered test counts` with `--trx artifacts/counts/0011c --thresholds docs/evidence/0011c-cross-wire-overload-fallback/count-thresholds.json` |
+| H10 | `.harness/Ghcp.Harness.fsproj`, `.harness/Smoke.fs` | compile/call `SmokeCrossWireFallback` after the last existing smoke registration/call (after `SmokeRequestPolicy` when 0011b is merged, else after the last existing smoke, currently `SmokeAccountRegistry` / 0016a's smoke) |
+| H11 | `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs`, `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:17-47` | add the six new Codec classes; add `typeof(CrossWireOverloadFallbackTests)` to `NewRouteTests` (not `OtherChangedTests`), because `CrossWireOverloadFallbackTests` uses `Clock()`/`FakeTimeProvider` and the route harness and `MustInjectTimeProvider` requires source-file name match |
 | H12 | `tests/Ghcp.HostTests/HostFixture.cs` | no new option parameters needed (uses existing `overloadFallbacks`, `crossWireReach`, `responsesChatCompletionsFallback`); confirm `responsesChatCompletionsFallback` is exposed on `StartAsync` (it is, `:200`) |
 | H13 | `.harness/slice-dependencies.txt`, `docs/design/slice-map.md` | no new edge: `GenerativePipeline` already depends on `WireSelection`, `ModelRoutingPolicy`, `UpstreamRecovery`; `OverloadFallbackEligibility` stays in `GenerativePipeline` and uses `WireSelection`/`ModelResolution` (already allowed) |
-| H14 | `.harness/NamingGuard.fs:245-255` | no change: new fixture subfolder sits under the mirrored `ModelRoutingPolicy` slice folder (R7) |
+| H14 | `.harness/NamingGuard.fs:245-255` | no change: new fixture subfolder `Fixtures/GenerativePipeline/CrossWireFallback` sits under the existing `GenerativePipeline` slice root (`Fixtures/GenerativePipeline/OverloadFallback` stays frozen and disjoint) |
 | H15 | `docs/evidence/0012-upstream-queue-recovery/count-thresholds.json` | **leave unchanged**: `OverloadFallbackEligibilityTests` stays 613 and `OverloadFallbackRouteTests` stays 46 (H4) |
 | H16 | `.harness/evidence-frozen.txt` | append `0011c-cross-wire-overload-fallback` at merge; implementation/merge PR marks 0011c Done in `Status:` and `docs/design.md` |
 | H17 | `docs/design/aot-and-dependencies.md`, `security.md`, `performance.md`, `harness-and-ci.md` | no change: no new package, config key, CLI flag or guard; only the H9 capture step |
 | H18 | `tests/Ghcp.HostTests/OverloadFallbackRouteTests.cs:90-100,300-460` | `PatchOutcome.OverloadFallback` and disclosure/lease assertions unchanged; `PatchOutcome.ModelTrace` exists from 0011a and is asserted only in the new Host class (and 0011a tests) |
+| H19 | `tests/Ghcp.HostTests/CrossWireParityTests.cs:507-508` (class count 11) | rename `FallbackToDifferentWireRejected` to `FallbackToDifferentWireSucceeds` and rewrite inline (do not call `RunCaseAsync("Parity","fallback-different-wire")`): start with `overloadFallbacks: {mock-responses-only -> mock-chat-responses}` and `upstreamQueueMaxRetries:0`, script `/responses` 529, POST `/chat/completions` with the fixture request bytes; assert status 200, total 2 captures in order `/responses` (model `mock-responses-only`) then `/chat/completions` (model `mock-chat-responses`), and Chat response JSON `model == "mock-chat-responses"`. **Frozen 0010b decision (option b):** the three `Fixtures/CrossWire/Parity/fallback-different-wire.*` files and the 0010b `probes/fixtures.manifest.json` hashes stay byte-identical (no owner carve-out); the method no longer reads the triple, but all three files remain claimed by the frozen 0010b manifest as the historical record of the removed delta (deleting them would break `CrossWireProvenanceTests.FixtureManifestClaimsEveryFile` and edit frozen evidence). Class remains 11 tests (0010b threshold 11) |
+| H20 | `tests/Ghcp.HostTests/ResponsesChatBridgeParityTests.cs:483-499` | rename `BridgeFallbackToDifferentWireRejected` to `BridgeFallbackToDifferentWireSucceeds`: keep `Fallback("claude-sonnet-5","mock-chat-responses")`, `upstreamQueueMaxRetries:0`, script `/chat/completions` 529; extend the local capture (or inline handler) to record both `/chat/completions` and `/responses` bodies; POST `/responses` `claude-sonnet-5`; assert status 200 Responses JSON `model == "mock-chat-responses"`, total 2 captures: `/chat/completions` once (bridge source, model `claude-sonnet-5`) and `/responses` once (native target, model `mock-chat-responses`, `store:false`). Frozen 0010a fixtures unchanged; class count unchanged |
+| H21 | `tests/Ghcp.HostTests/MessagesResponsesParityTests.cs:334-377` | update `OverloadRetryStaysOnCopilotResponses` (rename to `OverloadRetryFallsBackOnCopilotResponsesAndTranslatedChat`): first half stays green (same-wire Responses target); second half, Messages source `mock-responses-only` -> `chat-only` target is now eligible (Messages -> translated Chat): assert status 200 Messages JSON `model == "chat-only"`, total captures `/responses` once (source `mock-responses-only`), `/chat/completions` once (target `chat-only`), no second `/responses`; frozen 0009/0010a fixtures unchanged, class count unchanged |
+| H22 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Activity.cs` (0016a, conditional on merge) | replace `RecordFallbackActivity`'s own `BuildSourceSteps` + `new ObservedModelTransform("OVERLOAD_FALLBACK", ...)` append with `ObservedModelMapping(source.RequestedModel, ProjectSteps(plan.ModelTrace))` from this goal's composed `PatchOutcome.ModelTrace` (same 1:1 `ModelTraceStep.TagText` projection as 0011a H27); no second `OVERLOAD_FALLBACK` producer; if 0016a is not merged at implementation, record in evidence that 0016a must consume `PatchOutcome.ModelTrace` |
 
 ## Mutation plan (0011c: 9 ids, `x01`-`x09`; one physical line each under `src/`, restored before green)
 
@@ -284,10 +297,10 @@ cases stay unchanged.
 | `x02` | `src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:<line>` | Responses selection rejection: `return "unsupported-endpoint";` -> `return null;` | `Ghcp.CodecTests.CrossWireOverloadEligibilityTests.ResponsesMessagesOnlyTargetRejectedWithReachOff` |
 | `x03` | `src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:<line>` | Responses exemption `selection.Decision.Wire == UpstreamWire.CopilotChat && request.JsonObjectFormat` -> `false` | `Ghcp.CodecTests.CrossWireOverloadEligibilityTests.ResponsesChatBridgeJsonObjectExemptWithoutStructuredOutputs` |
 | `x04` | `src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:<line>` | Responses exemption -> `request.JsonObjectFormat` (exempts Messages wire too) | `Ghcp.CodecTests.CrossWireOverloadEligibilityTests.ResponsesMessagesJsonObjectRequiresStructuredOutputs` |
-| `x05` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:391` (WireSelectionOptions line in `Prepare`) | `DisableCrossWireReach: !_crossWireReach` -> `DisableCrossWireReach: true` | `Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget` |
+| `x05` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:393` (WireSelectionOptions line in `Prepare`) | `DisableCrossWireReach: !_crossWireReach` -> `DisableCrossWireReach: true` | `Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget` |
 | `x06` | `src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:<line>` | Messages selection reject condition -> `selection.Rejection is not null || selection.Decision.Wire != UpstreamWire.CopilotMessages` (same-wire guard reintroduced) | `Ghcp.CodecTests.CrossWireOverloadEligibilityTests.MessagesChatOnlyTargetEligible` |
-| `x07` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:<line>` | trace composition line `[.. sourceTrace, new ModelTraceStep(...)]` -> `sourceTrace` | `Ghcp.CodecTests.CrossWireOverloadTraceTests.SourceTracePreservedAndOverloadStepAppended` (or the Host fallback trace assertion in `CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance`) |
-| `x08` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:231` | `new(fallback.Target)` -> `null` (no disclosure) | `Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget` (JSON model assertion) |
+| `x07` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:<line>` | trace composition line `[.. sourceTrace, new ModelTraceStep(...)]` -> `sourceTrace` | `Ghcp.CodecTests.CrossWireOverloadTraceTests.SourceTracePreservedAndOverloadStepAppended` |
+| `x08` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:234` | `new(fallback.Target)` -> `null` (no disclosure) | `Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget` (JSON model assertion) |
 | `x09` | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:<line>` | `recovery.RetryLimit = recovery.RetryCount;` -> `recovery.RetryLimit = recovery.RetryCount + 1;` | `Ghcp.HostTests.CrossWireOverloadFallbackTests.CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance` |
 
 All 9 are planned `caught` (0 `not run`); mutate production code only, one mutation per run, committed SHAs,
@@ -300,7 +313,10 @@ exactly the method names in R-COUNTS (no parameterized display names in this tab
    `git diff --check` clean.
 2. **R-COUNTS.** `CrossWireOverloadThresholdsTests` passes; `count-thresholds.json` has the 7 rows above
    (Codec 21 + Host 12 = 33); CI capture step (H9) passes on every tier-1 RID; 0012 capture still passes
-   (613 / 46 thresholds satisfied).
+   (613 / 46 thresholds satisfied); existing thresholds stay satisfied because each edited class keeps its
+   count: `CrossWireParityTests` remains 11 methods (the 0010b class threshold is 11; H19 renames/rewrites the
+   method in place), and `ResponsesChatBridgeParityTests`/`MessagesResponsesParityTests` keep their counts
+   (H20/H21 rename/update one method in place).
 3. **Behavior must-fail (base: current `main` after 0011a, or `462beb2c` for zero-match since the classes are
    new).** Real TRX commands:
    - each new Codec class (`CrossWireOverloadEligibilityTests`, `CrossWireOverloadTraceTests`,
@@ -315,7 +331,13 @@ exactly the method names in R-COUNTS (no parameterized display names in this tab
      on head) and the oracle row test `AdvertisedModelCapabilitiesGateRequestedFeatures` (613 cases), plus
      `Ghcp.HostTests.OverloadFallbackRouteTests.RejectedCandidateDoesNotReplaceSourceError` (22 rows),
      `Ghcp.HostTests.OverloadFallbackRouteTests.DashSpelledRequestUsesResolvedKeyAndChatDoesNotCheckEndpoints`,
-     and the two added positive methods; all are green on base and head, class counts 613/46;
+     and the two added positive methods; all are green on base and head, class counts 613/46. The three
+     cross-wire-delta Host tests whose old expectation flips are green on base and head after the H19-H21
+     rewrites: `Ghcp.HostTests.CrossWireParityTests.FallbackToDifferentWireSucceeds` (old
+     `FallbackToDifferentWireRejected`, H19), `Ghcp.HostTests.ResponsesChatBridgeParityTests.
+     BridgeFallbackToDifferentWireSucceeds` (old `BridgeFallbackToDifferentWireRejected`, H20), and
+     `Ghcp.HostTests.MessagesResponsesParityTests.OverloadRetryFallsBackOnCopilotResponsesAndTranslatedChat`
+     (old `OverloadRetryStaysOnCopilotResponses`, H21);
    - `build.fsx smoke --json artifacts/0011c/base/smoke.json` lacks the two 0011c names; the STJ read assertion is
      red on base and green on head.
 4. **Evidence.** `docs/evidence/0011c-cross-wire-overload-fallback.md` + directory: `count-thresholds.json`,
@@ -329,21 +351,27 @@ exactly the method names in R-COUNTS (no parameterized display names in this tab
    earlier smoke cases stay green.
 7. **Frozen bytes.** `tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/OverloadFallback/eligibility.oracle.json`
    and the 0012 evidence/thresholds are unchanged; `OverloadFallbackRouteTests` count stays 46; no 0012 oracle
-   re-record.
+   re-record. Frozen 0010b `tests/Ghcp.HostTests/Fixtures/CrossWire/Parity/fallback-different-wire.*` files and
+   `docs/evidence/0010b-cross-wire-cells/probes/fixtures.manifest.json` stay byte-identical (H19 option b);
+   frozen 0010a `Fixtures/ResponsesChatBridge` and 0009 `Fixtures/MessagesResponses` (if present) stay
+   byte-identical; no fixture file is added or removed under Host `Fixtures/CrossWire`.
 8. **Merge.** Squash title `feat: Goal 0011c Cross-wire overload fallback (#N)`; merge PR marks `Done` in
    `Status:` and the `docs/design.md` cell and appends `0011c-cross-wire-overload-fallback` to
    `.harness/evidence-frozen.txt`. Do not merge.
 9. **Stop and report** before code if: a frozen 0012 test/threshold would need an edit (H4 keeps 46/613 without
-   it); the pinned ghc-proxy checkout is unclean or not at `ee0b3d56`; `CrossWireOverloadFallbackTests` cannot be
-   written without sequential await/sleep (it must use `FakeTimeProvider`/script gates); or `GenerativePipelineRunner.cs`
+   it); a frozen 0010a/0010b fixture or its manifest would need an edit (H19-H21 keep the bytes); the pinned
+   ghc-proxy checkout is unclean or not at `ee0b3d56`; `CrossWireOverloadFallbackTests` cannot be written
+   without sequential await/sleep (it must use `FakeTimeProvider`/script gates); `GenerativePipelineRunner.cs`
    would exceed the 800-line limit (currently 763; the hop change is net ~neutral, keep it <= 800 and move any
-   growth into `GenerativePipelineRunner.Fallback.cs`).
+   growth into `GenerativePipelineRunner.Fallback.cs`); or 0016a is merged with a different `Activity.cs` shape
+   than H22 (reconcile, do not add a second overload-step producer).
 
 ## Out of scope (0011c)
 
 Model routing/D5/compact/trace production (0011a; only the `OVERLOAD_FALLBACK` step append is here); request
 policies (0011b); multi-account routing or account cooldown behavior (0013a/0013b); observability projections
-(0016a consumes `PatchOutcome.ModelTrace`/`OverloadFallback`, not implemented here); M365 fallback table (0019b);
+(0016a consumes `PatchOutcome.ModelTrace`/`OverloadFallback`, not implemented here except the conditional H22
+trace-consumer reconciliation); M365 fallback table (0019b);
 new config keys, CLI flags or routes.
 
 ## Design-doc edits the implementation PR makes (same PR)
@@ -364,9 +392,9 @@ new config keys, CLI flags or routes.
 |---|---|---|
 | A: selection-based eligibility rewrite (3 signatures, remove 3 source-wire overloads and `cross-wire-pending`) | 1.5 | small file (185 lines) but exact reason/structured rules across 3 protocols |
 | B: runner hop (drop reach-off, `FindFallbackTarget` signature, trace append, `Prepare` parameter removal, call sites) | 1.5 | touches runner + fallback partial; must preserve 0012 retry/lease/deadline semantics |
-| C: tests - 6 Codec classes (21 cases) + Host class (12 cases) + existing test updates (eligibility override, 2 rows, DashSpelled, +2 positive methods) + 2 fixture tables | 1.75 | 33 cases, 8 reach-on Host routes; 0010b 38 cases took ~2.5 h including new codecs, none here |
+| C: tests - 6 Codec classes (21 cases) + Host class (12 cases) + existing test updates (eligibility override, 2 rows, DashSpelled, +2 positive methods, H19-H21 three cross-wire parity tests) + 2 fixture tables | 1.75 | 33 cases, 8 reach-on Host routes; 0010b 38 cases took ~2.5 h including new codecs, none here |
 | D: evidence - probes, oracles, thresholds, 9 mutations (red/green TRX), 2 smoke checks, base-red artifacts, evidence md | 2.0 | 9 mutations + 2 smoke; 0010b 14 mutations took ~4 h with oracle re-record |
-| E: design docs, PR, local gate and fix-ups | 0.5 | 0010b/0016a precedent |
+| E: design docs, PR, local gate and fix-ups | 0.5 | 0010b/0012 precedent |
 | **Total** | **7.25 h** (band **6.5-8.5 h**) | 33 cases, 9 mutations, 2 smoke; under 12 h, no waiver |
 
 Yardstick: 0012 (22 h for the whole queue/recovery/fallback subsystem, 613+46 existing cases) and 0010b (22 h for
@@ -382,3 +410,10 @@ Yardstick: 0012 (22 h for the whole queue/recovery/fallback subsystem, 613+46 ex
   table), R-COUNTS (33 cases: 21 Codec + 12 Host), two smoke names, Section H pins H1-H18 (incl. keeping 0012
   thresholds 46/613 without edits), nine mutations `x01`-`x09` with named proof tests, base-red plan, design-doc
   edits and size **7.25 h (band 6.5-8.5 h, no waiver)**. No placeholder figures; no product code.
+- **2026-12-27 - contract review r1 fixes (r2).** Added H19-H21 for the three existing Host tests the
+  cross-wire hop flips (`CrossWireParityTests`, `ResponsesChatBridgeParityTests`, `MessagesResponsesParityTests`)
+  with the explicit frozen-0010b decision (option b: keep `fallback-different-wire.*` and manifest bytes,
+  rewrite the method inline, rationale recorded); fixed both smoke configs with `upstreamQueueMaxRetries:0` and
+  restated capture counts; added H22 consuming `PatchOutcome.ModelTrace` in 0016a `RecordFallbackActivity` (one
+  producer); moved fixtures to `Fixtures/GenerativePipeline/CrossWireFallback`; resolved H11 (`NewRouteTests`),
+  single-cited `x07`, fixed anchors/ranges and `x05`/`x08` lines; Done-when §3/§7 updated.

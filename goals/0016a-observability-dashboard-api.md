@@ -234,9 +234,12 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
     - reference `chat.max_tokens_defaulted` maps to ghcp `chat.max_completion_tokens_defaulted` (ghcp always writes
       `max_completion_tokens`, decision 16); reference `chat.max_tokens_renamed` is never emitted (ghcp's
       `deprecated_field_upgraded:max_tokens` covers the inbound upgrade). `model.config_rewrite` and
-      `model.compact_route` have no producer until 0011 and stay in the catalog with zero counts; `model.auto_correct`
-      is emitted for normalized/dash-dot model resolution, `model.family_fallback` for the Messages Claude family
-      mapping, `model.overload_fallback` for the one-hop overload fallback; `strategy.*` is emitted for the six
+      `model.compact_route` stay in the catalog with zero counts until 0011a supplies their producer (the
+      `ModelResolutionResult.Steps` -> `ObservedModelTransform` projection; conditional on 0016a merge, 0011a
+      H27); `model.auto_correct` is emitted for normalized/dash-dot model resolution, `model.family_fallback`
+      for the `MODEL_RESOLVE` family step on every scope after 0011a, `model.overload_fallback` for the one-hop
+      overload fallback (0011c consumes `PatchOutcome.ModelTrace` rather than appending a second step, H22);
+      `strategy.*` is emitted for the six
       currently served client/wire cells (Chat->Chat `strategy.chat_completions`; Messages native
       `strategy.native_messages`, Messages->Responses `strategy.responses_translation`, Messages->Chat
       `strategy.chat_fallback`; Responses passthrough `strategy.responses_passthrough`, Responses bridge
@@ -390,25 +393,27 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
     (`CopilotModelQuirks.SupportsOutputConfig`), `nativeStructuredOutput` (`CopilotModelQuirks.SupportsStructuredOutputs`),
     `messagesStructuredOutput` (`(native || responses) && OutputConfig && SupportsStructuredOutputs`),
     `toolCalls`, `vision`, `adaptiveThinking` (from `CopilotModelQuirks`/supports), `reasoningEffort` array,
-    `responsesParameterFilters` (empty while 0011 policy keys are unapplied; later 0011 replaces the source),
-    `contextManagement` (false while 0011 unapplied), `chatTokenParameter` (`"max_completion_tokens"`, constant for
+    `responsesParameterFilters` (empty while 0011b policy keys are unapplied; 0011b replaces the source, H26-H27),
+    `contextManagement` (false while 0011b is unapplied), `chatTokenParameter` (`"max_completion_tokens"`, constant for
     ghcp; reference's `max_tokens` rename shim is deleted). `CopilotModel` gains the raw fields (`Capabilities.Family/
     Object/Type`, full limits/vision, policy, billing) without changing `/models` public projection bytes.
 - **`DashboardBehavior`**: `DashboardBehaviorHandler` + `BehaviorResponse` contracts. Hosting passes an immutable
   `DashboardBehaviorInput` with static resolved option fields from startup plus a Hosting-supplied live projection
-  delegate invoked per request under the selected runtime bind: `modelRouting` (`rewrites` empty until 0011 applies
-  `modelRewrites`; `autoCorrect.enabled` = live bound runtime catalog has models; `compact {enabled:false,
-  smallModel? absent}`; `familyFallbacks` from `ModelFallbackSelection.Resolve` against the live bound runtime
+  delegate invoked per request under the selected runtime bind: `modelRouting` (`rewrites` empty until 0011a
+  applies `modelRewrites` and populates `DashboardBehaviorInput`; `autoCorrect.enabled` = live bound runtime
+  catalog has models; `compact {enabled:false, smallModel? absent}` until 0011a supplies `CompactEnabled`/
+  `CompactSmallModel`; `familyFallbacks` from `ModelFallbackSelection.Resolve` against the live bound runtime
   catalog; `overloadFallbacks` from resolved `OverloadFallbackMap` sorted ordinal),
   `strategies` (`messages:["native-messages","responses-api","chat-completions"]`,
   `responses:["responses-passthrough","responses-chat-completions"]`, `chatCompletions:["chat-completions"]`),
-  `parameterHandling` (`responsesFiltersReplaceDefault:false`, `responsesFilters:[]`,
-  `responsesOutputTokenFloor:16`, `chatMaxCompletionTokenModels:[]` until 0011),
-  `contextManagement` (`enabled:false`, `models:[]`, `autoCompactInput:false`, `defaultCompactThreshold:50000`),
+  `parameterHandling` (`responsesFiltersReplaceDefault:false`, `responsesFilters:[]` until 0011b supplies them;
+  `responsesOutputTokenFloor:16`, `chatMaxCompletionTokenModels:[]` with no config key),
+  `contextManagement` (`enabled:false`, `models:[]`, `autoCompactInput:false` until 0011b supplies them;
+  `defaultCompactThreshold:50000`),
   `toolCompatibility` (`responsesChatCompletionsFallback` and `functionApplyPatch` from resolved options,
   `remoteResponsesImageUrlsRejected:true`, `unresolvableResponsesItemsFiltered:true`), and `effects` from
   `RequestActivityStore.Summary()` using the catalogue + dynamic rule above. Every field is fixture-pinned; no
-  invented value for unapplied 0011/0015 keys.
+  invented value for unapplied 0011a/0011b/0015 keys.
 - **Read account snapshot (`AccountRegistry.GetSnapshot()` + accessor)**: add `AccountSnapshot`/`AccountSnapshotEntry`
   (`Name`, `Hostname`, `IsDefault`, `Runtime`) and `AccountRegistry.GetSnapshot()` sorted by `Name` with
   `StringComparer.InvariantCulture` (matching ghc-proxy `localeCompare`); `AccountRoutingSummary` already exists.
@@ -437,8 +442,10 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   two `TextWriter`s and `Verbose` bool to `RequestConsoleLogWriter`.
   `RequestActivityAccessor` binds request id/store for handlers/runner; no `HttpContext` ambient static.
 - **Generative pipeline** (`GenerativePipelineRunner` + partials): record requested model after validation; model
-  mapping trace from `ModelResolver` (`Normalized`/changed -> `AUTO_CORRECT`; `Family` -> `MODEL_RESOLVE`; exact no-op
-  -> empty trace) and overload fallback (`OVERLOAD_FALLBACK` from source.ResolvedModel to target.ResolvedModel);
+  mapping trace projects `ModelResolutionResult.Steps` 1:1 (`CONFIG_REWRITE`, `AUTO_CORRECT`, `MODEL_RESOLVE`,
+  `COMPACT`, `OVERLOAD_FALLBACK` via `ModelTraceStep.TagText`; exact no-op -> empty trace) — a single producer
+  when 0011a/0011c have merged (0011a H27, 0011c H22), never re-derived from `ModelResolutionReason`; overload
+  fallback is the composed `PatchOutcome.ModelTrace` (`OVERLOAD_FALLBACK` from the source trace);
   record selected strategy via the mapping table; map `PassthroughTier` from `WireSelection`/`PassthroughDecision`
   (`forward-raw`, `passthrough-patched`, `translated`) to `ObservedRequestPath` and record it exactly once per
   generative request,
@@ -880,6 +887,12 @@ table and wires everything):
 
 ## Change log
 
+- **2026-12-27 - Goal 0011 activation retarget (docs-only).** Replaced `until 0011` references with the split
+  successors: 0011a supplies `ModelResolutionResult.Steps` as the single trace producer projected to
+  `ObservedModelTransform` (`CONFIG_REWRITE`/`COMPACT` model effects, `MODEL_RESOLVE` family step) and populates
+  `DashboardBehaviorInput` rewrites/compact; 0011b supplies `DashboardBehavior` parameter-handling/context
+  management fields and `DashboardModels` `responsesParameterFilters`/`contextManagement`; 0011c makes
+  `RecordFallbackActivity` consume the composed `PatchOutcome.ModelTrace`. No requirement, count or fixture changed.
 - **Activation r3 (2026-12-27, contract lane; r3 review fixes folded into this contract).** Chose no-fixture-edit
   strategy: all 45 expected/oracle fixture files that pin upstream `x-request-id` (ErrorDialect 8,
   UpstreamRecovery/Route 30, ResponsesResources 7) and 0006/0008/0012 sha256 manifests stay byte-identical; updated

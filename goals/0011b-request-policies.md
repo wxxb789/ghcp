@@ -1,7 +1,7 @@
 # 0011b - Request policies: modelReasoningEfforts, acceptToolReference, Responses compaction, context management and parameter filters
 
-Status: Ready (2026-12-27, contract lane r1; split from former 0011 under the 12 h ceiling with no waiver:
-0011b ~10.75 h, band 10.0-11.75 h; series 0011a + 0011b + 0011c ~28.5 h, band 26-32 h)
+Status: Ready (2026-12-27, contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
+0011b ~11.0 h, band 10.25-11.75 h; series 0011a + 0011b + 0011c ~29.25 h, band 26.75-32.5 h)
 
 Prerequisite: **0011a merged** (`goals/0011a-model-routing-policy.md`, Ready; base `main` at or after 0011a's
 merge), plus **0010b** (`462beb2c`, PR #45), **0010a** (`2de43cb9`, PR #39), **0012** (`28eb2963`, PR #22),
@@ -89,14 +89,19 @@ count_tokens handler both pass `acceptToolReference: false` (`GenerativePipeline
   `EvaluateFactsMarkedArrayElement`: DOM `JsonRewriteEngine.cs:304,652-653`, streaming
   `JsonRewriteStream.Arrays.cs:381-382`; `JsonRewriteStream.cs:213` rejects non-facts-marked `When` in stream
   headers only. `RequestFacts.MarkArrayElementRemoved`/`IsArrayElementRemoved` are the marks API.
-- **Catalog limits.** `CopilotModelLimits` (`ModelCatalog/CopilotModelLimits.cs`) has only `MaxOutputTokens`
-  (`JsonElement`); `ModelProfile` (`ModelResolution/ModelProfile.cs:44-55`) exposes `MaxOutputTokens` only.
-  `ModelCatalog` and mock catalogs do not send `max_prompt_tokens`; the default threshold 50000 applies there.
+- **Catalog limits.** On `462beb2c`, `CopilotModelLimits` (`ModelCatalog/CopilotModelLimits.cs`) has only
+  `MaxOutputTokens` (`JsonElement`) and `ModelProfile` (`ModelResolution/ModelProfile.cs:44-55`) exposes
+  `MaxOutputTokens` only. 0011b adds `MaxPromptTokens` **only if absent**: 0016a (in flight, PR #48) already
+  adds `CopilotModelLimits.MaxPromptTokens` (`JsonElement`), so reuse that property when present and add only
+  `ModelProfile.MaxPromptTokens` (numeric finite > 0 else null). `ModelCatalog` and mock catalogs do not send
+  `max_prompt_tokens`; the default threshold 50000 applies there.
 - **Config pending tests.** `GhcpConfigResilienceTests.cs:93-106`, `GhcpOptionsResolverTests.cs:217-224`,
-  `ConfigCommandTests.cs:146-156` pin the pending warning; 0011a moves these tests to a
-  `responsesApiAutoCompactInput (0011)` expectation; 0011b is the goal that removes the last 0011 pending keys.
-  `m365` (`GhcpConfigKeyRegistry.cs:116`, owner `"0019b"`, pending) is the only remaining unapplied key after
-  0011b and is the re-pin target.
+  `ConfigCommandTests.cs:146-156` pin the pending warning; 0011a sets the seven keys to owner `"0011b"` with
+  pending expectations `(0011b)`; 0011b applies them. 0011b is the goal that removes the last `0011*`-owned
+  pending keys. On `462beb2c` the unapplied keys after 0011b are `m365 (0019b)` (`GhcpConfigKeyRegistry.cs:116`),
+  `responsesOfficialEmulator (0015)` (`:103`) and `responsesOfficialEmulatorTtlSeconds (0015)` (`:106`); 0019b
+  and 0015 will apply their own keys, so H6-H8 re-pin to the stable `responsesOfficialEmulator (0015)` (with the
+  conditional fallback recorded in H6-H8).
 - **Fixture roots.** `Fixtures/CopilotResponsesWire`, `Fixtures/OpenAiResponsesProtocol`,
   `Fixtures/MessagesToResponses`, `Fixtures/AnthropicMessagesProtocol`, `Fixtures/CrossWire` are frozen by
   count/provenance tests; 0011b's fixtures live under `Fixtures/ModelRoutingPolicy/RequestPolicies/` (the slice
@@ -111,10 +116,10 @@ count_tokens handler both pass `acceptToolReference: false` (`GenerativePipeline
 | `src/routes/messages/strategies/native-messages.ts:99`, `src/translator/anthropic/anthropic-normalizer.ts:77`, `src/translator/responses/response-items.ts:288-293` | flatten `tool_reference` to `[tool reference: <tool_name>]` on translated paths; native Messages keeps the block | existing `ConversationPart.ToolReferencePart` + `ConversationFlattening.ToolReference` + existing encoders (no new format string) |
 | `src/translator/responses/anthropic-to-responses.ts:46-60,320-345,362-425` | effort candidate: `disabled -> none`; explicit `output_config.effort` wins; `adaptive -> medium`; `enabled -> reasoningEffortResolver(model) ?? medium`; clamp once to advertised levels; `summary = null` only for candidate `none` | `CopilotResponsesRequestEncoder.WriteReasoning`/`ResolveEffortCandidate` + `ClampEffort` |
 | `src/routes/messages/strategy-registry.ts:148-153` | resolver = `configStore.getReasoningEffort(model)` (`model` = resolved payload model; default `high`, `config-store.ts:63-65`, `lib/config.ts:85`) | `RequestPolicyOptions.GetModelReasoningEffort(modelId)` |
-| `src/transform/context-management.ts:48-86` | `compactInputByLatestCompaction`: only when `responsesApiAutoCompactInput`; array input non-empty; find last item with `type === "compaction"`; slice input at that index; removed count = index; effect only when > 0 | `OpenAiResponsesRequestScanner` (passthrough) + `CopilotResponsesTranslatedScan` (translated) + `CopilotResponsesPatchPlan` op slot before phase |
-| `src/transform/context-management.ts:24-46,88-103` | `applyContextManagement`: skip when `context_management !== undefined`; skip unless model is in `responsesApiContextManagementModels` (exact `includes`) and `responsesApiAutoContextManagement`; threshold `floor(max_prompt_tokens * 0.9)` when positive numeric else 50000; inject `[{"type":"compaction","compact_threshold":<n>}]`; effect `responses.context_management` | `ResponsesContextManagement` helper + `CopilotResponsesPatchPlan` |
+| `src/transform/context-management.ts:74-92` | `compactInputByLatestCompaction`: only when `responsesApiAutoCompactInput`; array input non-empty; find last item with `type === "compaction"`; slice input at that index; removed count = index; effect only when > 0 | `OpenAiResponsesRequestScanner` (passthrough) + `CopilotResponsesTranslatedScan` (translated) + `CopilotResponsesPatchPlan` op slot before phase |
+| `src/transform/context-management.ts:38-45,56-72` | `resolveResponsesCompactThreshold` + `applyContextManagement`: skip when `context_management !== undefined`; skip unless model is in `responsesApiContextManagementModels` (exact `includes`) and `responsesApiAutoContextManagement`; threshold `floor(max_prompt_tokens * 0.9)` when positive numeric else 50000; inject `[{"type":"compaction","compact_threshold":<n>}]`; effect `responses.context_management` | `ResponsesContextManagement` helper + `CopilotResponsesPatchPlan` |
 | `src/transform/parameter-filter.ts:16-100,107-121` | default reasoning rule (`temperature`, `top_p`) unless `replaceDefault`; `*-codex` exemption exists in ghc-proxy but is a deleted GPT-5 shim in ghcp (decision 16, delta `gpt5-shims`); user rules add glob-matched `params`; union/dedupe; delete only keys present (`key in payload`); effect count = removed keys | `ResponsesParameterFilterResolver` + `ModelGlob` + `CopilotResponsesPatchPlan` root-key facts |
-| `src/transform/responses-upstream.ts:24-62` | order: compaction -> phase -> context management -> parameter filters -> output floor -> `stream:null`; caller ops (tools/input policy/model) before it; effort clamp after in passthrough only | `CopilotResponsesPatchPlan.Build`/`BuildTranslated` op order in Scope C |
+| `src/transform/responses-upstream.ts:20-61` | order: compaction -> phase -> context management -> parameter filters -> output floor -> `stream:null`; caller ops (tools/input policy/model) before it; effort clamp after in passthrough only | `CopilotResponsesPatchPlan.Build`/`BuildTranslated` op order in Scope C |
 | `src/transform/responses-input.ts:25-45` | phase strip: only message items (`no type` or `type:message`) with `phase` | existing op 8, effect count adjusted after compaction |
 | `src/state/config-store.ts:27-78` | defaults: `responsesApiAutoCompactInput=false`, `responsesApiAutoContextManagement=false`, `responsesApiParameterFiltersReplaceDefault=false`, `acceptToolReference=false`, `modelReasoningEfforts` absent -> `high`, model list exact `includes` | `GhcpConfigFile` effective accessors + `RequestPolicyOptions` |
 
@@ -136,7 +141,8 @@ count_tokens handler both pass `acceptToolReference: false` (`GenerativePipeline
   `responsesApiAutoCompactInput`, `responsesApiAutoContextManagement`,
   `responsesApiContextManagementModels`, `responsesApiParameterFilters`,
   `responsesApiParameterFiltersReplaceDefault`, `acceptToolReference`, `modelReasoningEfforts` (no parser
-  change). After 0011b no 0011 key is pending (`m365 (0019b)` is the only pending key left in the registry).
+  change). After 0011b no `0011a`/`0011b`-owned key is pending; `m365 (0019b)` and the two `0015` emulator keys
+  remain pending until their own goals apply them.
 - `GhcpConfigFile`: add `EffectiveAcceptToolReference => AcceptToolReference ?? false`,
   `EffectiveModelReasoningEfforts => ModelReasoningEfforts ?? EmptyMap`,
   `EffectiveResponsesApiAutoCompactInput => ResponsesApiAutoCompactInput ?? false`,
@@ -221,7 +227,8 @@ count_tokens handler both pass `acceptToolReference: false` (`GenerativePipeline
 ### E. Responses context management (`responsesApiAutoContextManagement`, `responsesApiContextManagementModels`)
 
 - Catalog: add `[JsonPropertyName("max_prompt_tokens")] public JsonElement MaxPromptTokens { get; set; }` to
-  `CopilotModelLimits`; add `public double? MaxPromptTokens` to `ModelProfile` (numeric finite > 0 else null).
+  `CopilotModelLimits` **only if absent** (reuse 0016a's property when it is already there); add
+  `public double? MaxPromptTokens` to `ModelProfile` (numeric finite > 0 else null; add only if absent).
   No STJ source-gen change (JsonElement property); `CopilotModelsJsonContext` already covers `CopilotModelLimits`.
 - New helper `ResponsesContextManagement` (in `CopilotResponsesWire`):
   `const int DefaultCompactThreshold = 50_000; const double ThresholdRatio = 0.9;`
@@ -238,10 +245,23 @@ count_tokens handler both pass `acceptToolReference: false` (`GenerativePipeline
   path's root facts: passthrough scanner `RootKeys`; translated scanned root keys).
 - `resolvedModelId` = final upstream model id used by the plan: passthrough `resolution.ResolvedModel`;
   translated `encoded body root "model"` (the encoder wrote `request.ResolvedModel`). `maxPromptTokens` =
-  `profile.MaxPromptTokens` (catalog entry of the resolved model; null when unknown). Threshold math uses double
-  with `Math.Floor` (e.g. 12345 -> 11110, 100000 -> 90000, 100001 -> 90000, 1 -> 0 -> passes through as 0? Only
-  positive numeric max prompt; `floor(0.9)` = 0; emit 0 as ghc-proxy `Math.floor` would; test pins one
-  non-round value). Model missing from catalog still matches the model list string and uses 50000.
+  `profile.MaxPromptTokens` (catalog entry of the resolved model; null when unknown). Threshold is
+  `(long)Math.Floor(maxPromptTokens.Value * 0.9)` for any finite `maxPromptTokens > 0`, including when the floor
+  is 0 (e.g. `1 -> 0`), and `50_000` otherwise; the emitted JSON integer may be 0. Model missing from the
+  catalog still matches the model list string and uses `50_000`.
+- **Dashboard projections (conditional on 0016a merged, H26-H27).** Hosting's `DashboardBehaviorInput`
+  initializer sets `ResponsesFiltersReplaceDefault`, `ResponsesFilters` (rules in config order, models/params
+  copied), `ContextManagementEnabled`, `ContextManagementModels`, `AutoCompactInput` from
+  `RequestPolicyOptions`; `DashboardBehaviorHandler` is unchanged. `DashboardModelsHandler` receives
+  `RequestPolicyOptions`; `DashboardModelProjection.Project(model, responsesChatCompletionsFallback, policies)`
+  computes `responsesParameterFilters` = `ResponsesParameterFilterResolver.Resolve(modelId,
+  profile.IsReasoningModel, policies.ResponsesApiParameterFilters, policies.ResponsesApiParameterFiltersReplaceDefault)`
+  as param names when the model's default Responses strategy is not `responses-chat-completions`, else `[]`
+  (ghc-proxy `handler.ts:367`), and `contextManagement` = `!usesChatTranslation &&
+  policies.ResponsesApiAutoContextManagement && policies.ResponsesApiContextManagementModels.Contains(modelId,
+  Ordinal)` (`handler.ts:368`). Default policies keep 0016a's `[]`/`false` fixture bytes. If 0016a is not merged
+  at implementation time, 0011b records this pending in its evidence; 0016a's implementation must follow the
+  same projection.
 
 ### F. Configured Responses parameter filters (`responsesApiParameterFilters`, `responsesApiParameterFiltersReplaceDefault`)
 
@@ -253,9 +273,9 @@ count_tokens handler both pass `acceptToolReference: false` (`GenerativePipeline
      the reference exemption is a deleted GPT-5 shim, decision 16; delta `gpt5-shims` wording updated);
   2. for each rule in array order, when `resolvedModelId` is non-null and any `rule.Models` glob matches it
      (`ModelGlob.Matches`), add each `rule.Params` entry in order;
-  3. union preserving first occurrence (dedupe); when `resolvedModelId` is null, no user rule matches (and no
-     default? ghc-proxy `resolveStrippedResponsesParams` gets `model?.id`; default checks `isReasoningModel(model)`
-     - for an unresolved model profile `IsReasoningModel` is false, so no default either; keep that).
+  3. union preserving first occurrence (dedupe). When `resolvedModelId` is null no user rule matches; the default
+     rule applies only when `isReasoningModel` is true (`ModelProfile.IsReasoningModel` is false for an
+     unresolved model, so an unresolved profile strips nothing).
 - Patch plan: for each param in resolved order, if it is present at the root of the payload about to dispatch
   (`RootKeys.Contains(param)`, including null-valued keys) or `param == "context_management"` when this plan
   injected it, add `JsonRewriteOp.RemoveAtPath(param)`; count the actually removed keys; push
@@ -347,26 +367,28 @@ stay unchanged.
 | H3 | `src/Ghcp/Features/GhcpConfiguration/GhcpRuntimeOptions.cs:60-69` | add the seven raw init properties |
 | H4 | `src/Ghcp/Features/StartCommand/StartCommand.cs:461-475` | map the seven raw fields from `options.File` |
 | H5 | `src/Ghcp/Hosting/GhcpApplication.cs:87-101` | build/register `RequestPolicyOptions`; pass to `GenerativePipelineRunner` and `MessagesCountTokensHandler` |
-| H6 | `tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:93-106` | re-pin to the no-0011-pending world: config `{"m365":{},"upstreamQueueConcurrency":1}` -> pending exactly `["m365 (0019b)"]` |
-| H7 | `tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs:217-224` | re-pin fixture to `{"m365":{}}` and expected warning `config.json keys not applied yet: m365 (0019b)` |
-| H8 | `tests/Ghcp.HostTests/ConfigCommandTests.cs:146-156` | re-pin fixture to `{"m365":{},"upstreamQueueConcurrency":1}` and expected `config.json keys not applied yet: m365 (0019b)` |
+| H6 | `tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:93-106` | re-pin to the no-0011/0011b-pending world: config `{"responsesOfficialEmulator":true,"upstreamQueueConcurrency":1}` -> pending exactly `["responsesOfficialEmulator (0015)"]`. Conditional fallback if 0015 has already applied that key: use `responsesOfficialEmulatorTtlSeconds (0015)` if still pending, else `m365 (0019b)` if 0019b has not merged; if none remains, assert `DescribePendingKeys` equals the registry-derived pending list and record the chosen key in evidence |
+| H7 | `tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs:217-224` | re-pin fixture to `{"responsesOfficialEmulator":true}` and expected warning `config.json keys not applied yet: responsesOfficialEmulator (0015)`; same conditional fallback key as H6 if 0015 applied it |
+| H8 | `tests/Ghcp.HostTests/ConfigCommandTests.cs:146-156` | re-pin fixture to `{"responsesOfficialEmulator":true,"upstreamQueueConcurrency":1}` and expected `config.json keys not applied yet: responsesOfficialEmulator (0015)`; same conditional fallback key as H6 if 0015 applied it |
 | H9 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs` (`:34-36,:337-338,:506,:576,:590` and constructor), `GenerativePipelineRunner.TranslatedChat.cs:37-38` | ctor gets `RequestPolicyOptions`; Messages validator passes `AcceptToolReference`; Responses adapter calls pass policies; translated plan sets `RewriteFacts` from `plan.PatchFacts` |
-| H10 | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:109,159` and constructor | ctor gets `RequestPolicyOptions`; validator passes `AcceptToolReference` |
-| H11 | `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs:105,109-121` (796 lines), `.Tools.cs:117-181`, `CopilotResponsesAdapter.cs:25-38`, `CopilotResponsesPatchPlan.cs:46-180,218-286`, `CopilotResponsesTranslatedFacts.cs`, new `CopilotResponsesPatchPlan.Policies.cs`, `CopilotResponsesTranslatedScan.cs`, `ResponsesContextManagement.cs`, `ResponsesParameterFilterResolver.cs` | optional `RequestPolicyOptions?` parameters (default `RequestPolicyOptions.Default`) on public encode/build entry points; **extract the translated-facts initializer (`CopilotResponsesRequestEncoder.cs:109-121`) into a new partial `CopilotResponsesRequestEncoder.Facts.cs`** so the main file stays <= 796 lines (never > 800); `PatchOutcome`/`GenerationPlan` carry `RewriteFacts` |
+| H10 | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:109,159` and constructor | ctor gets `RequestPolicyOptions` after existing parameters (after 0016a's optional `RequestActivityAccessor?` if merged); validator passes `AcceptToolReference` |
+| H11 | `src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesRequestEncoder.cs:105,109-121` (796 lines), `.Tools.cs:117-181`, `CopilotResponsesAdapter.cs:25-38`, `CopilotResponsesPatchPlan.cs:46-180,218-286`, `CopilotResponsesTranslatedFacts.cs`, new `CopilotResponsesPatchPlan.Policies.cs`, `CopilotResponsesTranslatedScan.cs`, `ResponsesContextManagement.cs`, `ResponsesParameterFilterResolver.cs` | optional `RequestPolicyOptions?` parameters (default `RequestPolicyOptions.Default`) on public encode/build entry points; **extract the translated-facts initializer (`CopilotResponsesRequestEncoder.cs:109-121`) into a new partial `CopilotResponsesRequestEncoder.Facts.cs`** so the main file stays <= 796 lines (never > 800); `GenerationPlan` (not `PatchOutcome`) carries `RequestFacts? RewriteFacts`, set from `plan.PatchFacts` on the translated paths |
 | H12 | `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestFacts.cs` + `OpenAiResponsesRequestScanner.cs` | add `RootKeys`, `ContextManagementPresent`, `CompactionRemovedCount`, `PhaseCountAfterCompaction`; compute compaction marks on `finalItems` (after marker + unresolvable filter); no validator change |
 | H13 | `src/Ghcp/Kernel/JsonRewrite/JsonRewritePredicates.cs:11-15` | add `JsonPatchPredicate.ResponsesBeforeLatestCompaction` to `FactsMarked`; DOM/stream executors already dispatch it (`JsonRewriteEngine.cs:304,653`, `JsonRewriteStream.Arrays.cs:381`) |
-| H14 | `src/Ghcp/Features/ModelCatalog/CopilotModelLimits.cs`, `src/Ghcp/Features/ModelResolution/ModelProfile.cs` | `MaxPromptTokens` `JsonElement` on limits; numeric > 0 accessor on profile |
-| H15 | `.harness/slice-dependencies.txt`, `docs/design/slice-map.md` | add `CopilotResponsesWire -> ModelRoutingPolicy` (for `ModelGlob`); update the `CopilotResponsesWire` row; `RequestPolicyOptions`/`ResponseParameterFilterRule` are Kernel/Wire types (no slice edge) |
+| H14 | `src/Ghcp/Features/ModelCatalog/CopilotModelLimits.cs`, `src/Ghcp/Features/ModelResolution/ModelProfile.cs` | `MaxPromptTokens` `JsonElement` on limits **only if absent** (reuse 0016a's existing property when merged); numeric > 0 `ModelProfile.MaxPromptTokens` accessor (add only if absent) |
+| H15 | `.harness/slice-dependencies.txt`, `docs/design/slice-map.md` | add `CopilotResponsesWire -> ModelRoutingPolicy` (for `ModelGlob`) after the last existing edge/row; update the `CopilotResponsesWire` slice-map row; `RequestPolicyOptions`/`ResponseParameterFilterRule` are Kernel/Wire types (no slice edge) |
 | H16 | `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs`, `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:17-47` | add the ten new Codec classes; add `typeof(RequestPolicyParityTests)` to `OtherChangedTests` |
-| H17 | `tests/Ghcp.HostTests/HostFixture.cs:88-131,177-236` | add the seven policy params to `BuildOptions`/`StartAsync` and map to `GhcpRuntimeOptions` |
-| H18 | `.github/workflows/ci.yml` (after the 0011a capture step) | add `Capture Goal 0011b filtered test counts` with `--trx artifacts/counts/0011b --thresholds docs/evidence/0011b-request-policies/count-thresholds.json` |
-| H19 | `.harness/Ghcp.Harness.fsproj`, `.harness/Smoke.fs` | compile/call `SmokeRequestPolicy` after `SmokeModelRouting` |
+| H17 | `tests/Ghcp.HostTests/HostFixture.cs:88-131,177-236` | add the seven policy params to `BuildOptions`/`StartAsync` after the last existing optional parameters and map to `GhcpRuntimeOptions` |
+| H18 | `.github/workflows/ci.yml` (after the last existing capture step; currently 0011a when merged, else 0013b) | add `Capture Goal 0011b filtered test counts` with `--trx artifacts/counts/0011b --thresholds docs/evidence/0011b-request-policies/count-thresholds.json` |
+| H19 | `.harness/Ghcp.Harness.fsproj`, `.harness/Smoke.fs` | compile/call `SmokeRequestPolicy` after the last existing smoke registration/call (after `SmokeModelRouting` when 0011a is merged, else after `SmokeAccountRegistry`/0016a's smoke) |
 | H20 | `.harness/NamingGuard.fs:245-255` | no change: `Fixtures/ModelRoutingPolicy/RequestPolicies` sits under the mirrored slice folder (R7) |
 | H21 | `docs/design/parity-matrix.md:97,100,220` and new config-key row | row 97 tag `0011b`; row 100 second half (`modelReasoningEfforts`, `acceptToolReference`) tag `0011b`; `gpt5-shims` delta reason mentions the deleted `*-codex` `top_p` exemption (0011b); add config-key row for the seven keys (owner `0011b`, applied, defaults) |
 | H22 | `docs/design/canonical-ir.md:823-828` | configurable Responses ops: list compaction -> phase -> context management -> parameter filters -> output floor, predicate `ResponsesBeforeLatestCompaction` facts marks, root-key presence, and `/responses/input_tokens` exclusion; cite 0011b |
 | H23 | `docs/design.md` row / `docs/design/aot-and-dependencies.md` / `security.md` / `performance.md` / `harness-and-ci.md` | row status Done on merge only; no new package, secret, benchmark, CLI flag or guard command |
 | H24 | `.harness/evidence-frozen.txt` | append `0011b-request-policies` at merge |
 | H25 | Frozen 0008/0009/0010a/0010b fixture tests (`CopilotResponsesWireRequestTests`, `MessagesToResponsesRequestTests`, `CrossWireFixture`, `ResponsesTestKit`) | compile unchanged because `RequestPolicyOptions?` is optional with `Default`; no fixture file edit; existing default behavior assertions stay green |
+| H26 | `src/Ghcp/Hosting/GhcpApplication.cs` dashboard `DashboardBehaviorInput` initializer and `DashboardModelsHandler` registration (0016a, conditional on merge) | populate `ResponsesFiltersReplaceDefault`, `ResponsesFilters` (config order), `ContextManagementEnabled`, `ContextManagementModels`, `AutoCompactInput` from `RequestPolicyOptions`; pass `RequestPolicyOptions` into `DashboardModelsHandler`; no handler schema change; default policies keep 0016a fixture bytes |
+| H27 | `src/Ghcp/Features/DashboardModels/DashboardModelsHandler.cs`, `DashboardModelProjection.cs` (0016a, conditional on merge) | add `RequestPolicyOptions` parameter; compute `responsesParameterFilters` (param names from `ResponsesParameterFilterResolver.Resolve` when default Responses strategy is not `responses-chat-completions`, else `[]`) and `contextManagement` (`!usesChatTranslation && policies.ResponsesApiAutoContextManagement && policies.ResponsesApiContextManagementModels.Contains(modelId, Ordinal)`); add conditional assertions in existing `RequestPolicyParityTests` cases (no count change); if 0016a not merged, record pending and 0016a's implementation follows this projection |
 
 ## Mutation plan (0011b: 12 ids, `p01`-`p12`; one physical line each under `src/`, restored before green)
 
@@ -409,7 +431,8 @@ restore before green; `RequestPolicyMutationPlanTests` asserts uniqueness/caught
      (`Ghcp.CodecTests.GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`,
      `Ghcp.CodecTests.GhcpOptionsResolverTests.PendingKeysWarnOnce`,
      `Ghcp.HostTests.ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem`); after 0011a they expect
-     `(0011)`, on head `m365 (0019b)`. New tests prove the applied keys; no frozen oracle changes.
+     `(0011b)`, on head they expect the H6-H8 re-pin (`responsesOfficialEmulator (0015)` or its recorded
+     conditional fallback key). New tests prove the applied keys; no frozen oracle changes.
    - `build.fsx smoke --json artifacts/0011b/base/smoke.json` lacks the three 0011b names; the STJ read assertion
      (all three `pass`) is red on base and green on head.
 4. **Evidence.** `docs/evidence/0011b-request-policies.md` + directory: `count-thresholds.json`,
@@ -429,12 +452,15 @@ restore before green; `RequestPolicyMutationPlanTests` asserts uniqueness/caught
    `.harness/evidence-frozen.txt`. Do not merge.
 9. **Stop and report** before code if: the pinned ghc-proxy checkout is unclean or not at `ee0b3d56`; an
    existing fixture/protocol test cannot stay byte-identical with default options; the 796-line encoder cannot
-   be kept <= 796 with the partial extraction; or a guard would require editing a frozen Done goal.
+   be kept <= 796 with the partial extraction; no pending key remains for H6-H8; or a guard would require editing
+   a frozen Done goal. If 0016a is merged with a different dashboard handler/projection shape than H26-H27,
+   reconcile (reuse its fields and `MaxPromptTokens`), do not add a parallel field.
 
 ## Out of scope (0011b)
 
 Model routing/D5/compact/trace (0011a); cross-wire overload fallback (0011c); multi-account routing;
-dashboard observability; M365 config; any new HTTP route, CLI flag, package or guard; changing the
+dashboard observability (0016a/b/c) except the conditional projection/input wiring in H26-H27; M365 config;
+any new HTTP route, CLI flag, package or guard; changing the
 `responsesApiParameterFilters` parser rules (already validated) or the `Claude`/Chat wire shaping.
 
 ## Design-doc edits the implementation PR makes (same PR)
@@ -459,14 +485,16 @@ dashboard observability; M365 config; any new HTTP route, CLI flag, package or g
 | D: compaction facts (scanner + translated scan + predicate set + plan op/effects/order) | 1.25 | new scan/plumbing; one predicate set change |
 | E: context management (catalog limit, profile accessor, helper, injection/filter interplay) | 1.0 | helper + catalog property |
 | F: parameter filters (resolver, root-key facts, translated root keys, order, replaceDefault, no codex exemption) | 1.5 | largest logic piece, still one helper + plan ops |
-| G: tests - 10 Codec classes (61 cases) + Host (12) + 6 fixture tables | 2.0 | 73 cases, mostly table-driven; 0016a 151 cases ~5 h |
+| G: tests - 10 Codec classes (61 cases) + Host (12) + 6 fixture tables | 2.0 | 73 cases, mostly table-driven; 0010b 171 cases in 22 h as yardstick |
 | H: evidence - probes, oracles, thresholds, 12 mutations (red/green TRX), 3 smoke, base-red, evidence md | 1.5 | 12 mutations ~1.5 h using the 0011a harness |
 | I: design docs, PR, local gate and fix-ups | 0.25 | small |
-| **Total** | **10.75 h** (band **10.0-11.75 h**) | 73 cases, 12 mutations, 3 smoke; under 12 h, no waiver |
+| J: conditional 0016a dashboard projections (H26-H27: behavior input fields, model projection filters/context) | 0.25 | two small edits, only when 0016a is merged |
+| **Total** | **11.0 h** (band **10.25-11.75 h**) | 73 cases, 12 mutations, 3 smoke; under 12 h, no waiver |
 
-Yardstick: 0016a 11.75 h for 151 cases + 17 mutations + a new observability subsystem; 0011b has 48% of its
-cases (73/151), 12 mutations, no new HTTP route and no F# harness rule, but five distinct seam files in three
-slices and the LOC-constrained encoder; 10.75 h is honest. Seam check: further splitting would separate the
+Yardstick (merged goals only; 0016a is still in flight and no observed actual is used): 0010b 22 h for 171
+cases + 14 mutations + 2 new codecs (waived); 0012 22 h for the queue/recovery/fallback subsystem; 0011b has
+73 cases, 12 mutations, no new HTTP route and no F# harness rule, but five distinct seam files in three slices
+and the LOC-constrained encoder; 11.0 h is honest. Seam check: further splitting would separate the
 Responses shaping trio from config/effort/acceptToolReference and duplicate the config-owner/test-pin churn
 (config pending tests updated once more) without reducing total effort; no split, no waiver.
 
@@ -478,3 +506,10 @@ Responses shaping trio from config/effort/acceptToolReference and duplicate the 
   parameter filters union/dedupe/no `*-codex` exemption, fixed order), R-COUNTS (73 cases: 61 Codec + 12 Host),
   three smoke names, Section H pins H1-H25, twelve mutations `p01`-`p12` with named proof tests, base-red plan,
   design-doc edits and size **10.75 h (band 10.0-11.75 h, no waiver)**. No placeholder figures; no product code.
+- **2026-12-27 - contract review r1 fixes (r2).** Corrected the pending-key world (three non-0011 keys remain on
+  `462beb2c`; 0019b/0015 apply their own) and re-pinned H6-H8 to `responsesOfficialEmulator (0015)` with a
+  recorded conditional fallback; made `MaxPromptTokens` add-only-if-absent and reused 0016a's limits property;
+  assigned conditional 0016a dashboard projections (behavior input + model filters/context) to 0011b (H26-H27);
+  aligned `RewriteFacts` to `GenerationPlan`; removed draft deliberation in E/F with single threshold/no-match
+  rules; fixed context-management/responses-upstream anchors; pinned shared-file placement after the last
+  existing item; size **11.0 h, band 10.25-11.75 h**.

@@ -1,7 +1,7 @@
 # 0011a - Model routing policy: modelRewrites, D5 family fallback on all scopes, compact small-model routing, model trace
 
-Status: Ready (2026-12-27, contract lane r1; split from former 0011 under the 12 h ceiling with no waiver:
-0011a ~10.5 h, band 9.5-11.5 h; series 0011a + 0011b + 0011c ~28.5 h, band 26-32 h)
+Status: Ready (2026-12-27, contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
+0011a ~11.0 h, band 10.25-11.75 h; series 0011a + 0011b + 0011c ~29.25 h, band 26.75-32.5 h)
 
 Prerequisite: **0010b merged** (`462beb2c`, PR #45), plus **0010a** (`2de43cb9`, PR #39), **0012**
 (`28eb2963`, PR #22), **0006** (`a2763737`, PR #16) and **0005** (`a7a9701b`, PR #15). Base for
@@ -17,7 +17,10 @@ with no dead code, no temporary pin and no thinned rows:
 - **0011a (this goal):** model routing before wire selection - `modelRewrites` (glob first-match,
   target dash/dot normalization), D5 Claude family fallback on Chat/Messages/Responses scopes,
   `/v1/messages` compact small-model routing (`smallModel`, `compactUseSmallModel`), and the model
-  trace (`ModelResolutionResult.Steps`, `PatchOutcome.ModelTrace`, `ModelTraceStep` tags).
+  trace (`ModelResolutionResult.Steps`, `PatchOutcome.ModelTrace`, `ModelTraceStep` tags including
+  `MODEL_RESOLVE`). Conditional 0016a reconciliation (H27-H29) projects these steps once to request
+  activity and the dashboard behavior input when 0016a is merged; cross-route `modelRewrites` wiring
+  (images/decisions/systemone) is owned here (H30, conditional on those route handlers existing).
 - **0011b:** request-shaping policies - `modelReasoningEfforts`, `acceptToolReference`, Responses
   compaction (`responsesApiAutoCompactInput`), context management (`responsesApiAutoContextManagement`,
   `responsesApiContextManagementModels`) and configured parameter filters (`responsesApiParameterFilters`,
@@ -91,16 +94,16 @@ and `compactUseSmallModel` are pending config keys owned by `"0011"` (`GhcpConfi
 
 | ghc-proxy file:line | Behavior | Repo consumer |
 |---|---|---|
-| `src/transform/model-rewrite.ts:20-45` | `rewriteModel`: user rules first match wins, target normalized via `normalizeToKnownModel(rule.to) ?? rule.to` with `CONFIG_REWRITE`; then built-in dash/dot with `AUTO_CORRECT`; pass-through | `ModelRewritePolicy` (0011a) |
-| `src/transform/model-rewrite.ts:57-69` | `normalizeToKnownModel` = catalog dash/dot lookup | `ModelCatalog.FindByNormalizedId` |
-| `src/transform/model-rewrite.ts:71-96` | `matchesGlob`: anchored, only `*` is a wildcard, all other regex metacharacters literal | `ModelGlob` (0011a; reused by 0011b parameter filters) |
+| `src/transform/model-rewrite.ts:20-49` | `rewriteModel`: user rules first match wins, target normalized via `normalizeToKnownModel(rule.to) ?? rule.to` with `CONFIG_REWRITE`; then built-in dash/dot with `AUTO_CORRECT`; M365 branch at `:38-45`; pass-through | `ModelRewritePolicy` (0011a) |
+| `src/transform/model-rewrite.ts:70-72` | `normalizeToKnownModel` = catalog dash/dot lookup | `ModelCatalog.FindByNormalizedId` |
+| `src/transform/model-rewrite.ts:81-96` | `matchesGlob`: anchored, only `*` is a wildcard, all other regex metacharacters literal | `ModelGlob` (0011a; reused by 0011b parameter filters) |
 | `src/transform/resolve-model.ts:23-82` | Order: rewrite -> compact policy (Messages only) -> lookup; trace steps `CONFIG_REWRITE`/`AUTO_CORRECT`/`COMPACT` | `ModelRoutingPolicy.Resolve`, `ModelResolutionResult.Steps` |
-| `src/transform/request-model-policy.ts:11-36` | Compact policy: skip when `betaUpgraded`; require `smallModel` and `compactUseSmallModel` and compact request; route only if `canRouteToSmallModel` | `MessagesCompactPolicy` (0011a) |
-| `src/transform/request-model-policy.ts:38-55` | `isCompactRequest`: `system` string or any block `text` starts with `You are a helpful AI assistant tasked with summarizing conversations` | `AnthropicMessagesRequestFacts.CompactSystemPromptStart` |
-| `src/transform/request-model-policy.ts:57-88` | `canRouteToSmallModel`: original+small catalog models exist; small `supported_endpoints` is a superset of original's; tools require small `tool_calls`; thinking requires small `adaptive_thinking`; vision input requires small `vision` | `MessagesCompactPolicy` |
+| `src/transform/request-model-policy.ts:15-46` | Compact policy: skip when `betaUpgraded`; require `smallModel` and `compactUseSmallModel` and compact request; route only if `canRouteToSmallModel` | `MessagesCompactPolicy` (0011a) |
+| `src/transform/request-model-policy.ts:48-59` | `isCompactRequest`: `system` string or any block `text` starts with `You are a helpful AI assistant tasked with summarizing conversations` | `AnthropicMessagesRequestFacts.CompactSystemPromptStart` |
+| `src/transform/request-model-policy.ts:61-91` | `canRouteToSmallModel`: original+small catalog models exist; small `supported_endpoints` is a superset of original's; tools require small `tool_calls`; thinking requires small `adaptive_thinking`; vision input requires small `vision` | `MessagesCompactPolicy` |
 | `src/transform/constants.ts:1` | `CONTEXT_BETA_RE = /^context-\d+[km]-/` (beta header matching; implement as an ASCII parser, no regex) | `ContextBetaParser` (0011a) |
-| `src/lib/model-resolver.ts:11-56` | Family defaults, legacy catalog fallback, env (`MODEL_FALLBACK_CLAUDE_*`) > file (`modelFallback`) > default; legacy current/legacy choice only when current id absent and legacy present | existing `ModelFallbackSelection` / `GhcpOptionsResolver` (0006), unchanged values, now used by all scopes |
-| `src/lib/model-resolver.ts:58-68` | `resolveModel`: known id wins; else `claude-opus-`/`claude-sonnet-`/`claude-haiku-` maps to family default | `ModelResolver.Resolve` (D5: all scopes) |
+| `src/lib/model-resolver.ts:11-52,61-65` | Family defaults, legacy catalog fallback, env (`MODEL_FALLBACK_CLAUDE_*`) > file (`modelFallback`) > default; legacy current/legacy choice only when current id absent and legacy present; `getEffectiveModelFallbackConfig` | existing `ModelFallbackSelection` / `GhcpOptionsResolver` (0006), unchanged values, now used by all scopes |
+| `src/lib/model-resolver.ts:67-82` | `resolveModel`: known id wins; else `claude-opus-`/`claude-sonnet-`/`claude-haiku-` maps to family default | `ModelResolver.Resolve` (D5: all scopes) |
 | `src/routes/messages/count-tokens-handler.ts:52-57` | count_tokens applies `rewriteModel` only (no compact policy) | `MessagesCountTokensHandler` |
 | `src/routes/messages/handler.ts:33` | `applyModelPolicy: true` only on `/v1/messages`; other routes pass `false` | `GenerativePipelineRunner` |
 
@@ -144,10 +147,11 @@ One top-level type per file; file name == type name (naming guard); no banned su
   3. else call `resolver.Resolve(rewrite.Model, scope)` (D5 applies family in every scope); return `new ModelResolutionResult(requestedModel, resolution.ResolvedModel, resolution.Model, resolution.Reason, Combine(rewrite.Step, resolution.Steps))` (one `ModelResolutionResult` with original requested id, final resolved id and complete trace; steps chain `From`/`To` exactly).
 - `ModelTraceStep.cs` / `ModelTraceTag.cs` live in **`src/Ghcp/Kernel/Wire/`** (exchanged across
   `ModelResolution`, `ModelRoutingPolicy`, `GenerativePipeline`, fallback and 0016a observability):
-  `ModelTraceTag` = `ConfigRewrite`, `AutoCorrect`, `Family`, `Compact`, `OverloadFallback`; `ModelTraceStep` =
-  `record ModelTraceStep(ModelTraceTag Tag, string From, string To)` with `public string TagText` mapping to
-  `CONFIG_REWRITE`, `AUTO_CORRECT`, `FAMILY`, `COMPACT`, `OVERLOAD_FALLBACK`. `FAMILY` is ghcp's D5 family step
-  (no upstream bytes; the other four names match ghc-proxy request-logger model transform tags).
+  `ModelTraceTag` = `ConfigRewrite`, `AutoCorrect`, `ModelResolve`, `Compact`, `OverloadFallback`;
+  `ModelTraceStep` = `record ModelTraceStep(ModelTraceTag Tag, string From, string To)` with
+  `public string TagText` mapping to `CONFIG_REWRITE`, `AUTO_CORRECT`, `MODEL_RESOLVE`, `COMPACT`,
+  `OVERLOAD_FALLBACK`. All five match ghc-proxy's `ModelTransformTag`
+  (`src/lib/request-logger.ts:8-13`); `MODEL_RESOLVE` is ghcp's D5 family step (no upstream bytes).
 
 ### B. Resolution and trace (0011a)
 
@@ -157,7 +161,7 @@ One top-level type per file; file name == type name (naming guard); no banned su
 - `ModelResolver.Resolve` (`ModelResolver.cs:24-57`): D5 - remove the `scope == ModelResolutionScope.Messages &&`
   predicate from the `ClaudeFamilyTable.TryResolve` branch so Family resolution applies for Chat, Messages and
   Responses. Populate `Steps`: `Normalized` -> `[AutoCorrect(requested, resolved)]`; `Family` ->
-  `[Family(requested, resolved)]`; `Exact` -> `[]`. Exact/normalized always win before family; unknown non-family
+  `[ModelResolve(requested, resolved)]` (TagText `MODEL_RESOLVE`); `Exact` -> `[]`. Exact/normalized always win before family; unknown non-family
   ids stay unchanged `Exact`.
 - `AnthropicMessagesRequestFacts`: add `public bool CompactSystemPromptStart { get; private init; }` computed during
   `Create` from `system` (string starts with `You are a helpful AI assistant tasked with summarizing conversations`,
@@ -172,6 +176,14 @@ One top-level type per file; file name == type name (naming guard); no banned su
   `Patch()` (`:264`) sets it from `plan.ModelTrace`. `ExecuteWithLeaseAsync`/`ValidateRequest` pass the routing
   resolution into `Prepare`; no per-request catalog fetch (the loaded `ModelCatalog` comes from
   `_accessor.Current.Catalog`).
+- **Single trace producer.** `ModelResolutionResult.Steps` (and, after 0011c, the fallback-composed
+  `PatchOutcome.ModelTrace`) is the only producer of model transform steps. Observability never re-derives steps
+  from `ModelResolutionReason`: when 0016a is merged, `GenerativePipelineRunner.Activity.cs` projects
+  `source.Steps` 1:1 to `ObservedModelTransform(step.TagText, step.From, step.To)` (H27) and 0016a's
+  `RequestActivityStore.RecordModelMapping` emits the model effects from those tags
+  (`model.config_rewrite`, `model.auto_correct`, `model.compact_route`, `model.family_fallback`,
+  `model.overload_fallback`). 0016a's `RecordFallbackActivity` keeps its single `OVERLOAD_FALLBACK` append only
+  until 0011c replaces it with the composed trace (0011c H22); no second producer survives.
 
 ### C. Runner and count_tokens wiring (0011a)
 
@@ -189,21 +201,29 @@ One top-level type per file; file name == type name (naming guard); no banned su
 - `Prepare` receives the final resolution (as today); every wire write-back uses `resolution.Changed` and
   `resolution.ResolvedModel`, and translated cells encode `resolution.ResolvedModel`; no second resolution.
 - `MessagesCountTokensHandler` constructor gains `ModelRoutingOptions`; its model resolution becomes
-  `ModelRewritePolicy.Apply` then `_resolver.Resolve(rewritten, Messages)` (rewrite + dash/dot + family; no compact,
-  no `MessagesRoutingFacts`), keeping the existing `ModelResolutionResult.RequestedModel`/`ResolvedModel` contract
-  used later in token counting. `ModelRewritePolicy.Apply` is called with the request model read from the count
-  payload (same point as `MessagesCountTokensHandler.cs:159`).
+  `ModelRoutingResolver.Resolve(_resolver, _accessor.Current.Catalog, _modelRouting, requestedModel,
+  ModelResolutionScope.Messages, messagesFacts: null)` (rewrite + dash/dot + family; compact can never run because
+  `messagesFacts` is null), keeping the existing `ModelResolutionResult.RequestedModel`/`ResolvedModel` contract
+  used later in token counting. `requestedModel` is read from the count payload at the existing point
+  (`MessagesCountTokensHandler.cs:159`).
 - Fallback target lookup (`GenerativePipelineRunner.Fallback.cs:31`) stays `modelResolver.Resolve(targetId,
   request.ResolutionScope)` requiring `Exact`; `modelRewrites`, compact and family are **not** applied to the
   configured `overloadFallbacks` target id (ghc-proxy `validateFallback` uses `findById`).
+- **Cross-route rewrite owner (0011a, H30).** `modelRewrites` applies on every route that resolves a model. When
+  the `/v1/images/{generations,edits}`, `/decisions` and `/systemone` handlers exist on the implementation base
+  (0014a/0014b merged), 0011a injects `ModelRoutingOptions` and calls `ModelRewritePolicy.Apply` ahead of their
+  `ModelResolver.Resolve` (no compact; no family added beyond what their resolver already does), pinned by H30.
+  If those handlers do not exist yet, 0011a lands the policy/config/API and records the pending wiring in its
+  evidence; 0014a/0014b then call this same `ModelRewritePolicy.Apply` with `ModelRoutingOptions` when they land.
+  One policy implementation, owner 0011a.
 
 ### D. Config ownership and composition (0011a)
 
 - `GhcpConfigKeyRegistry.cs`: `modelFallback` owner `"0011a"` (stays `AppliedInThisBuild = true`); `smallModel`,
   `compactUseSmallModel`, `modelRewrites` owner `"0011a"`, `AppliedInThisBuild = true`. No key is removed and
-  parsing stays as is. 0011a changes only its four keys' owner/applied; the remaining seven keys keep owner
-  `"0011"` and stay pending until 0011b, so 0011a does not pre-claim 0011b's keys. The pending warning names
-  `(0011)` for those until 0011b sets `(0011b)`.
+  parsing stays as is. 0011a sets the remaining seven keys' owner to `"0011b"` with `AppliedInThisBuild = false`
+  (still pending), so no dangling `"0011"` owner remains in shipped text and the pending warning names
+  `(0011b)` until 0011b applies them.
 - `GhcpConfigFile`: add `EffectiveModelRewrites => ModelRewrites ?? Array.Empty<ModelRewrite>()`,
   `EffectiveSmallModel => string.IsNullOrWhiteSpace(SmallModel) ? null : SmallModel!.Trim()`,
   `EffectiveCompactUseSmallModel => CompactUseSmallModel ?? false`.
@@ -212,6 +232,12 @@ One top-level type per file; file name == type name (naming guard); no banned su
 - `StartCommand.cs` (`:461-475` area): map the three fields from `options.File` effective accessors.
 - `Hosting/GhcpApplication.cs`: register `ModelRoutingOptions` singleton built from `GhcpRuntimeOptions`; inject it
   into `GenerativePipelineRunner` and `MessagesCountTokensHandler` constructors.
+- **Dashboard behavior projection (conditional on 0016a merged, H28).** Hosting's `DashboardBehaviorInput`
+  initializer sets `Rewrites` from `ModelRoutingOptions.Rewrites` (array order, from/to), `CompactEnabled =
+  CompactUseSmallModel`, `CompactSmallModel = SmallModel`; `DashboardBehaviorHandler` and the 0016a defaults
+  (`[]`, `false`, `null`) are unchanged, so default-config fixtures stay byte-identical. If 0016a is not merged
+  at implementation time, 0011a records this pending in its evidence and 0016a's implementation must project
+  `ModelResolutionResult.Steps` and populate these fields when it lands.
 
 ### E. Behavior table (binding)
 
@@ -219,9 +245,9 @@ One top-level type per file; file name == type name (naming guard); no banned su
 |---|---|---|---|
 | `modelRewrites` | `[]` | First rule whose `from` glob matches the request model wins; target is `catalog.FindByNormalizedId(to) ?? to`; no later rule or built-in normalization runs after a rule match | `CONFIG_REWRITE` (`original -> target`) |
 | built-in dash/dot | on | When no rule matched, `catalog.FindByNormalizedId(request)` maps to the canonical catalog id | `AUTO_CORRECT` (`original -> normalized`) |
-| `modelFallback` / `MODEL_FALLBACK_CLAUDE_*` | existing defaults | Env > file > default; after exact and normalized resolution, any `claude-opus-`/`claude-sonnet-`/`claude-haiku-` non-catalog id maps to its family default in **Chat, Messages and Responses** scopes (D5) | `FAMILY` (`rewritten -> family default`) |
+| `modelFallback` / `MODEL_FALLBACK_CLAUDE_*` | existing defaults | Env > file > default; after exact and normalized resolution, any `claude-opus-`/`claude-sonnet-`/`claude-haiku-` non-catalog id maps to its family default in **Chat, Messages and Responses** scopes (D5) | `MODEL_RESOLVE` (`rewritten -> family default`) |
 | `smallModel` + `compactUseSmallModel` | `null`, `false` | Only on `/v1/messages`: skip when either missing, `anthropic-beta` has `^context-\d+[km]-`, system prompt does not start with the compact prefix, source or small model is not catalog-exact, small endpoints are not a superset of the source's, tools present without small `tool_calls`, thinking present without small `adaptive_thinking`, or vision input without small `vision`; otherwise upstream model becomes `smallModel` | `COMPACT` (`rewritten -> smallModel`) |
-| `count_tokens` | n/a | Applies `modelRewrites`, dash/dot and family resolution; never compacts | rewrite/`FAMILY` only |
+| `count_tokens` | n/a | Applies `modelRewrites`, dash/dot and family resolution; never compacts | `CONFIG_REWRITE`/`AUTO_CORRECT`/`MODEL_RESOLVE` only |
 | Fallback target | n/a | `overloadFallbacks` target id resolves exact only; no rewrite/compact/family | none added until 0011c |
 | Trace | empty | `PatchOutcome.ModelTrace` is the ordered `ModelResolutionResult.Steps` for the served attempt; source and fallback attempts compose in 0011c | all tags above |
 
@@ -230,10 +256,10 @@ One top-level type per file; file name == type name (naming guard); no banned su
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
 | `ModelRewritePolicyTests` | `Ghcp.CodecTests` | 12 | exact rule match; glob suffix/prefix match; first match wins; no match passes through; rule target dash/dot normalized; unknown rule target kept verbatim; built-in dash/dot AUTO_CORRECT; rule match precedes built-in normalization; glob dot is literal; non-glob exact pattern; empty rules no-op; steps carry original/from/to and CONFIG_REWRITE vs AUTO_CORRECT tag |
-| `ModelFamilyFallbackScopeTests` | `Ghcp.CodecTests` | 9 | Chat scope maps family; Responses scope maps family; Messages scope unchanged; env > file for Chat; file > default for Responses; unknown non-family id unchanged in all scopes; exact catalog id wins over family prefix; dash/dot normalized id wins over family; family resolution yields `Reason=Family`, changed true, mapped catalog model |
+| `ModelFamilyFallbackScopeTests` | `Ghcp.CodecTests` | 9 | Chat scope maps sonnet family; Responses scope maps family; Messages scope unchanged; env > file for Chat; file > default for Responses; unknown non-family id unchanged in all scopes; exact catalog id wins over family prefix; dash/dot normalized id wins over family; family resolution yields `Reason=Family`, changed true, mapped catalog model |
 | `CompactModelRoutingTests` | `Ghcp.CodecTests` | 14 | string system prefix routes to small; array text block prefix routes to small; prefix mid-text does not route; no `smallModel` does not route; `compactUseSmallModel=false` does not route; `context-1m-` beta skips; `context-200k-` beta skips; unrelated beta does not skip; small endpoint subset rejected; small endpoint superset accepted; tools without small `tool_calls` rejected; thinking without small `adaptive_thinking` rejected; vision without small `vision` rejected; Chat/Responses scopes and count_tokens never route compact |
-| `ModelRoutingTraceTests` | `Ghcp.CodecTests` | 6 | exact model has no steps; rewrite records CONFIG_REWRITE; dash/dot records AUTO_CORRECT; family records FAMILY on Chat and Responses; compact records COMPACT after rewrite; tag text mapping (`CONFIG_REWRITE`, `AUTO_CORRECT`, `FAMILY`, `COMPACT`, `OVERLOAD_FALLBACK`) and step order |
-| `ModelRoutingConfigTests` | `Ghcp.CodecTests` | 10 | defaults for the three keys; effective trim/null for blank `smallModel`; `modelRewrites` order preserved; invalid `modelRewrites` warns and defaults; invalid `compactUseSmallModel` warns and defaults; invalid surrogate `smallModel` warns and defaults; `modelRewrites` applied (no pending entry); `modelFallback` env > file > default with catalog; four registry keys owned `0011a` and applied; pending list after 0011a names only remaining 0011 keys |
+| `ModelRoutingTraceTests` | `Ghcp.CodecTests` | 6 | exact model has no steps; rewrite records CONFIG_REWRITE; dash/dot records AUTO_CORRECT; family records MODEL_RESOLVE on Chat and Responses; compact records COMPACT after rewrite; tag text mapping (`CONFIG_REWRITE`, `AUTO_CORRECT`, `MODEL_RESOLVE`, `COMPACT`, `OVERLOAD_FALLBACK`) and step order |
+| `ModelRoutingConfigTests` | `Ghcp.CodecTests` | 10 | defaults for the three keys; effective trim/null for blank `smallModel`; `modelRewrites` order preserved; invalid `modelRewrites` warns and defaults; invalid `compactUseSmallModel` warns and defaults; invalid surrogate `smallModel` warns and defaults; `modelRewrites` applied (no pending entry); `modelFallback` env > file > default with catalog; four registry keys owned `0011a` and applied; pending list after 0011a names only the seven `0011b`-owned keys (e.g. `responsesApiAutoCompactInput (0011b)`) |
 | `ModelRoutingThresholdsTests` | `Ghcp.CodecTests` | 1 | committed `count-thresholds.json` equals parsed oracle rows (Codec 59, Host 12) |
 | `ModelRoutingMutationPlanTests` | `Ghcp.CodecTests` | 1 | planned mutation ids unique, `caught`, red+green logs exist (early return only while plan file absent) |
 | `ModelRoutingProvenanceTests` | `Ghcp.CodecTests` | 3 | fixture files under `Fixtures/ModelRoutingPolicy/Routing` claimed exactly once with matching sha256; probe manifests/generators sha claims; then the three 0011a smoke names `pass` in the smoke artifact (early return only while smoke artifact absent after every other assertion) |
@@ -284,7 +310,7 @@ called from `.harness/Smoke.fs` after `SmokeAccountRegistry.run`; compiled after
 
 | # | File / symbol | Pin and required change |
 |---|---|---|
-| H1 | `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:93-95,108` | owners/applied for `modelFallback` (`"0011a"`, true), `smallModel`, `compactUseSmallModel`, `modelRewrites` (`"0011a"`, true); the seven 0011b keys stay `"0011"`/pending |
+| H1 | `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:93-95,108` | owners/applied for `modelFallback` (`"0011a"`, true), `smallModel`, `compactUseSmallModel`, `modelRewrites` (`"0011a"`, true); the seven 0011b keys become owner `"0011b"`, `AppliedInThisBuild = false` (still pending; no `"0011"` owner remains) |
 | H2 | `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:12-53` | add `EffectiveModelRewrites`, `EffectiveSmallModel`, `EffectiveCompactUseSmallModel` beside the existing properties |
 | H3 | `src/Ghcp/Features/GhcpConfiguration/GhcpRuntimeOptions.cs:62-68` | add `ModelRewrites`, `SmallModel`, `CompactUseSmallModel` init properties |
 | H4 | `src/Ghcp/Features/StartCommand/StartCommand.cs:461-475` | map the three fields from `options.File` effective accessors |
@@ -293,23 +319,27 @@ called from `.harness/Smoke.fs` after `SmokeAccountRegistry.run`; compiled after
 | H7 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:31` | product pin only: fallback target still resolves exact (no rewrite/compact/family); update call if `ModelResolutionResult` ctor signature is used |
 | H8 | `src/Ghcp/Features/ModelResolution/ModelResolutionResult.cs:5-28`, `ModelResolver.cs:24-57` | `Steps` property/ctor; D5 family branch for all scopes; resolver-level steps |
 | H9 | `src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestFacts.cs` (`:120-130,214-280`) and its scanner | add `CompactSystemPromptStart` and `ThinkingPresent` facts; no new protocol dependency on `ModelRoutingPolicy` |
-| H10 | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:159` | constructor gets `ModelRoutingOptions`; rewrite+dash/dot+family resolution; never compact |
-| H11 | `tests/Ghcp.CodecTests/ClaudeFamilyResolutionTests.cs:64-77` | rename `ChatScopeSkipsFamilyMapping` to `ChatScopeMapsFamily` and assert the family default on Chat (`REASON=Family`, mapped catalog model); use the existing oracle row `claude-opus-4-1-20250805` |
-| H12 | `tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:93-106` | after 0011a the pending list for `{"modelRewrites":[],"upstreamQueueConcurrency":1,"responsesApiAutoCompactInput":true}` is exactly `["responsesApiAutoCompactInput (0011)"]` (0011b later re-pins to `m365 (0019b)`) |
-| H13 | `tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs:217-224` | change fixture to `{"responsesApiAutoCompactInput":true,"upstreamQueueConcurrency":1}` and expect `config.json keys not applied yet: responsesApiAutoCompactInput (0011)` (0011b re-pins to `m365 (0019b)`) |
+| H10 | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:159` and constructor | constructor gets `ModelRoutingOptions` (after the existing parameters / any 0016a optional activity parameter); model resolution uses `ModelRoutingResolver.Resolve(_resolver, _accessor.Current.Catalog, _modelRouting, requestedModel, ModelResolutionScope.Messages, messagesFacts: null)`; rewrite+dash/dot+family; never compact |
+| H11 | `tests/Ghcp.CodecTests/ClaudeFamilyResolutionTests.cs:64-77` | rename `ChatScopeSkipsFamilyMapping` to `ChatScopeMapsFamily` and assert the family default on Chat (`REASON=Family`, mapped catalog model, step tag `MODEL_RESOLVE`); use the existing oracle row `claude-opus-4-1-20250805`; the old name stays only in frozen 0006 evidence logs (intentional rename) |
+| H12 | `tests/Ghcp.CodecTests/GhcpConfigResilienceTests.cs:93-106` | after 0011a the pending list for `{"modelRewrites":[],"upstreamQueueConcurrency":1,"responsesApiAutoCompactInput":true}` is exactly `["responsesApiAutoCompactInput (0011b)"]` (0011b later re-pins to `responsesOfficialEmulator (0015)`) |
+| H13 | `tests/Ghcp.CodecTests/GhcpOptionsResolverTests.cs:217-224` | change fixture to `{"responsesApiAutoCompactInput":true,"upstreamQueueConcurrency":1}` and expect `config.json keys not applied yet: responsesApiAutoCompactInput (0011b)` (0011b re-pins to `responsesOfficialEmulator (0015)`) |
 | H14 | `tests/Ghcp.HostTests/ConfigCommandTests.cs:146-156` | same fixture/expectation update as H13 |
-| H15 | `tests/Ghcp.HostTests/HostFixture.cs:88-131,177-236` | add `IReadOnlyList<ModelRewrite>? modelRewrites = null`, `string? smallModel = null`, `bool compactUseSmallModel = false` to `BuildOptions`/`StartAsync` and map into `GhcpRuntimeOptions` |
+| H15 | `tests/Ghcp.HostTests/HostFixture.cs:88-131,177-236` | add `IReadOnlyList<ModelRewrite>? modelRewrites = null`, `string? smallModel = null`, `bool compactUseSmallModel = false` to `BuildOptions`/`StartAsync` after the last existing optional parameters and map into `GhcpRuntimeOptions` |
 | H16 | `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs` | add the nine new Codec classes to the timeout inspection list |
 | H17 | `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:17-47` | add `typeof(ModelRoutingPolicyParityTests)` to `OtherChangedTests` |
-| H18 | `.harness/slice-dependencies.txt:32` and `docs/design/slice-map.md:126,174-185` | add `ModelRoutingPolicy -> GhcpConfiguration`, `ModelRoutingPolicy -> ModelCatalog`, `ModelRoutingPolicy -> ModelResolution`, `MessagesCountTokens -> ModelRoutingPolicy`; update the slice-map table rows |
-| H19 | `.harness/Ghcp.Harness.fsproj:83-88` and `.harness/Smoke.fs:695-696` | compile/call `SmokeModelRouting` after `SmokeAccountRegistry` |
-| H20 | `.github/workflows/ci.yml:203-206` | add `Capture Goal 0011a filtered test counts` after the 0013b step, before the self-test steps: `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0011a --thresholds docs/evidence/0011a-model-routing-policy/count-thresholds.json` |
+| H18 | `.harness/slice-dependencies.txt:32` and `docs/design/slice-map.md:126,174-185` | add `ModelRoutingPolicy -> GhcpConfiguration`, `ModelRoutingPolicy -> ModelCatalog`, `ModelRoutingPolicy -> ModelResolution`, `MessagesCountTokens -> ModelRoutingPolicy` after the last existing rows in each block; update the slice-map table rows |
+| H19 | `.harness/Ghcp.Harness.fsproj:83-88` and `.harness/Smoke.fs:697` | compile/call `SmokeModelRouting` after the last existing smoke registration/call (currently `SmokeAccountRegistry` at `.harness/Ghcp.Harness.fsproj:87` / `Smoke.fs:697`; if 0016a is merged, after its `SmokeObservability` entry) |
+| H20 | `.github/workflows/ci.yml:203-206` | add `Capture Goal 0011a filtered test counts` after the last existing capture step (currently 0013b at `:203-206`; after 0016a's capture if merged), before the self-test steps: `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0011a --thresholds docs/evidence/0011a-model-routing-policy/count-thresholds.json` |
 | H21 | `docs/design/parity-matrix.md:100,134,186,291` (and goal-tag rows) | split/relabel the routing row to `0011a`; `MODEL_FALLBACK_CLAUDE_*` row tag `0011a`; `family-fallback` delta reason activated by 0011a; note at `:291` says all generative scopes after 0011a; add a config-key row for `modelRewrites`/`smallModel`/`compactUseSmallModel` owned `0011a` |
 | H22 | `docs/design/canonical-ir.md:149,574,823` | `ModelResolver` row: all generative scopes after 0011a; add `ModelResolutionResult.Steps`/`PatchOutcome.ModelTrace`/`ModelTraceStep` to the model-resolution section; 0011b handles configurable ops and 0011c handles cross-wire fallback wording |
 | H23 | `docs/design.md:185,201` | rows split at activation; implementation PR does not edit the rows except marking 0011a Done on merge; `0022` prerequisite lists `0011a, 0011b, 0011c` |
 | H24 | `.harness/NamingGuard.fs:245-255` | no change required: `Fixtures/ModelRoutingPolicy` mirrors the new slice folder (R7); do not add it to `crossSliceFixtures` |
 | H25 | `.harness/evidence-frozen.txt` | implementation/merge PR appends `0011a-model-routing-policy`; `docs/design.md` row and goal file `Status` become `Done` in the merging PR; no earlier goal's evidence is edited |
 | H26 | `docs/design/aot-and-dependencies.md`, `security.md`, `performance.md`, `harness-and-ci.md` | no change: no new package, key, guard, CLI flag or command; only the existing capture command gains a new step (H20) |
+| H27 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Activity.cs` (0016a, conditional on merge) | replace `BuildSourceSteps`'s `ModelResolutionReason` derivation with a 1:1 projection of `ModelResolutionResult.Steps` -> `ObservedModelTransform(step.TagText, step.From, step.To)` (all five tags; `MODEL_RESOLVE` for family; `CONFIG_REWRITE`/`COMPACT` steps emit their catalogued model effects through `RecordModelMapping`); `RecordSourceActivity` uses it; leave `RecordFallbackActivity`'s append until 0011c replaces it (0011c H22). If 0016a is not merged at 0011a implementation, record this in 0011a evidence and 0016a's implementation must adopt the projection instead of re-deriving from `Reason` |
+| H28 | `src/Ghcp/Hosting/GhcpApplication.cs` dashboard `DashboardBehaviorInput` initializer (0016a, conditional on merge) | populate `Rewrites` from `ModelRoutingOptions.Rewrites` in array order (`from`/`to`), `CompactEnabled = CompactUseSmallModel`, `CompactSmallModel = SmallModel`; no handler/schema change; default config keeps `[]`, `false`, `null` so 0016a fixtures stay byte-identical |
+| H29 | `tests/Ghcp.HostTests/ModelRoutingPolicyParityTests.cs` (and 0016a `DashboardBehaviorProjectionTests` only if a case needs updating; conditional on merge) | add conditional assertions in existing 12 Host cases (no count change): configured `modelRewrites` and `smallModel`/`compactUseSmallModel=true` appear in `GET /dashboard/api/behavior` `modelRouting.rewrites`/`compact`, and the rewrite/compact requests increment `model.config_rewrite`/`model.compact_route` effect counts via the projected trace; if 0016a is not merged, record pending in evidence |
+| H30 | `src/Ghcp/Features/{ImagesGenerations,ImagesEdits,Decisions,SystemOne}/` handlers (0014a/0014b, conditional on those slices existing at implementation) | inject `ModelRoutingOptions` and call `ModelRewritePolicy.Apply` ahead of their model resolution (`/v1/images/{generations,edits}`, `/decisions`, `/systemone`); no cross-route config duplication; if absent, record pending in evidence and 0014a/0014b consume this policy when they land |
 
 ## Mutation plan (0011a: 10 ids, `r01`-`r10`; one physical line each under `src/`, restored before green)
 
@@ -322,12 +352,12 @@ Proof tests are fully qualified TUnit display names; the planned line numbers ar
 | `r01` | `src/Ghcp/Features/ModelRoutingPolicy/ModelRewritePolicy.cs:<line>` | `catalog.FindByNormalizedId(rule.To) ?? rule.To` -> `rule.To` | `Ghcp.CodecTests.ModelRewritePolicyTests.RuleTargetIsDashDotNormalized` |
 | `r02` | `src/Ghcp/Features/ModelRoutingPolicy/ModelRewritePolicy.cs:<line>` | `break;` -> `continue;` in the rule loop | `Ghcp.CodecTests.ModelRewritePolicyTests.FirstMatchingRuleWins` |
 | `r03` | `src/Ghcp/Features/ModelRoutingPolicy/ModelGlob.cs:<line>` | `pattern.IndexOf('*')` -> `-1` (treat `*` literally) | `Ghcp.CodecTests.ModelRewritePolicyTests.GlobStarMatchesSuffixAndPrefix` |
-| `r04` | `src/Ghcp/Features/ModelResolution/ModelResolver.cs:47` | `if (ClaudeFamilyTable.TryResolve(...))` -> `if (scope == ModelResolutionScope.Messages && ClaudeFamilyTable.TryResolve(...))` | `Ghcp.CodecTests.ModelFamilyFallbackScopeTests.ChatScopeMapsFamily` |
+| `r04` | `src/Ghcp/Features/ModelResolution/ModelResolver.cs:47` | `if (ClaudeFamilyTable.TryResolve(...))` -> `if (scope == ModelResolutionScope.Messages && ClaudeFamilyTable.TryResolve(...))` | `Ghcp.CodecTests.ClaudeFamilyResolutionTests.ChatScopeMapsFamily` |
 | `r05` | `src/Ghcp/Features/ModelResolution/ModelResolver.cs:47` | add `scope != ModelResolutionScope.Responses &&` to the family branch | `Ghcp.CodecTests.ModelFamilyFallbackScopeTests.ResponsesScopeMapsFamily` |
 | `r06` | `src/Ghcp/Features/AnthropicMessagesProtocol/AnthropicMessagesRequestFacts.cs:<line>` | `text.StartsWith(CompactSystemPromptPrefix, StringComparison.Ordinal)` -> `text.Contains(CompactSystemPromptPrefix, StringComparison.Ordinal)` | `Ghcp.CodecTests.CompactModelRoutingTests.SystemPrefixMidTextDoesNotRoute` |
 | `r07` | `src/Ghcp/Features/ModelRoutingPolicy/ContextBetaParser.cs:<line>` | final `return true;` in the context-token check -> `return false;` | `Ghcp.CodecTests.CompactModelRoutingTests.ContextBetaSkipsCompact` |
 | `r08` | `src/Ghcp/Features/ModelRoutingPolicy/MessagesCompactPolicy.cs:<line>` | `if (!ModelCatalog.SupportsEndpoint(small, endpoint))` -> `if (endpoint.Length == 0)` | `Ghcp.CodecTests.CompactModelRoutingTests.SmallEndpointSubsetRejected` |
-| `r09` | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:<line>` | pass `messagesFacts: new MessagesRoutingFacts(true, false, false, false, false)` instead of `null` | `Ghcp.CodecTests.CompactModelRoutingTests.NonMessagesScopesAndCountTokensNeverCompact` |
+| `r09` | `src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs:<line>` | in the `ModelRoutingResolver.Resolve(...)` call: `messagesFacts: null` -> `messagesFacts: new MessagesRoutingFacts(true, false, false, false, false)` | `Ghcp.CodecTests.CompactModelRoutingTests.NonMessagesScopesAndCountTokensNeverCompact` |
 | `r10` | `src/Ghcp/Features/ModelRoutingPolicy/ModelRoutingResolver.cs:<line>` | `ModelTraceTag.Compact` -> `ModelTraceTag.AutoCorrect` in the compact trace step | `Ghcp.CodecTests.ModelRoutingTraceTests.CompactTraceComesAfterRewrite` |
 
 All 10 are planned `caught` (0 `not run`). Mutate production code only; never tests/fixtures; one mutation per
@@ -354,7 +384,8 @@ asserts unique ids, `caught`, and both logs.
      `Ghcp.CodecTests.ClaudeFamilyResolutionTests.ChatScopeSkipsFamilyMapping` (renamed to `ChatScopeMapsFamily`
      on head), `Ghcp.CodecTests.GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`,
      `Ghcp.CodecTests.GhcpOptionsResolverTests.PendingKeysWarnOnce`,
-     `Ghcp.HostTests.ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem`.
+     `Ghcp.HostTests.ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem` (on head all three pending
+     expectations name `responsesApiAutoCompactInput (0011b)`).
    - `build.fsx smoke --json artifacts/0011a/base/smoke.json` on base produces none of the three 0011a names;
      the STJ read assertion (all three present with `status == "pass"`) is red on the base artifact and green on
      the head artifact.
@@ -379,15 +410,19 @@ asserts unique ids, `caught`, and both logs.
    `0011a-model-routing-policy` to `.harness/evidence-frozen.txt`. Do not merge; leave for the owner.
 9. **Stop and report** before code if: the pinned ghc-proxy checkout is unclean or not at `ee0b3d56`; a required
    existing test name/fixture differs from the pins above; `CopilotResponsesRequestEncoder.cs` would exceed 800
-   lines (not touched by 0011a); or a guard cannot be satisfied without editing a frozen Done goal.
+   lines (not touched by 0011a); a guard would require editing a frozen Done goal; or 0016a is merged with a
+   different `Activity.cs`/`DashboardBehaviorInput` shape than H27-H29 (reconcile, do not add a second producer).
+   **0019b overlap:** if 0019b has merged, keep its M365 family branch in `ModelResolver` and remove only the
+   Messages-only predicate (D5); whichever merges second keeps both.
 
 ## Out of scope (0011a)
 
 `modelReasoningEfforts`, `acceptToolReference`, Responses compaction/context management/parameter filters
 (0011b); cross-wire overload fallback, `overload-fallback-cross-wire-pending` removal, selection-based fallback
 eligibility, `OVERLOAD_FALLBACK` trace (0011c); multi-account routing (0013a/0013b); dashboard observability
-(0016a/b/c); M365 family table overrides (0019b); any change to `MODEL_FALLBACK_CLAUDE_*` values or
-`ModelFallbackSelection` precedence; any new CLI flag or HTTP route.
+(0016a/b/c) except the conditional projection/input wiring in H27-H29; M365 family table overrides (0019b);
+any change to `MODEL_FALLBACK_CLAUDE_*` values or `ModelFallbackSelection` precedence; any new CLI flag or HTTP
+route. Cross-route `modelRewrites` wiring is 0011a-owned (H30; conditional on 0014a/0014b handlers existing).
 
 ## Design-doc edits the implementation PR makes (same PR; activation PR already splits rows/tags)
 
@@ -411,20 +446,22 @@ eligibility, `OVERLOAD_FALLBACK` trace (0011c); multi-account routing (0013a/001
 
 | Item | Hours | Basis |
 |---|---|---|
-| A: config effective/runtime/DI + `ModelRoutingOptions` + `ModelRewritePolicy`/`ModelGlob`/`ContextBetaParser`/`MessagesCompactPolicy`/`ModelRoutingResolver` slice | 2.0 | new 10-file slice vs 0010b's 3.2-4.0k lines / 0016a slice setup; policy logic is small |
+| A: config effective/runtime/DI + `ModelRoutingOptions` + `ModelRewritePolicy`/`ModelGlob`/`ContextBetaParser`/`MessagesCompactPolicy`/`ModelRoutingResolver` slice | 2.0 | new 10-file slice vs 0010b's 3.2-4.0k lines; policy logic is small |
 | B: D5 family branch, resolver steps, facts (`CompactSystemPromptStart`, `ThinkingPresent`), `ModelTraceStep` Kernel types, `ModelResolutionResult.Steps` | 0.75 | one predicate + facts + 3 small types |
 | C: runner integration (Chat/Messages/Responses paths), compact policy checks and beta parser, count_tokens wiring | 1.75 | 0010b runner edits were 1.5 h for ~6 branches; this is 4 branches |
 | D: `PatchOutcome.ModelTrace`/`GenerationPlan` trace wiring and step composition | 1.0 | small, but touched by every prepare path |
 | E: tests - 9 Codec classes (59 cases) + Host class (12 cases)
- + 4 fixture tables | 2.25 | 0016a 151 cases in 4 classes took ~5 h including Host; 71 cases with 4 hand-authored fixture tables ~2.25 |
+ + 4 fixture tables | 2.25 | 0010b 171 cases + 14 mutations across 22 h; 71 cases with 4 hand-authored fixture tables ~2.25 |
 | F: evidence - probes, oracles, thresholds, 10 mutations (red/green TRX), 3 smoke checks, base-red artifacts, evidence md | 2.25 | 0010b 14 mutations + probes + smoke took ~4 h at 22 h total; 10 mutations ~2.25 |
 | G: design-doc edits, PR, local gate and fix-ups | 0.5 | 0010b/0016a precedent |
-| **Total** | **10.5 h** (band **9.5-11.5 h**) | 71 cases, 10 mutations, 3 smoke; under the 12 h ceiling, no waiver |
+| H: conditional 0016a reconciliation (H27-H29: Activity step projection, DashboardBehaviorInput fields, Host assertions) | 0.25 | three small edits, only when 0016a is merged |
+| I: conditional cross-route `modelRewrites` wiring (H30: images/decisions/systemone call the shared policy) | 0.25 | three route call sites + tests, only when 0014a/0014b handlers exist at implementation |
+| **Total** | **11.0 h** (band **10.25-11.75 h**) | 71 cases, 10 mutations, 3 smoke; under the 12 h ceiling, no waiver |
 
-Yardstick: 0010b 22 h for 171 cases + 14 mutations + 2 new codecs + oracle re-record (waived);
-0016a 11.75 h for 151 cases + 17 mutations + full new observability subsystem; 0011a has 47% of 0016a's cases
-(71/151), a smaller production surface (a routing slice and wiring, no new HTTP routes/F# harness rules), and one
-new fixture root with four tables, so 10.5 h is honest. Seam check: the next seam is 0011b/0011c; splitting 0011a
+Yardstick (merged goals only; 0016a is still in flight and no observed actual is used): 0010b 22 h for 171 cases
++ 14 mutations + 2 new codecs + oracle re-record (waived); 0012 22 h for the queue/recovery/fallback subsystem
+and 613+46 cases; 0011a has a smaller production surface (a routing slice and wiring, no new HTTP routes/F#
+harness rules) and one new fixture root with four tables, so 11.0 h is honest. Seam check: the next seam is 0011b/0011c; splitting 0011a
 further would split the trace type from the policy that produces it and require a second config-owner change, so
 no further split. No owner waiver needed.
 
@@ -438,3 +475,10 @@ no further split. No owner waiver needed.
   59 Codec + 12 Host), three smoke names, Section H pins H1-H26, ten mutations `r01`-`r10` with named proof
   tests, base-red plan, design-doc edits and honest size **10.5 h (band 9.5-11.5 h, no waiver)**. No placeholder
   figures remain; no product code changed.
+- **2026-12-27 - contract review r1 fixes (r2).** Adopted `MODEL_RESOLVE` (not `FAMILY`) and defined the single
+  trace producer reconciled with 0016a (`ModelResolutionResult.Steps` -> `ObservedModelTransform` projection,
+  H27-H29 conditional on 0016a merge, dashboard behavior rewrites/compact and `model.config_rewrite`/
+  `model.compact_route` effects); owns cross-route `modelRewrites` wiring (H30, conditional on 0014a/0014b
+  handlers existing); set the seven remaining config owners to `0011b` with `(0011b)` pending expectations;
+  routed count_tokens through `ModelRoutingResolver` so `r09` matches the wiring; fixed reference/anchors,
+  H11/r04, shared-file placement wording, 0019b overlap note and size (**11.0 h, band 10.25-11.75 h**).
