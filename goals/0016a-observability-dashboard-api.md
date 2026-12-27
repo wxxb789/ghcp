@@ -727,7 +727,7 @@ table and wires everything):
    evidence stay unchanged); `/models` bytes unchanged; no new package, no new config key, no
    new guard implementation, no new CLI flag; no `OperatingSystem.Is*` outside `Platform/`; no new NuGet package; no
    `ui/`, pnpm or `tools/Ghcp.ContractExport` in this goal (0016c); no account mutations or account API routes
-   (0016b); no `POST refresh`/metadata refresher (0016c); no M365 routes/target (0019b); no `disableAccountRouting`;
+   (0016b); no `POST refresh`/metadata refresher (0016c); no M365 target (0019b) or M365 routes (0019c); no `disableAccountRouting`;
    files stay <=1,000 lines and no file crosses
    the 800-line ratchet (split new slices so `GenerativePipelineRunner` partials, `GhcpApplication` and handlers stay
    under limits). Stop and report before code if the pinned reference checkout is not clean at `ee0b3d56`, a new
