@@ -4,7 +4,7 @@
   "files": [
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/DashboardAccounts/account-cases.json",
-      "sha256": "e0531419059a07f9aa60b5245faaea5e58217ccdf298098b5214eda03dd734ea"
+      "sha256": "554e999844d7e2213f6f0341165278883fd2df8fdf586f511a5f1c33fe19db84"
     }
   ]
 }

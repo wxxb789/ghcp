@@ -145,14 +145,16 @@ const fixtureFiles = readdirSync(join(root, fixtureRoot))
     return { path: relative, sha256: createHash('sha256').update(bytes).digest('hex') }
   })
 const fixturesManifestPath = `${probes}/fixtures.manifest.json`
+const inputs = [goal, evidence]
 const fixturesManifestBytes = Buffer.from(`${JSON.stringify({
   ghcProxyCommit: proxyCommit,
   ghcProxyClean: true,
+  inputs,
+  files: fixtureFiles,
   roots: [{ root: fixtureRoot, files: fixtureFiles }],
 }, null, 2)}\n`)
 writeFileSync(join(root, fixturesManifestPath), fixturesManifestBytes)
 
-const inputs = [goal, evidence]
 for (const input of inputs) {
   if (!readFileSync(join(root, input)).length) throw new Error(`empty input ${input}`)
 }

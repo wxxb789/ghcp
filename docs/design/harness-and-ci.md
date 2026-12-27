@@ -155,7 +155,7 @@ New guards and test tools follow the same parser rule.
   behaviour, public `/models` shape and redaction. The tier-1 matrix adds `trx-counts --capture --trx
   artifacts/counts/0016a --thresholds docs/evidence/0016a-observability-dashboard-api/count-thresholds.json`
   after the 0013b capture step. `ui-contract` belongs to 0016c; 0016a adds no new guard.
-  Goal 0016b adds two smoke checks in `.harness/SmokeDashboardAccounts.fs` (called once from
+- Goal 0016b adds two smoke checks in `.harness/SmokeDashboardAccounts.fs` (called once from
   `Smoke.fs` after `SmokeObservability.run`): `Goal 0016b account API mutations` provisions a
   routed two-account home through the published `auth`, asserts the accounts list (schemaVersion,
   base headers, `x-request-id`, redaction), default switch host selection, DELETE journal/credential

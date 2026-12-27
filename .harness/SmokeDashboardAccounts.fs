@@ -3,6 +3,7 @@ namespace Ghcp.Harness
 module SmokeDashboardAccounts =
 
     open System
+    open System.Collections.Concurrent
     open System.Collections.Generic
     open System.Diagnostics
     open System.IO
@@ -108,7 +109,11 @@ module SmokeDashboardAccounts =
 
         require (File.Exists(Path.Combine(home, "credentials.json"))) "auth did not write credentials.json"
 
-    let private waitReady port child stdout stderr =
+    let private waitReady
+        (port: int)
+        (child: Proc.ChildProcess)
+        (stdout: ConcurrentQueue<string>)
+        (stderr: ConcurrentQueue<string>) =
         let ready = Proc.waitForTcpUntilStopped "127.0.0.1" port timeout (fun () -> child.Process.HasExited)
         if not ready then
             let exited = child.Process.HasExited
@@ -207,7 +212,7 @@ module SmokeDashboardAccounts =
                             (Some """{"hostname":"x.localhost"}""") (Some "application/json") baseHeaders
                     requireStatus bootstrap 409 "bootstrap on routed process"
                     let bootstrapBody = bodyText bootstrap
-                    require (bootstrapBody.Contains("Named-account routing is already enabled.", StringComparison.Ordinal))
+                    require (bootstrapBody = """{"error":{"message":"Named-account routing is already enabled.","type":"invalid_request_error"}}""")
                         (sprintf "bootstrap 409 body %s" (truncate bootstrap.Body))
                     let crossOrigin =
                         send client url HttpMethod.Post "/dashboard/api/accounts/default"
@@ -222,9 +227,7 @@ module SmokeDashboardAccounts =
                     requireBaseHeaders nonJson "non-JSON mutation"
                     let stderrLines = stderr |> Seq.filter (fun line -> line.Length > 0) |> Seq.toList
                     require stderrLines.IsEmpty (sprintf "ghcp stderr was not empty: %A" stderrLines)
-                    "accounts GET 200 schemaVersion 1 with two accounts/base headers/x-request-id; default switch to b serves base=b, a=a, b=b; DELETE a returns routing, removes credential and 421s a.localhost; bootstrap 409 already enabled; cross-origin and non-JSON mutations 403 with base headers; no token/device/prompt leak"))
-
-                "routed api mutations verified"
+                    "accounts GET 200 schemaVersion 1 with two accounts/base headers/x-request-id; default switch to b serves base=b, a=a, b=b; DELETE a returns routing, removes credential and 421s a.localhost; bootstrap 409 already enabled; cross-origin and non-JSON mutations 403 with base headers; no token/device/prompt leak")
             finally
                 Proc.stopChild mock
         finally
@@ -331,9 +334,7 @@ module SmokeDashboardAccounts =
                         (sprintf "unknown session body %s" (truncate unknown.Body))
                     let stderrLines = stderr |> Seq.filter (fun line -> line.Length > 0) |> Seq.toList
                     require stderrLines.IsEmpty (sprintf "ghcp stderr was not empty: %A" stderrLines)
-                    "POST accounts 202 pending with user code/URI; poll succeeds; work listed and work-account.localhost serves it; DELETE work 421s the host; unknown session 404 exact; no token/device-code leak"))
-
-                "dashboard device-auth session verified"
+                    "POST accounts 202 pending with user code/URI; poll succeeds; work listed and work-account.localhost serves it; DELETE work 421s the host; unknown session 404 exact; no token/device-code leak")
             finally
                 Proc.stopChild mock
         finally

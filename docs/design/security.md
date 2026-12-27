@@ -231,9 +231,18 @@ and replaces the file.
   bodyless mutations (`refresh`, `m365/probe`, `DELETE accounts/:name`) may omit it. All dashboard
   API mutations (account add/remove/default, bootstrap) are serialized behind one registry queue and
   resolved inside the registry/journal transaction before a response is sent; failures roll the
-  journal back. Account responses never contain GitHub tokens, Copilot tokens, prompts, device codes
-  or controller/session internals; device-auth sessions are capped at 32 pending, reject reserved
-  `m365` names and are cancelled on shutdown.
+  journal back, and a failed in-journal publish republishes the last committed runtime table (no
+  `disableAccountRouting` branch is ported). Strict account API bodies accept only the contract keys:
+  `accounts` requires `accountName` + `hostname` and optional trimmed `gheDomain`, `accounts/default`
+  requires `accountName`, `accounts/bootstrap` requires `hostname`; unknown or duplicate keys are
+  rejected. Credential create-only writes preserve other accounts, active selection and unknown
+  fields and leave the file unchanged on conflict, empty token or reserved `m365`; remove deletes the
+  entry, selects the first remaining code-unit-sorted account when the active one is removed, and
+  deletes the file when the last entry goes. Account responses never contain GitHub tokens, Copilot
+  tokens, prompts, device codes or controller/session internals; device-auth sessions expose only
+  `{id,state,accountName,hostname,authorization,message?}`, are capped at 32 pending, reject reserved
+  `m365` names, and shutdown cancels pending controllers and rejects new begins with 503
+  `Account management is shutting down.`.
 - Kestrel enforces request body size caps (JSON 32 MB, multipart images 64 MB) and header limits.
 
 ## Upstream proxy and overrides

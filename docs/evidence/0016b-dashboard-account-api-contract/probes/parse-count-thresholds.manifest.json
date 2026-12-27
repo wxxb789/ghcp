@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0016b-dashboard-account-api-contract.md",
+    "docs/evidence/0016b-dashboard-account-api-contract.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0016b-dashboard-account-api-contract/probes/count-thresholds.oracle.json",
+      "sha256": "6a1b6097fc9bc23189ac17ddf17b108c4446fd70e4af39c4301156c89a1adc97"
+    }
+  ]
+}

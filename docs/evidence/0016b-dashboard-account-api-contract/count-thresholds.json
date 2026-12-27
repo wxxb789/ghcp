@@ -1,0 +1,42 @@
+[
+  {
+    "class": "DashboardAccountMutationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 32
+  },
+  {
+    "class": "GitHubTokenStoreMutationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "DashboardAccountSessionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "DashboardAccountThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardAccountMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardAccountProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardAccountApiTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 18
+  },
+  {
+    "class": "DashboardAccountStartTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 9
+  }
+]

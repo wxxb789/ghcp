@@ -99,6 +99,9 @@ if (planTables.length !== 1) throw new Error('Missing or duplicated test-quality
 const planned: { area: string; entry: string; id: string }[] = []
 for (const row of (planTables[0].children ?? []).slice(1)) {
   const cells = (row.children ?? []) as Node[]
+  if (cells.length !== 3) {
+    continue
+  }
   const area = textOf(cells[0]).trim()
   for (const entryNodes of splitEntries(cells[2])) {
     const strong = entryNodes.find(node => node.type === 'strong')
