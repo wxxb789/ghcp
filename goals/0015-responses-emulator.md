@@ -5,14 +5,16 @@ Status: Ready (2026-12-27 owner waiver: 13.0 h, band 12-14.5 h; split analysis f
 Prerequisite: **0010a merged** (PR #39, `2de43cb9`), **0010b merged** (PR #45, `462beb2c`), **0008 merged**
 (PR #20), **0005 merged** (PR #15), **0012 merged** (PR #22), **0013a/0013b merged** (PR #38/#41). **Verified on
 `origin/main` `462beb2cbc61be596e4b50fa6eb1225ddc7d6138` (2026-12-27)**: every surface this contract consumes is present
-and cited below. The contract branch later merged `origin/main` `29f9579d` (PR #46 0014 contracts, PR #47 0011
-contracts) and `984df9ab` (PR #50 0011a implementation); design-doc anchors re-verified on the merged branch
-(`parity-matrix` `:20`/`:90`, `canonical-ir` `:127`, `design.md` 0015 row `:194`), while `src/`/`tests/` line anchors
-below remain base `462beb2c` facts. 0016a/b/c are Ready but not merged and not prerequisites; 0011a is Done (PR #50),
-0011b/0011c and 0014a/0014b (merged #47/#46 as Ready contracts) are not prerequisites.
+and cited below. The contract branch merged `origin/main` through `7d7ea413` (PR #43 0019b/0019c contracts, #46 0014
+contracts, #47 0011 contracts, #48 0016a, #50 0011a, #51 0011b, #52 0011c); design-doc anchors were re-verified on that
+merged branch (`parity-matrix` `:20`/`:90`, `canonical-ir` `:127`, `design.md` 0015 row `:195`, `canonical-ir`
+`:555-556`), while `src/`/`tests/` anchors not listed on the current-base repo map below remain base `462beb2c` facts.
+0011a/0011b/0011c are Done (PR #50/#51/#52); 0016a is Done (PR #48); 0016b (PR #53, open) and 0016c are Ready;
+0014a/0014b are Ready; 0019b/0019c contracts are merged (PR #43) with 0019b core implementation pending (PR #54, open);
+none of these is a prerequisite.
 
 Design: [canonical-ir section 5](../docs/design/canonical-ir.md) (stateful features force `translated`; the Responses
-emulator is the named example at `:553-554`), [parity-matrix](../docs/design/parity-matrix.md) (ROUTES row `:20`, bridge
+emulator is the named example at `:555-556`), [parity-matrix](../docs/design/parity-matrix.md) (ROUTES row `:20`, bridge
 row `:90`, config/delta rows added by the implementation PR), [design.md](../docs/design.md) decisions 7, 8, 12, 14,
 15, [security.md](../docs/design/security.md) (memory-only, no bodies in logs), [harness-and-ci.md](../docs/design/harness-and-ci.md)
 (R-COUNTS, mutation evidence), [performance.md](../docs/design/performance.md) (no scenario change),
@@ -48,7 +50,8 @@ mergeable alone.
   the guard (`:49,81,103,125`), validates the schema/query, then always dispatches upstream (`:74,96,118,128`); it has no
   local state branch. `ResponsesResourceQuery` already owns the retrieve/input_items query grammar (`:35-222`) and path
   segment decode (`:317`).
-- **Create pipeline.** `GenerativePipelineRunner.ExecuteWithLeaseAsync` (`:129-267`) captures the current
+- **Create pipeline.** `GenerativePipelineRunner.ExecuteWithLeaseAsync` (split across `.cs`/`.Planning.cs`/`.Streams.cs`;
+  base `462beb2c` `:129-267`) captures the current
   `AccountRuntime`, guards, calls `ValidateRequest` (`:282-375`), resolves the source model, calls
   `Prepare` (`:378-526`) -> `WireSelector.Select` (`:387-392`), then encodes/dispatches (`:600-655`) and writes via
   `WriteGenerationJsonAsync`/`WriteGenerationStreamAsync` (`Streams.cs:23-317`). Responses branches:
@@ -82,7 +85,7 @@ mergeable alone.
   (`src/lib/config.ts:91-92`; `config-store.ts:20-26`); no CLI flag and no env var exist for either key
   (`src/start.ts` has no emulator reference).
 - **State ownership seam.** `AccountRuntime` already reserves `public object? ResponsesEmulator { get; init; }`
-  (`AccountRuntime.cs:43-44`); `RoutedAccountStartup.BuildLegacyAsync` (`:86-124`) and `BuildRuntime` (`:189-218`) build
+  (`AccountRuntime.cs:50`); `RoutedAccountStartup.BuildLegacyAsync` (`:86-124`) and `BuildRuntime` (`:189-218`) build
   runtimes without setting it. Per-runtime ownership matches the reference (`account-runtime.ts:27,37,67-69,82,92`).
 - **Tokenizer reuse.** `MessagesCountTokens` owns the verified `TokenizerBackend` (`TokenizerBackend.cs`, o200k/cl100k,
   BOM-neutralized), `TokenizerEncoding`, and `TokenCounter.SelectEncoding` (`TokenCounter.cs:34-42`); `aot-and-dependencies.md:29`
@@ -96,11 +99,12 @@ mergeable alone.
   new slice, so no allowlist entry is needed); on `462beb2c` `.github/workflows/ci.yml:203-206` is the last capture
   step (0013b) and `.harness/Smoke.fs:697` is the last smoke module call, with
   `.harness/All.fsx:73-74`/`.harness/Ghcp.Harness.fsproj:86-87` listing smoke modules. Both emulator config keys are
-  already round-tripped by `GhcpConfigResilienceTests.EveryTypedKeyRoundTripsIntoItsProperty` (`:204,208,247,251`). On
-  `462beb2c` the pending-key tests (`GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` `:93-102`,
+  already round-tripped by `GhcpConfigResilienceTests.EveryTypedKeyRoundTripsIntoItsProperty` (`:188-264`; base
+  `:204,208,247,251`). On the current merged base `7d7ea413` the pending-key tests
+  (`GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` `:93-102`,
   `GhcpOptionsResolverTests.PendingKeysWarnOnce` `:217-224`, `HostTests/ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem`
-  `:146-156`) expect the 0011b key; if 0011b has merged first and the branch base names an 0015 pending key there,
-  apply the conditional Section H1 re-pin, otherwise they stay unchanged.
+  `:146-156`) already name `responsesOfficialEmulator (0015)` (0011b H6-H8 landed in #51), so Section H1's re-pin is
+  mandatory on this base; on `462beb2c` they expected the 0011b key (history only).
 - **Frozen earlier goals.** 0005/0006/0008/0009/0010a/0010b/0012/0013a/0013b fixtures, oracles, thresholds, mutation logs
   and smoke cases stay untouched: emulator defaults off, so every existing selection/resource/bridge test keeps its
   current behavior. No 0010a/0010b generator re-record is required (their store-rule fixtures are emulator-off).
@@ -191,18 +195,21 @@ available for the reference oracle generator). Every probe runs against this com
   `responses-emulator-pagination-cursor.test.ts` (unknown vs known `after` cursor),
   `responses-emulator-state-clone.test.ts` (clone isolation both directions, setters return undefined).
 
-**Repo map pinned on `462beb2c` (anchors re-verified 2026-12-27):**
+**Repo map (base `462beb2c`; named anchors re-verified on merged branch `7d7ea413`):**
 
 - `src/Ghcp/Features/WireSelection/WireSelector.cs:13-106`; `WireSelectionOptions.cs:8-10`.
-- `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:64,68,103,106`; `GhcpConfigFile.cs:35,49`;
+- `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:64,68,103,106`; `GhcpConfigFile.cs:55,71`
+  (planned effective lines after each property: `:56`, `:73`);
   `GhcpRuntimeOptions.cs:59-95`; `StartCommand/StartCommand.cs:470-482`;
-  `src/Ghcp/Hosting/GhcpApplication.cs:87-90,97-112,186-226`.
+  `src/Ghcp/Hosting/GhcpApplication.cs:105-109,318-329`.
 - `src/Ghcp/Kernel/Wire/ResponsesShapingOptions.cs:4-7`; `Kernel/ProxyErrors/ProxyErrorBody.cs:139-151`
   (`LocalRefusal` -> `invalid_request_error`; `InvalidRequest` 404 -> `not_found_error`).
-- `src/Ghcp/Features/AccountRouting/AccountRuntime.cs:43-44`; `RoutedAccountStartup.cs:86-124,189-218`;
+- `src/Ghcp/Features/AccountRouting/AccountRuntime.cs:50`; `RoutedAccountStartup.cs:86-124,189-218`;
   `AccountRuntimeTable.cs:9-83`.
-- `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:129-267,282-375,378-526,600-655,720-756`;
-  `.Fallback.cs:18-122`; `.Streams.cs:23-317`; `.Responses.cs:11-136`; `ResponsesChatBridgeRequest.cs:22-86`;
+- `src/Ghcp/Features/GenerativePipeline/` (`GenerativePipelineRunner.cs` 459 lines, partial `.Planning.cs` 387,
+  `.Streams.cs` 685, `.Fallback.cs` 121, `.Responses.cs` 136, `.Activity.cs` 161, `.Log.cs` 37, `.TranslatedChat.cs` 98;
+  0015 adds a new `.Emulator.cs` partial rather than growing the main file);
+  `ResponsesChatBridgeRequest.cs:22-86`;
   `ResponsesMessagesRequest.cs:24-130`; `ResponsesChatBridgeEncoded.cs`; `ResponsesMessagesEncoded.cs`.
 - `src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesAdapter.cs:9-66`;
   `OpenAiResponsesRequestValidator.Root.cs:20-96,173-182` (conversation schema, both-ids superRefine);
@@ -213,14 +220,14 @@ available for the reference oracle generator). Every probe runs against this com
 - `src/Ghcp/Features/CopilotResponsesWire/ResponsesStreamFramePipeline.cs:14-52`;
   `ResponsesStreamIdentityPatch.cs:14-104`; `ResponsesFrameScanner.cs:1-401`; `ResponsesTerminalObserver.cs:11-84`;
   `CopilotResponsesPatchPlan.cs:45-166`; `CopilotResponsesAdapter.cs`.
-- `src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:22-362`;
+- `src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:22-398` (retrieve guard `:56`);
   `ResponsesResourceQuery.cs:35-222,317-366`.
 - `src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs`; `TokenizerEncoding.cs`; `TokenCounter.cs:34-42`;
   `MessagesCountTokensHandler.cs:170-190`.
 - `src/Ghcp/Features/ModelResolution/ModelResolver.cs:23-59`; `ModelProfile.cs`; `CopilotModelCapabilities.cs:20-24`.
 - `tests/Ghcp.CodecTests/`: `ResponsesTestKit.cs`, `WireSelectorTests.cs`, `ThreeByThreeMatrixTests.cs`,
   `CrossWireSelectionConfigTests.cs`, `BridgeSelectionConfigTests.cs`, `ResponsesConfigTests.cs`,
-  `GhcpConfigResilienceTests.cs:93-107,204-264`, `GhcpOptionsResolverTests.cs:217-224`,
+  `GhcpConfigResilienceTests.cs:93-102,188-264`, `GhcpOptionsResolverTests.cs:217-224`,
   `CrossWireThresholdsTests.cs`, `CrossWireProvenanceTests.cs`, `CrossWireMutationPlanTests.cs`,
   `CrossWireMatrixCoverageTests.cs`, `CodecTestTimeoutPolicyTests.cs:19-60`, `DeltaIds.cs`.
 - `tests/Ghcp.HostTests/`: `HostFixture.cs:85-129,177-237`; `ResponsesParityTests.cs:22-735`;
@@ -230,7 +237,7 @@ available for the reference oracle generator). Every probe runs against this com
 - `tests/Ghcp.HostTests/Fixtures/ResponsesChatBridge/` (emulator-off store-rule fixtures stay byte-identical);
   `tests/Ghcp.HostTests/Fixtures/ResponsesResources/`; `tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/`.
 - `.harness/NamingGuard.fs:245-255`; `.harness/Smoke.fs:525-700`; `.harness/SmokeChat.fs:445-540`;
-  `.harness/All.fsx:73-74`; `.harness/Ghcp.Harness.fsproj:86-87`; `.github/workflows/ci.yml:203-206`;
+  `.harness/All.fsx:78`; `.harness/Ghcp.Harness.fsproj:91`; `.github/workflows/ci.yml:219-222` (0016a capture);
   `.harness/slice-dependencies.txt`; `.harness/loc-ratchet.txt` (empty; files > 800 must not be added or grown).
 
 ## Scope
@@ -241,27 +248,29 @@ available for the reference oracle generator). Every probe runs against this com
 - `responsesOfficialEmulator`: boolean, **default false**. Change `GhcpConfigKeyRegistry.cs:103` to
   `AppliedInThisBuild: true` (owner stays `"0015"`); add
   `GhcpConfigFile.EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false` immediately after the
-  `ResponsesOfficialEmulator` property at `GhcpConfigFile.cs:35` (new line `:36`; same patterned style as
-  `EffectiveUseFunctionApplyPatch` at `:21`):
+  `ResponsesOfficialEmulator` property at `GhcpConfigFile.cs:55` (new line `:56`; same patterned style as
+  `EffectiveUseFunctionApplyPatch` at `:28`):
   `public bool EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false;` — the one production default line.
 - `responsesOfficialEmulatorTtlSeconds`: positive integer (`ConfigJson.Number(value, 1, int.MaxValue, ...)` already at
   `GhcpConfigKeyRegistry.cs:106`), **default 14400** (4 h). Change its registry row to `AppliedInThisBuild: true`
   (owner stays `"0015"`); add
   `GhcpConfigFile.EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400`
-  immediately after the `ResponsesOfficialEmulatorTtlSeconds` property (base `GhcpConfigFile.cs:49`; shifts to `:50`
-  after the boolean effective line is inserted at `:36`, so the new TTL effective line lands at `:51`) — the one
+  immediately after the `ResponsesOfficialEmulatorTtlSeconds` property (current base `GhcpConfigFile.cs:71`; shifts to
+  `:72` after the boolean effective line is inserted at `:56`, so the new TTL effective line lands at `:73`) — the one
   production default line.
 - `GhcpRuntimeOptions`: `public bool ResponsesOfficialEmulator { get; init; }` (default false) and
   `public int ResponsesOfficialEmulatorTtlSeconds { get; init; } = 14400;`. `StartCommand` maps both from
   `options.File.Effective...` alongside `:473-475`. `ResponsesShapingOptions` becomes
   `public sealed record ResponsesShapingOptions(bool UseFunctionApplyPatch, bool ResponsesChatCompletionsFallback = false,
   bool CrossWireReach = true, bool ResponsesOfficialEmulator = false);` existing 3-arg callers compile unchanged;
-  `src/Ghcp/Hosting/GhcpApplication.cs:87-90` passes `options.ResponsesOfficialEmulator`. Config resilience/pending
+  `src/Ghcp/Hosting/GhcpApplication.cs:105-109` passes `options.ResponsesOfficialEmulator`. Config resilience/pending
   behavior is unchanged: invalid fields warn and use defaults; both keys disappear from pending warnings once applied.
-  With 0011b not merged, `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` still sees the 0011b key
-  and no pending-key test edit is needed; if 0011b has merged first and the branch base names an 0015 pending
-  key in `GhcpConfigResilienceTests`/`GhcpOptionsResolverTests`/`ConfigCommandTests`, apply the conditional Section H1
-  re-pin (and record the chosen key in evidence).
+  Current merged base `7d7ea413` already names `responsesOfficialEmulator (0015)` in all three pending-key tests
+  (`GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` `:93-102`,
+  `GhcpOptionsResolverTests.PendingKeysWarnOnce` `:217-224`, `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem`
+  `:146-156`; 0011b H6-H8 landed in #51). Since both 0015 rows flip applied, apply the mandatory Section H1 re-pin
+  (fixtures gain the `m365` object and expect `m365 (0019b)` while 0019b core PR #54 is unmerged) and record the chosen
+  key in evidence.
 
 **New slice `ResponsesEmulator` (`src/Ghcp/Features/ResponsesEmulator/`; the folder is already listed in
 `slice-map.md:117` and the tokenizer consumer row in `aot-and-dependencies.md:29`).**
@@ -476,14 +485,13 @@ when present (emulator enabled):
   is off.
 - **0013a/0013b:** emulator state lives on `AccountRuntime`, so routed accounts are isolated and runtime replacement
   does not share state; legacy mode owns one runtime.
-- **0016a (future, not a prerequisite):** the emulator create path is a translated-tier request and continues to
+- **0016a (merged PR #48, not a prerequisite):** the emulator create path is a translated-tier request and continues to
   publish `PatchOutcome.Terminal`; it adds no new request-activity fields and never puts prompts/bodies in activity or
   logs. Emulator state is separate in-memory state (see Security below).
-- **0011a/0011b/0011c (future, not prerequisites; Ready contracts merged #47):** 0011a model routing runs before
-  selection; 0011b parameter/context filters run over the expanded payload inside the existing op slots and effective
-  input items are extracted from the final encoded body, so an input-removing filter is reflected automatically; 0011c
-  cross-wire overload fallback composes with the served-attempt persistence rule (only the attempt that serves
-  persists).
+- **0011a/0011b/0011c (merged #50/#51/#52, not prerequisites):** 0011a model routing runs before selection; 0011b
+  parameter/context filters run over the expanded payload inside the existing op slots and effective input items are
+  extracted from the final encoded body, so an input-removing filter is reflected automatically; 0011c cross-wire
+  overload fallback composes with the served-attempt persistence rule (only the attempt that serves persists).
 - **0007d tokenizer:** reuse `TokenizerBackend`/`TokenCounter.SelectEncoding` unchanged; legacy-encoding counts follow
   the `tokenizer` delta (o200k fallback). No edit to `MessagesCountTokens` sources.
 
@@ -637,8 +645,9 @@ response/error/state compared:
    `EffectiveResponsesOfficialEmulatorTtlSeconds == 14400`; explicit `true`/`5` resolve directly; invalid fields warn
    and fall back.
 7. `RegistryKeysAreAppliedWithOwner0015AndNotPending` — both registry entries owner `"0015"`,
-   `AppliedInThisBuild: true`; `DescribePendingKeys` excludes them when present and still lists the 0011b key;
-   `EveryTypedKeyRoundTripsIntoItsProperty` remains green.
+   `AppliedInThisBuild: true`; with a fixture carrying both 0015 keys plus the `m365` object, `DescribePendingKeys`
+   excludes both 0015 keys and lists `m365 (0019b)` while 0019b core implementation (PR #54) is unmerged (else equals
+   the registry-derived pending list); `EveryTypedKeyRoundTripsIntoItsProperty` remains green.
 8. `RuntimeOptionsDefaultsMatchContract` — `GhcpRuntimeOptions` defaults false/14400 and carries explicit values.
 
 **Evidence suites (7):** `ResponsesEmulatorProvenanceTests` (3: `FixtureManifestClaimsEveryFile`,
@@ -726,7 +735,7 @@ gains trailing optional `bool responsesOfficialEmulator = false` for the routed 
    `/responses` create, zero `/responses/{id}` (same harness as `ResponsesChatBridgeConfigTests:184-216`).
 2. `DefaultConfigKeepsStatelessPassthrough` — child process with no emulator key; POST `/responses` -> response has no
    `conversation` key and no `store` key added (the passthrough response is the upstream mock body unchanged); the
-   captured upstream `/responses` request carries `store:false` (0008 op 4 at `CopilotResponsesPatchPlan.cs:96`); GET
+   captured upstream `/responses` request carries `store:false` (0008 op 4 at `CopilotResponsesPatchPlan.cs:103`); GET
    `/v1/responses/resp_mock` forwards to the mock (mock retrieve path count 1) and returns the mock body.
 
 Host total: 24 + 2 = 26.
@@ -756,7 +765,8 @@ Host total: 24 + 2 = 26.
      `store:false` (0008); the response is the upstream mock body with no `conversation` key and no `store` key added;
      resource routes forward to the mock (captured retrieve path).
 - **CI:** add one tier-1 capture step immediately after the last existing capture step on the branch base (on
-  `462beb2c`: after the 0013b step at `ci.yml:203-206`):
+  `462beb2c`: after the 0013b step at `ci.yml:203-206`; on merged base `7d7ea413`: after the 0016a step at
+  `ci.yml:219-222`; if 0016b (PR #53) or 0016c land first, after their step instead, 0016c after 0016b):
   `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0015 --thresholds
   docs/evidence/0015-responses-emulator/count-thresholds.json` with the same `GHCP_CI_CODE_COMMIT` env as neighbours;
   no other workflow edit.
@@ -827,7 +837,8 @@ Host total: 24 + 2 = 26.
 
 > **Counts (R-COUNTS).** Counts come from TRX, never console text.
 > - One `ci.yml` tier-1 step immediately after the last existing capture step on the branch base (on `462beb2c`:
->   after the 0013b step at `ci.yml:203-206`):
+>   after the 0013b step at `ci.yml:203-206`; on merged base `7d7ea413`: after the 0016a step at `ci.yml:219-222`;
+>   if 0016b or 0016c land first, after their step instead):
 >   `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0015 --thresholds
 >   docs/evidence/0015-responses-emulator/count-thresholds.json` with `GHCP_CI_CODE_COMMIT` like its neighbours.
 >   `--capture` runs every threshold filter with `/*/*/<Class>*/*` and fails on a missing TRX, missing `Counters`,
@@ -880,23 +891,26 @@ Host total: 24 + 2 = 26.
 >   `emulator-stream-and-bridge-cells`, `emulator-default-off-passthrough`; the head JSON has all three at
 >   `status = "pass"` from `docs/evidence/0015-responses-emulator/smoke-expected.json` and no `fail` entry.
 > - **Start check (failure control).** Before code, confirm on the branch base that no existing test or smoke case
->   depends on emulator behavior (both config keys are absent/pending or, if 0011 merged first, pending-key tests name
->   an 0015 key only under the H1 conditional re-pin; all Responses/resource/bridge tests use the default off path). If
->   the branch base names an 0015 pending key in `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`,
->   `GhcpOptionsResolverTests.PendingKeysWarnOnce` or `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem`,
->   apply the Section H1 conditional re-pin per 0011b H6-H8 (both 0015 keys become applied, so switch those fixtures to
->   `m365 (0019b)` using the object shape `{"m365":{"endpoint":"https://delve.office.com/api"}}` combined with each
->   test's other fixture fields — e.g. `{"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}`
->   for H6/H8; never `"m365":true` — while 0019b is unmerged, or assert the registry-derived pending list if none
->   remains, recording the chosen key in evidence). Any other existing test or smoke case that would need an assertion change stops the run and
->   is reported rather than silently rewritten.
+>   depends on emulator behavior besides pending-key assertions; all Responses/resource/bridge tests use the default
+>   off path. On current base `7d7ea413` all three pending-key tests already name `responsesOfficialEmulator (0015)`:
+>   `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` `:93-102`,
+>   `GhcpOptionsResolverTests.PendingKeysWarnOnce` `:217-224` and
+>   `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem` `:146-156` (0011b H6-H8 landed in #51). Apply the
+>   mandatory Section H1 re-pin: both 0015 keys become applied, so switch those fixtures to `m365 (0019b)` using the
+>   object shape `{"m365":{"endpoint":"https://delve.office.com/api"}}` combined with each test's other fixture fields
+>   — e.g. `{"responsesOfficialEmulator":true,"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}`
+>   for the Codec and ConfigCommand cases and `{"responsesOfficialEmulator":true,"m365":{"endpoint":"https://delve.office.com/api"}}`
+>   for the options case; never `"m365":true`, which hard-fails `ConfigFileReader`/`EnsureObject` — expecting
+>   `m365 (0019b)` while 0019b core implementation (PR #54) is unmerged, or the registry-derived pending list (empty)
+>   if it has landed, recording the chosen key in evidence. Any other existing test or smoke case that would need an
+>   assertion change stops the run and is reported rather than silently rewritten.
 
 1. **Gate and CI.**
    - `dotnet fsi build.fsx gate --json artifacts/0015/gate.json` exits 0 and every `checks[].status` is `PASS`;
      `guards` includes `source-literal-guard`, `deprecated-field-guard`, `evidence-guard`, `loc-guard`, `naming-guard`,
      `slice-deps-guard`, `platform-guard`. Hand-written files stay <= 1,000 lines; no file crosses the 800-line ratchet
-     and `.harness/loc-ratchet.txt` gains no row (`GenerativePipelineRunner.cs` 763 lines and
-     `OpenAiResponsesStreamEncoder.cs` 783 lines on `462beb2c` stay <= 800; new runner and stream-encoder code goes in
+     and `.harness/loc-ratchet.txt` gains no row (`GenerativePipelineRunner.cs` 459 lines on merged base `7d7ea413`
+     and `OpenAiResponsesStreamEncoder.cs` 783 lines on `462beb2c` stay <= 800; new runner and stream-encoder code goes in
      new partial files).
    - `artifacts/source-literal-guard.json` has `Rules[Id="adapter-count"].Matches = 0`, no `adapter-count` finding,
      `unbound` 0, `empty-scope` 0, generator diagnostics 0, and no new `test-timeout` finding (every new test carries
@@ -955,8 +969,8 @@ Host total: 24 + 2 = 26.
    - `ResponsesEmulatorSelectionTests` pins the translated-tier selection under emulator on and all existing selection
      ladders unchanged under emulator off; existing `WireSelectorTests`, `ThreeByThreeMatrixTests`,
      `CrossWireSelectionConfigTests`, `BridgeSelectionConfigTests`, `GhcpConfigResilienceTests`,
-     `GhcpOptionsResolverTests` stay green with unchanged counts (pending-key assertions only if re-pinned per H1 when
-     0011 merged first).
+     `GhcpOptionsResolverTests` stay green with unchanged counts (pending-key assertions re-pinned per H1 on the
+     current base; every other assertion unchanged).
    - `ResponsesEmulatorProvenanceTests` walks both `Fixtures/ResponsesEmulator` roots, claims every file exactly once
      with matching sha256, verifies probe manifests pin `ee0b3d56`/clean, and checks the threshold/mutation/smoke
      claims; all earlier provenance tests stay green.
@@ -969,8 +983,8 @@ Host total: 24 + 2 = 26.
 
    | Area | Proof tests (display names, inputs) | Mutation (one physical line) |
    |---|---|---|
-   | Config default off | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl`, `Ghcp.HostTests.ResponsesEmulatorConfigTests.DefaultConfigKeepsStatelessPassthrough` | **e001** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:36` — `EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false` -> `?? true` |
-   | TTL default 14400 | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl` | **e002** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:51` — `EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400` -> `?? 60` (the line after the TTL property) |
+   | Config default off | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl`, `Ghcp.HostTests.ResponsesEmulatorConfigTests.DefaultConfigKeepsStatelessPassthrough` | **e001** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:56` — `EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false` -> `?? true` (the line after the `:55` property) |
+   | TTL default 14400 | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl` | **e002** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:73` — `EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400` -> `?? 60` (the line after the TTL property, which shifts `:71` -> `:72` after the `:56` insert) |
    | Registry applied flag | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.RegistryKeysAreAppliedWithOwner0015AndNotPending` | **e003** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:103` — `AppliedInThisBuild` true -> false |
    | Emulator forces translated tier | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.EmulatorOnNativeResponsesModelSelectsTranslatedTier` | **e004** `src/Ghcp/Features/WireSelection/WireSelector.cs:86` — native `/responses` branch tier `options.ResponsesEmulator ? PassthroughTier.Translated : PassthroughTier.PassthroughPatched` -> `PassthroughTier.PassthroughPatched` (one physical line) |
    | Reject background | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-background-true)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.BackgroundTrueRejectedBeforeUpstream` | **e005** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:40` — remove the `background === true` throw (return normally) |
@@ -986,7 +1000,7 @@ Host total: 24 + 2 = 26.
    | 60 s sweep timer | `Ghcp.CodecTests.ResponsesEmulatorStateTests.SweepArmsLazilyOnFirstWriteAndPrunesEverySixtySeconds` | **e015** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:262` — sweep period `TimeSpan.FromSeconds(60)` -> `TimeSpan.FromSeconds(600)` |
    | Bridge Chat store rule waived | `Ghcp.HostTests.ResponsesEmulatorParityTests.BridgeChatCellAcceptsStoreTrueDecoratesAndPersists` | **e016** `src/Ghcp/Features/GenerativePipeline/ResponsesChatBridgeRequest.cs:37` — skip check only when `emulatorPrepared` -> always enforce `store === false` |
    | Bridge Messages store rule waived | `Ghcp.HostTests.ResponsesEmulatorParityTests.BridgeMessagesCellAcceptsStoreTrueDecoratesAndPersists` | **e017** `src/Ghcp/Features/GenerativePipeline/ResponsesMessagesRequest.cs:39` — same `emulatorPrepared` bypass removed |
-   | Local resource branch | `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse`, `Ghcp.HostTests.ResponsesEmulatorParityTests.DeleteRemovesStateAndLaterResourceRoutesReturn404` | **e018** `src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:81` — disable emulator local branch (always dispatch upstream) |
+   | Local resource branch | `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse`, `Ghcp.HostTests.ResponsesEmulatorParityTests.DeleteRemovesStateAndLaterResourceRoutesReturn404` | **e018** `src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:56` — disable emulator local branch (always dispatch upstream) |
    | input_tokens continuation history | `Ghcp.CodecTests.ResponsesEmulatorInputTokensTests.CaseMatchesReference(continuation-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.InputTokensLocalCountsContinuationAndNeverCallsUpstream` | **e019** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorResources.cs:180` — drop continuation history in the effective-input helper |
 
    **How the table is judged.** `probes/parse-mutation-plan.ts` parses this table and the evidence mutation table with
@@ -1006,7 +1020,7 @@ Host total: 24 + 2 = 26.
    leaves 0008 bytes identical; no new package, slice guard, CLI flag, env var or config key; no dashboard/UI work; no
    disk persistence; no `OperatingSystem.Is*` outside `Platform/`; no file crosses 800 lines; stop and report before
    code if the pinned reference checkout is not clean at `ee0b3d56`, a named pinned behavior cannot be tested without
-   leaving loopback, or an existing frozen goal's test would need an assertion change beyond Section H1's conditional
+   leaving loopback, or an existing frozen goal's test would need an assertion change beyond Section H1's mandatory
    pending-key re-pin.
 7. **Section H pins** are listed below; every existing file/test the implementation edits is named there with why.
 
@@ -1060,8 +1074,8 @@ Host total: 24 + 2 = 26.
 - No `item_reference` resolution by the emulator (ghc-proxy's emulator does not resolve it; native 0008 op 5 filters
   `item_reference`/orphan outputs, bridge cells keep the 0010a/0010b 400 `unsupported_responses_state`).
 - No M365 target gating changes (0019b owns M365; emulator state is per runtime and M365 target routes are not in this
-  goal), no dashboard/UI or `RequestActivity` changes (0016a/b/c), no 0011 routing policies/parameter filters (the
-  emulator composes with them when they land).
+  goal), no dashboard/UI or `RequestActivity` changes (0016a/b/c), no new 0011 routing policy/parameter-filter work
+  (the emulator composes with the landed 0011a/0011b/0011c behavior).
 - No new CLI flag, env var, config key, package, guard, self-test case, `--goal` parameter or `evidence-clauses`
   receipt; no mock upstream scenario change; no benchmark scenario/threshold change (`0022`-`0024`); no change to
   0005/0006/0008/0009/0010a/0010b/0012/0013a/0013b frozen fixtures, oracles, thresholds, mutation logs or smoke cases.
@@ -1070,37 +1084,39 @@ Host total: 24 + 2 = 26.
 ## Section H pins (every existing test/file the implementation edits, and why)
 
 1. **Config registry/defaults:** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:103,106`
-   `AppliedInThisBuild: false` -> `true` (owner `"0015"` unchanged); `GhcpConfigFile.cs:35,49` add the two
-   `Effective...` production default lines: `EffectiveResponsesOfficialEmulator` at `:36` (after the `:35` property)
-   and `EffectiveResponsesOfficialEmulatorTtlSeconds` at `:51` (the line after the TTL property, which shifts from
-   base `:49` to `:50` once the boolean effective line is inserted at `:36`) — false / 14400.
-   `EveryTypedKeyRoundTripsIntoItsProperty` (`:204,208,247,251` already round-trips both emulator keys) and
-   `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique` (`:106`) stay green; new
+   `AppliedInThisBuild: false` -> `true` (owner `"0015"` unchanged); `GhcpConfigFile.cs:55,71` (current base
+   `7d7ea413`) add the two `Effective...` production default lines: `EffectiveResponsesOfficialEmulator` at `:56`
+   (after the `:55` property) and `EffectiveResponsesOfficialEmulatorTtlSeconds` at `:73` (the line after the TTL
+   property, which shifts from `:71` to `:72` once the boolean effective line is inserted at `:56`) — false / 14400.
+   `EveryTypedKeyRoundTripsIntoItsProperty` (`:188-264` already round-trips both emulator keys) and
+   `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique` (`:105`) stay green; new
    `ResponsesEmulatorSelectionTests.RegistryKeysAreAppliedWithOwner0015AndNotPending` pins the flip.
-   **Conditional pending-key re-pin (sequencing with PR #47 / 0011):** on `462beb2c` the pending-key fixtures expect
-   0011 keys and stay unchanged (`GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` `:93-102`,
+   **Mandatory pending-key re-pin (current base `7d7ea413`):** all three pending-key fixtures already name
+   `responsesOfficialEmulator (0015)` (0011b H6-H8 landed in #51):
+   `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` `:93-102`,
    `GhcpOptionsResolverTests.PendingKeysWarnOnce` `:217-224`, `tests/Ghcp.HostTests/ConfigCommandTests.cs:146-156`
-   `PendingKeysPrintOneWarningNamingAllOfThem`). If the branch base already names an 0015 key in any of those three
-   tests (0011b merged first), re-pin them per 0011b H6-H8's recorded conditional fallback: both 0015 keys become
-   applied, so use `m365 (0019b)` with the proven object shape
+   `PendingKeysPrintOneWarningNamingAllOfThem`. Both 0015 keys become applied, so re-pin them per 0011b H6-H8's
+   recorded fallback: use `m365 (0019b)` with the proven object shape
    `{"m365":{"endpoint":"https://delve.office.com/api"}}` combined with each test's other fixture fields (e.g.
-   `{"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}` for H6/H8; never
-   `"m365":true`, which hard-fails `ConfigFileReader`/`EnsureObject`) while 0019b is unmerged; if
-   no pending key remains, assert `DescribePendingKeys`/the command warning equals the registry-derived pending list
-   (empty) and record the chosen key in evidence. The tests' executed counts do not change.
+   `{"responsesOfficialEmulator":true,"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}`
+   for the Codec and ConfigCommand cases, and
+   `{"responsesOfficialEmulator":true,"m365":{"endpoint":"https://delve.office.com/api"}}` for the options case; never
+   `"m365":true`, which hard-fails `ConfigFileReader`/`EnsureObject`) while 0019b core implementation (PR #54) is
+   unmerged; if no pending key remains, assert `DescribePendingKeys`/the command warning equals the registry-derived
+   pending list (empty) and record the chosen key in evidence. The tests' executed counts do not change.
 2. **Runtime options and mapping:** `src/Ghcp/Features/GhcpConfiguration/GhcpRuntimeOptions.cs` add
    `ResponsesOfficialEmulator` false and `ResponsesOfficialEmulatorTtlSeconds` 14400; `StartCommand.cs:470-482` map
    `options.File.EffectiveResponsesOfficialEmulator` / `...TtlSeconds` (alongside `:473-475`). No CLI flag/env.
 3. **Shaping options and hosting:** `src/Ghcp/Kernel/Wire/ResponsesShapingOptions.cs:4-7` add trailing
-   `bool ResponsesOfficialEmulator = false`; `src/Ghcp/Hosting/GhcpApplication.cs:87-90` passes
+   `bool ResponsesOfficialEmulator = false`; `src/Ghcp/Hosting/GhcpApplication.cs:105-109` passes
    `options.ResponsesOfficialEmulator`; application-stop cleanup disposes every runtime's emulator state
-   (`src/Ghcp/Hosting/GhcpApplication.cs:186-226`). No new DI service beyond existing singleton options/accessor;
+   (`src/Ghcp/Hosting/GhcpApplication.cs:318-329`). No new DI service beyond existing singleton options/accessor;
    `ResponsesResourcesHandler` constructor unchanged (reads runtime state).
 4. **Wire selection:** `WireSelectionOptions.cs:8-10` add trailing `ResponsesEmulator = false`;
    `WireSelector.cs:76-102` SelectResponses native branch picks `Translated` when the option is true; existing
    `WireSelectorTests` (3-arg selectors), `ThreeByThreeMatrixTests` (`:77-82`), `CrossWireSelectionConfigTests`,
    `BridgeSelectionConfigTests`, `CopilotResponsesWireRequestTests.cs:53-56` stay green with no edit (default false).
-5. **Per-runtime state and startup:** `AccountRuntime.cs:43-44` type `ResponsesEmulatorState?` (replace `object?`);
+5. **Per-runtime state and startup:** `AccountRuntime.cs:50` type `ResponsesEmulatorState?` (replace `object?`);
    `RoutedAccountStartup.cs:86-124,189-218` create a state when `options.ResponsesOfficialEmulator` else null; add
    exactly these seven rows to `.harness/slice-dependencies.txt` and `slice-map.md`:
    `ResponsesEmulator -> MessagesCountTokens`, `ResponsesEmulator -> OpenAiResponsesProtocol`,
@@ -1149,17 +1165,18 @@ Host total: 24 + 2 = 26.
     new slice folder `ResponsesEmulator` (R5/R7) and do not enter `crossSliceFixtures`. New classes all end in `Tests`;
     existing class/method names unchanged.
 11. **CI:** `.github/workflows/ci.yml` — add one capture step immediately after the last existing capture step on the
-    branch base (on `462beb2c`: after the 0013b step at `:203-206`) with the R-COUNTS command and
-    `GHCP_CI_CODE_COMMIT` env; no other workflow edit, no SHA pin change. If 0016a (PR #48) has merged first, the
-    0015 step goes after 0016a's step, not before it.
+    branch base (on `462beb2c`: after the 0013b step at `:203-206`; on merged base `7d7ea413`: after the 0016a step at
+    `:219-222`) with the R-COUNTS command and `GHCP_CI_CODE_COMMIT` env; no other workflow edit, no SHA pin change.
+    If 0016b (PR #53) or 0016c land first, the 0015 step goes after their step instead (0016c after 0016b).
 12. **Smoke:** new `.harness/SmokeResponsesEmulator.fs`; add one call in `.harness/Smoke.fs` after the last existing
     smoke module call on the branch base (on `462beb2c`: after `SmokeAccountRegistry.run` at `:697`), `#load
     "SmokeResponsesEmulator.fs"` in `.harness/All.fsx` after the last existing load (on `462beb2c`: after
     `SmokeAccountRegistry.fs` at `:74`) and before `Smoke.fs`, and the compile include in
     `.harness/Ghcp.Harness.fsproj` after the last existing include (on `462beb2c`: after `SmokeAccountRegistry.fs` at
     `:87`); new `docs/evidence/0015-responses-emulator/smoke-expected.json` (three names); no edit to any other goal's
-    smoke-expected or existing smoke case. If 0016a (PR #48) has merged first, insert after `SmokeObservability` /
-    its fsproj/All.fsx entries instead.
+    smoke-expected or existing smoke case. On merged base `7d7ea413` the last module is `SmokeObservability.run`
+    (`.harness/Smoke.fs:701`, `All.fsx:78`, fsproj `:91`), so insert after those; if 0016b (`SmokeDashboardAccounts`)
+    or 0016c (`SmokeDashboardRefresh`) land first, insert after their module/entries instead.
 13. **Mock:** no `tools/Ghcp.MockUpstream` source edit required; existing endpoints/catalog/scripts cover the new Host
     and smoke cases (if a distinct response id is needed the test scripts it through `MockControlState.SetScript` or
     its own wrapper; no shared mock behavior change).
@@ -1167,8 +1184,8 @@ Host total: 24 + 2 = 26.
     `ResponsesResourcesEdgeTests`, `ResponsesChatBridgeParityTests`, `ResponsesChatBridgeConfigTests`,
     `ResponsesChatBridge*Tests`, `CrossWire*Tests`, `ThreeByThreeMatrixTests`, `BridgeSelectionConfigTests`,
     `GhcpConfigResilienceTests`, `GhcpOptionsResolverTests`, `ConfigCommandTests`, 0008/0009/0010a/0010b/0012/0013a/
-    0013b fixtures/oracles/thresholds/mutations/smoke-expected — except the conditional H1 pending-key re-pin when
-    0011 merged first. No fixture file of another goal is edited or regenerated.
+    0013b fixtures/oracles/thresholds/mutations/smoke-expected — except the mandatory H1 pending-key re-pin on the
+    current base. No fixture file of another goal is edited or regenerated.
 15. **Design docs (implementation PR):** `docs/design/parity-matrix.md` (ROUTES `:20`, bridge `:90`, new emulator
     protocol/status/config rows, delta wording for `responses-response-bytes` and `tokenizer`, no new delta id),
     `docs/design/canonical-ir.md` (section 2/4/5/7 notes listed in G), `docs/design/slice-map.md` + `.harness/slice-dependencies.txt`
@@ -1183,7 +1200,8 @@ Host total: 24 + 2 = 26.
 17. **No new guard/self-test:** `.harness/GuardRegistry.fs`, `.harness/Cli.fs`, `.harness/Gate.fs` unchanged; no
     `--goal`/`evidence-clauses` receipt; no `selftest-expected.json`.
 18. **Locale/line limits:** new files <= 800 lines (hand-written <= 1,000; no ratchet row); partial splits required
-    before adding lines to the two files near the cap — `GenerativePipelineRunner.cs` (763 lines on base) and
+    before adding lines to the two files near the cap — `GenerativePipelineRunner.cs` (459 lines on merged base;
+    already split into partials, so add `GenerativePipelineRunner.Emulator.cs`) and
     `OpenAiResponsesStreamEncoder.cs` (783 lines on base); other runner/emulator seams also prefer partial files.
 19. **Error dialect:** local 404 uses `LocalRefusal` -> `invalid_request_error` as pinned, no edit to
     `ProxyErrorBody.TypeFor`/`ErrorDialectTests`; all existing error fixtures stay byte-identical.
@@ -1239,7 +1257,7 @@ Host total: 24 + 2 = 26.
     `CopilotModel.Capabilities.TokenizerName`; slice dependencies are now seven rows (adds `ResponsesEmulator ->
     ModelCatalog` and `ResponsesResources -> ModelCatalog`; no ModelResolution rows) in G and H5.
   - P2-3 default-off assertions corrected: the captured upstream `/responses` request carries `store:false`
-    (`CopilotResponsesPatchPlan.cs:96`), and the passthrough response has no `conversation` or `store` key added
+    (`CopilotResponsesPatchPlan.cs:103`), and the passthrough response has no `conversation` or `store` key added
     (`ResponsesEmulatorConfigTests.DefaultConfigKeepsStatelessPassthrough`, smoke
     `emulator-default-off-passthrough`, Done-when behavior checks).
   - P2-4 sequencing with PR #47/#48: Section H1 adds the conditional pending-key re-pin for
@@ -1274,3 +1292,23 @@ Host total: 24 + 2 = 26.
   with the waiver note and prerequisite set `0008, 0010a, 0010b, 0012, 0013a`, and operator decision-log row D19
   records the standing size rule and waiver. Merged `origin/main` `984df9ab` (PR #50 Goal 0011a) at the same time;
   counts unchanged (121 cases, 19 mutations, 3 smoke).
+- **Contract review r4 fixes (2026-12-28, PR #49 head `a6378d50`, reviewer report
+  `Q:/.tools/.temp/0015-contract-review-r4-a6378d50.md`).** Docs-only; no product code; counts unchanged (121 cases,
+  19 mutations, 3 smoke); waiver/status text unchanged.
+  - R4-1: merged-main state refreshed through `7d7ea413` (0011a/b/c Done #50/#51/#52, 0016a Done #48, 0016b PR #53 open,
+    0016c Ready, 0014a/b Ready, 0019b/0019c contracts merged #43 with 0019b core implementation PR #54 pending);
+    `design.md` 0015 row re-pinned `:194` -> `:195` and `canonical-ir` example `:553-554` -> `:555-556`; 0016a and
+    0011a/b/c composition bullets reworded present-tense; out-of-scope 0011 wording updated.
+  - R4-2: H1 re-pin is now mandatory on current base `7d7ea413` (three pending-key tests already name
+    `responsesOfficialEmulator (0015)`): Scope A, repo map, Start check, H1, test 7, H14 and the Done-when pending
+    assertion updated; test 7 asserts `DescribePendingKeys` excludes both 0015 keys and lists `m365 (0019b)` while
+    0019b core implementation (PR #54) is unmerged; fixtures use the proven `m365` object shape combined with each
+    test's other fields.
+  - R4-3: CI/smoke ordering notes name current base (`ci.yml:219-222` 0016a capture; `Smoke.fs:701`, `All.fsx:78`,
+    fsproj `:91` `SmokeObservability`) and add pending notes for 0016b (`SmokeDashboardAccounts`, PR #53) and 0016c
+    (`SmokeDashboardRefresh`).
+  - R4-4 (low-risk re-anchors only): `AccountRuntime.cs:50`; `GhcpApplication.cs:105-109,318-329`;
+    `ResponsesResourcesHandler.cs:22-398`/retrieve guard `:56` and e018 target `:56`;
+    `CopilotResponsesPatchPlan.cs:103`; `GhcpConfigFile.cs` current properties `:55`/`:71` with planned effective lines
+    `:56`/`:73` (e001/e002 targets); `GenerativePipelineRunner` split partials named (main file 459 lines) in repo map,
+    gate check and H18.
