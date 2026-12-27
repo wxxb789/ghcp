@@ -5,6 +5,15 @@ namespace Ghcp.Features.ModelCatalog;
 
 public sealed class CopilotModelCapabilities
 {
+    [JsonPropertyName("family")]
+    public JsonElement Family { get; set; }
+
+    [JsonPropertyName("object")]
+    public JsonElement CapabilityObject { get; set; }
+
+    [JsonPropertyName("type")]
+    public JsonElement CapabilityType { get; set; }
+
     [JsonPropertyName("supports")]
     public CopilotModelSupports? Supports { get; set; }
 

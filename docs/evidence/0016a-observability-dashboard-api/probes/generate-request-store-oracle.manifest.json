@@ -1,0 +1,19 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0016a-observability-dashboard-api.md",
+    "docs/evidence/0016a-observability-dashboard-api.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/RequestActivity/store.oracle.json",
+      "sha256": "813f78da95a19b09d79dbb679eea349c26c539c61cfa6a89e9ff573ea11d187b"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/RequestActivity/manifest.json",
+      "sha256": "9aecacffdbd6c86f66d3656a86b45c960283e6b858d06c25996ac98e853af189"
+    }
+  ]
+}

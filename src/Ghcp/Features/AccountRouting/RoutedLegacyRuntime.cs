@@ -10,4 +10,5 @@ public sealed record RoutedLegacyRuntime(
     CopilotBearerSource Bearer,
     ModelCatalogCache Catalog,
     UpstreamAdmissionQueue Queue,
-    UpstreamDispatcher Dispatcher);
+    UpstreamDispatcher Dispatcher,
+    string? GitHubLogin = null);

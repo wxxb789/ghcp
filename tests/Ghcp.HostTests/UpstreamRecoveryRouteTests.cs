@@ -69,6 +69,26 @@ public sealed class UpstreamRecoveryRouteTests
         await Assert.That(response.Content.Headers.ContentType?.MediaType).IsEqualTo(expectedResult.GetProperty("contentType").GetString());
         foreach ((string header, string value) in HeaderMap(expectedResult))
         {
+            if (string.Equals(header, "x-request-id", StringComparison.OrdinalIgnoreCase))
+            {
+                string? caller = HeaderMap(sent).FirstOrDefault(
+                    pair => string.Equals(pair.Key, "x-request-id", StringComparison.OrdinalIgnoreCase)).Value;
+                string? actualCorrelation = Header(response, header);
+                await Assert.That(actualCorrelation).IsNotNull().Because("x-request-id");
+                if (!string.IsNullOrEmpty(caller))
+                {
+                    await Assert.That(actualCorrelation).IsEqualTo(caller).Because("x-request-id caller");
+                }
+                else
+                {
+                    await Assert.That(Guid.TryParse(actualCorrelation, out _)).IsTrue()
+                        .Because($"x-request-id uuid {actualCorrelation}");
+                }
+
+                await Assert.That(actualCorrelation).IsNotEqualTo(value).Because("upstream x-request-id leaked");
+                continue;
+            }
+
             await Assert.That(Header(response, header)).IsEqualTo(value).Because(header);
         }
 

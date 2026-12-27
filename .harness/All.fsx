@@ -74,6 +74,7 @@
 #load "SmokeAccountRegistry.fs"
 #load "SmokeModelRouting.fs"
 #load "SmokeCrossWireFallback.fs"
+#load "SmokeObservability.fs"
 #load "Smoke.fs"
 #load "AotTests.fs"
 #load "BenchMacro.fs"

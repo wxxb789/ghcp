@@ -146,6 +146,15 @@ New guards and test tools follow the same parser rule.
   and red/green TRX logs, `probes/` (threshold and mutation-plan parsers, the pinned GHE oracle
   generator and `check-generators`), `count-thresholds.json`, base-red artifacts and the 21 mutation
   ids; R-SELFTEST has eight named cases and no `evidence-clauses` receipt is used.
+- Goal 0016a adds three smoke checks in `.harness/SmokeObservability.fs` (called once from `Smoke.fs`
+  after `SmokeAccountRegistry.run`): `Goal 0016a request activity and dashboard monitor API` sends S1,
+  a malformed request and a Responses request and asserts correlation ids, the activity ring and the
+  four monitor routes; `Goal 0016a CORS correlation and dashboard guard` exercises loopback/foreign
+  preflights, protected paths, the 403 guard body/base headers and dashboard exclusion; `Goal 0016a
+  dashboard redaction and projections` provisions a routed two-account home and asserts models,
+  behaviour, public `/models` shape and redaction. The tier-1 matrix adds `trx-counts --capture --trx
+  artifacts/counts/0016a --thresholds docs/evidence/0016a-observability-dashboard-api/count-thresholds.json`
+  after the 0013b capture step. `ui-contract` belongs to 0016c; 0016a adds no new guard.
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
   bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the

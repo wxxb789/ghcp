@@ -1,0 +1,243 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "definitions": [
+    {
+      "id": "model.auto_correct",
+      "category": "Model routing",
+      "label": "Model ID auto-corrected"
+    },
+    {
+      "id": "model.config_rewrite",
+      "category": "Model routing",
+      "label": "Configured model rewrite applied"
+    },
+    {
+      "id": "model.compact_route",
+      "category": "Model routing",
+      "label": "Compact request routed to small model"
+    },
+    {
+      "id": "model.family_fallback",
+      "category": "Model routing",
+      "label": "Model family fallback resolved"
+    },
+    {
+      "id": "model.overload_fallback",
+      "category": "Recovery",
+      "label": "Overload fallback selected"
+    },
+    {
+      "id": "strategy.chat_completions",
+      "category": "Strategy",
+      "label": "Chat Completions strategy selected"
+    },
+    {
+      "id": "strategy.native_messages",
+      "category": "Strategy",
+      "label": "Native Messages strategy selected"
+    },
+    {
+      "id": "strategy.responses_passthrough",
+      "category": "Strategy",
+      "label": "Responses passthrough selected"
+    },
+    {
+      "id": "strategy.responses_chat_completions",
+      "category": "Strategy",
+      "label": "Responses translated through Chat Completions"
+    },
+    {
+      "id": "responses.chat_translation_lossy",
+      "category": "Translation",
+      "label": "Responses Chat compatibility adjustment"
+    },
+    {
+      "id": "strategy.responses_translation",
+      "category": "Strategy",
+      "label": "Messages translated through Responses"
+    },
+    {
+      "id": "strategy.chat_fallback",
+      "category": "Strategy",
+      "label": "Messages translated through Chat Completions"
+    },
+    {
+      "id": "chat.max_tokens_defaulted",
+      "category": "Parameters",
+      "label": "Chat output token limit defaulted"
+    },
+    {
+      "id": "chat.max_tokens_renamed",
+      "category": "Parameters",
+      "label": "max_tokens renamed for upstream compatibility"
+    },
+    {
+      "id": "messages.thinking_adapted",
+      "category": "Reasoning",
+      "label": "Classic thinking converted to adaptive thinking"
+    },
+    {
+      "id": "messages.thinking_blocks_filtered",
+      "category": "Reasoning",
+      "label": "Incompatible thinking blocks filtered"
+    },
+    {
+      "id": "messages.output_config_sanitized",
+      "category": "Output",
+      "label": "Messages output_config corrected"
+    },
+    {
+      "id": "messages.output_format_reduced",
+      "category": "Output",
+      "label": "Messages output format reduced to upstream shape"
+    },
+    {
+      "id": "messages.sampling_filtered",
+      "category": "Parameters",
+      "label": "Exclusive sampling parameter filtered"
+    },
+    {
+      "id": "messages.cache_control_sanitized",
+      "category": "Parameters",
+      "label": "Cache control metadata sanitized"
+    },
+    {
+      "id": "messages.output_tokens_lowered",
+      "category": "Output",
+      "label": "Messages output token limit lowered"
+    },
+    {
+      "id": "responses.function_apply_patch",
+      "category": "Tools",
+      "label": "apply_patch converted to a function tool"
+    },
+    {
+      "id": "responses.function_schema_normalized",
+      "category": "Tools",
+      "label": "Function tool schema normalized"
+    },
+    {
+      "id": "responses.store_disabled",
+      "category": "Input",
+      "label": "Responses persistence disabled"
+    },
+    {
+      "id": "responses.input_items_filtered",
+      "category": "Input",
+      "label": "Unresolvable input items filtered"
+    },
+    {
+      "id": "responses.phase_filtered",
+      "category": "Input",
+      "label": "Unsupported message phase filtered"
+    },
+    {
+      "id": "responses.input_compacted",
+      "category": "Context",
+      "label": "Input trimmed to latest compaction item"
+    },
+    {
+      "id": "responses.context_management",
+      "category": "Context",
+      "label": "Context management injected"
+    },
+    {
+      "id": "responses.parameter_filter",
+      "category": "Parameters",
+      "label": "Unsupported Responses parameters filtered"
+    },
+    {
+      "id": "responses.output_tokens_raised",
+      "category": "Output",
+      "label": "Responses output token floor applied"
+    },
+    {
+      "id": "responses.reasoning_effort_lowered",
+      "category": "Reasoning",
+      "label": "Reasoning effort lowered to advertised support"
+    },
+    {
+      "id": "recovery.queued",
+      "category": "Recovery",
+      "label": "Request waited in the upstream queue"
+    },
+    {
+      "id": "recovery.retry",
+      "category": "Recovery",
+      "label": "Upstream request retried"
+    },
+    {
+      "id": "recovery.cooldown",
+      "category": "Recovery",
+      "label": "Capacity cooldown applied"
+    },
+    {
+      "id": "recovery.budget_exhausted",
+      "category": "Recovery",
+      "label": "Recovery budget exhausted"
+    }
+  ],
+  "modelTransforms": [
+    {
+      "tag": "AUTO_CORRECT",
+      "effect": "model.auto_correct"
+    },
+    {
+      "tag": "CONFIG_REWRITE",
+      "effect": "model.config_rewrite"
+    },
+    {
+      "tag": "COMPACT",
+      "effect": "model.compact_route"
+    },
+    {
+      "tag": "MODEL_RESOLVE",
+      "effect": "model.family_fallback"
+    },
+    {
+      "tag": "OVERLOAD_FALLBACK",
+      "effect": "model.overload_fallback"
+    },
+    {
+      "tag": "UNKNOWN",
+      "effect": null
+    }
+  ],
+  "strategies": [
+    {
+      "protocol": "anthropic-messages",
+      "strategy": "native-messages",
+      "effect": "strategy.native_messages"
+    },
+    {
+      "protocol": "anthropic-messages",
+      "strategy": "responses-api",
+      "effect": "strategy.responses_translation"
+    },
+    {
+      "protocol": "anthropic-messages",
+      "strategy": "chat-completions",
+      "effect": "strategy.chat_fallback"
+    },
+    {
+      "protocol": "responses",
+      "strategy": "responses-passthrough",
+      "effect": "strategy.responses_passthrough"
+    },
+    {
+      "protocol": "responses",
+      "strategy": "responses-chat-completions",
+      "effect": "strategy.responses_chat_completions"
+    },
+    {
+      "protocol": "openai-chat",
+      "strategy": "chat-completions",
+      "effect": "strategy.chat_completions"
+    },
+    {
+      "protocol": "responses",
+      "strategy": "chat-completions",
+      "effect": null
+    }
+  ]
+}

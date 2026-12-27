@@ -87,6 +87,7 @@ public sealed partial class GenerativePipelineRunner
                 context,
                 clientContext,
                 lease);
+            RecordFallbackAttemptEffects(_activityAccessor?.Current, plan.Effects);
             ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
             recovery.RetryLimit = recovery.RetryCount;
             UpstreamExchange exchange = await DispatchAsync(

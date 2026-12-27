@@ -129,10 +129,14 @@ all 9 planned mutations are `caught`.
   are not appended.
 - Disclosure and lease handling are unchanged: `OverloadFallbackModelDisclosure` rewrites JSON and
   SSE model identities across wires and the single lease is disposed once after the response.
-- **Pending conditional pin (0016a).** 0016a is not merged at this base (`Activity.cs` absent).
-  When 0016a lands, `RecordFallbackActivity` must consume `PatchOutcome.ModelTrace` (single
-  `OVERLOAD_FALLBACK` producer) per goal H22; this PR records the requirement without adding a
-  second producer.
+- **0016a merge reconciliation (H22).** 0016a merged as `888983b1` before this PR; on that base
+  `GenerativePipelineRunner.Activity.cs` `RecordFallbackActivity` consumes the hop's composed
+  `plan.ModelTrace` through the same 1:1 `ModelTraceStep.TagText` projection (`ProjectSteps`) as
+  `RecordSourceActivity`'s `source.Steps`, so the recorded `ObservedModelMapping` is the single
+  `OVERLOAD_FALLBACK` producer (no local `BuildSourceSteps` append remains) and
+  `model.overload_fallback` is recorded once. `RequestActivityRouteTests.CrossWireFallbackRecordsComposedTraceOnce`
+  pins the two-step composed trace and single effect count; the `0011a` and `0011c` probe manifest
+  input hashes for the merged `docs/design/parity-matrix.md` were refreshed (oracle outputs unchanged).
 - No new package, config key, CLI flag, route, slice or slice dependency was added. Design docs
   updated: `docs/design/canonical-ir.md` (overload fallback and Responses selector paragraphs) and
   `docs/design/parity-matrix.md` (removed the `overload-fallback-cross-wire-pending` delta row;

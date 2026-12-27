@@ -47,6 +47,14 @@ public sealed class UpstreamFailureTests
 
         foreach ((string name, string value) in MockEndpointMap.ErrorHeaders)
         {
+            if (name == "x-request-id")
+            {
+                string correlation = HeaderValue(response, name);
+                await Assert.That(Guid.TryParse(correlation, out _)).IsTrue().Because($"correlation uuid {correlation}");
+                await Assert.That(correlation).IsNotEqualTo(value).Because("upstream x-request-id leaked");
+                continue;
+            }
+
             await Assert.That(HeaderValue(response, name)).IsEqualTo(value);
         }
     }
@@ -70,7 +78,9 @@ public sealed class UpstreamFailureTests
         using HttpResponseMessage response = resource ? await SendAsync(app, HttpMethod.Get, route, null, ct)
             : await PostAsync(app, route, ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(500);
-        await Assert.That(HeaderValue(response, "x-request-id")).IsEqualTo(string.Empty);
+        string correlation = HeaderValue(response, "x-request-id");
+        await Assert.That(Guid.TryParse(correlation, out _)).IsTrue().Because($"correlation uuid {correlation}");
+        await Assert.That(correlation).IsNotEqualTo("invalid-body-request");
         await Assert.That(HeaderValue(response, "x-github-request-id")).IsEqualTo(string.Empty);
         await Assert.That(HeaderValue(response, "x-ratelimit-remaining")).IsEqualTo(string.Empty);
         await Assert.That(HeaderValue(response, "retry-after")).IsEqualTo(string.Empty);
@@ -86,7 +96,10 @@ public sealed class UpstreamFailureTests
         app.Control.SetScript(MockEndpointMap.ChatPath, new MockScriptStep(Headers: headers, Body: "{bad"));
         using HttpResponseMessage response = await PostAsync(app, MessagesPath, ct, Messages(TranslatedMessagesSource));
         await Assert.That((int)response.StatusCode).IsEqualTo(500);
-        await Assert.That(HeaderValue(response, "x-request-id")).IsEqualTo(string.Empty);
+        string translatedCorrelation = HeaderValue(response, "x-request-id");
+        await Assert.That(Guid.TryParse(translatedCorrelation, out _)).IsTrue()
+            .Because($"correlation uuid {translatedCorrelation}");
+        await Assert.That(translatedCorrelation).IsNotEqualTo("translated-invalid-request");
         await Assert.That(HeaderValue(response, "retry-after")).IsEqualTo(string.Empty);
     }
 

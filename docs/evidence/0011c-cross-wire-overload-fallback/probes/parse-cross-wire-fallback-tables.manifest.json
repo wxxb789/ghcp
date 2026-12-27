@@ -24,11 +24,11 @@
   "inputs": [
     {
       "path": "goals/0011c-cross-wire-overload-fallback.md",
-      "sha256": "a4bf0194fdf9a6cfd9b10d0e59f396e677cb9aae26cfd4640c751862d610d8f5"
+      "sha256": "8eeca81e82210fd708960abc17b36bfee3b40a45c55240a2718e2fcb16db1f9f"
     },
     {
       "path": "docs/design/parity-matrix.md",
-      "sha256": "b568959d2ee90796ed3fa724a4d9db27654b117389b0bfb559e0170194e301eb"
+      "sha256": "883891a32294798cbe663b97b191b72579feeb2919740ee3af2fa235f87dd901"
     }
   ]
 }

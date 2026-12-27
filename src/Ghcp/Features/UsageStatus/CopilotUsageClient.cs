@@ -49,6 +49,24 @@ public sealed class CopilotUsageClient
         return _dispatcher!.GetGitHubAsync(_gitHubApiBaseUrl!, UsagePath, _gitHubToken!, cancellationToken);
     }
 
+    /// <summary>Fetches and parses the Copilot usage payload for the dashboard quota projection.</summary>
+    public async Task<CopilotUsage> GetQuotaAsync(CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await GetAsync(cancellationToken);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException($"usage request failed with HTTP {(int)response.StatusCode}");
+        }
+
+        byte[] body = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+        if (!CopilotUsage.TryParse(body, out CopilotUsage? usage) || usage is null)
+        {
+            throw new InvalidOperationException("the usage response is not valid");
+        }
+
+        return usage;
+    }
+
     internal UpstreamTimeoutPolicy CreateTimeout(CancellationToken cancellationToken) =>
         (_accessor?.Current.Dispatcher ?? _dispatcher!).CreateTimeout(cancellationToken);
 }
