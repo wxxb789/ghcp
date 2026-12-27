@@ -412,7 +412,15 @@ module AnalyzerHost =
         | Some commit -> mergeBase root commit
 
     let private readBase root revision (paths: string list) =
-        let listed = Proc.runCaptureIn root "git" [ "ls-tree"; "-r"; "-z"; "--name-only"; "--end-of-options"; revision ] |> checkedGit
+        let listed =
+            Proc.runCaptureBounded
+                Proc.RepoListingCaptureBytes
+                root
+                []
+                (Some(TimeSpan.FromSeconds 120.0))
+                "git"
+                [ "ls-tree"; "-r"; "-z"; "--name-only"; "--end-of-options"; revision ]
+            |> checkedGit
         if listed.ExitCode <> 0 then failwithf "could not list base manifests: %s" listed.Stderr
         let existing = GitZ.records (GitZOutput.fromCapture listed) |> List.map RepoPath.value |> Set.ofList
         [ for path in paths do
