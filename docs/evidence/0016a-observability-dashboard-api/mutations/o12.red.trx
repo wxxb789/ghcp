@@ -1,63 +1,48 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="b87dbbe2-e38e-4c22-bc05-bcbc4a65ab7b" name="lhan@CPC-lhan-AWGGLB 2026-12-27 03:22:20.7737599" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-27T03:22:19.897892Z" queuing="2026-12-27T03:22:19.897892Z" start="2026-12-27T03:22:19.897892Z" finish="2026-12-27T03:22:20.7744532Z" />
-  <TestSettings name="default" id="a1cb82eb-db94-407d-a614-9260cab5fce9">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_03_22_20.7737599" />
+<TestRun id="1978590b-8854-4b72-a84d-2d0bbf96d3e7" name="lhan@CPC-lhan-AWGGLB 2026-12-27 04:33:11.9166070" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T04:33:10.8727034Z" queuing="2026-12-27T04:33:10.8727034Z" start="2026-12-27T04:33:10.8727034Z" finish="2026-12-27T04:33:11.9171977Z" />
+  <TestSettings name="default" id="183d2f97-6818-445a-86c0-2017ccfd64ae">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_04_33_11.9166070" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="c89a49f4-2791-4537-a248-c8785f18129b" testId="049684e3-cbcc-352b-f44f-4c0aabdeed56" testName="UnknownHost421HasNoCors" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5481774" startTime="2026-12-27T03:22:20.1039621+00:00" endTime="2026-12-27T03:22:20.6521395+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c89a49f4-2791-4537-a248-c8785f18129b" />
-    <UnitTestResult executionId="c60523ae-3f17-4f89-b87a-63c27eb59377" testId="71a68442-3346-193a-5f6d-08729f6e3d5a" testName="PublicPreflightReturns204WithFallbackAndEchoedHeaders" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5424666" startTime="2026-12-27T03:22:20.1058105+00:00" endTime="2026-12-27T03:22:20.6482771+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c60523ae-3f17-4f89-b87a-63c27eb59377">
+    <UnitTestResult executionId="a00f9def-f8cb-49ac-ac2d-4f2a4f95d957" testId="b35e818e-73be-ad04-09bd-f8c1d5adf68d" testName="NullOriginGetsNoGrant" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6356798" startTime="2026-12-27T04:33:11.1478883+00:00" endTime="2026-12-27T04:33:11.7835681+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a00f9def-f8cb-49ac-ac2d-4f2a4f95d957">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="989d352b-e08f-4e99-8136-4e6bb3f3ca25" testId="3ba460cd-7eab-2e1e-f599-0f2043496dd5" testName="ForeignOriginGetsNoGrant" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5444089" startTime="2026-12-27T03:22:20.1038890+00:00" endTime="2026-12-27T03:22:20.6482979+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="989d352b-e08f-4e99-8136-4e6bb3f3ca25">
+    <UnitTestResult executionId="96a06a76-ba2e-43fe-88e5-62b8e457fcb0" testId="3ba460cd-7eab-2e1e-f599-0f2043496dd5" testName="ForeignOriginGetsNoGrant" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6358126" startTime="2026-12-27T04:33:11.1477555+00:00" endTime="2026-12-27T04:33:11.7835681+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="96a06a76-ba2e-43fe-88e5-62b8e457fcb0">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="13e37d1e-6580-4c74-bdb3-285eb9e26612" testId="6899a90c-10db-524c-5610-69776f2eee73" testName="PreflightsLeaveNoActivityRecord" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5443024" startTime="2026-12-27T03:22:20.1038916+00:00" endTime="2026-12-27T03:22:20.6481940+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="13e37d1e-6580-4c74-bdb3-285eb9e26612">
+    <UnitTestResult executionId="592d70ec-a14d-4187-a078-0946e7d706d1" testId="049684e3-cbcc-352b-f44f-4c0aabdeed56" testName="UnknownHost421HasNoCors" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6414071" startTime="2026-12-27T04:33:11.1478259+00:00" endTime="2026-12-27T04:33:11.7892330+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="592d70ec-a14d-4187-a078-0946e7d706d1" />
+    <UnitTestResult executionId="ad583026-34ae-4b8c-89e1-0c585161d8e4" testId="7323108f-0581-bae3-5d0d-4a29418c7fff" testName="ForeignPreflightReturns204WithoutGrant" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6358339" startTime="2026-12-27T04:33:11.1477928+00:00" endTime="2026-12-27T04:33:11.7836267+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ad583026-34ae-4b8c-89e1-0c585161d8e4">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="12e941bc-a0a3-4571-b373-6fe5530e79d8" testId="7323108f-0581-bae3-5d0d-4a29418c7fff" testName="ForeignPreflightReturns204WithoutGrant" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5442446" startTime="2026-12-27T03:22:20.1039445+00:00" endTime="2026-12-27T03:22:20.6481891+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="12e941bc-a0a3-4571-b373-6fe5530e79d8">
+    <UnitTestResult executionId="5be7e72f-cd30-4791-ba64-ced4f2dffad5" testId="7dbdd91c-cd71-5c1b-4be4-9504b473f4fe" testName="LoopbackOriginGrantedWithVaryAndNoCredentials" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6357334" startTime="2026-12-27T04:33:11.1479054+00:00" endTime="2026-12-27T04:33:11.7836388+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5be7e72f-cd30-4791-ba64-ced4f2dffad5">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="bc6670c4-99c4-46d7-918b-021d1ef80e31" testId="7dbdd91c-cd71-5c1b-4be4-9504b473f4fe" testName="LoopbackOriginGrantedWithVaryAndNoCredentials" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5432546" startTime="2026-12-27T03:22:20.1049349+00:00" endTime="2026-12-27T03:22:20.6481895+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bc6670c4-99c4-46d7-918b-021d1ef80e31">
+    <UnitTestResult executionId="b115f277-4e17-4748-bb42-5c2ead729e10" testId="6899a90c-10db-524c-5610-69776f2eee73" testName="PreflightsLeaveNoActivityRecord" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6358441" startTime="2026-12-27T04:33:11.1478566+00:00" endTime="2026-12-27T04:33:11.7837007+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b115f277-4e17-4748-bb42-5c2ead729e10">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="82e76099-c499-4244-8b1a-99f2fa151784" testId="b35e818e-73be-ad04-09bd-f8c1d5adf68d" testName="NullOriginGetsNoGrant" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5442662" startTime="2026-12-27T03:22:20.1039151+00:00" endTime="2026-12-27T03:22:20.6481813+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="82e76099-c499-4244-8b1a-99f2fa151784">
+    <UnitTestResult executionId="2c5c3236-c7fa-47fc-81ce-30951c6486c7" testId="71a68442-3346-193a-5f6d-08729f6e3d5a" testName="PublicPreflightReturns204WithFallbackAndEchoedHeaders" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6528299" startTime="2026-12-27T04:33:11.1478701+00:00" endTime="2026-12-27T04:33:11.8007000+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2c5c3236-c7fa-47fc-81ce-30951c6486c7">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="f96d1e5c-684c-4f1a-892b-99f53f31f92f" testId="39e10ddf-bbc2-688c-e026-4f1392d2706f" testName="ProtectedPathsGetNoCorsAndNoPreflight" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5661009" startTime="2026-12-27T03:22:20.1049455+00:00" endTime="2026-12-27T03:22:20.6710464+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f96d1e5c-684c-4f1a-892b-99f53f31f92f">
-      <Output>
-        <StdOut>Shutting down gracefully...
-</StdOut>
-        <ErrorInfo>
-          <Message>AssertionException: Expected to be null, because /dashboard
-but found http://localhost:3000
-
-at Assert.That(Header(get, "access-control-allow-origin")).IsNull().Because("/dashboard")</Message>
-          <StackTrace>   at Ghcp.HostTests.CorsRouteTests.ProtectedPathsGetNoCorsAndNoPreflight(CancellationToken ct) in /_/tests/Ghcp.HostTests/CorsRouteTests.cs:line 141
-   at Ghcp.HostTests.CorsRouteTests.ProtectedPathsGetNoCorsAndNoPreflight(CancellationToken ct) in /_/tests/Ghcp.HostTests/CorsRouteTests.cs:line 145
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="1fb0d7de-d8b5-4913-84a4-401dd50751dc" testId="c18ab0ff-2ddd-5646-0a5b-ac9097ecbfa3" testName="DashboardOptionsNotPermissive" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5669926" startTime="2026-12-27T03:22:20.1040744+00:00" endTime="2026-12-27T03:22:20.6710670+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1fb0d7de-d8b5-4913-84a4-401dd50751dc">
+    <UnitTestResult executionId="d5b60824-bc91-4b69-b23d-23427dd3a685" testId="c18ab0ff-2ddd-5646-0a5b-ac9097ecbfa3" testName="DashboardOptionsNotPermissive" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6613204" startTime="2026-12-27T04:33:11.1492797+00:00" endTime="2026-12-27T04:33:11.8106001+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d5b60824-bc91-4b69-b23d-23427dd3a685">
       <Output>
         <StdOut>Shutting down gracefully...
 </StdOut>
@@ -66,61 +51,76 @@ at Assert.That(Header(get, "access-control-allow-origin")).IsNull().Because("/da
 but received 204
 
 at Assert.That((int)preflight.StatusCode).IsNotEqualTo(204)</Message>
-          <StackTrace>   at Ghcp.HostTests.CorsRouteTests.DashboardOptionsNotPermissive(CancellationToken ct) in /_/tests/Ghcp.HostTests/CorsRouteTests.cs:line 177
-   at Ghcp.HostTests.CorsRouteTests.DashboardOptionsNotPermissive(CancellationToken ct) in /_/tests/Ghcp.HostTests/CorsRouteTests.cs:line 183
+          <StackTrace>   at Ghcp.HostTests.CorsRouteTests.DashboardOptionsNotPermissive(CancellationToken ct) in Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\CorsRouteTests.cs:line 216
+   at Ghcp.HostTests.CorsRouteTests.DashboardOptionsNotPermissive(CancellationToken ct) in Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\CorsRouteTests.cs:line 222
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="49edada5-d75d-46c7-9559-8140b953a92a" testId="39e10ddf-bbc2-688c-e026-4f1392d2706f" testName="ProtectedPathsGetNoCorsAndNoPreflight" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6626751" startTime="2026-12-27T04:33:11.1479249+00:00" endTime="2026-12-27T04:33:11.8106000+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="49edada5-d75d-46c7-9559-8140b953a92a">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be null, because /dashboard
+but found http://localhost:3000
+
+at Assert.That(Header(get, "access-control-allow-origin")).IsNull().Because("/dashboard")</Message>
+          <StackTrace>   at Ghcp.HostTests.CorsRouteTests.ProtectedPathsGetNoCorsAndNoPreflight(CancellationToken ct) in Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\CorsRouteTests.cs:line 180
+   at Ghcp.HostTests.CorsRouteTests.ProtectedPathsGetNoCorsAndNoPreflight(CancellationToken ct) in Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\CorsRouteTests.cs:line 184
    --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
         </ErrorInfo>
       </Output>
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="UnknownHost421HasNoCors" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="049684e3-cbcc-352b-f44f-4c0aabdeed56">
-      <Execution id="c89a49f4-2791-4537-a248-c8785f18129b" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="UnknownHost421HasNoCors" />
-    </UnitTest>
-    <UnitTest name="PublicPreflightReturns204WithFallbackAndEchoedHeaders" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="71a68442-3346-193a-5f6d-08729f6e3d5a">
-      <Execution id="c60523ae-3f17-4f89-b87a-63c27eb59377" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="PublicPreflightReturns204WithFallbackAndEchoedHeaders" />
+    <UnitTest name="NullOriginGetsNoGrant" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b35e818e-73be-ad04-09bd-f8c1d5adf68d">
+      <Execution id="a00f9def-f8cb-49ac-ac2d-4f2a4f95d957" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="NullOriginGetsNoGrant" />
     </UnitTest>
     <UnitTest name="ForeignOriginGetsNoGrant" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3ba460cd-7eab-2e1e-f599-0f2043496dd5">
-      <Execution id="989d352b-e08f-4e99-8136-4e6bb3f3ca25" />
+      <Execution id="96a06a76-ba2e-43fe-88e5-62b8e457fcb0" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="ForeignOriginGetsNoGrant" />
     </UnitTest>
-    <UnitTest name="PreflightsLeaveNoActivityRecord" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="6899a90c-10db-524c-5610-69776f2eee73">
-      <Execution id="13e37d1e-6580-4c74-bdb3-285eb9e26612" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="PreflightsLeaveNoActivityRecord" />
+    <UnitTest name="UnknownHost421HasNoCors" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="049684e3-cbcc-352b-f44f-4c0aabdeed56">
+      <Execution id="592d70ec-a14d-4187-a078-0946e7d706d1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="UnknownHost421HasNoCors" />
     </UnitTest>
     <UnitTest name="ForeignPreflightReturns204WithoutGrant" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="7323108f-0581-bae3-5d0d-4a29418c7fff">
-      <Execution id="12e941bc-a0a3-4571-b373-6fe5530e79d8" />
+      <Execution id="ad583026-34ae-4b8c-89e1-0c585161d8e4" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="ForeignPreflightReturns204WithoutGrant" />
     </UnitTest>
     <UnitTest name="LoopbackOriginGrantedWithVaryAndNoCredentials" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="7dbdd91c-cd71-5c1b-4be4-9504b473f4fe">
-      <Execution id="bc6670c4-99c4-46d7-918b-021d1ef80e31" />
+      <Execution id="5be7e72f-cd30-4791-ba64-ced4f2dffad5" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="LoopbackOriginGrantedWithVaryAndNoCredentials" />
     </UnitTest>
-    <UnitTest name="NullOriginGetsNoGrant" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b35e818e-73be-ad04-09bd-f8c1d5adf68d">
-      <Execution id="82e76099-c499-4244-8b1a-99f2fa151784" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="NullOriginGetsNoGrant" />
+    <UnitTest name="PreflightsLeaveNoActivityRecord" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="6899a90c-10db-524c-5610-69776f2eee73">
+      <Execution id="b115f277-4e17-4748-bb42-5c2ead729e10" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="PreflightsLeaveNoActivityRecord" />
     </UnitTest>
-    <UnitTest name="ProtectedPathsGetNoCorsAndNoPreflight" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="39e10ddf-bbc2-688c-e026-4f1392d2706f">
-      <Execution id="f96d1e5c-684c-4f1a-892b-99f53f31f92f" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="ProtectedPathsGetNoCorsAndNoPreflight" />
+    <UnitTest name="PublicPreflightReturns204WithFallbackAndEchoedHeaders" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="71a68442-3346-193a-5f6d-08729f6e3d5a">
+      <Execution id="2c5c3236-c7fa-47fc-81ce-30951c6486c7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="PublicPreflightReturns204WithFallbackAndEchoedHeaders" />
     </UnitTest>
     <UnitTest name="DashboardOptionsNotPermissive" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="c18ab0ff-2ddd-5646-0a5b-ac9097ecbfa3">
-      <Execution id="1fb0d7de-d8b5-4913-84a4-401dd50751dc" />
+      <Execution id="d5b60824-bc91-4b69-b23d-23427dd3a685" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="DashboardOptionsNotPermissive" />
+    </UnitTest>
+    <UnitTest name="ProtectedPathsGetNoCorsAndNoPreflight" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="39e10ddf-bbc2-688c-e026-4f1392d2706f">
+      <Execution id="49edada5-d75d-46c7-9559-8140b953a92a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CorsRouteTests" name="ProtectedPathsGetNoCorsAndNoPreflight" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="049684e3-cbcc-352b-f44f-4c0aabdeed56" executionId="c89a49f4-2791-4537-a248-c8785f18129b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="71a68442-3346-193a-5f6d-08729f6e3d5a" executionId="c60523ae-3f17-4f89-b87a-63c27eb59377" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="3ba460cd-7eab-2e1e-f599-0f2043496dd5" executionId="989d352b-e08f-4e99-8136-4e6bb3f3ca25" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="6899a90c-10db-524c-5610-69776f2eee73" executionId="13e37d1e-6580-4c74-bdb3-285eb9e26612" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="7323108f-0581-bae3-5d0d-4a29418c7fff" executionId="12e941bc-a0a3-4571-b373-6fe5530e79d8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="7dbdd91c-cd71-5c1b-4be4-9504b473f4fe" executionId="bc6670c4-99c4-46d7-918b-021d1ef80e31" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="b35e818e-73be-ad04-09bd-f8c1d5adf68d" executionId="82e76099-c499-4244-8b1a-99f2fa151784" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="39e10ddf-bbc2-688c-e026-4f1392d2706f" executionId="f96d1e5c-684c-4f1a-892b-99f53f31f92f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="c18ab0ff-2ddd-5646-0a5b-ac9097ecbfa3" executionId="1fb0d7de-d8b5-4913-84a4-401dd50751dc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b35e818e-73be-ad04-09bd-f8c1d5adf68d" executionId="a00f9def-f8cb-49ac-ac2d-4f2a4f95d957" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3ba460cd-7eab-2e1e-f599-0f2043496dd5" executionId="96a06a76-ba2e-43fe-88e5-62b8e457fcb0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="049684e3-cbcc-352b-f44f-4c0aabdeed56" executionId="592d70ec-a14d-4187-a078-0946e7d706d1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7323108f-0581-bae3-5d0d-4a29418c7fff" executionId="ad583026-34ae-4b8c-89e1-0c585161d8e4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7dbdd91c-cd71-5c1b-4be4-9504b473f4fe" executionId="5be7e72f-cd30-4791-ba64-ced4f2dffad5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6899a90c-10db-524c-5610-69776f2eee73" executionId="b115f277-4e17-4748-bb42-5c2ead729e10" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="71a68442-3346-193a-5f6d-08729f6e3d5a" executionId="2c5c3236-c7fa-47fc-81ce-30951c6486c7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c18ab0ff-2ddd-5646-0a5b-ac9097ecbfa3" executionId="d5b60824-bc91-4b69-b23d-23427dd3a685" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="39e10ddf-bbc2-688c-e026-4f1392d2706f" executionId="49edada5-d75d-46c7-9559-8140b953a92a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -129,7 +129,7 @@ at Assert.That((int)preflight.StatusCode).IsNotEqualTo(204)</Message>
   <ResultSummary outcome="Failed">
     <Counters total="9" executed="9" passed="7" failed="2" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T03:22:20.7867544">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T04:33:11.9304957">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>

@@ -82,14 +82,23 @@ Every new class filter exits 8 on the base with a zero-test TRX (`Counters/@tota
 | `DashboardAccessGuardTests` | `Ghcp.HostTests` | 11 | 11 |
 | `DashboardMonitorRouteTests` | `Ghcp.HostTests` | 14 | 14 |
 
-Codec total 89, Host total 62 (151). All 17 mutation proofs are `caught` on commit
-`29c2c3213423ffc07cf66d2a2e22e6c0edcb18d3` with class-scoped red/green TRX logs; the four probes
-regenerate byte-identically (`check-generators.ts` reports `probes: 4`). Head verification:
-`dotnet build Ghcp.slnx -c Release` (0 warnings, 0 errors), `dotnet format Ghcp.slnx
---verify-no-changes --no-restore` (pass), targeted filters (151 pass), regression suites
-(`OracleProvenanceTests` 5, `CodecTestTimeoutPolicyTests` 1, `ErrorRouteTests` 33,
-`UpstreamRecoveryRouteTests` 77, `ResponsesResourcesTests` 61, `ChatParityTests` 46,
-`UpstreamFailureTests` 10, `HostTestTimeoutPolicyTests` 1, `CrossWireReachOffTests` 3), evidence-guard and the harness guard
-set (0 findings), and after review fixes plus merge of `origin/main` (`0b475503`) `dotnet fsi build.fsx smoke --json artifacts/smoke.json` (`ok: true`, 58
-checks, the three `Goal 0016a ...` checks `pass`, win-x64).
+Codec total 89, Host total 62 (151). All 17 mutation proofs are `caught`: o01-o11 and
+o13-o17 on commit `29c2c3213423ffc07cf66d2a2e22e6c0edcb18d3`, and o12 refreshed on commit
+`2c21d5468fc438e95021f6ea3a22b04cbae66add` after the origin-form CORS fix, each with
+class-scoped red/green TRX logs; the four probes regenerate byte-identically (`check-generators.ts`
+reports `probes: 4`). Head verification on commit `2c21d546`: `dotnet build Ghcp.slnx -c Release`
+(0 warnings, 0 errors), `dotnet format Ghcp.slnx --verify-no-changes --no-restore` (pass), targeted
+filters (151 pass), regression suites (`OracleProvenanceTests` 5, `CodecTestTimeoutPolicyTests` 1,
+`ErrorRouteTests` 33, `UpstreamRecoveryRouteTests` 77, `ResponsesResourcesTests` 61,
+`ChatParityTests` 46, `UpstreamFailureTests` 10, `HostTestTimeoutPolicyTests` 1,
+`CrossWireReachOffTests` 3), full `gate --group tests` `test` check PASS
+(`codec: 6150 tests, 0 failed`; `host: 1215 tests, 0 failed`; 0 egress violations), `smoke` PASS
+(58 checks, the three `Goal 0016a ...` checks `pass`), `test-egress` PASS (30 cases), and
+`deprecated-field-guard-captures` PASS (601 test + 3 smoke capture files). Local `test --aot` ran
+JIT 6150 (6149 passed, 1 skipped, 0 failed) and AOT 6150 (6149 passed, 1 skipped, 0 failed); the
+gate `test-aot` check remains local-only red because the non-elevated Windows skip
+`NativeDirectoryOwnedByAnotherSidIsRefusedNeverAdopted` is `NotExecuted` in TRX (CI win-x64 runs
+elevated). Evidence-guard and the harness guard set (0 findings) pass after review fixes and merge
+of `origin/main` (`0b475503`); `dotnet fsi build.fsx smoke --json artifacts/smoke.json` is
+`ok: true`, 58 checks, three 0016a checks `pass` (win-x64).
 The S1 before/after macro benchmark (3 × 10,000 requests, 1,000 warmup, concurrency 1, win-x64; before `2f22c9a2`, after `9432c913`, clean checkouts) is stored under `bench/`: p50 404.05 → 416.10 us (+12.05 us, threshold 40.41), p99 617.70 → 638.70 us (+21.00 us, threshold 61.77), `compare: no regression`.
