@@ -22,7 +22,7 @@ module SmokeModelRouting =
                 document.RootElement.GetProperty("model").GetString() |> Some)
 
     let run (root: string) (ghcpExecutable: string) (mockExecutable: string) (results: ResizeArray<SmokeCase>) : unit =
-        let scenario name config path request expectedPath expectedModel =
+        let scenario name config path (request: string) expectedPath expectedModel =
             recordCase results name (fun () ->
                 let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-0011a-")
 
