@@ -5,7 +5,7 @@ using Ghcp.Kernel.Wire;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
-public sealed class GhcpRuntimeOptions
+public sealed partial class GhcpRuntimeOptions
 {
     public const string DefaultHost = "127.0.0.1";
 
@@ -24,6 +24,9 @@ public sealed class GhcpRuntimeOptions
     public const int DefaultUpstreamTimeoutSeconds = 1800;
 
     public const int DefaultIdleTimeoutSeconds = 120;
+
+    private static readonly IReadOnlyDictionary<string, string> EmptyEfforts =
+        new Dictionary<string, string>(StringComparer.Ordinal);
 
     public string Host { get; init; } = DefaultHost;
 
@@ -78,6 +81,21 @@ public sealed class GhcpRuntimeOptions
     public bool ResponsesChatCompletionsFallback { get; init; }
 
     public bool CrossWireReach { get; init; } = true;
+
+    public bool AcceptToolReference { get; init; }
+
+    public IReadOnlyDictionary<string, string> ModelReasoningEfforts { get; init; } = EmptyEfforts;
+
+    public bool ResponsesApiAutoCompactInput { get; init; }
+
+    public bool ResponsesApiAutoContextManagement { get; init; }
+
+    public IReadOnlyList<string> ResponsesApiContextManagementModels { get; init; } = Array.Empty<string>();
+
+    public IReadOnlyList<ResponsesApiParameterFilter> ResponsesApiParameterFilters { get; init; } =
+        Array.Empty<ResponsesApiParameterFilter>();
+
+    public bool ResponsesApiParameterFiltersReplaceDefault { get; init; }
 
     public long UpstreamQueueConcurrency { get; init; } = DefaultUpstreamQueueConcurrency;
 

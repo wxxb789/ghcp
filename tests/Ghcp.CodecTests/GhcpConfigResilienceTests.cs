@@ -93,12 +93,12 @@ public sealed class GhcpConfigResilienceTests
     public async Task PendingKeysAreListedOnceWithTheirGoals(CancellationToken ct)
     {
         GhcpConfigFile file = (await ReadAsync(
-            """{"modelRewrites":[],"upstreamQueueConcurrency":1,"responsesApiAutoCompactInput":true}""")).File;
+            """{"responsesOfficialEmulator":true,"upstreamQueueConcurrency":1}""")).File;
 
         IReadOnlyList<string> pending = GhcpConfigKeyRegistry.DescribePendingKeys(file);
 
         await Assert.That(pending.Count).IsEqualTo(1);
-        await Assert.That(pending[0]).IsEqualTo("responsesApiAutoCompactInput (0011b)");
+        await Assert.That(pending[0]).IsEqualTo("responsesOfficialEmulator (0015)");
     }
 
     [Test]

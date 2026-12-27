@@ -184,7 +184,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `UpstreamAdmission` | `UpstreamRecovery` (cooldown scope and local errors) |
 | `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile: `CopilotRequestContext`, `SubagentMarker`, `InitiatorResolution`), `Kernel/JsonRewrite` |
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
-| `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
+| `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite`, `ModelRoutingPolicy` (`ModelGlob` for 0011b configured parameter filters) |
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
 | `ModelRoutingPolicy` (0011a) | `GhcpConfiguration` (`ModelRewrite` rules), `ModelCatalog`, `ModelResolution` (resolver + result); `ModelGlob` is reused by 0011b's configured parameter filters (`CopilotResponsesWire -> ModelRoutingPolicy`) |
 | `Hosting` | all slices for the endpoint map, the unknown-route fallback, the first-pipeline hostname-selection middleware, the process-wide `AccountRuntimeTable`/`AccountRuntimeAccessor`, the per-target dispatcher/rate-limiter factories passed to `AccountRouting`'s routed startup composition, and (0016a) correlation -> activity -> CORS pipeline ordering, the monitor handlers/`DashboardBehaviorInput`/`DashboardQuotaCache` wiring, `AccountRegistryAccessor`, and `AccountRegistryFactory` attachment for routed/migrated starts |

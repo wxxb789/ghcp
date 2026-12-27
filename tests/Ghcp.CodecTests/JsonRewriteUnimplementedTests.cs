@@ -117,7 +117,8 @@ public sealed class JsonRewriteUnimplementedTests
         foreach (JsonPatchPredicate predicate in Enum.GetValues<JsonPatchPredicate>())
         {
             await Assert.That(JsonRewritePredicates.IsFactsMarked(predicate))
-                .IsEqualTo(predicate == JsonPatchPredicate.ResponsesMarkerString)
+                .IsEqualTo(predicate is JsonPatchPredicate.ResponsesMarkerString
+                    or JsonPatchPredicate.ResponsesBeforeLatestCompaction)
                 .Because(predicate.ToString());
         }
 

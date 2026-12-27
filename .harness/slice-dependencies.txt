@@ -86,6 +86,7 @@ StartCommand -> AccountRegistry
 StartCommand -> GitHubEnterpriseDomain
 AuthCommand -> GitHubEnterpriseDomain
 CheckUsageCommand -> GitHubEnterpriseDomain
+CopilotResponsesWire -> ModelRoutingPolicy
 RequestConsoleLog -> RequestActivity
 RequestConsoleLog -> UpstreamRecovery
 ResponsesResources -> RequestActivity

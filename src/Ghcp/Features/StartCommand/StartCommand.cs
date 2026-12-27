@@ -444,7 +444,7 @@ public static partial class StartCommand
         Uri gitHubApiBaseUrl = legacyResolved?.GitHubApiBaseUrl ?? options.GitHubApiBaseUrl.Value;
         string accountType = legacyResolved?.AccountType ?? options.AccountType.Value;
         string? gheDomain = legacyResolved?.GheDomain;
-        var resolved = new GhcpRuntimeOptions
+        var resolved = new GhcpRuntimeOptions(options.File)
         {
             Host = options.Host.Value,
             Port = listenPort,

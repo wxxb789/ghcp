@@ -56,6 +56,7 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(DashboardAccountApiTests),
         typeof(DashboardAccountStartTests),
         typeof(ModelRoutingPolicyParityTests),
+        typeof(RequestPolicyParityTests),
     ];
 
     internal static bool MustInjectTimeProvider(string sourcePath) =>
