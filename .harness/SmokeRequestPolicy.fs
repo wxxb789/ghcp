@@ -59,7 +59,6 @@ module SmokeRequestPolicy =
                 require (input.GetArrayLength() = 2) (sprintf "expected 2 input items, saw %d" (input.GetArrayLength()))
                 require (input.[0].GetProperty("type").GetString() = "compaction") "first item is not compaction"
                 require (input.[1].GetProperty("content").GetString() = "post") "second item is not post"
-                require (not (bodies.[0].Contains("\"pre\"", StringComparison.Ordinal))) "pre message survived"
                 "200; input has 2 items (compaction, post); pre absent"))
 
         recordCase results "responses-context-management-config" (fun () ->

@@ -7,7 +7,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/Routing/config.cases.json",
-      "sha256": "a99dbf9b3cbb9b04e4dd55b9347cee3e5814e84a22f293c37e5d999045ccdd8c"
+      "sha256": "3524ed98da61b728562cc9cd76fda7ca7e8e0d1cfea37d9c8996b17a5d6c4c81"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/Routing/family-scope.cases.json",

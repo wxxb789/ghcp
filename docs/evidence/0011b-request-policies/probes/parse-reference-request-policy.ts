@@ -16,16 +16,27 @@ const pinnedCommit = 'ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f'
 const require = createRequire(join(existsSync(join(proxy, 'package.json')) ? proxy : root, 'package.json'))
 const ts = (await import(pathToFileURL(require.resolve('typescript')).href)) as typeof TypeScript
 
-const pinnedFiles: Record<string, string> = {
-  'src/transform/parameter-filter.ts': 'e7f23588099ef28c85f3826a4acddfd050d2c383fd33057f0591ed8eb71c6b7f',
-  'src/transform/context-management.ts': 'e1151d70b04941b0840590e126be71427f0fa21a2d2d661d9519d343b42c5313',
-  'src/transform/responses-input.ts': 'b3afa813a9f31471277004f0392a07bfbe3a0e7cf188d85afa3c5cb8263761df',
-  'src/transform/responses-upstream.ts': 'fc42ea92965b05a8466b3feef1f0dd35cbb91dd56355502baa9cf356dfdced00',
-  'src/translator/responses/anthropic-to-responses.ts': 'b42efbb464c7405c4ff05b6978d18799deaa3824322b7faf642d3fc64f16cb60',
-  'src/state/config-store.ts': '0920e68f17427a862580b2ce0ba2e099899bbb2b817ab8a4c5cf5a59a6c709f0',
-  'src/ingest/validation/anthropic-messages.ts': 'b9971abd7dae7496c358068a5e74734fb50f3aaf39a3d038fb8a01068a01e313',
-  'src/routes/messages/count-tokens-handler.ts': '153505dbb4336f77b21e37470108c612b0b164d7b47eb1f9c28c148a79531dd1',
-}
+const pinnedPaths = [
+  'src/transform/parameter-filter.ts',
+  'src/transform/context-management.ts',
+  'src/transform/responses-input.ts',
+  'src/transform/responses-upstream.ts',
+  'src/translator/responses/anthropic-to-responses.ts',
+  'src/state/config-store.ts',
+  'src/ingest/validation/anthropic-messages.ts',
+  'src/routes/messages/count-tokens-handler.ts',
+]
+const pinnedHashes = [
+  'e7f23588099ef28c85f3826a4acddfd050d2c383fd33057f0591ed8eb71c6b7f',
+  'e1151d70b04941b0840590e126be71427f0fa21a2d2d661d9519d343b42c5313',
+  'b3afa813a9f31471277004f0392a07bfbe3a0e7cf188d85afa3c5cb8263761df',
+  'fc42ea92965b05a8466b3feef1f0dd35cbb91dd56355502baa9cf356dfdced00',
+  'b42efbb464c7405c4ff05b6978d18799deaa3824322b7faf642d3fc64f16cb60',
+  '0920e68f17427a862580b2ce0ba2e099899bbb2b817ab8a4c5cf5a59a6c709f0',
+  'b9971abd7dae7496c358068a5e74734fb50f3aaf39a3d038fb8a01068a01e313',
+  '153505dbb4336f77b21e37470108c612b0b164d7b47eb1f9c28c148a79531dd1',
+]
+const pinnedFiles = Object.fromEntries(pinnedPaths.map((path, index) => [path, pinnedHashes[index]!]))
 
 const git = (...args: string[]) => {
   const result = Bun.spawnSync(['git', '-C', proxy, ...args])

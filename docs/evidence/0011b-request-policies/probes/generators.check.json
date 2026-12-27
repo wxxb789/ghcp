@@ -64,7 +64,7 @@
     },
     {
       "path": "docs/evidence/0011b-request-policies/probes/parse-reference-request-policy.ts",
-      "sha256": "9bce3013a963a76ced53cd0ce4b86a415257bc356babc1a6dbb0c6b33579678c",
+      "sha256": "be89abb6ec78e1c9a07b91758bf311469ef90d8bef049ce84a8635fb52baf93f",
       "imports": [
         "node:crypto",
         "node:fs",
@@ -81,6 +81,7 @@
         "Map",
         "Number",
         "Object.entries",
+        "Object.fromEntries",
         "Set",
         "bytes.toString",
         "callName",
@@ -114,6 +115,7 @@
         "phaseStrings.includes",
         "phaseStrings.join",
         "pinned.push",
+        "pinnedPaths.map",
         "readFileSync",
         "reasoningConfigCalls.includes",
         "require.resolve",
