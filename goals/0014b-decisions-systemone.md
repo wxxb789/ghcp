@@ -3,18 +3,23 @@
 Status: Ready (2026-12-27, contract lane r2; second contract split from former 0014 under the 12 h
 ceiling with no waiver: 0014a ~10.75 h, 0014b ~11.75 h; combined ~22.5 h, band 21-24 h)
 
-Prerequisite: **0012 merged** (`28eb2963`, PR #22), **0013a merged** (`66f342b1`, PR #38), **0013b merged**
-(`039b0e2f`, PR #41) and **0016a merged** (`0016a-observability-dashboard-api`; the Ready contract is on
-`main` `462beb2c` at `docs/design.md:191`, its implementation is still pending). 0016a owns
+Prerequisite: merged **0012** (`28eb2963`, PR #22), **0013a** (`66f342b1`, PR #38) and **0013b**
+(`039b0e2f`, PR #41), plus **0016a merged (required; Ready contract at `docs/design.md:191`, not yet
+implemented on `462beb2c`)** and **0014a merged (required; this goal consumes 0014a's shared pieces
+unchanged)**. 0016a owns
 `RequestActivityAccessor`/`RequestActivityRecorder`, the endpoint classifier entries for `/decisions` and
-`/systemone`, and the shared upstream diagnostic capture. Implementation starts only after 0016a lands.
-This goal is the second of two contracts split from former 0014; [0014a](0014a-embeddings-images.md)
-(Embeddings + images) is independent and may merge separately. The new `RequestLimits` and bounded
-`RequestBufferLease` overload are owned by 0014a; if 0014b starts first, those two files/overloads are
-included in 0014b (same pinned contract, no behavior difference), otherwise 0014b consumes them unchanged.
+`/systemone`, and the shared upstream diagnostic capture. Implementation starts only after 0016a and 0014a
+land. This goal is the second of the two contracts split from former 0014; ordering is binding
+**0014a -> 0014b**. From 0014a's merged result this goal consumes unchanged: `RequestLimits` and the
+bounded `RequestBufferLease` overload, the global Kestrel JSON cap and `413` mapping, the public
+success-diagnostic helper, `UpstreamDispatcher` body content-type support, the shared delta ids
+`auxiliary-json-safety`, `auxiliary-content-type` and `auxiliary-response-bytes`, and the mock
+catalog/model scaffolding and smoke helpers. It adds no fallback copies of those pieces.
 
 **Split and ordering.** Split the former 0014 (2026-12-27, no waiver; combined recost ~22.5 h > 12 h) at the
-wire seam described in [0014a](0014a-embeddings-images.md). 0014b owns: `Kernel/Decisions/` (public
+wire seam described in [0014a](0014a-embeddings-images.md). Ordering is binding: **0014a merges first**,
+then 0014b starts from 0014a's merged result and consumes its shared pieces unchanged (no parallel/free
+ordering; 0014b is costed at 11.75 h with zero shared-plumbing work). 0014b owns: `Kernel/Decisions/` (public
 `DecisionQuestionSet`/typed decision IR + `IDecisionInboundAdapter`/`IDecisionOutboundWire`),
 `Decisions`, `SystemOne`, `CopilotDecisionsWire`, `CopilotSystemOneWire`, the 4 decision adapters, strict
 request validation, native placeholder handling, Decisions → System One request/response translation, the
@@ -41,25 +46,29 @@ public Decisions response. Public `/systemone` accepts the System One keyed shap
 `/v1/systemone` on the model, forwards the body with the resolved model, and validates the upstream response.
 Validation is strict (unknown fields are 400, never silently dropped; lossy translation is rejected before
 dispatch with a `translation_error` code), upstream errors are normalized with bounded message/details and
-mapped paths, and request activity records metadata only. None of these surfaces exists on `main`; without
-them clients cannot use Decisions models.
+mapped paths, and request activity records metadata only. None of these surfaces exists before 0014b;
+without them clients cannot use Decisions models.
 
-## Starting point (verified on `main` `462beb2c`, 2026-12-27)
+## Starting point (post-0016a+0014a merge-base; anchors verified against `main` `462beb2c` plus the Ready
+0016a/0014a contracts on 2026-12-27; re-verify every line anchor on the actual merge-base at implementation
+start)
 
 - **No decisions slices/routes or IR.** `src/Ghcp/Features/` has no `Decisions`, `SystemOne`,
   `CopilotDecisionsWire` or `CopilotSystemOneWire`; `src/Ghcp/Kernel/` has no `Decisions/`.
   `docs/design/slice-map.md:94,115,131` and `docs/design/canonical-ir.md:35` already reserve those names
-  (`DecisionQuestionSet`, "2 + 2 adapters"). `GhcpEndpointMap.Map` (`GhcpEndpointMap.cs:3-23`) has no
+  (`DecisionQuestionSet`, "2 + 2 adapters"). `GhcpEndpointMap.Map` (`GhcpEndpointMap.cs:15-27`) has no
   `/decisions` or `/systemone`; `GhcpApplication` DI (`:79-145`) registers neither handler.
-- **Reusable foundations.** `ModelCatalog.SupportsEndpoint` (`ModelCatalog.cs:102-107`),
+- **Reusable foundations.** `ModelCatalog.SupportsEndpoint` (`ModelCatalog.cs:119-123`),
   `ModelCatalog.GetModelsAsync` (`:48-100`), `ModelResolver.Resolve` exact/dash-dot (`ModelResolver.cs:24-56`),
   `UpstreamDispatcher` admission/retry/timeout/exchange lease (0012), `ProxyError`/`ProxyErrorMapping`/
   `OpenAiErrorEncoder`, `JsonRewriteParser` (duplicate-key/invalid-UTF-8 rejection, AST nodes), and
-  `RequestBufferLease` are present. `UpstreamFailureException` captures only `retry-after`,
-  `x-github-request-id`, `x-request-id`, `x-ratelimit-*` and copies them on errors (`:85-150`), but there is
-  no public success diagnostic helper; the pipeline has a private one (`GenerativePipelineRunner.cs:690-718`).
-- **Observability absent until 0016a.** `RequestActivity` and its accessor/recorder are a merged contract
-  (0016a), not code on `462beb2c`; the endpoint classifier already lists `/decisions` and `/systemone`.
+  `RequestBufferLease` are present. After 0016a, `UpstreamFailureException` captures and copies the
+  post-0016a diagnostic set `retry-after`, `x-github-request-id`, `x-ratelimit-*` with **no `x-request-id`**
+  (`UpstreamFailureException.cs:80-94,131-150`; `RequestCorrelationMiddleware` owns response `x-request-id`);
+  the public success-diagnostic helper is the one 0014a added to `UpstreamFailureException`, consumed
+  unchanged (the pipeline's private copy remains at `GenerativePipelineRunner.cs:690-718`).
+- **Observability after 0016a.** On the merge-base, `RequestActivity` and its accessor/recorder exist
+  (0016a Required prerequisite) and the endpoint classifier lists `/decisions` and `/systemone`.
 - **M365 gate absent.** `M365Target`/`M365TargetGate` are specified by the still-Provisional 0019b goal and
   are not in `src/`. Former 0014's "refused on M365 targets" condition cannot be implemented or tested in
   0014b; it is owned by 0019b's path allowlist (which must refuse `/decisions` and `/systemone`). 0014b adds
@@ -74,13 +83,13 @@ them clients cannot use Decisions models.
 |---|---|---|
 | `src/ingest/validation/decisions.ts:7-278`; `src/ingest/validation/shared.ts:17-52,204-226` | Decisions request is strict at top level and on nested objects: `model` string 1..1,048,576; `input` string ≤10,485,760 or array ≤131,072 of union items: message (`type:"message"` optional, role user/developer/system/assistant, content string ≤10,485,760 or array ≤16,384 parts, `phase` commentary/final_answer/nullable optional), `function_call` (arguments ≤1,048,576, call_id 1..64, name regex `^[\w.-]+$` 1..128, id optional nullable ≤1,048,576, namespace regex `^[\w-]+$` 1..64 nullable optional, status in_progress/completed/incomplete nullable optional), `function_call_output` (output string ≤10MB or array ≤16,384 parts input_text/input_image, call_id, id, status), `custom_tool_call` (input ≤1MB, call_id, name regex `^[\w-]+$` 1..64, id, namespace, status), `custom_tool_call_output` (output, call_id, id, status); parts strict: `input_text` text ≤10MB + `prompt_cache_breakpoint` strict `{mode?: "explicit"}` nullable optional; `input_image` image_url 1..1,073,741,824, detail low/high/auto/original nullable optional + breakpoint; `input_json` data plain object or array of plain objects, ≤256 KiB compact UTF-8, ≤32 container levels, ≤10,000 values; `output_text` text ≤10MB; `refusal` refusal ≤10MB; questions 1..400 of strict predicate (`instructions` string ≤1,048,576 or nonempty array ≤16,384 of input_text/input_image/input_json, optional `name` ≤1,048,576), choice (`choices` 2..255 of strict `{value: string ≤1,048,576 \| boolean, description? ≤1,048,576}`), score (`levels` 2..10 of strict `{label ≤1,048,576, description? ≤1,048,576}`); `safety_identifier` ≤128 nullable optional; `prompt_cache_key` ≤64 nullable optional; `prompt_cache_options` strict `{mode?: implicit\|explicit nullable, ttl?: "30m"}` nullable optional. Failure: `400 Invalid request payload`, type `invalid_request_error`, param context `openai.decisions` for `/decisions` requests (validation here), details capped 200 with Zod path/message/code/expected | `DecisionsRequestValidator` + `Kernel/Decisions/` records; `Fixtures/Decisions/validation.json` |
 | `src/ingest/validation/systemone.ts:7-96`; `src/ingest/validation/shared.ts` | System One request is a strict plain object: `model` string 1..1,048,576; `state` string/array/plain object bounded by ≤10,000 values, ≤32 container levels, strings ≤10,485,760, finite numbers only; `questions` plain object with 1..255 keys (arbitrary key names preserved); each question strict discriminated on `type`: `noul` with optional `instructions` ≤1,048,576 and optional nullable criteria strict `{true?: string, false?: string}`; `choice` with optional instructions and required criteria plain object, ≥1 entries, every value string or null; `score` with optional instructions and required criteria array of strings min 1. Failure: `400 Invalid request payload` param `systemone` (Zod messages; e.g. non-object root `Expected a plain JSON object`) | `SystemOneRequestValidator`; `Fixtures/SystemOne/validation.json` |
-| `src/translator/decisions/policy.ts:1-160` | Translation policy runs only for the System One path of `/decisions`, after model admission and before any inference call. `400` type `translation_error`, code=`kind`, exact messages: >255 questions `unsupported_decisions_question_count` (`System One models accept at most 255 questions.`); non-null `safety_identifier` `unsupported_decisions_safety_identifier`; non-null `prompt_cache_key` `unsupported_decisions_prompt_cache_key`; non-null `prompt_cache_options` `unsupported_decisions_prompt_cache_options`; non-message input item `unsupported_decisions_tool_item`; `input_image` in message/instructions `unsupported_decisions_image`; `prompt_cache_breakpoint != null` on `input_text` `unsupported_decisions_prompt_cache_breakpoint`; `input_json` on non-user role `unsupported_decisions_json_role`; assistant `refusal` `unsupported_decisions_assistant_refusal`; assistant non-`output_text` `unsupported_decisions_assistant_content`; non-assistant `output_text`/`refusal` `unsupported_decisions_message_content`; non-null message `phase` `unsupported_decisions_message_phase`; duplicate typed choice values (`<typeof>:<String(value)>`) `invalid_decisions_choice` (`Duplicate choice values are not supported.`). Images in assistant/output parts fall under assistant content / message content codes as in reference `assertPartSupported` order | `CopilotSystemOneWire/DecisionRequestPolicy`; policy table tests in `DecisionsRequestTranslationTests` |
-| `src/translator/decisions/mapping.ts:49-239` | Request mapping: question key `q0..q{n-1}` and choice key `c0..c{len-1}` (synthetic even for arbitrary/`__proto__` strings); choice criteria label = boolean `"true"`/`"false"` or `JSON.stringify(string)`, optional `description` appends `": " + description`; score criteria = label or `"label: description"`; instructions string kept, array parts join with `"\n\n"`, `input_text` contributes `text`, `input_json` contributes compact `JSON.stringify(data)`; state: string kept; message array maps each message `{role, content}` where string content is kept and each part becomes `{type:"input_text", text}` or `{type:"input_json", data}` (exact type preserved for `output_text` on assistant); upstream `{model, state, questions}` | `CopilotSystemOneWire/DecisionRequestMap`; `DecisionsRequestTranslationTests` |
+| `src/translator/decisions/policy.ts:1-158` | Translation policy runs only for the System One path of `/decisions`, after model admission and before any inference call. `400` type `translation_error`, code=`kind`, exact messages: >255 questions `unsupported_decisions_question_count` (`System One models accept at most 255 questions.`); non-null `safety_identifier` `unsupported_decisions_safety_identifier`; non-null `prompt_cache_key` `unsupported_decisions_prompt_cache_key`; non-null `prompt_cache_options` `unsupported_decisions_prompt_cache_options`; non-message input item `unsupported_decisions_tool_item`; `input_image` in message/instructions `unsupported_decisions_image`; `prompt_cache_breakpoint != null` on `input_text` `unsupported_decisions_prompt_cache_breakpoint`; `input_json` on non-user role `unsupported_decisions_json_role`; assistant `refusal` `unsupported_decisions_assistant_refusal`; assistant non-`output_text` `unsupported_decisions_assistant_content`; non-assistant `output_text`/`refusal` `unsupported_decisions_message_content`; non-null message `phase` `unsupported_decisions_message_phase`; duplicate typed choice values (`<typeof>:<String(value)>`) `invalid_decisions_choice` (`Duplicate choice values are not supported.`). Images in assistant/output parts fall under assistant content / message content codes as in reference `assertPartSupported` order | `CopilotSystemOneWire/DecisionRequestPolicy`; policy table tests in `DecisionsRequestTranslationTests` |
+| `src/translator/decisions/mapping.ts:49-203` | Request mapping: question key `q0..q{n-1}` and choice key `c0..c{len-1}` (synthetic even for arbitrary/`__proto__` strings); choice criteria label = boolean `"true"`/`"false"` or `JSON.stringify(string)`, optional `description` appends `": " + description`; score criteria = label or `"label: description"`; instructions string kept, array parts join with `"\n\n"`, `input_text` contributes `text`, `input_json` contributes compact `JSON.stringify(data)`; state: string kept; message array maps each message `{role, content}` where string content is kept and each part becomes `{type:"input_text", text}` or `{type:"input_json", data}` (exact type preserved for `output_text` on assistant); upstream `{model, state, questions}` | `CopilotSystemOneWire/DecisionRequestMap`; `DecisionsRequestTranslationTests` |
 | `src/translator/decisions/native.ts:33-99`; `src/routes/decisions/handler.ts` | Native path: resolve model, load catalog when absent, exact/dash-dot; native if model advertises `/v1/decisions`; request is public payload with `model = resolved.id` and question names kept when nonempty and unique, otherwise a placeholder `q{index}` prefixed with `_` until unique among kept names and assigned placeholders; placeholder → original name (or null when omitted). Response validation: `model` nonempty string, `usage` non-negative integer input/output tokens, `answers` array length = question count, each answer object has `type` in predicate/choice/score/refusal and optional nullable string `name`; failure `502` type `translation_error` code `invalid_upstream_decisions_response` (`Upstream decisions response has an invalid shape.` for shape; malformed JSON `Upstream decisions response was not valid JSON.`). Restore placeholder names on answers in order; unknown fields inside/outside answers preserved; no placeholders returns upstream body unchanged | `CopilotDecisionsWire/NativeDecisionPlaceholders`, `NativeDecisionResponseValidator`; `DecisionsHandler` |
-| `src/translator/decisions/systemone-to-openai.ts:1-245` | Response mapping: validate upstream shape (model nonempty; answers object; usage input/output non-negative integers, optional cached/cache_write/reasoning non-negative; loose answer/usage/response objects) then require answer keys exactly question keys; answers in question order: predicate maps `noul` → `{type:"predicate", name, probability:noul}`; choice requires `type:"choice"`, probabilities keys exactly mapped choice keys, selected key maps to original value → `{type:"choice", name, choice: original, confidence, probabilities:[{value, probability}]}` in choice order; score requires `type:"score"`, probabilities keys `"0".."n-1"` exactly → `{type:"score", name, score, confidence, probabilities:[{value:index, label, probability}]}`; `refusal` → `{type:"refusal", name}`; wrong answer type or probability mismatch → `502 translation_error` `invalid_upstream_decisions_response` with exact reference messages; usage → `{input_tokens, input_tokens_details:{cached_tokens:cached??0, cache_write_tokens:cache_write??0}, output_tokens, output_tokens_details:{reasoning_tokens:reasoning??0}, total_tokens: input+output}`; response `{answers, model: upstream model, usage}` (unknown translated fields are dropped as the reference constructs the object) | `CopilotSystemOneWire/DecisionResponseMap` + `DecisionResponseValidator`; `DecisionsResponseTranslationTests` |
-| `src/translator/decisions/errors.ts:1-370` | Upstream error normalizer (System One path of `/decisions` and `/systemone`): read error body up to 64,000 chars, oversize → fallback message; message bounded to 500 chars with `…` suffix, blank/whitespace falls back; `type` by status: 401 `authentication_error`, 403 `permission_error`, 404 `not_found_error`, 408 `timeout_error`, 429 `rate_limit_error`, 529 `overloaded_error`, ≥500 `server_error`, else `invalid_request_error`; structured `error.message`, `error.param` mapped (safe token `^[\w.:-]{1,64}$`; `state`→`input`; `questions.qN`→`questions[N]`; `criteria.cN`→`.choices[N]`; numeric criteria→`.levels[N]`; unmappable dropped; native paths allow only `questions.*`/`state.*` up to 20 segments); `error.code` kept only if safe token; string `detail`: strip `invalid TypeSafe request: ` → `invalid decisions request: `, map `question "qN"` to public `questions[N]` and param; array `detail`: first 20 items mapped to `{path, message, code?}` (path `questions[N]...`, fallback `body`; non-safe code omitted), param first non-body path, code `upstream_validation_error`; object `detail.message` bounded; response error body `{error:{message,type,param?,code?,details?}}`; copy only `retry-after` (no other diagnostics) | `CopilotSystemOneWire/DecisionErrorNormalizer`; `DecisionsErrorNormalizationTests`; `DecisionsHandler`/`SystemOneHandler` |
+| `src/translator/decisions/systemone-to-openai.ts:1-230` | Response mapping: validate upstream shape (model nonempty; answers object; usage input/output non-negative integers, optional cached/cache_write/reasoning non-negative; loose answer/usage/response objects) then require answer keys exactly question keys; answers in question order: predicate maps `noul` → `{type:"predicate", name, probability:noul}`; choice requires `type:"choice"`, probabilities keys exactly mapped choice keys, selected key maps to original value → `{type:"choice", name, choice: original, confidence, probabilities:[{value, probability}]}` in choice order; score requires `type:"score"`, probabilities keys `"0".."n-1"` exactly → `{type:"score", name, score, confidence, probabilities:[{value:index, label, probability}]}`; `refusal` → `{type:"refusal", name}`; wrong answer type or probability mismatch → `502 translation_error` `invalid_upstream_decisions_response` with exact reference messages; usage → `{input_tokens, input_tokens_details:{cached_tokens:cached??0, cache_write_tokens:cache_write??0}, output_tokens, output_tokens_details:{reasoning_tokens:reasoning??0}, total_tokens: input+output}`; response `{answers, model: upstream model, usage}` (unknown translated fields are dropped as the reference constructs the object) | `CopilotSystemOneWire/DecisionResponseMap` + `DecisionResponseValidator`; `DecisionsResponseTranslationTests` |
+| `src/translator/decisions/errors.ts:1-338` | Upstream error normalizer (System One path of `/decisions` and `/systemone`): read error body up to 64,000 chars, oversize → fallback message; message bounded to 500 chars with `…` suffix, blank/whitespace falls back; `type` by status: 401 `authentication_error`, 403 `permission_error`, 404 `not_found_error`, 408 `timeout_error`, 429 `rate_limit_error`, 529 `overloaded_error`, ≥500 `server_error`, else `invalid_request_error`; structured `error.message`, `error.param` mapped (safe token `^[\w.:-]{1,64}$`; `state`→`input`; `questions.qN`→`questions[N]`; `criteria.cN`→`.choices[N]`; numeric criteria→`.levels[N]`; unmappable dropped; native paths allow only `questions.*`/`state.*` up to 20 segments); `error.code` kept only if safe token; string `detail`: strip `invalid TypeSafe request: ` → `invalid decisions request: `, map `question "qN"` to public `questions[N]` and param; array `detail`: first 20 items mapped to `{path, message, code?}` (path `questions[N]...`, fallback `body`; non-safe code omitted), param first non-body path, code `upstream_validation_error`; object `detail.message` bounded; response error body `{error:{message,type,param?,code?,details?}}`; copy only `retry-after` (no other diagnostics) | `CopilotSystemOneWire/DecisionErrorNormalizer`; `DecisionsErrorNormalizationTests`; `DecisionsHandler`/`SystemOneHandler` |
 | `src/routes/decisions/handler.ts`; `src/routes/decisions/route.ts`; `src/clients/copilot-client.ts:358-419` | Routes root+v1 for `/decisions` and `/systemone`; JSON body; body cap 32 MiB; request guard after syntax parse before schema; errors `OpenAiErrorEncoder`/shared mapping; `/decisions` loads catalog when no models (`!modelCache.getModels()`), resolves model, missing resolved → `400 "The selected model could not be resolved."` param `model`; native when `/v1/decisions` advertised, else if `/v1/systemone` not advertised → `400 "The selected model does not support the decisions endpoint."` param `model`; native upstream path `/v1/decisions`, retry `Capacity` (`client.ts:404-419`), default error `Failed to create decisions response`, shared upstream error path (`throwUpstreamError`, diagnostics copied); translated path upstream `/v1/systemone`, retry `Capacity`, default error `Failed to create System One response`, normalized errors. `/systemone` loads catalog when `data.length` empty, resolves, requires `/v1/systemone` else `400 "The selected model does not support the systemone endpoint."` param `model`; sends `{...payload, model: resolved.id}` preserving other raw tokens; upstream path `/v1/systemone`, retry `Capacity`, default error `Failed to create System One response`, normalized errors; validates response (see next row) and echoes upstream model. Responses are JSON only (no SSE) | `DecisionsEndpoint`, `DecisionsHandler`, `DecisionModelAdmission`, `SystemOneEndpoint`, `SystemOneHandler`; `Fixtures/Decisions/route`, `Fixtures/SystemOne/route` |
-| `src/routes/systemone/response.ts:1-70` | System One public response validation: strict shape `model` nonempty string, `usage` `{input_tokens, output_tokens}` non-negative integers, `answers` plain object; answer keys exactly question keys; each answer plain object with: `noul` `{type:"noul", noul: probability}`; `choice` `{type:"choice", choice:string, confidence: probability, probabilities: plain object of probabilities}`; `score` `{type:"score", score: finite, confidence: probability, legend: plain object, probabilities: plain object of probabilities}`; `box` `{type:"box", box:{top,bottom,left,right finite, top<=bottom && left<=right}, confidence: probability\|null}`; `refusal` `{type:"refusal"}`; probability 0..1 inclusive; invalid → `502 translation_error` code `invalid_upstream_systemone_response` (`Upstream System One response has an invalid shape.`, missing/extra answers, invalid answer; malformed JSON `Upstream System One response was not valid JSON.`); returns upstream raw shape preserving unknown fields raw | `SystemOneResponseValidator` + `SystemOneResponseWriter`; `SystemOneResponseTests`, `SystemOneRouteTests` |
+| `src/routes/systemone/response.ts:1-46` | System One public response validation: strict shape `model` nonempty string, `usage` `{input_tokens, output_tokens}` non-negative integers, `answers` plain object; answer keys exactly question keys; each answer plain object with: `noul` `{type:"noul", noul: probability}`; `choice` `{type:"choice", choice:string, confidence: probability, probabilities: plain object of probabilities}`; `score` `{type:"score", score: finite, confidence: probability, legend: plain object, probabilities: plain object of probabilities}`; `box` `{type:"box", box:{top,bottom,left,right finite, top<=bottom && left<=right}, confidence: probability\|null}`; `refusal` `{type:"refusal"}`; probability 0..1 inclusive; invalid → `502 translation_error` code `invalid_upstream_systemone_response` (`Upstream System One response has an invalid shape.`, missing/extra answers, invalid answer; malformed JSON `Upstream System One response was not valid JSON.`); returns upstream raw shape preserving unknown fields raw | `SystemOneResponseValidator` + `SystemOneResponseWriter`; `SystemOneResponseTests`, `SystemOneRouteTests` |
 | `src/routes/images/route.ts:14-70` pattern; `src/lib/error` | JSON syntax safety for `/decisions` and `/systemone`: malformed/empty/duplicate-key/invalid-UTF-8 body → exact `400 {"error":{"message":"Bad Request","type":"invalid_request_error"}}` (delta `auxiliary-json-safety`); missing/non-JSON content type → validation `invalid_type` with context `openai.decisions`/`systemone` (delta `auxiliary-content-type`) | `DecisionsEndpoint`/handler + `SystemOneEndpoint`/handler startup order |
 | `src/routes/decisions/handler.ts:38-42`; `src/routes/systemone/handler.ts:27-39` | Request activity metadata: requested model, resolution mapping (dash/dot only; `modelRewrites` is 0011 and out of scope), completion/error/abort state, effects; no bodies, prompts, tokens, answers or headers; non-generative endpoints omit `path` tier per 0016a | 0016a `RequestActivityRecorder` wiring in both handlers |
 
@@ -113,8 +122,9 @@ Files: `DecisionsEndpoint.cs` (`POST /decisions`, `/v1/decisions`), `DecisionsHa
 `DecisionsInboundAdapter.cs`, `DecisionsRequestValidator.cs`, `DecisionsResponseWriter.cs`,
 `DecisionModelAdmission.cs`.
 
-- Order: enforce 32 MiB body cap (`RequestBufferLease` bounded overload; declared `Content-Length` early
-  check); JSON syntax parse (reject malformed/empty/duplicate/invalid-UTF-8 → exact `Bad Request` 400);
+- Order: consume 0014a's global Kestrel 32 MiB cap, `413` mapping and bounded `RequestBufferLease`
+  overload (declared `Content-Length` early check); JSON syntax parse (reject malformed/empty/duplicate/
+  invalid-UTF-8 → exact `Bad Request` 400);
   `IRequestGuard`; validate strict request (reference-exact `Invalid request payload` param
   `openai.decisions`, details capped 200); record requested model; load catalog if absent; resolve
   exact/dash-dot; unresolved → `400 "The selected model could not be resolved."` param `model`; native
@@ -127,9 +137,11 @@ Files: `DecisionsEndpoint.cs` (`POST /decisions`, `/v1/decisions`), `DecisionsHa
   `translation_error` code `invalid_upstream_decisions_response`, message `Upstream decisions response was
   not valid JSON.`); validate shape/answers length/types; restore placeholder names in answers; preserve
   upstream model, usage, answer order, unknown fields and untouched raw lexemes (delta
-  `auxiliary-response-bytes` for model/fields not rewritten); write `application/json` with diagnostics
-  copied. Non-2xx: shared upstream failure path (`UpstreamFailureException`/`ProxyErrorMapping`, reference
-  `Failed to create decisions response` fallback, diagnostic headers copied, 429/529 types per 0012/0006).
+  `auxiliary-response-bytes` for model/fields not rewritten); write `application/json` with the post-0016a
+  diagnostics copied (`retry-after`, `x-github-request-id`, `x-ratelimit-*`; no `x-request-id`; client
+  `x-request-id` stays the `RequestCorrelation` id, never upstream `mock-correlation-0001`). Non-2xx: shared
+  upstream failure path (`UpstreamFailureException`/`ProxyErrorMapping`, reference `Failed to create
+  decisions response` fallback, same diagnostic set copied, 429/529 types per 0012/0006).
 - Translated path: run policy (after admission, before inference; all codes/messages/order as reference
   table) then map request; validation/policy failures are `400 translation_error` code=`kind` before any
   upstream call. Upstream `/v1/systemone`, retry `Capacity`, `EffectiveModel = resolved.id`, default
@@ -138,8 +150,8 @@ Files: `DecisionsEndpoint.cs` (`POST /decisions`, `/v1/decisions`), `DecisionsHa
   not valid JSON.`; upstream non-2xx → `DecisionErrorNormalizer` with current mapping questions (body
   bounded, type by status, params mapped including choice/level paths, details capped 20, evidence/unknown
   fields dropped, retry-after only); 2xx shape/answer validation + mapping per reference (exact messages,
-  order, choice typed values, score indices/labels, usage defaults/total); write JSON with diagnostics copied
-  from 2xx.
+  order, choice typed values, score indices/labels, usage defaults/total); write JSON with post-0016a
+  diagnostics copied from 2xx (no `x-request-id`).
 - Activity metadata, client abort (cancel dispatch, 0016a aborted state, no response bytes), timeout (`504`
   from shared mapping) and guard (429 no upstream) per 0016a/0012. `DecisionsResponseWriter` serializes
   response with reference key order and preserves raw unknown tokens where required.
@@ -150,7 +162,7 @@ Files: `SystemOneEndpoint.cs` (`POST /systemone`, `/v1/systemone`), `SystemOneHa
 `SystemOneInboundAdapter.cs`, `SystemOneRequestValidator.cs`, `SystemOneResponseValidator.cs`,
 `SystemOneResponseWriter.cs`.
 
-- Order: 32 MiB cap; JSON syntax (same exact `Bad Request` 400 for malformed/empty/duplicate/invalid-UTF-8
+- Order: consume 0014a's 32 MiB cap and bounded lease overload; JSON syntax (same exact `Bad Request` 400 for malformed/empty/duplicate/invalid-UTF-8
   — delta `auxiliary-json-safety`; JSON-only content-type validation `invalid_type` context `systemone` —
   delta `auxiliary-content-type`); `IRequestGuard`; strict schema validation (reference-exact
   `Invalid request payload` param `systemone`, plain-object root message, bounded values/depth, 1..255
@@ -170,7 +182,8 @@ Files: `SystemOneEndpoint.cs` (`POST /systemone`, `/v1/systemone`), `SystemOneHa
   reference messages/types per reference map row); on success write the validated upstream JSON bytes
   unchanged (the upstream already received the resolved model and the reference echoes its response
   `model`; no response model rewrite), preserving unknown fields and raw lexemes, copy content type and
-  diagnostics. Non-2xx: `DecisionErrorNormalizer` with native path mapper (state/questions paths only,
+  post-0016a diagnostics (`retry-after`, `x-github-request-id`, `x-ratelimit-*`, no `x-request-id`).
+  Non-2xx: `DecisionErrorNormalizer` with native path mapper (state/questions paths only,
   safe tokens, details capped 20, body 64k, message 500, type by status, retry-after only); malformed
   upstream error body → fallback `Failed to create System One response` with typed status. Timeout →
   `504 timeout_error`; client abort cancels and records aborted; guard 429 without upstream.
@@ -201,8 +214,11 @@ native path mapper, retry-after only). It consumes `Kernel/Decisions/` types onl
 
 - JSON routes use the same body cap 32 MiB, syntax safety, guard order, 0006 error envelope, timeout 504
   mapping, admission/recovery/retry `Capacity`, diagnostics rules and 0016a activity as 0014a Scope A.
-  Success 2xx copies diagnostic headers; decisions native errors copy diagnostics via shared failure;
-  normalized System One errors carry only `retry-after`.
+  Body cap, `413`, bounded lease and public success-diagnostic helper are 0014a's merged pieces consumed
+  unchanged. Success 2xx copies the post-0016a diagnostic set (`retry-after`, `x-github-request-id`,
+  `x-ratelimit-*`; no `x-request-id`); decisions native errors copy that set via shared failure; normalized
+  System One errors carry only `retry-after`. Client `x-request-id` equals the `RequestCorrelation` id,
+  never upstream `mock-correlation-0001`.
 - Decision model admission (`Decisions/DecisionModelAdmission.cs`) is pure/injectable and owns catalog
   load when needed, resolve, native preference, `/v1/systemone` fallback, messages and params; handlers do
   not duplicate checks.
@@ -225,6 +241,12 @@ native path mapper, retry-after only). It consumes `Kernel/Decisions/` types onl
   `tests/Ghcp.CodecTests/Fixtures/Decisions/` and `Fixtures/SystemOne/`.
 - `docs/evidence/0014b-decisions-systemone/count-thresholds.json` exact rows below;
   `smoke-expected.json` lists the final two smoke names.
+- Default mock `ModelsBody` 8-id list (`OperatorRoutesTests.cs:174-185`, `.harness/SmokeSupport.fs:296-305`)
+  is unchanged. Decision Host tests pass a per-test catalog through `HostFixture modelsBody` or
+  `MockControlState.SetModelsBody`; `smoke-decisions-native` and `smoke-systemone` set
+  `POST /__mock/control {"modelsBody":"<catalog JSON string>"}` before the request and restore
+  `{"modelsBody":null}` in `finally`. Mock routes/constants go in new `MockEndpointMap.Decisions.cs`; the
+  only edit to `MockEndpointMap.cs` is one call line in `Map`, keeping it <= 800 lines.
 
 ### H. Tests (R-COUNTS, exact)
 
@@ -233,7 +255,7 @@ All classes carry `[Timeout(10_000)]`; no sleeps; no new fixture root overlaps a
 
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
-| `DecisionsValidationTests` | `Ghcp.CodecTests` | 28 | 20 fixture rows via `RequestCaseMatchesReference` from `Fixtures/Decisions/validation.json` (minimal string/array input, parts, tool items, message phases, choices/levels boundaries, input_json limits, nullable prompt cache options, missing/extra fields) + 8 named: `UnknownFieldRejected`, `InputJsonDepthRejected`, `ChoiceQuestionNeedsTwoChoices`, `QuestionCountAbove400Rejected`, `PromptCacheOptionsStrictRejected`, `SafetyIdentifierTooLongRejected`, `DuplicateKeysRejected`, `NonObjectRootRejected` |
+| `DecisionsValidationTests` | `Ghcp.CodecTests` | 28 | 20 fixture rows via `RequestCaseMatchesReference` from `Fixtures/Decisions/validation.json`: (1) minimal request accepted; (2) empty input/name/instructions accepted; (3) empty questions rejected; (4) 400 questions accepted; (5) choice 255 accepted; (6) choice 256 rejected; (7) choice 1 rejected; (8) score 10 levels accepted; (9) score 11 levels rejected; (10) score 1 level rejected; (11) stream field rejected; (12) nested unknown question field rejected; (13) box question rejected; (14) empty model rejected; (15) optional public fields accepted; (16) legal input_json evidence accepted; (17) input_json 10,001 values rejected; (18) input_json own `__proto__` accepted; (19) message parts/roles/phases accepted; (20) function_call, function_call_output and custom_tool items accepted + 8 named: `UnknownFieldRejected`, `InputJsonDepthRejected`, `ChoiceQuestionNeedsTwoChoices`, `QuestionCountAbove400Rejected`, `PromptCacheOptionsStrictRejected`, `SafetyIdentifierTooLongRejected`, `DuplicateKeysRejected`, `NonObjectRootRejected` |
 | `DecisionsNativeTests` | `Ghcp.CodecTests` | 20 | placeholder/restore cases: `PlaceholderMissingNameAssignedQuestionIndex`, `PlaceholderEmptyNameAssigned`, `PlaceholderDuplicateNameAssignedUnique`, `PlaceholderCollisionPrefixesUnderscoreUntilUnique`, `PlaceholderNamesKeptUnchanged`, `PlaceholderRestoredInAnswers`, `OmittedNameRestoresNull`, `NativeResponsePreservesUnknownFieldsRaw`, `NativeResponseMissingAnswerRejected`, `NativeResponseExtraAnswerRejected`, `NativeResponseInvalidAnswerTypeRejected`, `NativeResponseMissingModelRejected`, `NativeResponseEmptyAnswersRejected`, `NativeResponseUsageInvalidRejected`, `NativeRequestRewritesModelOnly`, `NativeRequestPreservesPublicFields`, `NativeAnswerOrderPreserved`, `NativeRefusalAnswerRestored`, `NativeAnswerWithoutNameUntouched`, `NativeResponseMalformedJsonIs502` |
 | `DecisionsRequestTranslationTests` | `Ghcp.CodecTests` | 16 | `InstructionsStringPreserved`, `InstructionPartsJoinWithBlankLine`, `JsonInstructionPartsSerializedCompact`, `StateAndMessagesTranslated`, `QuestionKeysFollowPublicIndex`, `PredicateMapsToNoul`, `ChoiceCriteriaQuotesStringsAndKeepsBooleans`, `ChoiceCriteriaAppendsDescription`, `ChoiceKeysSyntheticAndOrdered`, `ScoreCriteriaAndLabelsMapping`, `DuplicateChoiceValuesRejected`, `ImageEvidenceRejected`, `AssistantRefusalAndAssistantContentRejected`, `RolePhaseAndJsonPolicyRejected`, `ToolItemAndQuestionLimitRejected`, `UnsupportedTopLevelSafetyCacheRejected` |
 | `DecisionsResponseTranslationTests` | `Ghcp.CodecTests` | 16 | `PredicateAnswerMapsProbability`, `ChoiceAnswerMapsValueAndOrderedProbabilities`, `ChoiceProbabilitiesMismatchRejected`, `ChoiceSelectedUnknownRejected`, `ScoreAnswerMapsValuesAndLabels`, `ScoreProbabilitiesMismatchRejected`, `RefusalAnswerMapsName`, `WrongAnswerTypeRejected`, `MissingAnswerRejected`, `ExtraAnswerRejected`, `AnswerOrderFollowsQuestions`, `UsageDetailsDefaultZeros`, `UsageDetailsFromUpstream`, `UsageTotalIsInputPlusOutput`, `UpstreamInvalidJsonOrShapeReturns502`, `UnknownTranslatedFieldsDroppedLikeReference` |
@@ -246,17 +268,23 @@ All classes carry `[Timeout(10_000)]`; no sleeps; no new fixture root overlaps a
 | `DecisionsThresholdsTests` | `Ghcp.CodecTests` | 1 | committed thresholds equal parsed oracle entry for entry |
 | `DecisionsMutationPlanTests` | `Ghcp.CodecTests` | 1 | mutation plan ids unique, all caught, red+green logs exist (early return only while plan absent) |
 | `DecisionsProvenanceTests` | `Ghcp.CodecTests` | 1 | fixtures claimed once with sha256; probe manifests pin goal/evidence/commit/clean/closure/parser inputs; two 0014b smoke names pass in smoke artifact (asserted last) |
-| `DecisionsMatrixCoverageTests` | `Ghcp.CodecTests` | 1 | parity rows `POST /decisions`, `POST /systemone` tagged `0014b`; new delta ids registered; canonical-ir section 2 names 2+2 adapters via `DecisionQuestionSet`; class/fixture-root uniqueness |
+| `DecisionsMatrixCoverageTests` | `Ghcp.CodecTests` | 1 | parity rows `POST /decisions`, `POST /systemone` tagged `0014b`; shared delta ids `auxiliary-json-safety`, `auxiliary-content-type`, `auxiliary-response-bytes` exist once (registered by 0014a) and `diagnostic-headers` covers decisions; canonical-ir section 2 names 2+2 adapters via `DecisionQuestionSet`; class/fixture-root uniqueness |
 | `DecisionsRouteTests` | `Ghcp.HostTests` | 18 | `NativeModelForwardsBodyWithPlaceholders`, `NativePlaceholderNamesRestored`, `SystemOneModelTranslatesAndMapsResponse`, `UnsupportedEndpointMessage`, `ValidationErrorContextAndDetails`, `PolicyErrorCodeOnSystemOneOnly`, `NativeModelSkipsSystemOnePolicy`, `UpstreamStructuredAndValidationErrorsNormalized`, `UpstreamErrorRetryAfterOnly`, `UpstreamInvalidJsonReturns502`, `UpstreamInvalidResponseReturns502`, `SuccessCopiesDiagnosticHeaders`, `CapacityRetryReplays`, `TimeoutReturns504`, `ClientAbortReleasesUpstream`, `RateLimitReturns429WithoutUpstream`, `RequestActivityRecordsModelAndEffects`, `BodyCapRejectsOver32Mb` |
 | `SystemOneRouteTests` | `Ghcp.HostTests` | 16 | `DirectRequestForwardsModelRewritten`, `CatalogLoadsWhenEmpty`, `EndpointNotAdvertisedMessage`, `ValidationStrictUnknownRejected`, `StateAndQuestionsForwardedVerbatim`, `ResponseValidatedAndModelEchoed`, `ResponseUnknownFieldsPreservedRaw`, `InvalidBoxResponseReturns502`, `MissingAnswersReturns502`, `UpstreamErrorNormalizedNoEvidence`, `RetryAfterOnlyOnError`, `SuccessDiagnosticsCopied`, `TimeoutReturns504`, `RateLimitReturns429WithoutUpstream`, `RequestActivityRecordsSystemOne`, `BodyCapRejectsOver32Mb` |
 
 Sums: Codec 28+20+16+16+16+12+6+7+1+1+1+1+1+1 = **127**; Host 18+16 = **34**; 0014b **161**.
 Case display names are literal. Parameterized fixture oracle display names are recorded from TRX and not
-cited in mutation proofs.
+cited in mutation proofs. The success-diagnostic cases
+`DecisionsRouteTests.SuccessCopiesDiagnosticHeaders` and `SystemOneRouteTests.SuccessDiagnosticsCopied`
+assert the client `x-request-id` equals the `RequestCorrelation` id (never the mock upstream
+`mock-correlation-0001`) while copying `retry-after`, `x-github-request-id` and `x-ratelimit-*` (no
+upstream `x-request-id`).
 
 ## Done when
 
-- **Base-red proof on `main` `462beb2c`** (artifacts under `artifacts/0014b/base/`): run each new Host class
+- **Base-red proof on the post-0016a+0014a merge-base** (record its 40-hex SHA in
+  `artifacts/0014b/base/commit.txt`; artifacts under `artifacts/0014b/base/`; re-verify anchors and
+  commands at implementation start): run each new Host class
   filter (`DecisionsRouteTests`, `SystemOneRouteTests`) and each new Codec class filter on base; every
   filter exits 8 with zero tests and `@total = 0` (e.g. `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj
   -c Release --no-restore -- --treenode-filter "/*/*/DecisionsRouteTests/*" --output detailed --report-trx
@@ -266,9 +294,10 @@ cited in mutation proofs.
   passes; all 14 Codec + 2 Host class filters meet the exact `docs/evidence/0014b-decisions-systemone/count-thresholds.json`
   thresholds; `build.fsx smoke` reports both smoke names `pass`; `build.fsx self-test` existing cases stay
   green (no harness module changes beyond smoke/CI registration).
-- **R-COUNTS capture.** Add the CI step after the last existing capture step (0013b at activation; after
-  0014a's step if 0014a is already merged, else immediately after whichever capture step is last on the
-  branch): name `Capture Goal 0014b filtered test counts`, env `GHCP_CI_CODE_COMMIT:
+- **R-COUNTS capture.** Add the CI step after the last capture step on the implementation merge-base (the
+  merge-base includes 0014a's capture step; currently 0013b is at `.github/workflows/ci.yml:203-206` on
+  `462beb2c`, re-verify the line at implementation start): name
+  `Capture Goal 0014b filtered test counts`, env `GHCP_CI_CODE_COMMIT:
   ${{ github.event.pull_request.head.sha || github.sha }}`, run
   `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0014b --thresholds docs/evidence/0014b-decisions-systemone/count-thresholds.json`.
   The activation PR does not touch `ci.yml`; the implementation PR adds exactly one step and records it in
@@ -311,16 +340,19 @@ cited in mutation proofs.
 - **Smoke checks (2):** extend `.harness/Smoke.fs` with `smoke-decisions-native` (mock `/v1/decisions`
   returns a native answer; client `/v1/decisions` gets restored name/model/answer, status 200) and
   `smoke-systemone` (mock `/v1/systemone` echoes validated answers; client `/v1/systemone` gets 200 and
-  model rewritten). New file `.harness/SmokeDecisions.fs` (or split per goal; F# only), loaded at
+  model rewritten; both set/restore `modelsBody` through `/__mock/control` per Scope G). New file
+  `.harness/SmokeDecisions.fs` (or split per goal; F# only), loaded at
   `.harness/All.fsx:74` and compiled in `.harness/Ghcp.Harness.fsproj:83-88`; mock endpoints under
-  `tools/Ghcp.MockUpstream/` (`MockEndpointMap.Decisions.cs`, `MockEndpointMap.cs` constants/routes,
-  `MockControlState.cs` scripted decisions/systemone responses).
+  `tools/Ghcp.MockUpstream/` (`MockEndpointMap.Decisions.cs` holding all new constants/routes, one call
+  line in `MockEndpointMap.cs` keeping it <= 800 lines, `MockControlState.cs` scripted
+  decisions/systemone responses).
 - **Design-doc edits (implementation PR).**
   - `docs/design.md`: 0014b cell first word `Done` with PR number; activation PR already splits rows.
-  - `docs/design/parity-matrix.md`: rows `POST /decisions`, `POST /systemone` tagged `0014b`; add deltas
-    `auxiliary-json-safety` (shared with 0014a; register once), `auxiliary-content-type` (shared),
-    `auxiliary-response-bytes`, `diagnostic-headers` extension for decisions/systemone success and native
-    error, `401/403/404/408/429/529/5xx` normalized System One error type note; status parity table:
+  - `docs/design/parity-matrix.md`: rows `POST /decisions`, `POST /systemone` tagged `0014b`; consume the
+    delta ids `auxiliary-json-safety`, `auxiliary-content-type` and `auxiliary-response-bytes` registered
+    by 0014a unchanged (no duplicate registration), extend `diagnostic-headers` for decisions/systemone
+    success and native error (post-0016a set, no `x-request-id`), add the
+    `401/403/404/408/429/529/5xx` normalized System One error type note; status parity table:
     missing/extra model 400, policy/validation 400 `translation_error`, unresolved 400, unsupported
     endpoint 400, upstream 502 `translation_error` invalid responses, normalized errors status/type map.
   - `docs/design/canonical-ir.md`: section 2 Decisions row stays "4 via `DecisionQuestionSet`"; add the
@@ -339,7 +371,8 @@ cited in mutation proofs.
     are not added to the Roslyn `adapter-count` rule (that rule pins the 3+3 conversation adapters; the
     decision adapter count is pinned by `DecisionsAdapterCountTests`); document this explicitly.
   - `docs/design/security.md`: M365 target gates paragraph stays 0019b-owned; add `/decisions` and
-    `/systemone` to the 32 MiB JSON cap list and note no prompt/body/token logging for decision metadata.
+    `/systemone` to the 32 MiB JSON cap list (note the global cap is 33,554,432 raised by 0014a from
+    Kestrel's 30,000,000 default) and note no prompt/body/token logging for decision metadata.
   - `docs/design/aot-and-dependencies.md`: no new package; note BCL-only JSON/multipart and no Math.random/
     Date.now in probes (pin names).
   - `docs/design/harness-and-ci.md`: add the 0014b capture step and two smoke names to the goal list
@@ -348,12 +381,13 @@ cited in mutation proofs.
     status row and goal-table cell first word `Done`. No frozen 0008/0009/0010a/0010b/0012/0013a/0013b/0016a
     goal/evidence edits.
 - **Section H pins (existing files the implementation edits).**
-  - `src/Ghcp/Hosting/GhcpEndpointMap.cs:3-23` — map `DecisionsEndpoint`, `SystemOneEndpoint`.
+  - `src/Ghcp/Hosting/GhcpEndpointMap.cs:15-27` — map `DecisionsEndpoint`, `SystemOneEndpoint`.
   - `src/Ghcp/Hosting/GhcpApplication.cs:79-145` — register `DecisionsHandler`, `SystemOneHandler`,
     `DecisionsInboundAdapter`, `SystemOneInboundAdapter`, `CopilotDecisionsAdapter`,
-    `CopilotSystemOneAdapter`, admission; consume 0014a `RequestLimits`/bounded lease if present.
-  - `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:702-706` (0014a change) and
-    `UpstreamFailureException.cs:85-150` success diagnostic helper — consume, no duplicate helper.
+    `CopilotSystemOneAdapter`, admission; consume 0014a `RequestLimits`/bounded lease/413 mapping.
+  - `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:705-710` (0014a change) and
+    `UpstreamFailureException.cs:80-94,131-150` success diagnostic helper — consume unchanged, no duplicate
+    helper (post-0016a set, no `x-request-id`).
   - `src/Ghcp/Features/ModelCatalog/ModelCatalog.cs` — no edit expected (use `GetModelsAsync`,
     `SupportsEndpoint`); `ModelResolver.cs` — no edit (exact/dash-dot only); if a signature changes, pin
     the diff in the PR.
@@ -361,23 +395,27 @@ cited in mutation proofs.
     lines, `docs/design/canonical-ir.md:35,57`, `docs/design/slice-map.md:94,115,131`,
     `.harness/slice-dependencies.txt`, `docs/design/security.md:182-198`, `docs/design/aot-and-dependencies.md`,
     `docs/design/harness-and-ci.md:120-142`, `.harness/evidence-frozen.txt` (implementation only).
-  - `.github/workflows/ci.yml:203-206` (insert capture step after the last existing capture step).
+  - `.github/workflows/ci.yml:203-206` (insert capture step after the last capture step on the merge-base;
+    0014a's step is already present because order is binding).
   - `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs:19-46` — add all 14 new Codec classes.
   - `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:8-45` — add `DecisionsRouteTests`, `SystemOneRouteTests`.
-  - `tools/Ghcp.MockUpstream/MockEndpointMap.cs:17-39,85-105`, new `MockEndpointMap.Decisions.cs`,
-    `MockControlState.cs` — mock `/v1/decisions` and `/v1/systemone` scripted JSON/status/headers/error bodies;
+  - `tools/Ghcp.MockUpstream/MockEndpointMap.cs` (only one added call line in `Map`, keeping it <= 800
+    lines; 796 on `462beb2c`), new `MockEndpointMap.Decisions.cs` holding all new constants/routes,
+    `MockControlState.cs` — mock `/v1/decisions` and `/v1/systemone` scripted JSON/status/headers/error
+    bodies. Default `ModelsBody` 8-id list unchanged: per-test catalogs via `HostFixture modelsBody` /
+    `MockControlState.SetModelsBody`; smokes set/restore `modelsBody` through `/__mock/control`.
+    `OperatorRoutesTests.cs:174-185` and `.harness/SmokeSupport.fs:296-305` stay untouched.
     `tests/Ghcp.HostTests/HostFixture.cs` needs no change (script control drives these endpoints).
   - `.harness/Smoke.fs:695-697`, new `.harness/SmokeDecisions.fs`, `.harness/All.fsx:74`,
     `.harness/Ghcp.Harness.fsproj:83-88` — two smoke checks.
-  - `NamingGuard.fs`: no edit if all new fixture roots mirror new slice names
-    (`Fixtures/Decisions`, `Fixtures/SystemOne`) and every new class ends in `Tests`; new top-level names
-    are unique. If a fixture root must be cross-slice, pin the NamingGuard entry explicitly.
-  - `tests/Ghcp.CodecTests/DeltaIds.cs` and `DeltaRegistryTests.cs` only for the new delta ids;
-    `OracleProvenanceTests.cs` needs no edit; existing fixture roots untouched.
+  - `NamingGuard.fs`: no edit; all new fixture roots mirror slice names (`Fixtures/Decisions`,
+    `Fixtures/SystemOne`) and every new class ends in `Tests`; new top-level names are unique.
+  - `tests/Ghcp.CodecTests/DeltaIds.cs` and `DeltaRegistryTests.cs` need no edit for shared `auxiliary-*`
+    ids (0014a registered them); `OracleProvenanceTests.cs` needs no edit; existing fixture roots untouched.
 
 ### J. M365 and dependency notes
 
-- **M365 refusal is 0019b's.** On `main` there is no M365 target runtime, so `/decisions` and `/systemone`
+- **M365 refusal is 0019b's.** On the implementation merge-base there is no M365 target runtime, so `/decisions` and `/systemone`
   behave as target-agnostic routes using the selected target's bearer/base (0013a/0013b). When 0019b's
   `M365TargetGate` lands, its path allowlist must refuse these paths (as former 0014's "refused on M365
   targets" intended); 0014b adds no dead check and does not test M365 refusal. Record this ownership in
@@ -405,7 +443,8 @@ mutations (11.75 h); 0014a 119 cases + 14 mutations (~10.75 h).
 | D. Shared route behavior in Host tests (18 decisions cases incl. retry/timeout/abort/activity/caps, mock scripted endpoints), fixtures/oracles (Bun probes, manifests), parse scripts, R-COUNTS/mutation-plan/provenance/matrix tests, 18 mutation runs red+green, base-red, 2 smoke checks, CI step, design docs | 3.5 h |
 | **Total** | **11.75 h** (band 10.5-12 h) |
 
-Skew analysis: the risk is schema/error-text exactness (Zod-shaped details, normalized error messages/paths,
+Skew analysis: 0014b starts from 0014a's merged result, so shared body-cap/diagnostic/mock/delta plumbing is
+not costed here; the risk is schema/error-text exactness (Zod-shaped details, normalized error messages/paths,
 translation error codes) and raw-token preservation; the 5 h decisions block is sized from 0010b/0013b's
 per-case cost (~0.07-0.09 h/case) plus 18 mutation runs. Headroom under 12 h is ~0.25 h, tight; if the
 implementation overshoots, the clean further split is `Decisions native` (~5 h) vs `Decisions translated +
@@ -423,3 +462,8 @@ rather than silently thinning cases. Combined series 22.5 h; no owner waiver is 
   model admission (native preference, `/v1/systemone` fallback), 4 adapters via
   `DecisionQuestionSet`, `RequestActivity` prerequisite (0016a contract only on `462beb2c`), and explicit
   ownership of M365 refusal (0019b) and `modelRewrites` (0011).
+- 2026-12-27 (review r1 fixes): made ordering binding 0014a -> 0014b (all shared pieces consumed unchanged;
+  no fallback copies); post-0016a diagnostic set without `x-request-id` plus success correlation-id
+  assertion; per-test catalogs and `MockEndpointMap` partials staying <= 800 lines; base-red on the
+  post-0016a+0014a merge-base; enumerated the 20 validation rows; reference ranges and line anchors
+  corrected.

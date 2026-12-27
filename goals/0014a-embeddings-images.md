@@ -3,23 +3,24 @@
 Status: Ready (2026-12-27, contract lane r2; first contract split from former 0014 under the 12 h
 ceiling with no waiver: 0014a ~10.75 h, 0014b ~11.75 h; combined ~22.5 h, band 21-24 h)
 
-Prerequisite: **0012 merged** (`28eb2963`, PR #22), **0013a merged** (`66f342b1`, PR #38), **0013b merged**
-(`039b0e2f`, PR #41) and **0016a merged** (`0016a-observability-dashboard-api`; the Ready contract is on
-`main` `462beb2c` at `docs/design.md:191`, its implementation is still pending). 0016a owns
+Prerequisite: merged **0012** (`28eb2963`, PR #22), **0013a** (`66f342b1`, PR #38) and **0013b**
+(`039b0e2f`, PR #41), plus **0016a merged (required; Ready contract at `docs/design.md:191`, not yet
+implemented on `462beb2c`)**. 0016a owns
 `RequestActivityAccessor`/`RequestActivityRecorder`, the endpoint classifier entries for `/embeddings`,
 `/images/generations` and `/images/edits`, and the shared `UpstreamFailureException` diagnostic behavior this
-goal instruments. Implementation starts only after 0016a lands. This goal is the first of two contracts split
-from former 0014; [0014b](0014b-decisions-systemone.md) (Decisions + System One) depends on neither half and
-may merge separately.
+goal instruments. Implementation starts only after 0016a lands. This goal is the first of the two contracts
+split from former 0014; [0014b](0014b-decisions-systemone.md) (Decisions + System One) merges after 0014a
+and consumes 0014a's shared pieces unchanged.
 
 **Split and ordering.** Split the former 0014 (2026-12-27, no waiver; combined recost ~22.5 h > 12 h) at the
 wire seam: embeddings and image generation/editing are same-shape upstream passthroughs (no IR, raw wire
 reuse, multipart transport, SSE frames), while Decisions and System One form a separate 2+2-adapter
-translation IR with its own model admission and error normalization. No production type is shared except
-the new `RequestLimits`/bounded body reader and 0016a's `RequestActivity` and diagnostic capture helpers. Both
-halves are <= 12 h alone and independently mergeable; ordering between them is free (parallel worktrees are
-safe because each creates its own endpoints, fixture roots and evidence directory and appends its own CI
-capture step). 0014a owns: `Embeddings`, `ImagesGenerations`, `ImagesEdits`, `Kernel/RequestBody/`
+translation IR with its own model admission and error normalization. Ordering is binding: **0014a merges
+first**, then 0014b starts from 0014a's merged result and consumes these pieces unchanged: `RequestLimits`,
+the bounded `RequestBufferLease` overload, the global Kestrel JSON cap and `413` mapping, the public
+success-diagnostic helper, `UpstreamDispatcher` body content-type support, the shared delta ids
+(`auxiliary-json-safety`, `auxiliary-content-type`, `auxiliary-response-bytes`), mock catalog/model
+scaffolding and smoke helpers. Both halves are <= 12 h alone. 0014a owns: `Embeddings`, `ImagesGenerations`, `ImagesEdits`, `Kernel/RequestBody/`
 (`RequestLimits`), the bounded `RequestBufferLease` overload, multipart support in `UpstreamDispatcher`, the
 32 MiB JSON / 64 MiB multipart body caps and `413` mapping, diagnostic-header copy on success/error, image SSE
 frame and error forwarding, and embeddings/images model admission (including the edit-without-model skip).
@@ -48,36 +49,47 @@ semantics (`src/clients/copilot-client.ts:376-398` → `requestStreamable`, `:23
 the earlier "images retry none" note is superseded by `retryable: 'capacity'` at `copilot-client.ts:239-261`
 (0012's `UpstreamRetryClass.Capacity`).
 
-## Starting point (verified on `main` `462beb2c`, 2026-12-27)
+## Starting point (post-0016a merge-base; anchors verified against `main` `462beb2c` plus the Ready 0016a
+contract on 2026-12-27; re-verify every line anchor on the actual post-0016a merge-base at implementation
+start)
 
 - **No embeddings/images slices or routes.** `src/Ghcp/Features/` has no `Embeddings`, `ImagesGenerations`
   or `ImagesEdits`; `docs/design/slice-map.md:131` already names the planned folders. `GhcpEndpointMap.Map`
-  (`src/Ghcp/Hosting/GhcpEndpointMap.cs:3-23`) lists only Chat, Messages, count tokens, Responses, Responses
+  (`src/Ghcp/Hosting/GhcpEndpointMap.cs:15-27`) lists only Chat, Messages, count tokens, Responses, Responses
   resources, models, health, token, usage and unknown. `GhcpApplication` DI (`:79-145`) registers the
   pipeline and non-generative handlers, not these three.
 - **Transport today sends JSON only for a body.** `UpstreamAttempt` already carries
   `IReadOnlyDictionary<string,string>? Headers` (`src/Ghcp/Features/UpstreamDispatch/UpstreamAttempt.cs:6-20`)
   and `UpstreamRetryClass` (`Capacity`/`EffectFree`), but `SendOnceAsync`
-  (`UpstreamDispatcher.cs:695-735`, `:702-706`) hardcodes `application/json` whenever `Body` is present;
+  (`UpstreamDispatcher.cs:695-735`, `:705-710`) hardcodes `application/json` whenever `Body` is present;
   a multipart body cannot pass its boundary content type through. Bodyless attempts already honor an
   explicit `content-type` header. Dispatch itself provides admission (`UpstreamAdmissionQueue`), same-model
   recovery (`UpstreamRecoveryRecord`), capacity/effect-free replay, configurable timeouts and the
   `UpstreamExchange` response lease (`UpstreamDispatcher.cs:51-99`).
-- **No request-body caps are enforced in code.** `docs/design/security.md:198` states Kestrel enforces
-  JSON 32 MB and multipart images 64 MB caps, but `GhcpApplication` configures only the keep-alive timeout
-  (`:57-66`); `RequestBufferLease.ReadAsync` (`Kernel/Conversation/RequestBufferLease.cs:36-96`) buffers
-  without a bound; no `MaxRequestBodySize` exists under `src/` or `tests/`. `ProxyErrorMapping.Map` already
-  maps `BadHttpRequestException` to `ProxyError.InvalidRequest(status, message)` (`:59-62`) and
+- **Request-body caps.** Kestrel's default `KestrelServerLimits.MaxRequestBodySize` is 30,000,000 bytes and
+  is already active in published binaries and smoke runs (not under `TestServer`). `GhcpApplication`
+  configures only the keep-alive timeout (`:57-66`), `docs/design/security.md:198` states Kestrel enforces
+  JSON 32 MB and multipart images 64 MB caps, and `RequestBufferLease.ReadAsync`
+  (`Kernel/Conversation/RequestBufferLease.cs:55-107`) buffers without a handler-level bound; no
+  `MaxRequestBodySize` exists under `src/` or `tests/`. Setting the global cap to `RequestLimits.JsonBytes`
+  (33,554,432) **raises** the cap for existing Chat/Messages/Responses JSON routes by ~3.55 MB; that
+  existing-route behavior change is recorded under delta `request-body-caps`. Host tests run on
+  `TestServer`, which ignores Kestrel's `MaxRequestBodySize`, so they prove only the handler-level bounded
+  read and `Content-Length` early check. `ProxyErrorMapping.Map` already maps `BadHttpRequestException` to
+  `ProxyError.InvalidRequest(status, message)` (`:59-62`) and
   `ChatCompletionsHandlerTests.BadRequestBodyKeepsItsStatusCode` pins type `invalid_request_error`.
-- **Error and diagnostic primitives exist.** `OpenAiErrorEncoder` writes the 0006 error envelope;
-  `UpstreamFailureException.CopyDiagnosticHeaders` copies `retry-after`, `x-github-request-id`,
-  `x-request-id` and `x-ratelimit-*` from a failed upstream (`UpstreamFailureException.cs:85-100`);
+- **Error and diagnostic primitives after 0016a.** `OpenAiErrorEncoder` writes the 0006 error envelope.
+  `UpstreamFailureException.CopyDiagnosticHeaders` copies the post-0016a set `retry-after`,
+  `x-github-request-id` and `x-ratelimit-*` from a failed upstream (`UpstreamFailureException.cs:80-94`);
   `GenerativePipelineRunner.CopyDiagnosticHeaders` copies the same set from a successful upstream
-  (`:690-718`), while `ProxyErrorMapping` produces `504 timeout_error` and `500 Internal server error` for
-  other failures. There is no public helper for copying success diagnostics; a caller-private copy exists
-  only in the pipeline.
+  (`:690-718`); 0016a removes `x-request-id` from `CaptureDiagnostics`, the runner copy and
+  `ResponsesResourcesHandler.IsDiagnosticHeader`, and `RequestCorrelationMiddleware` writes the client
+  response `x-request-id` (correlation id wins; upstream `x-request-id` never reaches the client).
+  `ProxyErrorMapping` produces `504 timeout_error` and `500 Internal server error` for other failures.
+  There is no public helper for copying success diagnostics; a caller-private copy exists only in the
+  pipeline.
 - **Model resolution and catalog.** `ModelCatalog.SupportsEndpoint(CopilotModel, string)` matches the
-  catalog's `supported_endpoints` case-sensitively (`ModelCatalog.cs:102-107`); `ModelResolver.Resolve`
+  catalog's `supported_endpoints` case-sensitively (`ModelCatalog.cs:119-123`); `ModelResolver.Resolve`
   looks up exact then dash/dot-normalized ids and otherwise returns the requested id with `Model == null`
   (`ModelResolver.cs:24-56`). `ModelResolver.IsImageOnly` already exists (`:58-70`). There is no
   `modelRewrites` config yet (0011).
@@ -86,9 +98,9 @@ the earlier "images retry none" note is superseded by `retryable: 'capacity'` at
   validation (`GenerativePipelineRunner.cs:136-180,221-226,271-348`). `SseFrameReader` reads upstream SSE
   frames with id/event/data and drops comments/retry parsing (`Kernel/Sse/SseFrameReader.cs`); no image
   frame writer exists.
-- **Observability absent until 0016a.** `RequestActivity` and `RequestActivityAccessor`/`Recorder` are
-  specified by the merged 0016a contract but not implemented on `462beb2c`; `requestactivity` endpoint
-  classification already lists `/embeddings` and `/images/*`.
+- **Observability after 0016a.** On the post-0016a merge-base, `RequestActivity` and
+  `RequestActivityAccessor`/`Recorder` exist and the endpoint classifier lists `/embeddings` and
+  `/images/*`; 0016a is a Required prerequisite that is not yet implemented on `462beb2c`.
 
 ## Reference map (ghc-proxy `ee0b3d56` → ghcp landing)
 
@@ -97,11 +109,11 @@ the earlier "images retry none" note is superseded by `retryable: 'capacity'` at
 | `src/ingest/validation/embeddings.ts:9-21`; `src/ingest/validation/shared.ts:17-52,204-226` | Embeddings schema is loose: `input` string or `string[]` (empty allowed), `model` nonempty string, optional non-negative integer `dimensions` (no upper bound), optional `encoding_format` `float`\|`base64`, optional nonempty `user`; unknown top-level fields pass through; failures are `400 {"error":{"message":"Invalid request payload","type":"invalid_request_error","param":"openai.embeddings","details":[...]}}` with Zod details capped at 200 | `EmbeddingsRequestValidator` + `EmbeddingsRequest`; fixture oracle rows in `Fixtures/Embeddings` |
 | `src/routes/embeddings/handler.ts:9-43`; `src/clients/copilot-client.ts:341-356` | Handler normalizes string `input` to `[input]`, forwards to upstream `/embeddings` (no `/v1`), does **not** load models or gate the model/endpoint, sends standard Copilot headers, `DefaultError = "Failed to create embeddings"`, retryable `true` → `EffectFree`; response body is copied as JSON | `EmbeddingsHandler`; upstream path `embeddings`, `UpstreamRetryClass.EffectFree` |
 | `src/routes/images/route.ts:14-70` | Image body reader splits `content-type` at `;`, trims/lowercases; generations requires `application/json` else `400` param `body` `"Content-Type must be application/json."`; edits accepts `application/json` or `multipart/form-data` else `"Content-Type must be application/json or multipart/form-data."`; malformed JSON → `"The request body must be valid JSON."`; malformed multipart → `"The multipart request body could not be parsed."`; all param `body`; `parse: 'none'` | `ImagesHandler`/`ImagesEndpoint` content-type gate; JSON parse via `JsonRewriteParser`; multipart via `ImagesMultipartCodec` |
-| `src/ingest/validation/images.ts:9-53` | Generation JSON: `model` nonempty string, `prompt` nonempty string, optional nullable `stream`, other typed optional fields (`size`, `quality`, `n`, `background`, `output_format`, `output_compression`, `moderation`, `partial_images`, `response_format`, `user`), `.loose()`; context `openai.images.generations`. Edit JSON: `model` optional/nullable, `images` nonempty array of image refs, optional nullable `mask`; each ref `.loose()` with exactly one nonempty `image_url`/`file_id`; context `openai.images.edits` | `ImagesRequestValidator` + `ImageGenerationRequest`/`ImageEditRequest`/`ImageReference`; `Fixtures/Images` |
+| `src/ingest/validation/images.ts:9-53` | Generation JSON: `model` nonempty string, `prompt` nonempty string, optional nullable `stream`, other typed optional fields (`size`, `quality`, `n`, `background`, `output_format`, `output_compression`, `moderation`, `partial_images`, `response_format`, `user`), `.loose()`; context `openai.images.generations`. Edit JSON: `model` optional/nullable, `images` nonempty array of image refs, optional nullable `mask`; each ref `.loose()` with exactly one nonempty `image_url`/`file_id`; context `openai.images.edits` | `ImagesRequestValidator` + `ImageGenerationRequest`/`ImageEditRequest`/`ImageReference`; `Fixtures/ImagesGenerations` (generation rows) and `Fixtures/ImagesEdits` (edit rows) |
 | `src/ingest/validation/images.ts:54-96` | Multipart edit validation: `image`/`image[]`/`mask` must be files; `prompt` nonempty string; `model`/`stream` at most once; model nonempty; stream exactly `true`\|`false`; other known text fields must be strings; at least one image and a prompt required; unknown fields, repeated fields and original file parts/order preserved | `ImagesMultipartCodec` + `ImagesMultipartForm`; exact reference messages/params |
 | `src/routes/images/handler.ts:29-107`; `src/clients/copilot-client.ts:239-261,376-398` | Resolve only when the model is a string (edit omitted/null and multipart omitted skip catalog+gate); load catalog when missing, resolve exact/dash-dot, `resolvedModel == null` → `400 "The selected model could not be resolved."` param `model`; endpoint gate `/v1/images/generations` or `/v1/images/edits` → `"The selected model does not advertise <endpoint>."` param `model`; rewrite model (JSON field or multipart `model` field); upstream path `/v1/images/generations` \| `/v1/images/edits`; `X-Initiator: user`; retry class `Capacity`; SSE or JSON response; stream failure/timeout emits `event: error` with `data: {"error":{"type":"timeout_error"\|"server_error","message":"Upstream image request timed out."\|"Upstream image stream failed."}}` | `ImagesHandler`, `ImagesModelAdmission`, `ImagesStreamWriter`; `ImagesEdits` shares handler |
-| `src/deliver.ts`; `src/lib/execution-strategy.ts` (`passthroughSSEChunk`, `onStreamError`) | Non-stream success returns JSON body; stream success forwards frames with `id`/`event`/`data`; upstream stream error/timeout produces one error event; the upstream lease stays held until the stream ends | `ImagesStreamWriter` + `ImagesHandler` stream path; `UpstreamExchange` lease disposal after last frame |
-| `src/clients/copilot-client.ts:341-398`; `src/lib/error.ts` | Upstream failures keep status/body (structured body or fallback envelope); ghcp adds diagnostic-header copy (existing delta); timeout → `504 timeout_error`, client abort releases the lease without an error body | shared `ProxyErrorMapping` + `OpenAiErrorEncoder` + `UpstreamFailureException.CopyDiagnosticHeaders` |
+| `src/deliver/index.ts`; `src/lib/execution-strategy.ts` (`passthroughSSEChunk`, `onStreamError`) | Non-stream success returns JSON body; stream success forwards frames with `id`/`event`/`data`; upstream stream error/timeout produces one error event; the upstream lease stays held until the stream ends | `ImagesStreamWriter` + `ImagesHandler` stream path; `UpstreamExchange` lease disposal after last frame |
+| `src/clients/copilot-client.ts:341-398`; `src/lib/error.ts` | Upstream failures keep status/body (structured body or fallback envelope); ghcp adds diagnostic-header copy of the post-0016a set `retry-after`, `x-github-request-id`, `x-ratelimit-*` (no `x-request-id`; correlation id wins; existing `diagnostic-headers` delta); timeout → `504 timeout_error`, client abort releases the lease without an error body | shared `ProxyErrorMapping` + `OpenAiErrorEncoder` + `UpstreamFailureException.CopyDiagnosticHeaders` |
 
 ## Scope
 
@@ -113,25 +125,36 @@ the earlier "images retry none" note is superseded by `retryable: 'capacity'` at
   CancellationToken)` overload in `Kernel/Conversation/RequestBufferLease.cs`; reject immediately once
   `length + chunk > maxBytes` with `BadHttpRequestException("Request body too large.", 413)` before growing the
   pooled buffer (existing overload delegates with `long.MaxValue`; no behavior change for existing callers).
-  `GhcpApplication` sets Kestrel `Limits.MaxRequestBodySize = RequestLimits.JsonBytes` (global default); only
+  `GhcpApplication` sets Kestrel `Limits.MaxRequestBodySize = RequestLimits.JsonBytes` (33,554,432, global;
+  Kestrel's default was 30,000,000, so this raises the cap for every existing JSON route by ~3.55 MB, recorded
+  under delta `request-body-caps`); only
   `/images/edits` and `/v1/images/edits` with multipart content type are allowed 64 MiB, applied through the
   endpoint before reading the body (`IHttpMaxRequestBodySizeFeature.MaxRequestBodySize`) and through the
   handler's `RequestBufferLease` call. Each 0014a endpoint also checks a declared `Content-Length` against its
   cap before reading and maps `BadHttpRequestException` 413 through `ProxyErrorMapping`/`OpenAiErrorEncoder` to
-  `413 {"error":{"message":"Request body too large.","type":"invalid_request_error"}}`. Existing routes gain
-  the Kestrel 32 MiB cap (security.md:198 becomes true) but keep their handler-level 413 mapping; no other
-  existing route behavior changes.
-- **Transport content type.** `UpstreamDispatcher.SendOnceAsync` (`UpstreamDispatcher.cs:702-706`) uses
+  `413 {"error":{"message":"Request body too large.","type":"invalid_request_error"}}`. Existing routes
+  only see the global Kestrel cap raise; no handler behavior changes. `TestServer` (Host tests) ignores
+  `MaxRequestBodySize`, so Host tests prove the handler-level bounded read and `Content-Length` check only;
+  the Kestrel cap itself is not exercised by TestServer.
+- **Transport content type.** `UpstreamDispatcher.SendOnceAsync` (`UpstreamDispatcher.cs:705-710`) uses
   `attempt.Headers["content-type"]` when a body is present and such a header exists, else
   `application/json` as today. Boundary parameters are forwarded verbatim. Existing callers do not set a
   body `content-type` except where they deliberately pass one.
 - **Diagnostics helper.** Expose `UpstreamFailureException.CopyDiagnosticHeaders(HttpResponseMessage upstream,
-  HttpResponse response)` (public static, same `retry-after`/`x-github-request-id`/`x-request-id`/`x-ratelimit-*`
-  set as the pipeline's private copy) so success responses reuse one list. `x-request-id` on the client
-  response remains the 0016a `RequestCorrelation` id; upstream diagnostic `x-request-id` never reaches the
-  client. 0014a/0014b success responses copy diagnostics from 2xx upstreams; embeddings/images failures copy
-  diagnostics through the existing exception path. Decisions native failures copy diagnostics; System One
-  normalized failures copy only `retry-after` (0014b).
+  HttpResponse response)` (public static, post-0016a set: `retry-after`, `x-github-request-id`,
+  `x-ratelimit-*`; **no `x-request-id`**) so success responses reuse one list. 0016a removes `x-request-id`
+  from `CaptureDiagnostics`, the pipeline's private copy and `ResponsesResourcesHandler.IsDiagnosticHeader`,
+  and `RequestCorrelationMiddleware` writes the client response `x-request-id`; the upstream diagnostic
+  `x-request-id` never reaches the client. 0014a/0014b success responses copy those diagnostics from 2xx
+  upstreams; embeddings/images failures copy them through the existing exception path. Decisions native
+  failures copy them; System One normalized failures copy only `retry-after` (0014b).
+- **Mock catalog and smoke schemas.** The default mock `ModelsBody` 8-id list is **not** grown:
+  `tests/Ghcp.HostTests/OperatorRoutesTests.cs:174-185` and `.harness/SmokeSupport.fs:296-305` pin it and
+  stay untouched. Every test needing image/decision models passes a per-test catalog through `HostFixture`
+  `modelsBody` or `MockControlState.SetModelsBody`; smokes send
+  `POST /__mock/control {"modelsBody":"<catalog JSON string>"}` before the request and restore
+  `{"modelsBody":null}` in a `finally` step. Mock paths/constants live in new `MockEndpointMap.*.cs` partials
+  with one call line in `Map`; `MockEndpointMap.cs` stays <= 800 lines (796 on `462beb2c`).
 - **Guard ordering and errors.** JSON routes: read capped body, parse JSON syntax (reject malformed, empty,
   duplicate keys, invalid UTF-8 as the reference-shaped `400`), then `IRequestGuard.AcquireAsync(ErrorDialect.OpenAi)`,
   then schema validation, then dispatch. Images routes (`parse: none`): `IRequestGuard` runs **before**
@@ -165,10 +188,13 @@ Files: `EmbeddingsEndpoint.cs` (`POST /embeddings`, `POST /v1/embeddings`), `Emb
   dropped (no `lossy_field_ignored`).
 - Dispatch: method POST, path `embeddings`, body `application/json`, retry class `EffectFree`,
   `EffectiveModel = request.Model`, `DefaultError = "Failed to create embeddings"`, no catalog load, no model
-  existence/endpoint gate. On 2xx: require the upstream content to parse as JSON (any valid JSON value;
-  duplicate keys accepted) else `500 {"error":{"message":"upstream response body is not valid JSON","type":"error"}}`;
-  then copy the raw upstream 2xx JSON bytes, content type and diagnostic headers (delta
-  `auxiliary-response-bytes`). Non-2xx/timeout/transport errors follow shared mapping and diagnostics.
+  existence/endpoint gate. `EffectFree` replays transient statuses 408/429/500/502/503/504/529 (matching the
+  reference `retryable: true` → `isTransientUpstreamStatus`, which includes capacity 429/529). On 2xx: require
+  the upstream content to parse as JSON (any valid JSON value; duplicate keys accepted) else
+  `500 {"error":{"message":"upstream response body is not valid JSON","type":"error"}}`; then copy the raw
+  upstream 2xx JSON bytes, content type and post-0016a diagnostic headers (`retry-after`,
+  `x-github-request-id`, `x-ratelimit-*`, no `x-request-id`; delta `auxiliary-response-bytes`).
+  Non-2xx/timeout/transport errors follow shared mapping and the same diagnostics.
 - Client abort cancels the dispatch, releases the lease and records aborted; timeout answers `504 timeout_error`
   or the shared mapping.
 
@@ -215,7 +241,8 @@ or file filename/content-type/bytes; ordered). `ImagesGenerations` exposes the s
   `"Failed to generate images"` / `"Failed to edit images"` (only fallback message; fixtures pin reference
   fallback body). Non-stream 2xx requires valid JSON (any valid JSON value) else 500
   `"upstream response body is not valid JSON"` with type `error`; copy raw 2xx JSON bytes + content type +
-  diagnostics (delta `auxiliary-response-bytes`).
+  post-0016a diagnostics (`retry-after`, `x-github-request-id`, `x-ratelimit-*`, no `x-request-id`; delta
+  `auxiliary-response-bytes`).
 - **SSE.** The `stream: true` request (JSON or multipart) or an upstream `text/event-stream` response writes
   `text/event-stream`; read frames with `SseFrameReader`, forward `id`, `event` and `data` in order, one `data:`
   line per original data line (multi-line data preserved), drop comments/retry/blank padding (reference
@@ -226,14 +253,16 @@ or file filename/content-type/bytes; ordered). `ImagesGenerations` exposes the s
   image stream failed."}}` otherwise, then end cleanly (HTTP 200 already committed). Before the stream starts,
   timeout maps to the normal `504` JSON envelope; client abort cancels upstream and releases the lease with no
   further bytes.
-- **Shared behavior.** Guard order as A; body cap JSON 32 MiB, multipart 64 MiB; diagnostics on success and
-  failure; request activity metadata for both operations and stream lifetime; no auth/M365/config changes.
+- **Shared behavior.** Guard order as A; body cap JSON 32 MiB (global Kestrel raise noted in A), multipart
+  64 MiB; post-0016a diagnostics on success and failure (no `x-request-id`); request activity metadata for
+  both operations and stream lifetime; no auth/M365/config changes.
 
 ## Tests (R-COUNTS, exact)
 
 All new test classes carry `[Timeout(10_000)]` (class or method) and use `FakeTimeProvider` where time
 matters; no sleeps. Fixture roots mirror the new slices: `tests/Ghcp.CodecTests/Fixtures/Embeddings/`,
-`tests/Ghcp.CodecTests/Fixtures/Images/`. No existing fixture root or frozen evidence is modified.
+`tests/Ghcp.CodecTests/Fixtures/ImagesGenerations/`, `tests/Ghcp.CodecTests/Fixtures/ImagesEdits/`. No
+existing fixture root or frozen evidence is modified.
 `OracleProvenanceTests` stays green (its scoped roots do not include the new roots; the new provenance test
 covers them).
 
@@ -241,27 +270,32 @@ covers them).
 |---|---|---|---|
 | `EmbeddingsValidationTests` | `Ghcp.CodecTests` | 22 | 14 fixture rows via data source (`RequestCaseMatchesReference`) from `Fixtures/Embeddings/validation.json` (minimal string/model; empty string; array input; empty array; dimensions 0; dimensions 2048; large dimensions; encoding float; encoding base64; user; unknown field; dimensions null; encoding null; user null) + 8 named tests: `MissingModelRejected`, `EmptyModelRejected`, `NegativeDimensionsRejected`, `FractionalDimensionsRejected`, `EncodingFormatInvalidRejected`, `UserEmptyRejected`, `InputArrayNonStringRejected`, `NonObjectRootRejected` |
 | `EmbeddingsRequestRewriteTests` | `Ghcp.CodecTests` | 8 | `StringInputBecomesSingleElementArray`, `ArrayInputBytesUnchanged`, `UnknownFieldsPreserved`, `DimensionsAndEncodingPreserved`, `UserPreserved`, `NumberLexemesPreservedOutsideInput`, `EscapedStringsPreserved`, `EmptyStringInputBecomesOneEmpty` |
-| `ImagesValidationTests` | `Ghcp.CodecTests` | 20 | 18 fixture rows from `Fixtures/Images/validation.json` via `RequestCaseMatchesReference` (gen minimal; gen missing/empty model; gen missing/empty prompt; stream null/true/false and string reject; n integer valid and non-integer reject; edit omitted/null model valid; edit empty/missing images; empty image_url; empty file_id; mask both refs) + 2 named: `BothImageReferencesRejected`, `NeitherImageReferenceRejected` |
+| `ImagesValidationTests` | `Ghcp.CodecTests` | 20 | 18 fixture rows via `RequestCaseMatchesReference`: 11 from `Fixtures/ImagesGenerations/validation.json` (gen minimal; gen missing/empty model; gen missing/empty prompt; stream null/true/false and string reject; n integer valid and non-integer reject) + 7 from `Fixtures/ImagesEdits/validation.json` (edit omitted/null model valid; edit empty/missing images; empty image_url; empty file_id; mask both refs) + 2 named: `BothImageReferencesRejected`, `NeitherImageReferenceRejected` |
 | `ImagesMultipartTests` | `Ghcp.CodecTests` | 10 | `FileBytesPreservedExactly`, `RepeatedImagesAndUnknownFieldsPreserveOrder`, `ImageAndImageArrayBothAccepted`, `ModelRewriteKeepsPartsAndBoundary`, `MissingImageRejected`, `ImageTextFieldRejected`, `EmptyPromptRejected`, `DuplicateModelRejected`, `DuplicateStreamRejected`, `StreamNotBooleanRejected` |
 | `ImagesStreamTests` | `Ghcp.CodecTests` | 6 | `FramesPreserveIdEventDataInOrder`, `MultilineDataForwardedVerbatim`, `CommentsAndRetryDropped`, `DoneFrameForwardsWithoutData`, `ErrorEnvelopeSerializedForTimeout`, `UpstreamErrorFrameForwarded` |
 | `ImageModelAdmissionTests` | `Ghcp.CodecTests` | 8 | `GenerationAdvertisedAccepted`, `GenerationMissingRejected`, `EditAdvertisedAccepted`, `EditMissingRejected`, `EditOmittedModelSkipsCatalog`, `EditNullModelSkipsCatalog`, `EndpointMissingMessageNamesRequestedEndpoint`, `DashDotAliasResolvesBeforeAdmission` |
-| `EmbeddingsImageFixtureManifestTests` | `Ghcp.CodecTests` | 1 | `Fixtures/Embeddings` and `Fixtures/Images` manifests exist (`manifest.json`), list every case/probe input and sha256, and the oracle manifest records ghc-proxy `ee0b3d56…`, clean checkout and generator commands |
+| `EmbeddingsImageFixtureManifestTests` | `Ghcp.CodecTests` | 1 | `Fixtures/Embeddings`, `Fixtures/ImagesGenerations` and `Fixtures/ImagesEdits` manifests exist (`manifest.json`), list every case/probe input and sha256, and the oracle manifests record ghc-proxy `ee0b3d56…`, clean checkout and generator commands |
 | `EmbeddingsImageThresholdsTests` | `Ghcp.CodecTests` | 1 | committed `docs/evidence/0014a-embeddings-images/count-thresholds.json` equals parsed `count-thresholds.oracle.json` entry for entry |
 | `EmbeddingsImageMutationPlanTests` | `Ghcp.CodecTests` | 1 | parsed mutation plan matches evidence table; 14 unique ids, all `caught`, red+green logs exist (early return only while `mutation-plan.json` is absent) |
 | `EmbeddingsImageProvenanceTests` | `Ghcp.CodecTests` | 1 | fixture roots claimed once with matching sha256; manifests list goal/evidence inputs, pinned commit/clean, generator closure reaches pinned ghc-proxy src, parser declares mdast/GFM inputs; then the two smoke names `pass` in `artifacts/smoke.json`/`GHCP_SMOKE_RESULTS` (smoke assertion last; early return only while absent after every other assertion passed) |
 | `EmbeddingsImageMatrixCoverageTests` | `Ghcp.CodecTests` | 1 | parity-matrix rows `POST /embeddings`, `/images/generations`, `/images/edits` carry tag `0014a`; delta ids `auxiliary-json-safety`, `auxiliary-content-type`, `auxiliary-response-bytes`, `request-body-caps`, `diagnostic-headers` extension exist in `DeltaIds.All`; canonical-ir passthrough section names the three slices; new fixture root/test-class/fixture-root uniqueness |
-| `EmbeddingsRouteTests` | `Ghcp.HostTests` | 10 | `ForwardPathAuthAndModel`, `StringInputNormalizesToArrayUpstream`, `UnknownFieldsDimensionsPreserved`, `EffectFreeNoRetryOnCapacity`, `UpstreamTimeoutMapsTo504`, `RateLimitReturns429WithoutUpstream`, `SuccessDiagnosticsForwarded`, `ErrorDiagnosticsAndStatusCopied`, `InvalidUpstreamJsonBecomesFiveHundred`, `RequestBodyCapRejectsOver32Mb` |
+| `EmbeddingsRouteTests` | `Ghcp.HostTests` | 10 | `ForwardPathAuthAndModel`, `StringInputNormalizesToArrayUpstream`, `UnknownFieldsDimensionsPreserved`, `EffectFreeReplaysTransientAndCapacity`, `UpstreamTimeoutMapsTo504`, `RateLimitReturns429WithoutUpstream`, `SuccessDiagnosticsForwarded`, `ErrorDiagnosticsAndStatusCopied`, `InvalidUpstreamJsonBecomesFiveHundred`, `RequestBodyCapRejectsOver32Mb` |
 | `ImagesRouteTests` | `Ghcp.HostTests` | 20 | `GenerationResolvesAndRewritesModel`, `GenerationContentTypeErrorsMatchReference`, `GenerationContentTypeMissingExactError`, `GenerationMalformedJsonExactError`, `GenerationMinimalJsonForwardsFieldsPreserved`, `GenerationEndpointNotAdvertisedRejected`, `EditJsonResolvesAndRewritesModel`, `EditJsonOmittedModelSkipsCatalogAndGate`, `EditJsonNullModelSkipsCatalogAndGate`, `EditJsonMissingAdvertisedEndpointRejected`, `CapacityRetryReplaysButFiveHundredDoesNot`, `GenerationStreamForwardsFramesAndHoldsLease`, `GenerationStreamTimeoutEmitsTimeoutError`, `GenerationStreamFailureEmitsServerError`, `GenerationStreamClientAbortReleasesUpstream`, `SuccessCopiesDiagnosticHeaders`, `UpstreamErrorCopiesDiagnosticsAndStatus`, `InvalidUpstreamJsonBecomesFiveHundred`, `BodyCapsBoundJsonAndMultipart`, `GenerationJsonUnknownFieldsPreserved` |
 | `ImagesMultipartRouteTests` | `Ghcp.HostTests` | 10 | `MultipartEditsForwardFileBytesAndBoundary`, `MultipartRepeatedImagesAndUnknownFieldsPreserved`, `MultipartModelRewrittenInPlace`, `MultipartOmittedModelSkipsCatalog`, `MultipartStreamTrueForwardsSse`, `MultipartStreamFalseReturnsJson`, `MultipartMissingImageRejected`, `MultipartImageTextFieldRejected`, `MultipartMalformedBodyRejected`, `MultipartPromptEmptyRejected` |
 
 Sums: Codec 22+8+20+10+6+8+1+1+1+1+1 = **79**; Host 10+20+10 = **40**; 0014a **119**.
 Case names are literal TUnit display names; data-source row display text is recorded from the TRX in the
-fixture oracle and never cited in mutation proofs.
+fixture oracle and never cited in mutation proofs. `EmbeddingsRouteTests.EffectFreeReplaysTransientAndCapacity`
+replays a 500→200 sequence (two upstream calls, final 200) and a 429 replay. The success-diagnostic cases
+`EmbeddingsRouteTests.SuccessDiagnosticsForwarded` and `ImagesRouteTests.SuccessCopiesDiagnosticHeaders`
+assert the client `x-request-id` equals the `RequestCorrelation` id (never the mock upstream
+`mock-correlation-0001`) while copying `retry-after`, `x-github-request-id` and `x-ratelimit-*`.
 
 ## Done when
 
-- **Base-red proof on `main` `462beb2c`** (recorded under `artifacts/0014a/base/` and described in the
-  evidence file): for each new Host class run
+- **Base-red proof on the post-0016a merge-base** (record its 40-hex SHA in
+  `artifacts/0014a/base/commit.txt`; artifacts under `artifacts/0014a/base/`, described in the evidence
+  file; re-verify anchors and commands at implementation start): for each new Host class run
   `dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter "/*/*/EmbeddingsRouteTests/*" --output detailed --report-trx --report-trx-filename base-red.trx --results-directory artifacts/0014a/base`
   (and `ImagesRouteTests`, `ImagesMultipartRouteTests`); on base the filter matches no tests, TUnit writes a
   zero-test TRX and exits 8 (not 0). For Codec classes run the same command with
@@ -276,9 +310,9 @@ fixture oracle and never cited in mutation proofs.
 - **R-COUNTS capture.** `docs/evidence/0014a-embeddings-images/count-thresholds.json` contains exactly the
   14 rows of the table (class/project/threshold), parsed by `docs/evidence/0014a-embeddings-images/probes/parse-count-thresholds.ts`
   (mdast+GFM) into `count-thresholds.oracle.json`. Add the CI capture step in `.github/workflows/ci.yml`
-  immediately after the last existing capture step on main at activation (currently the 0013b step at
-  `.github/workflows/ci.yml:203-206`; if 0014b's step is present, immediately after whichever capture step is
-  last): name `Capture Goal 0014a filtered test counts`, env `GHCP_CI_CODE_COMMIT:
+  immediately after the last capture step on the implementation merge-base (currently the 0013b step at
+  `.github/workflows/ci.yml:203-206` on `462beb2c`; re-verify the line at implementation start): name
+  `Capture Goal 0014a filtered test counts`, env `GHCP_CI_CODE_COMMIT:
   ${{ github.event.pull_request.head.sha || github.sha }}`, run
   `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0014a --thresholds docs/evidence/0014a-embeddings-images/count-thresholds.json`.
 - **Evidence layout.** `docs/evidence/0014a-embeddings-images.md` with `## Mutation proofs` and the canonical
@@ -288,8 +322,8 @@ fixture oracle and never cited in mutation proofs.
   `generate-images-oracle.ts`, `generate-stream-oracle.ts`, `parse-count-thresholds.ts`,
   `parse-mutation-plan.ts`; Bun probes run only against the pinned reference, manifests list
   goal/evidence inputs, pinned commit, clean state and output sha256); oracle outputs under
-  `tests/Ghcp.CodecTests/Fixtures/Embeddings/`
-  and `Fixtures/Images/` with `manifest.json` and `oracle` provenance. `docs/evidence/0014a-embeddings-images/smoke-expected.json`
+  `tests/Ghcp.CodecTests/Fixtures/Embeddings/`, `Fixtures/ImagesGenerations/` and `Fixtures/ImagesEdits/`
+  with `manifest.json` and `oracle` provenance. `docs/evidence/0014a-embeddings-images/smoke-expected.json`
   lists the two smoke names. Log size <= 64 KiB and <= 600 lines; no trimming; one complete summary per
   invocation; headers `commit: <40-hex>`, `command: <exact>`, red `mutation: <path>:<line>` with `- old`/`+ new`,
   green `restored: <path>:<line>`. Every mutation row is `red` with both logs existent (14/14; no `not run`).
@@ -321,14 +355,19 @@ fixture oracle and never cited in mutation proofs.
     already split the goal rows).
   - `docs/design/parity-matrix.md`: rows `POST /embeddings`, `POST /images/generations`, `POST /images/edits`
     already tagged `0014a` by activation; add deltas `auxiliary-json-safety`, `auxiliary-content-type`,
-    `auxiliary-response-bytes`, `request-body-caps`, extend `diagnostic-headers` to include these routes, and
-    add `auxiliary-*` ids to `DeltaIds.All` and the delta registry test fixture. Status parity table: image
-    local guards 400, unresolved/unadvertised model 400, body cap 413, upstream failures as mapped, stream
-    error event 200.
+    `auxiliary-response-bytes`, `request-body-caps` (record the global Kestrel cap raise from Kestrel's
+    default 30,000,000 to 33,554,432 on all JSON routes, multipart image edits 64 MiB, handler bounded
+    reads and 413 mapping), extend `diagnostic-headers` to include these routes (post-0016a set, no
+    `x-request-id`), and add `auxiliary-*` ids to `DeltaIds.All` and the delta registry test fixture. Status
+    parity table: image local guards 400, unresolved/unadvertised model 400, body cap 413, upstream failures
+    as mapped, stream error event 200. Also record in the status/retry notes that images retry `Capacity`
+    (superseding Goal 0012's "images (none)" note; evidence `copilot-client.ts:239-261,376-398`) and
+    embeddings `EffectFree` replays transient statuses 408/429/500/502/503/504/529.
   - `docs/design/canonical-ir.md` section 2 passthrough paragraph: name `Embeddings`, `ImagesGenerations`,
     `ImagesEdits`, 64 MiB multipart cap, content-type/multipart transport; no IR/adapters added.
-  - `docs/design/security.md:198`: state that 0014a makes the Kestrel 32 MiB JSON cap real and adds the
-    64 MiB multipart edit cap plus explicit bounded reads/413; update section H pins if line moves.
+  - `docs/design/security.md:198`: state Kestrel's 30,000,000 default is raised to 33,554,432 for all JSON
+    routes, add the 64 MiB multipart edit cap plus explicit bounded reads/413, and note Host tests prove the
+    handler-level checks only; update section H pins if line moves.
   - `docs/design/slice-map.md` + `.harness/slice-dependencies.txt`: materialize `Embeddings`,
     `ImagesGenerations`, `ImagesEdits`, `Kernel/RequestBody` files and rows:
     `Embeddings -> OpenAiChatProtocol` (error encoder), `Embeddings -> RequestActivity` (activity
@@ -342,14 +381,14 @@ fixture oracle and never cited in mutation proofs.
     row and goal-table cell first word `Done`. No change to frozen goal files/evidence of 0008/0009/0010a/
     0010b/0012/0013a/0013b/0016a.
 - **Section H pins (existing files the implementation edits).**
-  - `src/Ghcp/Hosting/GhcpEndpointMap.cs:3-23` — map the three endpoints.
+  - `src/Ghcp/Hosting/GhcpEndpointMap.cs:15-27` — map the three endpoints.
   - `src/Ghcp/Hosting/GhcpApplication.cs:57-66,79-145` — Kestrel `MaxRequestBodySize =
     RequestLimits.JsonBytes`; register `EmbeddingsHandler`, `ImagesHandler`, `ImagesModelAdmission`.
-  - `src/Ghcp/Kernel/Conversation/RequestBufferLease.cs:36-96` — bounded overload; existing signature
+  - `src/Ghcp/Kernel/Conversation/RequestBufferLease.cs:55-107` — bounded overload; existing signature
     unchanged.
-  - `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:702-706` — honor body `content-type` header.
-  - `src/Ghcp/Features/UpstreamDispatch/UpstreamFailureException.cs:85-100,133-150` — public success
-    diagnostic copy helper (or add it beside `CaptureDiagnostics`).
+  - `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:705-710` — honor body `content-type` header.
+  - `src/Ghcp/Features/UpstreamDispatch/UpstreamFailureException.cs:80-94,131-150` — public success
+    diagnostic copy helper (or add it beside `CaptureDiagnostics`), post-0016a set with no `x-request-id`.
   - `docs/design.md:189`, `docs/design/parity-matrix.md:21-23,260` (already edited by activation for rows/tags;
     implementation edits deltas/row status), `docs/design/canonical-ir.md:57`, `docs/design/security.md:198`,
     `docs/design/slice-map.md:94,115,131`, `.harness/slice-dependencies.txt`,
@@ -358,16 +397,23 @@ fixture oracle and never cited in mutation proofs.
   - `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs:19-46` — add all new Codec classes.
   - `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:8-45` — add `EmbeddingsRouteTests`,
     `ImagesRouteTests`, `ImagesMultipartRouteTests` to `NewRouteTests`.
-  - `tools/Ghcp.MockUpstream/MockEndpointMap.cs:17-39,85-105`, new `MockEndpointMap.Images.cs`,
-    `MockEndpointMap.Embeddings.cs`, `MockControlState.cs` — mock paths `/embeddings`, `/v1/images/generations`,
-    `/v1/images/edits`, catalog models advertising image endpoints, scripted status/body/headers/SSE frames.
-    `tests/Ghcp.HostTests/HostFixture.cs` is unchanged: tests drive these endpoints through `MockControlState`.
+  - `tools/Ghcp.MockUpstream/MockEndpointMap.cs` (only one added call line in `Map`, keeping it <= 800
+    lines; 796 on `462beb2c`), new `MockEndpointMap.Embeddings.cs` and `MockEndpointMap.Images.cs` holding
+    all new constants and `Map` registrations, `MockControlState.cs` — mock paths `/embeddings`,
+    `/v1/images/generations`, `/v1/images/edits`, scripted status/body/headers/SSE frames. Default
+    `ModelsBody` 8-id list unchanged: per-test catalogs via `HostFixture modelsBody` /
+    `MockControlState.SetModelsBody`; smoke sets `/__mock/control` `modelsBody` and restores `null` in
+    `finally`. `OperatorRoutesTests.cs:174-185` and `.harness/SmokeSupport.fs:296-305` stay untouched.
+    `tests/Ghcp.HostTests/HostFixture.cs` is unchanged: tests drive these endpoints through
+    `MockControlState`.
   - `.harness/Smoke.fs:695-697`, new `.harness/SmokeEmbeddingsImages.fs`, `.harness/All.fsx:74`,
-    `.harness/Ghcp.Harness.fsproj:83-88` — add the two smoke checks and load/compile entries.
+    `.harness/Ghcp.Harness.fsproj:83-88` — add the two smoke checks (with the per-smoke catalog set and
+    restore step) and load/compile entries.
   - `tests/Ghcp.CodecTests/DeltaIds.cs` and `DeltaRegistryTests.cs` only for the new delta ids;
     `OracleProvenanceTests.cs` stays unedited and green; `NamingGuard` needs no edit (all new fixture roots
-    mirror slice folders; test classes are unique and carry the `Tests` suffix; no new top-level type reuses
-    an existing name). New fixture-root class checks live in `EmbeddingsImageMatrixCoverageTests`.
+    mirror slice folders (`Embeddings`, `ImagesGenerations`, `ImagesEdits`); test classes are unique and
+    carry the `Tests` suffix; no new top-level type reuses an existing name). New fixture-root class checks
+    live in `EmbeddingsImageMatrixCoverageTests`.
 - **No stale placeholders:** all counts above are concrete; activation round records no `0014` unsplit
   references outside the split rationale/history and existing frozen evidence.
 
@@ -389,7 +435,8 @@ Skew analysis: the multipart byte/order preservation, 32/64 MiB bounded reads an
 the only risky parts; the 2.75 h embeddings estimate is generous for a loose schema and one normalization. At
 10.75 h there is ~1.25 h headroom under the 12 h ceiling; no owner waiver is required. A further split
 (embeddings alone ~5.5 h; images ~8.5 h) would leave a tiny embeddings contract and duplicate the shared
-body-cap/diagnostic plumbing, so it is not recommended. 0014b is independently 11.75 h (see its Size).
+body-cap/diagnostic plumbing, so it is not recommended. 0014b starts from this merged result and is costed
+separately at 11.75 h (see its Size), consuming the shared pieces above unchanged.
 Total series 22.5 h (band 21-24 h); combined former 0014 needed either a waiver (>12 h) or this two-contract
 split; the split is chosen (no owner waiver requested).
 
@@ -402,3 +449,8 @@ split; the split is chosen (no owner waiver requested).
   model admission (including edit-without-model), multipart preservation, SSE error-event semantics,
   capacity retry for images (superseding the "retry none" note), 0016a as prerequisite, and M365 refusal as
   0019b's `M365TargetGate`.
+- 2026-12-27 (review r1 fixes): made ordering binding 0014a -> 0014b (0014b consumes shared pieces
+  unchanged); post-0016a diagnostic set without `x-request-id` plus success correlation-id assertion;
+  `EffectFree` transient/capacity replay case; Kestrel 30,000,000 default and global cap raise under
+  `request-body-caps`; per-test catalogs and `MockEndpointMap` partials staying <= 800 lines; fixture roots
+  `ImagesGenerations`/`ImagesEdits`; line anchors and reference ranges corrected.
