@@ -162,9 +162,9 @@ public sealed class ModelRoutingMatrixCoverageTests
 
         JsonElement config = ModelRoutingFixture.Read("config.cases.json").GetProperty("cases");
         var configuredKeys = new HashSet<string>(StringComparer.Ordinal);
-        foreach (JsonProperty @case in config.EnumerateObject())
+        foreach (JsonProperty fixtureCase in config.EnumerateObject())
         {
-            if (@case.Value.TryGetProperty("config", out JsonElement raw) && raw.ValueKind == JsonValueKind.Object)
+            if (fixtureCase.Value.TryGetProperty("config", out JsonElement raw) && raw.ValueKind == JsonValueKind.Object)
             {
                 foreach (JsonProperty property in raw.EnumerateObject())
                 {

@@ -14,8 +14,8 @@ public sealed class ModelRewritePolicyTests
         return (root, catalog);
     }
 
-    private static List<ModelRewrite> Rules(JsonElement @case) =>
-        @case.GetProperty("rules").EnumerateArray()
+    private static List<ModelRewrite> Rules(JsonElement fixtureCase) =>
+        fixtureCase.GetProperty("rules").EnumerateArray()
             .Select(static rule => new ModelRewrite(
                 rule.GetProperty("from").GetString()!,
                 rule.GetProperty("to").GetString()!))
@@ -26,10 +26,10 @@ public sealed class ModelRewritePolicyTests
         CancellationToken ct)
     {
         (JsonElement root, ModelCatalog catalog) = await LoadAsync(ct);
-        JsonElement @case = root.GetProperty("cases").GetProperty(caseName);
-        string request = @case.GetProperty("request").GetString()!;
-        ModelRewriteResult result = ModelRewritePolicy.Apply(request, Rules(@case), catalog);
-        JsonElement expected = @case.GetProperty("expected");
+        JsonElement fixtureCase = root.GetProperty("cases").GetProperty(caseName);
+        string request = fixtureCase.GetProperty("request").GetString()!;
+        ModelRewriteResult result = ModelRewritePolicy.Apply(request, Rules(fixtureCase), catalog);
+        JsonElement expected = fixtureCase.GetProperty("expected");
 
         await Assert.That(result.OriginalModel).IsEqualTo(request).Because(caseName);
         await Assert.That(result.Model).IsEqualTo(expected.GetProperty("model").GetString()).Because(caseName);

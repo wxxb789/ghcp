@@ -8,10 +8,10 @@ public sealed class ModelRoutingConfigTests
     private static JsonElement Case(string name) =>
         ModelRoutingFixture.Read("config.cases.json").GetProperty("cases").GetProperty(name);
 
-    private static string ConfigText(JsonElement @case) =>
-        @case.TryGetProperty("configText", out JsonElement text)
+    private static string ConfigText(JsonElement fixtureCase) =>
+        fixtureCase.TryGetProperty("configText", out JsonElement text)
             ? text.GetString()!
-            : @case.GetProperty("config").GetRawText();
+            : fixtureCase.GetProperty("config").GetRawText();
 
     private static async Task<(GhcpConfigFile File, List<string> Warnings)> ReadFileAsync(string configText)
     {
@@ -47,8 +47,8 @@ public sealed class ModelRoutingConfigTests
     [Test, Timeout(10_000)]
     public async Task DefaultsForThreeKeys(CancellationToken ct)
     {
-        JsonElement @case = Case("defaults");
-        (GhcpConfigFile file, List<string> warnings) = await ReadFileAsync(ConfigText(@case));
+        JsonElement fixtureCase = Case("defaults");
+        (GhcpConfigFile file, List<string> warnings) = await ReadFileAsync(ConfigText(fixtureCase));
 
         await Assert.That(warnings.Count).IsEqualTo(0);
         await Assert.That(file.ModelRewrites).IsNull();
@@ -73,11 +73,11 @@ public sealed class ModelRoutingConfigTests
     [Test, Timeout(10_000)]
     public async Task ModelRewritesOrderPreserved(CancellationToken ct)
     {
-        JsonElement @case = Case("rewrites-order");
-        (GhcpConfigFile file, _) = await ReadFileAsync(ConfigText(@case));
+        JsonElement fixtureCase = Case("rewrites-order");
+        (GhcpConfigFile file, _) = await ReadFileAsync(ConfigText(fixtureCase));
 
         ModelRewrite[] actual = file.EffectiveModelRewrites.ToArray();
-        JsonElement expected = @case.GetProperty("expected").GetProperty("modelRewrites");
+        JsonElement expected = fixtureCase.GetProperty("expected").GetProperty("modelRewrites");
         await Assert.That(actual.Length).IsEqualTo(expected.GetArrayLength());
         for (int index = 0; index < actual.Length; index++)
         {
@@ -115,8 +115,8 @@ public sealed class ModelRoutingConfigTests
     [Test, Timeout(10_000)]
     public async Task InvalidSurrogateSmallModelWarnsAndDefaults(CancellationToken ct)
     {
-        JsonElement @case = Case("invalid-small-surrogate");
-        (GhcpConfigFile file, List<string> warnings) = await ReadFileAsync(ConfigText(@case));
+        JsonElement fixtureCase = Case("invalid-small-surrogate");
+        (GhcpConfigFile file, List<string> warnings) = await ReadFileAsync(ConfigText(fixtureCase));
 
         await Assert.That(file.SmallModel).IsNull();
         await Assert.That(file.EffectiveSmallModel).IsNull();
@@ -129,8 +129,8 @@ public sealed class ModelRoutingConfigTests
     [Test, Timeout(10_000)]
     public async Task ModelRewritesAppliedNoPendingEntry(CancellationToken ct)
     {
-        JsonElement @case = Case("rewrites-applied");
-        string configText = ConfigText(@case);
+        JsonElement fixtureCase = Case("rewrites-applied");
+        string configText = ConfigText(fixtureCase);
         (GhcpConfigFile file, _) = await ReadFileAsync(configText);
         (_, List<string> optionsWarnings) = await ResolveOptionsAsync(configText);
 
@@ -207,11 +207,11 @@ public sealed class ModelRoutingConfigTests
     [Test, Timeout(10_000)]
     public async Task PendingListAfter0011aNamesOnlySeven0011bKeys(CancellationToken ct)
     {
-        JsonElement @case = Case("all-seven-pending");
-        string configText = ConfigText(@case);
+        JsonElement fixtureCase = Case("all-seven-pending");
+        string configText = ConfigText(fixtureCase);
         (GhcpConfigFile file, _) = await ReadFileAsync(configText);
         (_, List<string> warnings) = await ResolveOptionsAsync(configText);
-        JsonElement expected = @case.GetProperty("expected");
+        JsonElement expected = fixtureCase.GetProperty("expected");
 
         string[] expectedPending = expected.GetProperty("pending").EnumerateArray()
             .Select(static item => item.GetString()!).ToArray();

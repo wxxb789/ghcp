@@ -12,19 +12,19 @@ public sealed class ModelFamilyFallbackScopeTests
         CancellationToken ct)
     {
         JsonElement root = ModelRoutingFixture.Read("family-scope.cases.json");
-        JsonElement @case = root.GetProperty("cases").GetProperty(caseName);
+        JsonElement fixtureCase = root.GetProperty("cases").GetProperty(caseName);
         ModelCatalog catalog = await ModelRoutingFixture.CreateCatalogAsync(
-            root.GetProperty("catalogs").GetProperty(@case.GetProperty("catalog").GetString()!),
+            root.GetProperty("catalogs").GetProperty(fixtureCase.GetProperty("catalog").GetString()!),
             ct);
         ModelResolver resolver = ModelRoutingFixture.CreateResolver(
             catalog,
-            ModelRoutingFixture.BuildSelection(@case.GetProperty("env"), @case.GetProperty("file")));
+            ModelRoutingFixture.BuildSelection(fixtureCase.GetProperty("env"), fixtureCase.GetProperty("file")));
 
-        string request = @case.GetProperty("request").GetString()!;
+        string request = fixtureCase.GetProperty("request").GetString()!;
         ModelResolutionScope scope = Enum.Parse<ModelResolutionScope>(scopeName);
         ModelResolutionResult result = resolver.Resolve(request, scope);
 
-        JsonElement expected = @case.GetProperty("expected").GetProperty(scopeName);
+        JsonElement expected = fixtureCase.GetProperty("expected").GetProperty(scopeName);
         await Assert.That(result.RequestedModel).IsEqualTo(request).Because($"{caseName}/{scopeName}");
         await Assert.That(result.ResolvedModel).IsEqualTo(expected.GetProperty("resolved").GetString())
             .Because($"{caseName}/{scopeName}");

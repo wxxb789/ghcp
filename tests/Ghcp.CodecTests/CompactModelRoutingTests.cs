@@ -17,19 +17,19 @@ public sealed class CompactModelRoutingTests
         CancellationToken ct)
     {
         JsonElement root = ModelRoutingFixture.Read("compact.cases.json");
-        JsonElement @case = root.GetProperty("cases").GetProperty(caseName);
+        JsonElement fixtureCase = root.GetProperty("cases").GetProperty(caseName);
         ModelCatalog catalog = await ModelRoutingFixture.CreateCatalogAsync(root.GetProperty("catalog"), ct);
-        JsonElement request = @case.GetProperty("request");
+        JsonElement request = fixtureCase.GetProperty("request");
         string source = request.GetProperty("model").GetString()!;
-        string? small = @case.TryGetProperty("smallModel", out JsonElement smallElement)
+        string? small = fixtureCase.TryGetProperty("smallModel", out JsonElement smallElement)
             && smallElement.ValueKind == JsonValueKind.String
                 ? smallElement.GetString()
                 : null;
-        string? beta = @case.TryGetProperty("beta", out JsonElement betaElement)
+        string? beta = fixtureCase.TryGetProperty("beta", out JsonElement betaElement)
             && betaElement.ValueKind == JsonValueKind.String
                 ? betaElement.GetString()
                 : null;
-        bool enabled = @case.GetProperty("compactUseSmallModel").GetBoolean();
+        bool enabled = fixtureCase.GetProperty("compactUseSmallModel").GetBoolean();
         MessagesRoutingFacts facts = ModelRoutingFixture.MessagesFacts(request, beta);
         ModelRoutingOptions options = ModelRoutingFixture.Options(small, enabled);
         ModelResolutionResult result = ModelRoutingResolver.Resolve(
@@ -40,7 +40,7 @@ public sealed class CompactModelRoutingTests
             ModelResolutionScope.Messages,
             facts);
 
-        string expected = @case.GetProperty("expectedModel").GetString()!;
+        string expected = fixtureCase.GetProperty("expectedModel").GetString()!;
         bool routed = !string.Equals(expected, source, StringComparison.Ordinal);
         await Assert.That(result.RequestedModel).IsEqualTo(source).Because(caseName);
         await Assert.That(result.ResolvedModel).IsEqualTo(expected).Because(caseName);
