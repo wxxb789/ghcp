@@ -242,11 +242,16 @@ native path mapper, retry-after only). It consumes `Kernel/Decisions/` types onl
 - `docs/evidence/0014b-decisions-systemone/count-thresholds.json` exact rows below;
   `smoke-expected.json` lists the final two smoke names.
 - Default mock `ModelsBody` 8-id list (`OperatorRoutesTests.cs:174-185`, `.harness/SmokeSupport.fs:296-305`)
-  is unchanged. Decision Host tests pass a per-test catalog through `HostFixture modelsBody` or
-  `MockControlState.SetModelsBody`; `smoke-decisions-native` and `smoke-systemone` set
-  `POST /__mock/control {"modelsBody":"<catalog JSON string>"}` before the request and restore
-  `{"modelsBody":null}` in `finally`. Mock routes/constants go in new `MockEndpointMap.Decisions.cs`; the
-  only edit to `MockEndpointMap.cs` is one call line in `Map`, keeping it <= 800 lines.
+  is unchanged. ghcp loads its catalog once at startup (`RoutedAccountStartup.cs:220-228`,
+  `ModelCatalog.cs:45-51`), so catalog overrides are set **before ghcp starts** (reusing 0014a's
+  scaffolding): Decision Host tests pass a per-test catalog only through
+  `HostFixture.StartAsync(modelsBody: "<catalog JSON>")` (the existing path forwards to `StartMockAsync`,
+  which calls `MockControlState.SetModelsBody` before `ghcp.StartAsync`; `HostFixture.cs:168-171,246`),
+  never `MockControlState.SetModelsBody` after startup. `smoke-decisions-native` and `smoke-systemone`
+  each start their own mock, post `POST /__mock/control {"modelsBody":"<catalog JSON string>"}` after mock
+  readiness and before `startGhcp*`, then start ghcp; teardown stops both children, so no restore step is
+  relied on. Mock routes/constants go in new `MockEndpointMap.Decisions.cs`; the only edit to
+  `MockEndpointMap.cs` is one call line per new partial in `Map` (one line; 796 + 2 + 1 = 799 <= 800).
 
 ### H. Tests (R-COUNTS, exact)
 
@@ -278,7 +283,8 @@ cited in mutation proofs. The success-diagnostic cases
 `DecisionsRouteTests.SuccessCopiesDiagnosticHeaders` and `SystemOneRouteTests.SuccessDiagnosticsCopied`
 assert the client `x-request-id` equals the `RequestCorrelation` id (never the mock upstream
 `mock-correlation-0001`) while copying `retry-after`, `x-github-request-id` and `x-ratelimit-*` (no
-upstream `x-request-id`).
+upstream `x-request-id`); both script `x-request-id: mock-correlation-0001` on the upstream 2xx so the
+correlation assertion is non-vacuous.
 
 ## Done when
 
@@ -340,11 +346,12 @@ upstream `x-request-id`).
 - **Smoke checks (2):** extend `.harness/Smoke.fs` with `smoke-decisions-native` (mock `/v1/decisions`
   returns a native answer; client `/v1/decisions` gets restored name/model/answer, status 200) and
   `smoke-systemone` (mock `/v1/systemone` echoes validated answers; client `/v1/systemone` gets 200 and
-  model rewritten; both set/restore `modelsBody` through `/__mock/control` per Scope G). New file
+  model rewritten; each owns its mock/ghcp pair and posts `modelsBody` to its own mock through
+  `/__mock/control` before starting ghcp, per Scope G, then stops the pair). New file
   `.harness/SmokeDecisions.fs` (or split per goal; F# only), loaded at
   `.harness/All.fsx:74` and compiled in `.harness/Ghcp.Harness.fsproj:83-88`; mock endpoints under
   `tools/Ghcp.MockUpstream/` (`MockEndpointMap.Decisions.cs` holding all new constants/routes, one call
-  line in `MockEndpointMap.cs` keeping it <= 800 lines, `MockControlState.cs` scripted
+  line per new partial in `MockEndpointMap.cs` keeping it <= 800 lines, `MockControlState.cs` scripted
   decisions/systemone responses).
 - **Design-doc edits (implementation PR).**
   - `docs/design.md`: 0014b cell first word `Done` with PR number; activation PR already splits rows.
@@ -399,13 +406,18 @@ upstream `x-request-id`).
     0014a's step is already present because order is binding).
   - `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs:19-46` — add all 14 new Codec classes.
   - `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:8-45` — add `DecisionsRouteTests`, `SystemOneRouteTests`.
-  - `tools/Ghcp.MockUpstream/MockEndpointMap.cs` (only one added call line in `Map`, keeping it <= 800
-    lines; 796 on `462beb2c`), new `MockEndpointMap.Decisions.cs` holding all new constants/routes,
+  - `tools/Ghcp.MockUpstream/MockEndpointMap.cs` (one call line in `Map` per new partial; one line;
+    796 + 2 + 1 = 799 <= 800), new `MockEndpointMap.Decisions.cs` holding all new constants/routes,
     `MockControlState.cs` — mock `/v1/decisions` and `/v1/systemone` scripted JSON/status/headers/error
-    bodies. Default `ModelsBody` 8-id list unchanged: per-test catalogs via `HostFixture modelsBody` /
-    `MockControlState.SetModelsBody`; smokes set/restore `modelsBody` through `/__mock/control`.
-    `OperatorRoutesTests.cs:174-185` and `.harness/SmokeSupport.fs:296-305` stay untouched.
-    `tests/Ghcp.HostTests/HostFixture.cs` needs no change (script control drives these endpoints).
+    bodies; scripted 2xx success responses for the diagnostic cases carry
+    `x-request-id: mock-correlation-0001`. Default `ModelsBody` 8-id list unchanged: Host tests pass a
+    per-test catalog only via `HostFixture.StartAsync(modelsBody: ...)`; tests never call
+    `MockControlState.SetModelsBody` after ghcp startup. Both smokes start their own mock, post
+    `/__mock/control` `modelsBody` before starting ghcp, then start ghcp and stop the pair in teardown
+    (no post-start catalog mutation or restore relied on). `OperatorRoutesTests.cs:174-185` and
+    `.harness/SmokeSupport.fs:296-305` stay untouched. `tests/Ghcp.HostTests/HostFixture.cs` is unchanged:
+    the existing `StartAsync(modelsBody:)` path sets the mock catalog before ghcp starts
+    (`HostFixture.cs:168-171,246`).
   - `.harness/Smoke.fs:695-697`, new `.harness/SmokeDecisions.fs`, `.harness/All.fsx:74`,
     `.harness/Ghcp.Harness.fsproj:83-88` — two smoke checks.
   - `NamingGuard.fs`: no edit; all new fixture roots mirror slice names (`Fixtures/Decisions`,
@@ -467,3 +479,7 @@ rather than silently thinning cases. Combined series 22.5 h; no owner waiver is 
   assertion; per-test catalogs and `MockEndpointMap` partials staying <= 800 lines; base-red on the
   post-0016a+0014a merge-base; enumerated the 20 validation rows; reference ranges and line anchors
   corrected.
+- 2026-12-27 (review r2 fixes): catalog overrides set before ghcp starts (Host tests only via
+  `HostFixture.StartAsync(modelsBody:)`; each smoke posts `/__mock/control` on its own mock before ghcp
+  start and stops the pair); one `Map` call line per `MockEndpointMap` partial; success diagnostics script
+  an upstream `x-request-id: mock-correlation-0001`.

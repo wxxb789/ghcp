@@ -150,11 +150,16 @@ start)
   failures copy them; System One normalized failures copy only `retry-after` (0014b).
 - **Mock catalog and smoke schemas.** The default mock `ModelsBody` 8-id list is **not** grown:
   `tests/Ghcp.HostTests/OperatorRoutesTests.cs:174-185` and `.harness/SmokeSupport.fs:296-305` pin it and
-  stay untouched. Every test needing image/decision models passes a per-test catalog through `HostFixture`
-  `modelsBody` or `MockControlState.SetModelsBody`; smokes send
-  `POST /__mock/control {"modelsBody":"<catalog JSON string>"}` before the request and restore
-  `{"modelsBody":null}` in a `finally` step. Mock paths/constants live in new `MockEndpointMap.*.cs` partials
-  with one call line in `Map`; `MockEndpointMap.cs` stays <= 800 lines (796 on `462beb2c`).
+  stay untouched. ghcp loads its catalog once at startup (`RoutedAccountStartup.cs:220-228`,
+  `ModelCatalog.cs:45-51`), so catalog overrides are set **before ghcp starts**: Host tests pass a per-test
+  catalog only through `HostFixture.StartAsync(modelsBody: "<catalog JSON>")` (the existing path forwards to
+  `StartMockAsync`, which calls `MockControlState.SetModelsBody` before `ghcp.StartAsync`;
+  `HostFixture.cs:168-171,246`), never `MockControlState.SetModelsBody` after startup. Each
+  catalog-dependent smoke (`smoke-images`; `smoke-embeddings` has no catalog gate) starts its own mock,
+  posts `POST /__mock/control {"modelsBody":"<catalog JSON string>"}` after mock readiness and before
+  `startGhcp*`, then starts ghcp; teardown stops both children, so no restore step is relied on. Mock
+  paths/constants live in new `MockEndpointMap.*.cs` partials with one call line per new partial in `Map`;
+  `MockEndpointMap.cs` stays <= 800 lines (796 on `462beb2c`; +2 = 798 for 0014a).
 - **Guard ordering and errors.** JSON routes: read capped body, parse JSON syntax (reject malformed, empty,
   duplicate keys, invalid UTF-8 as the reference-shaped `400`), then `IRequestGuard.AcquireAsync(ErrorDialect.OpenAi)`,
   then schema validation, then dispatch. Images routes (`parse: none`): `IRequestGuard` runs **before**
@@ -289,7 +294,8 @@ fixture oracle and never cited in mutation proofs. `EmbeddingsRouteTests.EffectF
 replays a 500→200 sequence (two upstream calls, final 200) and a 429 replay. The success-diagnostic cases
 `EmbeddingsRouteTests.SuccessDiagnosticsForwarded` and `ImagesRouteTests.SuccessCopiesDiagnosticHeaders`
 assert the client `x-request-id` equals the `RequestCorrelation` id (never the mock upstream
-`mock-correlation-0001`) while copying `retry-after`, `x-github-request-id` and `x-ratelimit-*`.
+`mock-correlation-0001`) while copying `retry-after`, `x-github-request-id` and `x-ratelimit-*`; both
+script `x-request-id: mock-correlation-0001` on the upstream 2xx so the correlation assertion is non-vacuous.
 
 ## Done when
 
@@ -397,18 +403,22 @@ assert the client `x-request-id` equals the `RequestCorrelation` id (never the m
   - `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs:19-46` — add all new Codec classes.
   - `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs:8-45` — add `EmbeddingsRouteTests`,
     `ImagesRouteTests`, `ImagesMultipartRouteTests` to `NewRouteTests`.
-  - `tools/Ghcp.MockUpstream/MockEndpointMap.cs` (only one added call line in `Map`, keeping it <= 800
-    lines; 796 on `462beb2c`), new `MockEndpointMap.Embeddings.cs` and `MockEndpointMap.Images.cs` holding
-    all new constants and `Map` registrations, `MockControlState.cs` — mock paths `/embeddings`,
-    `/v1/images/generations`, `/v1/images/edits`, scripted status/body/headers/SSE frames. Default
-    `ModelsBody` 8-id list unchanged: per-test catalogs via `HostFixture modelsBody` /
-    `MockControlState.SetModelsBody`; smoke sets `/__mock/control` `modelsBody` and restores `null` in
-    `finally`. `OperatorRoutesTests.cs:174-185` and `.harness/SmokeSupport.fs:296-305` stay untouched.
-    `tests/Ghcp.HostTests/HostFixture.cs` is unchanged: tests drive these endpoints through
-    `MockControlState`.
+  - `tools/Ghcp.MockUpstream/MockEndpointMap.cs` (one call line in `Map` per new partial
+    (`MockEndpointMap.Embeddings.cs`, `MockEndpointMap.Images.cs`; two lines total; 796 + 2 = 798 <= 800,
+    796 on `462beb2c`), new partials holding all new constants and `Map` registrations,
+    `MockControlState.cs` — mock paths `/embeddings`, `/v1/images/generations`, `/v1/images/edits`,
+    scripted status/body/headers/SSE frames; scripted 2xx success responses for the diagnostic cases carry
+    `x-request-id: mock-correlation-0001`. Default `ModelsBody` 8-id list unchanged: Host tests pass a
+    per-test catalog only via `HostFixture.StartAsync(modelsBody: ...)`; tests never call
+    `MockControlState.SetModelsBody` after ghcp startup. Catalog-dependent smokes start their own mock,
+    post `/__mock/control` `modelsBody` before starting ghcp, then start ghcp and stop the pair in teardown
+    (no post-start catalog mutation or restore relied on). `OperatorRoutesTests.cs:174-185` and
+    `.harness/SmokeSupport.fs:296-305` stay untouched. `tests/Ghcp.HostTests/HostFixture.cs` is unchanged:
+    the existing `StartAsync(modelsBody:)` path sets the mock catalog before ghcp starts
+    (`HostFixture.cs:168-171,246`).
   - `.harness/Smoke.fs:695-697`, new `.harness/SmokeEmbeddingsImages.fs`, `.harness/All.fsx:74`,
-    `.harness/Ghcp.Harness.fsproj:83-88` — add the two smoke checks (with the per-smoke catalog set and
-    restore step) and load/compile entries.
+    `.harness/Ghcp.Harness.fsproj:83-88` — add the two smoke checks (each smoke owns and stops its mock/ghcp
+    pair; `smoke-images` sets its catalog on that mock before starting ghcp) and load/compile entries.
   - `tests/Ghcp.CodecTests/DeltaIds.cs` and `DeltaRegistryTests.cs` only for the new delta ids;
     `OracleProvenanceTests.cs` stays unedited and green; `NamingGuard` needs no edit (all new fixture roots
     mirror slice folders (`Embeddings`, `ImagesGenerations`, `ImagesEdits`); test classes are unique and
@@ -454,3 +464,7 @@ split; the split is chosen (no owner waiver requested).
   `EffectFree` transient/capacity replay case; Kestrel 30,000,000 default and global cap raise under
   `request-body-caps`; per-test catalogs and `MockEndpointMap` partials staying <= 800 lines; fixture roots
   `ImagesGenerations`/`ImagesEdits`; line anchors and reference ranges corrected.
+- 2026-12-27 (review r2 fixes): catalog overrides set before ghcp starts (Host tests only via
+  `HostFixture.StartAsync(modelsBody:)`; each catalog-dependent smoke posts `/__mock/control` on its own
+  mock before ghcp start and stops the pair); one `Map` call line per `MockEndpointMap` partial; success
+  diagnostics script an upstream `x-request-id: mock-correlation-0001`.
