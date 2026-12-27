@@ -1,0 +1,38 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "pinned": [
+    {
+      "path": "src/transform/model-rewrite.ts",
+      "sha256": "ffc2cfba3b40a1782ba933ceb15859764becc7be0c352f7c0f346ddca1994126"
+    },
+    {
+      "path": "src/transform/request-model-policy.ts",
+      "sha256": "96b9eac5605a55a6718d5d56ad4836c379851ff0cab332189b51621f2a2d5cd8"
+    },
+    {
+      "path": "src/transform/resolve-model.ts",
+      "sha256": "5ad785cea024f9d82eaf25093426ab0394c5a6567c3451147786becffb05622a"
+    },
+    {
+      "path": "src/transform/constants.ts",
+      "sha256": "ef34876a59b29c8cff4ea5c6e5dae8a9a2d3ac4a59bc9b9a19c050c6dafb178c"
+    },
+    {
+      "path": "src/lib/model-resolver.ts",
+      "sha256": "d84a32023e1cfdc4a0a5747a02eb1a377c845f1e6db8bceeb3fba6c016d2c30a"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0011a-model-routing-policy/probes/reference-routing.oracle.json",
+      "sha256": "c4a385f42a0f511ac3a7b1e35ab2dfacbbbe31fb343d50b0f15d622b0e1a510b"
+    },
+    {
+      "path": "docs/evidence/0011a-model-routing-policy/probes/parse-reference-routing.out.txt",
+      "sha256": "8f55c895617d18fce70f0f6a429c2187120ab59ea0e3c1c23286061d05f5886f"
+    }
+  ],
+  "inputs": []
+}

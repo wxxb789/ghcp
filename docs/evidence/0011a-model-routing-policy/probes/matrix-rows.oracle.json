@@ -1,0 +1,255 @@
+{
+  "classes": [
+    {
+      "class": "ModelRewritePolicyTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 12,
+      "composition": [
+        "exact rule match",
+        "glob suffix/prefix match",
+        "first match wins",
+        "no match passes through",
+        "rule target dash/dot normalized",
+        "unknown rule target kept verbatim",
+        "built-in dash/dot AUTO_CORRECT",
+        "rule match precedes built-in normalization",
+        "glob dot is literal",
+        "non-glob exact pattern",
+        "empty rules no-op",
+        "steps carry original/from/to and CONFIG_REWRITE vs AUTO_CORRECT tag"
+      ]
+    },
+    {
+      "class": "ModelFamilyFallbackScopeTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 9,
+      "composition": [
+        "Chat scope maps sonnet family",
+        "Responses scope maps family",
+        "Messages scope unchanged",
+        "env > file for Chat",
+        "file > default for Responses",
+        "unknown non-family id unchanged in all scopes",
+        "exact catalog id wins over family prefix",
+        "dash/dot normalized id wins over family",
+        "family resolution yields Reason=Family, changed true, mapped catalog model"
+      ]
+    },
+    {
+      "class": "CompactModelRoutingTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 14,
+      "composition": [
+        "string system prefix routes to small",
+        "array text block prefix routes to small",
+        "prefix mid-text does not route",
+        "no smallModel does not route",
+        "compactUseSmallModel=false does not route",
+        "context-1m- beta skips",
+        "context-200k- beta skips",
+        "unrelated beta does not skip",
+        "small endpoint subset rejected",
+        "small endpoint superset accepted",
+        "tools without small tool_calls rejected",
+        "thinking without small adaptive_thinking rejected",
+        "vision without small vision rejected",
+        "Chat/Responses scopes and count_tokens never route compact"
+      ]
+    },
+    {
+      "class": "ModelRoutingTraceTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 6,
+      "composition": [
+        "exact model has no steps",
+        "rewrite records CONFIG_REWRITE",
+        "dash/dot records AUTO_CORRECT",
+        "family records MODEL_RESOLVE on Chat and Responses",
+        "compact records COMPACT after rewrite",
+        "tag text mapping (CONFIG_REWRITE, AUTO_CORRECT, MODEL_RESOLVE, COMPACT, OVERLOAD_FALLBACK) and step order"
+      ]
+    },
+    {
+      "class": "ModelRoutingConfigTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 10,
+      "composition": [
+        "defaults for the three keys",
+        "effective trim/null for blank smallModel",
+        "modelRewrites order preserved",
+        "invalid modelRewrites warns and defaults",
+        "invalid compactUseSmallModel warns and defaults",
+        "invalid surrogate smallModel warns and defaults",
+        "modelRewrites applied (no pending entry)",
+        "modelFallback env > file > default with catalog",
+        "four registry keys owned 0011a and applied",
+        "pending list after 0011a names only the seven 0011b-owned keys (e.g. responsesApiAutoCompactInput (0011b))"
+      ]
+    },
+    {
+      "class": "ModelRoutingThresholdsTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 1,
+      "composition": [
+        "committed count-thresholds.json equals parsed oracle rows (Codec 59, Host 12)"
+      ]
+    },
+    {
+      "class": "ModelRoutingMutationPlanTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 1,
+      "composition": [
+        "planned mutation ids unique, caught, red+green logs exist (early return only while plan file absent)"
+      ]
+    },
+    {
+      "class": "ModelRoutingProvenanceTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 3,
+      "composition": [
+        "fixture files under Fixtures/ModelRoutingPolicy/Routing claimed exactly once with matching sha256",
+        "probe manifests/generators sha claims",
+        "then the three 0011a smoke names pass in the smoke artifact (early return only while smoke artifact absent after every other assertion)"
+      ]
+    },
+    {
+      "class": "ModelRoutingMatrixCoverageTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 3,
+      "composition": [
+        "every 0011a parity-matrix row and config-key row is mapped to a test class in the R-COUNTS table",
+        "every config key owned 0011a appears in the config oracle and is applied",
+        "every 0011a behavior-table row maps to at least one class"
+      ]
+    },
+    {
+      "class": "ModelRoutingPolicyParityTests",
+      "project": "Ghcp.HostTests",
+      "threshold": 12,
+      "composition": [
+        "Chat config rewrite routes and captures target on /chat/completions",
+        "glob first match wins end-to-end",
+        "Chat family fallback on /chat/completions",
+        "Responses family fallback on /responses",
+        "/v1/messages compact routes to small and captures small model",
+        "context-1m beta skips compact",
+        "tools without small tool_calls skips compact",
+        "small endpoint subset skips compact",
+        "missing system prefix skips compact",
+        "count_tokens applies rewrite/dash-dot but never compact",
+        "PatchOutcome.ModelTrace reports steps and upstream body carries the final model",
+        "no-config exact model leaves bytes/trace unchanged"
+      ]
+    }
+  ],
+  "behavior": [
+    {
+      "key": "modelRewrites",
+      "default": "[]",
+      "behavior": "First rule whose from glob matches the request model wins; target is catalog.FindByNormalizedId(to) ?? to; no later rule or built-in normalization runs after a rule match",
+      "trace": "CONFIG_REWRITE (original -> target)"
+    },
+    {
+      "key": "built-in dash/dot",
+      "default": "on",
+      "behavior": "When no rule matched, catalog.FindByNormalizedId(request) maps to the canonical catalog id",
+      "trace": "AUTO_CORRECT (original -> normalized)"
+    },
+    {
+      "key": "modelFallback / MODEL_FALLBACK_CLAUDE_*",
+      "default": "existing defaults",
+      "behavior": "Env > file > default; after exact and normalized resolution, any claude-opus-/claude-sonnet-/claude-haiku- non-catalog id maps to its family default in Chat, Messages and Responses scopes (D5)",
+      "trace": "MODEL_RESOLVE (rewritten -> family default)"
+    },
+    {
+      "key": "smallModel + compactUseSmallModel",
+      "default": "null, false",
+      "behavior": "Only on /v1/messages: skip when either missing, anthropic-beta has ^context-\\d+[km]-, system prompt does not start with the compact prefix, source or small model is not catalog-exact, small endpoints are not a superset of the source's, tools present without small tool_calls, thinking present without small adaptive_thinking, or vision input without small vision; otherwise upstream model becomes smallModel",
+      "trace": "COMPACT (rewritten -> smallModel)"
+    },
+    {
+      "key": "count_tokens",
+      "default": "n/a",
+      "behavior": "Applies modelRewrites, dash/dot and family resolution; never compacts",
+      "trace": "CONFIG_REWRITE/AUTO_CORRECT/MODEL_RESOLVE only"
+    },
+    {
+      "key": "Fallback target",
+      "default": "n/a",
+      "behavior": "overloadFallbacks target id resolves exact only; no rewrite/compact/family",
+      "trace": "none added until 0011c"
+    },
+    {
+      "key": "Trace",
+      "default": "empty",
+      "behavior": "PatchOutcome.ModelTrace is the ordered ModelResolutionResult.Steps for the served attempt; source and fallback attempts compose in 0011c",
+      "trace": "all tags above"
+    }
+  ],
+  "configKeys": [
+    "modelFallback",
+    "smallModel",
+    "compactUseSmallModel",
+    "modelRewrites"
+  ],
+  "parityRows": [
+    {
+      "table": "Surface",
+      "surface": "modelRewrites (glob first-match), Claude family fallback (modelFallback, MODEL_FALLBACK_CLAUDE_*; unified across all generative scopes, delta D5), /v1/messages compact small-model routing and the model transform trace (CONFIG_REWRITE/AUTO_CORRECT/MODEL_RESOLVE/COMPACT; ModelResolutionResult.Steps, PatchOutcome.ModelTrace, ModelTraceStep): applied in this build by 0011a. Messages family mapping of non-catalog claude-opus-/claude-sonnet-/claude-haiku- ids: 0006 (parity with model-resolver.ts:67-82; Chat/Responses scope and D5 landed in 0011a)"
+    },
+    {
+      "table": "Surface",
+      "surface": "Env vars: MODEL_FALLBACK_CLAUDE_*, DUMP_FAILED_PAYLOADS, HTTP(S)_PROXY/NO_PROXY (with --proxy-env). GHC_MSC_AUTH_EXE is not read (delta m365-in-process)"
+    },
+    {
+      "table": "Surface",
+      "surface": "config.json keys modelRewrites (array of {from,to} glob rules, first match wins, default []), smallModel (string trimmed, blank means null, default null) and compactUseSmallModel (boolean, default false), applied in this build; modelFallback stays applied; owned by 0011a; no CLI flag"
+    },
+    {
+      "table": "Id",
+      "surface": "family-fallback"
+    }
+  ],
+  "mutations": [
+    {
+      "id": "r01",
+      "proofTest": "Ghcp.CodecTests.ModelRewritePolicyTests.RuleTargetIsDashDotNormalized"
+    },
+    {
+      "id": "r02",
+      "proofTest": "Ghcp.CodecTests.ModelRewritePolicyTests.FirstMatchingRuleWins"
+    },
+    {
+      "id": "r03",
+      "proofTest": "Ghcp.CodecTests.ModelRewritePolicyTests.GlobStarMatchesSuffixAndPrefix"
+    },
+    {
+      "id": "r04",
+      "proofTest": "Ghcp.CodecTests.ClaudeFamilyResolutionTests.ChatScopeMapsFamily"
+    },
+    {
+      "id": "r05",
+      "proofTest": "Ghcp.CodecTests.ModelFamilyFallbackScopeTests.ResponsesScopeMapsFamily"
+    },
+    {
+      "id": "r06",
+      "proofTest": "Ghcp.CodecTests.CompactModelRoutingTests.SystemPrefixMidTextDoesNotRoute"
+    },
+    {
+      "id": "r07",
+      "proofTest": "Ghcp.CodecTests.CompactModelRoutingTests.ContextBetaSkipsCompact"
+    },
+    {
+      "id": "r08",
+      "proofTest": "Ghcp.CodecTests.CompactModelRoutingTests.SmallEndpointSubsetRejected"
+    },
+    {
+      "id": "r09",
+      "proofTest": "Ghcp.CodecTests.CompactModelRoutingTests.NonMessagesScopesAndCountTokensNeverCompact"
+    },
+    {
+      "id": "r10",
+      "proofTest": "Ghcp.CodecTests.ModelRoutingTraceTests.CompactTraceComesAfterRewrite"
+    }
+  ]
+}

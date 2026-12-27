@@ -146,7 +146,7 @@ string escaping. Already-validated raw slices like function schemas need no pars
 | Field | Type / notes |
 |---|---|
 | `RequestedModel` | string as sent; `ResolvedModel` set by `ModelResolver` |
-| `ModelResolver` | exact catalog id, else dash/dot normalized, else `ClaudeFamilyTable` prefix -> family default (Messages scope in 0006; all generative scopes after 0011a); `ModelResolutionResult.Reason` is `Exact`, `Normalized` or `Family` |
+| `ModelResolver` | exact catalog id, else dash/dot normalized, else `ClaudeFamilyTable` prefix -> family default (all generative scopes since 0011a, D5; Messages since 0006); `ModelResolutionResult.Reason` is `Exact`, `Normalized` or `Family`. Requests resolve through `ModelRoutingPolicy.ModelRoutingResolver`: `modelRewrites` glob first-match -> `/v1/messages` compact routing -> `ModelResolver`. `ModelResolutionResult.Steps` carries the ordered `Kernel/Wire` `ModelTraceStep(Tag, From, To)` entries (`CONFIG_REWRITE`, `AUTO_CORRECT`, `MODEL_RESOLVE`, `COMPACT`; 0011c appends `OVERLOAD_FALLBACK`); `PatchOutcome.ModelTrace` exposes the served attempt's trace and is the single trace producer (0016a projects `Steps` 1:1 when it lands) |
 | `Instructions` | `ConversationPart[]` (system / developer; Responses `instructions`) with `CacheHint?` |
 | `Turns` | `ConversationTurn[]`: `Role` (User, Assistant, Tool), `Parts` |
 | `ConversationPart` (closed union) | `Text{JsonText, Citations?}`, `Image{url or base64 + media type, detail}`, `Document{SourceType, Title?, Text?, Url?, FileId?, Data?, MediaType?}`, `SearchResult{source,title,content}`, `ToolCall{CallId, Name, ArgumentsJson, Kind: Function/Custom/Builtin}`, `ToolResult{CallId, Parts, IsError}`, `Reasoning{SummaryText?, Carrier?}`, `Refusal{JsonText}`, `ToolAddition/ToolRemoval/ToolReference{Name}`; any part may carry `CacheHint` |
@@ -719,7 +719,8 @@ Request ops:
    `2026-10-21` target actions run (version table: Copilot stays on no header).
 0a. **Model write-back.** `SetAtPath model <ResolvedModel>` when the resolved id differs from the
    sent one (same op as `CopilotChatPatchPlan`; family-mapped ids use the same path). No effect is
-   counted; `ModelResolutionResult.Reason` carries the trace.
+   counted; `ModelResolutionResult.Steps` (and after 0011c the composed `PatchOutcome.ModelTrace`)
+   carries the transform trace while `Reason` stays `Exact`/`Normalized`/`Family`.
 1. **Marker strip and emptied removal.** `RewriteString subagent_marker_strip` on `system`,
    `system[*].text`, string `messages[*].content` and `messages[*].content[*].text`; then
    `RemoveArrayElementsWhere subagent_marker_emptied` on `system`, `messages[*].content` and

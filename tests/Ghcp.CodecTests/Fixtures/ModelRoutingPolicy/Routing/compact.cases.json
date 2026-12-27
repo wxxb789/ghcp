@@ -1,0 +1,253 @@
+{
+  "catalog": [
+    {
+      "id": "claude-sonnet-4.5",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": { "supports": { "structured_outputs": true }, "limits": {} }
+    },
+    {
+      "id": "claude-opus-5.5",
+      "supported_endpoints": ["/chat/completions", "/v1/messages", "/responses"],
+      "capabilities": {
+        "supports": { "tool_calls": true, "adaptive_thinking": true, "vision": true },
+        "limits": {}
+      }
+    },
+    {
+      "id": "claude-haiku-4.5",
+      "supported_endpoints": ["/chat/completions", "/v1/messages", "/responses"],
+      "capabilities": {
+        "supports": { "tool_calls": true, "adaptive_thinking": true, "vision": true },
+        "limits": {}
+      }
+    },
+    {
+      "id": "small-subset",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": {
+        "supports": { "tool_calls": true, "adaptive_thinking": true, "vision": true },
+        "limits": {}
+      }
+    },
+    {
+      "id": "small-no-tools",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": {
+        "supports": { "adaptive_thinking": true, "vision": true },
+        "limits": {}
+      }
+    },
+    {
+      "id": "small-no-thinking",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": {
+        "supports": { "tool_calls": true, "vision": true },
+        "limits": {}
+      }
+    },
+    {
+      "id": "small-no-vision",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": {
+        "supports": { "tool_calls": true, "adaptive_thinking": true },
+        "limits": {}
+      }
+    },
+    {
+      "id": "small-cl100k",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": { "tokenizer": "cl100k_base", "supports": {}, "limits": {} }
+    }
+  ],
+  "cases": {
+    "string-system-prefix": {
+      "smallModel": "claude-haiku-4.5",
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-haiku-4.5"
+    },
+    "array-system-prefix": {
+      "smallModel": "claude-haiku-4.5",
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": [
+          { "type": "text", "text": "You are a helpful AI assistant tasked with summarizing conversations. more" }
+        ],
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-haiku-4.5"
+    },
+    "prefix-mid-text": {
+      "smallModel": "claude-haiku-4.5",
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "Intro. You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-sonnet-4.5"
+    },
+    "no-small-model": {
+      "smallModel": null,
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-sonnet-4.5"
+    },
+    "compact-disabled": {
+      "smallModel": "claude-haiku-4.5",
+      "compactUseSmallModel": false,
+      "beta": null,
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-sonnet-4.5"
+    },
+    "beta-1m": {
+      "smallModel": "claude-haiku-4.5",
+      "compactUseSmallModel": true,
+      "beta": "context-1m-2025-08-07",
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-sonnet-4.5"
+    },
+    "beta-200k": {
+      "smallModel": "claude-haiku-4.5",
+      "compactUseSmallModel": true,
+      "beta": "context-200k-2026-01-01",
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-sonnet-4.5"
+    },
+    "beta-unrelated": {
+      "smallModel": "claude-haiku-4.5",
+      "compactUseSmallModel": true,
+      "beta": "prompt-caching-2024-07-31,context-1x-2025-01-01,context-m-2025,context-1m",
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-haiku-4.5"
+    },
+    "small-endpoint-subset": {
+      "smallModel": "small-subset",
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-opus-5.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-opus-5.5"
+    },
+    "small-endpoint-superset": {
+      "smallModel": "claude-haiku-4.5",
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-opus-5.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-haiku-4.5"
+    },
+    "tools-without-tool-calls": {
+      "smallModel": "small-no-tools",
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "tools": [{ "name": "lookup", "input_schema": { "type": "object" } }],
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-sonnet-4.5"
+    },
+    "thinking-without-adaptive": {
+      "smallModel": "small-no-thinking",
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "thinking": { "type": "enabled", "budget_tokens": 1024 },
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [{ "role": "user", "content": "summarize this" }]
+      },
+      "expectedModel": "claude-sonnet-4.5"
+    },
+    "vision-without-vision": {
+      "smallModel": "small-no-vision",
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              { "type": "text", "text": "summarize this" },
+              {
+                "type": "image",
+                "source": { "type": "base64", "media_type": "image/png", "data": "aGVsbG8=" }
+              }
+            ]
+          }
+        ]
+      },
+      "expectedModel": "claude-sonnet-4.5"
+    },
+    "count-tokens": {
+      "smallModel": "small-cl100k",
+      "compactUseSmallModel": true,
+      "beta": null,
+      "request": {
+        "model": "claude-sonnet-4.5",
+        "max_tokens": 16,
+        "system": "You are a helpful AI assistant tasked with summarizing conversations.",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你好世界，这是一个用于区分两种分词器的测试文本。مرحبا بالعالم，こんにちは世界。"
+          }
+        ]
+      },
+      "expectedModel": "claude-sonnet-4.5",
+      "smallExpectedModel": "small-cl100k"
+    }
+  }
+}

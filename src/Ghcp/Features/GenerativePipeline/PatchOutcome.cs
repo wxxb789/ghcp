@@ -12,4 +12,6 @@ public sealed record PatchOutcome(
     public PatchTerminal Terminal { get; init; }
 
     public OverloadFallback? OverloadFallback { get; init; }
+
+    public IReadOnlyList<ModelTraceStep> ModelTrace { get; init; } = Array.Empty<ModelTraceStep>();
 }
