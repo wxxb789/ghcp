@@ -71,7 +71,7 @@ dispatch — stop if their contract types or quota cache differ)
   quotaCache.refresh(), refreshModels])`, clears timeout in `finally`, maps fulfilled -> `ok`, failed with prior
   value (github: `authStore.githubValidatedAt !== undefined`; models: `modelCache.getModels() !== undefined`) ->
   `stale`, failed without prior -> `unavailable`, quota failed -> `unavailable` (or cache's own status),
-  github/models `not_applicable` for M365 (M365 itself is 0019b); `refreshStatus` helper; `accountFingerprint`;
+  github/models `not_applicable` for M365 (M365 itself is 0019c); `refreshStatus` helper; `accountFingerprint`;
   `dashboardMetadataRefresher` singleton (ghcp injects/owns one per Hosting application, no static global).
 - `routes/dashboard/route.ts:276-283` (refresh route: requires accountManager, snapshot routingEnabled true else
   409 `Account management is unavailable for this process configuration.`, calls refresher with snapshot accounts
@@ -137,7 +137,7 @@ dispatch — stop if their contract types or quota cache differ)
     replaces queued pending (all its callers share its task); on settle start pending; a different runtime with
     same names is a different refresh (no cross-runtime coalescing); `not_applicable` excluded from aggregate;
     aggregate `ok` all ok, `partial` any ok/stale, else `unavailable`; statuses per source as reference.
-  - Refresh never mutates routing/credentials and never stops/creates runtime tables; no M365 branch (0019b adds
+  - Refresh never mutates routing/credentials and never stops/creates runtime tables; no M365 branch (0019c adds
     it); no account registry mutations; failed identity/model/quota keeps previous projection values.
 - **Guard usage:** 0016a/0016b guard applies; refresh is a bodyless mutation: `Content-Type` may be omitted, a
   present non-JSON `Content-Type` is rejected 403 and JSON is accepted; correct `POST` with foreign
@@ -160,7 +160,7 @@ dispatch — stop if their contract types or quota cache differ)
     `dashboard-accounts.schema.json` (`AccountsResponse` + add/bootstrap/default request bodies),
     `dashboard-account-authentication.schema.json` (`AccountAuthenticationResponse`),
     `dashboard-account-routing.schema.json` (`RoutingSummaryResponse`),
-    `dashboard-metadata-refresh.schema.json` (`MetadataRefreshResponse`). No M365 types (0019b), no UI assets
+    `dashboard-metadata-refresh.schema.json` (`MetadataRefreshResponse`). No M365 types (0019c), no UI assets
     (0017).
   - Shared envelope/error DTOs (0016a) live in `src/Ghcp/Kernel/DashboardWire/`; this slice references them plus
     the slices' response types (section E edges).
@@ -310,7 +310,7 @@ registered in `All.fsx`/`Ghcp.Harness.fsproj`; one check recorded by `dotnet fsi
    - **Merge.** Squash title `feat: Goal 0016c Dashboard metadata refresh and contract export (#N)`; `Done` becomes
      first word of `Status:` and the `docs/design.md` cell; `0016c-dashboard-refresh-contract` appended to
      `.harness/evidence-frozen.txt`.
-7. **Constraints that must hold.** No pnpm/Node/`ui/`; no M365 types/routes (0019b); no new NuGet package (BCL
+7. **Constraints that must hold.** No pnpm/Node/`ui/`; no M365 types/routes (0019c); no new NuGet package (BCL
    `JsonSchemaExporter`); no new config key/CLI flag/guard; no `OperatingSystem.Is*` outside `Platform/`; files
    <=1,000 lines and no file crosses the 800-line ratchet; tests never leave loopback; frozen 0016a/0016b evidence
    and earlier goal evidence untouched (0016c appends its own stem at merge). Stop and report before code if the

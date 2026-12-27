@@ -1,0 +1,99 @@
+{
+  "cases": {
+    "defaults": {
+      "config": {},
+      "expected": {
+        "acceptToolReference": false,
+        "modelReasoningEfforts": {},
+        "responsesApiAutoCompactInput": false,
+        "responsesApiAutoContextManagement": false,
+        "responsesApiContextManagementModels": [],
+        "responsesApiParameterFilters": [],
+        "responsesApiParameterFiltersReplaceDefault": false,
+        "pending": []
+      }
+    },
+    "accept-tool-reference": {
+      "config": { "acceptToolReference": true },
+      "expected": { "acceptToolReference": true }
+    },
+    "reasoning-efforts-valid": {
+      "config": { "modelReasoningEfforts": { "m1": "low", "m2": "xhigh" } },
+      "expected": { "modelReasoningEfforts": { "m1": "low", "m2": "xhigh" } }
+    },
+    "reasoning-efforts-invalid": {
+      "config": { "modelReasoningEfforts": { "m1": "HIGH", "m2": "low" } },
+      "expected": {
+        "modelReasoningEfforts": {},
+        "warningContains": "modelReasoningEfforts"
+      }
+    },
+    "auto-compact": {
+      "config": { "responsesApiAutoCompactInput": true },
+      "expected": { "responsesApiAutoCompactInput": true }
+    },
+    "auto-context-models": {
+      "config": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["a", "b"]
+      },
+      "expected": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["a", "b"]
+      }
+    },
+    "parameter-filters": {
+      "config": {
+        "responsesApiParameterFilters": [
+          { "models": ["gpt-*", "m"], "params": ["temperature", "top_p"] }
+        ]
+      },
+      "expected": {
+        "responsesApiParameterFilters": [
+          { "models": ["gpt-*", "m"], "params": ["temperature", "top_p"] }
+        ]
+      }
+    },
+    "parameter-filters-invalid": {
+      "config": { "responsesApiParameterFilters": { "models": [] } },
+      "expected": {
+        "responsesApiParameterFilters": [],
+        "warningContains": "responsesApiParameterFilters"
+      }
+    },
+    "replace-default": {
+      "config": { "responsesApiParameterFiltersReplaceDefault": true },
+      "expected": { "responsesApiParameterFiltersReplaceDefault": true }
+    },
+    "all-seven-applied": {
+      "config": {
+        "responsesApiAutoCompactInput": true,
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["m"],
+        "responsesApiParameterFilters": [{ "models": ["m"], "params": ["temperature"] }],
+        "responsesApiParameterFiltersReplaceDefault": true,
+        "acceptToolReference": true,
+        "modelReasoningEfforts": { "m": "low" }
+      },
+      "expected": {
+        "acceptToolReference": true,
+        "modelReasoningEfforts": { "m": "low" },
+        "responsesApiAutoCompactInput": true,
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["m"],
+        "responsesApiParameterFilters": [{ "models": ["m"], "params": ["temperature"] }],
+        "responsesApiParameterFiltersReplaceDefault": true,
+        "pending": [],
+        "applied": [
+          "responsesApiAutoCompactInput",
+          "responsesApiAutoContextManagement",
+          "responsesApiContextManagementModels",
+          "responsesApiParameterFilters",
+          "responsesApiParameterFiltersReplaceDefault",
+          "acceptToolReference",
+          "modelReasoningEfforts"
+        ]
+      }
+    }
+  }
+}

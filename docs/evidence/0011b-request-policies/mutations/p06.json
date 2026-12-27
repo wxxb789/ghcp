@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "203d129d0f268e10fe308013f57c49a1c34e7974",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesCompactionTests/*\" --report-trx --report-trx-filename p06.red.trx --results-directory docs/evidence/0011b-request-policies/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestScanner.cs",
+    "line": 72,
+    "old": "                        markerRemovals.Add((\"input\", itemIndex));",
+    "new": "                        markerSurvivors.Add((item, itemIndex));"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/OpenAiResponsesProtocol/OpenAiResponsesRequestScanner.cs",
+    "line": 72
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0011b-request-policies/probes/fixtures.manifest.json",
+      "sha256": "201ef0a2e44db5dc9e1256bc312ac6d0524c3f55050dd5e16015c5f47b88e4be"
+    },
+    {
+      "path": "docs/evidence/0011b-request-policies/probes/claim-fixtures.out.txt",
+      "sha256": "b645ebd23c11d8b7521a0ab1b3b202228a06bb268258d7fc1f918766df68b1ff"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/accept-tool-reference.cases.json",
+      "sha256": "1025add848057e2a720ac49e3cacda17df4680a9838cc814ed7e6fd0213d0978"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/compaction.cases.json",
+      "sha256": "dbe0d117f384b0ab2a258d3cafae6b846b6abb2a53c84a89e9a487c056b7aa7e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/config.cases.json",
+      "sha256": "bdf184a5459a9498db6be756a84985aad0e3b510f37eb0a608407fae18f8998c"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/context-management.cases.json",
+      "sha256": "287236a408fdb92361da5b56499995fd3930284875c105af39bda9a2d695a297"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/parameter-filters.cases.json",
+      "sha256": "1e0378dd3ed8089b94f3e61d8257b5bb4f446f8b8e462318610247ed1c0f466e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/reasoning-effort.cases.json",
+      "sha256": "4907427782a1657f7530660f04e19efe321abad321d272f5196634b893c696f5"
+    }
+  ]
+}

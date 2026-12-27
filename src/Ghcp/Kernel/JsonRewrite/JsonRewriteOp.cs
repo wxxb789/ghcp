@@ -41,6 +41,9 @@ public sealed class JsonRewriteOp
     public static JsonRewriteOp RemoveAtPath(string path, JsonPatchPredicate when = JsonPatchPredicate.None) =>
         new(JsonRewriteOpKind.RemoveAtPath, JsonPath.Parse(path)) { Predicate = when };
 
+    public static JsonRewriteOp RemoveRootProperty(string name) =>
+        new(JsonRewriteOpKind.RemoveAtPath, JsonPath.FromRootProperty(name));
+
     public static JsonRewriteOp RenameKey(string path, string newName) =>
         new(JsonRewriteOpKind.RenameKey, JsonPath.Parse(path)) { NewName = newName };
 
