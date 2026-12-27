@@ -30,7 +30,12 @@ module SmokeCrossWireFallback =
         document.RootElement.GetProperty("model").GetString()
 
     let run (root: string) (ghcpExecutable: string) (mockExecutable: string) (results: ResizeArray<SmokeCase>) : unit =
-        let scenario name config script check =
+        let scenario
+            (name: string)
+            (config: string)
+            (script: string)
+            (check: (string -> string -> HttpResult) -> string -> string)
+            =
             recordCase results name (fun () ->
                 let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-0011c-")
 
@@ -54,7 +59,8 @@ module SmokeCrossWireFallback =
 
                         withChild proxy (fun _ ->
                             control script
-                            let send path body = post client (localUrl port + path) (Encoding.UTF8.GetBytes body)
+                            let send (path: string) (body: string) : HttpResult =
+                                post client (localUrl port + path) (Encoding.UTF8.GetBytes body)
                             check send capture))
                 finally
                     scratch.Delete(recursive = true))
