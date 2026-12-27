@@ -29,7 +29,8 @@ public static class RequestActivityMiddleware
             return;
         }
 
-        RequestCorrelation correlation = correlationAccessor.Current ?? RequestCorrelation.Create(null);
+        RequestCorrelation correlation = correlationAccessor.Current
+            ?? throw new InvalidOperationException("Request correlation was not bound.");
         string? accountName = runtimeTable.RoutingEnabled ? runtimeAccessor.Current.Name : null;
         store.Start(correlation.RequestId, accountName, context.Request.Method, endpoint);
         using IDisposable activityScope = activityAccessor.Bind(

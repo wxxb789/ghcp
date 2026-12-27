@@ -78,7 +78,6 @@ public sealed class AccountRegistry
         }
 
         List<AccountSnapshotEntry> accounts = _runtimes.Values
-            .Where(runtime => hostnameByAccount.ContainsKey(runtime.Name))
             .OrderBy(runtime => runtime.Name, StringComparer.InvariantCulture)
             .Select(runtime => new AccountSnapshotEntry(
                 runtime.Name,

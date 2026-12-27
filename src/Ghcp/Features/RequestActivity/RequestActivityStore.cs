@@ -6,6 +6,8 @@ namespace Ghcp.Features.RequestActivity;
 public sealed class RequestActivityStore
 {
     public const int RecentRequestLimit = 256;
+    public const int MaxDynamicEffectIds = 256;
+    public const string DynamicEffectOverflowId = "lossy_dynamic_effects_capped";
 
     private readonly Lock _gate = new();
     private readonly TimeProvider _timeProvider;
@@ -33,17 +35,6 @@ public sealed class RequestActivityStore
     }
 
     public int Capacity => _capacity;
-
-    public int ActiveCount
-    {
-        get
-        {
-            lock (_gate)
-            {
-                return _active.Count;
-            }
-        }
-    }
 
     public void Start(
         string requestId,
@@ -386,7 +377,7 @@ public sealed class RequestActivityStore
 
     private void RecordEffectLocked(string requestId, string effect, int count)
     {
-        if (count <= 0)
+        if (count <= 0 || !RequestEffectNormalizer.IsValidEffectId(effect))
         {
             return;
         }
@@ -398,12 +389,47 @@ public sealed class RequestActivityStore
 
         if (_effectBuffers.TryGetValue(requestId, out Dictionary<string, int>? buffer))
         {
-            buffer[effect] = buffer.GetValueOrDefault(effect) + count;
+            string buffered = ResolveCappedEffect(effect, buffer);
+            buffer[buffered] = buffer.GetValueOrDefault(buffered) + count;
             return;
         }
 
-        _effectCounts[effect] = _effectCounts.GetValueOrDefault(effect) + count;
-        request.EffectCounts[effect] = request.EffectCounts.GetValueOrDefault(effect) + count;
+        string resolved = ResolveCappedEffect(effect, buffer: null);
+        _effectCounts[resolved] = _effectCounts.GetValueOrDefault(resolved) + count;
+        request.EffectCounts[resolved] = request.EffectCounts.GetValueOrDefault(resolved) + count;
+    }
+
+    private string ResolveCappedEffect(string effect, Dictionary<string, int>? buffer)
+    {
+        if (RequestEffectCatalog.IsCatalogId(effect)
+            || effect == DynamicEffectOverflowId
+            || _effectCounts.ContainsKey(effect)
+            || (buffer is not null && buffer.ContainsKey(effect)))
+        {
+            return effect;
+        }
+
+        int dynamicCount = CountDynamicKeys(_effectCounts);
+        if (buffer is not null)
+        {
+            dynamicCount += CountDynamicKeys(buffer);
+        }
+
+        return dynamicCount < MaxDynamicEffectIds ? effect : DynamicEffectOverflowId;
+    }
+
+    private static int CountDynamicKeys(Dictionary<string, int> counts)
+    {
+        int count = 0;
+        foreach (string key in counts.Keys)
+        {
+            if (key != DynamicEffectOverflowId && !RequestEffectCatalog.IsCatalogId(key))
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     private static ObservedRequest Project(

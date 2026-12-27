@@ -107,9 +107,11 @@ public sealed class RequestEffectCatalogTests
     [Test]
     public async Task LossyFieldIgnoredPreservedAsDynamicEffect(CancellationToken ct)
     {
-        IReadOnlyDictionary<string, int> normalized = RequestEffectNormalizer.NormalizeAll(["lossy_field_ignored:max_tokens"]);
-        await Assert.That(normalized.Count).IsEqualTo(1);
+        IReadOnlyDictionary<string, int> normalized = RequestEffectNormalizer.NormalizeAll(
+            ["lossy_field_ignored:max_tokens", "lossy_field_ignored:messages[*].content[*].title"]);
+        await Assert.That(normalized.Count).IsEqualTo(2);
         await Assert.That(normalized["lossy_field_ignored:max_tokens"]).IsEqualTo(1);
+        await Assert.That(normalized["lossy_field_ignored:messages[*].content[*].title"]).IsEqualTo(1);
     }
 
     [Test]
@@ -150,6 +152,11 @@ public sealed class RequestEffectCatalogTests
             "bad:path with space",
             "bad\nnewline",
             "lossy_field_ignored:" + new string('a', 120),
+            "lossy_field_ignored:bad space",
+            "lossy_field_ignored:a\nb",
+            "lossy_field_ignored:",
+            "lossy_bad space",
+            "lossy_Upper:x",
             "",
         ]);
         await Assert.That(normalized.Count).IsEqualTo(0);

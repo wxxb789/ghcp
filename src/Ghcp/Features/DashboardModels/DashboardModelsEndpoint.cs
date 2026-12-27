@@ -1,5 +1,8 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using Ghcp.Features.DashboardAccessGuard;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.DashboardModels;
 
@@ -11,18 +14,24 @@ public static class DashboardModelsEndpoint
             .AddEndpointFilter<DashboardAccessGuardFilter>();
     }
 
-    private static async Task HandleAsync(HttpContext context, DashboardModelsHandler handler)
+    private static async Task HandleAsync(
+        HttpContext context,
+        DashboardModelsHandler handler,
+        ILoggerFactory loggerFactory)
     {
         try
         {
-            string? target = context.Request.Query["target"].ToString();
+            string? target = context.Request.Query["target"].FirstOrDefault();
             (DashboardModelCatalog? catalog, string? unknownTarget) = handler.Build(target);
             if (catalog is null)
             {
+                string quotedTarget = JsonEncodedText.Encode(
+                    unknownTarget ?? string.Empty,
+                    JavaScriptEncoder.UnsafeRelaxedJsonEscaping).ToString();
                 await DashboardErrorResponses.WriteErrorAsync(
                     context,
                     404,
-                    $"Unknown target \"{unknownTarget}\".");
+                    $"Unknown target \"{quotedTarget}\".");
                 return;
             }
 
@@ -35,8 +44,9 @@ public static class DashboardModelsEndpoint
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
         }
-        catch
+        catch (Exception exception)
         {
+            DashboardErrorResponses.LogRequestFailure(loggerFactory, exception);
             if (!context.Response.HasStarted)
             {
                 await DashboardErrorResponses.WriteErrorAsync(context, 500, "Dashboard request failed.");

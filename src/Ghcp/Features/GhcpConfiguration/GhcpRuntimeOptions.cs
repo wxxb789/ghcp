@@ -40,9 +40,6 @@ public sealed class GhcpRuntimeOptions
     /// <summary>Runtime name for the legacy single-account mode; the migrated account alias.</summary>
     public string? LegacyAccountName { get; init; }
 
-    /// <summary>GitHub login resolved by the legacy startup origin when available (dashboard identity).</summary>
-    public string? GitHubLogin { get; init; }
-
     public bool ShowToken { get; init; }
 
     public bool Verbose { get; init; }

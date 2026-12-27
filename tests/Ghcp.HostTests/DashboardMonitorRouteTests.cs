@@ -319,6 +319,17 @@ public sealed class DashboardMonitorRouteTests
             await Assert.That(root.GetProperty("models")[0].GetProperty("id").GetString()).IsEqualTo("model-b");
         }
 
+        using (HttpResponseMessage repeated = await SendRoutedAsync(
+            app,
+            "/dashboard/api/models?target=b&target=a",
+            "base.localhost",
+            ct: ct))
+        {
+            await Assert.That((int)repeated.StatusCode).IsEqualTo(200);
+            using JsonDocument document = await ReadJsonAsync(repeated, ct);
+            await Assert.That(document.RootElement.GetProperty("target").GetProperty("name").GetString()).IsEqualTo("b");
+        }
+
         using (HttpResponseMessage emptyTarget = await SendRoutedAsync(app, "/dashboard/api/models?target=", "base.localhost", ct: ct))
         {
             await Assert.That((int)emptyTarget.StatusCode).IsEqualTo(200);
@@ -332,6 +343,17 @@ public sealed class DashboardMonitorRouteTests
         await Assert.That(missing.Content.Headers.ContentType?.MediaType).IsEqualTo("application/json");
         string body = await missing.Content.ReadAsStringAsync(ct);
         await Assert.That(body).IsEqualTo("""{"error":{"message":"Unknown target \"zzz\".","type":"invalid_request_error"}}""");
+
+        string escapedTarget = Uri.EscapeDataString("a\"b\\c\nd");
+        using HttpResponseMessage quoted = await SendRoutedAsync(
+            app,
+            "/dashboard/api/models?target=" + escapedTarget,
+            "base.localhost",
+            ct: ct);
+        await Assert.That((int)quoted.StatusCode).IsEqualTo(404);
+        using JsonDocument quotedDocument = await ReadJsonAsync(quoted, ct);
+        await Assert.That(quotedDocument.RootElement.GetProperty("error").GetProperty("message").GetString())
+            .IsEqualTo("Unknown target \"a\\\"b\\\\c\\nd\".");
     }
 
     [Test]

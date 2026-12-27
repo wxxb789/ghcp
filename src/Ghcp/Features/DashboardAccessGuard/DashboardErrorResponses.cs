@@ -1,11 +1,12 @@
 using System.Text.Json.Serialization.Metadata;
 using Ghcp.Kernel.DashboardWire;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.DashboardAccessGuard;
 
 /// <summary>Dashboard JSON/error response helpers with base headers and exact Kernel error bodies.</summary>
-public static class DashboardErrorResponses
+public static partial class DashboardErrorResponses
 {
     public static Task WriteForbiddenAsync(HttpContext context)
     {
@@ -37,4 +38,14 @@ public static class DashboardErrorResponses
         byte[] body = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(value, typeInfo);
         return context.Response.Body.WriteAsync(body, context.RequestAborted).AsTask();
     }
+
+    public static void LogRequestFailure(ILoggerFactory loggerFactory, Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(loggerFactory);
+        ArgumentNullException.ThrowIfNull(exception);
+        LogRequestFailed(loggerFactory.CreateLogger("Dashboard"), exception.GetType().Name);
+    }
+
+    [LoggerMessage(EventId = 1601, Level = LogLevel.Warning, Message = "Dashboard request failed ({ExceptionType}).")]
+    private static partial void LogRequestFailed(ILogger logger, string exceptionType);
 }

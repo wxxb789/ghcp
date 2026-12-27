@@ -10,6 +10,15 @@ Goal: `goals/0016a-observability-dashboard-api.md`.
   probes regenerate byte-identically, and the three `SmokeObservability.fs` checks pass on the
   published binary.
 
+## Deviations and review resolutions (r1, 2026-12-27)
+
+- **o08**: the mutation renames the `strategy.responses_chat_completions` definition id instead of dropping it, because dropping one catalog entry would change the 35-definition cardinality contract; renaming is a single physical-line edit that fails the exact catalog fixture test.
+- **o10**: the proof test is Host `RequestActivityRouteTests.UpstreamDiagnosticRequestIdReplacedByCorrelationOnErrorAndLocal500`; Codec `RequestCorrelationTests.CallerRequestIdPreservedAndInternalDistinct` calls `RequestCorrelation.Create` directly and cannot observe the middleware response header.
+- **o12**: the mutation changes the actual protected-path early return in `LoopbackCorsMiddleware.cs`; `LoopbackCorsPolicy.IsProtectedPath` is a pure predicate that does not independently gate CORS without the middleware call.
+- **Evidence log format**: schema-2 JSON descriptors plus class-scoped red/green `.trx` logs follow `.harness/EvidenceGuard.fs` (v2) and the merged 0013b precedent; AGENTS prose mentioning `.txt` is outdated.
+- **Dynamic effect hardening**: `RequestEffectNormalizer` enforces the exact grammar and `RequestActivityStore` revalidates it; distinct dynamic IDs are capped at 256 per store with overflow collapsed into `lossy_dynamic_effects_capped`. This is recorded in the goal effect mapping, parity matrix (`lossy-counted`), and security docs; test counts are unchanged.
+- **Dead code and extension points**: removed `DashboardOverviewEnvelope`, `RequestErrorSanitizer.SanitizeProxyError`, `RequestConsoleLogWriter.WriteRecovery`, `RequestActivityStore.ActiveCount`, the redundant snapshot `Where`, and `GhcpRuntimeOptions.GitHubLogin` (legacy login now crosses `GhcpApplication.CreateAsync(..., legacyGitHubLogin)` into `RoutedLegacyRuntime.GitHubLogin`). `DashboardJsonSerializerContext` is retained as the contract-named shared Kernel context for 0016b/0016c shared DTO serialization and `DashboardQuotaCache.RefreshAsync` as the documented 0016c force-refresh extension point.
+
 ## Mutation proofs
 
 | Id | Mutation | Test | Red log | Green log | Result |

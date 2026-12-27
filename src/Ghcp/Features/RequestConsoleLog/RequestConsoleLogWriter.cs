@@ -1,5 +1,4 @@
 using Ghcp.Features.RequestActivity;
-using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.RequestLog;
 
 namespace Ghcp.Features.RequestConsoleLog;
@@ -75,13 +74,6 @@ public sealed class RequestConsoleLogWriter
         }
 
         return line;
-    }
-
-    public void WriteRecovery(RecoveryEventLog recoveryLog, RecoveryEvent recoveryEvent)
-    {
-        ArgumentNullException.ThrowIfNull(recoveryLog);
-        ArgumentNullException.ThrowIfNull(recoveryEvent);
-        recoveryLog.Write(recoveryEvent);
     }
 
     private static string FormatModelMapping(ObservedRequest request)

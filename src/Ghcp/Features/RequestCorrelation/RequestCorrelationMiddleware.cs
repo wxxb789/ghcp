@@ -9,7 +9,7 @@ namespace Ghcp.Features.RequestCorrelation;
 /// </summary>
 public sealed class RequestCorrelationMiddleware(RequestCorrelationAccessor accessor) : IMiddleware
 {
-    public Task InvokeAsync(HttpContext context, RequestDelegate next)
+    public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(next);
@@ -22,7 +22,7 @@ public sealed class RequestCorrelationMiddleware(RequestCorrelationAccessor acce
         RequestCorrelation correlation = RequestCorrelation.Create(rawHeader);
         using IDisposable scope = accessor.Bind(correlation);
         context.Response.OnStarting(WriteResponseHeader, (context, correlation));
-        return next(context);
+        await next(context);
     }
 
     private static Task WriteResponseHeader(object state)

@@ -7,6 +7,7 @@ using Ghcp.Features.RequestActivity;
 using Ghcp.Features.RequestCorrelation;
 using Ghcp.Features.WireSelection;
 using Ghcp.MockUpstream;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using static Ghcp.HostTests.RecoveryRouteProbe;
 
@@ -348,7 +349,7 @@ public sealed class RequestActivityRouteTests
             app,
             HttpMethod.Post,
             "/chat/completions",
-            """{"model":"claude-opus-5-5","messages":[{"role":"user","content":"hi"}]}""",
+            """{"model":"claude-opus-5-5","messages":[{"role":"user","content":"hi"}],"extra_field":1,"bad field with space":2}""",
             ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         ObservedRequest recent = await WaitForRecentAsync(app, ct: ct);
@@ -362,6 +363,13 @@ public sealed class RequestActivityRouteTests
         await Assert.That(recent.Path).IsEqualTo(ObservedRequestPath.PassthroughPatched);
         await Assert.That(recent.Effects.Any(item => item.Id == "model.auto_correct" && item.Count == 1)).IsTrue();
         await Assert.That(recent.Effects.Any(item => item.Id == "strategy.chat_completions" && item.Count == 1)).IsTrue();
+        await Assert.That(recent.Effects.Any(item => item.Id == "lossy_field_ignored:extra_field")).IsTrue();
+        await Assert.That(recent.Effects.Any(item => item.Id.Contains("bad field", StringComparison.Ordinal))).IsFalse();
+        using HttpResponseMessage requests = await SendAsync(app, HttpMethod.Get, "/dashboard/api/requests", null, ct);
+        await Assert.That((int)requests.StatusCode).IsEqualTo(200);
+        string requestsBody = await requests.Content.ReadAsStringAsync(ct);
+        await Assert.That(requestsBody.Contains("bad field with space", StringComparison.Ordinal)).IsFalse();
+        await Assert.That(requestsBody.Contains("lossy_field_ignored:bad", StringComparison.Ordinal)).IsFalse();
     }
 
     [Test]
@@ -600,5 +608,16 @@ public sealed class RequestActivityRouteTests
             await Assert.That(Header(local500, "x-request-id")).IsEqualTo("caller-local-id");
             await Assert.That(Header(local500, "x-request-id")).IsNotEqualTo("invalid-body-request");
         }
+
+        var accessor = new RequestCorrelationAccessor();
+        var middleware = new RequestCorrelationMiddleware(accessor);
+        var context = new DefaultHttpContext();
+        RequestCorrelation? downstream = null;
+        await middleware.InvokeAsync(context, async _ =>
+        {
+            await Task.Yield();
+            downstream = accessor.Current;
+        });
+        await Assert.That(downstream).IsNotNull();
     }
 }

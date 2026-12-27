@@ -157,7 +157,9 @@ and replaces the file.
   hold correlation/internal ids, caller id, selected account name (routed mode only), method
   allowlist (`OTHER` fallback), classifier endpoint (dynamic Responses ids collapsed,
   `/dashboard*` excluded), status, state, duration, requested/effective model allowlist and
-  transform trace, selected strategy, ghcp-only tier path, normalized effect counters and one
+  transform trace, selected strategy, ghcp-only tier path, normalized effect counters (dynamic IDs
+  grammar-allowlisted to length <= 128 and capped at 256 distinct process-lifetime keys with a fixed
+  `lossy_dynamic_effects_capped` overflow bucket) and one
   allowlisted error summary (`Unhandled proxy error`, `Upstream timeout`, `Request validation failed`,
   `Unknown endpoint`, bounded `(Upstream )?HTTP nnn (category)`). No raw URL, query, header, body,
   token, prompt, message, tool argument or raw upstream error enters the store or its projections.

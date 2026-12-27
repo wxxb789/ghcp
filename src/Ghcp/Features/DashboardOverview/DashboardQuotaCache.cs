@@ -39,6 +39,10 @@ public sealed class DashboardQuotaCache
         return LoadAsync(runtime, force: false, cancellationToken);
     }
 
+    /// <summary>
+    /// Force-refresh entry point: called by Goal 0016c's refresh route (and cache tests) to bypass
+    /// the TTL while retaining coalescing and stale-on-failure behavior.
+    /// </summary>
     public Task<DashboardQuota> RefreshAsync(AccountRuntime runtime, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(runtime);

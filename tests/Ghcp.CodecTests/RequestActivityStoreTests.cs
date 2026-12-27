@@ -320,6 +320,19 @@ public sealed class RequestActivityStoreTests
         await Assert.That(snapshot.Recent).IsEmpty();
         await Assert.That(snapshot.Totals).IsEqualTo(new RequestActivityTotals(0, 0, 0, 0));
         await Assert.That(snapshot.EffectCounts.Count).IsEqualTo(0);
+
+        store.Start("req-cap", null, "POST", "/v1/messages");
+        for (int index = 0; index < RequestActivityStore.MaxDynamicEffectIds + 2; index++)
+        {
+            store.RecordEffect("req-cap", $"lossy_field_ignored:key{index}");
+        }
+
+        RequestActivitySnapshot capped = store.Snapshot();
+        int distinctDynamic = capped.EffectCounts.Keys.Count(static key => key != RequestActivityStore.DynamicEffectOverflowId);
+        await Assert.That(distinctDynamic).IsEqualTo(RequestActivityStore.MaxDynamicEffectIds);
+        await Assert.That(capped.EffectCounts[RequestActivityStore.DynamicEffectOverflowId]).IsEqualTo(2);
+        await Assert.That(capped.EffectCounts.ContainsKey("lossy_field_ignored:key256")).IsFalse();
+        await Assert.That(capped.Active.Single().Effects.Count).IsEqualTo(RequestActivityStore.MaxDynamicEffectIds + 1);
     }
 
     [Test]

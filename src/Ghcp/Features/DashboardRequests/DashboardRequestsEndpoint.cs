@@ -1,5 +1,6 @@
 using Ghcp.Features.DashboardAccessGuard;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.DashboardRequests;
 
@@ -11,7 +12,10 @@ public static class DashboardRequestsEndpoint
             .AddEndpointFilter<DashboardAccessGuardFilter>();
     }
 
-    private static async Task HandleAsync(HttpContext context, DashboardRequestsHandler handler)
+    private static async Task HandleAsync(
+        HttpContext context,
+        DashboardRequestsHandler handler,
+        ILoggerFactory loggerFactory)
     {
         try
         {
@@ -24,8 +28,9 @@ public static class DashboardRequestsEndpoint
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
         }
-        catch
+        catch (Exception exception)
         {
+            DashboardErrorResponses.LogRequestFailure(loggerFactory, exception);
             if (!context.Response.HasStarted)
             {
                 await DashboardErrorResponses.WriteErrorAsync(context, 500, "Dashboard request failed.");

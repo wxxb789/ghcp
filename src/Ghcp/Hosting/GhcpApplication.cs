@@ -51,7 +51,8 @@ public static class GhcpApplication
         GhcpRuntimeOptions options,
         RoutedAccountStartupInput? routed,
         Action<WebApplicationBuilder>? configureBuilder,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? legacyGitHubLogin = null)
     {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -275,7 +276,8 @@ public static class GhcpApplication
                     app.Services.GetRequiredService<CopilotBearerSource>(),
                     app.Services.GetRequiredService<ModelCatalogCache>(),
                     app.Services.GetRequiredService<UpstreamAdmissionQueue>(),
-                    app.Services.GetRequiredService<UpstreamDispatcher>());
+                    app.Services.GetRequiredService<UpstreamDispatcher>(),
+                    legacyGitHubLogin);
                 await startup.BuildLegacyAsync(options, legacy, runtimeAccessor, runtimeTable, cancellationToken);
             }
         }

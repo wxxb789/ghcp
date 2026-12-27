@@ -457,7 +457,6 @@ public static partial class StartCommand
             AccountType = accountType,
             GheDomain = gheDomain,
             LegacyAccountName = legacyResolved?.RuntimeAccountName,
-            GitHubLogin = origin?.Login,
             EditorVersion = editorVersion,
             ModelFallback = options.ModelFallback,
             OverloadFallbacks = options.OverloadFallbacks,
@@ -495,7 +494,8 @@ public static partial class StartCommand
                 resolved,
                 routedInput,
                 configureBuilder: null,
-                cancellationToken);
+                cancellationToken,
+                legacyGitHubLogin: origin?.Login);
             if (legacyResolved?.Migration is { } initialMigration && legacyResolved.ConfigStore is { } legacyConfigStore)
             {
                 GitHubTokenStore.GitHubTokenStore tokenStore = provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>();

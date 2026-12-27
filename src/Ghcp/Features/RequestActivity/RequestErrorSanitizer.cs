@@ -123,36 +123,6 @@ public static class RequestErrorSanitizer
         return "Unhandled proxy error";
     }
 
-    public static string SanitizeProxyError(Exception? error, ProxyError proxyError)
-    {
-        int status = proxyError.HttpStatus;
-        if (status == 504 || proxyError.Kind == ProxyErrorKind.Timeout
-            || (error is ProxyErrorException wrapped
-                && (wrapped.Error.Kind == ProxyErrorKind.Timeout || wrapped.Error.HttpStatus == 504))
-            || (error is not null && ProxyErrorMapping.IsTimeoutLike(error)))
-        {
-            return "Upstream timeout";
-        }
-
-        if (proxyError.Kind == ProxyErrorKind.NotFound)
-        {
-            return "Unknown endpoint";
-        }
-
-        if (proxyError.Kind == ProxyErrorKind.InvalidRequest && IsValidation(proxyError))
-        {
-            return "Request validation failed";
-        }
-
-        string? category = ReadSafeErrorCategory(error) ?? CategoryFor(proxyError.Kind, status);
-        if (category is not null && (status >= 400 && status < 500 || proxyError.Kind == ProxyErrorKind.UpstreamError))
-        {
-            return $"HTTP {status} ({category})";
-        }
-
-        return "Unhandled proxy error";
-    }
-
     public static string? ReadSafeErrorCategory(Exception? error)
     {
         if (error is null)
@@ -174,11 +144,6 @@ public static class RequestErrorSanitizer
     }
 
     public static bool IsErrorCategory(string? value) => value is not null && ErrorCategories.Contains(value);
-
-    private static bool IsValidation(ProxyError error) =>
-        string.Equals(error.Message, "Bad Request", StringComparison.Ordinal)
-        || string.Equals(error.Message, "Invalid request payload", StringComparison.Ordinal)
-        || error.Details is { Count: > 0 };
 
     private static string? CategoryFor(ProxyErrorKind kind, int status) => kind switch
     {

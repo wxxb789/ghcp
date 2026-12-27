@@ -72,7 +72,7 @@ public static class RequestEffectNormalizer
 
     private static bool IsGhcpOnlyEffect(string raw)
     {
-        if (raw.Length > RequestActivityLimits.MaxDynamicEffectLength)
+        if (!IsValidEffectId(raw))
         {
             return false;
         }
@@ -97,6 +97,60 @@ public static class RequestEffectNormalizer
 
         return false;
     }
+
+    internal static bool IsValidEffectId(string? raw)
+    {
+        if (string.IsNullOrEmpty(raw) || raw.Length > RequestActivityLimits.MaxDynamicEffectLength)
+        {
+            return false;
+        }
+
+        int index = 0;
+        char first = raw[0];
+        if (first is < 'a' or > 'z')
+        {
+            return false;
+        }
+
+        index++;
+        while (index < raw.Length && IsHeadCharacter(raw[index]))
+        {
+            index++;
+        }
+
+        if (index == raw.Length)
+        {
+            return true;
+        }
+
+        if (raw[index] != ':')
+        {
+            return false;
+        }
+
+        index++;
+        if (index == raw.Length)
+        {
+            return false;
+        }
+
+        for (; index < raw.Length; index++)
+        {
+            if (!IsSuffixCharacter(raw[index]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsHeadCharacter(char c) =>
+        c is >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '.' or '-';
+
+    private static bool IsSuffixCharacter(char c) =>
+        c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9'
+            or '_' or '*' or '[' or ']' or '.' or '-';
 
     private static string MapCatalogId(string id) =>
         id == "chat.max_tokens_defaulted" ? "chat.max_completion_tokens_defaulted" : id;
