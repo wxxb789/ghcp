@@ -145,14 +145,16 @@ available for the reference oracle generator). Every probe runs against this com
   - `:441-458` `normalizeNullableString`/`normalizeServiceTier` (`auto|default|flex|scale|priority` else null);
   - `:460-464` `createConversationRef`; `:466-496` `isConversationReference` (non-empty string or object with
     non-empty string `id`), `getConversationId` (`:477-`), `getInputItemId` (`:483-`; `id` string else `call_id` string).
-- `state/responses-emulator-state.ts`: `:10-11` defaults `10_000` entries / `60_000` ms sweep; `:56-63` TTL resolution
-  (`ttlSeconds ?? config`; non-finite or `<= 0` falls back to config; `Math.floor`); `:75-357` `createResponsesEmulatorState`:
+- `state/responses-emulator-state.ts`: `:10-11` defaults `10_000` entries / `60_000` ms sweep; `:57-63` TTL resolution
+  (`ttlSeconds ?? config`; non-finite or `<= 0` falls back to config; `Math.floor`); `:75-359` `createResponsesEmulatorState`:
   six maps (`responseRecords`, `conversationRecords`, `conversationHeadRecords`, `inputItemRecords`,
-  `responseDeletionFlags`, `inputItemDeletionFlags`); `:92-111` lazy sweep timer started on first write, `unref()`,
-  stopped on `clear()`; `:113-121` `totalEntries`; `:123-138` `pruneMap`/`readMap` (`expiresAt <= at` expires and read
-  deletes); `:140-163` `writeMap` (cap enforcement only on a new key; clone on write); `:166-197` deletion flags;
-  `:210-242` `pruneExpiredRecords`, `evictOldestFromLargestMap` (largest map; earliest `expiresAt`, strictly less,
-  insertion order tie), `enforceCapOnWrite` (prune, loop evict until below cap); `:244-361` `clear`, `pruneExpired`,
+  `responseDeletionFlags`, `inputItemDeletionFlags`); `:96-110` lazy sweep timer started on first write, `unref()`,
+  stopped on `clear()`; `:112-118` `totalEntries`; `:120-138` `pruneMap`/`readMap` (`expiresAt <= at` expires and read
+  deletes); `:140-154` `writeMap` (cap enforcement only on a new key; clone on write), `:156-161` `deleteMapEntry`;
+  `:163-197` deletion-flag helpers (`putDeletionFlag` `:163`, `readDeletionFlag` `:184`, `removeDeletionFlag` `:192`;
+  `deletionMap` `:199-206`); `:208-253` `pruneExpiredRecords`, `evictOldestFromLargestMap` (largest map; earliest
+  `expiresAt`, strictly less, insertion order tie), `enforceCapOnWrite` (prune, loop evict until below cap);
+  `:255-359` returned API: `clear`, `pruneExpired`,
   `totalEntries`, `snapshot`, `setResponse` (removes response deletion flag; conversation/head writes when present),
   `getResponse` (deletion flag hides), `deleteResponse` (remove response + input items, write both deletion flags,
   clear conversation head when it equals the deleted id), `setConversation`, `getConversation`, `setConversationHead`,
@@ -246,8 +248,9 @@ available for the reference oracle generator). Every probe runs against this com
   `GhcpConfigKeyRegistry.cs:106`), **default 14400** (4 h). Change its registry row to `AppliedInThisBuild: true`
   (owner stays `"0015"`); add
   `GhcpConfigFile.EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400`
-  immediately after the `ResponsesOfficialEmulatorTtlSeconds` property at `GhcpConfigFile.cs:49` (new line `:50`) — the
-  one production default line.
+  immediately after the `ResponsesOfficialEmulatorTtlSeconds` property (base `GhcpConfigFile.cs:49`; shifts to `:50`
+  after the boolean effective line is inserted at `:36`, so the new TTL effective line lands at `:51`) — the one
+  production default line.
 - `GhcpRuntimeOptions`: `public bool ResponsesOfficialEmulator { get; init; }` (default false) and
   `public int ResponsesOfficialEmulatorTtlSeconds { get; init; } = 14400;`. `StartCommand` maps both from
   `options.File.Effective...` alongside `:473-475`. `ResponsesShapingOptions` becomes
@@ -879,8 +882,10 @@ Host total: 24 + 2 = 26.
 >   the branch base names an 0015 pending key in `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`,
 >   `GhcpOptionsResolverTests.PendingKeysWarnOnce` or `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem`,
 >   apply the Section H1 conditional re-pin per 0011b H6-H8 (both 0015 keys become applied, so switch those fixtures to
->   `m365 (0019b)` while 0019b is unmerged, or assert the registry-derived pending list if none remains, recording the
->   chosen key in evidence). Any other existing test or smoke case that would need an assertion change stops the run and
+>   `m365 (0019b)` using the object shape `{"m365":{"endpoint":"https://delve.office.com/api"}}` combined with each
+>   test's other fixture fields — e.g. `{"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}`
+>   for H6/H8; never `"m365":true` — while 0019b is unmerged, or assert the registry-derived pending list if none
+>   remains, recording the chosen key in evidence). Any other existing test or smoke case that would need an assertion change stops the run and
 >   is reported rather than silently rewritten.
 
 1. **Gate and CI.**
@@ -962,7 +967,7 @@ Host total: 24 + 2 = 26.
    | Area | Proof tests (display names, inputs) | Mutation (one physical line) |
    |---|---|---|
    | Config default off | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl`, `Ghcp.HostTests.ResponsesEmulatorConfigTests.DefaultConfigKeepsStatelessPassthrough` | **e001** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:36` — `EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false` -> `?? true` |
-   | TTL default 14400 | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl` | **e002** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:50` — `EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400` -> `?? 60` |
+   | TTL default 14400 | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl` | **e002** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:51` — `EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400` -> `?? 60` (the line after the TTL property) |
    | Registry applied flag | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.RegistryKeysAreAppliedWithOwner0015AndNotPending` | **e003** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:103` — `AppliedInThisBuild` true -> false |
    | Emulator forces translated tier | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.EmulatorOnNativeResponsesModelSelectsTranslatedTier` | **e004** `src/Ghcp/Features/WireSelection/WireSelector.cs:86` — native `/responses` branch tier `options.ResponsesEmulator ? PassthroughTier.Translated : PassthroughTier.PassthroughPatched` -> `PassthroughTier.PassthroughPatched` (one physical line) |
    | Reject background | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-background-true)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.BackgroundTrueRejectedBeforeUpstream` | **e005** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:40` — remove the `background === true` throw (return normally) |
@@ -1064,7 +1069,8 @@ Host total: 24 + 2 = 26.
 1. **Config registry/defaults:** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:103,106`
    `AppliedInThisBuild: false` -> `true` (owner `"0015"` unchanged); `GhcpConfigFile.cs:35,49` add the two
    `Effective...` production default lines: `EffectiveResponsesOfficialEmulator` at `:36` (after the `:35` property)
-   and `EffectiveResponsesOfficialEmulatorTtlSeconds` at `:50` (after the `:49` property) — false / 14400.
+   and `EffectiveResponsesOfficialEmulatorTtlSeconds` at `:51` (the line after the TTL property, which shifts from
+   base `:49` to `:50` once the boolean effective line is inserted at `:36`) — false / 14400.
    `EveryTypedKeyRoundTripsIntoItsProperty` (`:204,208,247,251` already round-trips both emulator keys) and
    `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique` (`:106`) stay green; new
    `ResponsesEmulatorSelectionTests.RegistryKeysAreAppliedWithOwner0015AndNotPending` pins the flip.
@@ -1073,7 +1079,10 @@ Host total: 24 + 2 = 26.
    `GhcpOptionsResolverTests.PendingKeysWarnOnce` `:217-224`, `tests/Ghcp.HostTests/ConfigCommandTests.cs:146-156`
    `PendingKeysPrintOneWarningNamingAllOfThem`). If the branch base already names an 0015 key in any of those three
    tests (0011b merged first), re-pin them per 0011b H6-H8's recorded conditional fallback: both 0015 keys become
-   applied, so use `m365 (0019b)` (config `{"m365":true}` with the relevant other fields) while 0019b is unmerged; if
+   applied, so use `m365 (0019b)` with the proven object shape
+   `{"m365":{"endpoint":"https://delve.office.com/api"}}` combined with each test's other fixture fields (e.g.
+   `{"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}` for H6/H8; never
+   `"m365":true`, which hard-fails `ConfigFileReader`/`EnsureObject`) while 0019b is unmerged; if
    no pending key remains, assert `DescribePendingKeys`/the command warning equals the registry-derived pending list
    (empty) and record the chosen key in evidence. The tests' executed counts do not change.
 2. **Runtime options and mapping:** `src/Ghcp/Features/GhcpConfiguration/GhcpRuntimeOptions.cs` add
@@ -1236,7 +1245,22 @@ Host total: 24 + 2 = 26.
     fallback; CI/smoke insertion is phrased after the last existing capture step / smoke module on the branch base
     (with 0016a merged first, after 0016a's step/module), keeping `462beb2c` line anchors as base facts only.
   - P3: scanner `StoreChanged` line `:232`; `src/Ghcp/Hosting/GhcpApplication.cs` explicit path; `EffectiveUseFunctionApplyPatch`
-    at `:21` and `EffectiveResponsesOfficialEmulator`/`...TtlSeconds` at `GhcpConfigFile.cs:36`/`:50` (e001/e002
+    at `:21` and `EffectiveResponsesOfficialEmulator`/`...TtlSeconds` at `GhcpConfigFile.cs:36`/`:51` (e001/e002
     updated); `OpenAiResponsesStreamEncoder.cs` (783 lines) named as requiring a partial split in Section H7/H18 and
     Done-when 1; seam (a) arithmetic A = 4.5 h (~11.5-12.75 h); TTL rule drops "(integer)"; design.md row
     prerequisite cell updated to `0008, 0010a, 0010b, 0012, 0013a` when the status changes.
+- **Contract review r2 fixes (2026-12-27, PR #49 head `41cd1f39`, reviewer report
+  `Q:/.tools/.temp/0015-contract-review-r2-41cd1f39.md`).** Docs-only; no product code; Status stays `Provisional`
+  blocked on the owner decision; counts unchanged (121 cases, 19 mutations).
+  - N2-1: H1 and the Done-when Start check now use the proven object shape
+    `{"m365":{"endpoint":"https://delve.office.com/api"}}` combined with each test's other fixture fields (e.g.
+    `{"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}` for H6/H8) instead of the
+    hard-failing `{"m365":true}`.
+  - N2-2: merged current `origin/main` (includes PR #46 0014 contracts and PR #47 0011 contracts) into the branch so
+    the CI merge-tree ancestor check passes and guards/tier-1/egress-deny run; the branch goal file stays the only
+    0015 edit and design anchors (`parity-matrix` `:20`, `:90`, `canonical-ir` `:127`) are unchanged by the merge.
+  - P3-1: residual `responses-emulator-state.ts` anchors re-pinned (`resolveTtlSeconds` 57-63, sweep 96-110,
+    `totalEntries` 112-118, `pruneMap`/`readMap` 120-138, `writeMap` 140-154, `deleteMapEntry` 156-161,
+    deletion-flag helpers 163-197/`deletionMap` 199-206, prune/evict/enforce 208-253, returned API 255-359).
+  - P3-2: `EffectiveResponsesOfficialEmulatorTtlSeconds` lands at `GhcpConfigFile.cs:51` (the line after the TTL
+    property, which shifts from base `:49` to `:50` after the `:36` insert); Scope A, H1, e002 and the P3 note updated.
