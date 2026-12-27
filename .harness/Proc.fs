@@ -17,6 +17,10 @@ module Proc =
     [<Literal>]
     let MaxCaptureBytes = 1048576
 
+    /// Repository-wide git listings grow with the tracked tree and need more room than ordinary output.
+    [<Literal>]
+    let RepoListingCaptureBytes = 8 * 1024 * 1024
+
     let private defaultCaptureTimeout = TimeSpan.FromSeconds 120.0
     let private pipeDrainTimeout = TimeSpan.FromSeconds 5.0
     let private utf8 = UTF8Encoding(false)

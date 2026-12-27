@@ -1,0 +1,279 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="5d37c988-857a-44b1-bf12-a18357cc05c6" name="lhan@CPC-lhan-AWGGLB 2026-12-27 06:13:48.1059607" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T06:13:46.7593862Z" queuing="2026-12-27T06:13:46.7593862Z" start="2026-12-27T06:13:46.7593862Z" finish="2026-12-27T06:13:48.1065562Z" />
+  <TestSettings name="default" id="07b7563a-693b-418c-b88a-43143cbd8662">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_06_13_48.1059607" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="32d1479c-0763-4c93-8a3f-d844fc691c2b" testId="2ca392e9-971d-0c80-31e1-c310ebcc86ba" testName="ReachOffRejectsResponsesToMessagesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7235256" startTime="2026-12-27T06:13:46.9845200+00:00" endTime="2026-12-27T06:13:47.7080456+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="32d1479c-0763-4c93-8a3f-d844fc691c2b">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="01df6a80-b05e-44d1-a3bc-accb155180a1" testId="70942905-3aef-437d-5ffe-9a26792015da" testName="ChatSourceFallsBackToResponsesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7505769" startTime="2026-12-27T06:13:46.9858815+00:00" endTime="2026-12-27T06:13:47.7364584+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="01df6a80-b05e-44d1-a3bc-accb155180a1">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "thin-responses"
+but received "stale"
+
+at Assert.That(Model(output)).IsEqualTo(target)</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertChatJsonAsync(HttpResponseMessage response, String target, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 74
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 157
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 167
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="53a15f68-104f-4b3f-8405-0118c2dfa2c2" testId="eea08ff1-c939-f40d-b5e5-dfb1e89751d1" testName="TranslatedMessagesSourceFallsBackToResponsesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7519251" startTime="2026-12-27T06:13:46.9844644+00:00" endTime="2026-12-27T06:13:47.7363895+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="53a15f68-104f-4b3f-8405-0118c2dfa2c2">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "thin-responses"
+but received "stale"
+
+at Assert.That(Model(output)).IsEqualTo(target)</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertMessagesJsonAsync(HttpResponseMessage response, String target, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 81
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertCrossWireAsync(String sourceRoute, String sourceModel, String targetModel, String targetRoute, String targetBody, String responseRoute, String clientModel, String clientExtra, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 124
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertCrossWireAsync(String sourceRoute, String sourceModel, String targetModel, String targetRoute, String targetBody, String responseRoute, String clientModel, String clientExtra, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 140
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.TranslatedMessagesSourceFallsBackToResponsesTarget(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 283
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="13164d18-07fd-497b-8cf9-7704184258de" testId="47d690df-7c8b-c581-b063-a2113182bd9d" testName="ChatSourceFallsBackToMessagesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7505450" startTime="2026-12-27T06:13:46.9858101+00:00" endTime="2026-12-27T06:13:47.7363551+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="13164d18-07fd-497b-8cf9-7704184258de">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "claude-sonnet-4.5"
+but received "stale"
+
+at Assert.That(Model(output)).IsEqualTo(target)</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertChatJsonAsync(HttpResponseMessage response, String target, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 74
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToMessagesTarget(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 184
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToMessagesTarget(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 193
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="21c67d4a-19fc-4794-b989-3e9832d5ad1c" testId="bdfdf62f-17ec-f95f-c1fd-277e13d04b93" testName="ReachOffKeepsChatSourceOnChatPassthrough" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7520373" startTime="2026-12-27T06:13:46.9845129+00:00" endTime="2026-12-27T06:13:47.7365502+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="21c67d4a-19fc-4794-b989-3e9832d5ad1c">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "thin-responses"
+but received "stale"
+
+at Assert.That(Model(output)).IsEqualTo(target)</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertChatJsonAsync(HttpResponseMessage response, String target, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 74
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ReachOffKeepsChatSourceOnChatPassthrough(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 390
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ReachOffKeepsChatSourceOnChatPassthrough(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 395
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="824ba574-6815-4f64-937d-74196b9a99c0" testId="91a1b8c9-4b48-20fb-d18e-2ef699636eb0" testName="ResponsesSourceFallsBackToChatBridge" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7518587" startTime="2026-12-27T06:13:46.9844436+00:00" endTime="2026-12-27T06:13:47.7363023+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="824ba574-6815-4f64-937d-74196b9a99c0">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "claude-sonnet-5"
+but received "stale"
+
+at Assert.That(Model(output)).IsEqualTo("claude-sonnet-5")</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ResponsesSourceFallsBackToChatBridge(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 367
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ResponsesSourceFallsBackToChatBridge(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 373
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8ea93d47-f8ff-491a-8550-39a8618eb932" testId="7510d389-dfa2-3a59-b568-96044096a4df" testName="ChatToResponsesStreamingDisclosesAndCompletes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7505989" startTime="2026-12-27T06:13:46.9857740+00:00" endTime="2026-12-27T06:13:47.7363729+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8ea93d47-f8ff-491a-8550-39a8618eb932">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true
+but found False
+
+at Assert.That(models.All(static model =&gt; model == "responses-stream")).IsTrue()</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatToResponsesStreamingDisclosesAndCompletes(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 224
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatToResponsesStreamingDisclosesAndCompletes(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 226
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="895ed458-3e92-493a-89ac-9d2886365219" testId="2d9aa806-7864-8444-b7d7-0e002ef54202" testName="MessagesToResponsesStreamingDisclosesAndCompletes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7505608" startTime="2026-12-27T06:13:46.9857684+00:00" endTime="2026-12-27T06:13:47.7363292+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="895ed458-3e92-493a-89ac-9d2886365219">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "responses-stream"
+but received "stale"
+
+at Assert.That(ModelOfFrame(start)).IsEqualTo("responses-stream")</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.MessagesToResponsesStreamingDisclosesAndCompletes(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 274
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.MessagesToResponsesStreamingDisclosesAndCompletes(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 277
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="5acb9911-6a22-4909-85ba-4dec85e0bf8e" testId="927460ec-cd48-6034-84a0-a780819b063b" testName="ResponsesSourceFallsBackToMessagesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7520241" startTime="2026-12-27T06:13:46.9844908+00:00" endTime="2026-12-27T06:13:47.7365149+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5acb9911-6a22-4909-85ba-4dec85e0bf8e">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "claude-sonnet-4.5"
+but received "stale"
+
+at Assert.That(Model(output)).IsEqualTo(targetModel)</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertCrossWireAsync(String sourceRoute, String sourceModel, String targetModel, String targetRoute, String targetBody, String responseRoute, String clientModel, String clientExtra, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 130
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertCrossWireAsync(String sourceRoute, String sourceModel, String targetModel, String targetRoute, String targetBody, String responseRoute, String clientModel, String clientExtra, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 140
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.ResponsesSourceFallsBackToMessagesTarget(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 334
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="19ef6de6-4509-4c31-a118-d0e1faa21f28" testId="005a25e0-4dea-4fc7-f79d-74940b8b1bd6" testName="MessagesToChatStreamingDisclosesAndCompletes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7505623" startTime="2026-12-27T06:13:46.9858629+00:00" endTime="2026-12-27T06:13:47.7364252+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="19ef6de6-4509-4c31-a118-d0e1faa21f28">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "claude-sonnet-5"
+but received "stale"
+
+at Assert.That(ModelOfFrame(start)).IsEqualTo("claude-sonnet-5")</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.MessagesToChatStreamingDisclosesAndCompletes(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 325
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.MessagesToChatStreamingDisclosesAndCompletes(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 328
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="06a6be5c-b13a-4122-8b7e-157ce1ad81fa" testId="cfa249eb-2473-cec2-7333-e37e6c5b50fb" testName="MessagesSourceFallsBackToResponsesTarget" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7506780" startTime="2026-12-27T06:13:46.9858252+00:00" endTime="2026-12-27T06:13:47.7365032+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="06a6be5c-b13a-4122-8b7e-157ce1ad81fa">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "thin-responses"
+but received "stale"
+
+at Assert.That(Model(output)).IsEqualTo(target)</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertMessagesJsonAsync(HttpResponseMessage response, String target, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 81
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertCrossWireAsync(String sourceRoute, String sourceModel, String targetModel, String targetRoute, String targetBody, String responseRoute, String clientModel, String clientExtra, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 124
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.AssertCrossWireAsync(String sourceRoute, String sourceModel, String targetModel, String targetRoute, String targetBody, String responseRoute, String clientModel, String clientExtra, CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 140
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.MessagesSourceFallsBackToResponsesTarget(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 232
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="fbc394cd-d75c-4954-bb7f-9b55b6ccc501" testId="f574ad61-c336-73c5-ecdc-7fe58394cce2" testName="CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7774016" startTime="2026-12-27T06:13:46.9857877+00:00" endTime="2026-12-27T06:13:47.7631893+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fbc394cd-d75c-4954-bb7f-9b55b6ccc501">
+      <Output>
+        <StdOut>warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 1/2)
+warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /chat/completions in 0ms (attempt 2/2)
+Shutting down gracefully...
+Shutting down gracefully...
+</StdOut>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "responses-stream"
+but received "stale"
+
+at Assert.That(Model(responseBody)).IsEqualTo("responses-stream")</Message>
+          <StackTrace>   at Ghcp.HostTests.CrossWireOverloadFallbackTests.CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 511
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 511
+   at Ghcp.HostTests.CrossWireOverloadFallbackTests.CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance(CancellationToken ct) in /_/tests/Ghcp.HostTests/CrossWireOverloadFallbackTests.cs:line 511
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ReachOffRejectsResponsesToMessagesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="2ca392e9-971d-0c80-31e1-c310ebcc86ba">
+      <Execution id="32d1479c-0763-4c93-8a3f-d844fc691c2b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ReachOffRejectsResponsesToMessagesTarget" />
+    </UnitTest>
+    <UnitTest name="ChatSourceFallsBackToResponsesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="70942905-3aef-437d-5ffe-9a26792015da">
+      <Execution id="01df6a80-b05e-44d1-a3bc-accb155180a1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ChatSourceFallsBackToResponsesTarget" />
+    </UnitTest>
+    <UnitTest name="TranslatedMessagesSourceFallsBackToResponsesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="eea08ff1-c939-f40d-b5e5-dfb1e89751d1">
+      <Execution id="53a15f68-104f-4b3f-8405-0118c2dfa2c2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="TranslatedMessagesSourceFallsBackToResponsesTarget" />
+    </UnitTest>
+    <UnitTest name="ChatSourceFallsBackToMessagesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="47d690df-7c8b-c581-b063-a2113182bd9d">
+      <Execution id="13164d18-07fd-497b-8cf9-7704184258de" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ChatSourceFallsBackToMessagesTarget" />
+    </UnitTest>
+    <UnitTest name="ReachOffKeepsChatSourceOnChatPassthrough" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="bdfdf62f-17ec-f95f-c1fd-277e13d04b93">
+      <Execution id="21c67d4a-19fc-4794-b989-3e9832d5ad1c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ReachOffKeepsChatSourceOnChatPassthrough" />
+    </UnitTest>
+    <UnitTest name="ResponsesSourceFallsBackToChatBridge" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="91a1b8c9-4b48-20fb-d18e-2ef699636eb0">
+      <Execution id="824ba574-6815-4f64-937d-74196b9a99c0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ResponsesSourceFallsBackToChatBridge" />
+    </UnitTest>
+    <UnitTest name="ChatToResponsesStreamingDisclosesAndCompletes" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="7510d389-dfa2-3a59-b568-96044096a4df">
+      <Execution id="8ea93d47-f8ff-491a-8550-39a8618eb932" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ChatToResponsesStreamingDisclosesAndCompletes" />
+    </UnitTest>
+    <UnitTest name="MessagesToResponsesStreamingDisclosesAndCompletes" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="2d9aa806-7864-8444-b7d7-0e002ef54202">
+      <Execution id="895ed458-3e92-493a-89ac-9d2886365219" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="MessagesToResponsesStreamingDisclosesAndCompletes" />
+    </UnitTest>
+    <UnitTest name="ResponsesSourceFallsBackToMessagesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="927460ec-cd48-6034-84a0-a780819b063b">
+      <Execution id="5acb9911-6a22-4909-85ba-4dec85e0bf8e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="ResponsesSourceFallsBackToMessagesTarget" />
+    </UnitTest>
+    <UnitTest name="MessagesToChatStreamingDisclosesAndCompletes" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="005a25e0-4dea-4fc7-f79d-74940b8b1bd6">
+      <Execution id="19ef6de6-4509-4c31-a118-d0e1faa21f28" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="MessagesToChatStreamingDisclosesAndCompletes" />
+    </UnitTest>
+    <UnitTest name="MessagesSourceFallsBackToResponsesTarget" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="cfa249eb-2473-cec2-7333-e37e6c5b50fb">
+      <Execution id="06a6be5c-b13a-4122-8b7e-157ce1ad81fa" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="MessagesSourceFallsBackToResponsesTarget" />
+    </UnitTest>
+    <UnitTest name="CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance" storage="q:\repos\ghcp-wt\g0011c\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="f574ad61-c336-73c5-ecdc-7fe58394cce2">
+      <Execution id="fbc394cd-d75c-4954-bb7f-9b55b6ccc501" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011c\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.CrossWireOverloadFallbackTests" name="CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="2ca392e9-971d-0c80-31e1-c310ebcc86ba" executionId="32d1479c-0763-4c93-8a3f-d844fc691c2b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="70942905-3aef-437d-5ffe-9a26792015da" executionId="01df6a80-b05e-44d1-a3bc-accb155180a1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="eea08ff1-c939-f40d-b5e5-dfb1e89751d1" executionId="53a15f68-104f-4b3f-8405-0118c2dfa2c2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="47d690df-7c8b-c581-b063-a2113182bd9d" executionId="13164d18-07fd-497b-8cf9-7704184258de" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bdfdf62f-17ec-f95f-c1fd-277e13d04b93" executionId="21c67d4a-19fc-4794-b989-3e9832d5ad1c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="91a1b8c9-4b48-20fb-d18e-2ef699636eb0" executionId="824ba574-6815-4f64-937d-74196b9a99c0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7510d389-dfa2-3a59-b568-96044096a4df" executionId="8ea93d47-f8ff-491a-8550-39a8618eb932" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2d9aa806-7864-8444-b7d7-0e002ef54202" executionId="895ed458-3e92-493a-89ac-9d2886365219" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="927460ec-cd48-6034-84a0-a780819b063b" executionId="5acb9911-6a22-4909-85ba-4dec85e0bf8e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="005a25e0-4dea-4fc7-f79d-74940b8b1bd6" executionId="19ef6de6-4509-4c31-a118-d0e1faa21f28" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cfa249eb-2473-cec2-7333-e37e6c5b50fb" executionId="06a6be5c-b13a-4122-8b7e-157ce1ad81fa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f574ad61-c336-73c5-ecdc-7fe58394cce2" executionId="fbc394cd-d75c-4954-bb7f-9b55b6ccc501" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="12" executed="12" passed="1" failed="11" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T06:13:48.1184779">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

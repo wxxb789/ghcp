@@ -339,13 +339,15 @@ facts are kept separate, and the selector consults both.
    the Responses -> Messages step (Chat stays patched Chat; Responses returns the 400). The
    bridge requires `store=false` (absent or `true` -> 400
    `unsupported_responses_state` on `store`, before dispatch); `input_tokens`, retrieve,
-   `input_items` and delete are unchanged. On the translated Responses source, overload fallback
-   selects the target wire with the same options and accepts only an equal selected wire (the
-   `json_object` format exemption applies); translated Chat sources accept only an equal
-   translated wire target (else `cross-wire-pending`); a passthrough Chat source prepares its
-   fallback hop with reach off so the pre-0010b passthrough selection is preserved; a passthrough
-   Responses source keeps its `/responses` endpoint check, and Messages overload behavior is
-   unchanged. `GenerationOutput.TranslatedResponsesBridge`
+   `input_items` and delete are unchanged. Overload fallback eligibility is selection-based per
+   client protocol (Goal 0011c): Chat targets are endpoint-agnostic (capability and
+   structured-output checks only); Messages targets reject image-only, check capabilities and
+   reject only a format that `WireSelector.Select(Messages, ...)` maps onto Chat; Responses
+   targets call `WireSelector.Select(Responses, ..., options)` (a rejection becomes
+   `unsupported-endpoint`) and require structured outputs except a `json_object` format on the
+   Chat bridge wire. The fallback hop re-selects and re-encodes the pristine request on the
+   target's wire with the runtime options; no source-wire comparison applies.
+   `GenerationOutput.TranslatedResponsesBridge`
    dispatches the bridge in `GenerativePipeline` before `ResponsesWire.BuildPassthrough`; effort
    clamping reuses `CopilotResponsesPatchPlan.ClampEffort`. The deprecated Responses
    `prompt_cache_retention` and `prompt` rows carve out the translated bridge cells' pre-dispatch
@@ -576,13 +578,14 @@ before that, they surface through the decision/outcome object returned to the ca
   source model) it takes the pristine `ConversationRequest` or pristine request bytes, which stay
   valid because the runner disposes the lease only at the end of the exchange (section 3). It then
   re-runs model resolution, wire selection and the passthrough decision for the configured
-  fallback model, using eligibility facts from the protocol scanners. Goal 0012 keeps the same
-  selected wire: Messages candidates whose `WireSelector` wire differs from the source selection
-  are rejected (`cross-wire-pending`), so a native Messages source falls back only to native
-  Messages and a 0007a translated Messages source (`CopilotChat`) only to another `CopilotChat`
-  target; Goal 0011c adds cross-wire fallback. The fallback gets one dispatch, no new retry
-  allowance and the same upstream deadline. A successful fallback discloses the served model in
-  JSON and SSE.
+  fallback model, using eligibility facts from the protocol scanners. Goal 0011c makes eligibility
+  selection-based per protocol (Chat endpoint-agnostic; Messages through `WireSelector` with the
+  format-on-Chat rejection; Responses through `WireSelector` with a rejection ->
+  `unsupported-endpoint` and `json_object` exempt only on the Chat bridge wire) and re-encodes the
+  pristine request on the target's wire with the runtime options. The fallback gets one dispatch,
+  no new retry allowance and the same upstream deadline; `PatchOutcome.ModelTrace` appends one
+  `OVERLOAD_FALLBACK` step after the source steps. A successful fallback discloses the served
+  model in JSON and SSE.
 
 **Per-wire patch lists.** Parity, audited from ghc-proxy source. Ops apply in the order listed.
 

@@ -1,0 +1,262 @@
+{
+  "targets": {
+    "chatOnly": {
+      "id": "chat-only",
+      "name": "chat-only",
+      "vendor": "Fixture",
+      "supported_endpoints": ["/chat/completions"],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "reasoning_effort": ["low", "high"],
+          "adaptive_thinking": true,
+          "structured_outputs": true
+        },
+        "limits": {}
+      }
+    },
+    "unroutable": {
+      "id": "unroutable",
+      "name": "unroutable",
+      "vendor": "Fixture",
+      "supported_endpoints": [],
+      "capabilities": {
+        "supports": {},
+        "limits": {}
+      }
+    },
+    "messagesOnly": {
+      "id": "messages-only",
+      "name": "messages-only",
+      "vendor": "Fixture",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "reasoning_effort": ["low", "high"],
+          "adaptive_thinking": true,
+          "structured_outputs": true
+        },
+        "limits": {}
+      }
+    },
+    "responsesOnly": {
+      "id": "responses-only",
+      "name": "responses-only",
+      "vendor": "Fixture",
+      "supported_endpoints": ["/responses"],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "reasoning_effort": ["low", "high"],
+          "adaptive_thinking": true,
+          "structured_outputs": true
+        },
+        "limits": {}
+      }
+    },
+    "imagesOnly": {
+      "id": "images-only",
+      "name": "images-only",
+      "vendor": "Fixture",
+      "supported_endpoints": ["/v1/images/generations"],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "reasoning_effort": ["low", "high"],
+          "adaptive_thinking": true,
+          "structured_outputs": true
+        },
+        "limits": {}
+      }
+    },
+    "chatBridgeNoStructured": {
+      "id": "chat-bridge-thin",
+      "name": "chat-bridge-thin",
+      "vendor": "Fixture",
+      "supported_endpoints": ["/chat/completions"],
+      "capabilities": {
+        "supports": {
+          "streaming": true,
+          "structured_outputs": false
+        },
+        "limits": {}
+      }
+    },
+    "messagesNoStructured": {
+      "id": "messages-no-structured",
+      "name": "messages-no-structured",
+      "vendor": "Fixture",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": {
+        "supports": {
+          "streaming": true,
+          "structured_outputs": false
+        },
+        "limits": {}
+      }
+    }
+  },
+  "cases": [
+    {
+      "test": "MessagesChatOnlyTargetEligible",
+      "name": "messages-chat-only-eligible",
+      "protocol": "messages",
+      "target": "chatOnly",
+      "request": {
+        "model": "claude-opus-5.5",
+        "max_tokens": 64,
+        "messages": [{"role": "user", "content": "hi"}]
+      },
+      "options": {},
+      "expected": null,
+      "reachOn": true
+    },
+    {
+      "test": "MessagesUnroutableTargetEligible",
+      "name": "messages-unroutable-eligible",
+      "protocol": "messages",
+      "target": "unroutable",
+      "request": {
+        "model": "claude-opus-5.5",
+        "max_tokens": 64,
+        "messages": [{"role": "user", "content": "hi"}]
+      },
+      "options": {},
+      "expected": null,
+      "reachOn": true
+    },
+    {
+      "test": "MessagesResponsesOnlyTargetEligible",
+      "name": "messages-responses-only-eligible",
+      "protocol": "messages",
+      "target": "responsesOnly",
+      "request": {
+        "model": "claude-opus-5.5",
+        "max_tokens": 64,
+        "messages": [{"role": "user", "content": "hi"}]
+      },
+      "options": {},
+      "expected": null,
+      "reachOn": true
+    },
+    {
+      "test": "MessagesFormatOnChatTargetRejected",
+      "name": "messages-format-on-chat-rejected",
+      "protocol": "messages",
+      "target": "chatOnly",
+      "request": {
+        "model": "claude-opus-5.5",
+        "max_tokens": 64,
+        "messages": [{"role": "user", "content": "hi"}],
+        "output_config": {"format": {"type": "json_schema", "schema": {"type": "object"}}}
+      },
+      "options": {},
+      "expected": "unsupported-structured-output",
+      "reachOn": false
+    },
+    {
+      "test": "MessagesFormatOnResponsesTargetEligible",
+      "name": "messages-format-on-responses-eligible",
+      "protocol": "messages",
+      "target": "responsesOnly",
+      "request": {
+        "model": "claude-opus-5.5",
+        "max_tokens": 64,
+        "messages": [{"role": "user", "content": "hi"}],
+        "output_config": {"format": {"type": "json_schema", "schema": {"type": "object"}}}
+      },
+      "options": {},
+      "expected": null,
+      "reachOn": true
+    },
+    {
+      "test": "MessagesImageOnlyTargetRejected",
+      "name": "messages-image-only-rejected",
+      "protocol": "messages",
+      "target": "imagesOnly",
+      "request": {
+        "model": "claude-opus-5.5",
+        "max_tokens": 64,
+        "messages": [{"role": "user", "content": "hi"}]
+      },
+      "options": {},
+      "expected": "unsupported-endpoint",
+      "reachOn": false
+    },
+    {
+      "test": "ResponsesMessagesOnlyTargetEligibleWithReachOn",
+      "name": "responses-messages-only-reach-on",
+      "protocol": "responses",
+      "target": "messagesOnly",
+      "request": {"model": "gpt-4.1", "input": "hi"},
+      "options": {},
+      "expected": null,
+      "reachOn": true
+    },
+    {
+      "test": "ResponsesMessagesOnlyTargetRejectedWithReachOff",
+      "name": "responses-messages-only-reach-off",
+      "protocol": "responses",
+      "target": "messagesOnly",
+      "request": {"model": "gpt-4.1", "input": "hi"},
+      "options": {"disableCrossWireReach": true},
+      "expected": "unsupported-endpoint",
+      "reachOn": false
+    },
+    {
+      "test": "ResponsesChatBridgeJsonObjectExemptWithoutStructuredOutputs",
+      "name": "responses-chat-bridge-json-object",
+      "protocol": "responses",
+      "target": "chatBridgeNoStructured",
+      "request": {
+        "model": "gpt-4.1",
+        "input": "hi",
+        "text": {"format": {"type": "json_object"}}
+      },
+      "options": {"responsesChatCompletionsFallback": true},
+      "expected": null,
+      "reachOn": true
+    },
+    {
+      "test": "ResponsesChatBridgeJsonObjectExemptWithoutStructuredOutputs",
+      "name": "responses-chat-bridge-json-schema",
+      "protocol": "responses",
+      "target": "chatBridgeNoStructured",
+      "request": {
+        "model": "gpt-4.1",
+        "input": "hi",
+        "text": {"format": {"type": "json_schema", "name": "out", "schema": {"type": "object"}}}
+      },
+      "options": {"responsesChatCompletionsFallback": true},
+      "expected": "unsupported-structured-output",
+      "reachOn": false
+    },
+    {
+      "test": "ResponsesMessagesJsonObjectRequiresStructuredOutputs",
+      "name": "responses-messages-json-object-no-structured",
+      "protocol": "responses",
+      "target": "messagesNoStructured",
+      "request": {
+        "model": "gpt-4.1",
+        "input": "hi",
+        "text": {"format": {"type": "json_object"}}
+      },
+      "options": {},
+      "expected": "unsupported-structured-output",
+      "reachOn": true
+    }
+  ]
+}

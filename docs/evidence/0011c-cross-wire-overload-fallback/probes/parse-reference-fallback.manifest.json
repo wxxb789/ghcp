@@ -1,0 +1,54 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "pinned": [
+    {
+      "path": "src/pipeline/runner.ts",
+      "sha256": "6f9e0a746154a9da08079150eef67c2bde056a1a51425bb223cefcd4692766c5"
+    },
+    {
+      "path": "src/pipeline/fallback-eligibility.ts",
+      "sha256": "993ea39d66982a94ecea336917a5216d38aba80e50f5e172fd7ae37ae5944048"
+    },
+    {
+      "path": "src/routes/chat-completions/fallback-eligibility.ts",
+      "sha256": "02942f88871001d6a5130567b548fc24dde31daa02a3dda7a58ba097f4b4adf0"
+    },
+    {
+      "path": "src/routes/chat-completions/strategy-registry.ts",
+      "sha256": "15e01299c26f98a898d2f44acbefe1544ac4a2dfce340c6f8f5b67a02cd3e7a0"
+    },
+    {
+      "path": "src/routes/messages/fallback-eligibility.ts",
+      "sha256": "2691d7d6f2b3fdb2b8d0761be26f9530c1751b751a6ee18296bbb3b561979120"
+    },
+    {
+      "path": "src/routes/messages/strategy-registry.ts",
+      "sha256": "27643afa9ba0c7271684a4f268dd093842f128235dd2e0eab2180ff9d1688f86"
+    },
+    {
+      "path": "src/routes/responses/fallback-eligibility.ts",
+      "sha256": "20eddd3e7b367b73349aea0694b7ad744606b816602a9137340817912fd98393"
+    },
+    {
+      "path": "src/routes/responses/capabilities.ts",
+      "sha256": "e3c694c5e9864fb9ea4a51161592bf08beeee8d0a3511e40aca8159f0fa37f55"
+    },
+    {
+      "path": "src/routes/responses/strategy-registry.ts",
+      "sha256": "3638cd63b281f5fbaa01974be145f9e9f2a678ef04032691f43eed1e5307a2fb"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/reference-fallback.oracle.json",
+      "sha256": "7818d8258a14301dfd10a10cd31f889e9710a4921dcbb303902f76384f34801c"
+    },
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/parse-reference-fallback.out.txt",
+      "sha256": "2d3e0bbfa0be94228fdd0313e2ceb1038543c5171b4c17f6d3bfe0049822ba8c"
+    }
+  ],
+  "inputs": []
+}
