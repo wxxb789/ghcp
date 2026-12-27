@@ -17,9 +17,15 @@ public sealed partial class CopilotResponsesSseDecoder
         Func<CancellationToken, ValueTask<FlushResult>> flush,
         CancellationToken cancellationToken,
         Func<ValueTask<FlushResult>>? flushFinal = null,
-        ClientProtocol client = ClientProtocol.AnthropicMessages)
+        ClientProtocol client = ClientProtocol.AnthropicMessages,
+        Action<PatchTerminal>? observeTerminal = null)
     {
         var decoder = new CopilotResponsesSseDecoder(client);
+        bool Return(bool value)
+        {
+            observeTerminal?.Invoke(decoder.Terminal);
+            return value;
+        }
         Stream upstream;
         try
         {
@@ -27,7 +33,7 @@ public sealed partial class CopilotResponsesSseDecoder
         }
         catch (Exception exception)
         {
-            return await WriteReadFailureAsync(exception, emit, flush, cancellationToken);
+            return Return(await WriteReadFailureAsync(exception, emit, flush, cancellationToken));
         }
 
         PipeReader pipe = PipeReader.Create(upstream, new StreamPipeReaderOptions(leaveOpen: true));
@@ -58,7 +64,7 @@ public sealed partial class CopilotResponsesSseDecoder
                 }
                 catch (Exception exception)
                 {
-                    return await WriteReadFailureAsync(exception, emit, flush, cancellationToken);
+                    return Return(await WriteReadFailureAsync(exception, emit, flush, cancellationToken));
                 }
 
                 if (result.IsCanceled)
@@ -91,7 +97,7 @@ public sealed partial class CopilotResponsesSseDecoder
                         : await flush(cancellationToken);
                     if (flushed.IsCanceled || flushed.IsCompleted)
                     {
-                        return false;
+                        return Return(false);
                     }
 
                     wrote = false;
@@ -99,7 +105,7 @@ public sealed partial class CopilotResponsesSseDecoder
 
                 if (decoder._terminal)
                 {
-                    return failed;
+                    return Return(failed);
                 }
 
                 if (result.IsCompleted)
@@ -119,11 +125,11 @@ public sealed partial class CopilotResponsesSseDecoder
                             : flush(cancellationToken));
                         if (flushed.IsCanceled || flushed.IsCompleted)
                         {
-                            return false;
+                            return Return(false);
                         }
                     }
 
-                    return failed;
+                    return Return(failed);
                 }
             }
         }

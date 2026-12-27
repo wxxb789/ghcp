@@ -21,6 +21,7 @@ public sealed partial class UpstreamDispatcher
     private readonly UpstreamRecoveryOptions _policy;
     private readonly TimeSpan _upstreamTimeout;
     private readonly ILogger<UpstreamDispatcher> _logger;
+    private readonly Action<RecoveryEvent>? _recoveryObserver;
 
     public UpstreamDispatcher(
         IHttpClientFactory httpClientFactory,
@@ -29,7 +30,8 @@ public sealed partial class UpstreamDispatcher
         UpstreamAdmissionQueue? admission = null,
         UpstreamRecoveryOptions? recovery = null,
         TimeSpan? upstreamTimeout = null,
-        ILogger<UpstreamDispatcher>? logger = null)
+        ILogger<UpstreamDispatcher>? logger = null,
+        Action<RecoveryEvent>? recoveryObserver = null)
     {
         ArgumentNullException.ThrowIfNull(httpClientFactory);
         ArgumentException.ThrowIfNullOrEmpty(editorVersion);
@@ -40,13 +42,20 @@ public sealed partial class UpstreamDispatcher
         _policy = recovery ?? new UpstreamRecoveryOptions();
         _upstreamTimeout = upstreamTimeout ?? TimeSpan.FromMinutes(30);
         _logger = logger ?? NullLogger<UpstreamDispatcher>.Instance;
+        _recoveryObserver = recoveryObserver;
     }
 
     public UpstreamTimeoutPolicy CreateTimeout(CancellationToken cancellationToken) =>
         new(_clock, _upstreamTimeout, cancellationToken);
 
-    public UpstreamRecoveryRecord CreateRecovery(string? sourceModel, List<string>? effects = null) =>
-        new(sourceModel, _policy.MaxRetries, effects);
+    public UpstreamRecoveryRecord CreateRecovery(string? sourceModel, List<string>? effects = null)
+    {
+        var record = new UpstreamRecoveryRecord(sourceModel, _policy.MaxRetries, effects)
+        {
+            Observer = _recoveryObserver,
+        };
+        return record;
+    }
 
     public Task<UpstreamExchange> PostAsync(
         IUpstreamBearerSource bearerSource,
@@ -206,6 +215,10 @@ public sealed partial class UpstreamDispatcher
                 if (lease.WaitDuration > TimeSpan.Zero)
                 {
                     recovery.AddEffect("recovery.queued");
+                    recovery.Emit(
+                        "admission",
+                        queueWaitMs: (long)lease.WaitDuration.TotalMilliseconds,
+                        decision: "admission");
                 }
 
                 token.ThrowIfCancellationRequested();
@@ -261,6 +274,11 @@ public sealed partial class UpstreamDispatcher
                     }
 
                     RecordRetry(recovery);
+                    recovery.Emit(
+                        "retry",
+                        connectionClass: ConnectionEstablishmentClassifier.Classify(failure)?.ToString(),
+                        delayMs: delay,
+                        decision: "retry");
                     await WaitForRetryAsync(delay, token);
                     continue;
                 }
@@ -394,6 +412,12 @@ public sealed partial class UpstreamDispatcher
                 response = null;
                 lease.Release();
                 RecordRetry(recovery);
+                recovery.Emit(
+                    "retry",
+                    status: status,
+                    delayMs: delayMs,
+                    delaySource: serverDelay ? "retry-after" : null,
+                    decision: "retry");
                 if (_logger.IsEnabled(LogLevel.Warning))
                 {
                     LogRetry(_logger, StatusLabel(status), attempt.Method.Method, SanitizeLogPath(attempt.Method, attempt.Path),
@@ -537,6 +561,17 @@ public sealed partial class UpstreamDispatcher
         long cooldownDeadline = _admission.InstallCooldown(scope, model, delay);
         RememberCooldown(recovery, scope, model, cooldownDeadline);
         recovery.AddEffect("recovery.cooldown");
+        recovery.Emit(
+            "cooldown",
+            status: status,
+            scope: scope switch
+            {
+                CooldownScope.Account => "account",
+                CooldownScope.Model => "model",
+                _ => "request",
+            },
+            delayMs: delayMs,
+            decision: "cooldown");
     }
 
     private static void RememberCooldown(UpstreamRecoveryRecord recovery, CooldownScope scope, string? model, long deadline) =>
@@ -545,6 +580,7 @@ public sealed partial class UpstreamDispatcher
     private Exception BudgetFailure(UpstreamRecoveryRecord recovery, Exception? cause)
     {
         recovery.RecordDeadlineExhausted();
+        recovery.Emit("budget", remainingBudgetMs: 0, decision: "budget");
         return recovery.FallbackFetchStarted ? UpstreamRecoveryErrors.LocalCapacity(504)
             : cause ?? LocalCapacityFailure(recovery);
     }

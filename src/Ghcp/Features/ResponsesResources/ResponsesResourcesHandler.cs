@@ -5,7 +5,9 @@ using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
+using Ghcp.Features.RequestActivity;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.ErrorDialect;
 using Ghcp.Kernel.InboundGuard;
 using Ghcp.Kernel.JsonRewrite;
@@ -27,12 +29,17 @@ public sealed class ResponsesResourcesHandler
 
     private readonly AccountRuntimeAccessor _accessor;
     private readonly bool _useFunctionApplyPatch;
+    private readonly RequestActivityAccessor? _activity;
 
-    public ResponsesResourcesHandler(AccountRuntimeAccessor accessor, ResponsesShapingOptions? shapingOptions = null)
+    public ResponsesResourcesHandler(
+        AccountRuntimeAccessor accessor,
+        ResponsesShapingOptions? shapingOptions = null,
+        RequestActivityAccessor? activity = null)
     {
         ArgumentNullException.ThrowIfNull(accessor);
         _accessor = accessor;
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
+        _activity = activity;
     }
 
     public Task HandleInputTokensAsync(HttpContext context) =>
@@ -132,7 +139,7 @@ public sealed class ResponsesResourcesHandler
     private ActiveRuntime Capture()
     {
         AccountRuntime runtime = _accessor.Current;
-        return new ActiveRuntime(runtime.Dispatcher, runtime.Bearer, runtime.Guard);
+        return new ActiveRuntime(runtime.Dispatcher, runtime.Bearer, runtime.Guard, _activity?.Current);
     }
 
     private static ValueTask AcquireGuardAsync(ActiveRuntime active, HttpContext context) =>
@@ -148,37 +155,60 @@ public sealed class ResponsesResourcesHandler
         UpstreamRetryClass retryClass,
         string defaultError)
     {
-        await using UpstreamExchange exchange = await active.Dispatcher.SendAsync(
-            new UpstreamAttempt(active.Bearer, method, relativePath, body, headers, retryClass, DefaultError: defaultError),
-            context.RequestAborted);
-        HttpResponse response = context.Response;
-        byte[] payload;
+        var effects = new List<string>();
+        UpstreamRecoveryRecord recovery = active.Dispatcher.CreateRecovery(null, effects);
+        if (active.Recorder is not null)
+        {
+            recovery.AccountName = active.Recorder.AccountName;
+            recovery.CallerRequestId = active.Recorder.CallerRequestId;
+        }
+
         try
         {
-            payload = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
-        }
-        catch (Exception error) when (error is IOException or HttpRequestException or ObjectDisposedException or SocketException
-            && exchange.Token.IsCancellationRequested
-            && !context.RequestAborted.IsCancellationRequested)
-        {
-            throw new OperationCanceledException(error.Message, error, exchange.Token);
-        }
+            await using UpstreamExchange exchange = await active.Dispatcher.SendAsync(
+                new UpstreamAttempt(
+                    active.Bearer,
+                    method,
+                    relativePath,
+                    body,
+                    headers,
+                    retryClass,
+                    Recovery: recovery,
+                    DefaultError: defaultError),
+                context.RequestAborted);
+            HttpResponse response = context.Response;
+            byte[] payload;
+            try
+            {
+                payload = await exchange.Response.Content.ReadAsByteArrayAsync(exchange.Token);
+            }
+            catch (Exception error) when (error is IOException or HttpRequestException or ObjectDisposedException or SocketException
+                && exchange.Token.IsCancellationRequested
+                && !context.RequestAborted.IsCancellationRequested)
+            {
+                throw new OperationCanceledException(error.Message, error, exchange.Token);
+            }
 
-        JsonRewriteParseResult parsed = JsonRewriteParser.Parse(payload, rejectDuplicateKeys: false);
-        if (!parsed.Success)
-        {
-            // The deadline may have expired while the body was projected: a local 500 must not
-            // replace the timeout.
+            JsonRewriteParseResult parsed = JsonRewriteParser.Parse(payload, rejectDuplicateKeys: false);
+            if (!parsed.Success)
+            {
+                // The deadline may have expired while the body was projected: a local 500 must not
+                // replace the timeout.
+                exchange.Token.ThrowIfCancellationRequested();
+                throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
+            }
+
+            // The deadline may have expired while the body was projected; a 200 must not follow it.
             exchange.Token.ThrowIfCancellationRequested();
-            throw new ProxyErrorException(ProxyError.Internal("upstream response body is not valid JSON"));
+            CopyDiagnosticHeaders(exchange.Response, response);
+            response.StatusCode = 200;
+            response.ContentType = "application/json";
+            await response.Body.WriteAsync(payload, context.RequestAborted);
         }
-
-        // The deadline may have expired while the body was projected; a 200 must not follow it.
-        exchange.Token.ThrowIfCancellationRequested();
-        CopyDiagnosticHeaders(exchange.Response, response);
-        response.StatusCode = 200;
-        response.ContentType = "application/json";
-        await response.Body.WriteAsync(payload, context.RequestAborted);
+        finally
+        {
+            active.Recorder?.RecordEffects(effects);
+        }
     }
 
     private static Dictionary<string, string> BuildResourceHeaders(HttpContext context)
@@ -265,8 +295,10 @@ public sealed class ResponsesResourcesHandler
         }
         catch (Exception ex)
         {
+            RequestActivityRecorder? recorder = active.Recorder;
             if (context.RequestAborted.IsCancellationRequested)
             {
+                recorder?.MarkAborted();
                 return;
             }
 
@@ -277,7 +309,11 @@ public sealed class ResponsesResourcesHandler
             }
 
             UpstreamFailureException.CopyDiagnosticHeaders(ex, context.Response);
-            await OpenAiErrorEncoder.WriteAsync(context, ProxyErrorMapping.Map(ex)!);
+            ProxyError mapped = ProxyErrorMapping.Map(ex)!;
+            recorder?.RecordError(ex is ProxyErrorException proxy && proxy.Error.Kind == ProxyErrorKind.InvalidRequest
+                ? RequestErrorSanitizer.SanitizeObservedError(ex, "VALIDATION", mapped.HttpStatus)
+                : RequestErrorSanitizer.SanitizeObservedError(ex, "HTTP", mapped.HttpStatus));
+            await OpenAiErrorEncoder.WriteAsync(context, mapped);
         }
     }
 
@@ -352,11 +388,11 @@ public sealed class ResponsesResourcesHandler
     private static bool IsDiagnosticHeader(string name) =>
         name.Equals("retry-after", StringComparison.OrdinalIgnoreCase)
         || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
-        || name.Equals("x-request-id", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase);
 
     private sealed record ActiveRuntime(
         UpstreamDispatcher Dispatcher,
         IUpstreamBearerSource Bearer,
-        IRequestGuard? Guard);
+        IRequestGuard? Guard,
+        RequestActivityRecorder? Recorder);
 }

@@ -105,7 +105,7 @@ jobs:
     needs: guards
     name: ${{ matrix.os }} / ${{ matrix.rid }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -212,6 +212,10 @@ jobs:
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0011b --thresholds docs/evidence/0011b-request-policies/count-thresholds.json
+      - name: Capture Goal 0016a filtered test counts
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0016a --thresholds docs/evidence/0016a-observability-dashboard-api/count-thresholds.json
       - name: Verify CLI zero-match processes
         run: dotnet fsi build.fsx self-test --filter cli.zero-match-filter
       - name: Verify native test runner exit classification

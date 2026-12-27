@@ -2,6 +2,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.ModelsList;
+using Ghcp.Features.RequestActivity;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.ProxyErrors;
 
@@ -15,16 +16,19 @@ namespace Ghcp.Features.UsageStatus;
 public sealed class UsageStatusHandler
 {
     private readonly CopilotUsageClient _usage;
+    private readonly RequestActivityAccessor? _activity;
 
-    public UsageStatusHandler(CopilotUsageClient usage)
+    public UsageStatusHandler(CopilotUsageClient usage, RequestActivityAccessor? activity = null)
     {
         ArgumentNullException.ThrowIfNull(usage);
         _usage = usage;
+        _activity = activity;
     }
 
     public async Task HandleAsync(HttpContext context)
     {
         using UpstreamTimeoutPolicy timeout = _usage.CreateTimeout(context.RequestAborted);
+        RequestActivityRecorder? recorder = _activity?.Current;
         try
         {
             using HttpResponseMessage response = await GetResponseAsync(timeout.Token, context.RequestAborted);
@@ -34,6 +38,7 @@ public sealed class UsageStatusHandler
         {
             if (context.RequestAborted.IsCancellationRequested)
             {
+                recorder?.MarkAborted();
                 return;
             }
 
@@ -44,6 +49,7 @@ public sealed class UsageStatusHandler
             }
 
             ProxyError error = ProxyErrorMapping.Map(ex)!;
+            recorder?.RecordError(RequestErrorSanitizer.SanitizeObservedError(ex, "HTTP", error.HttpStatus));
             await ModelsListProjection.WriteErrorAsync(
                 context, error.HttpStatus, error.Message, ProxyErrorBody.TypeFor(error), error.RetryAfter);
         }

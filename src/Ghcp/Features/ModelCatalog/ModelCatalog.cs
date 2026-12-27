@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
+using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.JsonText;
 using Ghcp.Kernel.UpstreamCredentials;
 
@@ -43,7 +44,10 @@ public sealed class ModelCatalog
         Volatile.Write(ref _index, index);
     }
 
-    public async Task<IReadOnlyList<CopilotModel>> GetModelsAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<CopilotModel>> GetModelsAsync(
+        CancellationToken cancellationToken,
+        List<string>? effects = null,
+        Action<UpstreamRecoveryRecord>? configureRecovery = null)
     {
         if (Models is { Count: > 0 } cachedModels)
         {
@@ -85,7 +89,7 @@ public sealed class ModelCatalog
 
             try
             {
-                Index index = await LoadAsync(cancellationToken, timeout);
+                Index index = await LoadAsync(cancellationToken, timeout, effects, configureRecovery);
                 Volatile.Write(ref _index, index);
                 return index.Models;
             }
@@ -122,10 +126,27 @@ public sealed class ModelCatalog
         return model.SupportedEndpoints?.Contains(endpoint, StringComparer.Ordinal) == true;
     }
 
-    private async Task<Index> LoadAsync(CancellationToken cancellationToken, UpstreamTimeoutPolicy? timeout = null)
+    private async Task<Index> LoadAsync(
+        CancellationToken cancellationToken,
+        UpstreamTimeoutPolicy? timeout = null,
+        List<string>? effects = null,
+        Action<UpstreamRecoveryRecord>? configureRecovery = null)
     {
-        await using UpstreamExchange exchange = await _dispatcher.GetAsync(
-            _bearerSource, "models", ModelsApiVersion, cancellationToken, timeout);
+        UpstreamRecoveryRecord recovery = _dispatcher.CreateRecovery(null, effects);
+        configureRecovery?.Invoke(recovery);
+        await using UpstreamExchange exchange = await _dispatcher.SendAsync(
+            new UpstreamAttempt(
+                _bearerSource,
+                HttpMethod.Get,
+                "models",
+                null,
+                null,
+                UpstreamRetryClass.EffectFree,
+                Recovery: recovery,
+                Timeout: timeout,
+                ApiVersion: ModelsApiVersion,
+                DefaultError: "Failed to get models"),
+            cancellationToken);
 
         CopilotModelsResponse? payload;
         try

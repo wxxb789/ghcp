@@ -504,7 +504,8 @@ public static partial class StartCommand
                 resolved,
                 routedInput,
                 configureBuilder: null,
-                cancellationToken);
+                cancellationToken,
+                legacyGitHubLogin: origin?.Login);
             if (legacyResolved?.Migration is { } initialMigration && legacyResolved.ConfigStore is { } legacyConfigStore)
             {
                 GitHubTokenStore.GitHubTokenStore tokenStore = provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>();
@@ -527,6 +528,26 @@ public static partial class StartCommand
                     tokenStore,
                     Warning(consoleError),
                     cancellationToken);
+            }
+
+            AccountRegistryAccessor registryAccessor = app.Services.GetRequiredService<AccountRegistryAccessor>();
+            if (migratedRegistry is not null)
+            {
+                registryAccessor.Attach(migratedRegistry);
+            }
+            else if (routedInput is not null)
+            {
+                AccountRegistryFactory.AttachRouted(
+                    registryAccessor,
+                    app.Services,
+                    routedInput,
+                    paths,
+                    platformFileStore,
+                    processLiveness,
+                    provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>(),
+                    provider.GetRequiredService<ILoggerFactory>(),
+                    options.File,
+                    Warning(consoleError));
             }
 
             await provider.DisposeAsync();

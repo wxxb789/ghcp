@@ -87,6 +87,7 @@
     <Compile Include="SmokeAccountRegistry.fs" />
     <Compile Include="SmokeModelRouting.fs" />
     <Compile Include="SmokeRequestPolicy.fs" />
+    <Compile Include="SmokeObservability.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />

@@ -142,6 +142,14 @@ public sealed class ErrorRouteTests
         foreach ((string name, string value) in ReadStringMap(expected, "headers"))
         {
             string? actualHeader = ReadHeader(response, name);
+            if (string.Equals(name, "x-request-id", StringComparison.OrdinalIgnoreCase))
+            {
+                string? caller = requestHeaders.FirstOrDefault(
+                    pair => string.Equals(pair.Key, "x-request-id", StringComparison.OrdinalIgnoreCase)).Value;
+                await AssertCorrelationHeader(actualHeader, caller, value, caseName);
+                continue;
+            }
+
             await Assert.That(actualHeader).IsEqualTo(value).Because($"{caseName}: header {name}");
         }
 
@@ -253,6 +261,21 @@ public sealed class ErrorRouteTests
         }
 
         return result;
+    }
+
+    private static async Task AssertCorrelationHeader(string? actual, string? caller, string upstreamValue, string caseName)
+    {
+        await Assert.That(actual).IsNotNull().Because($"{caseName}: x-request-id");
+        if (!string.IsNullOrEmpty(caller))
+        {
+            await Assert.That(actual).IsEqualTo(caller).Because($"{caseName}: x-request-id caller");
+        }
+        else
+        {
+            await Assert.That(Guid.TryParse(actual, out _)).IsTrue().Because($"{caseName}: x-request-id uuid {actual}");
+        }
+
+        await Assert.That(actual).IsNotEqualTo(upstreamValue).Because($"{caseName}: upstream x-request-id leaked");
     }
 
     private static List<string> ReadDeltaIds(JsonElement expected)

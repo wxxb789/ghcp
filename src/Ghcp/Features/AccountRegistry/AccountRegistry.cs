@@ -66,6 +66,29 @@ public sealed class AccountRegistry
         new(_routing.BaseHostname, _routing.DefaultAccount, _routingEnabled);
 
     /// <summary>
+    /// Read-only snapshot of the attached account routing and runtimes sorted by account name with
+    /// invariant culture (ghc-proxy localeCompare), for dashboard target views and account routes.
+    /// </summary>
+    public AccountSnapshot GetSnapshot()
+    {
+        var hostnameByAccount = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach ((string hostname, string account) in _routing.Hostnames)
+        {
+            hostnameByAccount[account] = hostname;
+        }
+
+        List<AccountSnapshotEntry> accounts = _runtimes.Values
+            .OrderBy(runtime => runtime.Name, StringComparer.InvariantCulture)
+            .Select(runtime => new AccountSnapshotEntry(
+                runtime.Name,
+                hostnameByAccount[runtime.Name],
+                string.Equals(runtime.Name, _routing.DefaultAccount, StringComparison.Ordinal),
+                runtime))
+            .ToList();
+        return new AccountSnapshot(GetRoutingSummary(), accounts);
+    }
+
+    /// <summary>
     /// Startup migration bootstrap: persists <paramref name="hostname"/> as the default account's
     /// dedicated hostname inside a journal, then enables routing and installs the routed table.
     /// </summary>

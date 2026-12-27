@@ -1,0 +1,10 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardOverview/quota-cases.json",
+      "sha256": "f4cc9ac2190c2fa5079697a4be787a7732f22a1c7471794fefc5b672b88a28e9"
+    }
+  ]
+}
