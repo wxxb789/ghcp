@@ -1,5 +1,7 @@
 # Goal 0011c — Cross-wire overload fallback implementation evidence
 
+Implementation PR: #52 (`feat/0011c-cross-wire-overload-fallback`).
+
 Goal 0011c makes overload-fallback eligibility a selection-based decision per client protocol,
 drops the 0012 reach-off override for passthrough Chat sources, re-selects and re-encodes the
 pristine request on the target wire, appends one `OVERLOAD_FALLBACK` step to the source trace and
@@ -35,6 +37,9 @@ files under `tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/CrossWireFallback
 `a00adb4d72ed47d8c43d9d9ee899a34ae27c004ea555d04beb1b1cc709cab8a2` (unchanged).
 `check-generators.ts` records the four probe scripts' import/call closure in
 `probes/generators.check.json`. Re-running all four probes produced byte-identical outputs.
+Removing the `overload-fallback-cross-wire-pending` delta row also changed
+`docs/design/parity-matrix.md`; the 0011a `parse-routing-tables.manifest.json` input hash for that
+file was refreshed (all 0011a oracle outputs stayed byte-identical).
 
 ## Filtered counts
 
@@ -87,7 +92,8 @@ removed under Host `Fixtures/CrossWire`.
 `docs/evidence/0011c-cross-wire-overload-fallback/smoke-expected.json` lists
 `cross-wire-overload-fallback` and `cross-wire-overload-reach-off`; earlier smoke cases stay
 unchanged. Both smoke configs set `upstreamQueueMaxRetries:0`. The head smoke artifact
-(`artifacts/smoke.json`) reports both checks `pass`; the base smoke artifact lacks both names.
+(`artifacts/smoke.json`, 60 checks) reports both checks `pass`; the base build does not register
+those two checks (`artifacts/0011c/base/smoke.json`, 58 checks, neither name present).
 
 ## Mutation proofs
 

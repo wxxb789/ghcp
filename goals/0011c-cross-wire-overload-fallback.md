@@ -1,6 +1,6 @@
 # 0011c - Cross-wire overload fallback: selection-based eligibility, pristine re-encode on the target wire, disclosure and lease
 
-Status: Ready (2026-12-27, contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
+Status: Done (PR #52, 2026-12-27; contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
 0011c ~7.25 h, band 6.5-8.5 h; series 0011a + 0011b + 0011c ~29.25 h, band 26.75-32.5 h)
 
 Prerequisite: **0011a merged** (`goals/0011a-model-routing-policy.md`, Ready; provides `ModelTraceStep` and
@@ -417,3 +417,8 @@ Yardstick: 0012 (22 h for the whole queue/recovery/fallback subsystem, 613+46 ex
   restated capture counts; added H22 consuming `PatchOutcome.ModelTrace` in 0016a `RecordFallbackActivity` (one
   producer); moved fixtures to `Fixtures/GenerativePipeline/CrossWireFallback`; resolved H11 (`NewRouteTests`),
   single-cited `x07`, fixed anchors/ranges and `x05`/`x08` lines; Done-when §3/§7 updated.
+- **2026-12-27 - implementation (PR #52).** Selection-based eligibility per client protocol, runner hop
+  without reach-off override, pristine target-wire re-encode, `OVERLOAD_FALLBACK` trace step,
+  disclosure/lease retention, delta removal, 33 cases (21 Codec + 12 Host), 9 mutation proofs,
+  2 smoke checks, probes/evidence and CI capture step. The 0011a probe manifest's parity-matrix
+  input hash was refreshed after the delta-row removal.
