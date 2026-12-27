@@ -155,6 +155,19 @@ New guards and test tools follow the same parser rule.
   behaviour, public `/models` shape and redaction. The tier-1 matrix adds `trx-counts --capture --trx
   artifacts/counts/0016a --thresholds docs/evidence/0016a-observability-dashboard-api/count-thresholds.json`
   after the 0013b capture step. `ui-contract` belongs to 0016c; 0016a adds no new guard.
+- Goal 0016b adds two smoke checks in `.harness/SmokeDashboardAccounts.fs` (called once from
+  `Smoke.fs` after `SmokeObservability.run`): `Goal 0016b account API mutations` provisions a
+  routed two-account home through the published `auth`, asserts the accounts list (schemaVersion,
+  base headers, `x-request-id`, redaction), default switch host selection, DELETE journal/credential
+  removal and 421, bootstrap 409, and cross-origin/non-JSON mutation 403s; `Goal 0016b dashboard
+  device-auth session` adds a pending session through the mock device flow, polls it to `succeeded`,
+  serves the new hostname, removes it back to 421 and checks the unknown-session 404. The tier-1
+  matrix adds `trx-counts --capture --trx artifacts/counts/0016b --thresholds
+  docs/evidence/0016b-dashboard-account-api-contract/count-thresholds.json` after the 0016a capture
+  step. Its evidence layout is `docs/evidence/0016b-dashboard-account-api-contract.md` plus its
+  directory with schema-2 mutation descriptors and red/green TRX logs, `probes/` (count-threshold
+  and mutation-plan parsers, the pinned `account-cases.json` oracle generator and
+  `check-generators`), `count-thresholds.json` and base-red artifacts.
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
   bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the

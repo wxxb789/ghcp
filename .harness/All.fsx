@@ -77,6 +77,7 @@
 #load "SmokeRequestPolicy.fs"
 #load "SmokeCrossWireFallback.fs"
 #load "SmokeObservability.fs"
+#load "SmokeDashboardAccounts.fs"
 #load "Smoke.fs"
 #load "AotTests.fs"
 #load "BenchMacro.fs"
