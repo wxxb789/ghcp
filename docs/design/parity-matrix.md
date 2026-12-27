@@ -292,7 +292,3 @@ those entries and nothing else, and `self-test` fails if the entry ids and the t
   ids to the family fallback on Messages as `model-resolver.ts:67-82` does. Since 0011a the same
   table step applies on Chat and Responses too (D5), so family fallback covers every generative
   scope.
-- Goal 0016b does not port the reference's `disableAccountRouting()` branch: account mutations only
-  publish the next routing/runtime table or republish the current committed table on a failed
-  in-journal publish. The M365 dashboard account routes (`GET/POST /dashboard/api/m365*`) are
-  Goal 0019c; `m365` stays a reserved account name for 0016b.
