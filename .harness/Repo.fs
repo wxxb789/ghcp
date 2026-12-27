@@ -181,9 +181,13 @@ module Repo =
 
     let private lsFiles (root: string) (includeUntracked: bool) : string list =
         let result =
-            Proc.runCaptureInEnv
+            // Path lists outgrow the generic 1 MiB capture cap once the repo carries many fixtures; the file
+            // guard scans only need the complete list, never the elided-middle text.
+            Proc.runCaptureBounded
+                (2 * Proc.MaxCaptureBytes)
                 root
                 (gitEnvironmentFor root)
+                (Some(TimeSpan.FromSeconds 120.0))
                 "git"
                 (if includeUntracked then
                      [ "ls-files"; "-z"; "--cached"; "--others"; "--exclude-standard" ]
