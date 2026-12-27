@@ -457,6 +457,7 @@ public static partial class StartCommand
             AccountType = accountType,
             GheDomain = gheDomain,
             LegacyAccountName = legacyResolved?.RuntimeAccountName,
+            GitHubLogin = origin?.Login,
             EditorVersion = editorVersion,
             ModelFallback = options.ModelFallback,
             OverloadFallbacks = options.OverloadFallbacks,
@@ -516,6 +517,26 @@ public static partial class StartCommand
                     tokenStore,
                     Warning(consoleError),
                     cancellationToken);
+            }
+
+            AccountRegistryAccessor registryAccessor = app.Services.GetRequiredService<AccountRegistryAccessor>();
+            if (migratedRegistry is not null)
+            {
+                registryAccessor.Attach(migratedRegistry);
+            }
+            else if (routedInput is not null)
+            {
+                AccountRegistryFactory.AttachRouted(
+                    registryAccessor,
+                    app.Services,
+                    routedInput,
+                    paths,
+                    platformFileStore,
+                    processLiveness,
+                    provider.GetRequiredService<GitHubTokenStore.GitHubTokenStore>(),
+                    provider.GetRequiredService<ILoggerFactory>(),
+                    options.File,
+                    Warning(consoleError));
             }
 
             await provider.DisposeAsync();

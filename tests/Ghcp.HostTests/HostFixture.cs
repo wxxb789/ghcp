@@ -100,7 +100,10 @@ public static class HostFixture
         bool wait = false,
         bool manual = false,
         int? idleTimeoutSeconds = 120,
-        bool responsesChatCompletionsFallback = false) =>
+        bool responsesChatCompletionsFallback = false,
+        bool verbose = false,
+        TextWriter? consoleOut = null,
+        TextWriter? consoleError = null) =>
         new()
         {
             Host = "127.0.0.1",
@@ -125,6 +128,9 @@ public static class HostFixture
             Manual = manual,
             IdleTimeoutSeconds = idleTimeoutSeconds,
             ResponsesChatCompletionsFallback = responsesChatCompletionsFallback,
+            Verbose = verbose,
+            ConsoleOut = consoleOut,
+            ConsoleError = consoleError,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -196,6 +202,9 @@ public static class HostFixture
         bool manual = false,
         int? idleTimeoutSeconds = 120,
         bool responsesChatCompletionsFallback = false,
+        bool verbose = false,
+        TextWriter? consoleOut = null,
+        TextWriter? consoleError = null,
         [CallerFilePath] string sourcePath = "")
     {
         if (timeProvider is null && HostTestTimeoutPolicyTests.MustInjectTimeProvider(sourcePath))
@@ -230,7 +239,7 @@ public static class HostFixture
                     timeProvider, jitter, upstreamQueueConcurrency, upstreamQueueMaxRetries,
                     upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
                     upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds,
-                    responsesChatCompletionsFallback),
+                    responsesChatCompletionsFallback, verbose, consoleOut, consoleError),
                 builder =>
                 {
                     builder.WebHost.UseTestServer();

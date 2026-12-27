@@ -302,6 +302,7 @@ public sealed partial class GenerativePipelineRunner
         PipeWriter output = response.BodyWriter;
         using var encoder = new AnthropicMessagesStreamEncoder(output);
         bool emitted = false;
+        PatchTerminal terminal = PatchTerminal.None;
         bool failed = await CopilotResponsesSseDecoder.DecodeAsync(
             ct => exchange.Response.Content.ReadAsStreamAsync(ct),
             item =>
@@ -328,7 +329,8 @@ public sealed partial class GenerativePipelineRunner
             token,
             // The upstream's own terminal event already framed the end of the message, so only the
             // client may interrupt that final flush.
-            flushFinal: () => SseOutput.FlushEndAsync(output, clientAbort));
+            flushFinal: () => SseOutput.FlushEndAsync(output, clientAbort),
+            observeTerminal: observed => terminal = observed);
         if (!emitted)
         {
             response.StatusCode = 200;
@@ -339,7 +341,7 @@ public sealed partial class GenerativePipelineRunner
             effects.Add("stream_upstream_failed");
         }
 
-        return PatchTerminal.None;
+        return terminal;
     }
 
     private static async Task<PatchTerminal> WriteTranslatedResponsesBridgeStreamAsync(

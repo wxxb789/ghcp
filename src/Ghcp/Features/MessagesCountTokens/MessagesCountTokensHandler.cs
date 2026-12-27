@@ -6,6 +6,7 @@ using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.ModelResolution;
+using Ghcp.Features.RequestActivity;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ErrorDialect;
 using Ghcp.Kernel.InboundGuard;
@@ -31,33 +32,43 @@ public sealed class MessagesCountTokensHandler
 
     private readonly ModelResolver _resolver;
     private readonly AccountRuntimeAccessor _accessor;
+    private readonly RequestActivityAccessor? _activity;
 
-    public MessagesCountTokensHandler(ModelResolver resolver, AccountRuntimeAccessor accessor)
+    public MessagesCountTokensHandler(
+        ModelResolver resolver,
+        AccountRuntimeAccessor accessor,
+        RequestActivityAccessor? activity = null)
     {
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(accessor);
         _resolver = resolver;
         _accessor = accessor;
+        _activity = activity;
     }
 
     public async Task HandleAsync(HttpContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
         CancellationToken cancellationToken = context.RequestAborted;
+        RequestActivityRecorder? recorder = _activity?.Current;
         try
         {
             await HandleCoreAsync(context, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            recorder?.MarkAborted();
         }
         catch (ConversationTranslationException failure)
         {
-            await WriteFailureAsync(context, Adapter.MapTranslationFailure(failure, UpstreamWire.CopilotChat));
+            ProxyError mapped = Adapter.MapTranslationFailure(failure, UpstreamWire.CopilotChat);
+            recorder?.RecordError(RequestErrorSanitizer.SanitizeObservedError(failure, "HTTP", mapped.HttpStatus));
+            await WriteFailureAsync(context, mapped);
         }
         catch (Exception ex) when (cancellationToken.IsCancellationRequested
             && ex is IOException or HttpRequestException or SocketException or ObjectDisposedException)
         {
+            recorder?.MarkAborted();
             return;
         }
         catch (Exception ex)
@@ -66,6 +77,13 @@ public sealed class MessagesCountTokensHandler
             if (error is null)
             {
                 throw;
+            }
+
+            if (recorder is not null)
+            {
+                recorder.RecordError(ex is ProxyErrorException { Error.Kind: ProxyErrorKind.InvalidRequest }
+                    ? RequestErrorSanitizer.SanitizeObservedError(ex, "VALIDATION", error.HttpStatus)
+                    : RequestErrorSanitizer.SanitizeObservedError(ex, "HTTP", error.HttpStatus));
             }
 
             await WriteFailureAsync(context, error);
@@ -112,6 +130,8 @@ public sealed class MessagesCountTokensHandler
         {
             throw new ProxyErrorException(invalid);
         }
+
+        _activity?.Current?.RecordRequestedModel(validation.Facts!.Model);
 
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
         ConversationRequest counted = AnthropicMessagesRequestDecoder.Decode(

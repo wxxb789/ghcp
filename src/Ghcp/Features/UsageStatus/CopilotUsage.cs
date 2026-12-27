@@ -151,6 +151,8 @@ public sealed record CopilotUsage(
         double? entitlement = null;
         double? remaining = null;
         double? percentRemaining = null;
+        bool? unlimited = null;
+        bool? overagePermitted = null;
 
         while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
         {
@@ -175,6 +177,14 @@ public sealed record CopilotUsage(
                     return false;
                 }
             }
+            else if (reader.ValueTextEquals("unlimited"))
+            {
+                unlimited = TryReadOptionalBool(ref reader);
+            }
+            else if (reader.ValueTextEquals("overage_permitted"))
+            {
+                overagePermitted = TryReadOptionalBool(ref reader);
+            }
             else
             {
                 reader.Skip();
@@ -186,8 +196,34 @@ public sealed record CopilotUsage(
             return false;
         }
 
-        quota = new CopilotQuota(total, left, percent);
+        quota = new CopilotQuota(total, left, percent, unlimited, overagePermitted);
         return true;
+    }
+
+    private static bool? TryReadOptionalBool(ref Utf8JsonReader reader)
+    {
+        if (!reader.Read())
+        {
+            return null;
+        }
+
+        if (reader.TokenType == JsonTokenType.True)
+        {
+            return true;
+        }
+
+        if (reader.TokenType == JsonTokenType.False)
+        {
+            return false;
+        }
+
+        if (reader.TokenType == JsonTokenType.Null)
+        {
+            return null;
+        }
+
+        reader.Skip();
+        return null;
     }
 
     private static bool TryReadNumber(ref Utf8JsonReader reader, out double? value)

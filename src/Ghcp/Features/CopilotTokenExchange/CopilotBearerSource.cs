@@ -37,6 +37,8 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
     private TaskCompletionSource _scheduleChanged = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private DateTimeOffset _nextRefreshAt;
     private long _scheduleRevision;
+    private DateTimeOffset? _lastRefreshAt;
+    private bool? _lastRefreshSucceeded;
     private bool _disposed;
 
     public CopilotBearerSource(
@@ -100,6 +102,8 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             }
 
             _current = lease.Bearer;
+            _lastRefreshAt = _timeProvider.GetUtcNow();
+            _lastRefreshSucceeded = true;
             _nextRefreshAt = _timeProvider.GetUtcNow() + ComputeRefreshDelay(lease.RefreshInSeconds);
             _scheduleLoop = RunScheduleLoopAsync(_shutdownCts.Token);
         }
@@ -128,6 +132,39 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             lock (_gate)
             {
                 return _current?.ApiBase;
+            }
+        }
+    }
+
+    public DateTimeOffset? ExpiresAt
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _current?.ExpiresAt;
+            }
+        }
+    }
+
+    public DateTimeOffset? LastRefreshAt
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _lastRefreshAt;
+            }
+        }
+    }
+
+    public bool? LastRefreshSucceeded
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _lastRefreshSucceeded;
             }
         }
     }
@@ -255,6 +292,12 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         {
             lock (_gate)
             {
+                if (!succeeded)
+                {
+                    _lastRefreshAt = _timeProvider.GetUtcNow();
+                    _lastRefreshSucceeded = false;
+                }
+
                 _lastOnDemandRefresh = new OnDemandRefreshOutcome(_timeProvider.GetUtcNow(), succeeded);
                 _inFlightRefresh = null;
             }
@@ -367,11 +410,13 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
             }
             catch (CopilotTokenExchangeException ex)
             {
+                RecordRefreshFailure();
                 ScheduleFailureRetry(revision);
                 LogScheduledRefreshFailed(_logger, ex.Message, (int)FailureRetryDelay.TotalSeconds);
             }
             catch (Exception ex)
             {
+                RecordRefreshFailure();
                 ScheduleFailureRetry(revision);
                 LogScheduledRefreshFailed(_logger, $"unexpected {ex.GetType().Name}", (int)FailureRetryDelay.TotalSeconds);
             }
@@ -407,6 +452,8 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         lock (_gate)
         {
             _current = lease.Bearer;
+            _lastRefreshAt = _timeProvider.GetUtcNow();
+            _lastRefreshSucceeded = true;
             signal = SetScheduleDelayLocked(delay);
         }
 
@@ -427,6 +474,15 @@ public sealed partial class CopilotBearerSource : IUpstreamBearerSource, IAsyncD
         TaskCompletionSource previous = _scheduleChanged;
         _scheduleChanged = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         return previous;
+    }
+
+    private void RecordRefreshFailure()
+    {
+        lock (_gate)
+        {
+            _lastRefreshAt = _timeProvider.GetUtcNow();
+            _lastRefreshSucceeded = false;
+        }
     }
 
     private async Task<CopilotTokenLease> ExchangeWithRetryAsync(CancellationToken cancellationToken)

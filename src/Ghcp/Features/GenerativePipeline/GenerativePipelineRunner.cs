@@ -9,6 +9,7 @@ using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
+using Ghcp.Features.RequestActivity;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Features.WireSelection;
@@ -40,13 +41,15 @@ public sealed partial class GenerativePipelineRunner
     private readonly OverloadFallbackMap _overloadFallbacks;
     private readonly bool _useFunctionApplyPatch;
     private readonly bool _responsesChatCompletionsFallback;
+    private readonly RequestActivityAccessor? _activityAccessor;
 
     public GenerativePipelineRunner(
         AccountRuntimeAccessor accessor,
         ModelResolver modelResolver,
         ILogger<GenerativePipelineRunner>? logger = null,
         ResponsesShapingOptions? shapingOptions = null,
-        OverloadFallbackMap? overloadFallbacks = null)
+        OverloadFallbackMap? overloadFallbacks = null,
+        RequestActivityAccessor? activityAccessor = null)
     {
         ArgumentNullException.ThrowIfNull(accessor);
         ArgumentNullException.ThrowIfNull(modelResolver);
@@ -56,6 +59,7 @@ public sealed partial class GenerativePipelineRunner
         _overloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty;
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
         _responsesChatCompletionsFallback = shapingOptions?.ResponsesChatCompletionsFallback ?? false;
+        _activityAccessor = activityAccessor;
     }
 
     public Task<PatchOutcome?> ExecuteAsync(
@@ -71,6 +75,7 @@ public sealed partial class GenerativePipelineRunner
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
+        RequestActivityRecorder? recorder = _activityAccessor?.Current;
 
         RequestBufferLease? lease = null;
         try
@@ -86,16 +91,30 @@ public sealed partial class GenerativePipelineRunner
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
+            recorder?.MarkAborted();
             throw;
         }
         catch (Exception ex) when (cancellationToken.IsCancellationRequested
             && ex is IOException or HttpRequestException or SocketException or ObjectDisposedException)
         {
+            recorder?.MarkAborted();
             throw new OperationCanceledException(ex.Message, ex, cancellationToken);
         }
         catch (Exception ex)
         {
             ProxyError? error = ProxyErrorMapping.Map(ex, cancellationToken.IsCancellationRequested);
+            if (recorder is not null)
+            {
+                if (cancellationToken.IsCancellationRequested && error is null)
+                {
+                    recorder.MarkAborted();
+                }
+                else
+                {
+                    recorder.RecordError(ActivityErrorSummary(ex, error));
+                }
+            }
+
             if (error is not null)
             {
                 if (!context.Response.HasStarted)
@@ -154,6 +173,14 @@ public sealed partial class GenerativePipelineRunner
         ModelResolutionResult source = active.ModelResolver.Resolve(request.Model, request.ResolutionScope);
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
         GenerationPlan plan = Prepare(request, source, context, clientContext, lease);
+        RequestActivityRecorder? recorder = _activityAccessor?.Current;
+        if (request.Stream)
+        {
+            recorder?.MarkStreaming();
+            recorder?.MarkStreamOwned();
+        }
+
+        RecordSourceActivity(recorder, request, source, plan.Selection, plan.Effects);
         bool offerLocalModelCooldown = FindFallbackTarget(
             active.ModelResolver,
             source.ResolvedModel,
@@ -161,6 +188,12 @@ public sealed partial class GenerativePipelineRunner
             plan.Selection) is not null;
         var effects = new List<string>();
         UpstreamRecoveryRecord recovery = active.Dispatcher.CreateRecovery(source.ResolvedModel, effects);
+        if (recorder is not null)
+        {
+            recovery.AccountName = recorder.AccountName;
+            recovery.CallerRequestId = recorder.CallerRequestId;
+        }
+
         using var output = new JsonRewriteBuffer(Math.Max(256, request.Body.Length + 64));
         ReadOnlyMemory<byte> body = Encode(request, plan, lease, output);
         UpstreamExchange exchange;
@@ -191,6 +224,7 @@ public sealed partial class GenerativePipelineRunner
                     throw;
                 }
 
+                recorder?.BeginEffectBuffer();
                 var served = await TryDispatchFallbackAsync(
                     active,
                     request,
@@ -204,11 +238,14 @@ public sealed partial class GenerativePipelineRunner
                     cancellationToken);
                 if (served is not { } hop)
                 {
+                    recorder?.DiscardEffectBuffer();
                     throw;
                 }
 
+                recorder?.CommitEffectBuffer();
                 (exchange, plan) = hop;
                 fallback = new OverloadFallback(sourceId, target.ResolvedModel);
+                RecordFallbackActivity(recorder, request, source, target.ResolvedModel, hop.Plan.Selection);
             }
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)
@@ -220,7 +257,10 @@ public sealed partial class GenerativePipelineRunner
         PatchTerminal terminal;
         using (exchange)
         {
+            int recoveryEffectCount = effects.Count;
+            recorder?.RecordEffects(effects);
             effects.InsertRange(0, plan.Effects);
+            int planEffectCount = plan.Effects.Count;
             OverloadFallbackModelDisclosure? disclosure = fallback is null ? null : new(fallback.Target);
             if (request.Stream)
             {
@@ -247,6 +287,9 @@ public sealed partial class GenerativePipelineRunner
                     disclosure,
                     cancellationToken);
             }
+
+            recorder?.RecordEffects(effects.Skip(planEffectCount + recoveryEffectCount));
+            recorder?.RecordTerminal(terminal);
         }
 
         return new PatchOutcome(plan.Headers, effects, plan.Selection)
@@ -635,7 +678,6 @@ public sealed partial class GenerativePipelineRunner
     private static bool IsDiagnosticHeader(string name) =>
         name.Equals("retry-after", StringComparison.OrdinalIgnoreCase)
         || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
-        || name.Equals("x-request-id", StringComparison.OrdinalIgnoreCase)
         || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase);
 
     private enum GenerationOutput : byte

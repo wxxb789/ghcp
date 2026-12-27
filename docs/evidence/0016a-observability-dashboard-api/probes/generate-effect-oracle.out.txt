@@ -1,0 +1,1 @@
+wrote tests/Ghcp.CodecTests/Fixtures/RequestActivity/effect-catalog.oracle.json

@@ -1,9 +1,12 @@
 using System.Net;
+using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
+using Ghcp.Features.GitHubTokenStore;
 using Ghcp.Hosting;
 using Ghcp.MockUpstream;
+using Ghcp.Platform;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -16,6 +19,7 @@ internal sealed class RoutedHostApp : IAsyncDisposable
 {
     private readonly WebApplication _graph;
     private readonly string _captureDirectory;
+    private readonly ServiceProvider _platform;
 
     private RoutedHostApp(
         WebApplication graph,
@@ -23,7 +27,8 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         HostMockServer mock,
         RemoteIpAccessor accessor,
         string captureDirectory,
-        Uri? listenUri)
+        Uri? listenUri,
+        ServiceProvider platform)
     {
         _graph = graph;
         Client = client;
@@ -31,6 +36,7 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         Accessor = accessor;
         _captureDirectory = captureDirectory;
         ListenUri = listenUri;
+        _platform = platform;
     }
 
     public HttpClient Client { get; }
@@ -119,6 +125,8 @@ internal sealed class RoutedHostApp : IAsyncDisposable
                 CancellationToken.None);
             try
             {
+                ServiceProvider platform = BuildPlatform(capture);
+                AttachRegistry(graph, input, capture, platform);
                 await graph.StartAsync();
                 if (kestrel)
                 {
@@ -129,10 +137,10 @@ internal sealed class RoutedHostApp : IAsyncDisposable
                     var listenUri = new Uri(address);
                     var handler = new SocketsHttpHandler { UseProxy = false };
                     var client = new HttpClient(handler, disposeHandler: true);
-                    return new RoutedHostApp(graph, client, mock, peer, capture, listenUri);
+                    return new RoutedHostApp(graph, client, mock, peer, capture, listenUri, platform);
                 }
 
-                return new RoutedHostApp(graph, graph.GetTestClient(), mock, peer, capture, listenUri: null);
+                return new RoutedHostApp(graph, graph.GetTestClient(), mock, peer, capture, listenUri: null, platform);
             }
             catch
             {
@@ -152,6 +160,7 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         Client.Dispose();
         await _graph.StopAsync();
         await _graph.DisposeAsync();
+        await _platform.DisposeAsync();
         await Mock.DisposeAsync();
         try
         {
@@ -174,6 +183,41 @@ internal sealed class RoutedHostApp : IAsyncDisposable
         }
 
         return new AccountRoutingConfig("base.localhost", accounts[0].Name, hostnames);
+    }
+
+    private static ServiceProvider BuildPlatform(string appDirectory)
+    {
+        var environment = new TestHostEnvironment(
+            appDirectory,
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["GHCP_HOME"] = appDirectory });
+        var services = new ServiceCollection();
+        PlatformRegistration.AddGhcpPlatform(services, environment, TimeProvider.System);
+        return services.BuildServiceProvider();
+    }
+
+    private static void AttachRegistry(
+        WebApplication graph,
+        RoutedAccountStartupInput input,
+        string appDirectory,
+        IServiceProvider platform)
+    {
+        AccountRuntimeTable table = graph.Services.GetRequiredService<AccountRuntimeTable>();
+        AccountManagementPaths paths = AccountManagementPaths.FromAppDirectory(appDirectory);
+        IOwnerOnlyFileStore store = platform.GetRequiredService<IOwnerOnlyFileStore>();
+        var tokenStore = new GitHubTokenStore(
+            store,
+            platform.GetRequiredService<ICredentialProtector>());
+        var configStore = new ConfigFileStore(paths.ConfigPath, store, _ => { });
+        AccountRegistry registry = AccountRegistryFactory.Create(
+            input.Routing,
+            routingEnabled: true,
+            table.Runtimes.Values,
+            paths,
+            store,
+            platform.GetRequiredService<IProcessLiveness>(),
+            configStore,
+            tokenStore);
+        graph.Services.GetRequiredService<AccountRegistryAccessor>().Attach(registry);
     }
 
     public static MockAccount Account(

@@ -1,0 +1,77 @@
+[
+  {
+    "class": "RequestActivityStoreTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 22
+  },
+  {
+    "class": "RequestActivitySanitizerTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 14
+  },
+  {
+    "class": "RequestEffectCatalogTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 12
+  },
+  {
+    "class": "RequestCorrelationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "DashboardQuotaCacheTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "DashboardModelsProjectionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 12
+  },
+  {
+    "class": "DashboardBehaviorProjectionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "DashboardMonitorThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardMonitorMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardMonitorProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "RequestActivityRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 18
+  },
+  {
+    "class": "RequestConsoleLogTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 10
+  },
+  {
+    "class": "CorsRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 9
+  },
+  {
+    "class": "DashboardAccessGuardTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 11
+  },
+  {
+    "class": "DashboardMonitorRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 14
+  }
+]

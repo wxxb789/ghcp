@@ -1,0 +1,132 @@
+{
+  "defaults": {
+    "input": {
+      "autoCorrectEnabled": true,
+      "familyFallbacks": {
+        "claudeOpus": "claude-opus-5.5",
+        "claudeSonnet": "claude-sonnet-5.5",
+        "claudeHaiku": "claude-haiku-5.5"
+      },
+      "overloadFallbacks": {},
+      "responsesChatCompletionsFallback": false,
+      "functionApplyPatch": true
+    },
+    "expected": {
+      "modelRouting": {
+        "rewrites": [],
+        "autoCorrect": {
+          "enabled": true
+        },
+        "compact": {
+          "enabled": false
+        },
+        "familyFallbacks": {
+          "claudeOpus": "claude-opus-5.5",
+          "claudeSonnet": "claude-sonnet-5.5",
+          "claudeHaiku": "claude-haiku-5.5"
+        },
+        "overloadFallbacks": {}
+      },
+      "strategies": {
+        "messages": [
+          "native-messages",
+          "responses-api",
+          "chat-completions"
+        ],
+        "responses": [
+          "responses-passthrough",
+          "responses-chat-completions"
+        ],
+        "chatCompletions": [
+          "chat-completions"
+        ]
+      },
+      "parameterHandling": {
+        "responsesFiltersReplaceDefault": false,
+        "responsesFilters": [],
+        "responsesOutputTokenFloor": 16,
+        "chatMaxCompletionTokenModels": []
+      },
+      "contextManagement": {
+        "enabled": false,
+        "models": [],
+        "autoCompactInput": false,
+        "defaultCompactThreshold": 50000
+      },
+      "toolCompatibility": {
+        "responsesChatCompletionsFallback": false,
+        "functionApplyPatch": true,
+        "remoteResponsesImageUrlsRejected": true,
+        "unresolvableResponsesItemsFiltered": true
+      }
+    }
+  },
+  "configured": {
+    "input": {
+      "autoCorrectEnabled": false,
+      "familyFallbacks": {
+        "claudeOpus": "legacy-opus",
+        "claudeSonnet": "legacy-sonnet",
+        "claudeHaiku": "legacy-haiku"
+      },
+      "overloadFallbacks": {
+        "z-model": "fallback-z",
+        "a-model": "fallback-a",
+        "m-model": "fallback-m"
+      },
+      "responsesChatCompletionsFallback": true,
+      "functionApplyPatch": false
+    },
+    "expected": {
+      "autoCorrect": {
+        "enabled": false
+      },
+      "familyFallbacks": {
+        "claudeOpus": "legacy-opus",
+        "claudeSonnet": "legacy-sonnet",
+        "claudeHaiku": "legacy-haiku"
+      },
+      "overloadFallbacksOrder": [
+        "a-model",
+        "m-model",
+        "z-model"
+      ],
+      "toolCompatibility": {
+        "responsesChatCompletionsFallback": true,
+        "functionApplyPatch": false,
+        "remoteResponsesImageUrlsRejected": true,
+        "unresolvableResponsesItemsFiltered": true
+      }
+    }
+  },
+  "effectsCase": {
+    "counts": {
+      "model.auto_correct": 2,
+      "custom.dynamic": 1,
+      "lossy_field_ignored:path": 1,
+      "aaa.dynamic": 1
+    },
+    "expectedDynamic": [
+      "aaa.dynamic",
+      "custom.dynamic",
+      "lossy_field_ignored:path"
+    ],
+    "expectedCatalogueCount": 35
+  },
+  "emptyCatalog": {
+    "input": {
+      "autoCorrectEnabled": false,
+      "familyFallbacks": {
+        "claudeOpus": "Claude-Opus-Default",
+        "claudeSonnet": "Claude-Sonnet-Default",
+        "claudeHaiku": "Claude-Haiku-Default"
+      },
+      "overloadFallbacks": {},
+      "responsesChatCompletionsFallback": false,
+      "functionApplyPatch": true
+    },
+    "expectedAutoCorrect": {
+      "enabled": false
+    }
+  }
+}

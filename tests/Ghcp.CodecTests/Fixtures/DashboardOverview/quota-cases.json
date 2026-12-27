@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "name": "projection-fields",
+      "usageJson": "{\"copilot_plan\":\"individual\",\"quota_reset_date\":\"2026-02-01\",\"quota_snapshots\":{\"chat\":{\"entitlement\":0,\"remaining\":0,\"percent_remaining\":100,\"unlimited\":false,\"overage_permitted\":false},\"completions\":{\"entitlement\":1000,\"remaining\":250,\"percent_remaining\":25,\"unlimited\":false,\"overage_permitted\":true},\"premium_interactions\":{\"entitlement\":300,\"remaining\":297,\"percent_remaining\":99,\"unlimited\":true,\"overage_permitted\":false}}}",
+      "fetchedAt": "2026-12-27T01:02:03.456Z",
+      "expected": {
+        "status": "ok",
+        "fetchedAt": "2026-12-27T01:02:03.456Z",
+        "plan": "individual",
+        "resetDate": "2026-02-01",
+        "chat": {
+          "entitlement": 0,
+          "remaining": 0,
+          "percentRemaining": 100,
+          "unlimited": false,
+          "overagePermitted": false
+        },
+        "completions": {
+          "entitlement": 1000,
+          "remaining": 250,
+          "percentRemaining": 25,
+          "unlimited": false,
+          "overagePermitted": true
+        },
+        "premiumInteractions": {
+          "entitlement": 300,
+          "remaining": 297,
+          "percentRemaining": 99,
+          "unlimited": true,
+          "overagePermitted": false
+        }
+      }
+    },
+    {
+      "name": "projection-missing-optional",
+      "usageJson": "{\"copilot_plan\":\"business\",\"quota_snapshots\":{\"chat\":{\"entitlement\":10,\"remaining\":5,\"percent_remaining\":50}}}",
+      "fetchedAt": "2026-12-27T00:00:00.000Z",
+      "expected": {
+        "status": "ok",
+        "fetchedAt": "2026-12-27T00:00:00.000Z",
+        "plan": "business",
+        "chat": {
+          "entitlement": 10,
+          "remaining": 5,
+          "percentRemaining": 50
+        }
+      }
+    }
+  ],
+  "cache": {
+    "ttlMs": 60000,
+    "timeoutMs": 5000
+  }
+}
