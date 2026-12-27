@@ -1,6 +1,6 @@
 # 0019c - M365 dashboard API, config persistence and account operations
 
-Status: Ready (2026-12-27 owner decision (item 78): split at F seam; ready contract, implementation waits on 0019b and 0016c; ~7.5 h, <=12 h, no waiver)
+Status: Ready (2026-12-27 owner decision (item 78): split at F seam; ready contract, implementation waits on 0019b and 0016c; ~8.0 h, <=12 h, no waiver)
 
 Activation: full contract body below. Implement only after **0019b** and **0016c** have merged. Re-pin all anchors
 and base-red checks on the actual implementation merge-base (after those merges; currently expected after 0019b and
@@ -19,7 +19,8 @@ moved `m365`-merge mutation `c01`, the `AccountRegistry` M365 register/configure
 
 Design: [canonical-ir section 2](../docs/design/canonical-ir.md), [security](../docs/design/security.md),
 [slice-map](../docs/design/slice-map.md) (`DashboardM365`, `DashboardAccounts`, `DashboardModels`,
-`DashboardOverview`, `DashboardRefresh`, `AccountRegistry`, `GhcpConfiguration`), [m365-upstream](../docs/design/m365-upstream.md).
+`DashboardOverview`, `DashboardRefresh`, `AccountRegistry`, `GhcpConfiguration`);
+ghc-proxy `docs/design/m365-upstream.md` @ `ee0b3d56` (reference only; not a ghcp file).
 
 Parity rows: dashboard `/dashboard/api/m365*`, account deletion of `m365`, accounts/models/overview M365 projection
 fields, refresh M365 fields, `config.json` `m365.*` merge and unknown sub-key preservation.
@@ -29,18 +30,21 @@ Pinned reference: ghc-proxy `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f` (short `e
 
 ## Size
 
-**Honest size: ~7.5 h (F 6.5 + ~1 evidence overhead; band 6.5-8.5 h; <=12 h, no waiver).** The F implementation is
-~6.5 h; the separate evidence/provenance set and CI step are ~1 h. No new counted Codec class is added: the 0019c
-R-COUNTS share is the 52 cases moved from the original 220 (25 Codec + 27 Host); evidence is judged by
-`evidence-guard`, `trx-counts --capture`, and the smoke command.
+**Honest size: ~8.0 h (F 6.5 + ~1.5 evidence/judging overhead; band 7.0-9.0 h; <=12 h, no waiver).** The F
+implementation is ~6.5 h; the separate evidence/provenance set, four judging Codec classes and CI step are ~1.5 h.
+The 0019c R-COUNTS share is 58 cases (30 Codec + 28 Host): 25 moved `ConfigFileStoreTests`, 28
+`M365DashboardApiTests` rows (27 moved + 1 new default-route row), and five judgments across four new Codec classes
+(`M365DashboardThresholdsTests` 1, `M365DashboardMutationPlanTests` 1, `M365DashboardProvenanceTests` 2,
+`M365DashboardMatrixCoverageTests` 1). The combined split is 168 + 58 = 226 cases (122 Codec + 104 Host); no fixed
+original total is pinned.
 
 | Area | Work | Estimate |
 |---|---|---|
 | F1 | `ConfigFileStore.UpdateM365Async` typed merge preserving unknown sub-keys; 3 moved `ConfigFileStoreTests` rows; mutation `c01`; delta `config-m365-merge` | 1.5 h |
 | F2 | `AccountRegistry` M365 register/configure/remove methods, exact errors and `persistOrFail` messages; runtime effects; moved `m365` methods | 2.0 h |
-| F3 | `DashboardM365` projection/routes, accounts/models/overview/refresh M365 branches, schema regeneration and 0020 handoff; 27 `M365DashboardApiTests` rows | 3.0 h |
-| Evidence | 0019c probes/fixtures/evidence tree, 7 mutation descriptors/logs, thresholds, CI capture step, Section H/docs/gate | 1.0 h |
-| | **Total** | **~7.5 h (6.5-8.5 h)** |
+| F3 | `DashboardM365` projection/routes, accounts/models/overview/refresh M365 branches, schema regeneration and 0020 handoff; 28 `M365DashboardApiTests` rows | 3.0 h |
+| Evidence | 0019c probes/fixtures/evidence tree, four judging Codec classes, 7 mutation descriptors/logs, thresholds, CI capture step, Section H/docs/gate | 1.5 h |
+| | **Total** | **~8.0 h (7.0-9.0 h)** |
 
 ## Base facts and starting point (base-relative; verified on activation main `984df9ab`)
 
@@ -58,7 +62,7 @@ also merged there).
   `DELETE /dashboard/api/accounts/:name`; 0016c owns `POST /dashboard/api/refresh`, `DashboardMetadataRefresher`,
   `DashboardContract`/`Ghcp.ContractExport` and the exact 10-file `DashboardContractCatalog`. 0016a/0016b pin
   `auth.upstream`/models `upstream:"github"`, accounts `upstream:"github"` and GitHub health status
-  `ok|unknown|missing` (0016a:336-337,360-362; 0016b:258-261), while ghc-proxy's contract carries
+  `ok|unknown|missing` (0016a:345,369,372; 0016b:260), while ghc-proxy's contract carries
   `Upstream = 'github'|'m365'`, `DashboardQuotaStatus` including `not_applicable`, and
   `DashboardGithubHealth.status` including `not_applicable` (`contract.ts:9,28,41`). 0019c updates those M365 branches
   and regenerates the affected existing schemas.
@@ -130,7 +134,8 @@ contract export. `DashboardM365` is the new slice; HTTP slice names follow Namin
   still reject the name `m365`.
 - `POST /dashboard/api/accounts/default` with `accountName == "m365"` sets the M365 target as default through 0016b's
   existing route; the projection `routing` rows and `isDefault` reflect it; removing the default or only target uses
-  the exact 409 errors above. Existing 0016b default-route tests stay green.
+  the exact 409 errors above. Tested in `M365DashboardApiTests.DefaultViaAccountsRouteSetsM365Target` (row 28).
+  Existing 0016b default-route tests stay green.
 - Runtime effects: account/UPN/`authBackends` changes call `M365BrokerCredential.UpdateOptions` (selector change
   repins; `authBackends` changes apply to the next chain pass); endpoint changes rebuild the M365 runtime and catalog,
   leaving in-flight requests on the previous runtime; hostname change updates routing only. A blank account
@@ -191,7 +196,7 @@ contract export. `DashboardM365` is the new slice; HTTP slice names follow Namin
   exactly **10 files** and does not add `dashboard-m365.schema.json`, but M365 value sets are schema-visible:
   ghc-proxy has `Upstream = 'github' | 'm365'`, `DashboardQuotaStatus` including `not_applicable`, and
   `DashboardGithubHealth.status` `ok|unknown|missing|not_applicable` (`contract.ts:9,28,41`), while 0016a/0016b pin
-  `upstream:"github"` and `ok|unknown|missing` (0016a:336-337,360-362; 0016b:258-261). Therefore 0019c updates the
+  `upstream:"github"` and `ok|unknown|missing` (0016a:345,369,372; 0016b:260). Therefore 0019c updates the
   0016a/0016b DTOs (overview auth upstream/quota/github status, accounts upstream/quota/github status, models
   target/targets upstream) and regenerates the affected existing checked-in schemas
   `dashboard-overview.schema.json`, `dashboard-accounts.schema.json` and `dashboard-models.schema.json` through
@@ -209,12 +214,21 @@ contract export. `DashboardM365` is the new slice; HTTP slice names follow Namin
   1. `Goal 0019c m365 dashboard unregistered` — all RIDs: GitHub mock start in a temp home,
      `GET /dashboard/api/m365` -> 200 with `registered:false`, default endpoint/built-ins, `modelCount:0`, no broker
      token acquisition. The same behavior is covered by
-     `M365DashboardApiTests.ProjectionUnregisteredReportsDefaults`; no new counted Codec provenance class is added
-     (0019c's R-COUNTS share stays the 52 moved cases; evidence is judged by `evidence-guard`, `trx-counts --capture`,
-     and the smoke command).
+     `M365DashboardApiTests.ProjectionUnregisteredReportsDefaults`.
+  - **Judgment (0019c-owned Codec classes, not 0007a `SmokeExpectedTests`).**
+    `M365DashboardProvenanceTests.SmokeChecks` reads
+    `docs/evidence/0019c-m365-dashboard-persistence/smoke-expected.json` and requires
+    `Goal 0019c m365 dashboard unregistered` pass on every RID; `SmokeExpectedTests.cs` and 0007a remain
+    byte-identical. `M365DashboardProvenanceTests.FixtureAndProbeManifestsClaimEveryFile` checks the fixture/probe
+    manifests claim every fixture, probe and evidence file.
+  - **Thresholds/mutation/scope judgments.** `M365DashboardThresholdsTests.ThresholdsMatchContract` asserts
+    `count-thresholds.json` equals `probes/count-thresholds.oracle.json` entry for entry;
+    `M365DashboardMutationPlanTests.EveryRowHasIdAndCaught` parses the mutation table and evidence descriptors and
+    requires unique ids, `caught`, and red/green logs; `M365DashboardMatrixCoverageTests.ScopeSurfacesMatchContract`
+    checks `scope-coverage.json` covers F1-F3 once and each referenced class/smoke matches thresholds/smoke-expected.
 - Harness placement/load order: `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx` add `SmokeM365Dashboard.fs`
-  after `SmokeDashboardRefresh.fs` (and after 0019b's `SmokeM365.fs` if present) and before `Smoke.fs`; `Smoke.fs`
-  calls `SmokeM365Dashboard.run` once. No new script type, no `.sh/.ps1/.mjs/.js`.
+  after `SmokeDashboardRefresh.fs` and after 0019b's `SmokeM365.fs`, before `Smoke.fs`; `Smoke.fs` calls
+  `SmokeM365Dashboard.run` once. No new script type, no `.sh/.ps1/.mjs/.js`.
 - Evidence layout (0002c/0002e):
   - `docs/evidence/0019c-m365-dashboard-persistence.md`;
   - `docs/evidence/0019c-m365-dashboard-persistence/count-thresholds.json` and `smoke-expected.json`;
@@ -222,13 +236,13 @@ contract export. `DashboardM365` is the new slice; HTTP slice names follow Namin
     `c02`, `m01`, `m02`, `m03`, `d01`, `d02`; schema 2 descriptors, one physical line, restored byte-for-byte;
     red/green class-scoped TRX);
   - `docs/evidence/0019c-m365-dashboard-persistence/probes/`: `parse-count-thresholds.ts`,
-    `parse-mutation-plan.ts`, manifests (`*.manifest.json`), extracted JSON (`count-thresholds.oracle.json`,
-    `mutation-plan.json`, `*.out.txt`);
+    `parse-mutation-plan.ts`, `check-generators.ts`, manifests (`*.manifest.json`), extracted JSON
+    (`count-thresholds.oracle.json`, `mutation-plan.json`, `generators.check.json`, `*.out.txt`);
   - local/CI judgment artifacts: `artifacts/counts/0019c/<project>/<rid>/`, `artifacts/0019c/gate.json`,
     `artifacts/0019c/smoke.json`, `artifacts/0019c/base/` (base-red TRX and smoke JSON);
-  - fixtures, if any, live under `tests/Ghcp.HostTests/Fixtures/DashboardM365/` or
-    `tests/Ghcp.CodecTests/Fixtures/DashboardM365/` (mirrors the `DashboardM365` slice; no fixture root collision with
-    0019b's `Fixtures/M365Target`).
+  - fixtures: `tests/Ghcp.CodecTests/Fixtures/DashboardM365/{scope-coverage.json,manifest.json}` is required;
+    Host fixtures, if any, live under `tests/Ghcp.HostTests/Fixtures/DashboardM365/` (mirrors the `DashboardM365`
+    slice; no fixture root collision with 0019b's `Fixtures/M365Target`).
   - No receipt in `evidence-clauses`; no other goal's evidence tree is edited. 0019b evidence and frozen 0013a/0013b
     evidence remain byte-identical.
 - Harness-restraint: no new package, no new guard, no `evidence-clauses` receipt, no `--goal` parameter, no `bench`
@@ -236,31 +250,37 @@ contract export. `DashboardM365` is the new slice; HTTP slice names follow Namin
 
 ### Scope coverage (0019c)
 
-`tests/Ghcp.CodecTests/Fixtures/DashboardM365/scope-coverage.json` (or the evidence probes' scope table) maps:
+`tests/Ghcp.CodecTests/Fixtures/DashboardM365/scope-coverage.json` (mandatory) maps:
 
 | Surface | Coverage |
 |---|---|
 | F1 `ConfigFileStore` merge/unknown preservation/validation | `ConfigFileStoreTests` (3 moved rows), mutation `c01` |
-| F2 `AccountRegistry` register/configure/remove, persist messages, runtime effects, deletions | `M365DashboardApiTests` register/account/hostname/endpoint/configure/remove rows; mutations `m01`-`m03` |
-| F3 dashboard routes/projection/accounts/models/overview/refresh, schema regeneration, handoff | `M365DashboardApiTests` 1-27; smoke check `Goal 0019c m365 dashboard unregistered`; `ui-contract --check`; mutations `d01`, `d02` |
+| F2 `AccountRegistry` register/configure/remove, persist messages, runtime effects, deletions, default route | `M365DashboardApiTests` register/account/hostname/endpoint/configure/remove/default rows (rows 10-21, 28); mutations `m01`-`m03` |
+| F3 dashboard routes/projection/accounts/models/overview/refresh, schema regeneration, handoff | `M365DashboardApiTests` 1-28; smoke check `Goal 0019c m365 dashboard unregistered`; `ui-contract --check`; mutations `d01`, `d02` |
+| Evidence/provenance (F1-F3) | `M365DashboardThresholdsTests`, `M365DashboardMutationPlanTests`, `M365DashboardProvenanceTests`, `M365DashboardMatrixCoverageTests`; `scope-coverage.json`; `smoke-expected.json` |
 
 ## Filtered counts (R-COUNTS)
 
-Thresholds are exact case counts from TUnit TRX (method + parameterized argument rows). 0019c's split share is **52
-cases** (25 Codec + 27 Host); with 0019b core's 168 cases the split totals the original **220 cases** (117 Codec + 103
-Host).
+Thresholds are exact case counts from TUnit TRX (method + parameterized argument rows). 0019c's share is **58
+cases** (30 Codec + 28 Host); with 0019b core's 168 cases the combined split is **226 cases** (122 Codec + 104 Host).
+No fixed base-total invariant is pinned.
 
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
 | `ConfigFileStoreTests` | `Ghcp.CodecTests` | 25 | existing 22 + 3 moved `m365` merge rows (`M365UpdateMergesKnownPropertiesAndPreservesUnknownSubKey`, `M365UpdateClearsNullPropertyAndAbsentUpdateRemovesKey`, `M365UpdateValidatesMergedConfigAndLeavesFileUnchanged`) |
-| `M365DashboardApiTests` | `Ghcp.HostTests` | 27 | enumerated below |
+| `M365DashboardThresholdsTests` | `Ghcp.CodecTests` | 1 | `ThresholdsMatchContract` |
+| `M365DashboardMutationPlanTests` | `Ghcp.CodecTests` | 1 | `EveryRowHasIdAndCaught` |
+| `M365DashboardProvenanceTests` | `Ghcp.CodecTests` | 2 | `FixtureAndProbeManifestsClaimEveryFile`, `SmokeChecks` |
+| `M365DashboardMatrixCoverageTests` | `Ghcp.CodecTests` | 1 | `ScopeSurfacesMatchContract` |
+| `M365DashboardApiTests` | `Ghcp.HostTests` | 28 | enumerated below |
 
-Sum: Codec `25`; Host `27`; 0019c total `52`; combined split `168 + 52 = 220` cases. 0019c adds no new Codec test
-class (evidence overhead is probes/evidence/CI only; no extra counted rows).
+Sum: Codec `25 + 1 + 1 + 2 + 1 = 30`; Host `28`; 0019c total `58`; combined split `168 + 58 = 226` cases. The four
+new Codec judging classes (five rows) and the new Host default-route row are 0019c-owned; evidence is also judged by
+`evidence-guard`, `trx-counts --capture`, and the smoke command.
 
 **Host rows (case-by-case; threshold == row count).**
 
-- `M365DashboardApiTests` (27): 1 `ProjectionUnregisteredReportsDefaults`;
+- `M365DashboardApiTests` (28): 1 `ProjectionUnregisteredReportsDefaults`;
   2 `ProjectionRegisteredReportsIdentityAndTokenExpiry`; 3 `ProjectionReportsServingBackendAndInstallState`;
   4 `ClientModelPrefersMessagesCapableModel`; 5 `ClientModelFallsBackToFirstModelThenDefault`;
   6 `ProjectionReadsInstallStateWithoutTokenAcquire`; 7 `ProbeReportsReadinessWithoutSignIn`;
@@ -275,12 +295,14 @@ class (evidence overhead is probes/evidence/CI only; no extra counted rows).
   24 `RefreshReportsM365GithubAndQuotaNotApplicable`;
   25 `AccountsRowProjectsM365UpstreamIdentityAndTenant`;
   26 `ModelsTargetAndTargetsReportUpstreamM365`;
-  27 `OverviewAuthReportsM365UpstreamAndIdentity`.
+  27 `OverviewAuthReportsM365UpstreamAndIdentity`;
+  28 `DefaultViaAccountsRouteSetsM365Target`.
 
 `probes/parse-count-thresholds.ts` parses the table above (header exactly `Class | Project | Threshold |
 Composition`) with mdast + GFM and writes `probes/count-thresholds.oracle.json` as
 `[{class, project, threshold}]`; committed `count-thresholds.json` must equal it. `probes/parse-mutation-plan.ts`
 parses the mutation table below and the evidence mutation table and records uniqueness/caught/log checks.
+`M365DashboardThresholdsTests` asserts the equality; `M365DashboardMutationPlanTests` asserts the plan checks.
 
 ## Verification and mechanical Done-when
 
@@ -289,28 +311,37 @@ parses the mutation table below and the evidence mutation table and records uniq
 1. **Gate and CI.**
    `dotnet fsi build.fsx gate --group all --json` (local env `NuGetAudit=false`, `CI`/`GITHUB_ACTIONS` unset,
    `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`) passes on all tier-1 RIDs. `ci.yml` adds one
-   step immediately after the **0016c capture step** and before any non-capture verification step:
+   step immediately after the **last existing capture step on the 0019c implementation merge-base** (base-relative;
+   after 0019b and 0016c merge) and before any non-capture verification step:
    `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0019c --thresholds
    docs/evidence/0019c-m365-dashboard-persistence/count-thresholds.json` with `GHCP_CI_CODE_COMMIT` set. No existing
    capture step is reordered. The step fails on missing/malformed TRX, failed tests, missing threshold, or extra rows
    in a 0019c-owned class. Smoke: `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx` load `SmokeM365Dashboard.fs`
-   after `SmokeDashboardRefresh.fs` (and after `SmokeM365.fs` if present) and before `Smoke.fs`; `Smoke.fs` calls
+   after `SmokeDashboardRefresh.fs` and 0019b's `SmokeM365.fs` and before `Smoke.fs`; `Smoke.fs` calls
    `SmokeM365Dashboard.run` once.
 
 2. **Filtered counts (R-COUNTS).** On the head, each class threshold in the table passes on win-x64, linux-x64 and
    osx-arm64 tier-1 (and tier-2 where built), with `@failed=0`, `@executed=@passed`. `ConfigFileStoreTests` stays
    above 0013b's >=22 threshold at head 25; `M365DashboardApiTests` is a new 0019c-owned class with exact threshold
-   27. No 0019c threshold names a class outside this table; 0019b core classes stay in 0019b. The probes regenerate
-   byte-identically; evidence uses STJ and `XDocument`, never console scraping.
+   28; the four new 0019c Codec judging classes match their thresholds (`M365DashboardThresholdsTests` 1,
+   `M365DashboardMutationPlanTests` 1, `M365DashboardProvenanceTests` 2, `M365DashboardMatrixCoverageTests` 1). No
+   0019c threshold names a class outside this table; every 0019c-owned class appears here and 0019b core classes
+   stay in 0019b. `M365DashboardThresholdsTests`, `M365DashboardMutationPlanTests`,
+   `M365DashboardProvenanceTests` and `M365DashboardMatrixCoverageTests` are the judging artifacts; probes
+   regenerate byte-identically with `check-generators.ts`; evidence uses STJ and `XDocument`, never console scraping.
 
 3. **Base-red (base-relative; on the actual 0019c implementation merge-base after 0019b and 0016c merge).** Commands
    use the TRX/XDocument or smoke JSON judgment, not console text; environment as clause 1. On that merge-base:
    - `ConfigFileStoreTests` exists with `@total = 22`; the 3 new F row names
      (`M365UpdateMergesKnownProperties...`, `M365UpdateClearsNullProperty...`, `M365UpdateValidatesMerged...`) match
      zero tests on base (exit 8) and 3 passed on head.
-   - `M365DashboardApiTests` matches zero tests on base (exit 8); on head it has 27 passed.
+   - New 0019c Codec classes (`M365DashboardThresholdsTests`, `M365DashboardMutationPlanTests`,
+     `M365DashboardProvenanceTests`, `M365DashboardMatrixCoverageTests`) match zero tests on base (exit 8) and pass
+     their thresholds on head.
+   - `M365DashboardApiTests` matches zero tests on base (exit 8); on head it has 28 passed.
    - `Smoke.fs` on base reports no `Goal 0019c ...` checks; head carries
-     `Goal 0019c m365 dashboard unregistered` with `status:"pass"` on every RID.
+     `Goal 0019c m365 dashboard unregistered` with `status:"pass"` on every RID;
+     `M365DashboardProvenanceTests.SmokeChecks` judges `0019c`'s own `smoke-expected.json`.
    - Existing 0016a/0016b/0016c, 0013a/0013b, 0019/0019a and 0019b tests/evidence keep their counts and remain
      green; base `evidence-guard --json` reports `findings: []`.
 
@@ -319,8 +350,9 @@ parses the mutation table below and the evidence mutation table and records uniq
      key, unknown sub-keys (`futureKey`/nested object) preserved, invalid merged config leaves file unchanged,
      `failOnReadError` obeys existing behavior.
    - F2: register/configure/remove journal and rollback, exact `persistOrFail`/error messages, endpoint save while
-     unregistered, deletion of `m365` never deletes WAM accounts, account/UPN/`authBackends` call `UpdateOptions`,
-     endpoint change rebuilds runtime/catalog, hostname change updates routing only.
+     unregistered, deletion of `m365` never deletes WAM accounts, `POST /dashboard/api/accounts/default` with
+     `m365` sets the default and projection reflects it, account/UPN/`authBackends` call `UpdateOptions`, endpoint
+     change rebuilds runtime/catalog, hostname change updates routing only.
    - F3: projection fields, unregistered defaults, probe/sign-in/register/account/hostname/endpoint payloads/errors,
      client model preference, accounts `upstream:"m365"`/identity/tenant, models target/targets `upstream:"m365"`,
      overview auth `upstream`/identity, quota/github `not_applicable` + availability-aware health, refresh M365
@@ -399,8 +431,9 @@ parses the mutation table below and the evidence mutation table and records uniq
     - `docs/design/aot-and-dependencies.md`: no new package; note the M365 dashboard slice and schema regeneration.
     - `docs/design/security.md`: cite the M365 dashboard routes using 0016a/0016b guard/CORS/base headers and the
       no-token/no-log rules (no new policy); note 0019c config persistence preserves unknown sub-keys.
-    - `docs/design/harness-and-ci.md`: add the 0019c CI count capture step after the 0016c capture step, the
-      `Goal 0019c m365 dashboard unregistered` smoke check and `SmokeM365Dashboard.fs` load order.
+    - `docs/design/harness-and-ci.md`: add the 0019c CI count capture step after the last existing capture step on
+       the 0019c implementation merge-base (base-relative), the `Goal 0019c m365 dashboard unregistered` smoke
+       check and `SmokeM365Dashboard.fs` load order after `SmokeM365.fs`.
     - `contract/dashboard/*.schema.json`: 0019c regenerates the affected existing `dashboard-overview`,
       `dashboard-accounts` and `dashboard-models` schemas from the updated M365 value-set DTOs and updates 0016c
       `DashboardContractExportTests`/fixtures only where they pin the narrower value set; `DashboardContractCatalog`
@@ -430,11 +463,13 @@ implementation merge-base (after 0019b and 0016c merge).
 | `src/Ghcp/Features/DashboardAccessGuard/*` (0016a) | No new code; M365 routes consume existing guard/CORS/base headers. |
 | `src/Ghcp/Features/Hosting/*` | Wire `DashboardM365Endpoint`, route table and the 0019c dashboard surfaces; default GitHub pipeline unchanged. |
 | `tests/Ghcp.HostTests/HostFixture.cs` | Extend head-only M365/fake-broker hooks for dashboard API tests; default fixture unchanged. |
+| `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs` | Add the four new 0019c Codec classes (`M365DashboardThresholdsTests`, `M365DashboardMutationPlanTests`, `M365DashboardProvenanceTests`, `M365DashboardMatrixCoverageTests`) to the timeout-policy scan (0019b core adds its own classes). |
 | `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs` | Add `M365DashboardApiTests` to the timeout-policy scan (0019b core adds the four core Host classes). |
 | `tests/Ghcp.HostTests/FakeM365Broker.cs` | Reuse/extend fake broker for M365 dashboard Host tests (no WAM). |
-| `.harness/Smoke.fs`, `.harness/SmokeM365Dashboard.fs` (new), `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add `SmokeM365Dashboard.fs` after `SmokeDashboardRefresh.fs` (and after `SmokeM365.fs` if present) and before `Smoke.fs`; call `SmokeM365Dashboard.run` once; existing checks unchanged. |
+| `.harness/Smoke.fs`, `.harness/SmokeM365Dashboard.fs` (new), `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add `SmokeM365Dashboard.fs` after `SmokeDashboardRefresh.fs` and 0019b's `SmokeM365.fs`, before `Smoke.fs`; call `SmokeM365Dashboard.run` once; existing checks unchanged. |
+| `tests/Ghcp.CodecTests/Fixtures/DashboardM365/{scope-coverage.json,manifest.json}` (new) | Mandatory F1-F3 scope map and fixture/probe manifest; no existing fixture edited. |
 | `tests/Ghcp.HostTests/Fixtures/DashboardM365/*` (new, if any) | Host parity fixtures; no existing fixture edited. |
-| `.github/workflows/ci.yml` | Insert the 0019c `trx-counts --capture` step after the 0016c capture step; no other step edits. |
+| `.github/workflows/ci.yml` | Insert the 0019c `trx-counts --capture` step after the last existing capture step on the 0019c implementation merge-base (base-relative); no other step edits. |
 | `.harness/evidence-frozen.txt` | Append `0019c-m365-dashboard-persistence` only at merge. |
 | `docs/design/{design,slice-map,canonical-ir,security,parity-matrix,aot-and-dependencies,harness-and-ci}` | Contract/design edits listed in clause 10; `docs/design.md` goal row 0019c is already Ready in the activation PR. |
 | `contract/dashboard/*.schema.json` (0016c), `src/Ghcp/Features/DashboardContract/*` (0016c) | 0019c regenerates the affected existing `dashboard-overview`, `dashboard-accounts` and `dashboard-models` schemas through 0016c's exporter; `DashboardContractCatalog` stays at 10 files (no `dashboard-m365.schema.json`); update 0016c `DashboardContractExportTests`/fixtures only where they pin the narrower value set; 0020 adds `dashboard-m365.schema.json` and moves the pin to 11. |
@@ -447,7 +482,14 @@ evidence and frozen 0013a/0013b remain unchanged. `NamingGuard` roots/rules are 
 
 - 2026-12-27 (activation r1, owner decision item 78): created by splitting the former single 0019b at the F seam;
   moved F1/F2/F3, the 7 mutations `c01`/`c02`/`m01`-`m03`/`d01`/`d02`, smoke check
-  `Goal 0019c m365 dashboard unregistered`, 52 split cases (25 Codec `ConfigFileStoreTests` + 27 Host
-  `M365DashboardApiTests`), Section H F pins, and the `config-m365-merge`/`m365-dashboard-fields` deltas here.
-  Prerequisite 0019b and 0016c; ~7.5 h (F 6.5 + ~1 evidence overhead; <=12 h, no waiver); Status Ready, waits on
-  prerequisites; no product code touched.
+  `Goal 0019c m365 dashboard unregistered`, 58 cases (30 Codec: 25 `ConfigFileStoreTests` + 5 judging rows in four
+  new 0019c classes; 28 Host `M365DashboardApiTests`), Section H F pins, and the
+  `config-m365-merge`/`m365-dashboard-fields` deltas here. Prerequisite 0019b and 0016c; ~8.0 h (F 6.5 + ~1.5
+  evidence/judging overhead; <=12 h, no waiver); Status Ready, waits on prerequisites; no product code touched.
+- 2026-12-27 (review r4 fixes): restored 0019c's judging artifacts
+  (`M365DashboardThresholdsTests` 1, `M365DashboardMutationPlanTests` 1, `M365DashboardProvenanceTests` 2 reading
+  `docs/evidence/0019c-m365-dashboard-persistence/smoke-expected.json`, `M365DashboardMatrixCoverageTests` 1 over
+  mandatory `scope-coverage.json`), added
+  `M365DashboardApiTests.DefaultViaAccountsRouteSetsM365Target` (row 28), refreshed 0016 anchors, made CI/smoke
+  placement base-relative, removed the dead m365-upstream link and the fixed original-total invariant; 0019c is 58 cases
+  (30 Codec + 28 Host), combined split 226 cases.

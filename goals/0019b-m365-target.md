@@ -9,8 +9,8 @@ Prerequisite: **0013a, 0013b, 0019 and 0019a merged** (all merged on `main`).
 
 Base for implementation: the actual implementation merge-base on `main` (current activation main `984df9ab`, or later;
 all prerequisites merged). All line anchors and base-red commands are **base-relative**: re-verify them on that
-merge-base because 0010b/0011a merged after `039b0e2f`. `M365ConfigurationTests`, `ConfigFileStoreTests`,
-`AccountRoutingRouteTests`, `M365EndpointSchema`, `M365BrokerCredential`, `M365BrokerOptions`, `M365FailureText`,
+merge-base because 0010b/0011a merged after `039b0e2f`. `M365ConfigurationTests`, `AccountRoutingRouteTests`,
+`M365EndpointSchema`, `M365BrokerCredential`, `M365BrokerOptions`, `M365FailureText`,
 `M365Command` and the reserved `m365` target kind are verified there.
 
 Design: [canonical-ir section 2](../docs/design/canonical-ir.md) (targets orthogonal to wires; M365 target, header
@@ -34,7 +34,7 @@ This goal is the M365 route-target core only.
 **Honest size: 16.5 h, band 15-18 h.** This is above the 12 h contract ceiling. **2026-12-27 owner decision (item 78): split at F seam; 12 h waiver approved for 0019b core (~16.5 h band 15-18 h) under the owner standing rule (<=24 h, review confirmed no clean smaller split).**
 
 The F scope (config merge, registry/dashboard API, overview/refresh, schema regeneration) is
-[0019c](0019c-m365-dashboard-persistence.md) (~7.5 h, <=12 h, no waiver). Yardsticks: 0013b 128 cases / 11.0 h;
+[0019c](0019c-m365-dashboard-persistence.md) (~8.0 h, <=12 h, no waiver). Yardsticks: 0013b 128 cases / 11.0 h;
 0010a/0010b 21.25/22 h (waived). This core goal:
 **168 cases** (92 Codec + 76 Host), 15 mutations, two smoke checks.
 
@@ -82,7 +82,7 @@ All line anchors below are re-verified on the implementation merge-base. `0010b`
   `M365ConfigurationTests` has 12 cases (10 `InvalidEndpointFailsNamingTheKey` arguments plus
   `ValidObjectKeepsUnknownSubKeysAndDeduplicatesEndpoints` and `GheDomainIsKeptForTheCommandRefusal`).
   `ConfigFileStore` (`ConfigFileStore.cs:17-96`) has `WriteFieldAsync`/`UpdateFieldAsync`, exact-lexeme preservation
-  and per-path serialization; `ConfigFileStoreTests` has 22 cases.
+  and per-path serialization.
 - **Merged 0013a routing surface.** `AccountTargetKind { Github, M365 }` (`AccountTargetKind.cs`),
   `AccountRoutingCompiler.ReservedM365Target = "m365"` (`AccountRoutingCompiler.cs:10-13`) and the reserved-target
   refusal in `RoutedAccountStartup.Prepare` (`RoutedAccountStartup.cs:48-57`, specifically `:52`) and
@@ -97,8 +97,9 @@ All line anchors below are re-verified on the implementation merge-base. `0010b`
   maps to 500 at `ProxyErrorMapping.cs:54-57`; `LoopbackPeer.IsLoopback` (`LoopbackPeer.cs:7-28`) treats null and
   non-loopback as false; `ErrorDialect.ForPath` exists in `Kernel/ErrorDialect`.
 - **0013b merged surface.** `ConfigFileStore` preserves unknown top-level lexemes; `AccountRegistry` owns the journal,
-  transaction, snapshot and publish/republish; dashboard mutations and `AccountManagementMutationTests` belong to the
-  dashboard account API in 0019c.
+  transaction, snapshot and publish/republish; dashboard add/remove/default mutations are 0016b's;
+  `AccountManagementMutationTests` is 0013b's class (9 cases) and stays untouched (0016b pins it); 0019c does not
+  claim them.
   The `m365`-specific `ConfigFileStore` merge, `AccountRegistry` M365 methods and `persistOrFail` messages are not
   merged; they are 0019c F scope. This core goal adds no dashboard or persistence code.
 - **0010b merged surface.** `WireSelector.SelectResponses` translates a Responses client on a Messages-only model
@@ -219,7 +220,7 @@ New slice `M365Target` (names are contract; file name == type name, one top-leve
   Statuses/messages are exactly section D. Unknown hostname 421 keeps the existing dialect rule.
 - Version policy: ship `anthropic-version: 2023-06-01` and `X-Llm-Api-Version: 2026-10-16`, matching ghc-proxy
   `m365-upstream.ts:17-18`; the activation probe cannot run without an owner broker account. Record the date and
-  "probe deferred" in `canonical-ir.md:354-356` at implementation (0006 precedent), subject to owner decision #3.
+  "probe deferred" in `canonical-ir.md:382-384` at implementation (0006 precedent), subject to owner decision #3.
   No `2026-10-21` request actions are added by this goal.
 
 ### C. Credential adapter (`M365BrokerCredential`)
@@ -382,7 +383,8 @@ and every smoke name matches `smoke-expected.json`.
 ## Filtered counts (R-COUNTS)
 
 Thresholds are exact case counts from TUnit TRX (method + parameterized argument rows). Core's contract is **168
-cases** (92 Codec + 76 Host); 0019c carries the other 52 (25 Codec + 27 Host), totaling the original 220.
+cases** (92 Codec + 76 Host); 0019c carries **58** (30 Codec + 28 Host), for a combined split of **226 cases**
+(122 Codec + 104 Host); no fixed original total is pinned.
 
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
@@ -401,7 +403,7 @@ cases** (92 Codec + 76 Host); 0019c carries the other 52 (25 Codec + 27 Host), t
 | `M365TargetStartTests` | `Ghcp.HostTests` | 20 | enumerated below |
 
 Sum: Codec `22 + 18 + 12 + 10 + 24 + 1 + 1 + 2 + 2 = 92`; Host
-`18 + 20 + 18 + 20 = 76`; core total `92 + 76 = 168`. With 0019c's 52 cases the split totals `220`.
+`18 + 20 + 18 + 20 = 76`; core total `92 + 76 = 168`. With 0019c's 58 cases the combined split is `226`.
 
 **Host rows (case-by-case; threshold == row count).**
 
@@ -424,7 +426,8 @@ Sum: Codec `22 + 18 + 12 + 10 + 24 + 1 + 1 + 2 + 2 = 92`; Host
   14 `MessagesHeaderSetMatchesGatewayContract`; 15 `ResponsesHeaderSetMatchesGatewayContract`;
   16 `AnthropicBetaOnlyOverlayOnMessages`; 17 `CopilotIdentityHeadersAbsentOnAllM365Requests`;
   18 `UuidConversationAndClientCallIdsAreFreshPerRequest`;
-  19 `M365ResponsesMessagesOnlyModelObeysCrossWireReach`; 20 `M365TargetDoesNotUseGithubCatalogOrQuota`.
+  19 `M365ResponsesMessagesOnlyModelObeysCrossWireReach` (exercises both default translate and reach-off 400);
+  20 `M365TargetDoesNotUseGithubCatalogOrQuota`.
 - `M365TargetGateRouteTests` (18): 1 `LoopbackPeerGets200`; 2 `Ipv6LoopbackPeerGets200`;
   3 `Ipv4MappedLoopbackPeerGets200`; 4 `NonLoopbackPeerGets403`; 5 `NullPeerFailsClosed403`;
   6 `TokenRouteRefused400`; 7 `UsageRouteRefused400`; 8 `ResponsesResourceRoutesRefused400`;
@@ -664,7 +667,7 @@ implementation merge-base (base-relative; activation main `984df9ab` or later).
 | `src/Ghcp/Features/Hosting/*` | Wire `M365TargetGateMiddleware`, route table and bind policy; default GitHub pipeline unchanged. |
 | `tests/Ghcp.HostTests/HostFixture.cs` | Add head-only M365/fake-broker, peer, route-map hooks; default fixture unchanged. |
 | `tests/Ghcp.HostTests/HostTestTimeoutPolicyTests.cs` | Add the four new core Host test classes (`M365TargetCredentialAdapterTests`, `M365TargetTrafficTests`, `M365TargetGateRouteTests`, `M365TargetStartTests`) to the timeout-policy scan (existing classes unchanged; `M365DashboardApiTests` is 0019c). |
-| `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs` | Add the new Codec test classes to the timeout-policy scan (existing classes unchanged). |
+| `tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs` | Add the new core Codec classes (`M365CatalogTests`, `M365HeaderTests`, `M365ModelResolutionTests`, `M365TargetGateTests`, `M365TargetThresholdsTests`, `M365TargetMutationPlanTests`, `M365TargetProvenanceTests`, `M365TargetMatrixCoverageTests`) to the timeout-policy scan (existing classes unchanged; 0019c adds its own classes). |
 | `tests/Ghcp.HostTests/FakeM365Broker.cs` | Reuse/extend fake broker for M365 target Host tests (no WAM). |
 | `.harness/Smoke.fs`, `.harness/SmokeM365.fs` (new), `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add `SmokeM365.fs` after the last existing `Smoke*.fs` module on the implementation base (base-relative) and before `Smoke.fs`; call `SmokeM365.run` once; existing checks unchanged. |
 | `tests/Ghcp.CodecTests/Fixtures/M365Target/*` (new) | `m365-oracle.json`, `scope-coverage.json`, `manifest.json`; no test fixture outside is edited. |
@@ -683,7 +686,7 @@ existing roots; fixture directories mirror slice names). Dashboard/persistence r
 
 - 2026-12-27 (activation r5, owner decision item 78): split at the F seam; **2026-12-27 owner decision (item 78): split at F seam; 12 h waiver approved for 0019b core (~16.5 h band 15-18 h) under the owner standing rule (<=24 h, review confirmed no clean smaller split)**.
   Moved dashboard/API/persistence (F1-F3, 7 mutations, smoke check 2,
-  52 cases, schema regeneration/handoff, and config merge/registry methods) to
+  58 cases (30 Codec + 28 Host), schema regeneration/handoff, and config merge/registry methods) to
   `0019c-m365-dashboard-persistence.md`. Core is Ready with prerequisite 0013a, 0013b, 0019, 0019a:
   168 cases (92 Codec + 76 Host), 15 mutations, two smoke checks, base-relative anchors on current main
   `984df9ab`; 0010b merged crossWireReach reuse adopted; Status Ready; no product code touched.
