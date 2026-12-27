@@ -205,7 +205,7 @@ public sealed class ModelRoutingConfigTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task PendingListAfter0011aNamesOnlySeven0011bKeys(CancellationToken ct)
+    public async Task AllSeven0011bKeysAppliedNoPending(CancellationToken ct)
     {
         JsonElement fixtureCase = Case("all-seven-pending");
         string configText = ConfigText(fixtureCase);
@@ -219,9 +219,7 @@ public sealed class ModelRoutingConfigTests
         await Assert.That(pending.SequenceEqual(expectedPending)).IsTrue()
             .Because(string.Join(" | ", pending));
 
-        await Assert.That(warnings.Count).IsEqualTo(1);
-        await Assert.That(warnings[0]).IsEqualTo(
-            "config.json keys not applied yet: " + string.Join(", ", expectedPending));
+        await Assert.That(warnings.Count).IsEqualTo(0);
 
         foreach (string applied in expected.GetProperty("applied").EnumerateArray().Select(static item => item.GetString()!))
         {

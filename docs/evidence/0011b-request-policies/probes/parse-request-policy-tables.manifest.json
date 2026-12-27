@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0011b-request-policies/probes/count-thresholds.oracle.json",
+      "sha256": "9cf2ac9e22083ff675a3d619ca6cf8537639d5ceae77686ef59c2918a3d4d5f8"
+    },
+    {
+      "path": "docs/evidence/0011b-request-policies/count-thresholds.json",
+      "sha256": "9cf2ac9e22083ff675a3d619ca6cf8537639d5ceae77686ef59c2918a3d4d5f8"
+    },
+    {
+      "path": "docs/evidence/0011b-request-policies/probes/mutation-plan.json",
+      "sha256": "975b04d91534a55969b1ee2f2e279a64eb7913f331ea959acffa568516a1c0b5"
+    },
+    {
+      "path": "docs/evidence/0011b-request-policies/probes/matrix-rows.oracle.json",
+      "sha256": "d5fde4b1bd38431bb7976444d3550482f081755574d82fccc536a2a8f0919a0c"
+    },
+    {
+      "path": "docs/evidence/0011b-request-policies/probes/parse-request-policy-tables.out.txt",
+      "sha256": "2365817c97b135d2cc6636ef22c299cd834472d7a83af9f580d3ecd134f9c6a8"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "goals/0011b-request-policies.md",
+      "sha256": "c457a8db9cf72e631339cbb71f67ffbb12404fb25ef04cc1c130c3984fd9d919"
+    },
+    {
+      "path": "docs/design/parity-matrix.md",
+      "sha256": "02e47d3eaac56bf3df51ac0653a9f430633f2481ad73822267ed074e7a57679e"
+    }
+  ]
+}

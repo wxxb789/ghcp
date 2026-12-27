@@ -14,7 +14,7 @@ namespace Ghcp.Features.GenerativePipeline;
 
 public sealed partial class GenerativePipelineRunner
 {
-    private static GenerationPlan PrepareTranslatedChatResponses(
+    private GenerationPlan PrepareTranslatedChatResponses(
         OpenAiChatRequestFacts facts,
         ModelResolutionResult resolution,
         ModelProfile profile,
@@ -34,8 +34,8 @@ public sealed partial class GenerativePipelineRunner
                 resolution.ResolvedModel,
                 clientContext,
                 UpstreamWire.CopilotResponses);
-            encoded = ResponsesWire.Encode(decoded.Request, profile);
-            plan = ResponsesWire.BuildTranslated(encoded.Facts, profile, clientContext);
+            encoded = ResponsesWire.Encode(decoded.Request, profile, _requestPolicies);
+            plan = ResponsesWire.BuildTranslated(encoded.Facts, profile, clientContext, _requestPolicies);
         }
         catch (ConversationTranslationException exception)
         {
@@ -52,7 +52,9 @@ public sealed partial class GenerativePipelineRunner
             GenerationOutput.TranslatedChatResponses,
             encoded.Body,
             null,
-            new OpenAiChatResponseContext(decoded.Request.Streaming.IncludeUsage), resolution.Steps);
+            new OpenAiChatResponseContext(decoded.Request.Streaming.IncludeUsage),
+            resolution.Steps,
+            plan.PatchFacts);
     }
 
     private static GenerationPlan PrepareTranslatedChatMessages(

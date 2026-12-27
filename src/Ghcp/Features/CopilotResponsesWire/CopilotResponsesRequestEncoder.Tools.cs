@@ -3,6 +3,7 @@ using Ghcp.Features.ModelResolution;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsJson;
 using Ghcp.Kernel.JsonRewrite;
+using Ghcp.Kernel.Wire;
 
 namespace Ghcp.Features.CopilotResponsesWire;
 
@@ -118,6 +119,7 @@ public static partial class CopilotResponsesRequestEncoder
         Utf8JsonWriter writer,
         ConversationRequest request,
         ModelProfile profile,
+        RequestPolicyOptions policies,
         List<string> effects)
     {
         if (request.Reasoning.Mode == ConversationReasoningMode.Disabled && request.Reasoning.Effort is not null)
@@ -126,7 +128,7 @@ public static partial class CopilotResponsesRequestEncoder
             AddEffect(effects, "lossy_field_ignored:output_config.effort");
         }
 
-        string? candidate = ResolveEffortCandidate(request.Reasoning);
+        string? candidate = ResolveEffortCandidate(request.Reasoning, request.ResolvedModel, policies);
         if (candidate is null)
         {
             return;
@@ -154,7 +156,10 @@ public static partial class CopilotResponsesRequestEncoder
         writer.WriteEndArray();
     }
 
-    private static string? ResolveEffortCandidate(ConversationReasoning reasoning)
+    private static string? ResolveEffortCandidate(
+        ConversationReasoning reasoning,
+        string resolvedModel,
+        RequestPolicyOptions policies)
     {
         if (reasoning.Mode == ConversationReasoningMode.Disabled)
         {
@@ -173,10 +178,9 @@ public static partial class CopilotResponsesRequestEncoder
 
         if (reasoning.Mode == ConversationReasoningMode.Enabled)
         {
-            // The route always supplies a reasoning-effort resolver whose configured default is
-            // `high` (`config-store.ts:63-65`, `config.ts:85`), so the translator's `?? 'medium'` is
-            // dead there; ghcp has no per-model overrides until 0011 and answers `high` too.
-            return "high";
+            // ghc-proxy's Messages Responses strategy always supplies the configured resolver
+            // (`strategy-registry.ts:148-153`), whose default is `high` (`config.ts:85`).
+            return policies.GetModelReasoningEffort(resolvedModel);
         }
 
         return null;

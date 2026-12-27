@@ -11,6 +11,7 @@ internal static class JsonRewritePredicates
     private static readonly HashSet<JsonPatchPredicate> FactsMarked =
     [
         JsonPatchPredicate.ResponsesMarkerString,
+        JsonPatchPredicate.ResponsesBeforeLatestCompaction,
     ];
 
     public static bool IsFactsMarked(JsonPatchPredicate predicate) => FactsMarked.Contains(predicate);

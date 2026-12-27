@@ -4,6 +4,7 @@ using Ghcp.Features.ModelResolution;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsJson;
 using Ghcp.Kernel.JsonRewrite;
+using Ghcp.Kernel.Wire;
 
 namespace Ghcp.Features.CopilotResponsesWire;
 
@@ -24,10 +25,14 @@ public static partial class CopilotResponsesRequestEncoder
 
     private const string EncryptedReasoningInclude = "reasoning.encrypted_content";
 
-    public static CopilotResponsesEncodedRequest Encode(ConversationRequest request, ModelProfile profile)
+    public static CopilotResponsesEncodedRequest Encode(
+        ConversationRequest request,
+        ModelProfile profile,
+        RequestPolicyOptions? policies = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(profile);
+        policies ??= RequestPolicyOptions.Default;
 
         var effects = new List<string>(request.Extensions.Fields.Length + 4);
         AddIgnoredExtensions(request, effects);
@@ -102,22 +107,11 @@ public static partial class CopilotResponsesRequestEncoder
             writer.WriteBoolean("store", false);
             writer.WriteBoolean("parallel_tool_calls", request.ParallelToolCalls ?? true);
             WriteTextFormat(writer, request.OutputFormat);
-            WriteReasoning(writer, request, profile, effects);
+            WriteReasoning(writer, request, profile, policies, effects);
             writer.WriteEndObject();
         }
 
-        var facts = new CopilotResponsesTranslatedFacts
-        {
-            PhaseCount = scan.PhaseCount,
-            MaxOutputTokens = request.Generation.MaxOutputTokens,
-            StreamNull = request.Streaming.Stream is null,
-            StreamTrue = request.Streaming.Stream == true,
-            // The encoder always writes both keys; op 9 filters on key presence, like the reference.
-            TemperaturePresent = true,
-            TopPPresent = true,
-            HasAgentInitiator = scan.HasAgentInitiator,
-            Vision = scan.Vision,
-        };
+        CopilotResponsesTranslatedFacts facts = BuildFacts(output.WrittenMemory, scan, request);
         return new CopilotResponsesEncodedRequest(output.WrittenMemory, effects, facts);
     }
 

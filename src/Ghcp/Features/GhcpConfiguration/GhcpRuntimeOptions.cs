@@ -73,6 +73,24 @@ public sealed class GhcpRuntimeOptions
 
     public bool CrossWireReach { get; init; } = true;
 
+    public bool AcceptToolReference { get; init; }
+
+    public IReadOnlyDictionary<string, string> ModelReasoningEfforts { get; init; } = EmptyEfforts;
+
+    public bool ResponsesApiAutoCompactInput { get; init; }
+
+    public bool ResponsesApiAutoContextManagement { get; init; }
+
+    public IReadOnlyList<string> ResponsesApiContextManagementModels { get; init; } = Array.Empty<string>();
+
+    public IReadOnlyList<ResponsesApiParameterFilter> ResponsesApiParameterFilters { get; init; } =
+        Array.Empty<ResponsesApiParameterFilter>();
+
+    public bool ResponsesApiParameterFiltersReplaceDefault { get; init; }
+
+    private static readonly IReadOnlyDictionary<string, string> EmptyEfforts =
+        new Dictionary<string, string>(StringComparer.Ordinal);
+
     public long UpstreamQueueConcurrency { get; init; } = DefaultUpstreamQueueConcurrency;
 
     public int UpstreamQueueMaxRetries { get; init; } = DefaultUpstreamQueueMaxRetries;

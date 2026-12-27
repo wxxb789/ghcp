@@ -1,0 +1,163 @@
+{
+  "catalog": [
+    {
+      "id": "gpt-4.1",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": {}, "limits": {} }
+    }
+  ],
+  "cases": {
+    "disabled-leaves-input": {
+      "body": {
+        "model": "gpt-4.1",
+        "store": false,
+        "input": [
+          { "type": "message", "role": "user", "content": "pre" },
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ]
+      },
+      "expected": {
+        "input": [
+          { "type": "message", "role": "user", "content": "pre" },
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ],
+        "effects": []
+      }
+    },
+    "drops-before-latest": {
+      "body": {
+        "model": "gpt-4.1",
+        "store": false,
+        "input": [
+          { "type": "message", "role": "user", "content": "pre" },
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ]
+      },
+      "policies": { "responsesApiAutoCompactInput": true },
+      "expected": {
+        "input": [
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ],
+        "effects": ["responses.input_compacted:1"]
+      }
+    },
+    "latest-of-several-wins": {
+      "body": {
+        "model": "gpt-4.1",
+        "store": false,
+        "input": [
+          { "type": "message", "role": "user", "content": "pre1" },
+          { "type": "compaction", "id": "c-a", "encrypted_content": "cipher-a" },
+          { "type": "message", "role": "user", "content": "mid" },
+          { "type": "compaction", "id": "c-b", "encrypted_content": "cipher-b" },
+          { "type": "message", "role": "user", "content": "post" }
+        ]
+      },
+      "policies": { "responsesApiAutoCompactInput": true },
+      "expected": {
+        "input": [
+          { "type": "compaction", "id": "c-b", "encrypted_content": "cipher-b" },
+          { "type": "message", "role": "user", "content": "post" }
+        ],
+        "effects": ["responses.input_compacted:3"]
+      }
+    },
+    "index-after-marker-removal": {
+      "body": {
+        "model": "gpt-4.1",
+        "store": false,
+        "input": [
+          { "type": "message", "role": "user", "content": "__SUBAGENT_MARKER__{\"agent_id\":\"a\"}" },
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ]
+      },
+      "policies": { "responsesApiAutoCompactInput": true },
+      "expected": {
+        "input": [
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ],
+        "effects": []
+      }
+    },
+    "index-after-unresolvable-filter": {
+      "body": {
+        "model": "gpt-4.1",
+        "store": false,
+        "input": [
+          { "type": "item_reference", "id": "missing" },
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ]
+      },
+      "policies": { "responsesApiAutoCompactInput": true },
+      "expected": {
+        "input": [
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ],
+        "effects": ["responses.input_items_filtered:1"]
+      }
+    },
+    "compaction-first-no-op": {
+      "body": {
+        "model": "gpt-4.1",
+        "store": false,
+        "input": [
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ]
+      },
+      "policies": { "responsesApiAutoCompactInput": true },
+      "expected": {
+        "input": [
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ],
+        "effects": []
+      }
+    },
+    "no-compaction-no-op": {
+      "body": {
+        "model": "gpt-4.1",
+        "store": false,
+        "input": [
+          { "type": "message", "role": "user", "content": "pre" },
+          { "type": "message", "role": "user", "content": "post" }
+        ]
+      },
+      "policies": { "responsesApiAutoCompactInput": true },
+      "expected": {
+        "input": [
+          { "type": "message", "role": "user", "content": "pre" },
+          { "type": "message", "role": "user", "content": "post" }
+        ],
+        "effects": []
+      }
+    },
+    "effect-count-and-phase-survivors": {
+      "body": {
+        "model": "gpt-4.1",
+        "store": false,
+        "input": [
+          { "type": "message", "role": "user", "content": "pre", "phase": "commentary" },
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post", "phase": "final_answer" }
+        ]
+      },
+      "policies": { "responsesApiAutoCompactInput": true },
+      "expected": {
+        "input": [
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "type": "message", "role": "user", "content": "post" }
+        ],
+        "effects": ["responses.input_compacted:1", "responses.phase_filtered:1"]
+      }
+    }
+  }
+}

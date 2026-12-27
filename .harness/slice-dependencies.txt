@@ -86,3 +86,4 @@ StartCommand -> AccountRegistry
 StartCommand -> GitHubEnterpriseDomain
 AuthCommand -> GitHubEnterpriseDomain
 CheckUsageCommand -> GitHubEnterpriseDomain
+CopilotResponsesWire -> ModelRoutingPolicy

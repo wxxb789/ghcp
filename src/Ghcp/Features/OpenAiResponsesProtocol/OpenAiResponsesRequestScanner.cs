@@ -148,9 +148,37 @@ public static class OpenAiResponsesRequestScanner
         bool vision = finalItems.Any(entry => ItemContainsVisionContent(entry.Node, entry.SourceIndex, removedContentParts));
         bool hasAgentInitiator = ComputeHasAgentInitiator(finalItems);
         int phaseCount = CountPhaseItems(finalItems);
+        int compactionKeepFrom = FindLatestCompactionIndex(finalItems);
+        int compactionRemovedCount = 0;
+        if (compactionKeepFrom > 0)
+        {
+            for (int index = 0; index < compactionKeepFrom; index++)
+            {
+                genericFacts.MarkArrayElementRemoved(
+                    "input",
+                    JsonPatchPredicate.ResponsesBeforeLatestCompaction,
+                    finalItems[index].SourceIndex);
+            }
+
+            compactionRemovedCount = compactionKeepFrom;
+        }
+
+        int phaseCountAfterCompaction = compactionKeepFrom > 0
+            ? CountPhaseItems(finalItems.GetRange(compactionKeepFrom, finalItems.Count - compactionKeepFrom))
+            : phaseCount;
+
+        var rootKeys = new HashSet<string>(StringComparer.Ordinal);
+        if (root.Kind == JsonRewriteNodeKind.ObjectValue)
+        {
+            foreach (JsonRewriteProperty property in root.Properties!)
+            {
+                rootKeys.Add(property.Name);
+            }
+        }
 
         bool temperaturePresent = root.FindProperty("temperature") is not null;
         bool topPPresent = root.FindProperty("top_p") is not null;
+        bool contextManagementPresent = root.FindProperty("context_management") is not null;
         double? maxOutputTokens = root.FindProperty("max_output_tokens") is { Kind: JsonRewriteNodeKind.Number } maxNode
             && maxNode.TryGetNumber(out double maxValue)
                 ? maxValue
@@ -259,6 +287,10 @@ public static class OpenAiResponsesRequestScanner
             HasAgentInitiator = hasAgentInitiator,
             Vision = vision,
             PhaseCount = phaseCount,
+            PhaseCountAfterCompaction = phaseCountAfterCompaction,
+            CompactionRemovedCount = compactionRemovedCount,
+            RootKeys = rootKeys,
+            ContextManagementPresent = contextManagementPresent,
             TemperaturePresent = temperaturePresent,
             TopPPresent = topPPresent,
             MaxOutputTokens = maxOutputTokens,
@@ -476,6 +508,20 @@ public static class OpenAiResponsesRequestScanner
         }
 
         return count;
+    }
+
+    private static int FindLatestCompactionIndex(List<(JsonRewriteNode Node, int SourceIndex)> items)
+    {
+        for (int index = items.Count - 1; index >= 0; index--)
+        {
+            JsonRewriteNode item = items[index].Node;
+            if (item.Kind == JsonRewriteNodeKind.ObjectValue && GetString(item, "type") == "compaction")
+            {
+                return index;
+            }
+        }
+
+        return 0;
     }
 
     private static int FindMcpConnectorIndex(JsonRewriteNode? tools)
