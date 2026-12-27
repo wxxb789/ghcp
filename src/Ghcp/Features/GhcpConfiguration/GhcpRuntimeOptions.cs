@@ -5,7 +5,7 @@ using Ghcp.Kernel.Wire;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
-public sealed class GhcpRuntimeOptions
+public sealed partial class GhcpRuntimeOptions
 {
     public const string DefaultHost = "127.0.0.1";
 

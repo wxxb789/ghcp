@@ -448,7 +448,7 @@ public static partial class StartCommand
         string accountType = legacyResolved?.AccountType ?? options.AccountType.Value;
         string? gheDomain = legacyResolved?.GheDomain;
 
-        var resolved = new GhcpRuntimeOptions
+        var resolved = new GhcpRuntimeOptions(options.File)
         {
             Host = options.Host.Value,
             Port = listenPort,
@@ -476,13 +476,6 @@ public static partial class StartCommand
             ModelRewrites = options.File.EffectiveModelRewrites,
             SmallModel = options.File.EffectiveSmallModel,
             CompactUseSmallModel = options.File.EffectiveCompactUseSmallModel,
-            AcceptToolReference = options.File.EffectiveAcceptToolReference,
-            ModelReasoningEfforts = options.File.EffectiveModelReasoningEfforts,
-            ResponsesApiAutoCompactInput = options.File.EffectiveResponsesApiAutoCompactInput,
-            ResponsesApiAutoContextManagement = options.File.EffectiveResponsesApiAutoContextManagement,
-            ResponsesApiContextManagementModels = options.File.EffectiveResponsesApiContextManagementModels,
-            ResponsesApiParameterFilters = options.File.EffectiveResponsesApiParameterFilters,
-            ResponsesApiParameterFiltersReplaceDefault = options.File.EffectiveResponsesApiParameterFiltersReplaceDefault,
             ShowToken = requested.ShowToken,
             Verbose = options.Verbose.Value,
             UpstreamProxy = proxy,
