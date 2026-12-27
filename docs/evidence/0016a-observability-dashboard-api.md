@@ -6,7 +6,7 @@ Goal: `goals/0016a-observability-dashboard-api.md`.
 
 - Codec 89 + Host 62 = 151 targeted cases pass and the `count-thresholds.json` rows match the
   contract R-COUNTS table (15 rows).
-- Base-red on `039b0e2f` (zero tests in every new class, exit 8), 17 mutation proofs (`o01`-`o17`),
+- Base-red on `2f22c9a2` (the branch start; code identical to contract base `039b0e2f`; zero tests in every new class, exit 8), 17 mutation proofs (`o01`-`o17`),
   probes regenerate byte-identically, and the three `SmokeObservability.fs` checks pass on the
   published binary.
 
@@ -14,20 +14,64 @@ Goal: `goals/0016a-observability-dashboard-api.md`.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| o01 | `RequestActivityStore.cs` force failed classification false in `Complete` | `Ghcp.CodecTests.RequestActivityStoreTests.LateAbortDoesNotOverwriteFailed` | [red](0016a-observability-dashboard-api/mutations/o01.red.trx) | [green](0016a-observability-dashboard-api/mutations/o01.green.trx) | red |
-| o02 | `RequestActivityStore.cs` remove duplicate request-id guard in `Start` | `Ghcp.CodecTests.RequestActivityStoreTests.DuplicateStartIsIgnored` | [red](0016a-observability-dashboard-api/mutations/o02.red.trx) | [green](0016a-observability-dashboard-api/mutations/o02.green.trx) | red |
-| o03 | `RequestActivityStore.cs` complete stream-owned requests at header time | `Ghcp.HostTests.RequestActivityRouteTests.StreamRemainsActiveUntilStreamEnd` | [red](0016a-observability-dashboard-api/mutations/o03.red.trx) | [green](0016a-observability-dashboard-api/mutations/o03.green.trx) | red |
-| o04 | `RequestActivityStore.cs` reclassify failed recent entry as aborted | `Ghcp.CodecTests.RequestActivityStoreTests.LateAbortDoesNotOverwriteFailed` | [red](0016a-observability-dashboard-api/mutations/o04.red.trx) | [green](0016a-observability-dashboard-api/mutations/o04.green.trx) | red |
-| o05 | `RequestActivityStore.cs` `RecentRequestLimit = 257` | `Ghcp.CodecTests.RequestActivityStoreTests.RingHardCapExactly256NewestFirst` | [red](0016a-observability-dashboard-api/mutations/o05.red.trx) | [green](0016a-observability-dashboard-api/mutations/o05.green.trx) | red |
-| o06 | `RequestErrorSanitizer.cs` store raw summary instead of `Unhandled proxy error` | `Ghcp.CodecTests.RequestActivitySanitizerTests.ErrorSummaryUnknownCollapsesToUnhandled` | [red](0016a-observability-dashboard-api/mutations/o06.red.trx) | [green](0016a-observability-dashboard-api/mutations/o06.green.trx) | red |
-| o07 | `RequestEndpointClassifier.cs` retain dynamic response id instead of `:responseId` | `Ghcp.CodecTests.RequestActivitySanitizerTests.DynamicResponseEndpointsNormalized` | [red](0016a-observability-dashboard-api/mutations/o07.red.trx) | [green](0016a-observability-dashboard-api/mutations/o07.green.trx) | red |
-| o08 | `RequestEffectCatalog.cs` drop `strategy.responses_chat_completions` definition | `Ghcp.CodecTests.RequestEffectCatalogTests.CatalogMatchesPinnedReferenceFixture` | [red](0016a-observability-dashboard-api/mutations/o08.red.trx) | [green](0016a-observability-dashboard-api/mutations/o08.green.trx) | red |
-| o09 | `RequestEffectNormalizer.cs` drop `lossy_field_ignored:` dynamic effect | `Ghcp.CodecTests.RequestEffectCatalogTests.LossyFieldIgnoredPreservedAsDynamicEffect` | [red](0016a-observability-dashboard-api/mutations/o09.red.trx) | [green](0016a-observability-dashboard-api/mutations/o09.green.trx) | red |
-| o10 | `RequestCorrelationMiddleware.cs` ignore caller header | `Ghcp.CodecTests.RequestCorrelationTests.CallerRequestIdPreservedAndInternalDistinct` | [red](0016a-observability-dashboard-api/mutations/o10.red.trx) | [green](0016a-observability-dashboard-api/mutations/o10.green.trx) | red |
-| o11 | `LoopbackCorsPolicy.cs` skip loopback origin check | `Ghcp.HostTests.CorsRouteTests.ForeignOriginGetsNoGrant` | [red](0016a-observability-dashboard-api/mutations/o11.red.trx) | [green](0016a-observability-dashboard-api/mutations/o11.green.trx) | red |
-| o12 | `LoopbackCorsPolicy.cs` drop protected-path early return | `Ghcp.HostTests.CorsRouteTests.ProtectedPathsGetNoCorsAndNoPreflight` | [red](0016a-observability-dashboard-api/mutations/o12.red.trx) | [green](0016a-observability-dashboard-api/mutations/o12.green.trx) | red |
-| o13 | `DashboardAccessGuardFilter.cs` skip loopback hostname check | `Ghcp.HostTests.DashboardAccessGuardTests.ZeroAddressHostRejected` | [red](0016a-observability-dashboard-api/mutations/o13.red.trx) | [green](0016a-observability-dashboard-api/mutations/o13.green.trx) | red |
-| o14 | `RequestActivityRecorder.cs` drop `response_failed` terminal error record | `Ghcp.HostTests.RequestActivityRouteTests.ResponsesTerminalFailureRecordedAsFailed` | [red](0016a-observability-dashboard-api/mutations/o14.red.trx) | [green](0016a-observability-dashboard-api/mutations/o14.green.trx) | red |
-| o15 | `DashboardQuotaCache.cs` key quota cache by account name instead of runtime identity | `Ghcp.CodecTests.DashboardQuotaCacheTests.SameNameReplacementHasSeparateCache` | [red](0016a-observability-dashboard-api/mutations/o15.red.trx) | [green](0016a-observability-dashboard-api/mutations/o15.green.trx) | red |
-| o16 | `RequestConsoleLogWriter.cs` log 2xx unconditionally | `Ghcp.HostTests.RequestConsoleLogTests.SuccessLoggedOnlyAtDebug` | [red](0016a-observability-dashboard-api/mutations/o16.red.trx) | [green](0016a-observability-dashboard-api/mutations/o16.green.trx) | red |
-| o17 | `GenerativePipelineRunner.Activity.cs` drop mapping of `PassthroughTier` to `ObservedRequestPath` | `Ghcp.HostTests.RequestActivityRouteTests.TierPathFollowsPassthroughDecision` | [red](0016a-observability-dashboard-api/mutations/o17.red.trx) | [green](0016a-observability-dashboard-api/mutations/o17.green.trx) | red |
+| o01 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:300` — force failed classification false in `Complete` | `Ghcp.CodecTests.RequestActivityStoreTests.LateAbortDoesNotOverwriteFailed` | [red](0016a-observability-dashboard-api/mutations/o01.red.trx) | [green](0016a-observability-dashboard-api/mutations/o01.green.trx) | red |
+| o02 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:58` — remove duplicate request-id guard in `Start` | `Ghcp.CodecTests.RequestActivityStoreTests.DuplicateStartIsIgnored` | [red](0016a-observability-dashboard-api/mutations/o02.red.trx) | [green](0016a-observability-dashboard-api/mutations/o02.green.trx) | red |
+| o03 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:290` — complete stream-owned requests at header time | `Ghcp.HostTests.RequestActivityRouteTests.StreamRemainsActiveUntilStreamEnd` | [red](0016a-observability-dashboard-api/mutations/o03.red.trx) | [green](0016a-observability-dashboard-api/mutations/o03.green.trx) | red |
+| o04 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:274` — reclassify failed recent entry as aborted | `Ghcp.CodecTests.RequestActivityStoreTests.LateAbortDoesNotOverwriteFailed` | [red](0016a-observability-dashboard-api/mutations/o04.red.trx) | [green](0016a-observability-dashboard-api/mutations/o04.green.trx) | red |
+| o05 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:8` — `RecentRequestLimit = 257` | `Ghcp.CodecTests.RequestActivityStoreTests.RingHardCapExactly256NewestFirst` | [red](0016a-observability-dashboard-api/mutations/o05.red.trx) | [green](0016a-observability-dashboard-api/mutations/o05.green.trx) | red |
+| o06 | `src/Ghcp/Features/RequestActivity/RequestErrorSanitizer.cs:94` — store raw summary instead of `Unhandled proxy error` | `Ghcp.CodecTests.RequestActivitySanitizerTests.ErrorSummaryUnknownCollapsesToUnhandled` | [red](0016a-observability-dashboard-api/mutations/o06.red.trx) | [green](0016a-observability-dashboard-api/mutations/o06.green.trx) | red |
+| o07 | `src/Ghcp/Features/RequestActivity/RequestEndpointClassifier.cs:82` — retain dynamic response id instead of `:responseId` | `Ghcp.CodecTests.RequestActivitySanitizerTests.DynamicResponseEndpointsNormalized` | [red](0016a-observability-dashboard-api/mutations/o07.red.trx) | [green](0016a-observability-dashboard-api/mutations/o07.green.trx) | red |
+| o08 | `src/Ghcp/Features/RequestActivity/RequestEffectCatalog.cs:20` — replace the `strategy.responses_chat_completions` definition id | `Ghcp.CodecTests.RequestEffectCatalogTests.CatalogMatchesPinnedReferenceFixture` | [red](0016a-observability-dashboard-api/mutations/o08.red.trx) | [green](0016a-observability-dashboard-api/mutations/o08.green.trx) | red |
+| o09 | `src/Ghcp/Features/RequestActivity/RequestEffectNormalizer.cs:82` — reject `lossy_field_ignored:` dynamic effect | `Ghcp.CodecTests.RequestEffectCatalogTests.LossyFieldIgnoredPreservedAsDynamicEffect` | [red](0016a-observability-dashboard-api/mutations/o09.red.trx) | [green](0016a-observability-dashboard-api/mutations/o09.green.trx) | red |
+| o10 | `src/Ghcp/Features/RequestCorrelation/RequestCorrelationMiddleware.cs:22` — ignore caller `x-request-id` header | `Ghcp.HostTests.RequestActivityRouteTests.UpstreamDiagnosticRequestIdReplacedByCorrelationOnErrorAndLocal500` | [red](0016a-observability-dashboard-api/mutations/o10.red.trx) | [green](0016a-observability-dashboard-api/mutations/o10.green.trx) | red |
+| o11 | `src/Ghcp/Features/LoopbackCors/LoopbackCorsPolicy.cs:41` — skip loopback origin check | `Ghcp.HostTests.CorsRouteTests.ForeignOriginGetsNoGrant` | [red](0016a-observability-dashboard-api/mutations/o11.red.trx) | [green](0016a-observability-dashboard-api/mutations/o11.green.trx) | red |
+| o12 | `src/Ghcp/Features/LoopbackCors/LoopbackCorsMiddleware.cs:14` — drop protected-path early return | `Ghcp.HostTests.CorsRouteTests.ProtectedPathsGetNoCorsAndNoPreflight` | [red](0016a-observability-dashboard-api/mutations/o12.red.trx) | [green](0016a-observability-dashboard-api/mutations/o12.green.trx) | red |
+| o13 | `src/Ghcp/Features/DashboardAccessGuard/DashboardAccessGuardFilter.cs:26` — skip loopback hostname check | `Ghcp.HostTests.DashboardAccessGuardTests.ZeroAddressHostRejected` | [red](0016a-observability-dashboard-api/mutations/o13.red.trx) | [green](0016a-observability-dashboard-api/mutations/o13.green.trx) | red |
+| o14 | `src/Ghcp/Features/RequestActivity/RequestActivityRecorder.cs:62` — drop `response_failed` terminal error record | `Ghcp.HostTests.RequestActivityRouteTests.ResponsesTerminalFailureRecordedAsFailed` | [red](0016a-observability-dashboard-api/mutations/o14.red.trx) | [green](0016a-observability-dashboard-api/mutations/o14.green.trx) | red |
+| o15 | `src/Ghcp/Features/DashboardOverview/DashboardQuotaCache.cs:102` — key quota cache by account name instead of runtime identity | `Ghcp.CodecTests.DashboardQuotaCacheTests.SameNameReplacementHasSeparateCache` | [red](0016a-observability-dashboard-api/mutations/o15.red.trx) | [green](0016a-observability-dashboard-api/mutations/o15.green.trx) | red |
+| o16 | `src/Ghcp/Features/RequestConsoleLog/RequestConsoleLogWriter.cs:32` — log 2xx unconditionally | `Ghcp.HostTests.RequestConsoleLogTests.SuccessLoggedOnlyAtDebug` | [red](0016a-observability-dashboard-api/mutations/o16.red.trx) | [green](0016a-observability-dashboard-api/mutations/o16.green.trx) | red |
+| o17 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Activity.cs:87` — drop mapping of `PassthroughTier` to `ObservedRequestPath` | `Ghcp.HostTests.RequestActivityRouteTests.TierPathFollowsPassthroughDecision` | [red](0016a-observability-dashboard-api/mutations/o17.red.trx) | [green](0016a-observability-dashboard-api/mutations/o17.green.trx) | red |
+
+## Base-red proofs
+
+The branch starts at `2f22c9a2` (contract activation; code identical to the contract base `039b0e2f`).
+Every new class filter exits 8 on the base with a zero-test TRX (`Counters/@total = 0`) under
+`artifacts/0016a/base/` (`base-<class>.trx`, 15 files): `RequestActivityStoreTests`,
+`RequestActivitySanitizerTests`, `RequestEffectCatalogTests`, `RequestCorrelationTests`,
+`DashboardQuotaCacheTests`, `DashboardModelsProjectionTests`, `DashboardBehaviorProjectionTests`,
+`DashboardMonitorThresholdsTests`, `DashboardMonitorMutationPlanTests`,
+`DashboardMonitorProvenanceTests`, `RequestActivityRouteTests`, `RequestConsoleLogTests`,
+`CorsRouteTests`, `DashboardAccessGuardTests` and `DashboardMonitorRouteTests`.
+`dotnet fsi build.fsx smoke --json artifacts/0016a/base/smoke.json` on the base exits 0 with
+`ok: true`, 52 checks and none of the three `Goal 0016a ...` check names.
+
+## Head verification
+
+| Class | Project | Passed | Threshold |
+|---|---|---|---|
+| `RequestActivityStoreTests` | `Ghcp.CodecTests` | 22 | 22 |
+| `RequestActivitySanitizerTests` | `Ghcp.CodecTests` | 14 | 14 |
+| `RequestEffectCatalogTests` | `Ghcp.CodecTests` | 12 | 12 |
+| `RequestCorrelationTests` | `Ghcp.CodecTests` | 8 | 8 |
+| `DashboardQuotaCacheTests` | `Ghcp.CodecTests` | 10 | 10 |
+| `DashboardModelsProjectionTests` | `Ghcp.CodecTests` | 12 | 12 |
+| `DashboardBehaviorProjectionTests` | `Ghcp.CodecTests` | 8 | 8 |
+| `DashboardMonitorThresholdsTests` | `Ghcp.CodecTests` | 1 | 1 |
+| `DashboardMonitorMutationPlanTests` | `Ghcp.CodecTests` | 1 | 1 |
+| `DashboardMonitorProvenanceTests` | `Ghcp.CodecTests` | 1 | 1 |
+| `RequestActivityRouteTests` | `Ghcp.HostTests` | 18 | 18 |
+| `RequestConsoleLogTests` | `Ghcp.HostTests` | 10 | 10 |
+| `CorsRouteTests` | `Ghcp.HostTests` | 9 | 9 |
+| `DashboardAccessGuardTests` | `Ghcp.HostTests` | 11 | 11 |
+| `DashboardMonitorRouteTests` | `Ghcp.HostTests` | 14 | 14 |
+
+Codec total 89, Host total 62 (151). All 17 mutation proofs are `caught` on commit
+`ef227a3d9e7d2f8fba8bf8382998a319443a408d` with class-scoped red/green TRX logs; the four probes
+regenerate byte-identically (`check-generators.ts` reports `probes: 4`). Head verification:
+`dotnet build Ghcp.slnx -c Release` (0 warnings, 0 errors), `dotnet format Ghcp.slnx
+--verify-no-changes --no-restore` (pass), targeted filters (151 pass), regression suites
+(`OracleProvenanceTests` 5, `CodecTestTimeoutPolicyTests` 1, `ErrorRouteTests` 33,
+`UpstreamRecoveryRouteTests` 77, `ResponsesResourcesTests` 61, `ChatParityTests` 46,
+`UpstreamFailureTests` 10, `HostTestTimeoutPolicyTests` 1), evidence-guard and the harness guard
+set (0 findings), and `dotnet fsi build.fsx smoke --json artifacts/smoke.json` (`ok: true`, 55
+checks, the three `Goal 0016a ...` checks `pass`, win-x64).

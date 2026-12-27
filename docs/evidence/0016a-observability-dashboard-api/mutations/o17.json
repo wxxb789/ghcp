@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "ef227a3d9e7d2f8fba8bf8382998a319443a408d",
+  "command": "cd Q:/repos/ghcp-wt/g0016a && dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/RequestActivityRouteTests/*\" --output detailed --report-trx --report-trx-filename o17.red.trx --results-directory docs/evidence/0016a-observability-dashboard-api/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Activity.cs",
+    "line": 87,
+    "old": "        recorder.RecordPath(MapObservedPath(selection.Decision.Tier));",
+    "new": "        recorder.RecordPath(ObservedRequestPath.Translated);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Activity.cs",
+    "line": 87
+  }
+}

@@ -1,7 +1,6 @@
 # 0016a - Observability, correlation, CORS and dashboard monitor API
 
-Status: Ready (2026-12-27, contract lane r2; split from former 0016 under the 12 h ceiling with no waiver: 0016a
-~11.75 h, 0016b ~10.75 h, 0016c ~4.5 h; combined ~27.0 h, band 24-29 h)
+Status: Done (PR #48, 2026-12-27)
 
 Prerequisite: **0013a merged** (`66f342b1`, PR #38) and **0013b merged** (`039b0e2f`, PR #41); plus 0012
 (`28eb2963`, PR #22), 0009 (`fa372972`, PR #34), 0010a (`2de43cb9`, PR #39), 0003 and 0004. This goal is the first

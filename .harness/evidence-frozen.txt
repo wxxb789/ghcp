@@ -23,3 +23,4 @@
 0010a-responses-chat-bridge
 0013a-multi-account-routing
 0013b-account-registry-ghe
+0016a-observability-dashboard-api

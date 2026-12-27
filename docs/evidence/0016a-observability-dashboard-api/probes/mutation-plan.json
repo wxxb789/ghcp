@@ -3,102 +3,102 @@
     "area": "Request activity store",
     "entry": "src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:300 — force failed classification false in Complete",
     "id": "o01",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Request activity store",
     "entry": "src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:142 — remove duplicate request-id guard in Start",
     "id": "o02",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Request activity store",
     "entry": "src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:335 — complete stream-owned requests at header time",
     "id": "o03",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Request activity store",
     "entry": "src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:315 — reclassify failed recent entry as aborted",
     "id": "o04",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Request activity store",
     "entry": "src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:7 — RecentRequestLimit = 257",
     "id": "o05",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Sanitizers and effects",
     "entry": "src/Ghcp/Features/RequestActivity/RequestErrorSanitizer.cs:70 — store raw summary instead of Unhandled proxy error",
     "id": "o06",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Sanitizers and effects",
     "entry": "src/Ghcp/Features/RequestActivity/RequestEndpointClassifier.cs:56 — retain dynamic response id instead of :responseId",
     "id": "o07",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Sanitizers and effects",
     "entry": "src/Ghcp/Features/RequestActivity/RequestEffectCatalog.cs:40 — drop strategy.responses_chat_completions definition",
     "id": "o08",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Sanitizers and effects",
     "entry": "src/Ghcp/Features/RequestActivity/RequestEffectNormalizer.cs:45 — drop lossy_field_ignored: dynamic effect",
     "id": "o09",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Correlation, CORS and guard",
     "entry": "src/Ghcp/Features/RequestCorrelation/RequestCorrelationMiddleware.cs:40 — ignore caller header",
     "id": "o10",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Correlation, CORS and guard",
     "entry": "src/Ghcp/Features/LoopbackCors/LoopbackCorsPolicy.cs:24 — skip loopback origin check",
     "id": "o11",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Correlation, CORS and guard",
     "entry": "src/Ghcp/Features/LoopbackCors/LoopbackCorsPolicy.cs:43 — drop protected-path early return",
     "id": "o12",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Correlation, CORS and guard",
     "entry": "src/Ghcp/Features/DashboardAccessGuard/DashboardAccessGuardFilter.cs:80 — skip loopback hostname check",
     "id": "o13",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Terminal errors, logging, tier path and quota projection",
     "entry": "src/Ghcp/Features/RequestActivity/RequestActivityRecorder.cs:95 — drop response_failed terminal error record",
     "id": "o14",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Terminal errors, logging, tier path and quota projection",
     "entry": "src/Ghcp/Features/DashboardOverview/DashboardQuotaCache.cs:78 — key quota cache by account name instead of runtime identity",
     "id": "o15",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Terminal errors, logging, tier path and quota projection",
     "entry": "src/Ghcp/Features/RequestConsoleLog/RequestConsoleLogWriter.cs:55 — log 2xx unconditionally",
     "id": "o16",
-    "result": "not run"
+    "result": "caught"
   },
   {
     "area": "Terminal errors, logging, tier path and quota projection",
     "entry": "src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Activity.cs:78 — drop mapping of PassthroughTier to ObservedRequestPath before calling the recorder",
     "id": "o17",
-    "result": "not run"
+    "result": "caught"
   }
 ]

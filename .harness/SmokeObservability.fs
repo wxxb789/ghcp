@@ -127,7 +127,7 @@ module SmokeObservability =
                     let parsedChatRid, _ = Guid.TryParse chatRid
                     require parsedChatRid (sprintf "S1 x-request-id is not a UUID: %A" chatRid)
                     let malformed =
-                        sendJsonPost client url "/chat/completions" "{bad" [ "x-request-id", "caller-0016a" ]
+                        sendJsonPost client url "/chat/completions" "{bad" [ ("x-request-id", "caller-0016a") ]
                     requireStatus malformed 400 "malformed chat"
                     require (header malformed "x-request-id" = "caller-0016a")
                         (sprintf "caller x-request-id not preserved: %A" (header malformed "x-request-id"))
@@ -224,7 +224,7 @@ module SmokeObservability =
                         """{"error":{"message":"Dashboard access is restricted to the local machine.","type":"invalid_request_error"}}"""
                     let crossOrigin =
                         send client url HttpMethod.Get "/dashboard/api/overview" None
-                            [ "Origin", "https://evil.example" ]
+                            [ ("Origin", "https://evil.example") ]
                     requireStatus crossOrigin 403 "cross-origin overview"
                     require (bodyText crossOrigin = forbiddenBody)
                         (sprintf "cross-origin body %s" (truncate crossOrigin.Body))
@@ -232,7 +232,7 @@ module SmokeObservability =
                     requireBaseHeaders crossOrigin "cross-origin overview"
                     let zeroHost =
                         send client url HttpMethod.Get "/dashboard/api/overview" None
-                            [ "Host", sprintf "0.0.0.0:%d" port ]
+                            [ ("Host", sprintf "0.0.0.0:%d" port) ]
                     requireStatus zeroHost 403 "0.0.0.0 overview"
                     require (bodyText zeroHost = forbiddenBody) (sprintf "0.0.0.0 body %s" (truncate zeroHost.Body))
                     let overview = send client url HttpMethod.Get "/dashboard/api/overview" None []
@@ -298,7 +298,7 @@ module SmokeObservability =
                         let url = localUrl port
                         let responses = ResizeArray<JsonElement>()
                         let models =
-                            send client url HttpMethod.Get "/dashboard/api/models" None [ "Host", "a.localhost" ]
+                            send client url HttpMethod.Get "/dashboard/api/models" None [ ("Host", "a.localhost") ]
                         requireStatus models 200 "models a"
                         requireBaseHeaders models "models a"
                         let modelsText = bodyText models
@@ -319,7 +319,7 @@ module SmokeObservability =
                         require ((tryProperty first "effective").IsSome) "model projection missing effective"
                         require ((tryProperty first "upstream").IsSome) "model projection missing upstream"
                         let selected =
-                            send client url HttpMethod.Get "/dashboard/api/models?target=b" None [ "Host", "a.localhost" ]
+                            send client url HttpMethod.Get "/dashboard/api/models?target=b" None [ ("Host", "a.localhost") ]
                         requireStatus selected 200 "models target b"
                         let selectedText = bodyText selected
                         use selectedDoc = JsonDocument.Parse selectedText
@@ -330,7 +330,7 @@ module SmokeObservability =
                         require (not (selectedRoot.GetProperty("target").GetProperty("current").GetBoolean()))
                             "models?target=b current true"
                         let behavior =
-                            send client url HttpMethod.Get "/dashboard/api/behavior" None [ "Host", "a.localhost" ]
+                            send client url HttpMethod.Get "/dashboard/api/behavior" None [ ("Host", "a.localhost") ]
                         requireStatus behavior 200 "behavior"
                         requireBaseHeaders behavior "behavior"
                         let behaviorText = bodyText behavior
@@ -352,7 +352,7 @@ module SmokeObservability =
                         require (strategiesOf "responses" = [ "responses-passthrough"; "responses-chat-completions" ]) "responses strategies"
                         require (strategiesOf "chatCompletions" = [ "chat-completions" ]) "chat strategies"
                         let publicModels =
-                            send client url HttpMethod.Get "/models" None [ "Host", "a.localhost" ]
+                            send client url HttpMethod.Get "/models" None [ ("Host", "a.localhost") ]
                         requireStatus publicModels 200 "public models"
                         let publicText = bodyText publicModels
                         use publicDoc = JsonDocument.Parse publicText

@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "ef227a3d9e7d2f8fba8bf8382998a319443a408d",
+  "command": "cd Q:/repos/ghcp-wt/g0016a && dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/CorsRouteTests/*\" --output detailed --report-trx --report-trx-filename o12.red.trx --results-directory docs/evidence/0016a-observability-dashboard-api/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/LoopbackCors/LoopbackCorsMiddleware.cs",
+    "line": 14,
+    "old": "        if (LoopbackCorsPolicy.IsProtectedPath(pathname))",
+    "new": "        if (LoopbackCorsPolicy.IsProtectedPath(pathname) && false)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/LoopbackCors/LoopbackCorsMiddleware.cs",
+    "line": 14
+  }
+}
