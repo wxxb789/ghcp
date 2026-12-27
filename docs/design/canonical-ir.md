@@ -146,7 +146,7 @@ string escaping. Already-validated raw slices like function schemas need no pars
 | Field | Type / notes |
 |---|---|
 | `RequestedModel` | string as sent; `ResolvedModel` set by `ModelResolver` |
-| `ModelResolver` | exact catalog id, else dash/dot normalized, else `ClaudeFamilyTable` prefix -> family default (Messages scope in 0006; all generative scopes after 0011); `ModelResolutionResult.Reason` is `Exact`, `Normalized` or `Family` |
+| `ModelResolver` | exact catalog id, else dash/dot normalized, else `ClaudeFamilyTable` prefix -> family default (Messages scope in 0006; all generative scopes after 0011a); `ModelResolutionResult.Reason` is `Exact`, `Normalized` or `Family` |
 | `Instructions` | `ConversationPart[]` (system / developer; Responses `instructions`) with `CacheHint?` |
 | `Turns` | `ConversationTurn[]`: `Role` (User, Assistant, Tool), `Parts` |
 | `ConversationPart` (closed union) | `Text{JsonText, Citations?}`, `Image{url or base64 + media type, detail}`, `Document{SourceType, Title?, Text?, Url?, FileId?, Data?, MediaType?}`, `SearchResult{source,title,content}`, `ToolCall{CallId, Name, ArgumentsJson, Kind: Function/Custom/Builtin}`, `ToolResult{CallId, Parts, IsError}`, `Reasoning{SummaryText?, Carrier?}`, `Refusal{JsonText}`, `ToolAddition/ToolRemoval/ToolReference{Name}`; any part may carry `CacheHint` |
@@ -571,7 +571,7 @@ before that, they surface through the decision/outcome object returned to the ca
   selected wire: Messages candidates whose `WireSelector` wire differs from the source selection
   are rejected (`cross-wire-pending`), so a native Messages source falls back only to native
   Messages and a 0007a translated Messages source (`CopilotChat`) only to another `CopilotChat`
-  target; Goal 0011 adds cross-wire fallback. The fallback gets one dispatch, no new retry
+  target; Goal 0011c adds cross-wire fallback. The fallback gets one dispatch, no new retry
   allowance and the same upstream deadline. A successful fallback discloses the served model in
   JSON and SSE.
 
@@ -820,7 +820,7 @@ Request ops, unconditional (Goal 0008), in execution order:
 11. `RemoveAtPath stream` when it is `null` (M365 rejects null).
 12. Reasoning-effort clamp to the advertised set (`responses.reasoning_effort_lowered`).
 
-Request ops, configurable (Goal 0011): compaction slicing
+Request ops, configurable (Goal 0011b): compaction slicing
 (`RemoveArrayElementsWhere responses_before_latest_compaction`, enabled by
 `responsesApiAutoCompactInput`), context management injection, configured parameter filters. They
 run in ghc-proxy's order: compaction -> phase -> context management -> parameter filters -> output
