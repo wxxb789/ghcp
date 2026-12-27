@@ -38,5 +38,7 @@ public sealed record CopilotResponsesTranslatedFacts
 
     public bool Vision { get; init; }
 
+    public bool VisionAfterCompaction { get; init; }
+
     public SubagentMarkerPayload? Marker { get; init; }
 }

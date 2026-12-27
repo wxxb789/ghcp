@@ -267,32 +267,60 @@ public sealed class RequestPolicyParityTests
     public async Task CompactionDropsInputBeforeLatestCompactionUpstream(CancellationToken ct)
     {
         string capture = HostFixture.NewTempDirectory("ghcp-0011b-compaction");
+        string translatedCapture = HostFixture.NewTempDirectory("ghcp-0011b-compaction-translated");
         try
         {
-            await using TestApp app = await HostFixture.StartAsync(
+            await using (TestApp app = await HostFixture.StartAsync(
                 captureDirectory: capture,
-                responsesApiAutoCompactInput: true);
-            const string body = """
-                {"model":"gpt-4.1","store":false,"input":[
-                  {"type":"message","role":"user","content":"pre"},
-                  {"type":"compaction","id":"c1","encrypted_content":"cipher"},
-                  {"type":"message","role":"user","content":"post"}
-                ]}
-                """;
-            (int status, string response) = await PostAsync(app, "/responses", body, ct);
+                responsesApiAutoCompactInput: true))
+            {
+                const string body = """
+                    {"model":"gpt-4.1","store":false,"input":[
+                      {"type":"message","role":"user","content":"pre"},
+                      {"type":"compaction","id":"c1","encrypted_content":"cipher"},
+                      {"type":"message","role":"user","content":"post"}
+                    ]}
+                    """;
+                (int status, string response) = await PostAsync(app, "/responses", body, ct);
 
-            await Assert.That(status).IsEqualTo(200).Because(response);
-            string captured = CapturedBodies(capture, MockEndpointMap.ResponsesPath).Single();
-            using JsonDocument document = JsonDocument.Parse(captured);
-            JsonElement input = document.RootElement.GetProperty("input");
-            await Assert.That(input.GetArrayLength()).IsEqualTo(2);
-            await Assert.That(input[0].GetProperty("type").GetString()).IsEqualTo("compaction");
-            await Assert.That(input[1].GetProperty("content").GetString()).IsEqualTo("post");
-            await Assert.That(captured).DoesNotContain("\"pre\"");
+                await Assert.That(status).IsEqualTo(200).Because(response);
+                string captured = CapturedBodies(capture, MockEndpointMap.ResponsesPath).Single();
+                using JsonDocument document = JsonDocument.Parse(captured);
+                JsonElement input = document.RootElement.GetProperty("input");
+                await Assert.That(input.GetArrayLength()).IsEqualTo(2);
+                await Assert.That(input[0].GetProperty("type").GetString()).IsEqualTo("compaction");
+                await Assert.That(input[1].GetProperty("content").GetString()).IsEqualTo("post");
+                await Assert.That(captured).DoesNotContain("\"pre\"");
+            }
+
+            await using (TestApp translated = await HostFixture.StartAsync(
+                captureDirectory: translatedCapture,
+                responsesApiAutoCompactInput: true))
+            {
+                const string translatedBody = """
+                    {"model":"mock-responses-only","max_tokens":16,"messages":[
+                      {"role":"user","content":"pre"},
+                      {"role":"assistant","content":[
+                        {"type":"thinking","thinking":"x","signature":"cm1#cipher@c1"},
+                        {"type":"text","text":"post"}]},
+                      {"role":"user","content":"after"}
+                    ]}
+                    """;
+                (int status, string response) = await PostAsync(translated, "/v1/messages", translatedBody, ct);
+
+                await Assert.That(status).IsEqualTo(200).Because(response);
+                string captured = CapturedBodies(translatedCapture, MockEndpointMap.ResponsesPath).Single();
+                using JsonDocument document = JsonDocument.Parse(captured);
+                JsonElement input = document.RootElement.GetProperty("input");
+                await Assert.That(input.GetArrayLength()).IsEqualTo(3).Because(captured);
+                await Assert.That(input[0].GetProperty("type").GetString()).IsEqualTo("compaction");
+                await Assert.That(captured).DoesNotContain("\"pre\"");
+            }
         }
         finally
         {
             ResponsesParitySupport.DeleteDirectory(capture);
+            ResponsesParitySupport.DeleteDirectory(translatedCapture);
         }
     }
 

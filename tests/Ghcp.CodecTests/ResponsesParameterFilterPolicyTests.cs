@@ -18,7 +18,7 @@ public sealed class ResponsesParameterFilterPolicyTests
         bool inputTokens = fixtureCase.TryGetProperty("inputTokens", out JsonElement tokens)
             && tokens.GetBoolean();
         (_, CopilotResponsesPatchPlan plan, string rewritten) = inputTokens
-            ? await RequestPolicyFixture.PlanInputTokensAsync(body, policies, ct)
+            ? await RequestPolicyFixture.PlanInputTokensAsync(body, ct)
             : await RequestPolicyFixture.PlanPassthroughAsync(
                 body,
                 body.GetProperty("model").GetString()!,
@@ -62,6 +62,8 @@ public sealed class ResponsesParameterFilterPolicyTests
     public async Task OnlyPresentKeysRemovedAndCounted(CancellationToken ct)
     {
         await AssertPassthroughCaseAsync("only-present-keys", ct);
+        await AssertPassthroughCaseAsync("literal-root-names", ct);
+        await AssertPassthroughCaseAsync("post-op-root-presence", ct);
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
@@ -120,6 +122,12 @@ public sealed class ResponsesParameterFilterPolicyTests
         await Assert.That(injected).IsGreaterThanOrEqualTo(0);
         await Assert.That(filter).IsGreaterThan(injected);
         await Assert.That(floor).IsGreaterThan(filter);
+        await AssertPassthroughCaseAsync("reasoning-resurrection", ct);
+        (CopilotResponsesPatchPlan resumed, _) = await RunPassthroughAsync("reasoning-resurrection", ct);
+        await Assert.That(resumed.RequestOps.Any(static op =>
+            op.Kind == JsonRewriteOpKind.SetAtPath && op.Path.Text == "reasoning.effort")).IsFalse();
+        await Assert.That(resumed.RequestOps.Any(static op =>
+            op.Kind == JsonRewriteOpKind.ClampNumber && op.Path.Text == "max_output_tokens")).IsFalse();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

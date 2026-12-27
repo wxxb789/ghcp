@@ -56,6 +56,8 @@ public sealed class OpenAiResponsesRequestFacts
 
     public bool Vision { get; init; }
 
+    public bool VisionAfterCompaction { get; init; }
+
     public int PhaseCount { get; init; }
 
     public int PhaseCountAfterCompaction { get; init; }
@@ -63,8 +65,6 @@ public sealed class OpenAiResponsesRequestFacts
     public int CompactionRemovedCount { get; init; }
 
     public IReadOnlySet<string> RootKeys { get; init; } = EmptyKeys;
-
-    public bool ContextManagementPresent { get; init; }
 
     public bool TemperaturePresent { get; init; }
 

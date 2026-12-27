@@ -170,10 +170,8 @@ internal static class RequestPolicyFixture
         CopilotResponsesPatchPlan Plan,
         string Rewritten)> PlanInputTokensAsync(
         JsonElement body,
-        RequestPolicyOptions policies,
         CancellationToken ct)
     {
-        _ = policies;
         byte[] bytes = Encoding.UTF8.GetBytes(body.GetRawText());
         OpenAiResponsesValidationResult validation = OpenAiResponsesRequestValidator.Validate(
             bytes,

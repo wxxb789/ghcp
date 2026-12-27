@@ -25,6 +25,9 @@ public sealed class GhcpRuntimeOptions
 
     public const int DefaultIdleTimeoutSeconds = 120;
 
+    private static readonly IReadOnlyDictionary<string, string> EmptyEfforts =
+        new Dictionary<string, string>(StringComparer.Ordinal);
+
     public string Host { get; init; } = DefaultHost;
 
     public int Port { get; init; } = DefaultPort;
@@ -87,9 +90,6 @@ public sealed class GhcpRuntimeOptions
         Array.Empty<ResponsesApiParameterFilter>();
 
     public bool ResponsesApiParameterFiltersReplaceDefault { get; init; }
-
-    private static readonly IReadOnlyDictionary<string, string> EmptyEfforts =
-        new Dictionary<string, string>(StringComparer.Ordinal);
 
     public long UpstreamQueueConcurrency { get; init; } = DefaultUpstreamQueueConcurrency;
 

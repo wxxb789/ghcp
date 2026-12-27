@@ -8,4 +8,5 @@ public sealed record CopilotResponsesTranslatedScanResult(
     IReadOnlySet<string> RootKeys,
     RequestFacts CompactionFacts,
     int CompactionRemovedCount,
-    int PhaseCountAfterCompaction);
+    int PhaseCountAfterCompaction,
+    bool VisionAfterCompaction);

@@ -12,7 +12,7 @@
         "model": "gpt-4.1",
         "store": false,
         "input": [
-          { "type": "message", "role": "user", "content": "pre" },
+          { "type": "message", "role": "user", "content": "pre", "phase": "commentary" },
           { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
           { "type": "message", "role": "user", "content": "post" }
         ]
@@ -23,7 +23,7 @@
           { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
           { "type": "message", "role": "user", "content": "post" }
         ],
-        "effects": []
+        "effects": ["responses.phase_filtered:1"]
       }
     },
     "drops-before-latest": {
@@ -145,7 +145,15 @@
         "model": "gpt-4.1",
         "store": false,
         "input": [
-          { "type": "message", "role": "user", "content": "pre", "phase": "commentary" },
+          {
+            "type": "message",
+            "role": "user",
+            "content": [
+              { "type": "input_text", "text": "pre" },
+              { "type": "input_image", "image_url": "data:image/png;base64,aGk=" }
+            ],
+            "phase": "commentary"
+          },
           { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
           { "type": "message", "role": "user", "content": "post", "phase": "final_answer" }
         ]

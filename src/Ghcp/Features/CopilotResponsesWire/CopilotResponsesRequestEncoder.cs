@@ -111,7 +111,7 @@ public static partial class CopilotResponsesRequestEncoder
             writer.WriteEndObject();
         }
 
-        CopilotResponsesTranslatedFacts facts = BuildFacts(output.WrittenMemory, scan, request);
+        CopilotResponsesTranslatedFacts facts = BuildFacts(output.WrittenMemory, scan, request, policies);
         return new CopilotResponsesEncodedRequest(output.WrittenMemory, effects, facts);
     }
 

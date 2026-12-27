@@ -44,6 +44,27 @@ public sealed class ResponsesCompactionTests
     {
         (CopilotResponsesPatchPlan plan, _) = await AssertCaseAsync("disabled-leaves-input", ct);
         await Assert.That(HasCompactionOp(plan)).IsFalse();
+        JsonElement messagesBody = JsonElement.Parse(
+            """
+            {"model":"gpt-4.1","max_tokens":16,"messages":[
+              {"role":"user","content":"pre"},
+              {"role":"assistant","content":[
+                {"type":"text","text":"post"},
+                {"type":"thinking","thinking":"x","signature":"cm1#cipher@c1"}]}
+            ]}
+            """);
+        JsonElement root = RequestPolicyFixture.Read("compaction.cases.json");
+        (_, CopilotResponsesPatchPlan translatedPlan, string translated) =
+            await RequestPolicyFixture.PlanTranslatedAsync(
+                messagesBody,
+                "gpt-4.1",
+                root.GetProperty("catalog"),
+                RequestPolicyOptions.Default,
+                ct);
+        await Assert.That(translatedPlan.Effects.SequenceEqual(["responses.phase_filtered:1"]))
+            .IsTrue()
+            .Because($"[{string.Join(", ", translatedPlan.Effects)}]");
+        await Assert.That(translated.Contains("\"phase\"", StringComparison.Ordinal)).IsFalse();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
@@ -97,7 +118,29 @@ public sealed class ResponsesCompactionTests
     [Test, Timeout(10_000)]
     public async Task EffectCountAndPhaseEffectCountSurvivorsOnly(CancellationToken ct)
     {
-        await AssertCaseAsync("effect-count-and-phase-survivors", ct);
+        (CopilotResponsesPatchPlan plan, _) = await AssertCaseAsync("effect-count-and-phase-survivors", ct);
+        await Assert.That(plan.Headers.ContainsKey("copilot-vision-request")).IsFalse()
+            .Because("a pre-compaction image must not set the vision header");
+        JsonElement messagesBody = JsonElement.Parse(
+            """
+            {"model":"gpt-4.1","max_tokens":16,"messages":[
+              {"role":"user","content":[
+                {"type":"image","source":{"type":"base64","media_type":"image/png","data":"aGk="}}]},
+              {"role":"assistant","content":[
+                {"type":"thinking","thinking":"x","signature":"cm1#cipher@c1"},
+                {"type":"text","text":"post"}]}
+            ]}
+            """);
+        JsonElement root = RequestPolicyFixture.Read("compaction.cases.json");
+        (_, CopilotResponsesPatchPlan translatedPlan, _) =
+            await RequestPolicyFixture.PlanTranslatedAsync(
+                messagesBody,
+                "gpt-4.1",
+                root.GetProperty("catalog"),
+                new RequestPolicyOptions { ResponsesApiAutoCompactInput = true },
+                ct);
+        await Assert.That(translatedPlan.Headers.ContainsKey("copilot-vision-request")).IsFalse()
+            .Because("a pre-compaction translated image must not set the vision header");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 }

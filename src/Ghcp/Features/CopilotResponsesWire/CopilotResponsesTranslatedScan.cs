@@ -25,6 +25,7 @@ public static class CopilotResponsesTranslatedScan
         var compactionFacts = new RequestFacts();
         int compactionRemoved = 0;
         int phaseCountAfterCompaction = 0;
+        bool visionAfterCompaction = false;
         JsonRewriteNode? input = root.FindProperty("input");
         if (input is { Kind: JsonRewriteNodeKind.Array })
         {
@@ -52,6 +53,11 @@ public static class CopilotResponsesTranslatedScan
             for (int index = keepFrom; index < items.Count; index++)
             {
                 JsonRewriteNode item = items[index];
+                if (!visionAfterCompaction && ContainsVision(item))
+                {
+                    visionAfterCompaction = true;
+                }
+
                 if (item.Kind != JsonRewriteNodeKind.ObjectValue || item.FindProperty("phase") is null)
                 {
                     continue;
@@ -70,7 +76,29 @@ public static class CopilotResponsesTranslatedScan
             rootKeys,
             compactionFacts,
             compactionRemoved,
-            phaseCountAfterCompaction);
+            phaseCountAfterCompaction,
+            visionAfterCompaction);
+    }
+
+    private static bool ContainsVision(JsonRewriteNode node)
+    {
+        if (node.Kind == JsonRewriteNodeKind.Array)
+        {
+            return node.Elements!.Any(ContainsVision);
+        }
+
+        if (node.Kind != JsonRewriteNodeKind.ObjectValue)
+        {
+            return false;
+        }
+
+        if (GetString(node, "type") == "input_image")
+        {
+            return true;
+        }
+
+        return node.FindProperty("content") is { Kind: JsonRewriteNodeKind.Array } content
+            && content.Elements!.Any(ContainsVision);
     }
 
     private static string? GetString(JsonRewriteNode node, string property) =>

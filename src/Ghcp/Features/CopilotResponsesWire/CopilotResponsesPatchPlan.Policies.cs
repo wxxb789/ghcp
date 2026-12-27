@@ -1,4 +1,5 @@
 using Ghcp.Features.ModelResolution;
+using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Wire;
 
@@ -29,8 +30,8 @@ public sealed partial class CopilotResponsesPatchPlan
         string resolvedModelId,
         IReadOnlySet<string> rootKeys)
     {
-        if (policies.ResponsesApiAutoContextManagement && ResponsesContextManagement.TryInject(
-                enabled: true,
+        if (ResponsesContextManagement.TryInject(
+                policies.ResponsesApiAutoContextManagement,
                 policies.ResponsesApiContextManagementModels,
                 resolvedModelId,
                 profile.MaxPromptTokens,
@@ -45,7 +46,34 @@ public sealed partial class CopilotResponsesPatchPlan
         return false;
     }
 
-    private static void AddParameterFilterOps(
+    private static HashSet<string> EffectiveRootKeys(OpenAiResponsesRequestFacts facts, bool modelChanged)
+    {
+        var rootKeys = new HashSet<string>(facts.RootKeys, StringComparer.Ordinal);
+        if (facts.PromptCacheRetentionPresent)
+        {
+            rootKeys.Remove("prompt_cache_retention");
+        }
+
+        if (facts.PromptPropertyPresent)
+        {
+            rootKeys.Remove("prompt");
+        }
+
+        if (facts.InstructionsEmptied)
+        {
+            rootKeys.Remove("instructions");
+        }
+
+        if (modelChanged)
+        {
+            rootKeys.Add("model");
+        }
+
+        rootKeys.Add("store");
+        return rootKeys;
+    }
+
+    private static HashSet<string> AddParameterFilterOps(
         List<JsonRewriteOp> ops,
         Action<string> addEffect,
         RequestPolicyOptions policies,
@@ -62,21 +90,23 @@ public sealed partial class CopilotResponsesPatchPlan
             policies.ResponsesApiParameterFilters,
             replaceDefault);
 
-        int removed = 0;
+        var removed = new HashSet<string>(StringComparer.Ordinal);
         foreach (string parameter in parameters)
         {
             if (rootKeys.Contains(parameter)
                 || (contextManagementInjected
                     && string.Equals(parameter, "context_management", StringComparison.Ordinal)))
             {
-                ops.Add(JsonRewriteOp.RemoveAtPath(parameter));
-                removed++;
+                ops.Add(JsonRewriteOp.RemoveRootProperty(parameter));
+                removed.Add(parameter);
             }
         }
 
-        if (removed > 0)
+        if (removed.Count > 0)
         {
-            addEffect($"responses.parameter_filter:{removed}");
+            addEffect($"responses.parameter_filter:{removed.Count}");
         }
+
+        return removed;
     }
 }

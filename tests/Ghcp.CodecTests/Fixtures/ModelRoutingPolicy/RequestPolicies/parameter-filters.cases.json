@@ -199,7 +199,7 @@
     "translated-root-keys": {
       "messagesBody": {
         "model": "responses-reasoner",
-        "max_tokens": 32,
+        "max_tokens": 8,
         "messages": [{ "role": "user", "content": "hi" }]
       },
       "model": "responses-reasoner",
@@ -211,6 +211,71 @@
       "expected": {
         "absent": ["temperature", "top_p", "max_output_tokens"],
         "effects": ["responses.parameter_filter:3"]
+      }
+    },
+    "reasoning-resurrection": {
+      "body": {
+        "model": "reasoner",
+        "store": false,
+        "input": "hi",
+        "reasoning": { "effort": "max" },
+        "max_output_tokens": 8,
+        "stream": null
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["reasoner"], "params": ["reasoning", "max_output_tokens", "stream"] }
+        ]
+      },
+      "expected": {
+        "body": { "model": "reasoner", "store": false, "input": "hi" },
+        "effects": ["responses.parameter_filter:3"]
+      }
+    },
+    "literal-root-names": {
+      "body": {
+        "model": "plain",
+        "store": false,
+        "input": "hi",
+        "foo.bar": "top",
+        "x[bad": "bracket",
+        "a[b]": "mixed",
+        "foo": { "bar": "nested" }
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["plain"], "params": ["foo.bar", "x[bad", "a[b]"] }
+        ]
+      },
+      "expected": {
+        "body": {
+          "model": "plain",
+          "store": false,
+          "input": "hi",
+          "foo": { "bar": "nested" }
+        },
+        "effects": ["responses.parameter_filter:3"]
+      }
+    },
+    "post-op-root-presence": {
+      "body": {
+        "model": "plain",
+        "input": "hi",
+        "prompt_cache_retention": "24h",
+        "prompt": null
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["plain"], "params": ["store", "prompt_cache_retention", "prompt"] }
+        ]
+      },
+      "expected": {
+        "body": { "model": "plain", "input": "hi" },
+        "effects": [
+          "lossy_field_ignored:prompt_cache_retention",
+          "responses.store_disabled",
+          "responses.parameter_filter:1"
+        ]
       }
     },
     "build-input-tokens": {

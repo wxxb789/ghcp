@@ -59,6 +59,10 @@ after the 0011a capture step.
 Head filtered runs on this branch (Windows x64) passed with `failed = 0`: Codec rows 9, 6, 8, 9,
 11, 10, 1, 1, 3, 3 (sum 61) and Host parity 12.
 
+Goal 0011a's `tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/Routing/config.cases.json` and its
+probe manifests were refreshed from pending to applied because 0011b applies the seven keys;
+re-running 0011a's `parse-routing-tables.ts` and `claim-fixtures.ts` reproduces them byte-identically.
+
 ## Base-red must-fail
 
 On base `984df9ab`, each new-class filter exits 8 with a zero-test TRX (`Counters/@total = 0`):

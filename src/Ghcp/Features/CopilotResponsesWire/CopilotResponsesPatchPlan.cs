@@ -134,43 +134,51 @@ public sealed partial class CopilotResponsesPatchPlan
 
         // Op 8: phase strip on input messages (no type or type:message).
         ops.Add(JsonRewriteOp.RemoveAtPath("input[*].phase", JsonPatchPredicate.ResponsesMessagePhase));
-        if (facts.PhaseCountAfterCompaction > 0)
+        int phaseCount = policies.ResponsesApiAutoCompactInput
+            ? facts.PhaseCountAfterCompaction
+            : facts.PhaseCount;
+        if (phaseCount > 0)
         {
-            AddEffect($"responses.phase_filtered:{facts.PhaseCountAfterCompaction}");
+            AddEffect($"responses.phase_filtered:{phaseCount}");
         }
 
         // Op 8b: context management injection, then op 9: default + configured parameter filters.
+        HashSet<string> effectiveRootKeys = EffectiveRootKeys(facts, resolution.Changed);
         bool contextManagementInjected = AddContextManagementOps(
             ops,
             AddEffect,
             policies,
             profile,
             resolution.ResolvedModel,
-            facts.RootKeys);
-        AddParameterFilterOps(
+            effectiveRootKeys);
+        HashSet<string> parameterFilters = AddParameterFilterOps(
             ops,
             AddEffect,
             policies,
             profile,
             resolution.ResolvedModel,
-            facts.RootKeys,
+            effectiveRootKeys,
             contextManagementInjected);
 
         // Op 10: max_output_tokens floor.
-        ops.Add(ClampOutputTokens);
-        if (facts.MaxOutputTokens is { } requestedTokens && requestedTokens < 16)
+        if (!parameterFilters.Contains("max_output_tokens"))
         {
-            AddEffect("responses.output_tokens_raised");
+            ops.Add(ClampOutputTokens);
+            if (facts.MaxOutputTokens is { } requestedTokens && requestedTokens < 16)
+            {
+                AddEffect("responses.output_tokens_raised");
+            }
         }
 
         // Op 11: stream:null removal (M365 rejects null).
-        if (facts.StreamNull)
+        if (facts.StreamNull && !parameterFilters.Contains("stream"))
         {
             ops.Add(JsonRewriteOp.RemoveAtPath("stream"));
         }
 
         // Op 12: reasoning.effort clamp to the advertised list.
-        if (facts.ReasoningEffort is { } effort
+        if (!parameterFilters.Contains("reasoning")
+            && facts.ReasoningEffort is { } effort
             && ClampEffort(effort, profile, out string? clamped))
         {
             ops.Add(JsonRewriteOp.SetAtPath("reasoning.effort", JsonRewriteValue.Text(clamped!)));
@@ -178,10 +186,11 @@ public sealed partial class CopilotResponsesPatchPlan
         }
 
         CopilotRequestContext normalizedContext = SubagentMarker.Apply(clientContext, facts.Marker);
+        bool hasVision = policies.ResponsesApiAutoCompactInput ? facts.VisionAfterCompaction : facts.Vision;
         Dictionary<string, string> headers = InitiatorResolution.BuildResponsesHeaders(
             normalizedContext,
             facts.HasAgentInitiator,
-            facts.Vision);
+            hasVision);
         return new CopilotResponsesPatchPlan(ops, headers, effects);
     }
 
@@ -249,9 +258,12 @@ public sealed partial class CopilotResponsesPatchPlan
 
         // Op 8: phase strip on input messages (no type or type:message).
         ops.Add(JsonRewriteOp.RemoveAtPath("input[*].phase", JsonPatchPredicate.ResponsesMessagePhase));
-        if (facts.PhaseCountAfterCompaction > 0)
+        int phaseCount = policies.ResponsesApiAutoCompactInput
+            ? facts.PhaseCountAfterCompaction
+            : facts.PhaseCount;
+        if (phaseCount > 0)
         {
-            AddEffect($"responses.phase_filtered:{facts.PhaseCountAfterCompaction}");
+            AddEffect($"responses.phase_filtered:{phaseCount}");
         }
 
         bool contextManagementInjected = AddContextManagementOps(
@@ -261,7 +273,7 @@ public sealed partial class CopilotResponsesPatchPlan
             profile,
             facts.Model,
             facts.RootKeys);
-        AddParameterFilterOps(
+        HashSet<string> parameterFilters = AddParameterFilterOps(
             ops,
             AddEffect,
             policies,
@@ -271,23 +283,27 @@ public sealed partial class CopilotResponsesPatchPlan
             contextManagementInjected);
 
         // Op 10: max_output_tokens floor.
-        ops.Add(ClampOutputTokens);
-        if (facts.MaxOutputTokens is { } requestedTokens && requestedTokens < 16)
+        if (!parameterFilters.Contains("max_output_tokens"))
         {
-            AddEffect("responses.output_tokens_raised");
+            ops.Add(ClampOutputTokens);
+            if (facts.MaxOutputTokens is { } requestedTokens && requestedTokens < 16)
+            {
+                AddEffect("responses.output_tokens_raised");
+            }
         }
 
         // Op 11: stream:null removal (M365 rejects null).
-        if (facts.StreamNull)
+        if (facts.StreamNull && !parameterFilters.Contains("stream"))
         {
             ops.Add(JsonRewriteOp.RemoveAtPath("stream"));
         }
 
         CopilotRequestContext normalizedContext = SubagentMarker.Apply(clientContext, facts.Marker);
+        bool hasVision = policies.ResponsesApiAutoCompactInput ? facts.VisionAfterCompaction : facts.Vision;
         Dictionary<string, string> headers = InitiatorResolution.BuildResponsesHeaders(
             normalizedContext,
             facts.HasAgentInitiator,
-            facts.Vision);
+            hasVision);
         return new CopilotResponsesPatchPlan(ops, headers, effects, facts.CompactionFacts);
     }
 

@@ -7,7 +7,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/compaction.cases.json",
-      "sha256": "75d6b1dbc5b47d3f9281612c46e10dcbd1df377d4f739dd895fde3015f2249da"
+      "sha256": "dbe0d117f384b0ab2a258d3cafae6b846b6abb2a53c84a89e9a487c056b7aa7e"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/config.cases.json",
@@ -19,7 +19,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/parameter-filters.cases.json",
-      "sha256": "1206431455ecb22e699a37ad46e7e001e2533bb4c9fa6894debcce1d4d0e9165"
+      "sha256": "1e0378dd3ed8089b94f3e61d8257b5bb4f446f8b8e462318610247ed1c0f466e"
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ModelRoutingPolicy/RequestPolicies/reasoning-effort.cases.json",
