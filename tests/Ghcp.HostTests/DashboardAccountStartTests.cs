@@ -1,13 +1,16 @@
 using System.Net.Http.Headers;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
+using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.GitHubTokenStore;
 using Ghcp.MockUpstream;
 using Ghcp.Platform;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Ghcp.HostTests;
 
@@ -64,6 +67,43 @@ public sealed class DashboardAccountStartTests
         using HttpResponseMessage response = await SendAsync(app, HttpMethod.Get, "/models", host: host, ct: ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200).Because(host);
         return await response.Content.ReadAsStringAsync(ct);
+    }
+
+    private static async Task<AccountAuthenticationSession> WaitForSessionAsync(
+        RoutedHostApp app,
+        string id,
+        CancellationToken ct)
+    {
+        AccountAuthenticationOrchestrator orchestrator =
+            app.Services.GetRequiredService<AccountAuthenticationOrchestrator>();
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            AccountAuthenticationSession? session = orchestrator.GetAuthenticationSession(id);
+            if (session is null)
+            {
+                throw new InvalidOperationException("Authentication session was not found.");
+            }
+
+            if (!string.Equals(session.State, "pending", StringComparison.Ordinal))
+            {
+                return session;
+            }
+
+            await Task.Yield();
+        }
+    }
+
+    private static FieldInfo BearerDisposedField() =>
+        typeof(CopilotBearerSource).GetField("_disposed", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    private static async Task WaitUntilAsync(Func<bool> condition, CancellationToken ct)
+    {
+        while (!condition())
+        {
+            ct.ThrowIfCancellationRequested();
+            await Task.Yield();
+        }
     }
 
     private static HostTestFileStore CreateWrappedStore(string directory)
@@ -195,16 +235,18 @@ public sealed class DashboardAccountStartTests
         try
         {
             HostTestFileStore store = CreateWrappedStore(directory);
+            var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
             await using RoutedHostApp app = await RoutedHostApp.StartAsync(
                 Accounts(),
+                timeProvider: clock,
                 captureDirectory: directory,
                 ownerOnlyFileStore: store);
-            int cleanups = 0;
-            app.Registry.RegisterRefreshCleanup("b", () =>
-            {
-                cleanups++;
-                store.Events.Add("cleanup");
-            });
+            CopilotBearerSource bearerB = (CopilotBearerSource)app.Table.Runtimes["b"].Bearer;
+            FieldInfo disposed = BearerDisposedField();
+            int aInitial = app.Mock.Control.GetAccountPathCount("a", MockEndpointMap.TokenPath);
+            int bInitial = app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath);
+            await Assert.That(aInitial).IsEqualTo(1);
+            await Assert.That(bInitial).IsEqualTo(1);
             bool writeFailed = false;
             store.WriteFailure = path =>
             {
@@ -228,13 +270,28 @@ public sealed class DashboardAccountStartTests
                     .IsEqualTo("Could not remove the account.");
             }
 
-            await Assert.That(cleanups).IsEqualTo(0);
+            await Assert.That((bool)disposed.GetValue(bearerB)!).IsFalse();
             await Assert.That(app.Table.Runtimes.ContainsKey("b")).IsTrue();
             GitHubCredentialSnapshot? stillThere = await AccountMigrationStartFixture.ReadCredentialsAsync(directory, ct);
             await Assert.That(stillThere!.Accounts.ContainsKey("b")).IsTrue();
             await Assert.That(File.Exists(AccountMigrationStartFixture.JournalPath(directory))).IsFalse();
+            clock.Advance(TimeSpan.FromSeconds(1500));
+            await WaitUntilAsync(
+                () => app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath) > bInitial,
+                ct);
+            await WaitUntilAsync(
+                () => app.Mock.Control.GetAccountPathCount("a", MockEndpointMap.TokenPath) > aInitial,
+                ct);
 
             store.WriteFailure = null;
+            bool disposedAtJournalDelete = true;
+            store.OnDeleted = path =>
+            {
+                if (path == AccountMigrationStartFixture.JournalPath(directory))
+                {
+                    disposedAtJournalDelete = (bool)disposed.GetValue(bearerB)!;
+                }
+            };
             store.Events.Clear();
             using (HttpResponseMessage removed = await SendAsync(
                 app,
@@ -245,11 +302,18 @@ public sealed class DashboardAccountStartTests
                 await Assert.That((int)removed.StatusCode).IsEqualTo(200);
             }
 
-            await Assert.That(cleanups).IsEqualTo(1);
+            await Assert.That(disposedAtJournalDelete).IsFalse();
+            await Assert.That((bool)disposed.GetValue(bearerB)!).IsTrue();
             int journalIndex = store.Events.IndexOf("deleted:account-management-transaction.json");
-            int cleanupIndex = store.Events.IndexOf("cleanup");
             await Assert.That(journalIndex).IsGreaterThanOrEqualTo(0);
-            await Assert.That(cleanupIndex).IsGreaterThan(journalIndex);
+            int aBefore = app.Mock.Control.GetAccountPathCount("a", MockEndpointMap.TokenPath);
+            int bAfterDelete = app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath);
+            clock.Advance(TimeSpan.FromSeconds(1500));
+            await WaitUntilAsync(
+                () => app.Mock.Control.GetAccountPathCount("a", MockEndpointMap.TokenPath) > aBefore,
+                ct);
+            await Assert.That(app.Mock.Control.GetAccountPathCount("b", MockEndpointMap.TokenPath))
+                .IsEqualTo(bAfterDelete);
         }
         finally
         {
@@ -279,9 +343,7 @@ public sealed class DashboardAccountStartTests
         await Assert.That((int)accepted.StatusCode).IsEqualTo(202);
         using JsonDocument document = JsonDocument.Parse(await accepted.Content.ReadAsByteArrayAsync(ct));
         string id = document.RootElement.GetProperty("authentication").GetProperty("id").GetString()!;
-        AccountAuthenticationSession settled = await app.Services
-            .GetRequiredService<AccountAuthenticationOrchestrator>()
-            .WaitForAuthenticationAsync(id, ct);
+        AccountAuthenticationSession settled = await WaitForSessionAsync(app, id, ct);
         await Assert.That(settled.State).IsEqualTo("succeeded");
         string body = await ModelsBodyAsync(app, "work.localhost", ct);
         await Assert.That(body.Contains("\"model-work\"", StringComparison.Ordinal)).IsTrue();
@@ -354,8 +416,9 @@ public sealed class DashboardAccountStartTests
         bool disposed = false;
         try
         {
-            int cleanups = 0;
-            app.Registry.RegisterRefreshCleanup("a", () => cleanups++);
+            CopilotBearerSource bearerA = (CopilotBearerSource)app.Table.Runtimes["a"].Bearer;
+            FieldInfo disposedField = BearerDisposedField();
+            await Assert.That((bool)disposedField.GetValue(bearerA)!).IsFalse();
             using HttpResponseMessage accepted = await SendAsync(
                 app,
                 HttpMethod.Post,
@@ -370,7 +433,7 @@ public sealed class DashboardAccountStartTests
             await Assert.That(orchestrator.GetAuthenticationSession(id)!.State).IsEqualTo("pending");
             await app.DisposeAsync();
             disposed = true;
-            await Assert.That(cleanups).IsEqualTo(1);
+            await Assert.That((bool)disposedField.GetValue(bearerA)!).IsTrue();
             await Assert.That(orchestrator.GetAuthenticationSession(id)!.State).IsEqualTo("failed");
             AccountManagementException? rejected = null;
             try

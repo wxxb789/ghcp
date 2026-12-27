@@ -109,9 +109,27 @@ public sealed partial class DashboardAccountApiTests
     private static async Task<AccountAuthenticationSession> WaitForSessionAsync(
         RoutedHostApp app,
         string id,
-        CancellationToken ct) =>
-        await app.Services.GetRequiredService<AccountAuthenticationOrchestrator>()
-            .WaitForAuthenticationAsync(id, ct);
+        CancellationToken ct)
+    {
+        AccountAuthenticationOrchestrator orchestrator =
+            app.Services.GetRequiredService<AccountAuthenticationOrchestrator>();
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            AccountAuthenticationSession? session = orchestrator.GetAuthenticationSession(id);
+            if (session is null)
+            {
+                throw new InvalidOperationException("Authentication session was not found.");
+            }
+
+            if (!string.Equals(session.State, "pending", StringComparison.Ordinal))
+            {
+                return session;
+            }
+
+            await Task.Yield();
+        }
+    }
 
     private static HostTestFileStore CreateWrappedStore(string directory)
     {

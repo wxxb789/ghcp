@@ -11,22 +11,21 @@ public sealed partial class AccountRegistry
         string githubToken,
         AccountRoutingUpdate update,
         CompiledAccountRouting nextRouting,
-        Dictionary<string, AccountRuntime> nextRuntimes,
-        CancellationToken cancellationToken)
+        Dictionary<string, AccountRuntime> nextRuntimes)
     {
         GhcpConfigFile previousConfig = _configStore.Current;
-        await _transaction.BeginAsync(_paths, cancellationToken);
+        await BeginDashboardTransactionAsync(AddFailureMessage);
         bool runtimeApplied = false;
         try
         {
-            await _tokenStore.WriteNewAccountAsync(_paths.CredentialsPath, accountName, githubToken, gheDomain, _warn, cancellationToken);
-            await WriteAccountRoutingAsync(update, GithubAccountNames(nextRuntimes), cancellationToken);
+            await _tokenStore.WriteNewAccountAsync(_paths.CredentialsPath, accountName, githubToken, gheDomain, _warn, CancellationToken.None);
+            await WriteAccountRoutingAsync(update);
             applyRuntime();
-            await _transaction.CommitAsync(_paths, cancellationToken);
+            await _transaction.CommitAsync(_paths, CancellationToken.None);
         }
         catch (Exception error)
         {
-            await RollbackDashboardMutationAsync(previousConfig, runtimeApplied, cancellationToken);
+            await RollbackDashboardMutationAsync(previousConfig, runtimeApplied);
             throw WrapDashboardFailure(error, AddFailureMessage);
         }
 
@@ -41,11 +40,10 @@ public sealed partial class AccountRegistry
         string accountName,
         AccountRoutingUpdate update,
         CompiledAccountRouting nextRouting,
-        Dictionary<string, AccountRuntime> nextRuntimes,
-        CancellationToken cancellationToken)
+        Dictionary<string, AccountRuntime> nextRuntimes)
     {
         GhcpConfigFile previousConfig = _configStore.Current;
-        await _transaction.BeginAsync(_paths, cancellationToken);
+        await BeginDashboardTransactionAsync(RemoveFailureMessage);
         bool runtimeApplied = false;
         try
         {
@@ -53,14 +51,14 @@ public sealed partial class AccountRegistry
                 _paths.CredentialsPath,
                 accountName,
                 _warn,
-                cancellationToken);
-            await WriteAccountRoutingAsync(update, GithubAccountNames(nextRuntimes), cancellationToken);
+                CancellationToken.None);
+            await WriteAccountRoutingAsync(update);
             applyRuntime();
-            await _transaction.CommitAsync(_paths, cancellationToken);
+            await _transaction.CommitAsync(_paths, CancellationToken.None);
         }
         catch (Exception error)
         {
-            await RollbackDashboardMutationAsync(previousConfig, runtimeApplied, cancellationToken);
+            await RollbackDashboardMutationAsync(previousConfig, runtimeApplied);
             throw WrapDashboardFailure(error, RemoveFailureMessage);
         }
 
@@ -74,21 +72,20 @@ public sealed partial class AccountRegistry
     private async Task PersistDefaultAsync(
         AccountRoutingUpdate update,
         CompiledAccountRouting nextRouting,
-        Dictionary<string, AccountRuntime> nextRuntimes,
-        CancellationToken cancellationToken)
+        Dictionary<string, AccountRuntime> nextRuntimes)
     {
         GhcpConfigFile previousConfig = _configStore.Current;
-        await _transaction.BeginAsync(_paths, cancellationToken);
+        await BeginDashboardTransactionAsync(DefaultFailureMessage);
         bool runtimeApplied = false;
         try
         {
-            await WriteAccountRoutingAsync(update, GithubAccountNames(nextRuntimes), cancellationToken);
+            await WriteAccountRoutingAsync(update);
             applyRuntime();
-            await _transaction.CommitAsync(_paths, cancellationToken);
+            await _transaction.CommitAsync(_paths, CancellationToken.None);
         }
         catch (Exception error)
         {
-            await RollbackDashboardMutationAsync(previousConfig, runtimeApplied, cancellationToken);
+            await RollbackDashboardMutationAsync(previousConfig, runtimeApplied);
             throw WrapDashboardFailure(error, DefaultFailureMessage);
         }
 
@@ -101,8 +98,7 @@ public sealed partial class AccountRegistry
 
     private async Task RollbackDashboardMutationAsync(
         GhcpConfigFile previousConfig,
-        bool runtimeApplied,
-        CancellationToken cancellationToken)
+        bool runtimeApplied)
     {
         if (runtimeApplied)
         {
@@ -111,12 +107,24 @@ public sealed partial class AccountRegistry
 
         try
         {
-            await _transaction.RollbackAsync(_paths, cancellationToken);
+            await _transaction.RollbackAsync(_paths, CancellationToken.None);
             _configStore.RestoreSnapshot(previousConfig);
         }
         catch (Exception rollbackError)
         {
             throw new AccountManagementException(RollbackFailureMessage, 500, rollbackError);
+        }
+    }
+
+    private async Task BeginDashboardTransactionAsync(string failureMessage)
+    {
+        try
+        {
+            await _transaction.BeginAsync(_paths, CancellationToken.None);
+        }
+        catch (Exception error)
+        {
+            throw WrapDashboardFailure(error, failureMessage);
         }
     }
 

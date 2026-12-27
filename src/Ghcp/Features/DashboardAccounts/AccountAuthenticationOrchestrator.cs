@@ -74,24 +74,6 @@ public sealed class AccountAuthenticationOrchestrator
         }
     }
 
-    public async Task<AccountAuthenticationSession> WaitForAuthenticationAsync(
-        string id,
-        CancellationToken cancellationToken = default)
-    {
-        Task<AccountAuthenticationSession> settled;
-        lock (_gate)
-        {
-            if (!_sessions.TryGetValue(id, out InternalSession? session))
-            {
-                throw new AccountManagementException(SessionNotFoundMessage, 404);
-            }
-
-            settled = session.Settled;
-        }
-
-        return await settled.WaitAsync(cancellationToken).ConfigureAwait(false);
-    }
-
     public Task StopAsync()
     {
         lock (_gate)

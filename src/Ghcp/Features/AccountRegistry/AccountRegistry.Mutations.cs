@@ -17,8 +17,6 @@ public sealed partial class AccountRegistry
     public const string RemoveDefaultOrOnlyMessage =
         "Choose another default target before removing this account.";
 
-    public bool IsStopped => _stopped;
-
     public void ThrowIfStopped()
     {
         if (_stopped)
@@ -56,17 +54,6 @@ public sealed partial class AccountRegistry
         foreach (Action cleanup in cleanups)
         {
             cleanup();
-        }
-    }
-
-    public void RegisterRefreshCleanup(string accountName, Action cleanup)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(accountName);
-        ArgumentNullException.ThrowIfNull(cleanup);
-        lock (_stateGate)
-        {
-            _knownAccountNames.Add(accountName);
-            _refreshCleanups[accountName] = cleanup;
         }
     }
 
@@ -173,16 +160,15 @@ public sealed partial class AccountRegistry
                 request.GitHubToken,
                 update,
                 nextRouting,
-                nextRuntimes,
-                cancellationToken);
+                nextRuntimes);
             lock (_stateGate)
             {
                 _routing = nextRouting;
                 _runtimes = nextRuntimes;
                 _knownAccountNames.Add(normalizedName);
-                if (refreshCleanup is not null)
+                if ((refreshCleanup ?? RefreshCleanupFor(runtime)) is { } cleanup)
                 {
-                    _refreshCleanups[normalizedName] = refreshCleanup;
+                    _refreshCleanups[normalizedName] = cleanup;
                 }
             }
 
@@ -240,8 +226,7 @@ public sealed partial class AccountRegistry
                 accountName,
                 update,
                 nextRouting,
-                nextRuntimes,
-                cancellationToken);
+                nextRuntimes);
             Action? cleanup;
             lock (_stateGate)
             {
@@ -272,6 +257,7 @@ public sealed partial class AccountRegistry
         {
             ThrowIfStopped();
             CompiledAccountRouting previousRouting;
+            Dictionary<string, AccountRuntime> currentRuntimes;
             lock (_stateGate)
             {
                 if (!_runtimes.ContainsKey(accountName))
@@ -290,6 +276,7 @@ public sealed partial class AccountRegistry
                 }
 
                 previousRouting = _routing;
+                currentRuntimes = new Dictionary<string, AccountRuntime>(_runtimes, StringComparer.Ordinal);
             }
 
             AccountRoutingConfig previousConfig = ToRoutingConfig(previousRouting);
@@ -299,9 +286,9 @@ public sealed partial class AccountRegistry
                 new Dictionary<string, string>(previousConfig.Hostnames, StringComparer.Ordinal));
             CompiledAccountRouting nextRouting = AccountRoutingCompiler.Compile(
                 nextConfig,
-                GithubAccountNames(_runtimes));
+                GithubAccountNames(currentRuntimes));
             var update = new AccountRoutingUpdate(nextConfig, previousConfig);
-            await PersistDefaultAsync(update, nextRouting, _runtimes, cancellationToken);
+            await PersistDefaultAsync(update, nextRouting, currentRuntimes);
             lock (_stateGate)
             {
                 _routing = nextRouting;
@@ -335,7 +322,7 @@ public sealed partial class AccountRegistry
                     400);
             }
 
-            await BootstrapRoutingAsync(hostname, table, cancellationToken);
+            await BootstrapRoutingAsync(hostname, table, CancellationToken.None);
             return GetRoutingSummary();
         });
     }

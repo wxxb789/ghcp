@@ -75,14 +75,14 @@ public sealed class DashboardAccessGuardFilter : IEndpointFilter
             path = path[..^1];
         }
 
-        if (!path.StartsWith("/dashboard/api/", StringComparison.Ordinal))
+        if (!path.StartsWith("/dashboard/api/", StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
 
-        bool requiresJsonBody = path is "/dashboard/api/accounts"
-            or "/dashboard/api/accounts/bootstrap"
-            or "/dashboard/api/accounts/default";
+        bool requiresJsonBody = string.Equals(path, "/dashboard/api/accounts", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(path, "/dashboard/api/accounts/bootstrap", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(path, "/dashboard/api/accounts/default", StringComparison.OrdinalIgnoreCase);
         bool headerPresent = request.Headers.TryGetValue("content-type", out StringValues contentTypeValues);
         if (!headerPresent)
         {

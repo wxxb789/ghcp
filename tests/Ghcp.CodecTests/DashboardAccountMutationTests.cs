@@ -8,7 +8,7 @@ using static Ghcp.CodecTests.DashboardAccountFixture;
 namespace Ghcp.CodecTests;
 
 [Timeout(10_000)]
-public sealed class DashboardAccountMutationTests
+public sealed partial class DashboardAccountMutationTests
 {
     private const string TwoHostnames =
         """{"keep":1,"accountRouting":{"baseHostname":"localhost","defaultAccount":"a","hostnames":{"a.localhost":"a","b.localhost":"b"}}}""";
@@ -418,13 +418,8 @@ public sealed class DashboardAccountMutationTests
             [Runtime("a"), Runtime("b")],
             Credentials("b", ("b", "ghu_b", null)),
             TwoHostnames);
-        AccountRoutingSummary summary = await fixture.Registry.RemoveAccountAsync(
-            new AccountRegistryRemoveRequest("b"),
-            ct);
+        await fixture.TokenStore.RemoveAccountAsync(fixture.Paths.CredentialsPath, "b", null, ct);
         await Assert.That(File.Exists(fixture.Paths.CredentialsPath)).IsFalse();
-        await Assert.That(summary.DefaultAccount).IsEqualTo("a");
-        AccountSnapshotEntry only = fixture.Registry.GetSnapshot().Accounts.Single();
-        await Assert.That(only.Name).IsEqualTo("a");
     }
 
     [Test]

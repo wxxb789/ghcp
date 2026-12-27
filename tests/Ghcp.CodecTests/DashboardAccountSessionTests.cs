@@ -63,7 +63,7 @@ public sealed class DashboardAccountSessionTests
             await Assert.That(propertyNames.SequenceEqual(["AccountName", "Authorization", "Hostname", "Id", "Message", "State"]))
                 .IsTrue();
             start.Completion.TrySetException(new OperationCanceledException());
-            await orchestrator.WaitForAuthenticationAsync(session.Id, ct);
+            await WaitForAuthenticationAsync(orchestrator, session.Id, ct);
         }
     }
 
@@ -82,7 +82,7 @@ public sealed class DashboardAccountSessionTests
                 "ghu_FAKE_work",
                 Runtime("work"),
                 () => stopped++));
-            AccountAuthenticationSession settled = await orchestrator.WaitForAuthenticationAsync(pending.Id, ct);
+            AccountAuthenticationSession settled = await WaitForAuthenticationAsync(orchestrator, pending.Id, ct);
             await Assert.That(settled.State).IsEqualTo("succeeded");
             await Assert.That(settled.Message).IsNull();
             await Assert.That(stopped).IsEqualTo(0);
@@ -107,7 +107,7 @@ public sealed class DashboardAccountSessionTests
                 new AccountAuthenticationRequest("work", "work.localhost"),
                 ct);
             first.Completion.TrySetException(new InvalidOperationException("auth failed"));
-            AccountAuthenticationSession failed = await orchestrator.WaitForAuthenticationAsync(pending.Id, ct);
+            AccountAuthenticationSession failed = await WaitForAuthenticationAsync(orchestrator, pending.Id, ct);
             await Assert.That(failed.State).IsEqualTo("failed");
             await Assert.That(failed.Message).IsEqualTo(DashboardAccountCases.Session("genericFailure"));
             PendingFlow second = flow.EnqueuePending();
@@ -116,7 +116,7 @@ public sealed class DashboardAccountSessionTests
                 ct);
             await Assert.That(retry.State).IsEqualTo("pending");
             second.Completion.TrySetException(new OperationCanceledException());
-            await orchestrator.WaitForAuthenticationAsync(retry.Id, ct);
+            await WaitForAuthenticationAsync(orchestrator, retry.Id, ct);
         }
     }
 
@@ -135,7 +135,7 @@ public sealed class DashboardAccountSessionTests
                 new AccountAuthenticationRequest("work", "work.localhost"),
                 ct);
             start.Completion.TrySetResult(new AuthenticatedAccount("ghu_FAKE_work", Runtime("work"), static () => { }));
-            AccountAuthenticationSession failed = await orchestrator.WaitForAuthenticationAsync(pending.Id, ct);
+            AccountAuthenticationSession failed = await WaitForAuthenticationAsync(orchestrator, pending.Id, ct);
             await Assert.That(failed.State).IsEqualTo("failed");
             await Assert.That(failed.Message).IsEqualTo(AccountRegistry.RoutingConflictMessage);
             await Assert.That((await File.ReadAllBytesAsync(fixture.Paths.CredentialsPath, ct)).SequenceEqual(credentialsBefore)).IsTrue();
@@ -166,7 +166,7 @@ public sealed class DashboardAccountSessionTests
                 new AccountAuthenticationRequest("work", "work.localhost"),
                 ct);
             start.Completion.TrySetResult(new AuthenticatedAccount("ghu_FAKE_work", Runtime("work"), () => stopped++));
-            AccountAuthenticationSession failed = await orchestrator.WaitForAuthenticationAsync(pending.Id, ct);
+            AccountAuthenticationSession failed = await WaitForAuthenticationAsync(orchestrator, pending.Id, ct);
             await Assert.That(failed.State).IsEqualTo("failed");
             await Assert.That(failed.Message).IsEqualTo("Account authentication failed.");
             await Assert.That(stopped).IsEqualTo(1);
@@ -253,7 +253,7 @@ public sealed class DashboardAccountSessionTests
                     ct);
                 ids.Add(pending.Id);
                 start.Completion.TrySetException(new InvalidOperationException("failed"));
-                await orchestrator.WaitForAuthenticationAsync(pending.Id, ct);
+                await WaitForAuthenticationAsync(orchestrator, pending.Id, ct);
             }
 
             PendingFlow next = flow.EnqueuePending();
@@ -264,7 +264,7 @@ public sealed class DashboardAccountSessionTests
             await Assert.That(orchestrator.GetAuthenticationSession(ids[0])).IsNull();
             await Assert.That(orchestrator.GetAuthenticationSession(ids[1])).IsNotNull();
             next.Completion.TrySetException(new OperationCanceledException());
-            await orchestrator.WaitForAuthenticationAsync(allowed.Id, ct);
+            await WaitForAuthenticationAsync(orchestrator, allowed.Id, ct);
             await orchestrator.StopAsync();
         }
     }
@@ -289,7 +289,7 @@ public sealed class DashboardAccountSessionTests
                 ct);
             await Assert.That(retry.State).IsEqualTo("pending");
             start.Completion.TrySetException(new OperationCanceledException());
-            await orchestrator.WaitForAuthenticationAsync(retry.Id, ct);
+            await WaitForAuthenticationAsync(orchestrator, retry.Id, ct);
         }
     }
 
@@ -323,6 +323,29 @@ public sealed class DashboardAccountSessionTests
             await Assert.That(rejected?.Message).IsEqualTo("Account management is shutting down.");
             await orchestrator.StopAsync();
             await Assert.That(cleanups).IsEqualTo(1);
+        }
+    }
+
+    private static async Task<AccountAuthenticationSession> WaitForAuthenticationAsync(
+        AccountAuthenticationOrchestrator orchestrator,
+        string id,
+        CancellationToken ct)
+    {
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            AccountAuthenticationSession? session = orchestrator.GetAuthenticationSession(id);
+            if (session is null)
+            {
+                throw new InvalidOperationException("Authentication session was not found.");
+            }
+
+            if (!string.Equals(session.State, "pending", StringComparison.Ordinal))
+            {
+                return session;
+            }
+
+            await Task.Yield();
         }
     }
 

@@ -72,14 +72,38 @@ public sealed partial class AccountRegistry
         _tokenStore = tokenStore;
         _warn = warn;
         _applyRuntime = applyRuntime;
-        _refreshCleanups = refreshCleanups is null
-            ? new Dictionary<string, Action>(StringComparer.Ordinal)
-            : new Dictionary<string, Action>(refreshCleanups, StringComparer.Ordinal);
+        _refreshCleanups = CreateRefreshCleanups(_runtimes.Values);
+        if (refreshCleanups is not null)
+        {
+            foreach ((string accountName, Action cleanup) in refreshCleanups)
+            {
+                _refreshCleanups[accountName] = cleanup;
+            }
+        }
         _knownAccountNames = new HashSet<string>(
             _runtimes.Keys.Where(name => !string.Equals(name, AccountRoutingCompiler.ReservedM365Target, StringComparison.Ordinal)),
             StringComparer.Ordinal);
         AssertManagedRoutingInvariant();
     }
+
+    internal static Dictionary<string, Action> CreateRefreshCleanups(IEnumerable<AccountRuntime> runtimes)
+    {
+        var cleanups = new Dictionary<string, Action>(StringComparer.Ordinal);
+        foreach (AccountRuntime runtime in runtimes)
+        {
+            if (RefreshCleanupFor(runtime) is { } cleanup)
+            {
+                cleanups[runtime.Name] = cleanup;
+            }
+        }
+
+        return cleanups;
+    }
+
+    internal static Action? RefreshCleanupFor(AccountRuntime runtime) =>
+        runtime.Bearer is IAsyncDisposable disposable
+            ? () => disposable.DisposeAsync().AsTask().GetAwaiter().GetResult()
+            : null;
 
     public AccountRoutingSummary GetRoutingSummary()
     {
@@ -189,7 +213,7 @@ public sealed partial class AccountRegistry
         try
         {
             await RunPersistedAccountMutationAsync(
-                () => WriteAccountRoutingAsync(update, cancellationToken),
+                () => WriteAccountRoutingAsync(update),
                 cancellationToken);
         }
         catch (AccountManagementException)
@@ -209,13 +233,13 @@ public sealed partial class AccountRegistry
         try
         {
             await mutation();
-            await _transaction.CommitAsync(_paths, cancellationToken);
+            await _transaction.CommitAsync(_paths, CancellationToken.None);
         }
         catch (Exception error)
         {
             try
             {
-                await _transaction.RollbackAsync(_paths, cancellationToken);
+                await _transaction.RollbackAsync(_paths, CancellationToken.None);
                 _configStore.RestoreSnapshot(previousSnapshot);
             }
             catch (Exception rollbackError)
@@ -228,18 +252,9 @@ public sealed partial class AccountRegistry
         }
     }
 
-    private async Task WriteAccountRoutingAsync(
-        AccountRoutingUpdate update,
-        CancellationToken cancellationToken) =>
-        await WriteAccountRoutingAsync(update, accountNames: null, cancellationToken);
-
-    private async Task WriteAccountRoutingAsync(
-        AccountRoutingUpdate update,
-        IReadOnlyCollection<string>? accountNames,
-        CancellationToken cancellationToken)
+    private async Task WriteAccountRoutingAsync(AccountRoutingUpdate update)
     {
-        IReadOnlyCollection<string> knownAccounts = accountNames ?? await ReadCredentialAccountNamesAsync(cancellationToken);
-
+        IReadOnlyCollection<string> knownAccounts = await ReadCredentialAccountNamesAsync(CancellationToken.None);
         await _configStore.UpdateFieldAsync(
             "accountRouting",
             stored =>
@@ -259,7 +274,7 @@ public sealed partial class AccountRegistry
                 }
             },
             failOnReadError: true,
-            cancellationToken);
+            CancellationToken.None);
     }
 
     private async Task<IReadOnlyCollection<string>> ReadCredentialAccountNamesAsync(CancellationToken cancellationToken)

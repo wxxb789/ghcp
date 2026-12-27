@@ -22,11 +22,13 @@ public static class AccountRegistryFactory
         TokenStore tokenStore,
         Action<string>? warn = null,
         Action<CompiledAccountRouting, IReadOnlyCollection<AccountRuntime>>? applyRuntime = null,
-        IReadOnlyDictionary<string, Action>? refreshCleanups = null) =>
-        new(
+        IReadOnlyDictionary<string, Action>? refreshCleanups = null)
+    {
+        IReadOnlyList<AccountRuntime> runtimeList = [.. runtimes];
+        return new(
             routing,
             routingEnabled,
-            runtimes,
+            runtimeList,
             paths,
             fileStore,
             processLiveness,
@@ -34,7 +36,8 @@ public static class AccountRegistryFactory
             tokenStore,
             warn,
             applyRuntime,
-            refreshCleanups);
+            refreshCleanups ?? AccountRegistry.CreateRefreshCleanups(runtimeList));
+    }
 
     public static void AttachRouted(
         AccountRegistryAccessor accessor,

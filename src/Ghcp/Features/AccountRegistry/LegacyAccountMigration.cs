@@ -137,7 +137,8 @@ public sealed record LegacyAccountMigration(string AccountName, CompiledAccountR
             configStore,
             tokenStore,
             warn,
-            applyRuntime: (routing, runtimes) => table.Configure(routing, runtimes));
+            applyRuntime: (routing, runtimes) => table.Configure(routing, runtimes),
+            refreshCleanups: AccountRegistry.CreateRefreshCleanups([runtime]));
         await registry.BootstrapRoutingAsync(DefaultAccountHostname, table, cancellationToken);
         return registry;
     }

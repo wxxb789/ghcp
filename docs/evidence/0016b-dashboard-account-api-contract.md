@@ -4,7 +4,7 @@ Goal: `goals/0016b-dashboard-account-api-contract.md`.
 
 ## Done when
 
-- Codec 53 + Host 27 = 80 targeted cases pass and the `count-thresholds.json` rows match the
+- Codec 58 + Host 27 = 85 targeted cases pass and the `count-thresholds.json` rows match the
   contract R-COUNTS table (8 rows).
 - Base-red on `888983b1` (the 0016a merge base; zero tests in every new class, exit 8),
   14 mutation proofs (`a01`-`s02`), probes regenerate byte-identically, and the two
@@ -22,6 +22,14 @@ Goal: `goals/0016b-dashboard-account-api-contract.md`.
   unchanged.
 - **Mutation `g01` line**: `DashboardAccessGuardFilter` returns `requiresJsonBody` directly after the
   absent Content-Type check; the descriptor records the committed line `:89`.
+- **Review round r3**: production refresh cleanups are derived from startup runtimes in
+  `AccountRegistryFactory.Create` and `LegacyAccountMigration.BootstrapAsync`, and the registry
+  derives them for every startup runtime by default; `RegisterRefreshCleanup`, `IsStopped` and
+  `WaitForAuthenticationAsync` were removed. Dashboard persistence validates rebased routing against
+  on-disk `credentials.json` account names (cross-process add/remove regression rows), wraps
+  transaction-begin failures in the per-operation `AccountManagementException` messages, and uses a
+  non-aborted token for journal, mutation, commit and rollback steps. The dashboard content-type
+  guard compares paths case-insensitively.
 
 ## Mutation proofs
 
@@ -57,7 +65,7 @@ On base `888983b1` (the 0016a merge commit), every new class filter ran with `--
 
 | Class | Project | Passed | Threshold |
 |---|---|---|---|
-| `DashboardAccountMutationTests` | `Ghcp.CodecTests` | 32 | 32 |
+| `DashboardAccountMutationTests` | `Ghcp.CodecTests` | 37 | 37 |
 | `GitHubTokenStoreMutationTests` | `Ghcp.CodecTests` | 8 | 8 |
 | `DashboardAccountSessionTests` | `Ghcp.CodecTests` | 10 | 10 |
 | `DashboardAccountThresholdsTests` | `Ghcp.CodecTests` | 1 | 1 |
@@ -66,7 +74,7 @@ On base `888983b1` (the 0016a merge commit), every new class filter ran with `--
 | `DashboardAccountApiTests` | `Ghcp.HostTests` | 18 | 18 |
 | `DashboardAccountStartTests` | `Ghcp.HostTests` | 9 | 9 |
 
-Targeted head runs: Codec 32 + 8 + 10 + 1 + 1 + 1 = 53, Host 18 + 9 = 27 (80 total).
+Targeted head runs: Codec 37 + 8 + 10 + 1 + 1 + 1 = 58, Host 18 + 9 = 27 (85 total).
 `dotnet fsi build.fsx smoke --json artifacts/0016b/smoke.json` exits 0 with `ok: true`, 63 checks,
 both `Goal 0016b account API mutations` and `Goal 0016b dashboard device-auth session` pass.
 `probes/count-thresholds.oracle.json`, `probes/mutation-plan.json`,

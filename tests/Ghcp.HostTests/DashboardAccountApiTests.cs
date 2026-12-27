@@ -668,6 +668,20 @@ public sealed partial class DashboardAccountApiTests
             await Assert.That((int)charset.StatusCode).IsEqualTo(200);
         }
 
+        foreach (string path in jsonBodyRoutes)
+        {
+            string upperPath = path.Replace("/dashboard/api/", "/Dashboard/API/", StringComparison.Ordinal);
+            using HttpResponseMessage nonJson = await SendAsync(
+                app.Client,
+                HttpMethod.Post,
+                upperPath,
+                """{"accountName":"b","hostname":"x.localhost"}""",
+                contentType: "text/plain",
+                ct: ct);
+            await Assert.That((int)nonJson.StatusCode).IsEqualTo(403).Because(upperPath + " text/plain");
+            await Assert.That(await nonJson.Content.ReadAsStringAsync(ct)).IsEqualTo(ForbiddenBody);
+        }
+
         using (HttpResponseMessage deleteWithoutType = await SendAsync(
             app.Client,
             HttpMethod.Delete,
