@@ -33,7 +33,7 @@ clients that rely on server-side state work: create requests accept `store` (def
 `conversation`, the upstream request is rewritten to a stateless expanded `input` with `store:false`, the response is
 decorated with the stored-state fields, and `GET/DELETE /responses/:id`, `GET /responses/:id/input_items` and
 `POST /responses/input_tokens` are served locally from a TTL-bound, capped in-memory store instead of being forwarded to
-Copilot (`handler.ts:41-161`, `resource-dispatcher.ts:28-85`, `emulator.ts:55-193`). On `main` `462beb2c` ghcp ignores
+Copilot (`handler.ts:41-161`, `resource-dispatcher.ts:28-85`, `emulator.ts:55-194`). On `main` `462beb2c` ghcp ignores
 both config keys (registered pending for `0015`, `AppliedInThisBuild: false`), has no emulator state, rejects
 `store !== false` on the translated Responses cells (`ResponsesChatBridgeRequest.cs:37-45`,
 `ResponsesMessagesRequest.cs:39-47`) and forwards every resource route upstream (`ResponsesResourcesHandler.cs:78-135`).
@@ -62,7 +62,7 @@ mergeable alone.
   `CrossWireSelectionConfigTests`, `BridgeSelectionConfigTests`, `WireSelectorTests`).
 - **Responses wire/frames.** `CopilotResponsesPatchPlan.Build` (`CopilotResponsesPatchPlan.cs:45-166`) runs ops 0-12 on
   the validated facts (`OpenAiResponsesRequestScanner.Scan`); facts `StoreChanged` is true when `store` is absent or not
-  false (`Scanner:239`), so an emulator-expanded payload without `store` records `responses.store_disabled`. Native
+  false (`Scanner:232`), so an emulator-expanded payload without `store` records `responses.store_disabled`. Native
   Responses response bytes are copied/observed in `WriteGenerationJsonAsync` (`Streams.cs:137-194`:
   `ResponsesTerminalObserver.ObserveNonStream`) and `WriteResponsesStreamAsync` (`Responses.cs:11-136`) through
   `ResponsesStreamFramePipeline` (`ResponsesStreamFramePipeline.cs:14-52`: sanitize -> identity patch -> terminal
@@ -78,8 +78,8 @@ mergeable alone.
   `GhcpRuntimeOptions` has neither field; `StartCommand` maps only `UseFunctionApplyPatch`,
   `ResponsesChatCompletionsFallback`, `CrossWireReach` (`StartCommand.cs:473-475`); `ResponsesShapingOptions` has three
   switches (`Kernel/Wire/ResponsesShapingOptions.cs:4-7`); `GhcpApplication` builds it and the runner/resources handler
-  (`GhcpApplication.cs:87-90,97-112`). Defaults in the reference: emulator **false**, TTL **14,400 s** (4 h)
-  (`src/lib/config.ts:93-94`; `config-store.ts:20-26`); no CLI flag and no env var exist for either key
+  (`Hosting/GhcpApplication.cs:87-90,97-112`). Defaults in the reference: emulator **false**, TTL **14,400 s** (4 h)
+  (`src/lib/config.ts:91-92`; `config-store.ts:20-26`); no CLI flag and no env var exist for either key
   (`src/start.ts` has no emulator reference).
 - **State ownership seam.** `AccountRuntime` already reserves `public object? ResponsesEmulator { get; init; }`
   (`AccountRuntime.cs:43-44`); `RoutedAccountStartup.BuildLegacyAsync` (`:86-124`) and `BuildRuntime` (`:189-218`) build
@@ -93,11 +93,14 @@ mergeable alone.
   emulator/TTL parameters (`HostFixture.cs:85-129,177-237`); `HostTestTimeoutPolicyTests.OtherChangedTests`
   (`:19-47`) and `CodecTestTimeoutPolicyTests` (`Inspect` list, `:19-60`) enumerate changed suites;
   `.harness/NamingGuard.fs:245-255` lists cross-slice fixture roots (a new `Fixtures/ResponsesEmulator` root mirrors the
-  new slice, so no allowlist entry is needed); `.github/workflows/ci.yml:203-206` is the last capture step (0013b);
-  `.harness/Smoke.fs:697` is the last smoke module call, `.harness/All.fsx:73-74`/`.harness/Ghcp.Harness.fsproj:86-87`
-  list smoke modules. Both emulator config keys are already round-tripped by
-  `GhcpConfigResilienceTests.EveryTypedKeyRoundTripsIntoItsProperty` (`:204,208,247,251`); the pending-key test
-  `PendingKeysAreListedOnceWithTheirGoals` (`:93-102`) expects exactly the two 0011 keys and stays unchanged.
+  new slice, so no allowlist entry is needed); on `462beb2c` `.github/workflows/ci.yml:203-206` is the last capture
+  step (0013b) and `.harness/Smoke.fs:697` is the last smoke module call, with
+  `.harness/All.fsx:73-74`/`.harness/Ghcp.Harness.fsproj:86-87` listing smoke modules. Both emulator config keys are
+  already round-tripped by `GhcpConfigResilienceTests.EveryTypedKeyRoundTripsIntoItsProperty` (`:204,208,247,251`). On
+  `462beb2c` the pending-key tests (`GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` `:93-102`,
+  `GhcpOptionsResolverTests.PendingKeysWarnOnce` `:217-224`, `HostTests/ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem`
+  `:146-156`) expect 0011 keys; if 0011 (PR #47) has merged first and the branch base names an 0015 pending key there,
+  apply the conditional Section H1 re-pin, otherwise they stay unchanged.
 - **Frozen earlier goals.** 0005/0006/0008/0009/0010a/0010b/0012/0013a/0013b fixtures, oracles, thresholds, mutation logs
   and smoke cases stay untouched: emulator defaults off, so every existing selection/resource/bridge test keeps its
   current behavior. No 0010a/0010b generator re-record is required (their store-rule fixtures are emulator-off).
@@ -111,37 +114,38 @@ available for the reference oracle generator). Every probe runs against this com
 **ghc-proxy reference (`src/` unless noted):**
 
 - `routes/responses/emulator.ts`:
-  - `:37-51` `rejectUnsupportedBackground` (400 `invalid_request_error`, param `background`, code
+  - `:45-53` `rejectUnsupportedBackground` (400 `invalid_request_error`, param `background`, code
     `unsupported_background_mode`, message `background mode is not supported by the responses official emulator.`);
-  - `:55-87` `prepareEmulatorRequest`: background reject; input normalization (`:333-347`); continuation resolution
-    (`:235-302`); fresh conversation `:432-436` (`conv_` + UUID without dashes); `shouldStore = payload.store ?? true`
-    (`:66`); upstream payload replaces `background`/`conversation`/`previous_response_id`/`store` with absent and sets
-    `input = [...history, ...normalizedCurrentInput]` (`:68-78`);
-  - `:89-101` `decorateStoredResponse`: clone upstream + `previous_response_id`, `conversation`, `truncation`,
+  - `:55-85` `prepareEmulatorRequest`: background reject; input normalization (`:327-344`); continuation resolution
+    (`:226-309`); fresh conversation via `createConversationRef` `:460-464` (`conv_` + UUID without dashes);
+    `shouldStore = payload.store ?? true` (`:68`); upstream payload replaces
+    `background`/`conversation`/`previous_response_id`/`store` with absent and sets
+    `input = [...history, ...normalizedCurrentInput]` (`:70-77`);
+  - `:87-101` `decorateStoredResponse`: clone upstream + `previous_response_id`, `conversation`, `truncation`,
     `store`, `user`, `service_tier`; handler wraps it with `model: selectedModel?.id ?? response.model`
     (`handler.ts:147-151`);
   - `:103-117` `persistEmulatorResponse`: `setResponse`, `setConversation`, `setConversationHead`, `setInputItems`;
-  - `:119-131` `getStoredResponseOrThrow` (404 `invalid_request_error`, `No response found with id '<id>'.`);
-  - `:133-184` `listStoredInputItemsOrThrow` (`order=desc` reverse first, unknown `after` cursor -> empty page with
+  - `:118-129` `getStoredResponseOrThrow` (404 `invalid_request_error`, `No response found with id '<id>'.`);
+  - `:131-183` `listStoredInputItemsOrThrow` (`:131-178`; `order=desc` reverse first, unknown `after` cursor -> empty page with
     `has_more:false`, `first_id`/`last_id`, `has_more`; 404 `No response input items found for id '<id>'.`) and
-    `deleteStoredResponseOrThrow` (`getStoredResponseOrThrow` then `deleteResponse`);
-  - `:186-193` `estimateEmulatorInputTokens` (`{object:"response.input_tokens",input_tokens}`);
-  - `:195-230` `resolveEffectiveInputForInputTokens` (normalize input, background reject, conversation reference,
+    `deleteStoredResponseOrThrow` (`:180-183`; `getStoredResponseOrThrow` then `deleteResponse`);
+  - `:185-194` `estimateEmulatorInputTokens` (`{object:"response.input_tokens",input_tokens}`);
+  - `:197-224` `resolveEffectiveInputForInputTokens` (normalize input, background reject, conversation reference,
     previous_response_id string, continuation history + input);
-  - `:235-302` `resolveContinuation`/`resolvePreviousResponse`/`resolveConversation`/
+  - `:226-309` `resolveContinuation`/`resolvePreviousResponse`/`resolveConversation`/
     `resolveContinuationSourceResponseId`: 400 param `previous_response_id` `The selected previous_response_id could not be resolved.`;
     400 param `conversation` `The selected conversation could not be resolved.`; 400 param `previous_response_id`
     `The selected previous_response_id does not belong to the selected conversation.`; conversation head lookup;
-  - `:304-330` `buildContinuationHistory` (stored input items must exist else 400 param `previous_response_id`
+  - `:311-325` `buildContinuationHistory` (stored input items must exist else 400 param `previous_response_id`
     `The selected previous_response_id is missing stored input items.`; head response fetched via
-    `getStoredResponseOrThrow` -> 404 if vanished); `:349-425` output -> input conversion (message keeps
+    `getStoredResponseOrThrow` -> 404 if vanished); `:346-439` output -> input conversion (message keeps
     role/status/phase and maps `output_text` to `{type:"output_text",text}`; `function_call` keeps call_id/name/
     namespace?/arguments/status; `custom_tool_call` cloned; `reasoning` only with `encrypted_content`, filters summary
     to string `text` as `summary_text`; `compaction` keeps id/encrypted_content; unknown output types omitted);
-  - `:441-470` `normalizeNullableString`/`normalizeServiceTier` (`auto|default|flex|scale|priority` else null);
-  - `:472-496` `isConversationReference` (non-empty string or object with non-empty string `id`), `getConversationId`,
-    `getInputItemId` (`id` string else `call_id` string).
-- `state/responses-emulator-state.ts`: `:7-8` defaults `10_000` entries / `60_000` ms sweep; `:56-63` TTL resolution
+  - `:441-458` `normalizeNullableString`/`normalizeServiceTier` (`auto|default|flex|scale|priority` else null);
+  - `:460-464` `createConversationRef`; `:466-496` `isConversationReference` (non-empty string or object with
+    non-empty string `id`), `getConversationId` (`:477-`), `getInputItemId` (`:483-`; `id` string else `call_id` string).
+- `state/responses-emulator-state.ts`: `:10-11` defaults `10_000` entries / `60_000` ms sweep; `:56-63` TTL resolution
   (`ttlSeconds ?? config`; non-finite or `<= 0` falls back to config; `Math.floor`); `:75-357` `createResponsesEmulatorState`:
   six maps (`responseRecords`, `conversationRecords`, `conversationHeadRecords`, `inputItemRecords`,
   `responseDeletionFlags`, `inputItemDeletionFlags`); `:92-111` lazy sweep timer started on first write, `unref()`,
@@ -160,7 +164,7 @@ available for the reference oracle generator). Every probe runs against this com
   (`Array.isArray ? structuredClone : []`), terminal observer then persist; `:139-151` decorate response with served
   model; `:172-361` 0008 transforms unchanged on the expanded payload.
 - `routes/responses/resource-dispatcher.ts:28-85`: emulator dispatcher for retrieve/list/delete/input_tokens; input_tokens
-  resolves the model with exact `resolveModelOrThrow(payload.model ?? '')` (`:40-43`; `lib/error.ts:142-148`) then
+  resolves the model with exact `resolveModelOrThrow(payload.model ?? '')` (`:37-41`; `lib/error.ts:142-148`) then
   `estimateEmulatorInputTokens`.
 - `routes/responses/resource-handler.ts:37-191`: query validation always runs before dispatch (retrieve/list), including
   `stream=true` 400 `unsupported_streaming_retrieve`, `limit`/`order`; emulator dispatcher ignores retrieve params and
@@ -175,7 +179,7 @@ available for the reference oracle generator). Every probe runs against this com
   `onTerminalResponse`, `onStreamEndWithoutTerminal`.
 - `state/account-runtime.ts:12-14,27,37,67-69,82,92,148`: per-account `responsesEmulator` state (legacy runtime shared by
   alias), cleared on runtime disposal.
-- `lib/config.ts:46,49,93-94`: config keys/defaults; `state/config-store.ts:20-26`: `isEmulatorEnabled`/`getEmulatorTtlSeconds`;
+- `lib/config.ts:46,49,91-92`: config keys/defaults; `state/config-store.ts:20-26`: `isEmulatorEnabled`/`getEmulatorTtlSeconds`;
   `lib/tokenizer.ts:157-159,330-333`: tokenizer from model capability (`|| 'o200k_base'`) and
   `JSON.stringify(effectiveInputItems)` count.
 - Reference tests (`Q:/.tools/temp/ghc-proxy-ee0b3d56/tests/`): `responses-emulator.test.ts:56-430`
@@ -189,7 +193,8 @@ available for the reference oracle generator). Every probe runs against this com
 
 - `src/Ghcp/Features/WireSelection/WireSelector.cs:13-106`; `WireSelectionOptions.cs:8-10`.
 - `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:64,68,103,106`; `GhcpConfigFile.cs:35,49`;
-  `GhcpRuntimeOptions.cs:59-95`; `StartCommand/StartCommand.cs:470-482`; `Hosting/GhcpApplication.cs:87-90,97-112,186-226`.
+  `GhcpRuntimeOptions.cs:59-95`; `StartCommand/StartCommand.cs:470-482`;
+  `src/Ghcp/Hosting/GhcpApplication.cs:87-90,97-112,186-226`.
 - `src/Ghcp/Kernel/Wire/ResponsesShapingOptions.cs:4-7`; `Kernel/ProxyErrors/ProxyErrorBody.cs:139-151`
   (`LocalRefusal` -> `invalid_request_error`; `InvalidRequest` 404 -> `not_found_error`).
 - `src/Ghcp/Features/AccountRouting/AccountRuntime.cs:43-44`; `RoutedAccountStartup.cs:86-124,189-218`;
@@ -233,22 +238,27 @@ available for the reference oracle generator). Every probe runs against this com
 **Config keys (both `config.json` only; no CLI flag and no env var, matching ghc-proxy).**
 - `responsesOfficialEmulator`: boolean, **default false**. Change `GhcpConfigKeyRegistry.cs:103` to
   `AppliedInThisBuild: true` (owner stays `"0015"`); add
-  `GhcpConfigFile.EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false` (the one production default
-  line, next to `EffectiveUseFunctionApplyPatch` at `GhcpConfigFile.cs:20`).
+  `GhcpConfigFile.EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false` immediately after the
+  `ResponsesOfficialEmulator` property at `GhcpConfigFile.cs:35` (new line `:36`; same patterned style as
+  `EffectiveUseFunctionApplyPatch` at `:21`):
+  `public bool EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false;` — the one production default line.
 - `responsesOfficialEmulatorTtlSeconds`: positive integer (`ConfigJson.Number(value, 1, int.MaxValue, ...)` already at
   `GhcpConfigKeyRegistry.cs:106`), **default 14400** (4 h). Change its registry row to `AppliedInThisBuild: true`
   (owner stays `"0015"`); add
   `GhcpConfigFile.EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400`
-  (the one production default line).
+  immediately after the `ResponsesOfficialEmulatorTtlSeconds` property at `GhcpConfigFile.cs:49` (new line `:50`) — the
+  one production default line.
 - `GhcpRuntimeOptions`: `public bool ResponsesOfficialEmulator { get; init; }` (default false) and
   `public int ResponsesOfficialEmulatorTtlSeconds { get; init; } = 14400;`. `StartCommand` maps both from
   `options.File.Effective...` alongside `:473-475`. `ResponsesShapingOptions` becomes
   `public sealed record ResponsesShapingOptions(bool UseFunctionApplyPatch, bool ResponsesChatCompletionsFallback = false,
   bool CrossWireReach = true, bool ResponsesOfficialEmulator = false);` existing 3-arg callers compile unchanged;
-  `GhcpApplication.cs:87-90` passes `options.ResponsesOfficialEmulator`. Config resilience/pending behavior is
-  unchanged: invalid fields warn and use defaults; both keys disappear from pending warnings once applied;
-  `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` still sees the two 0011 keys; no existing test edit
-  is needed there.
+  `src/Ghcp/Hosting/GhcpApplication.cs:87-90` passes `options.ResponsesOfficialEmulator`. Config resilience/pending
+  behavior is unchanged: invalid fields warn and use defaults; both keys disappear from pending warnings once applied.
+  With 0011 not merged, `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` still sees the two 0011 keys
+  and no pending-key test edit is needed; if 0011 (PR #47) has merged first and the branch base names an 0015 pending
+  key in `GhcpConfigResilienceTests`/`GhcpOptionsResolverTests`/`ConfigCommandTests`, apply the conditional Section H1
+  re-pin (and record the chosen key in evidence).
 
 **New slice `ResponsesEmulator` (`src/Ghcp/Features/ResponsesEmulator/`; the folder is already listed in
 `slice-map.md:117` and the tokenizer consumer row in `aot-and-dependencies.md:29`).**
@@ -257,7 +267,7 @@ available for the reference oracle generator). Every probe runs against this com
   `responseDeletionFlags`, `inputItemDeletionFlags`), each entry `{ExpiresAtMs: long, Value: cloned JSON bytes/node}`.
   Settings: `MaxTotalEntries = 10_000` (overridable for tests), configured TTL seconds, 60 s sweep period, injected
   `TimeProvider`. Monotonic ordering semantics: every map preserves insertion order; updating an existing key keeps its
-  position; delete + re-add appends. TTL: `resolveTtlSeconds(perWriteTtl)` = per-write value when finite (integer) and
+  position; delete + re-add appends. TTL: `resolveTtlSeconds(perWriteTtl)` = per-write value when finite numeric and
   > 0, else configured TTL, floored to whole seconds; `ExpiresAtMs = nowMs + ttlSeconds * 1000` where `nowMs =
   TimeProvider.GetUtcNow().ToUnixTimeMilliseconds()`. An entry is expired when `ExpiresAtMs <= nowMs`; `Read` returns
   undefined (deleting it); `PruneExpired` deletes every expired entry in all six maps. Cap enforcement runs before
@@ -349,12 +359,14 @@ available for the reference oracle generator). Every probe runs against this com
     -> 404 `invalid_request_error` message `No response input items found for id '<id>'.`; `include` ignored.
   - Delete: require stored response (404 as retrieve), delete state and return `{id, object:"response.deleted",
     deleted:true}` 200 `application/json`; query parameters ignored.
-  - Input tokens: exact catalog model lookup by `payload.model ?? ""` (no dash/dot normalization, no family fallback,
-    no endpoint check; absent/unknown -> 400 `invalid_request_error`, param `model`, message
+  - Input tokens: exact catalog model lookup by `payload.model ?? ""` through `runtime.Catalog.FindById(...)` in the
+    `ResponsesEmulator` slice (`ModelCatalog.FindById`, which matches the exact catalog id only — no dash/dot
+    normalization, no resolver/family fallback, no endpoint check; absent/unknown -> 400 `invalid_request_error`, param
+    `model`, message
     `The selected model could not be resolved.`), then background reject (same 400 as prepare), continuation resolution
     on `previous_response_id`/`conversation` with the same errors, effective items = history + normalized current input,
     count = `TokenizerBackend.Count(JsJsonWriter.Stringify(effectiveItemsArray))` (property order preserved, JS escaping
-    and number bytes via `Kernel/JsJson`); encoding = resolved model's `capabilities.tokenizer` (`cl100k_base` ->
+    and number bytes via `Kernel/JsJson`); encoding = the found `CopilotModel`'s `capabilities.tokenizer` (`cl100k_base` ->
     cl100k; `o200k_base`, absent or unknown -> o200k; legacy `p50k_base`/`p50k_edit`/`r50k_base` -> o200k, delta
     `tokenizer`); return `{object:"response.input_tokens",input_tokens:N}` 200 `application/json`; no upstream call, no
     admission slot, no retry, no diagnostic headers; marker stripping is already part of the counted payload (the
@@ -657,9 +669,9 @@ Exact state-test names: `ClonesStoredResponsesAndInputItemsOnReadAndWrite`,
 `SweepArmsLazilyOnFirstWriteAndPrunesEverySixtySeconds`, `SweepRearmsAfterClearAndStopsWhenCleared`,
 `SeparateStateInstancesAreIsolated`. `TwentyThousandInsertsStayWithinTenThousandEntries` performs 20,000
 `SetResponse` writes with distinct ids and conversations through the production default cap (10,000) under a
-`FakeTimeProvider` and asserts `TotalEntries` and `Snapshot()` sums are `<= 10,000`; the implementation may keep O(1)
-counts/eviction bookkeeping as long as exact eviction order is pinned by the smaller cases; the test stays within its
-10 s timeout.
+`FakeTimeProvider` and asserts `TotalEntries` and `Snapshot()` sums are `<= 10,000` **after every write** (tracking the
+maximum over the run, which must never exceed 10,000); the implementation may keep O(1) counts/eviction bookkeeping as
+long as exact eviction order is pinned by the smaller cases; the test stays within its 10 s timeout.
 
 ### E. Host parity classes and fixtures (`tests/Ghcp.HostTests/`)
 
@@ -692,7 +704,7 @@ gains trailing optional `bool responsesOfficialEmulator = false` for the routed 
 | 14 | `DecoratesModelTruncationUserAndServiceTierFromOriginalPayload` | request `truncation:"auto"`, `user:"u1"`, `service_tier:"priority"`, model dash/dot alias; response `model` = resolved model id, `truncation:"auto"`, `user:"u1"`, `service_tier:"priority"`; stored/retrieved same |
 | 15 | `DeleteRemovesStateAndLaterResourceRoutesReturn404` | create; DELETE `/v1/responses/{id}` 200 `{id,object:"response.deleted",deleted:true}`; GET retrieve 404 `invalid_request_error` message pinned; GET input_items 404 message pinned; second DELETE 404; all local (captures 0 after create) |
 | 16 | `ResourceRoutesValidateQueryLocallyAndNeverCallUpstream` | GET retrieve `?stream=true` -> 400 `invalid_request_error` param `stream` code `unsupported_streaming_retrieve`; bad `starting_after`/`include_obfuscation`, input_items bad `limit`/`order` -> 400 messages; no upstream captures |
-| 17 | `TtlExpiryHidesResponseAndInputItemsOnFakeClock` | `FakeTimeProvider` + TTL 5 s (via HostFixture); create; retrieve 200; advance 5,001 ms; retrieve and input_items 404 with pinned messages; state pruned |
+| 17 | `TtlExpiryHidesResponseAndInputItemsOnFakeClock` | `FakeTimeProvider` + TTL 5 s (via HostFixture); create; retrieve 200; advance exactly 5,000 ms (boundary: reference expiry is `ExpiresAt <= now`); retrieve and input_items 404 with pinned messages; state pruned |
 | 18 | `InputTokensLocalCountsContinuationAndNeverCallsUpstream` | first create; POST `/v1/responses/input_tokens` with `previous_response_id` + input -> 200 `application/json` `{object:"response.input_tokens", input_tokens:N}` with N equal to the Codec oracle for that case; capture count stays 1 (no upstream for input_tokens); plain input counts too |
 | 19 | `InputTokensRejectsAbsentOrUnknownModelAndBackgroundBeforeCounting` | absent model, unknown model, `background:true`, unknown previous_response_id -> pinned 400 bodies; no upstream captures; guard still assembled |
 | 20 | `BridgeChatCellAcceptsStoreTrueDecoratesAndPersists` | emulator + `responsesChatCompletionsFallback:true` + chat-only model; store absent -> 200 from `/chat/completions`; captured Chat body has messages from expanded input and no `store`; response decorated (`store:true`, conversation, previous_response_id null) and retrievable; input_items stored marker-stripped expanded input; store:false decorated but not persisted (second request) |
@@ -707,8 +719,9 @@ gains trailing optional `bool responsesOfficialEmulator = false` for the routed 
    response (`store:true`, `conversation` present); GET retrieve `/v1/responses/{id}` 200 local; mock counts: one
    `/responses` create, zero `/responses/{id}` (same harness as `ResponsesChatBridgeConfigTests:184-216`).
 2. `DefaultConfigKeepsStatelessPassthrough` — child process with no emulator key; POST `/responses` -> response has no
-   `conversation` decoration and `store:false` (0008); GET `/v1/responses/resp_mock` forwards to the mock (mock
-   retrieve path count 1) and returns the mock body.
+   `conversation` key and no `store` key added (the passthrough response is the upstream mock body unchanged); the
+   captured upstream `/responses` request carries `store:false` (0008 op 4 at `CopilotResponsesPatchPlan.cs:96`); GET
+   `/v1/responses/resp_mock` forwards to the mock (mock retrieve path count 1) and returns the mock body.
 
 Host total: 24 + 2 = 26.
 
@@ -718,9 +731,11 @@ Host total: 24 + 2 = 26.
   0008/0010a/0010b catalog models and S1/S2/S3/S4/S7 responses serve the emulator tests; distinct ids in Host cases
   come from `app.Control.SetScript` / wrapped primary handlers; smoke uses the default non-stream body
   `resp_mock` and S7/S1/S3 streams).
-- **Smoke (`SmokeResponsesEmulator.fs`):** new module called once from `.harness/Smoke.fs` after
-  `SmokeAccountRegistry.run` (`:697`), loaded in `.harness/All.fsx` after `SmokeAccountRegistry.fs` (`:74`) and compiled
-  in `.harness/Ghcp.Harness.fsproj` after `SmokeAccountRegistry.fs` (`:87`). Three cases recorded in
+- **Smoke (`SmokeResponsesEmulator.fs`):** new module called once from `.harness/Smoke.fs` after the last existing
+  smoke module call on the branch base (on `462beb2c`: after `SmokeAccountRegistry.run` at `:697`), loaded in
+  `.harness/All.fsx` after the last existing load on the branch base (on `462beb2c`: after `SmokeAccountRegistry.fs`
+  at `:74`) and compiled in `.harness/Ghcp.Harness.fsproj` after the last existing compile include on the branch base
+  (on `462beb2c`: after `SmokeAccountRegistry.fs` at `:87`). Three cases recorded in
   `docs/evidence/0015-responses-emulator/smoke-expected.json`:
   1. `emulator-create-continuation-local-resources` — published `ghcp start` with temp `GHCP_HOME` and
      `config.json` `{"responsesOfficialEmulator":true}` against the loopback mock; create, retrieve, input_items,
@@ -731,9 +746,11 @@ Host total: 24 + 2 = 26.
      `response.created` continues; config `{"responsesOfficialEmulator":true,"responsesChatCompletionsFallback":true}`
      child serves the chat-only bridge with store absent and persists/retrieves the decorated response; messages-only
      model cell (`claude-sonnet-4.5`) accepts store absent and persists.
-  3. `emulator-default-off-passthrough` — default config; create is not decorated (no `conversation`, `store:false`);
+  3. `emulator-default-off-passthrough` — default config; the captured upstream `/responses` create request carries
+     `store:false` (0008); the response is the upstream mock body with no `conversation` key and no `store` key added;
      resource routes forward to the mock (captured retrieve path).
-- **CI:** add one tier-1 capture step immediately after the last existing capture step (0013b, `ci.yml:203-206`):
+- **CI:** add one tier-1 capture step immediately after the last existing capture step on the branch base (on
+  `462beb2c`: after the 0013b step at `ci.yml:203-206`):
   `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0015 --thresholds
   docs/evidence/0015-responses-emulator/count-thresholds.json` with the same `GHCP_CI_CODE_COMMIT` env as neighbours;
   no other workflow edit.
@@ -758,7 +775,9 @@ Host total: 24 + 2 = 26.
 
 - **`docs/design.md`:** goal-table row 0015 stays `Provisional` until the owner decision and becomes `Ready` when
   waived (or split rows 0015a/0015b if the owner chooses split) and `Done` (first word) only at the merge PR; append
-  `0015-responses-emulator` to `.harness/evidence-frozen.txt` only in the merging PR.
+  `0015-responses-emulator` to `.harness/evidence-frozen.txt` only in the merging PR. When the status changes, update
+  the row's prerequisite cell from `0010a` to the contract prerequisite set `0008, 0010a, 0010b, 0012, 0013a` (0005
+  and 0013b merge transitively through those rows).
 - **`docs/design/parity-matrix.md`:** ROUTES row `:20` wording names `responsesOfficialEmulator` and the local vs
   forwarded switch; protocol table gains the emulator create/continuation row (state decoration, `store:true` with the
   emulator on, `background` 400, local `previous_response_id`/`conversation` expansion, persistence on terminal, TTL
@@ -777,15 +796,20 @@ Host total: 24 + 2 = 26.
   (`ResponsesEmulatorState`, `ResponsesEmulatorSettings`, `ResponsesEmulatorPreparedRequest`,
   `ResponsesEmulatorRequests`, `ResponsesEmulatorResources`, token estimator) and add exactly:
   `ResponsesEmulator -> MessagesCountTokens` (TokenizerBackend/SelectEncoding), `ResponsesEmulator -> OpenAiResponsesProtocol`
-  (`ResponsesResponseDecoration`), `ResponsesResources -> ResponsesEmulator`, `GenerativePipeline -> ResponsesEmulator`,
-  `AccountRouting -> ResponsesEmulator` (`AccountRuntime.ResponsesEmulator` type). `CopilotResponsesWire ->
-  OpenAiResponsesProtocol` already exists. No new Kernel type (only the `ResponsesShapingOptions` member), no new
-  adapter pair (stays 3 + 3), no new slice outside `ResponsesEmulator`.
+  (`ResponsesResponseDecoration`), `ResponsesEmulator -> ModelCatalog` (`ModelCatalog.FindById`, `CopilotModel`,
+  `CopilotModelCapabilities.TokenizerName` — the exact-model `input_tokens` lookup happens here), `ResponsesResources ->
+  ResponsesEmulator`, `ResponsesResources -> ModelCatalog` (`ResponsesResourcesHandler` passes `runtime.Catalog` to the
+  local estimator), `GenerativePipeline -> ResponsesEmulator`, `AccountRouting -> ResponsesEmulator`
+  (`AccountRuntime.ResponsesEmulator` type). `CopilotResponsesWire -> OpenAiResponsesProtocol` already exists. No
+  `ResponsesEmulator -> ModelResolution` or `ResponsesResources -> ModelResolution` edge is added. No new Kernel type
+  (only the `ResponsesShapingOptions` member), no new adapter pair (stays 3 + 3), no new slice outside
+  `ResponsesEmulator`.
 - **`docs/design/security.md`:** add the emulator state paragraph (memory-only, per runtime, 10,000 entry cap + 60 s
   sweep + TTL default 4 h, bodies in bounded process memory only, never logged/persisted/served cross-account; no
   tokens; rate-limit/manual guard applies to resource routes).
-- **`docs/design/harness-and-ci.md`:** note the 0015 capture step after 0013b, `SmokeResponsesEmulator.fs`, the
-  evidence root and that no new guard/self-test case exists.
+- **`docs/design/harness-and-ci.md`:** note the 0015 capture step after the last existing capture step on the branch
+  base (after 0013b on `462beb2c`), `SmokeResponsesEmulator.fs`, the evidence root and that no new guard/self-test case
+  exists.
 - **`docs/design/aot-and-dependencies.md`:** tokenizer row already names `ResponsesEmulator`; no new package; mention
   the emulator uses `TimeProvider` timers for the sweep.
 - **`docs/design/performance.md`:** unchanged (no new scenario; emulator default off; S7 stays passthrough without the
@@ -796,8 +820,8 @@ Host total: 24 + 2 = 26.
 **Shared clauses.**
 
 > **Counts (R-COUNTS).** Counts come from TRX, never console text.
-> - One `ci.yml` tier-1 step immediately after the 0013b capture step (`ci.yml:203-206`, the last capture step on
->   `462beb2c`):
+> - One `ci.yml` tier-1 step immediately after the last existing capture step on the branch base (on `462beb2c`:
+>   after the 0013b step at `ci.yml:203-206`):
 >   `dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0015 --thresholds
 >   docs/evidence/0015-responses-emulator/count-thresholds.json` with `GHCP_CI_CODE_COMMIT` like its neighbours.
 >   `--capture` runs every threshold filter with `/*/*/<Class>*/*` and fails on a missing TRX, missing `Counters`,
@@ -849,17 +873,22 @@ Host total: 24 + 2 = 26.
 >   (after publishing the base) yields a JSON artifact with none of `emulator-create-continuation-local-resources`,
 >   `emulator-stream-and-bridge-cells`, `emulator-default-off-passthrough`; the head JSON has all three at
 >   `status = "pass"` from `docs/evidence/0015-responses-emulator/smoke-expected.json` and no `fail` entry.
-> - **Start check (failure control).** Before code, confirm on the base that no existing test or smoke case depends on
->   emulator behavior (both config keys are absent/pending; all Responses/resource/bridge tests use the default off
->   path). Any existing test that asserts the emulator keys are pending (none expected: owner already `0015`,
->   `PendingKeysAreListedOnceWithTheirGoals` names only 0011; `GhcpConfigResilienceTests` round-trips both keys)
->   stops the run and is reported rather than silently rewritten.
+> - **Start check (failure control).** Before code, confirm on the branch base that no existing test or smoke case
+>   depends on emulator behavior (both config keys are absent/pending or, if 0011 merged first, pending-key tests name
+>   an 0015 key only under the H1 conditional re-pin; all Responses/resource/bridge tests use the default off path). If
+>   the branch base names an 0015 pending key in `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`,
+>   `GhcpOptionsResolverTests.PendingKeysWarnOnce` or `ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem`,
+>   apply the Section H1 conditional re-pin per 0011b H6-H8 (both 0015 keys become applied, so switch those fixtures to
+>   `m365 (0019b)` while 0019b is unmerged, or assert the registry-derived pending list if none remains, recording the
+>   chosen key in evidence). Any other existing test or smoke case that would need an assertion change stops the run and
+>   is reported rather than silently rewritten.
 
 1. **Gate and CI.**
    - `dotnet fsi build.fsx gate --json artifacts/0015/gate.json` exits 0 and every `checks[].status` is `PASS`;
      `guards` includes `source-literal-guard`, `deprecated-field-guard`, `evidence-guard`, `loc-guard`, `naming-guard`,
      `slice-deps-guard`, `platform-guard`. Hand-written files stay <= 1,000 lines; no file crosses the 800-line ratchet
-     and `.harness/loc-ratchet.txt` gains no row (`GenerativePipelineRunner.cs` stays <= 800; new runner code goes in
+     and `.harness/loc-ratchet.txt` gains no row (`GenerativePipelineRunner.cs` 763 lines and
+     `OpenAiResponsesStreamEncoder.cs` 783 lines on `462beb2c` stay <= 800; new runner and stream-encoder code goes in
      new partial files).
    - `artifacts/source-literal-guard.json` has `Rules[Id="adapter-count"].Matches = 0`, no `adapter-count` finding,
      `unbound` 0, `empty-scope` 0, generator diagnostics 0, and no new `test-timeout` finding (every new test carries
@@ -905,18 +934,21 @@ Host total: 24 + 2 = 26.
    - State tests use `FakeTimeProvider` (no sleeps): lazy 60 s sweep timer (no write -> no timer; advance 60 s removes
      expired only), TTL boundary (`ExpiresAt <= now`), cap enforcement across all six maps (prune first; oldest expiry
      from largest map; tie insertion order; existing-key updates skip; deletion flags count; 20,000 inserts <= 10,000
-     entries), clone isolation both directions, clear/dispose/re-arm, conversation head rules.
+     entries after every write, max over the run), clone isolation both directions, clear/dispose/re-arm, conversation
+     head rules.
    - Host tests assert HTTP status/type/body, the captured upstream request body/headers (expanded input, `store:false`,
      no state fields; `/responses`, `/chat/completions`, `/v1/messages` paths), response decoration on non-stream and
      stream frames (same conversation across `response.created`/terminal), persistence/retrieval/input_items/deletion,
      local resource 404 messages and zero upstream captures on resource routes, query validation order, TTL expiry on
      fake time, continuation history across native and bridge cells, fallback target persistence, per-account isolation,
-     and that emulator-off defaults match the 0008/0010a/0010b responses. No test leaves loopback; no test logs or
-     asserts prompt/body content in logs; `SecretHygieneTests` stays green (no new log output).
+     and that emulator-off defaults match the 0008/0010a/0010b responses: the captured upstream `/responses` request
+     carries `store:false` and the passthrough response body has no `conversation` or `store` key added. No test leaves
+     loopback; no test logs or asserts prompt/body content in logs; `SecretHygieneTests` stays green (no new log output).
    - `ResponsesEmulatorSelectionTests` pins the translated-tier selection under emulator on and all existing selection
      ladders unchanged under emulator off; existing `WireSelectorTests`, `ThreeByThreeMatrixTests`,
      `CrossWireSelectionConfigTests`, `BridgeSelectionConfigTests`, `GhcpConfigResilienceTests`,
-     `GhcpOptionsResolverTests` stay green with unchanged counts.
+     `GhcpOptionsResolverTests` stay green with unchanged counts (pending-key assertions only if re-pinned per H1 when
+     0011 merged first).
    - `ResponsesEmulatorProvenanceTests` walks both `Fixtures/ResponsesEmulator` roots, claims every file exactly once
      with matching sha256, verifies probe manifests pin `ee0b3d56`/clean, and checks the threshold/mutation/smoke
      claims; all earlier provenance tests stay green.
@@ -929,24 +961,24 @@ Host total: 24 + 2 = 26.
 
    | Area | Proof tests (display names, inputs) | Mutation (one physical line) |
    |---|---|---|
-   | Config default off | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl`, `Ghcp.HostTests.ResponsesEmulatorConfigTests.DefaultConfigKeepsStatelessPassthrough` | **e001** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:37` — `EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false` -> `?? true` |
-   | TTL default 14400 | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl` | **e002** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:51` — `EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400` -> `?? 60` |
+   | Config default off | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl`, `Ghcp.HostTests.ResponsesEmulatorConfigTests.DefaultConfigKeepsStatelessPassthrough` | **e001** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:36` — `EffectiveResponsesOfficialEmulator => ResponsesOfficialEmulator ?? false` -> `?? true` |
+   | TTL default 14400 | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.ConfigDefaultsAreOffAndFourHourTtl` | **e002** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigFile.cs:50` — `EffectiveResponsesOfficialEmulatorTtlSeconds => ResponsesOfficialEmulatorTtlSeconds ?? 14400` -> `?? 60` |
    | Registry applied flag | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.RegistryKeysAreAppliedWithOwner0015AndNotPending` | **e003** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:103` — `AppliedInThisBuild` true -> false |
-   | Emulator forces translated tier | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.EmulatorOnNativeResponsesModelSelectsTranslatedTier`, `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse` | **e004** `src/Ghcp/Features/WireSelection/WireSelector.cs:84` — native `/responses` branch tier `options.ResponsesEmulator ? PassthroughTier.Translated : PassthroughTier.PassthroughPatched` -> `PassthroughTier.PassthroughPatched` |
+   | Emulator forces translated tier | `Ghcp.CodecTests.ResponsesEmulatorSelectionTests.EmulatorOnNativeResponsesModelSelectsTranslatedTier` | **e004** `src/Ghcp/Features/WireSelection/WireSelector.cs:86` — native `/responses` branch tier `options.ResponsesEmulator ? PassthroughTier.Translated : PassthroughTier.PassthroughPatched` -> `PassthroughTier.PassthroughPatched` (one physical line) |
    | Reject background | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-background-true)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.BackgroundTrueRejectedBeforeUpstream` | **e005** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:40` — remove the `background === true` throw (return normally) |
    | Unknown previous_response_id | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.UnknownPreviousResponseIdRejectedBeforeUpstream` | **e006** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:118` — `resolvePreviousResponse` throw -> `return null` |
    | Unknown conversation | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(error-unknown-conversation)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.UnknownConversationRejectedBeforeUpstream` | **e007** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:142` — `resolveConversation` throw -> `return null` |
    | Continuation history conversion | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(continuation-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.PreviousResponseIdContinuationExpandsUpstreamInput` | **e008** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:158` — drop the converted-output append in `buildContinuationHistory` (keep only stored input items) |
    | Upstream state-field strip | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(upstream-removes-state-fields)` | **e009** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:68` — do not remove `store` from the expanded payload |
    | `store` default true | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(store-absent-defaults-true)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse` | **e010** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:66` — `store ?? true` -> `store ?? false` |
-   | Decoration `previous_response_id`/fields | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(decorate-all-fields)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.DecoratesModelTruncationUserAndServiceTierFromOriginalPayload` | **e011** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:96` — decorate `previous_response_id` with `null` instead of `previousResponseId` |
+   | Decoration `previous_response_id`/fields | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(decorate-all-fields)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.PreviousResponseIdContinuationExpandsUpstreamInput` | **e011** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:96` — decorate `previous_response_id` with `null` instead of `previousResponseId` |
    | Persist effective input items | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(persist-stores-response-conversation-head-and-input-items)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.FilteredInputItemsPersistedAndForwarded` | **e012** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:110` — skip `SetInputItems` in `Persist` |
    | TTL expiry boundary | `Ghcp.CodecTests.ResponsesEmulatorStateTests.EntriesExpireAtTtlBoundaryAndReadDeletesThem`, `Ghcp.HostTests.ResponsesEmulatorParityTests.TtlExpiryHidesResponseAndInputItemsOnFakeClock` | **e013** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:170` — `ExpiresAtMs <= nowMs` -> `ExpiresAtMs < nowMs` |
    | Cap eviction order | `Ghcp.CodecTests.ResponsesEmulatorStateTests.CapEvictsOldestExpiryFromLargestMap`, `Ghcp.CodecTests.ResponsesEmulatorStateTests.TwentyThousandInsertsStayWithinTenThousandEntries` | **e014** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:236` — `totalEntries() < MaxTotalEntries` -> `totalEntries() <= MaxTotalEntries` (allows cap + 1) |
    | 60 s sweep timer | `Ghcp.CodecTests.ResponsesEmulatorStateTests.SweepArmsLazilyOnFirstWriteAndPrunesEverySixtySeconds` | **e015** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:262` — sweep period `TimeSpan.FromSeconds(60)` -> `TimeSpan.FromSeconds(600)` |
    | Bridge Chat store rule waived | `Ghcp.HostTests.ResponsesEmulatorParityTests.BridgeChatCellAcceptsStoreTrueDecoratesAndPersists` | **e016** `src/Ghcp/Features/GenerativePipeline/ResponsesChatBridgeRequest.cs:37` — skip check only when `emulatorPrepared` -> always enforce `store === false` |
    | Bridge Messages store rule waived | `Ghcp.HostTests.ResponsesEmulatorParityTests.BridgeMessagesCellAcceptsStoreTrueDecoratesAndPersists` | **e017** `src/Ghcp/Features/GenerativePipeline/ResponsesMessagesRequest.cs:39` — same `emulatorPrepared` bypass removed |
-   | Local resource branch | `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse`, `Ghcp.HostTests.ResponsesEmulatorParityTests.DeleteRemovesStateAndLaterResourceRoutesReturn404`, `Ghcp.HostTests.ResponsesEmulatorParityTests.ResourceRoutesValidateQueryLocallyAndNeverCallUpstream` | **e018** `src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:81` — disable emulator local branch (always dispatch upstream) |
+   | Local resource branch | `Ghcp.HostTests.ResponsesEmulatorParityTests.CreatePersistsAndRetrievesResponse`, `Ghcp.HostTests.ResponsesEmulatorParityTests.DeleteRemovesStateAndLaterResourceRoutesReturn404` | **e018** `src/Ghcp/Features/ResponsesResources/ResponsesResourcesHandler.cs:81` — disable emulator local branch (always dispatch upstream) |
    | input_tokens continuation history | `Ghcp.CodecTests.ResponsesEmulatorInputTokensTests.CaseMatchesReference(continuation-previous-response-id)`, `Ghcp.HostTests.ResponsesEmulatorParityTests.InputTokensLocalCountsContinuationAndNeverCallsUpstream` | **e019** `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorResources.cs:180` — drop continuation history in the effective-input helper |
 
    **How the table is judged.** `probes/parse-mutation-plan.ts` parses this table and the evidence mutation table with
@@ -966,7 +998,8 @@ Host total: 24 + 2 = 26.
    leaves 0008 bytes identical; no new package, slice guard, CLI flag, env var or config key; no dashboard/UI work; no
    disk persistence; no `OperatingSystem.Is*` outside `Platform/`; no file crosses 800 lines; stop and report before
    code if the pinned reference checkout is not clean at `ee0b3d56`, a named pinned behavior cannot be tested without
-   leaving loopback, or an existing frozen goal's test would need an assertion change.
+   leaving loopback, or an existing frozen goal's test would need an assertion change beyond Section H1's conditional
+   pending-key re-pin.
 7. **Section H pins** are listed below; every existing file/test the implementation edits is named there with why.
 
 8. **Size.** Honest estimate **13.0 h** (band **12-14.5 h**), over the 12 h rule. Component sum against the
@@ -989,8 +1022,8 @@ Host total: 24 + 2 = 26.
    numbers from the reference tokenizer.
 
    **Seam analysis (the 12 h rule is breached).**
-   - *Seam (a): native emulator first (0015a) vs translated bridge cells second (0015b).* 0015a = A 4.25 + B_native ~3.0
-     + C ~1.75 + D ~2.25 = **~11.25-12.5 h** (band, at/over 12); 0015b = bridge store-rule bypass + bridge response
+   - *Seam (a): native emulator first (0015a) vs translated bridge cells second (0015b).* 0015a = A 4.5 + B_native ~3.0
+     + C ~1.75-2.0 + D ~2.25 = **~11.5-12.75 h** (band, at/over 12); 0015b = bridge store-rule bypass + bridge response
      decoration/persistence stream+non-stream + bridge/continuation Host cases + its own goal/evidence/probe/CI/design
      overhead = **~4.5-5.5 h**; total **~16-18 h** (+3-5 h). 0015a is a coherent default-off native emulator, but it is
      still at the rule boundary, leaves the named bridge `store=true` acceptance and cross-cell continuation for a
@@ -1009,7 +1042,7 @@ Host total: 24 + 2 = 26.
    - **Conclusion:** no clean split yields two <= 12 h contracts without dead code, an intermediate broken parity state,
      double evidence/probe/CI/smoke churn, or thinning. 0015 stays one contract at **13.0 h** (band 12-14.5 h).
      **Owner decision needed:** waive the 12 h rule for one 13.0 h contract on the 0009 (22.0 h) / 0010a (21.25 h) /
-     0010b (22.0 h) precedent (recommended), or direct the 0015a/0015b split (~11.25-12.5 h + ~4.5-5.5 h, total
+     0010b (22.0 h) precedent (recommended), or direct the 0015a/0015b split (~11.5-12.75 h + ~4.5-5.5 h, total
      ~16-18 h, with a second evidence set and the 0015a boundary still near 12 h). Status remains `Provisional`
      blocked on this decision; the contract body is complete and dispatch-ready once the owner records waive (or split).
 
@@ -1030,26 +1063,40 @@ Host total: 24 + 2 = 26.
 
 1. **Config registry/defaults:** `src/Ghcp/Features/GhcpConfiguration/GhcpConfigKeyRegistry.cs:103,106`
    `AppliedInThisBuild: false` -> `true` (owner `"0015"` unchanged); `GhcpConfigFile.cs:35,49` add the two
-   `Effective...` production default lines (false / 14400). Existing config-resilience/pending tests stay unchanged:
-   `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` (`:93-102`, two 0011 keys),
-   `EveryTypedKeyRoundTripsIntoItsProperty` (`:204,247,251` already round-trips both emulator keys),
-   `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique` (`:106`), `GhcpOptionsResolverTests.PendingKeysWarnOnce` (`:217-224`)
-   remain green; new `ResponsesEmulatorSelectionTests.RegistryKeysAreAppliedWithOwner0015AndNotPending` pins the flip.
+   `Effective...` production default lines: `EffectiveResponsesOfficialEmulator` at `:36` (after the `:35` property)
+   and `EffectiveResponsesOfficialEmulatorTtlSeconds` at `:50` (after the `:49` property) — false / 14400.
+   `EveryTypedKeyRoundTripsIntoItsProperty` (`:204,208,247,251` already round-trips both emulator keys) and
+   `EveryRegistryKeyHasAnOwnerAndTheNamesAreUnique` (`:106`) stay green; new
+   `ResponsesEmulatorSelectionTests.RegistryKeysAreAppliedWithOwner0015AndNotPending` pins the flip.
+   **Conditional pending-key re-pin (sequencing with PR #47 / 0011):** on `462beb2c` the pending-key fixtures expect
+   0011 keys and stay unchanged (`GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` `:93-102`,
+   `GhcpOptionsResolverTests.PendingKeysWarnOnce` `:217-224`, `tests/Ghcp.HostTests/ConfigCommandTests.cs:146-156`
+   `PendingKeysPrintOneWarningNamingAllOfThem`). If the branch base already names an 0015 key in any of those three
+   tests (0011b merged first), re-pin them per 0011b H6-H8's recorded conditional fallback: both 0015 keys become
+   applied, so use `m365 (0019b)` (config `{"m365":true}` with the relevant other fields) while 0019b is unmerged; if
+   no pending key remains, assert `DescribePendingKeys`/the command warning equals the registry-derived pending list
+   (empty) and record the chosen key in evidence. The tests' executed counts do not change.
 2. **Runtime options and mapping:** `src/Ghcp/Features/GhcpConfiguration/GhcpRuntimeOptions.cs` add
    `ResponsesOfficialEmulator` false and `ResponsesOfficialEmulatorTtlSeconds` 14400; `StartCommand.cs:470-482` map
    `options.File.EffectiveResponsesOfficialEmulator` / `...TtlSeconds` (alongside `:473-475`). No CLI flag/env.
 3. **Shaping options and hosting:** `src/Ghcp/Kernel/Wire/ResponsesShapingOptions.cs:4-7` add trailing
-   `bool ResponsesOfficialEmulator = false`; `GhcpApplication.cs:87-90` pass `options.ResponsesOfficialEmulator`;
-   application-stop cleanup disposes every runtime's emulator state (`GhcpApplication.cs:186-226`). No new DI service
-   beyond existing singleton options/accessor; `ResponsesResourcesHandler` constructor unchanged (reads runtime state).
+   `bool ResponsesOfficialEmulator = false`; `src/Ghcp/Hosting/GhcpApplication.cs:87-90` passes
+   `options.ResponsesOfficialEmulator`; application-stop cleanup disposes every runtime's emulator state
+   (`src/Ghcp/Hosting/GhcpApplication.cs:186-226`). No new DI service beyond existing singleton options/accessor;
+   `ResponsesResourcesHandler` constructor unchanged (reads runtime state).
 4. **Wire selection:** `WireSelectionOptions.cs:8-10` add trailing `ResponsesEmulator = false`;
    `WireSelector.cs:76-102` SelectResponses native branch picks `Translated` when the option is true; existing
    `WireSelectorTests` (3-arg selectors), `ThreeByThreeMatrixTests` (`:77-82`), `CrossWireSelectionConfigTests`,
    `BridgeSelectionConfigTests`, `CopilotResponsesWireRequestTests.cs:53-56` stay green with no edit (default false).
 5. **Per-runtime state and startup:** `AccountRuntime.cs:43-44` type `ResponsesEmulatorState?` (replace `object?`);
    `RoutedAccountStartup.cs:86-124,189-218` create a state when `options.ResponsesOfficialEmulator` else null; add
-   `AccountRouting -> ResponsesEmulator` and `ResponsesEmulator -> OpenAiResponsesProtocol` /
-   `ResponsesEmulator -> MessagesCountTokens` rows to `.harness/slice-dependencies.txt` and `slice-map.md`. Existing
+   exactly these seven rows to `.harness/slice-dependencies.txt` and `slice-map.md`:
+   `ResponsesEmulator -> MessagesCountTokens`, `ResponsesEmulator -> OpenAiResponsesProtocol`,
+   `ResponsesEmulator -> ModelCatalog` (exact `ModelCatalog.FindById` lookup + `CopilotModel.Capabilities.TokenizerName`
+   for local `input_tokens`), `ResponsesResources -> ResponsesEmulator`, `ResponsesResources -> ModelCatalog`
+   (`ResponsesResourcesHandler` passes `runtime.Catalog` to the local estimator), `GenerativePipeline ->
+   ResponsesEmulator`, `AccountRouting -> ResponsesEmulator` (`AccountRuntime.ResponsesEmulator` type). No
+   `ResponsesEmulator -> ModelResolution` or `ResponsesResources -> ModelResolution` row. Existing
    `AccountRoutingRouteTests`, `MultiAccountIsolationTests`, `AccountHostnameRoutingTests`,
    `AccountRoutingRuntimeTableTests` stay green (no state assertions change; new routed isolation case lives in
    `ResponsesEmulatorParityTests`).
@@ -1064,7 +1111,10 @@ Host total: 24 + 2 = 26.
    (or expose scanner parse); new `OpenAiResponsesProtocol/ResponsesResponseDecoration.cs` (record + writer for the
    seven fields); `OpenAiResponsesResponseEncoder.cs:266-437` and `OpenAiResponsesStreamEncoder.cs:77-100,460-580`
    accept trailing optional decoration + terminal response callback (defaults keep every 0009/0010a/0010b byte and
-   effect identical); `OpenAiResponsesEcho.cs` unchanged (echo still writes legacy fields when no decoration);
+   effect identical). `OpenAiResponsesStreamEncoder.cs` is **783 lines on base**, so it must be split into a partial
+   (e.g. `OpenAiResponsesStreamEncoder.Decoration.cs`, stream-encoder declarations partial) before adding the
+   decoration/terminal-callback code; the main file stays <= 800 and `.harness/loc-ratchet.txt` gains no row.
+   `OpenAiResponsesEcho.cs` unchanged (echo still writes legacy fields when no decoration);
    `CopilotResponsesWire/ResponsesStreamFramePipeline.cs:14-52` accepts optional decoration/terminal callback after the
    identity patch (default null keeps every 0008 frame byte identical). No 0008/0009/0010a/0010b fixture/oracle edit.
 8. **Resources handler local branch:** `ResponsesResourcesHandler.cs` keeps syntax/guard/schema/query validation and
@@ -1086,25 +1136,31 @@ Host total: 24 + 2 = 26.
     `tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator` and `tests/Ghcp.HostTests/Fixtures/ResponsesEmulator` mirror the
     new slice folder `ResponsesEmulator` (R5/R7) and do not enter `crossSliceFixtures`. New classes all end in `Tests`;
     existing class/method names unchanged.
-11. **CI:** `.github/workflows/ci.yml:203-206` — add one capture step after the 0013b step with the R-COUNTS command
-    and `GHCP_CI_CODE_COMMIT` env; no other workflow edit, no SHA pin change.
-12. **Smoke:** new `.harness/SmokeResponsesEmulator.fs`; `.harness/Smoke.fs:697` add one call after
-    `SmokeAccountRegistry.run`; `.harness/All.fsx:74` add `#load "SmokeResponsesEmulator.fs"` before `Smoke.fs`;
-    `.harness/Ghcp.Harness.fsproj:87` add the compile include before `Smoke.fs`; new
-    `docs/evidence/0015-responses-emulator/smoke-expected.json` (three names); no edit to any other goal's
-    smoke-expected or existing smoke case.
+11. **CI:** `.github/workflows/ci.yml` — add one capture step immediately after the last existing capture step on the
+    branch base (on `462beb2c`: after the 0013b step at `:203-206`) with the R-COUNTS command and
+    `GHCP_CI_CODE_COMMIT` env; no other workflow edit, no SHA pin change. If 0016a (PR #48) has merged first, the
+    0015 step goes after 0016a's step, not before it.
+12. **Smoke:** new `.harness/SmokeResponsesEmulator.fs`; add one call in `.harness/Smoke.fs` after the last existing
+    smoke module call on the branch base (on `462beb2c`: after `SmokeAccountRegistry.run` at `:697`), `#load
+    "SmokeResponsesEmulator.fs"` in `.harness/All.fsx` after the last existing load (on `462beb2c`: after
+    `SmokeAccountRegistry.fs` at `:74`) and before `Smoke.fs`, and the compile include in
+    `.harness/Ghcp.Harness.fsproj` after the last existing include (on `462beb2c`: after `SmokeAccountRegistry.fs` at
+    `:87`); new `docs/evidence/0015-responses-emulator/smoke-expected.json` (three names); no edit to any other goal's
+    smoke-expected or existing smoke case. If 0016a (PR #48) has merged first, insert after `SmokeObservability` /
+    its fsproj/All.fsx entries instead.
 13. **Mock:** no `tools/Ghcp.MockUpstream` source edit required; existing endpoints/catalog/scripts cover the new Host
     and smoke cases (if a distinct response id is needed the test scripts it through `MockControlState.SetScript` or
     its own wrapper; no shared mock behavior change).
 14. **Existing frozen suites stay untouched:** `ResponsesParityTests`, `ResponsesResourcesTests`,
     `ResponsesResourcesEdgeTests`, `ResponsesChatBridgeParityTests`, `ResponsesChatBridgeConfigTests`,
     `ResponsesChatBridge*Tests`, `CrossWire*Tests`, `ThreeByThreeMatrixTests`, `BridgeSelectionConfigTests`,
-    `GhcpConfigResilienceTests`, `GhcpOptionsResolverTests`, 0008/0009/0010a/0010b/0012/0013a/0013b fixtures/oracles/
-    thresholds/mutations/smoke-expected. No fixture file of another goal is edited or regenerated.
+    `GhcpConfigResilienceTests`, `GhcpOptionsResolverTests`, `ConfigCommandTests`, 0008/0009/0010a/0010b/0012/0013a/
+    0013b fixtures/oracles/thresholds/mutations/smoke-expected — except the conditional H1 pending-key re-pin when
+    0011 merged first. No fixture file of another goal is edited or regenerated.
 15. **Design docs (implementation PR):** `docs/design/parity-matrix.md` (ROUTES `:20`, bridge `:90`, new emulator
     protocol/status/config rows, delta wording for `responses-response-bytes` and `tokenizer`, no new delta id),
     `docs/design/canonical-ir.md` (section 2/4/5/7 notes listed in G), `docs/design/slice-map.md` + `.harness/slice-dependencies.txt`
-    (new slice types and the five dependency rows), `docs/design/security.md` (emulator in-memory state/logging),
+    (new slice types and the seven dependency rows of G/H5), `docs/design/security.md` (emulator in-memory state/logging),
     `docs/design/harness-and-ci.md` (capture step/smoke/evidence root), `docs/design/aot-and-dependencies.md` (no new
     package; TimeProvider timer note), `docs/design.md` (row status transitions per owner decision/merge),
     `.harness/evidence-frozen.txt` (append `0015-responses-emulator` at merge). `docs/design/performance.md` unchanged.
@@ -1114,8 +1170,9 @@ Host total: 24 + 2 = 26.
     constant edited.
 17. **No new guard/self-test:** `.harness/GuardRegistry.fs`, `.harness/Cli.fs`, `.harness/Gate.fs` unchanged; no
     `--goal`/`evidence-clauses` receipt; no `selftest-expected.json`.
-18. **Locale/line limits:** new files <= 800 lines (hand-written <= 1,000; no ratchet row); partial splits preferred
-    for the runner and emulator seams.
+18. **Locale/line limits:** new files <= 800 lines (hand-written <= 1,000; no ratchet row); partial splits required
+    before adding lines to the two files near the cap — `GenerativePipelineRunner.cs` (763 lines on base) and
+    `OpenAiResponsesStreamEncoder.cs` (783 lines on base); other runner/emulator seams also prefer partial files.
 19. **Error dialect:** local 404 uses `LocalRefusal` -> `invalid_request_error` as pinned, no edit to
     `ProxyErrorBody.TypeFor`/`ErrorDialectTests`; all existing error fixtures stay byte-identical.
 20. **Stop/report:** if the owner decision is pending, do not dispatch; if a pinned existing test cannot stay green
@@ -1137,7 +1194,7 @@ Host total: 24 + 2 = 26.
     `Translated` and create/resource integration with 0010a/0010b/0012/0013a interactions, error table, memory/logging/
     security; C five Codec fixture/behavior groups (24+1 prepare, 14 decorate, 13 resource, 12 input-tokens, 8
     selection/config, 7 evidence); D Codec totals **95** (state 16 + 25+14+13+12 + 8 + 7); E Host **24 parity + 2 config = 26**; F mock reuse, 3 smoke
-    cases, CI step after 0013b, probes (reference generator + mdast table/mutation parsers + fixture claim + generator
+    cases, CI step after the last capture step on the branch base, probes (reference generator + mdast table/mutation parsers + fixture claim + generator
     check) and evidence layout; G design-doc edits.
   - Mechanical Done-when: R-COUNTS table (12 rows; Codec 95 + Host 26 = 121; AOT parity), R-SELFTEST literal existing
     cases, base-red plan on `462beb2c` (zero-test TRX exit 8 for all 10 Codec + 2 Host new classes, real display names
@@ -1147,5 +1204,39 @@ Host total: 24 + 2 = 26.
     runner/encoders/frame pipeline/resources handler/test helpers/CI/smoke/design/evidence/no new guard/stop-report).
   - Size re-costed to **13.0 h** (band **12-14.5 h**) against 0009/0010a/0010b/0013b/0016a; seam analysis of five
     seams; no clean <= 12 h split; **owner decision needed**: waive 12 h for one 13.0 h contract (recommended) or
-    split 0015a (~11.25-12.5 h) / 0015b (~4.5-5.5 h, total ~16-18 h). Status stays `Provisional` blocked on that
+    split 0015a (~11.5-12.75 h) / 0015b (~4.5-5.5 h, total ~16-18 h). Status stays `Provisional` blocked on that
     decision; the full body below is otherwise dispatch-ready.
+- **Contract review r1 fixes (2026-12-27, PR #49 head `7ca246f3`, reviewer report
+  `Q:/.tools/.temp/0015-contract-review-r1-7ca246f3.md`).** Docs-only contract corrections; no product code; status
+  stays `Provisional` blocked on the owner decision.
+  - P1-1 mutation proof citations: e004 drops the Host citation (the Codec selection test fails; Host create flow does
+    not gate on tier) and pins `WireSelector.cs:86`; e011 proof is now
+    `ResponsesEmulatorParityTests.PreviousResponseIdContinuationExpandsUpstreamInput` (row 3 asserts
+    `previous_response_id = first.id`); e013 Host row 17 now advances exactly 5,000 ms at the TTL boundary
+    (`ExpiresAt <= now`); e014 pins `TwentyThousandInsertsStayWithinTenThousandEntries` to assert the <= 10,000 bound
+    after every write (max over the run); e018 drops `ResourceRoutesValidateQueryLocallyAndNeverCallUpstream` (query
+    400s precede the local/upstream branch) and keeps the two Host retrieves/delete tests.
+  - P2-1 re-pinned ghc-proxy `ee0b3d56` anchors: `emulator.ts` reject 45-53, prepare 55-85 (`:327-344` input
+    normalization, `:68` shouldStore, `:70-77` payload), decorate 87-101, persist 103-117, get 118-129, list/delete
+    131-183, estimate 185-194, resolve effective input 197-224, continuation 226-309, build history 311-325, conversion
+    346-439, normalize 441-458, `createConversationRef` 460-464, conversation reference/id helpers 466-496;
+    `responses-emulator-state.ts` defaults 10-11; `config.ts` defaults 91-92; `resource-dispatcher.ts` 37-41; same in
+    Why/Starting point (`emulator.ts:55-194`, `config.ts:91-92`).
+  - P2-2 exact-model `input_tokens` lookup pinned in the `ResponsesEmulator` slice via
+    `runtime.Catalog.FindById(payload.model ?? "")` (`ModelCatalog.FindById`) plus
+    `CopilotModel.Capabilities.TokenizerName`; slice dependencies are now seven rows (adds `ResponsesEmulator ->
+    ModelCatalog` and `ResponsesResources -> ModelCatalog`; no ModelResolution rows) in G and H5.
+  - P2-3 default-off assertions corrected: the captured upstream `/responses` request carries `store:false`
+    (`CopilotResponsesPatchPlan.cs:96`), and the passthrough response has no `conversation` or `store` key added
+    (`ResponsesEmulatorConfigTests.DefaultConfigKeepsStatelessPassthrough`, smoke
+    `emulator-default-off-passthrough`, Done-when behavior checks).
+  - P2-4 sequencing with PR #47/#48: Section H1 adds the conditional pending-key re-pin for
+    `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals`, `GhcpOptionsResolverTests.PendingKeysWarnOnce`
+    and `tests/Ghcp.HostTests/ConfigCommandTests.cs` (`PendingKeysPrintOneWarningNamingAllOfThem`) per 0011b H6-H8
+    fallback; CI/smoke insertion is phrased after the last existing capture step / smoke module on the branch base
+    (with 0016a merged first, after 0016a's step/module), keeping `462beb2c` line anchors as base facts only.
+  - P3: scanner `StoreChanged` line `:232`; `src/Ghcp/Hosting/GhcpApplication.cs` explicit path; `EffectiveUseFunctionApplyPatch`
+    at `:21` and `EffectiveResponsesOfficialEmulator`/`...TtlSeconds` at `GhcpConfigFile.cs:36`/`:50` (e001/e002
+    updated); `OpenAiResponsesStreamEncoder.cs` (783 lines) named as requiring a partial split in Section H7/H18 and
+    Done-when 1; seam (a) arithmetic A = 4.5 h (~11.5-12.75 h); TTL rule drops "(integer)"; design.md row
+    prerequisite cell updated to `0008, 0010a, 0010b, 0012, 0013a` when the status changes.
