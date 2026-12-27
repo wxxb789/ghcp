@@ -1,6 +1,6 @@
 # 0011a - Model routing policy: modelRewrites, D5 family fallback on all scopes, compact small-model routing, model trace
 
-Status: Ready (2026-12-27, contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
+Status: Done (PR #50, 2026-12-27; contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
 0011a ~11.0 h, band 10.25-11.75 h; series 0011a + 0011b + 0011c ~29.25 h, band 26.75-32.5 h)
 
 Prerequisite: **0010b merged** (`462beb2c`, PR #45), plus **0010a** (`2de43cb9`, PR #39), **0012**
@@ -482,3 +482,8 @@ no further split. No owner waiver needed.
   handlers existing); set the seven remaining config owners to `0011b` with `(0011b)` pending expectations;
   routed count_tokens through `ModelRoutingResolver` so `r09` matches the wiring; fixed reference/anchors,
   H11/r04, shared-file placement wording, 0019b overlap note and size (**11.0 h, band 10.25-11.75 h**).
+- **2026-12-27 - implementation (PR #50).** Implemented the model routing policy slice, D5 family
+  fallback on all scopes, compact small-model routing, model trace, config ownership, 71 tests,
+  10 mutation proofs (`r01`-`r10`), probes, smoke registration and CI capture. 0016a and 0014a/0014b
+  are not merged at base `29f9579d`, so H27-H30 remain pending and are recorded in
+  `docs/evidence/0011a-model-routing-policy.md`.

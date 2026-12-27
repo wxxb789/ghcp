@@ -1,0 +1,155 @@
+{
+  "catalog": [
+    {
+      "id": "claude-opus-5.5",
+      "supported_endpoints": ["/chat/completions", "/v1/messages", "/responses"],
+      "capabilities": { "supports": {}, "limits": {} }
+    },
+    {
+      "id": "claude-sonnet-4.5",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": { "supports": {}, "limits": {} }
+    },
+    {
+      "id": "gpt-4.1",
+      "supported_endpoints": ["/chat/completions"],
+      "capabilities": { "supports": {}, "limits": {} }
+    },
+    {
+      "id": "dot.id",
+      "supported_endpoints": ["/chat/completions"],
+      "capabilities": { "supports": {}, "limits": {} }
+    }
+  ],
+  "cases": {
+    "exact-rule": {
+      "rules": [{ "from": "legacy-model", "to": "gpt-4.1" }],
+      "request": "legacy-model",
+      "expected": {
+        "model": "gpt-4.1",
+        "reason": "ConfigRewrite",
+        "steps": [{ "tag": "CONFIG_REWRITE", "from": "legacy-model", "to": "gpt-4.1" }]
+      }
+    },
+    "glob-suffix": {
+      "rules": [{ "from": "legacy-*", "to": "gpt-4.1" }],
+      "request": "legacy-model",
+      "expected": {
+        "model": "gpt-4.1",
+        "reason": "ConfigRewrite",
+        "steps": [{ "tag": "CONFIG_REWRITE", "from": "legacy-model", "to": "gpt-4.1" }]
+      }
+    },
+    "glob-prefix": {
+      "rules": [{ "from": "*-model", "to": "gpt-4.1" }],
+      "request": "legacy-model",
+      "expected": {
+        "model": "gpt-4.1",
+        "reason": "ConfigRewrite",
+        "steps": [{ "tag": "CONFIG_REWRITE", "from": "legacy-model", "to": "gpt-4.1" }]
+      }
+    },
+    "first-match-wins": {
+      "rules": [
+        { "from": "multi-*", "to": "gpt-4.1" },
+        { "from": "*", "to": "dot.id" }
+      ],
+      "request": "multi-x",
+      "expected": {
+        "model": "gpt-4.1",
+        "reason": "ConfigRewrite",
+        "steps": [{ "tag": "CONFIG_REWRITE", "from": "multi-x", "to": "gpt-4.1" }]
+      }
+    },
+    "no-match": {
+      "rules": [{ "from": "other-*", "to": "gpt-4.1" }],
+      "request": "unmatched-model",
+      "expected": {
+        "model": "unmatched-model",
+        "reason": "None",
+        "steps": []
+      }
+    },
+    "rule-target-normalized": {
+      "rules": [{ "from": "legacy-model", "to": "gpt-4-1" }],
+      "request": "legacy-model",
+      "expected": {
+        "model": "gpt-4.1",
+        "reason": "ConfigRewrite",
+        "steps": [{ "tag": "CONFIG_REWRITE", "from": "legacy-model", "to": "gpt-4.1" }]
+      }
+    },
+    "unknown-rule-target": {
+      "rules": [{ "from": "legacy-model", "to": "ghost-model" }],
+      "request": "legacy-model",
+      "expected": {
+        "model": "ghost-model",
+        "reason": "ConfigRewrite",
+        "steps": [{ "tag": "CONFIG_REWRITE", "from": "legacy-model", "to": "ghost-model" }]
+      }
+    },
+    "builtin-autocorrect": {
+      "rules": [],
+      "request": "gpt-4-1",
+      "expected": {
+        "model": "gpt-4.1",
+        "reason": "AutoCorrect",
+        "steps": [{ "tag": "AUTO_CORRECT", "from": "gpt-4-1", "to": "gpt-4.1" }]
+      }
+    },
+    "rule-precedes-normalization": {
+      "rules": [{ "from": "*", "to": "ghost-model" }],
+      "request": "gpt-4-1",
+      "expected": {
+        "model": "ghost-model",
+        "reason": "ConfigRewrite",
+        "steps": [{ "tag": "CONFIG_REWRITE", "from": "gpt-4-1", "to": "ghost-model" }]
+      }
+    },
+    "glob-dot-literal-nonmatch": {
+      "rules": [{ "from": "dot.*", "to": "gpt-4.1" }],
+      "request": "dotXid",
+      "expected": {
+        "model": "dotXid",
+        "reason": "None",
+        "steps": []
+      }
+    },
+    "glob-dot-literal-match": {
+      "rules": [{ "from": "dot.*", "to": "gpt-4.1" }],
+      "request": "dot.id",
+      "expected": {
+        "model": "gpt-4.1",
+        "reason": "ConfigRewrite",
+        "steps": [{ "tag": "CONFIG_REWRITE", "from": "dot.id", "to": "gpt-4.1" }]
+      }
+    },
+    "non-glob-exact-nonmatch": {
+      "rules": [{ "from": "gpt-4.1", "to": "dot.id" }],
+      "request": "gpt-4.10",
+      "expected": {
+        "model": "gpt-4.10",
+        "reason": "None",
+        "steps": []
+      }
+    },
+    "non-glob-exact-match": {
+      "rules": [{ "from": "gpt-4.1", "to": "dot.id" }],
+      "request": "gpt-4.1",
+      "expected": {
+        "model": "dot.id",
+        "reason": "ConfigRewrite",
+        "steps": [{ "tag": "CONFIG_REWRITE", "from": "gpt-4.1", "to": "dot.id" }]
+      }
+    },
+    "empty-rules": {
+      "rules": [],
+      "request": "unknown-x",
+      "expected": {
+        "model": "unknown-x",
+        "reason": "None",
+        "steps": []
+      }
+    }
+  }
+}

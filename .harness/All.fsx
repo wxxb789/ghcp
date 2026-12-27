@@ -72,6 +72,7 @@
 #load "SmokeRecovery.fs"
 #load "SmokeAccountRouting.fs"
 #load "SmokeAccountRegistry.fs"
+#load "SmokeModelRouting.fs"
 #load "SmokeObservability.fs"
 #load "Smoke.fs"
 #load "AotTests.fs"

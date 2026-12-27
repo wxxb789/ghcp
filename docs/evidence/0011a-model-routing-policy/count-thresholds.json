@@ -1,0 +1,52 @@
+[
+  {
+    "class": "ModelRewritePolicyTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 12
+  },
+  {
+    "class": "ModelFamilyFallbackScopeTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 9
+  },
+  {
+    "class": "CompactModelRoutingTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 14
+  },
+  {
+    "class": "ModelRoutingTraceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 6
+  },
+  {
+    "class": "ModelRoutingConfigTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "ModelRoutingThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "ModelRoutingMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "ModelRoutingProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "ModelRoutingMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "ModelRoutingPolicyParityTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 12
+  }
+]

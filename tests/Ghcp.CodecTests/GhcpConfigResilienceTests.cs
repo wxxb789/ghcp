@@ -97,9 +97,8 @@ public sealed class GhcpConfigResilienceTests
 
         IReadOnlyList<string> pending = GhcpConfigKeyRegistry.DescribePendingKeys(file);
 
-        await Assert.That(pending.Count).IsEqualTo(2);
-        await Assert.That(pending[0]).IsEqualTo("responsesApiAutoCompactInput (0011)");
-        await Assert.That(pending[1]).IsEqualTo("modelRewrites (0011)");
+        await Assert.That(pending.Count).IsEqualTo(1);
+        await Assert.That(pending[0]).IsEqualTo("responsesApiAutoCompactInput (0011b)");
     }
 
     [Test]

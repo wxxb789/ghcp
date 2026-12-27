@@ -1,0 +1,263 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="5d98d979-7189-4999-a9b0-e2518bd92134" name="lhan@CPC-lhan-AWGGLB 2026-12-27 03:14:11.0601841" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T03:14:10.10663Z" queuing="2026-12-27T03:14:10.10663Z" start="2026-12-27T03:14:10.10663Z" finish="2026-12-27T03:14:11.0607498Z" />
+  <TestSettings name="default" id="b12e293c-f6be-42c1-a763-39bc5c09ddc5">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_03_14_11.0601841" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="049b9b1b-e18c-418c-a0c3-8acb870fcbd8" testId="275fc275-ebf2-2f1c-545f-d39543b7e246" testName="OracleRowResolvesAsGhcProxy(25)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1402636" startTime="2026-12-27T03:14:10.4625986+00:00" endTime="2026-12-27T03:14:10.6028622+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="049b9b1b-e18c-418c-a0c3-8acb870fcbd8" />
+    <UnitTestResult executionId="2f47e905-1f10-41e9-bed9-fcdafa144bbc" testId="58869586-b24d-a2db-dc28-16e6579c77e2" testName="OracleRowResolvesAsGhcProxy(22)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1402032" startTime="2026-12-27T03:14:10.4624439+00:00" endTime="2026-12-27T03:14:10.6026471+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2f47e905-1f10-41e9-bed9-fcdafa144bbc" />
+    <UnitTestResult executionId="a5f684de-1acb-4989-86f2-4a17066ba31b" testId="fb79e5f5-b055-4dc8-d503-94e18905211b" testName="OracleRowResolvesAsGhcProxy(10)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0862488" startTime="2026-12-27T03:14:10.5163705+00:00" endTime="2026-12-27T03:14:10.6026193+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a5f684de-1acb-4989-86f2-4a17066ba31b" />
+    <UnitTestResult executionId="61e5ede2-0309-415d-b10b-cf2efcbcfab8" testId="9ba14a64-1a52-36b4-aa59-6a48a7aabb5b" testName="OracleRowResolvesAsGhcProxy(6)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0863055" startTime="2026-12-27T03:14:10.5163382+00:00" endTime="2026-12-27T03:14:10.6026437+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="61e5ede2-0309-415d-b10b-cf2efcbcfab8" />
+    <UnitTestResult executionId="d62ed258-7e6d-41a2-b6b1-7792128bb17c" testId="1b40ddb8-8f6f-3e00-6aef-fc9cc43c428e" testName="OracleRowResolvesAsGhcProxy(33)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1402463" startTime="2026-12-27T03:14:10.4624987+00:00" endTime="2026-12-27T03:14:10.6027450+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d62ed258-7e6d-41a2-b6b1-7792128bb17c" />
+    <UnitTestResult executionId="aba1e239-d39c-442f-8264-70cc08bd7e32" testId="91e308e8-f297-461b-f740-73662a95d7ab" testName="OracleRowResolvesAsGhcProxy(2)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0865695" startTime="2026-12-27T03:14:10.5161716+00:00" endTime="2026-12-27T03:14:10.6027411+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="aba1e239-d39c-442f-8264-70cc08bd7e32" />
+    <UnitTestResult executionId="5751fad2-fd1e-485e-a18f-5c86d8bfbf44" testId="625f3c97-8e5b-8910-f3f5-e99351eea4f4" testName="OracleRowResolvesAsGhcProxy(20)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1399939" startTime="2026-12-27T03:14:10.4625477+00:00" endTime="2026-12-27T03:14:10.6025416+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5751fad2-fd1e-485e-a18f-5c86d8bfbf44" />
+    <UnitTestResult executionId="7f513e30-5e81-4e02-b3b6-421795098801" testId="450b5819-50c4-270e-eeeb-778b8ba155c2" testName="OracleRowResolvesAsGhcProxy(23)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1400748" startTime="2026-12-27T03:14:10.4625231+00:00" endTime="2026-12-27T03:14:10.6025979+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7f513e30-5e81-4e02-b3b6-421795098801" />
+    <UnitTestResult executionId="c21d02e7-580d-4473-8944-d8cfa18c865c" testId="d06d9bf8-ade4-b8cd-bcb0-2f7ad8540d6c" testName="OracleRowResolvesAsGhcProxy(31)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1403127" startTime="2026-12-27T03:14:10.4625736+00:00" endTime="2026-12-27T03:14:10.6028863+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c21d02e7-580d-4473-8944-d8cfa18c865c" />
+    <UnitTestResult executionId="a21df5d9-aca9-4a84-b98d-0ea489f55589" testId="3d1f59e1-f568-3c62-3dfc-8fdbe5e3aa25" testName="OracleRowResolvesAsGhcProxy(21)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1402030" startTime="2026-12-27T03:14:10.4623959+00:00" endTime="2026-12-27T03:14:10.6025989+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a21df5d9-aca9-4a84-b98d-0ea489f55589" />
+    <UnitTestResult executionId="c21e1cfb-d7db-469b-bf3d-94d97f29d500" testId="9b3dad5e-570d-8db8-3165-a0bbc15a4bd3" testName="OracleRowResolvesAsGhcProxy(3)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0867036" startTime="2026-12-27T03:14:10.5161307+00:00" endTime="2026-12-27T03:14:10.6028343+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c21e1cfb-d7db-469b-bf3d-94d97f29d500" />
+    <UnitTestResult executionId="e6c1b957-e1f0-4dd3-9eba-5052fed085fa" testId="272f7412-be3e-c876-c348-37c4b0f49b8a" testName="OracleRowResolvesAsGhcProxy(30)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1402851" startTime="2026-12-27T03:14:10.4626977+00:00" endTime="2026-12-27T03:14:10.6029828+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e6c1b957-e1f0-4dd3-9eba-5052fed085fa" />
+    <UnitTestResult executionId="3ebacb43-557a-4b26-8007-0498bffff15d" testId="c3d68089-17a4-3ee4-cd55-082b98683cfe" testName="OracleRowResolvesAsGhcProxy(32)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1404055" startTime="2026-12-27T03:14:10.4622935+00:00" endTime="2026-12-27T03:14:10.6026990+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3ebacb43-557a-4b26-8007-0498bffff15d" />
+    <UnitTestResult executionId="0101c26d-7ed0-4670-8e4c-c016952b85f1" testId="72f62623-27d4-d4f4-04f8-c956e6875070" testName="OracleRowResolvesAsGhcProxy(35)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1399288" startTime="2026-12-27T03:14:10.4626883+00:00" endTime="2026-12-27T03:14:10.6026171+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0101c26d-7ed0-4670-8e4c-c016952b85f1" />
+    <UnitTestResult executionId="83219cc8-a14e-4920-89db-60924b923657" testId="8eee2cc8-6344-fe3a-2f06-b0f3ad2a0d88" testName="OracleRowResolvesAsGhcProxy(11)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0862039" startTime="2026-12-27T03:14:10.5164327+00:00" endTime="2026-12-27T03:14:10.6026366+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="83219cc8-a14e-4920-89db-60924b923657" />
+    <UnitTestResult executionId="ec7cfce1-6001-4191-a8e2-7733643ce2a8" testId="51e9ad88-8f44-e512-521b-641e1ae18354" testName="OracleRowResolvesAsGhcProxy(26)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1406083" startTime="2026-12-27T03:14:10.4623485+00:00" endTime="2026-12-27T03:14:10.6029568+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ec7cfce1-6001-4191-a8e2-7733643ce2a8" />
+    <UnitTestResult executionId="52757a23-0489-4f59-ae12-44c9310e5f78" testId="ad718c7f-ad2b-ccfb-7cf4-738482f98aef" testName="OracleRowResolvesAsGhcProxy(29)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0864083" startTime="2026-12-27T03:14:10.5161255+00:00" endTime="2026-12-27T03:14:10.6025338+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="52757a23-0489-4f59-ae12-44c9310e5f78" />
+    <UnitTestResult executionId="f5698c47-c237-4da0-bd5a-cbc5425f557b" testId="f1513fd8-9b41-739f-037a-797ac3512897" testName="OracleRowResolvesAsGhcProxy(36)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1402070" startTime="2026-12-27T03:14:10.4623766+00:00" endTime="2026-12-27T03:14:10.6025836+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f5698c47-c237-4da0-bd5a-cbc5425f557b" />
+    <UnitTestResult executionId="b09ff186-4ce0-4154-9bd9-f1b7cf54a199" testId="1b8268db-9b95-bdc0-95a0-227514ee9b7a" testName="OracleRowResolvesAsGhcProxy(34)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1398979" startTime="2026-12-27T03:14:10.4626243+00:00" endTime="2026-12-27T03:14:10.6025222+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b09ff186-4ce0-4154-9bd9-f1b7cf54a199" />
+    <UnitTestResult executionId="3210d33b-5eba-44a1-bbee-1ca5d8ec099b" testId="7238b0b1-d0be-ed06-208d-2e0edc1fb5e2" testName="ChatScopeMapsFamily" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0915251" startTime="2026-12-27T03:14:10.5161254+00:00" endTime="2026-12-27T03:14:10.6076505+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3210d33b-5eba-44a1-bbee-1ca5d8ec099b" />
+    <UnitTestResult executionId="08897c6d-cb6c-4d15-b981-ca743dcbc86e" testId="636d3bca-bbf8-c9b1-2a3b-fa49a348c044" testName="OracleRowResolvesAsGhcProxy(19)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0864039" startTime="2026-12-27T03:14:10.5161547+00:00" endTime="2026-12-27T03:14:10.6025586+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="08897c6d-cb6c-4d15-b981-ca743dcbc86e" />
+    <UnitTestResult executionId="4fe515f4-09d8-4faf-95c0-d5099234fc29" testId="4fcc8aca-60cf-3f6a-6afb-d3a0a8ef3728" testName="OracleRowResolvesAsGhcProxy(27)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1404486" startTime="2026-12-27T03:14:10.4622603+00:00" endTime="2026-12-27T03:14:10.6027089+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4fe515f4-09d8-4faf-95c0-d5099234fc29" />
+    <UnitTestResult executionId="de2cade3-6265-4cfc-9544-ab262e27241b" testId="0c390aa2-63c8-981c-2cd1-3b0e3295974d" testName="OracleRowResolvesAsGhcProxy(17)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0864710" startTime="2026-12-27T03:14:10.5161307+00:00" endTime="2026-12-27T03:14:10.6026017+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="de2cade3-6265-4cfc-9544-ab262e27241b" />
+    <UnitTestResult executionId="6ff7285e-951a-4289-8ade-6e2d965e0b6f" testId="c535ee33-1264-0357-b99e-29d955e5a4a1" testName="OracleRowResolvesAsGhcProxy(18)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0863404" startTime="2026-12-27T03:14:10.5163257+00:00" endTime="2026-12-27T03:14:10.6026661+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6ff7285e-951a-4289-8ade-6e2d965e0b6f" />
+    <UnitTestResult executionId="76f69133-5903-42c7-9cf9-80195d4c76cb" testId="2f5f01e3-73c2-ec69-157b-f09aa76086d2" testName="OracleRowResolvesAsGhcProxy(8)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0864198" startTime="2026-12-27T03:14:10.5163898+00:00" endTime="2026-12-27T03:14:10.6028096+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="76f69133-5903-42c7-9cf9-80195d4c76cb" />
+    <UnitTestResult executionId="a64aac6d-ebd8-4400-8204-42b3adc62ced" testId="3a7f63bc-8198-a182-4c69-9ddccd07bb87" testName="OracleRowResolvesAsGhcProxy(4)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0865038" startTime="2026-12-27T03:14:10.5161345+00:00" endTime="2026-12-27T03:14:10.6026383+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a64aac6d-ebd8-4400-8204-42b3adc62ced" />
+    <UnitTestResult executionId="0f1df017-49ef-4c18-8d55-9f6ed962355d" testId="4a872591-ec08-1c85-0d2e-cfa44ca44055" testName="OracleRowResolvesAsGhcProxy(5)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0857854" startTime="2026-12-27T03:14:10.5171407+00:00" endTime="2026-12-27T03:14:10.6029261+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0f1df017-49ef-4c18-8d55-9f6ed962355d" />
+    <UnitTestResult executionId="4357f464-f658-42a1-acfb-c3bca704c4f6" testId="3fcc079b-36a4-2139-210d-9c7cd22cc564" testName="OracleRowResolvesAsGhcProxy(28)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1402423" startTime="2026-12-27T03:14:10.4623176+00:00" endTime="2026-12-27T03:14:10.6025599+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4357f464-f658-42a1-acfb-c3bca704c4f6" />
+    <UnitTestResult executionId="4ac7b1be-062c-457c-bf84-4a06a60bda28" testId="14d3e9b0-5b6a-1195-be6b-59c813bf0ae0" testName="OracleRowResolvesAsGhcProxy(7)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0863783" startTime="2026-12-27T03:14:10.5161445+00:00" endTime="2026-12-27T03:14:10.6025228+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4ac7b1be-062c-457c-bf84-4a06a60bda28" />
+    <UnitTestResult executionId="64af7bd2-8738-4d56-9b06-9243502dfac5" testId="625a4bf4-2ba4-739f-6d50-8e246eb1dc9f" testName="OracleRowResolvesAsGhcProxy(24)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1405084" startTime="2026-12-27T03:14:10.4624785+00:00" endTime="2026-12-27T03:14:10.6029869+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="64af7bd2-8738-4d56-9b06-9243502dfac5" />
+    <UnitTestResult executionId="a1bcab36-61a6-4bf6-87da-68ed64eb40dc" testId="4ff698cc-ad02-bf2a-baf6-6f893688293d" testName="OracleRowResolvesAsGhcProxy(1)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0864405" startTime="2026-12-27T03:14:10.5161307+00:00" endTime="2026-12-27T03:14:10.6025712+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a1bcab36-61a6-4bf6-87da-68ed64eb40dc" />
+    <UnitTestResult executionId="fa79523d-d5ab-4873-b4fa-64b6b24dce55" testId="54c58f0c-b798-bb5e-0e6f-bcdc1ae2bc08" testName="OracleRowResolvesAsGhcProxy(0)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1401095" startTime="2026-12-27T03:14:10.4626730+00:00" endTime="2026-12-27T03:14:10.6027825+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fa79523d-d5ab-4873-b4fa-64b6b24dce55" />
+    <UnitTestResult executionId="598baea8-024b-44a6-91c1-9c81c29e5339" testId="f2cea14c-6e1f-af34-0ff0-fc3ef7379f73" testName="OracleRowResolvesAsGhcProxy(12)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0018443" startTime="2026-12-27T03:14:10.6414943+00:00" endTime="2026-12-27T03:14:10.6433386+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="598baea8-024b-44a6-91c1-9c81c29e5339" />
+    <UnitTestResult executionId="5ed98765-a1b1-4b44-9639-4aa3acfa0ae3" testId="a78a91db-cc0e-84d6-717e-9c473a3dd275" testName="OracleRowResolvesAsGhcProxy(15)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0018793" startTime="2026-12-27T03:14:10.6416312+00:00" endTime="2026-12-27T03:14:10.6435105+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5ed98765-a1b1-4b44-9639-4aa3acfa0ae3" />
+    <UnitTestResult executionId="3d8c37a4-11b0-4a67-b3e0-c3a054cc516f" testId="bf004142-48fe-9d9e-c3bc-b3d71e244edd" testName="OracleRowResolvesAsGhcProxy(13)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0019395" startTime="2026-12-27T03:14:10.6415711+00:00" endTime="2026-12-27T03:14:10.6435106+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3d8c37a4-11b0-4a67-b3e0-c3a054cc516f" />
+    <UnitTestResult executionId="5669fc66-4464-4885-a20a-fddf0eb0f63f" testId="73c43fa4-52a0-759e-4081-1156c6e7cba5" testName="OracleRowResolvesAsGhcProxy(14)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0017119" startTime="2026-12-27T03:14:10.6418856+00:00" endTime="2026-12-27T03:14:10.6435975+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5669fc66-4464-4885-a20a-fddf0eb0f63f" />
+    <UnitTestResult executionId="87a68cca-9386-459f-a759-5f9443f14696" testId="827ddbba-d983-d86a-b064-1568c8536761" testName="OracleRowResolvesAsGhcProxy(16)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0011012" startTime="2026-12-27T03:14:10.6429223+00:00" endTime="2026-12-27T03:14:10.6440235+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="87a68cca-9386-459f-a759-5f9443f14696" />
+    <UnitTestResult executionId="2dd998ca-9a50-4818-b6d5-8bd60e379750" testId="291154b9-c51a-bc9b-c67c-6cfe676b7569" testName="OracleRowResolvesAsGhcProxy(9)" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0012043" startTime="2026-12-27T03:14:10.6428476+00:00" endTime="2026-12-27T03:14:10.6440519+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2dd998ca-9a50-4818-b6d5-8bd60e379750" />
+    <UnitTestResult executionId="f3befe11-71ac-4078-8ca4-d80eb2a1df51" testId="50538c0f-2864-502f-a10f-22f859090d38" testName="FixtureHasEveryCatalogRowPlusEnvAndAbsentDefault" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0043018" startTime="2026-12-27T03:14:10.6429313+00:00" endTime="2026-12-27T03:14:10.6472331+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f3befe11-71ac-4078-8ca4-d80eb2a1df51" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(25)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="275fc275-ebf2-2f1c-545f-d39543b7e246">
+      <Execution id="049b9b1b-e18c-418c-a0c3-8acb870fcbd8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(22)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="58869586-b24d-a2db-dc28-16e6579c77e2">
+      <Execution id="2f47e905-1f10-41e9-bed9-fcdafa144bbc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(10)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fb79e5f5-b055-4dc8-d503-94e18905211b">
+      <Execution id="a5f684de-1acb-4989-86f2-4a17066ba31b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(6)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9ba14a64-1a52-36b4-aa59-6a48a7aabb5b">
+      <Execution id="61e5ede2-0309-415d-b10b-cf2efcbcfab8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(33)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1b40ddb8-8f6f-3e00-6aef-fc9cc43c428e">
+      <Execution id="d62ed258-7e6d-41a2-b6b1-7792128bb17c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(2)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="91e308e8-f297-461b-f740-73662a95d7ab">
+      <Execution id="aba1e239-d39c-442f-8264-70cc08bd7e32" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(20)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="625f3c97-8e5b-8910-f3f5-e99351eea4f4">
+      <Execution id="5751fad2-fd1e-485e-a18f-5c86d8bfbf44" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(23)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="450b5819-50c4-270e-eeeb-778b8ba155c2">
+      <Execution id="7f513e30-5e81-4e02-b3b6-421795098801" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(31)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d06d9bf8-ade4-b8cd-bcb0-2f7ad8540d6c">
+      <Execution id="c21d02e7-580d-4473-8944-d8cfa18c865c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(21)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3d1f59e1-f568-3c62-3dfc-8fdbe5e3aa25">
+      <Execution id="a21df5d9-aca9-4a84-b98d-0ea489f55589" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(3)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9b3dad5e-570d-8db8-3165-a0bbc15a4bd3">
+      <Execution id="c21e1cfb-d7db-469b-bf3d-94d97f29d500" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(30)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="272f7412-be3e-c876-c348-37c4b0f49b8a">
+      <Execution id="e6c1b957-e1f0-4dd3-9eba-5052fed085fa" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(32)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c3d68089-17a4-3ee4-cd55-082b98683cfe">
+      <Execution id="3ebacb43-557a-4b26-8007-0498bffff15d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(35)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="72f62623-27d4-d4f4-04f8-c956e6875070">
+      <Execution id="0101c26d-7ed0-4670-8e4c-c016952b85f1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(11)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8eee2cc8-6344-fe3a-2f06-b0f3ad2a0d88">
+      <Execution id="83219cc8-a14e-4920-89db-60924b923657" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(26)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="51e9ad88-8f44-e512-521b-641e1ae18354">
+      <Execution id="ec7cfce1-6001-4191-a8e2-7733643ce2a8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(29)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ad718c7f-ad2b-ccfb-7cf4-738482f98aef">
+      <Execution id="52757a23-0489-4f59-ae12-44c9310e5f78" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(36)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f1513fd8-9b41-739f-037a-797ac3512897">
+      <Execution id="f5698c47-c237-4da0-bd5a-cbc5425f557b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(34)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1b8268db-9b95-bdc0-95a0-227514ee9b7a">
+      <Execution id="b09ff186-4ce0-4154-9bd9-f1b7cf54a199" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="ChatScopeMapsFamily" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7238b0b1-d0be-ed06-208d-2e0edc1fb5e2">
+      <Execution id="3210d33b-5eba-44a1-bbee-1ca5d8ec099b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="ChatScopeMapsFamily" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(19)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="636d3bca-bbf8-c9b1-2a3b-fa49a348c044">
+      <Execution id="08897c6d-cb6c-4d15-b981-ca743dcbc86e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(27)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4fcc8aca-60cf-3f6a-6afb-d3a0a8ef3728">
+      <Execution id="4fe515f4-09d8-4faf-95c0-d5099234fc29" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(17)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0c390aa2-63c8-981c-2cd1-3b0e3295974d">
+      <Execution id="de2cade3-6265-4cfc-9544-ab262e27241b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(18)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c535ee33-1264-0357-b99e-29d955e5a4a1">
+      <Execution id="6ff7285e-951a-4289-8ade-6e2d965e0b6f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(8)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="2f5f01e3-73c2-ec69-157b-f09aa76086d2">
+      <Execution id="76f69133-5903-42c7-9cf9-80195d4c76cb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(4)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3a7f63bc-8198-a182-4c69-9ddccd07bb87">
+      <Execution id="a64aac6d-ebd8-4400-8204-42b3adc62ced" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(5)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4a872591-ec08-1c85-0d2e-cfa44ca44055">
+      <Execution id="0f1df017-49ef-4c18-8d55-9f6ed962355d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(28)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3fcc079b-36a4-2139-210d-9c7cd22cc564">
+      <Execution id="4357f464-f658-42a1-acfb-c3bca704c4f6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(7)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="14d3e9b0-5b6a-1195-be6b-59c813bf0ae0">
+      <Execution id="4ac7b1be-062c-457c-bf84-4a06a60bda28" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(24)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="625a4bf4-2ba4-739f-6d50-8e246eb1dc9f">
+      <Execution id="64af7bd2-8738-4d56-9b06-9243502dfac5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(1)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4ff698cc-ad02-bf2a-baf6-6f893688293d">
+      <Execution id="a1bcab36-61a6-4bf6-87da-68ed64eb40dc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(0)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="54c58f0c-b798-bb5e-0e6f-bcdc1ae2bc08">
+      <Execution id="fa79523d-d5ab-4873-b4fa-64b6b24dce55" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(12)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f2cea14c-6e1f-af34-0ff0-fc3ef7379f73">
+      <Execution id="598baea8-024b-44a6-91c1-9c81c29e5339" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(15)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a78a91db-cc0e-84d6-717e-9c473a3dd275">
+      <Execution id="5ed98765-a1b1-4b44-9639-4aa3acfa0ae3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(13)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bf004142-48fe-9d9e-c3bc-b3d71e244edd">
+      <Execution id="3d8c37a4-11b0-4a67-b3e0-c3a054cc516f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(14)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="73c43fa4-52a0-759e-4081-1156c6e7cba5">
+      <Execution id="5669fc66-4464-4885-a20a-fddf0eb0f63f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(16)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="827ddbba-d983-d86a-b064-1568c8536761">
+      <Execution id="87a68cca-9386-459f-a759-5f9443f14696" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="OracleRowResolvesAsGhcProxy(9)" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="291154b9-c51a-bc9b-c67c-6cfe676b7569">
+      <Execution id="2dd998ca-9a50-4818-b6d5-8bd60e379750" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="OracleRowResolvesAsGhcProxy" />
+    </UnitTest>
+    <UnitTest name="FixtureHasEveryCatalogRowPlusEnvAndAbsentDefault" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="50538c0f-2864-502f-a10f-22f859090d38">
+      <Execution id="f3befe11-71ac-4078-8ca4-d80eb2a1df51" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ClaudeFamilyResolutionTests" name="FixtureHasEveryCatalogRowPlusEnvAndAbsentDefault" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="275fc275-ebf2-2f1c-545f-d39543b7e246" executionId="049b9b1b-e18c-418c-a0c3-8acb870fcbd8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="58869586-b24d-a2db-dc28-16e6579c77e2" executionId="2f47e905-1f10-41e9-bed9-fcdafa144bbc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fb79e5f5-b055-4dc8-d503-94e18905211b" executionId="a5f684de-1acb-4989-86f2-4a17066ba31b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9ba14a64-1a52-36b4-aa59-6a48a7aabb5b" executionId="61e5ede2-0309-415d-b10b-cf2efcbcfab8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1b40ddb8-8f6f-3e00-6aef-fc9cc43c428e" executionId="d62ed258-7e6d-41a2-b6b1-7792128bb17c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="91e308e8-f297-461b-f740-73662a95d7ab" executionId="aba1e239-d39c-442f-8264-70cc08bd7e32" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="625f3c97-8e5b-8910-f3f5-e99351eea4f4" executionId="5751fad2-fd1e-485e-a18f-5c86d8bfbf44" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="450b5819-50c4-270e-eeeb-778b8ba155c2" executionId="7f513e30-5e81-4e02-b3b6-421795098801" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d06d9bf8-ade4-b8cd-bcb0-2f7ad8540d6c" executionId="c21d02e7-580d-4473-8944-d8cfa18c865c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3d1f59e1-f568-3c62-3dfc-8fdbe5e3aa25" executionId="a21df5d9-aca9-4a84-b98d-0ea489f55589" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9b3dad5e-570d-8db8-3165-a0bbc15a4bd3" executionId="c21e1cfb-d7db-469b-bf3d-94d97f29d500" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="272f7412-be3e-c876-c348-37c4b0f49b8a" executionId="e6c1b957-e1f0-4dd3-9eba-5052fed085fa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c3d68089-17a4-3ee4-cd55-082b98683cfe" executionId="3ebacb43-557a-4b26-8007-0498bffff15d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="72f62623-27d4-d4f4-04f8-c956e6875070" executionId="0101c26d-7ed0-4670-8e4c-c016952b85f1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8eee2cc8-6344-fe3a-2f06-b0f3ad2a0d88" executionId="83219cc8-a14e-4920-89db-60924b923657" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="51e9ad88-8f44-e512-521b-641e1ae18354" executionId="ec7cfce1-6001-4191-a8e2-7733643ce2a8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ad718c7f-ad2b-ccfb-7cf4-738482f98aef" executionId="52757a23-0489-4f59-ae12-44c9310e5f78" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f1513fd8-9b41-739f-037a-797ac3512897" executionId="f5698c47-c237-4da0-bd5a-cbc5425f557b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1b8268db-9b95-bdc0-95a0-227514ee9b7a" executionId="b09ff186-4ce0-4154-9bd9-f1b7cf54a199" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7238b0b1-d0be-ed06-208d-2e0edc1fb5e2" executionId="3210d33b-5eba-44a1-bbee-1ca5d8ec099b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="636d3bca-bbf8-c9b1-2a3b-fa49a348c044" executionId="08897c6d-cb6c-4d15-b981-ca743dcbc86e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4fcc8aca-60cf-3f6a-6afb-d3a0a8ef3728" executionId="4fe515f4-09d8-4faf-95c0-d5099234fc29" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0c390aa2-63c8-981c-2cd1-3b0e3295974d" executionId="de2cade3-6265-4cfc-9544-ab262e27241b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c535ee33-1264-0357-b99e-29d955e5a4a1" executionId="6ff7285e-951a-4289-8ade-6e2d965e0b6f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2f5f01e3-73c2-ec69-157b-f09aa76086d2" executionId="76f69133-5903-42c7-9cf9-80195d4c76cb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3a7f63bc-8198-a182-4c69-9ddccd07bb87" executionId="a64aac6d-ebd8-4400-8204-42b3adc62ced" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4a872591-ec08-1c85-0d2e-cfa44ca44055" executionId="0f1df017-49ef-4c18-8d55-9f6ed962355d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3fcc079b-36a4-2139-210d-9c7cd22cc564" executionId="4357f464-f658-42a1-acfb-c3bca704c4f6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="14d3e9b0-5b6a-1195-be6b-59c813bf0ae0" executionId="4ac7b1be-062c-457c-bf84-4a06a60bda28" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="625a4bf4-2ba4-739f-6d50-8e246eb1dc9f" executionId="64af7bd2-8738-4d56-9b06-9243502dfac5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4ff698cc-ad02-bf2a-baf6-6f893688293d" executionId="a1bcab36-61a6-4bf6-87da-68ed64eb40dc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="54c58f0c-b798-bb5e-0e6f-bcdc1ae2bc08" executionId="fa79523d-d5ab-4873-b4fa-64b6b24dce55" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f2cea14c-6e1f-af34-0ff0-fc3ef7379f73" executionId="598baea8-024b-44a6-91c1-9c81c29e5339" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a78a91db-cc0e-84d6-717e-9c473a3dd275" executionId="5ed98765-a1b1-4b44-9639-4aa3acfa0ae3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bf004142-48fe-9d9e-c3bc-b3d71e244edd" executionId="3d8c37a4-11b0-4a67-b3e0-c3a054cc516f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="73c43fa4-52a0-759e-4081-1156c6e7cba5" executionId="5669fc66-4464-4885-a20a-fddf0eb0f63f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="827ddbba-d983-d86a-b064-1568c8536761" executionId="87a68cca-9386-459f-a759-5f9443f14696" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="291154b9-c51a-bc9b-c67c-6cfe676b7569" executionId="2dd998ca-9a50-4818-b6d5-8bd60e379750" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="50538c0f-2864-502f-a10f-22f859090d38" executionId="f3befe11-71ac-4078-8ca4-d80eb2a1df51" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="39" executed="39" passed="39" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "eea4dbc5fa0b0a42d033c4f9a09fbd73791ce2f9",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/CompactModelRoutingTests/*\" --report-trx --report-trx-filename r08.red.trx --results-directory docs/evidence/0011a-model-routing-policy/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/ModelRoutingPolicy/MessagesCompactPolicy.cs",
+    "line": 42,
+    "old": "            if (!Catalog.SupportsEndpoint(small, endpoint))",
+    "new": "            if (endpoint.Length == 0)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/ModelRoutingPolicy/MessagesCompactPolicy.cs",
+    "line": 42
+  }
+}

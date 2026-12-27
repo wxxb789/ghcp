@@ -67,6 +67,15 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(DashboardMonitorThresholdsTests), violations);
         Inspect(typeof(DashboardMonitorMutationPlanTests), violations);
         Inspect(typeof(DashboardMonitorProvenanceTests), violations);
+        Inspect(typeof(ModelRewritePolicyTests), violations);
+        Inspect(typeof(ModelFamilyFallbackScopeTests), violations);
+        Inspect(typeof(CompactModelRoutingTests), violations);
+        Inspect(typeof(ModelRoutingTraceTests), violations);
+        Inspect(typeof(ModelRoutingConfigTests), violations);
+        Inspect(typeof(ModelRoutingThresholdsTests), violations);
+        Inspect(typeof(ModelRoutingMutationPlanTests), violations);
+        Inspect(typeof(ModelRoutingProvenanceTests), violations);
+        Inspect(typeof(ModelRoutingMatrixCoverageTests), violations);
 
         await Assert.That(violations).IsEmpty();
     }

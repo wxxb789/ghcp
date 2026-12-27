@@ -1,6 +1,7 @@
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.ModelCatalog;
+using Ghcp.Kernel.Wire;
 using Catalog = Ghcp.Features.ModelCatalog.ModelCatalog;
 
 namespace Ghcp.Features.ModelResolution;
@@ -41,15 +42,20 @@ public sealed class ModelResolver
                 requestedModel,
                 normalized,
                 catalog.FindById(normalized),
-                ModelResolutionReason.Normalized);
+                ModelResolutionReason.Normalized,
+                [new ModelTraceStep(ModelTraceTag.AutoCorrect, requestedModel, normalized)]);
         }
 
-        if (scope == ModelResolutionScope.Messages
-            && ClaudeFamilyTable.TryResolve(requestedModel, out ClaudeFamily family))
+        if (ClaudeFamilyTable.TryResolve(requestedModel, out ClaudeFamily family))
         {
             ModelFallbackValues values = _fallback.Resolve(catalog.ModelIdSet);
             string mapped = ClaudeFamilyTable.DefaultFor(family, values);
-            return new ModelResolutionResult(requestedModel, mapped, catalog.FindById(mapped), ModelResolutionReason.Family);
+            return new ModelResolutionResult(
+                requestedModel,
+                mapped,
+                catalog.FindById(mapped),
+                ModelResolutionReason.Family,
+                [new ModelTraceStep(ModelTraceTag.ModelResolve, requestedModel, mapped)]);
         }
 
         return new ModelResolutionResult(requestedModel, requestedModel, null, ModelResolutionReason.Exact);

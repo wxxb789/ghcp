@@ -6,6 +6,7 @@ using Ghcp.Features.AnthropicMessagesProtocol;
 using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.ModelResolution;
+using Ghcp.Features.ModelRoutingPolicy;
 using Ghcp.Features.RequestActivity;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ErrorDialect;
@@ -32,17 +33,21 @@ public sealed class MessagesCountTokensHandler
 
     private readonly ModelResolver _resolver;
     private readonly AccountRuntimeAccessor _accessor;
+    private readonly ModelRoutingOptions _modelRouting;
     private readonly RequestActivityAccessor? _activity;
 
     public MessagesCountTokensHandler(
         ModelResolver resolver,
         AccountRuntimeAccessor accessor,
+        ModelRoutingOptions modelRouting,
         RequestActivityAccessor? activity = null)
     {
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(accessor);
+        ArgumentNullException.ThrowIfNull(modelRouting);
         _resolver = resolver;
         _accessor = accessor;
+        _modelRouting = modelRouting;
         _activity = activity;
     }
 
@@ -176,7 +181,13 @@ public sealed class MessagesCountTokensHandler
         counted = counted with { Tools = [.. functionTools], OutputFormat = null };
         CopilotChatRequestEncoder.RequireExpressible(counted);
 
-        ModelResolutionResult resolution = _resolver.Resolve(counted.RequestedModel, ModelResolutionScope.Messages);
+        ModelResolutionResult resolution = ModelRoutingResolver.Resolve(
+            _resolver,
+            _accessor.Current.Catalog,
+            _modelRouting,
+            counted.RequestedModel,
+            ModelResolutionScope.Messages,
+            messagesFacts: null);
         if (resolution.Model is null)
         {
             throw new ProxyErrorException(new ProxyError(

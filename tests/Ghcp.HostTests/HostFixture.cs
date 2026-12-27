@@ -104,7 +104,10 @@ public static class HostFixture
         bool crossWireReach = true,
         bool verbose = false,
         TextWriter? consoleOut = null,
-        TextWriter? consoleError = null) =>
+        TextWriter? consoleError = null,
+        IReadOnlyList<ModelRewrite>? modelRewrites = null,
+        string? smallModel = null,
+        bool compactUseSmallModel = false) =>
         new()
         {
             Host = "127.0.0.1",
@@ -133,6 +136,9 @@ public static class HostFixture
             Verbose = verbose,
             ConsoleOut = consoleOut,
             ConsoleError = consoleError,
+            ModelRewrites = modelRewrites ?? Array.Empty<ModelRewrite>(),
+            SmallModel = smallModel,
+            CompactUseSmallModel = compactUseSmallModel,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -208,6 +214,9 @@ public static class HostFixture
         bool verbose = false,
         TextWriter? consoleOut = null,
         TextWriter? consoleError = null,
+        IReadOnlyList<ModelRewrite>? modelRewrites = null,
+        string? smallModel = null,
+        bool compactUseSmallModel = false,
         [CallerFilePath] string sourcePath = "")
     {
         if (timeProvider is null && HostTestTimeoutPolicyTests.MustInjectTimeProvider(sourcePath))
@@ -242,7 +251,8 @@ public static class HostFixture
                     timeProvider, jitter, upstreamQueueConcurrency, upstreamQueueMaxRetries,
                     upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
                     upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds,
-                    responsesChatCompletionsFallback, crossWireReach, verbose, consoleOut, consoleError),
+                    responsesChatCompletionsFallback, crossWireReach, verbose, consoleOut, consoleError,
+                    modelRewrites, smallModel, compactUseSmallModel),
                 builder =>
                 {
                     builder.WebHost.UseTestServer();

@@ -24,4 +24,5 @@
 0010b-cross-wire-cells
 0013a-multi-account-routing
 0013b-account-registry-ghe
+0011a-model-routing-policy
 0016a-observability-dashboard-api

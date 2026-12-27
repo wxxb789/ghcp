@@ -126,7 +126,10 @@ src/Ghcp/
     ModelResolution/  ModelRoutingPolicy/
         ModelResolution: ModelResolver ModelResolutionResult ModelResolutionScope ModelResolutionReason
                          ModelProfile CopilotModelQuirks ClaudeFamilyTable ClaudeFamily
-                         (exact id, dash/dot, then the Messages-scoped family step)
+                         (exact id, dash/dot, then the family step on every scope, D5; Steps trace)
+        ModelRoutingPolicy: ModelRoutingOptions ModelRewritePolicy ModelRewriteResult ModelRewriteReason
+                            ModelGlob ContextBetaParser MessagesRoutingFacts MessagesCompactPolicy
+                            ModelRoutingResolver (rewrite -> compact -> resolve; single model trace)
     # --- other API endpoints ---
     Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/
     ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004; CopilotUsageClient, Goal 0004b)
@@ -171,7 +174,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | Consumer | May use |
 |---|---|
 | `ChatCompletions`, `Messages` | `GenerativePipeline` (runner entry point only) |
-| `MessagesCountTokens` | `AnthropicMessagesProtocol` (validator, decoder, error encoder), `CopilotChatWire` (token-count payload), `ModelCatalog` (`capabilities.tokenizer`), `ModelResolution` (Messages-scope resolution). The pooled request buffer (`Kernel/Conversation/RequestBufferLease`) and the guard interface (`Kernel/InboundGuard/IRequestGuard`) are `Kernel` types, not slice edges |
+| `MessagesCountTokens` | `AnthropicMessagesProtocol` (validator, decoder, error encoder), `CopilotChatWire` (token-count payload), `ModelCatalog` (`capabilities.tokenizer`), `ModelResolution` (Messages-scope resolution), `ModelRoutingPolicy` (`ModelRoutingResolver` rewrite/dash-dot/family, never compact). The pooled request buffer (`Kernel/Conversation/RequestBufferLease`) and the guard interface (`Kernel/InboundGuard/IRequestGuard`) are `Kernel` types, not slice edges |
 | `Responses` | `GenerativePipeline` (runner entry point only), `OpenAiChatProtocol` (`OpenAiErrorEncoder`) |
 | `ResponsesResources` | `OpenAiResponsesProtocol`, `CopilotResponsesWire`, `OpenAiChatProtocol` |
 | `OpenAiResponsesProtocol` | `ModelResolution` (request decoder takes `ModelProfile`) |
@@ -183,6 +186,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
+| `ModelRoutingPolicy` (0011a) | `GhcpConfiguration` (`ModelRewrite` rules), `ModelCatalog`, `ModelResolution` (resolver + result); `ModelGlob` is reused by 0011b's configured parameter filters (`CopilotResponsesWire -> ModelRoutingPolicy`) |
 | `Hosting` | all slices for the endpoint map, the unknown-route fallback, the first-pipeline hostname-selection middleware, the process-wide `AccountRuntimeTable`/`AccountRuntimeAccessor`, the per-target dispatcher/rate-limiter factories passed to `AccountRouting`'s routed startup composition, and (0016a) correlation -> activity -> CORS pipeline ordering, the monitor handlers/`DashboardBehaviorInput`/`DashboardQuotaCache` wiring, `AccountRegistryAccessor`, and `AccountRegistryFactory` attachment for routed/migrated starts |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `AccountRuntime`) |
 | `AccountRouting` (0013a) | `GhcpConfiguration`, `CopilotTokenExchange`, `ModelCatalog`, `UpstreamAdmission`, `RequestGuard` (`UpstreamDispatch` through the existing `Any -> UpstreamDispatch` row; `Hosting` supplies per-target dispatcher/limiter factories, so no `UpstreamRecovery` edge is needed); 0013b adds `GitHubEnterpriseDomain` (per-account GHE URLs/account-type promotion). `GenerativePipeline`, `ModelResolution` and `UsageStatus` reach the current runtime through the `Any -> AccountRouting` row |

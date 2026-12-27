@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "eea4dbc5fa0b0a42d033c4f9a09fbd73791ce2f9",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ModelRewritePolicyTests/*\" --report-trx --report-trx-filename r03.red.trx --results-directory docs/evidence/0011a-model-routing-policy/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/ModelRoutingPolicy/ModelGlob.cs",
+    "line": 14,
+    "old": "        if (pattern.IndexOf('*') < 0)",
+    "new": "        if (pattern.IndexOf('*') < 0 || pattern.Length >= 0)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/ModelRoutingPolicy/ModelGlob.cs",
+    "line": 14
+  }
+}

@@ -7,6 +7,7 @@ using Ghcp.Features.CopilotMessagesWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
 using Ghcp.Features.ModelResolution;
+using Ghcp.Features.ModelRoutingPolicy;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
 using Ghcp.Features.RequestActivity;
@@ -36,6 +37,7 @@ public sealed partial class GenerativePipelineRunner
     private static readonly CopilotResponsesAdapter ResponsesWire = new();
 
     private readonly ModelResolver _modelResolver;
+    private readonly ModelRoutingOptions _modelRouting;
     private readonly AccountRuntimeAccessor _accessor;
     private readonly ILogger<GenerativePipelineRunner>? _logger;
     private readonly OverloadFallbackMap _overloadFallbacks;
@@ -50,12 +52,14 @@ public sealed partial class GenerativePipelineRunner
         ILogger<GenerativePipelineRunner>? logger = null,
         ResponsesShapingOptions? shapingOptions = null,
         OverloadFallbackMap? overloadFallbacks = null,
+        ModelRoutingOptions? modelRouting = null,
         RequestActivityAccessor? activityAccessor = null)
     {
         ArgumentNullException.ThrowIfNull(accessor);
         ArgumentNullException.ThrowIfNull(modelResolver);
         _accessor = accessor;
         _modelResolver = modelResolver;
+        _modelRouting = modelRouting ?? ModelRoutingOptions.Empty;
         _logger = logger;
         _overloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty;
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
@@ -161,6 +165,7 @@ public sealed partial class GenerativePipelineRunner
 
         cancellationToken.ThrowIfCancellationRequested();
         using UpstreamTimeoutPolicy timeout = active.Dispatcher.CreateTimeout(cancellationToken);
+        string? anthropicBeta = context.Request.Headers.TryGetValue("anthropic-beta", out StringValues betaHeader) ? betaHeader.ToString() : null;
         GenerationRequest request = ValidateRequest(
             clientProtocol,
             requestBody,
@@ -168,6 +173,8 @@ public sealed partial class GenerativePipelineRunner
             parsed,
             active.Guard,
             active.ModelResolver,
+            active.Account,
+            anthropicBeta,
             out ModelResolutionResult? resolvedSource);
         ModelResolutionResult source = resolvedSource ?? active.ModelResolver.Resolve(request.Model, request.ResolutionScope);
         CopilotRequestContext clientContext = CopilotRequestContext.Read(context.Request.Headers);
@@ -298,6 +305,7 @@ public sealed partial class GenerativePipelineRunner
         {
             Terminal = terminal,
             OverloadFallback = fallback,
+            ModelTrace = plan.ModelTrace,
         };
     }
 
@@ -319,6 +327,8 @@ public sealed partial class GenerativePipelineRunner
         JsonRewriteParseResult? parsed,
         IRequestGuard? guard,
         ModelResolver modelResolver,
+        AccountRuntime account,
+        string? anthropicBeta,
         out ModelResolutionResult? resolvedSource)
     {
         resolvedSource = null;
@@ -337,7 +347,13 @@ public sealed partial class GenerativePipelineRunner
                 OpenAiChatValidationResult selected = strict;
                 if (model is not null)
                 {
-                    ModelResolutionResult resolved = modelResolver.Resolve(model, ModelResolutionScope.Chat);
+                    ModelResolutionResult resolved = ModelRoutingResolver.Resolve(
+                        modelResolver,
+                        account.Catalog,
+                        _modelRouting,
+                        model,
+                        ModelResolutionScope.Chat,
+                        messagesFacts: null);
                     var profile = new ModelProfile(resolved.Model, resolved.Reason);
                     SelectedWire wireSelection = WireSelector.Select(
                         ClientProtocol.OpenAiChat,
@@ -375,6 +391,17 @@ public sealed partial class GenerativePipelineRunner
                 }
 
                 AnthropicMessagesRequestFacts messagesFacts = messages.Facts!;
+                var routingFacts = new MessagesRoutingFacts(
+                    messagesFacts.CompactSystemPromptStart, messagesFacts.HasTools, messagesFacts.ThinkingPresent,
+                    messagesFacts.FallbackVision,
+                    ContextBetaParser.ExtendsContext(anthropicBeta));
+                resolvedSource = ModelRoutingResolver.Resolve(
+                    modelResolver,
+                    account.Catalog,
+                    _modelRouting,
+                    messagesFacts.Model,
+                    ModelResolutionScope.Messages,
+                    routingFacts);
                 return new(
                     messagesFacts,
                     messagesFacts.Model,
@@ -394,6 +421,13 @@ public sealed partial class GenerativePipelineRunner
                 }
 
                 OpenAiResponsesRequestFacts responsesFacts = responses.Facts!;
+                resolvedSource = ModelRoutingResolver.Resolve(
+                    modelResolver,
+                    account.Catalog,
+                    _modelRouting,
+                    responsesFacts.Model,
+                    ModelResolutionScope.Responses,
+                    messagesFacts: null);
                 return new(
                     responsesFacts,
                     responsesFacts.Model,
@@ -451,7 +485,7 @@ public sealed partial class GenerativePipelineRunner
                     GenerationOutput.Passthrough,
                     null,
                     null,
-                    null);
+                    null, resolution.Steps);
             case AnthropicMessagesRequestFacts messagesFacts:
                 if (selection.Rejection is { } messagesRejection)
                 {
@@ -486,7 +520,7 @@ public sealed partial class GenerativePipelineRunner
                     GenerationOutput.Passthrough,
                     null,
                     null,
-                    null);
+                    null, resolution.Steps);
             case OpenAiResponsesRequestFacts responsesFacts:
                 if (selection.Rejection is null
                     && selection.Decision.Tier == PassthroughTier.Translated
@@ -509,7 +543,7 @@ public sealed partial class GenerativePipelineRunner
                         GenerationOutput.TranslatedResponsesBridge,
                         bridge.Encoded.Body,
                         bridge.Context,
-                        null);
+                        null, resolution.Steps);
                 }
 
                 if (selection.Rejection is null
@@ -533,7 +567,7 @@ public sealed partial class GenerativePipelineRunner
                         GenerationOutput.TranslatedResponsesMessages,
                         bridge.Encoded.Body,
                         bridge.Context,
-                        null);
+                        null, resolution.Steps);
                 }
 
                 CopilotResponsesPatchPlan responses = ResponsesWire.BuildPassthrough(
@@ -555,7 +589,7 @@ public sealed partial class GenerativePipelineRunner
                     GenerationOutput.Passthrough,
                     null,
                     null,
-                    null);
+                    null, resolution.Steps);
             default:
                 throw UnsupportedProtocol();
         }
@@ -590,7 +624,7 @@ public sealed partial class GenerativePipelineRunner
             GenerationOutput.TranslatedMessages,
             encoded.Body,
             null,
-            null);
+            null, resolution.Steps);
     }
 
     private static GenerationPlan PrepareTranslatedResponses(
@@ -630,7 +664,7 @@ public sealed partial class GenerativePipelineRunner
             GenerationOutput.TranslatedMessagesResponses,
             encoded.Body,
             null,
-            null);
+            null, resolution.Steps);
     }
 
     private static ReadOnlyMemory<byte> Encode(
@@ -779,15 +813,17 @@ public sealed partial class GenerativePipelineRunner
         GenerationOutput Output,
         ReadOnlyMemory<byte>? PreEncodedBody,
         OpenAiResponsesBridgeContext? BridgeContext,
-        OpenAiChatResponseContext? ChatContext);
+        OpenAiChatResponseContext? ChatContext,
+        IReadOnlyList<ModelTraceStep> ModelTrace);
 
     private PipelineActiveRuntime Capture()
     {
         AccountRuntime runtime = _accessor.Current;
-        return new PipelineActiveRuntime(runtime.Dispatcher, runtime.Bearer, _modelResolver, runtime.Guard);
+        return new PipelineActiveRuntime(runtime, runtime.Dispatcher, runtime.Bearer, _modelResolver, runtime.Guard);
     }
 
     private sealed record PipelineActiveRuntime(
+        AccountRuntime Account,
         UpstreamDispatcher Dispatcher,
         IUpstreamBearerSource Bearer,
         ModelResolver ModelResolver,

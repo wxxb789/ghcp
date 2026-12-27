@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="6248c185-0e3e-4ce6-b520-b5733fe42be0" name="lhan@CPC-lhan-AWGGLB 2026-12-27 03:14:20.4770874" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T03:14:19.459001Z" queuing="2026-12-27T03:14:19.459001Z" start="2026-12-27T03:14:19.459001Z" finish="2026-12-27T03:14:20.4776465Z" />
+  <TestSettings name="default" id="3a3082ba-71ea-44c3-be38-6ddbf1f74817">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_03_14_20.4770874" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="fdfe553e-2cd8-4add-af4f-6ee1005d351f" testId="43ab5d01-976a-5bb8-ebd6-f3cd15a0cd32" testName="DashDotNormalizedIdWinsOverFamily" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1420198" startTime="2026-12-27T03:14:19.8929885+00:00" endTime="2026-12-27T03:14:20.0350083+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fdfe553e-2cd8-4add-af4f-6ee1005d351f" />
+    <UnitTestResult executionId="f158dfb4-1ac7-4991-8e74-2b8678bbb7b3" testId="49f58076-56fa-63bd-919d-a60cde95a891" testName="UnknownNonFamilyUnchangedInAllScopes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1428890" startTime="2026-12-27T03:14:19.8931053+00:00" endTime="2026-12-27T03:14:20.0359943+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f158dfb4-1ac7-4991-8e74-2b8678bbb7b3" />
+    <UnitTestResult executionId="d7278b25-a3c9-4bcb-a85d-eca8e9eb8c61" testId="710646c6-1718-5f92-368a-e1d06a5ed939" testName="ExactCatalogIdWinsOverFamilyPrefix" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1420121" startTime="2026-12-27T03:14:19.8929974+00:00" endTime="2026-12-27T03:14:20.0350095+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d7278b25-a3c9-4bcb-a85d-eca8e9eb8c61" />
+    <UnitTestResult executionId="9530f9d8-42e8-409d-851d-621f31bc32c8" testId="7ed3601e-c580-5c7e-b809-cbfa821cf386" testName="EnvironmentBeatsFileForChat" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1307016" startTime="2026-12-27T03:14:19.8930172+00:00" endTime="2026-12-27T03:14:20.0237188+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9530f9d8-42e8-409d-851d-621f31bc32c8" />
+    <UnitTestResult executionId="ae232fce-7426-488b-a81a-d06baa6f54ac" testId="fec42cd6-89da-60c8-e818-1e5216940500" testName="ChatScopeMapsSonnetFamily" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1362048" startTime="2026-12-27T03:14:19.8933184+00:00" endTime="2026-12-27T03:14:20.0295232+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ae232fce-7426-488b-a81a-d06baa6f54ac" />
+    <UnitTestResult executionId="0feef57d-7541-4267-b0e1-47626a74b331" testId="38e153d2-a952-e5f9-b974-1d35564996a9" testName="MessagesScopeMapsFamilyUnchanged" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1394377" startTime="2026-12-27T03:14:19.8930529+00:00" endTime="2026-12-27T03:14:20.0324906+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0feef57d-7541-4267-b0e1-47626a74b331" />
+    <UnitTestResult executionId="f40acb09-a8e8-4139-aa9d-1c89ce22ee72" testId="b4abecdd-8fec-7150-eafd-db53d14cdd6f" testName="FamilyResolutionReportsFamilyReasonChangedAndMappedModel" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1401939" startTime="2026-12-27T03:14:19.8931319+00:00" endTime="2026-12-27T03:14:20.0333258+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f40acb09-a8e8-4139-aa9d-1c89ce22ee72" />
+    <UnitTestResult executionId="9b424da3-92d0-46f9-b1a5-e59e99a89252" testId="8af697c6-b3a6-8b6b-b57f-39112cf4fa44" testName="ResponsesScopeMapsFamily" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1494969" startTime="2026-12-27T03:14:19.8930783+00:00" endTime="2026-12-27T03:14:20.0425752+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9b424da3-92d0-46f9-b1a5-e59e99a89252">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "claude-haiku-5.5", because responses-maps-family/Responses
+but received "claude-haiku-4-5-20251001"
+
+at Assert.That(result.ResolvedModel).IsEqualTo(expected.GetProperty("resolved").GetString()).Because("responses-maps-family/Responses")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ModelFamilyFallbackScopeTests.ResolveCaseAsync(String caseName, String scopeName, CancellationToken ct) in Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\ModelFamilyFallbackScopeTests.cs:line 29
+   at Ghcp.CodecTests.ModelFamilyFallbackScopeTests.ResponsesScopeMapsFamily(CancellationToken ct) in Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\ModelFamilyFallbackScopeTests.cs:line 63
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="72ab8df7-324a-4bd3-a13e-3e0ec00e83a4" testId="27b1ad05-44c5-f1d4-ed97-d0184d7667e0" testName="FileBeatsDefaultForResponses" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1494419" startTime="2026-12-27T03:14:19.8931439+00:00" endTime="2026-12-27T03:14:20.0425858+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="72ab8df7-324a-4bd3-a13e-3e0ec00e83a4">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "file-sonnet-9", because file-beats-default-responses/Responses
+but received "claude-sonnet-4-5-20250929"
+
+at Assert.That(result.ResolvedModel).IsEqualTo(expected.GetProperty("resolved").GetString()).Because("file-beats-default-responses/Responses")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ModelFamilyFallbackScopeTests.ResolveCaseAsync(String caseName, String scopeName, CancellationToken ct) in Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\ModelFamilyFallbackScopeTests.cs:line 29
+   at Ghcp.CodecTests.ModelFamilyFallbackScopeTests.FileBeatsDefaultForResponses(CancellationToken ct) in Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\ModelFamilyFallbackScopeTests.cs:line 89
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="DashDotNormalizedIdWinsOverFamily" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="43ab5d01-976a-5bb8-ebd6-f3cd15a0cd32">
+      <Execution id="fdfe553e-2cd8-4add-af4f-6ee1005d351f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelFamilyFallbackScopeTests" name="DashDotNormalizedIdWinsOverFamily" />
+    </UnitTest>
+    <UnitTest name="UnknownNonFamilyUnchangedInAllScopes" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="49f58076-56fa-63bd-919d-a60cde95a891">
+      <Execution id="f158dfb4-1ac7-4991-8e74-2b8678bbb7b3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelFamilyFallbackScopeTests" name="UnknownNonFamilyUnchangedInAllScopes" />
+    </UnitTest>
+    <UnitTest name="ExactCatalogIdWinsOverFamilyPrefix" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="710646c6-1718-5f92-368a-e1d06a5ed939">
+      <Execution id="d7278b25-a3c9-4bcb-a85d-eca8e9eb8c61" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelFamilyFallbackScopeTests" name="ExactCatalogIdWinsOverFamilyPrefix" />
+    </UnitTest>
+    <UnitTest name="EnvironmentBeatsFileForChat" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7ed3601e-c580-5c7e-b809-cbfa821cf386">
+      <Execution id="9530f9d8-42e8-409d-851d-621f31bc32c8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelFamilyFallbackScopeTests" name="EnvironmentBeatsFileForChat" />
+    </UnitTest>
+    <UnitTest name="ChatScopeMapsSonnetFamily" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fec42cd6-89da-60c8-e818-1e5216940500">
+      <Execution id="ae232fce-7426-488b-a81a-d06baa6f54ac" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelFamilyFallbackScopeTests" name="ChatScopeMapsSonnetFamily" />
+    </UnitTest>
+    <UnitTest name="MessagesScopeMapsFamilyUnchanged" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="38e153d2-a952-e5f9-b974-1d35564996a9">
+      <Execution id="0feef57d-7541-4267-b0e1-47626a74b331" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelFamilyFallbackScopeTests" name="MessagesScopeMapsFamilyUnchanged" />
+    </UnitTest>
+    <UnitTest name="FamilyResolutionReportsFamilyReasonChangedAndMappedModel" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b4abecdd-8fec-7150-eafd-db53d14cdd6f">
+      <Execution id="f40acb09-a8e8-4139-aa9d-1c89ce22ee72" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelFamilyFallbackScopeTests" name="FamilyResolutionReportsFamilyReasonChangedAndMappedModel" />
+    </UnitTest>
+    <UnitTest name="ResponsesScopeMapsFamily" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8af697c6-b3a6-8b6b-b57f-39112cf4fa44">
+      <Execution id="9b424da3-92d0-46f9-b1a5-e59e99a89252" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelFamilyFallbackScopeTests" name="ResponsesScopeMapsFamily" />
+    </UnitTest>
+    <UnitTest name="FileBeatsDefaultForResponses" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="27b1ad05-44c5-f1d4-ed97-d0184d7667e0">
+      <Execution id="72ab8df7-324a-4bd3-a13e-3e0ec00e83a4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelFamilyFallbackScopeTests" name="FileBeatsDefaultForResponses" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="43ab5d01-976a-5bb8-ebd6-f3cd15a0cd32" executionId="fdfe553e-2cd8-4add-af4f-6ee1005d351f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="49f58076-56fa-63bd-919d-a60cde95a891" executionId="f158dfb4-1ac7-4991-8e74-2b8678bbb7b3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="710646c6-1718-5f92-368a-e1d06a5ed939" executionId="d7278b25-a3c9-4bcb-a85d-eca8e9eb8c61" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7ed3601e-c580-5c7e-b809-cbfa821cf386" executionId="9530f9d8-42e8-409d-851d-621f31bc32c8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fec42cd6-89da-60c8-e818-1e5216940500" executionId="ae232fce-7426-488b-a81a-d06baa6f54ac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="38e153d2-a952-e5f9-b974-1d35564996a9" executionId="0feef57d-7541-4267-b0e1-47626a74b331" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b4abecdd-8fec-7150-eafd-db53d14cdd6f" executionId="f40acb09-a8e8-4139-aa9d-1c89ce22ee72" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8af697c6-b3a6-8b6b-b57f-39112cf4fa44" executionId="9b424da3-92d0-46f9-b1a5-e59e99a89252" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="27b1ad05-44c5-f1d4-ed97-d0184d7667e0" executionId="72ab8df7-324a-4bd3-a13e-3e0ec00e83a4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="9" executed="9" passed="7" failed="2" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T03:14:20.491482">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

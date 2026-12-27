@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0011a-model-routing-policy/probes/count-thresholds.oracle.json",
+      "sha256": "0346427e0d951e95a337b5aa4c56d9a1c121b6fcf69102786524e339647602c4"
+    },
+    {
+      "path": "docs/evidence/0011a-model-routing-policy/count-thresholds.json",
+      "sha256": "0346427e0d951e95a337b5aa4c56d9a1c121b6fcf69102786524e339647602c4"
+    },
+    {
+      "path": "docs/evidence/0011a-model-routing-policy/probes/mutation-plan.json",
+      "sha256": "50a7a973de2055ccdb63485e790e718e01a09f72b53e96560db84f7525d78fad"
+    },
+    {
+      "path": "docs/evidence/0011a-model-routing-policy/probes/matrix-rows.oracle.json",
+      "sha256": "83cd3637ea50178cbde976430557ebda77f16f20899890548d6bdbeaaf0e4865"
+    },
+    {
+      "path": "docs/evidence/0011a-model-routing-policy/probes/parse-routing-tables.out.txt",
+      "sha256": "83315660218fdad426ebc2f2ddf1638ac5c2c1c64b8a38ad4f52eca48b9e9f62"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "goals/0011a-model-routing-policy.md",
+      "sha256": "4f9d1e455f390208bf42c51ca802c1a6aaac1b21b0aae37075b0c8d029ac980e"
+    },
+    {
+      "path": "docs/design/parity-matrix.md",
+      "sha256": "eb7e3ee482d9baa04873395aa39da394a1e5c9b918eb56f1a66461f4979cc84d"
+    }
+  ]
+}
