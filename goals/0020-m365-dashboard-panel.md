@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0018, 0019a and 0019b accepted
+Prerequisite: 0018, 0019a, 0019b and 0019c accepted
 Design: D7, D15-D17 in [docs/design.md](../docs/design.md)
 Parity rows: Accounts -> M365 panel (probe once per page load on first Accounts visit, sign-in, register, endpoint picker,
 custom HTTPS endpoint, hostname).
@@ -27,7 +27,7 @@ The M365 target can be onboarded and configured entirely from the dashboard, as 
    - Vitest suites pass.
 2. **Judging artifact.** `build.fsx gate --group ui`.
 3. **Failure control.** No new server routes.
-4. **Schema handoff from 0019b.** 0019b regenerates the existing `dashboard-accounts`,
+4. **Schema handoff from 0019c.** 0019c regenerates the existing `dashboard-accounts`,
    `dashboard-models` and `dashboard-overview` schemas for the M365 `upstream`/identity/tenant and
    `not_applicable` value sets without adding a new schema file (0016c `DashboardContractCatalog`
    stays at 10). 0020 adds `dashboard-m365.schema.json`, regenerates the TS client, and updates the
