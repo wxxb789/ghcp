@@ -6,7 +6,6 @@ using Ghcp.Features.CopilotChatWire;
 using Ghcp.Features.CopilotMessagesWire;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.CopilotResponsesWire;
-using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.ModelRoutingPolicy;
 using Ghcp.Features.OpenAiChatProtocol;
@@ -23,7 +22,6 @@ using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Kernel.Wire;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
-using Catalog = Ghcp.Features.ModelCatalog.ModelCatalog;
 using SelectedWire = Ghcp.Features.WireSelection.WireSelection;
 
 namespace Ghcp.Features.GenerativePipeline;
@@ -166,7 +164,7 @@ public sealed partial class GenerativePipelineRunner
             parsed,
             active.Guard,
             active.ModelResolver,
-            active.Catalog,
+            active.Account,
             anthropicBeta,
             out ModelResolutionResult? resolvedSource);
         ModelResolutionResult source = resolvedSource ?? active.ModelResolver.Resolve(request.Model, request.ResolutionScope);
@@ -296,7 +294,7 @@ public sealed partial class GenerativePipelineRunner
         JsonRewriteParseResult? parsed,
         IRequestGuard? guard,
         ModelResolver modelResolver,
-        Catalog catalog,
+        AccountRuntime account,
         string? anthropicBeta,
         out ModelResolutionResult? resolvedSource)
     {
@@ -318,7 +316,7 @@ public sealed partial class GenerativePipelineRunner
                 {
                     ModelResolutionResult resolved = ModelRoutingResolver.Resolve(
                         modelResolver,
-                        catalog,
+                        account.Catalog,
                         _modelRouting,
                         model,
                         ModelResolutionScope.Chat,
@@ -366,7 +364,7 @@ public sealed partial class GenerativePipelineRunner
                     ContextBetaParser.ExtendsContext(anthropicBeta));
                 resolvedSource = ModelRoutingResolver.Resolve(
                     modelResolver,
-                    catalog,
+                    account.Catalog,
                     _modelRouting,
                     messagesFacts.Model,
                     ModelResolutionScope.Messages,
@@ -392,7 +390,7 @@ public sealed partial class GenerativePipelineRunner
                 OpenAiResponsesRequestFacts responsesFacts = responses.Facts!;
                 resolvedSource = ModelRoutingResolver.Resolve(
                     modelResolver,
-                    catalog,
+                    account.Catalog,
                     _modelRouting,
                     responsesFacts.Model,
                     ModelResolutionScope.Responses,
@@ -789,13 +787,13 @@ public sealed partial class GenerativePipelineRunner
     private PipelineActiveRuntime Capture()
     {
         AccountRuntime runtime = _accessor.Current;
-        return new PipelineActiveRuntime(runtime.Dispatcher, runtime.Bearer, _modelResolver, runtime.Guard, runtime.Catalog);
+        return new PipelineActiveRuntime(runtime, runtime.Dispatcher, runtime.Bearer, _modelResolver, runtime.Guard);
     }
 
     private sealed record PipelineActiveRuntime(
+        AccountRuntime Account,
         UpstreamDispatcher Dispatcher,
         IUpstreamBearerSource Bearer,
         ModelResolver ModelResolver,
-        IRequestGuard? Guard,
-        Catalog Catalog);
+        IRequestGuard? Guard);
 }
