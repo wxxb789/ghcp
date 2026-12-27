@@ -1,0 +1,37 @@
+[
+  {
+    "class": "CrossWireOverloadEligibilityTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "CrossWireOverloadTraceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "CrossWireOverloadThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CrossWireOverloadMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CrossWireOverloadProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "CrossWireOverloadMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "CrossWireOverloadFallbackTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 12
+  }
+]

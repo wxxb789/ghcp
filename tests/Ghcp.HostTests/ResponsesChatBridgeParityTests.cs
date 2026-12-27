@@ -26,6 +26,8 @@ public sealed class ResponsesChatBridgeParityTests
     {
         public List<string> Bodies { get; } = [];
 
+        public List<string> Paths { get; } = [];
+
         public List<Dictionary<string, string>> Headers { get; } = [];
     }
 
@@ -47,7 +49,8 @@ public sealed class ResponsesChatBridgeParityTests
             overloadFallbacks: overloadFallbacks,
             wrapPrimary: inner => new DelegateHttpHandler(async (outgoing, token) =>
             {
-                if (outgoing.RequestUri?.AbsolutePath == MockEndpointMap.ChatPath)
+                if (outgoing.RequestUri?.AbsolutePath is string path
+                    && path is MockEndpointMap.ChatPath or MockEndpointMap.ResponsesPath)
                 {
                     string body = await outgoing.Content!.ReadAsStringAsync(token);
                     var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -62,6 +65,7 @@ public sealed class ResponsesChatBridgeParityTests
                     lock (capture)
                     {
                         capture.Bodies.Add(body);
+                        capture.Paths.Add(path);
                         capture.Headers.Add(headers);
                     }
                 }
@@ -480,7 +484,7 @@ public sealed class ResponsesChatBridgeParityTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task BridgeFallbackToDifferentWireRejected(CancellationToken ct)
+    public async Task BridgeFallbackToDifferentWireSucceeds(CancellationToken ct)
     {
         var capture = new UpstreamCapture();
         await using TestApp app = await StartAsync(
@@ -489,13 +493,21 @@ public sealed class ResponsesChatBridgeParityTests
             upstreamQueueMaxRetries: 0,
             overloadFallbacks: Fallback("claude-sonnet-5", "mock-chat-responses"));
         app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(retryAfter: "7"));
+        app.Control.SetScript(
+            MockEndpointMap.ResponsesPath,
+            new MockScriptStep(Body: """{"id":"resp_fallback","object":"response","status":"completed","model":"stale","output":[]}"""));
         const string request = """{"model":"claude-sonnet-5","store":false,"input":[{"type":"message","role":"user","content":"hello"}],"stream":false}""";
         using HttpResponseMessage response = await PostRaw(app, request, ct);
-        await Assert.That(response.StatusCode).IsEqualTo((HttpStatusCode)529);
+        await Assert.That(response.StatusCode).IsEqualTo(HttpStatusCode.OK);
         using JsonDocument document = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
-        await Assert.That(document.RootElement.GetProperty("error").GetProperty("type").GetString())
-            .IsEqualTo("overloaded_error");
-        await Assert.That(capture.Bodies.Count).IsEqualTo(1);
+        await Assert.That(document.RootElement.GetProperty("model").GetString()).IsEqualTo("mock-chat-responses");
+        await Assert.That(capture.Paths.SequenceEqual([MockEndpointMap.ChatPath, MockEndpointMap.ResponsesPath])).IsTrue();
+        await Assert.That(capture.Bodies.Count).IsEqualTo(2);
+        using JsonDocument first = JsonDocument.Parse(capture.Bodies[0]);
+        await Assert.That(first.RootElement.GetProperty("model").GetString()).IsEqualTo("claude-sonnet-5");
+        using JsonDocument second = JsonDocument.Parse(capture.Bodies[1]);
+        await Assert.That(second.RootElement.GetProperty("model").GetString()).IsEqualTo("mock-chat-responses");
+        await Assert.That(second.RootElement.GetProperty("store").GetBoolean()).IsFalse();
     }
 
     private static async Task<HttpResponseMessage> PostRaw(TestApp app, string body, CancellationToken ct)

@@ -14,6 +14,7 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(ClientAbortPropagationTests),
         typeof(RequestGuardRouteTests),
         typeof(QueueConfigTests),
+        typeof(CrossWireOverloadFallbackTests),
     ];
 
     private static readonly Type[] OtherChangedTests =

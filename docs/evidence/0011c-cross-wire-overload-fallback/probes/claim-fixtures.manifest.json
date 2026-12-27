@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/fixtures.manifest.json",
+      "sha256": "8fe44c41a7cfc41b98a23fe44f1cfdcf1ff0bfb1588d6f4f780311273ca61b8e"
+    },
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/eligibility-cases.manifest.json",
+      "sha256": "884d496f51528e08465b4214c0f45a50f20d9878ad2849fe51bd81d714da195d"
+    },
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/trace-cases.manifest.json",
+      "sha256": "9302db5452dad1eafb424fade168803bba1f051e5b5ebb077be2e32da35982ca"
+    },
+    {
+      "path": "docs/evidence/0011c-cross-wire-overload-fallback/probes/claim-fixtures.out.txt",
+      "sha256": "ada95be819aae13bb0e995b3253cfb12f3eb3bcf81c0ebe03b1b8b86303d2ae8"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/CrossWireFallback/eligibility-cases.json",
+      "sha256": "b08055081dd0aec63a1ffe67a39203e488292fdfbac5a7001b29fb639eda4bd1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/CrossWireFallback/trace-cases.json",
+      "sha256": "4381ac82fd2d9c33dcd4588e35733bf4ef1b47dbd52cd999db028eb3e0c00eb3"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/OverloadFallback/eligibility.oracle.json",
+      "sha256": "a00adb4d72ed47d8c43d9d9ee899a34ae27c004ea555d04beb1b1cc709cab8a2"
+    }
+  ]
+}

@@ -173,8 +173,7 @@ public sealed partial class GenerativePipelineRunner
         bool offerLocalModelCooldown = FindFallbackTarget(
             active.ModelResolver,
             source.ResolvedModel,
-            request,
-            plan.Selection) is not null;
+            request) is not null;
         var effects = new List<string>();
         UpstreamRecoveryRecord recovery = active.Dispatcher.CreateRecovery(source.ResolvedModel, effects);
         using var output = new JsonRewriteBuffer(Math.Max(256, request.Body.Length + 64));
@@ -201,7 +200,7 @@ public sealed partial class GenerativePipelineRunner
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (error.Recovery.SourceModel is not { } sourceId
-                    || FindFallbackTarget(active.ModelResolver, sourceId, request, plan.Selection) is not { } target
+                    || FindFallbackTarget(active.ModelResolver, sourceId, request) is not { } target
                     || !error.TryClaimFallback())
                 {
                     throw;
@@ -209,7 +208,8 @@ public sealed partial class GenerativePipelineRunner
 
                 var served = await TryDispatchFallbackAsync(
                     active,
-                    plan.Selection,
+                    plan.ModelTrace,
+                    source.ResolvedModel,
                     request,
                     target,
                     context,
@@ -414,8 +414,7 @@ public sealed partial class GenerativePipelineRunner
         ModelResolutionResult resolution,
         HttpContext context,
         CopilotRequestContext clientContext,
-        RequestBufferLease lease,
-        bool enableCrossWireReach = true)
+        RequestBufferLease lease)
     {
         var profile = new ModelProfile(resolution.Model, resolution.Reason);
         SelectedWire selection = WireSelector.Select(
@@ -424,7 +423,7 @@ public sealed partial class GenerativePipelineRunner
             profile,
             new WireSelectionOptions(
                 _responsesChatCompletionsFallback,
-                DisableCrossWireReach: !_crossWireReach || !enableCrossWireReach));
+                DisableCrossWireReach: !_crossWireReach));
         switch (request.ProtocolFacts)
         {
             case OpenAiChatRequestFacts chatFacts:

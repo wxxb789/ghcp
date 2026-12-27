@@ -112,8 +112,6 @@ public sealed class OverloadFallbackRouteTests
         yield return (ChatPath, Source, "thin-responses", ",\"response_format\":{\"type\":\"json_object\"}");
         yield return (ChatPath, Source, "thin-responses", ",\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"lookup\",\"parameters\":{\"type\":\"object\"}}}]");
         yield return (ChatPath, Source, "thin-responses", "vision");
-        yield return (MessagesPath, MessagesSource, "chat-only", "");
-        yield return (MessagesPath, MessagesSource, "unroutable", "");
         yield return (MessagesPath, MessagesSource, MessagesTarget, ",\"thinking\":{\"type\":\"enabled\",\"budget_tokens\":1024}");
         yield return (MessagesPath, MessagesSource, MessagesTarget, ",\"thinking\":{\"type\":\"adaptive\"}");
         yield return (MessagesPath, MessagesSource, MessagesTarget, ",\"tools\":[{\"name\":\"lookup\",\"input_schema\":{\"type\":\"object\"}}]");
@@ -145,14 +143,60 @@ public sealed class OverloadFallbackRouteTests
         await using TestApp app = await HostFixture.StartAsync(timeProvider: Clock(), jitter: static () => 0,
             upstreamQueueMaxRetries: 0, modelsBody: Catalog, captureDirectory: capture.DirectoryPath,
             overloadFallbacks: Fallback(Source, "thin-responses"));
-        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity(), new MockScriptStep(Body: ChatJson));
+        app.Control.SetScript(MockEndpointMap.ChatPath, Capacity());
+        app.Control.SetScript(MockEndpointMap.ResponsesPath, new MockScriptStep(Body: ResponsesJson));
         using HttpResponseMessage response = await PostAsync(app, ChatPath, ct, Chat("gpt-4-1", ",\"tools\":[],\"reasoning_effort\":\"none\""));
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(Model(await response.Content.ReadAsStringAsync(ct))).IsEqualTo("thin-responses");
-        List<Call> calls = capture.At(MockEndpointMap.ChatPath);
-        await Assert.That(calls.Count).IsEqualTo(2);
-        await Assert.That(Model(calls[0].Body)).IsEqualTo(Source);
-        await Assert.That(Model(calls[1].Body)).IsEqualTo("thin-responses");
+        List<Call> sourceCalls = capture.At(MockEndpointMap.ChatPath);
+        await Assert.That(sourceCalls.Count).IsEqualTo(1);
+        await Assert.That(Model(sourceCalls[0].Body)).IsEqualTo(Source);
+        List<Call> targetCalls = capture.At(MockEndpointMap.ResponsesPath);
+        await Assert.That(targetCalls.Count).IsEqualTo(1);
+        await Assert.That(Model(targetCalls[0].Body)).IsEqualTo("thin-responses");
+        using JsonDocument translated = JsonDocument.Parse(targetCalls[0].Body);
+        await Assert.That(translated.RootElement.TryGetProperty("input", out _)).IsTrue();
+        await Assert.That(translated.RootElement.TryGetProperty("messages", out _)).IsFalse();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task MessagesChatOnlyTargetFallsBackToTranslatedChat(CancellationToken ct)
+    {
+        using var capture = new Capture();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: Clock(), jitter: static () => 0,
+            upstreamQueueMaxRetries: 0, modelsBody: Catalog, captureDirectory: capture.DirectoryPath,
+            overloadFallbacks: Fallback(MessagesSource, "chat-only"));
+        app.Control.SetScript(MockEndpointMap.MessagesPath, Capacity());
+        app.Control.SetScript(MockEndpointMap.ChatPath, new MockScriptStep(Body: ChatJson));
+        using HttpResponseMessage response = await PostAsync(app, MessagesPath, ct, Messages());
+        await Assert.That((int)response.StatusCode).IsEqualTo(200);
+        await Assert.That(Model(await response.Content.ReadAsStringAsync(ct))).IsEqualTo("chat-only");
+        List<Call> sourceCalls = capture.At(MockEndpointMap.MessagesPath);
+        await Assert.That(sourceCalls.Count).IsEqualTo(1);
+        await Assert.That(Model(sourceCalls[0].Body)).IsEqualTo(MessagesSource);
+        List<Call> targetCalls = capture.At(MockEndpointMap.ChatPath);
+        await Assert.That(targetCalls.Count).IsEqualTo(1);
+        await Assert.That(Model(targetCalls[0].Body)).IsEqualTo("chat-only");
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task MessagesUnroutableTargetFallsBackToTranslatedChat(CancellationToken ct)
+    {
+        using var capture = new Capture();
+        await using TestApp app = await HostFixture.StartAsync(timeProvider: Clock(), jitter: static () => 0,
+            upstreamQueueMaxRetries: 0, modelsBody: Catalog, captureDirectory: capture.DirectoryPath,
+            overloadFallbacks: Fallback(MessagesSource, "unroutable"));
+        app.Control.SetScript(MockEndpointMap.MessagesPath, Capacity());
+        app.Control.SetScript(MockEndpointMap.ChatPath, new MockScriptStep(Body: ChatJson));
+        using HttpResponseMessage response = await PostAsync(app, MessagesPath, ct, Messages());
+        await Assert.That((int)response.StatusCode).IsEqualTo(200);
+        await Assert.That(Model(await response.Content.ReadAsStringAsync(ct))).IsEqualTo("unroutable");
+        List<Call> sourceCalls = capture.At(MockEndpointMap.MessagesPath);
+        await Assert.That(sourceCalls.Count).IsEqualTo(1);
+        await Assert.That(Model(sourceCalls[0].Body)).IsEqualTo(MessagesSource);
+        List<Call> targetCalls = capture.At(MockEndpointMap.ChatPath);
+        await Assert.That(targetCalls.Count).IsEqualTo(1);
+        await Assert.That(Model(targetCalls[0].Body)).IsEqualTo("unroutable");
     }
 
     [Test, Timeout(10_000)]
