@@ -271,9 +271,16 @@ module AnalyzerHost =
             startServer root kind sdk assets framework
         | _ -> startServer root kind sdk assets framework
 
+    let private stopOtherKinds kind =
+        for KeyValue(other, servers) in serverPools do
+            if other <> kind then
+                for root in List.ofSeq servers.Keys do stopServer root other
+
     // Plans and replies use fixed files and one pipe. Only preparation outside this lock can overlap.
+    // Roslyn and FCS workloads never share a process or stay resident together.
     let private withServer root kind sdk assets framework run =
         lock serverGate (fun () ->
+            stopOtherKinds kind
             try run (getServer root kind sdk assets framework)
             with _ ->
                 stopServer root kind

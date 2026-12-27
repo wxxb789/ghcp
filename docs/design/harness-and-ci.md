@@ -1089,8 +1089,9 @@ identity. Their logging reference comes from the runtime selected by FSI, includ
 patches. The F# server handles `scrape-guard`, its baseline and input checks, and F# load-order
 queries. The C# server never runs those checks; the F# server never compiles a Roslyn cell. Both use
 the same reviewed FSI loader, so process isolation refers to the analysis workloads, not which
-assemblies FSI references while compiling the loader. The F# scan releases each project's typed
-cache after extracting findings and uses.
+assemblies FSI references while compiling the loader. Starting a server role stops every live server
+of the other role, so Roslyn and FCS are never resident together. The F# scan releases each
+project's typed cache after extracting findings and uses.
 
 The gate sends the C# guards together, each with its original scope and evaluated build matrix.
 The server opens one configuration/RID cell, reuses exact-input compilations among guards in
@@ -1098,7 +1099,8 @@ that cell, and releases the compiler graph before opening the next cell. The cro
 findings, coverage, and rule facts such as trust allowlist coverage, resolved banned symbols and
 suppression locations. Standalone guards use the same cell loop. Fixture overlays only recompile
 the affected project subgraph and are not cached. Metadata references are keyed by path and
-replaced when the file identity changes.
+replaced when the file identity changes. On the merged step-2 matrix the batched C# server peaks
+at 2,458 MiB working set / 2,388 MiB private bytes and the F# scrape server at 3,087 MiB / 2,638 MiB.
 
 Scan responses carry the child's own high-water working set and private bytes.
 `gate --group guards --json` reports both counters by server role under `analyzerMemory.processes`,
