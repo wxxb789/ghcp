@@ -48,8 +48,9 @@ module AnalyzerHostMemory =
               | _ :: _ ->
                   let busiest = server.Requests |> List.maxBy (fun item -> item.PeakWorkingSetBytes)
                   sprintf
-                      "%s: %s working set, %s private bytes (%d requests, largest %s, %d ms)"
+                      "%s (%s): %s working set, %s private bytes (%d requests, largest %s, %d ms)"
                       server.Root
+                      server.Kind
                       (mib server.PeakWorkingSetBytes)
                       (mib server.PeakPrivateBytes)
                       server.Requests.Length
@@ -57,8 +58,9 @@ module AnalyzerHostMemory =
                       busiest.WallMs
               | [] ->
                   sprintf
-                      "%s: %s working set, %s private bytes (no requests)"
+                      "%s (%s): %s working set, %s private bytes (no requests)"
                       server.Root
+                      server.Kind
                       (mib server.PeakWorkingSetBytes)
                       (mib server.PeakPrivateBytes) ]
 
@@ -75,6 +77,7 @@ module AnalyzerHostMemory =
         for server in servers do
             writer.WriteStartObject()
             writer.WriteString("root", server.Root)
+            writer.WriteString("kind", server.Kind)
             writer.WriteNumber("peakWorkingSetBytes", server.PeakWorkingSetBytes)
             writer.WriteNumber("peakPrivateBytes", server.PeakPrivateBytes)
             writer.WriteStartArray("requests")
@@ -95,6 +98,7 @@ module AnalyzerHostMemory =
 
     let private server peakWorkingSet peakPrivate : AnalyzerServerMemory =
         { Root = "self-test"
+          Kind = "self-test"
           Requests = []
           PeakWorkingSetBytes = peakWorkingSet
           PeakPrivateBytes = peakPrivate }

@@ -195,7 +195,7 @@ module Gate =
         else
             Fail, sprintf "dotnet format exited %d" result.ExitCode, Output.failLines (Output.combined result.Stdout result.Stderr)
 
-    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (captureRun: Lazy<string>) (spec: CheckSpec) (asJson: bool) runSelfTests priorScrapeScan : CheckOutcome =
+    let private executeCheck (root: string) (rid: string) (reusePublished: bool) (captureRun: Lazy<string>) (batch: Lazy<Map<string, HostFinding list>>) (spec: CheckSpec) (asJson: bool) runSelfTests priorScrapeScan : CheckOutcome =
         if not asJson then
             printfn ""
             printfn "== %s" spec.Title
@@ -374,7 +374,8 @@ module Gate =
                     else
                         Fail, AnalyzerHostMemory.describe value, lines
                 | guard when List.contains guard GuardRegistry.names ->
-                    let results, scope = GuardRegistry.evaluate root guard
+                    let grouped = if List.contains guard AnalyzerHost.batchGuards then batch.Value else Map.empty
+                    let results, scope = GuardRegistry.evaluateBatch grouped root guard
                     findings <- results
                     runGuard scope findings
                 | "corpus-guard" ->
@@ -516,12 +517,14 @@ module Gate =
             2
         | Ok selected ->
             let captureRun = lazy (MockCaptures.createRun root)
+            let csharpGuards = selected |> List.map _.Id |> List.filter (fun id -> List.contains id AnalyzerHost.batchGuards)
+            let batch = lazy (AnalyzerHost.scanBatch root csharpGuards)
             let outcomes =
                 match DotNet.restorePolicyFindings root with
                 | [] ->
                     let mutable priorScrapeScan = None
                     [ for spec in selected do
-                          let result = executeCheck root rid reusePublished captureRun spec json.IsSome runSelfTests priorScrapeScan
+                          let result = executeCheck root rid reusePublished captureRun batch spec json.IsSome runSelfTests priorScrapeScan
                           if spec.Id = "scrape-guard" && result.Status = Pass then priorScrapeScan <- Some result.Findings
                           yield result ]
                 | errors ->

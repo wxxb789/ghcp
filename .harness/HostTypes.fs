@@ -31,6 +31,7 @@ type AnalyzerRequestMemory =
 /// High-water memory a long-lived analyzer child reached while serving one scan root.
 type AnalyzerServerMemory =
     { Root: string
+      Kind: string
       Requests: AnalyzerRequestMemory list
       PeakWorkingSetBytes: int64
       PeakPrivateBytes: int64 }
