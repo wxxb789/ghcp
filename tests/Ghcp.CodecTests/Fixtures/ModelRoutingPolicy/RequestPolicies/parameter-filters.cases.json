@@ -1,0 +1,318 @@
+{
+  "catalog": [
+    {
+      "id": "plain",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": {}, "limits": {} }
+    },
+    {
+      "id": "reasoner",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": { "reasoning_effort": ["low", "medium", "high"] }, "limits": {} }
+    },
+    {
+      "id": "gpt-5.3-codex",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": { "reasoning_effort": ["low", "high"] }, "limits": {} }
+    },
+    {
+      "id": "responses-reasoner",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": { "reasoning_effort": ["low", "medium", "high"] }, "limits": {} }
+    }
+  ],
+  "cases": {
+    "non-reasoning-default": {
+      "body": {
+        "model": "plain",
+        "store": false,
+        "input": "hi",
+        "temperature": 0.5,
+        "top_p": 0.9
+      },
+      "expected": {
+        "body": {
+          "model": "plain",
+          "store": false,
+          "input": "hi",
+          "temperature": 0.5,
+          "top_p": 0.9
+        },
+        "effects": []
+      }
+    },
+    "reasoning-default": {
+      "body": {
+        "model": "reasoner",
+        "store": false,
+        "input": "hi",
+        "temperature": 0.5,
+        "top_p": 0.9
+      },
+      "expected": {
+        "body": { "model": "reasoner", "store": false, "input": "hi" },
+        "effects": ["responses.parameter_filter:2"]
+      }
+    },
+    "only-present-keys": {
+      "body": {
+        "model": "plain",
+        "store": false,
+        "input": "hi",
+        "temperature": 0.5
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["plain"], "params": ["temperature", "top_p"] }
+        ]
+      },
+      "expected": {
+        "body": { "model": "plain", "store": false, "input": "hi" },
+        "effects": ["responses.parameter_filter:1"]
+      }
+    },
+    "replace-default-disables": {
+      "body": {
+        "model": "reasoner",
+        "store": false,
+        "input": "hi",
+        "temperature": 0.5,
+        "top_p": 0.9
+      },
+      "policies": { "responsesApiParameterFiltersReplaceDefault": true },
+      "expected": {
+        "body": {
+          "model": "reasoner",
+          "store": false,
+          "input": "hi",
+          "temperature": 0.5,
+          "top_p": 0.9
+        },
+        "effects": []
+      }
+    },
+    "user-glob": {
+      "body": {
+        "model": "plain",
+        "store": false,
+        "input": "hi",
+        "temperature": 0.5,
+        "top_p": 0.9
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["pl*"], "params": ["temperature"] }
+        ]
+      },
+      "expected": {
+        "body": {
+          "model": "plain",
+          "store": false,
+          "input": "hi",
+          "top_p": 0.9
+        },
+        "effects": ["responses.parameter_filter:1"]
+      }
+    },
+    "all-matching-rules": {
+      "body": {
+        "model": "plain",
+        "store": false,
+        "input": "hi",
+        "temperature": 0.5,
+        "top_p": 0.9
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["plain"], "params": ["temperature"] },
+          { "models": ["pl*"], "params": ["top_p"] }
+        ]
+      },
+      "expected": {
+        "body": { "model": "plain", "store": false, "input": "hi" },
+        "effects": ["responses.parameter_filter:2"]
+      }
+    },
+    "overlapping-dedupe": {
+      "body": {
+        "model": "plain",
+        "store": false,
+        "input": "hi",
+        "temperature": 0.5,
+        "top_p": 0.9
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["plain"], "params": ["temperature"] },
+          { "models": ["*"], "params": ["temperature", "top_p"] }
+        ]
+      },
+      "expected": {
+        "body": { "model": "plain", "store": false, "input": "hi" },
+        "effects": ["responses.parameter_filter:2"]
+      }
+    },
+    "codex-no-exemption": {
+      "body": {
+        "model": "gpt-5.3-codex",
+        "store": false,
+        "input": "hi",
+        "temperature": 0.5,
+        "top_p": 0.9
+      },
+      "expected": {
+        "body": { "model": "gpt-5.3-codex", "store": false, "input": "hi" },
+        "effects": ["responses.parameter_filter:2"]
+      }
+    },
+    "order-context-filters-floor": {
+      "body": {
+        "model": "reasoner",
+        "store": false,
+        "input": "hi",
+        "temperature": 0.5,
+        "top_p": 0.9,
+        "max_output_tokens": 8
+      },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["reasoner"],
+        "responsesApiParameterFilters": [
+          { "models": ["reasoner"], "params": ["temperature"] }
+        ]
+      },
+      "expected": {
+        "body": {
+          "model": "reasoner",
+          "store": false,
+          "input": "hi",
+          "max_output_tokens": 16,
+          "context_management": [{ "type": "compaction", "compact_threshold": 50000 }]
+        },
+        "effects": [
+          "responses.context_management",
+          "responses.parameter_filter:2",
+          "responses.output_tokens_raised"
+        ]
+      }
+    },
+    "translated-root-keys": {
+      "messagesBody": {
+        "model": "responses-reasoner",
+        "max_tokens": 8,
+        "messages": [{ "role": "user", "content": "hi" }]
+      },
+      "model": "responses-reasoner",
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["responses-reasoner"], "params": ["max_output_tokens", "never_written"] }
+        ]
+      },
+      "expected": {
+        "absent": ["temperature", "top_p", "max_output_tokens"],
+        "effects": ["responses.parameter_filter:3"]
+      }
+    },
+    "reasoning-resurrection": {
+      "body": {
+        "model": "reasoner",
+        "store": false,
+        "input": "hi",
+        "reasoning": { "effort": "max" },
+        "max_output_tokens": 8,
+        "stream": null
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["reasoner"], "params": ["reasoning", "max_output_tokens", "stream"] }
+        ]
+      },
+      "expected": {
+        "body": { "model": "reasoner", "store": false, "input": "hi" },
+        "effects": ["responses.parameter_filter:3"]
+      }
+    },
+    "literal-root-names": {
+      "body": {
+        "model": "plain",
+        "store": false,
+        "input": "hi",
+        "foo.bar": "top",
+        "x[bad": "bracket",
+        "a[b]": "mixed",
+        "foo": { "bar": "nested" }
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["plain"], "params": ["foo.bar", "x[bad", "a[b]"] }
+        ]
+      },
+      "expected": {
+        "body": {
+          "model": "plain",
+          "store": false,
+          "input": "hi",
+          "foo": { "bar": "nested" }
+        },
+        "effects": ["responses.parameter_filter:3"]
+      }
+    },
+    "post-op-root-presence": {
+      "body": {
+        "model": "plain",
+        "input": "hi",
+        "prompt_cache_retention": "24h",
+        "prompt": null
+      },
+      "policies": {
+        "responsesApiParameterFilters": [
+          { "models": ["plain"], "params": ["store", "prompt_cache_retention", "prompt"] }
+        ]
+      },
+      "expected": {
+        "body": { "model": "plain", "input": "hi" },
+        "effects": [
+          "lossy_field_ignored:prompt_cache_retention",
+          "responses.store_disabled",
+          "responses.parameter_filter:1"
+        ]
+      }
+    },
+    "build-input-tokens": {
+      "inputTokens": true,
+      "body": {
+        "model": "reasoner",
+        "store": false,
+        "input": [
+          { "role": "user", "content": "pre" },
+          { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+          { "role": "user", "content": "post" }
+        ],
+        "temperature": 0.5,
+        "max_output_tokens": 8
+      },
+      "policies": {
+        "responsesApiAutoCompactInput": true,
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["reasoner"],
+        "responsesApiParameterFilters": [
+          { "models": ["*"], "params": ["temperature"] }
+        ]
+      },
+      "expected": {
+        "body": {
+          "model": "reasoner",
+          "store": false,
+          "input": [
+            { "role": "user", "content": "pre" },
+            { "type": "compaction", "id": "c1", "encrypted_content": "cipher" },
+            { "role": "user", "content": "post" }
+          ],
+          "temperature": 0.5,
+          "max_output_tokens": 8
+        },
+        "effects": []
+      }
+    }
+  }
+}

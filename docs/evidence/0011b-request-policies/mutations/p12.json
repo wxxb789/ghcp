@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "203d129d0f268e10fe308013f57c49a1c34e7974",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesParameterFilterPolicyTests/*\" --report-trx --report-trx-filename p12.red.trx --results-directory docs/evidence/0011b-request-policies/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/ResponsesParameterFilterResolver.cs",
+    "line": 34,
+    "old": "                    if (ModelGlob.Matches(pattern, resolvedModelId))",
+    "new": "                    if (pattern.Length < 0)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/ResponsesParameterFilterResolver.cs",
+    "line": 34
+  }
+}

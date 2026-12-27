@@ -238,7 +238,12 @@ internal static class VocabularyMatrixRunner
                     predicate),
                 ToolNormalizationFacts(),
                 ExpectThrow: false),
-            JsonPatchPredicate.ResponsesBeforeLatestCompaction or JsonPatchPredicate.MessagesUserTextCitations =>
+            JsonPatchPredicate.ResponsesBeforeLatestCompaction => new CaseSpec(
+                "[1,2]",
+                JsonRewriteOp.RemoveArrayElementsWhere(path, predicate),
+                ArrayRemovalFactsMarking(path, predicate, 0),
+                ExpectThrow: false),
+            JsonPatchPredicate.MessagesUserTextCitations =>
                 ArrayCase(path, "[1,2]", predicate, expectThrow: true),
             var other => throw new InvalidDataException($"unknown predicate {other}"),
         };
@@ -316,6 +321,13 @@ internal static class VocabularyMatrixRunner
     {
         var facts = new RequestFacts();
         facts.MarkPath(JsonPath.Format(JsonPath.Parse(path).Segments), predicate);
+        return facts;
+    }
+
+    private static RequestFacts ArrayRemovalFactsMarking(string path, JsonPatchPredicate predicate, int index)
+    {
+        var facts = new RequestFacts();
+        facts.MarkArrayElementRemoved(JsonPath.Format(JsonPath.Parse(path).Segments), predicate, index);
         return facts;
     }
 

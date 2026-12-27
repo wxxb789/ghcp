@@ -1,0 +1,100 @@
+{
+  "catalog": [
+    {
+      "id": "reasoner",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": { "reasoning_effort": ["low", "medium", "high"] }, "limits": {} }
+    },
+    {
+      "id": "low-cap",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": { "reasoning_effort": ["low", "medium"] }, "limits": {} }
+    },
+    {
+      "id": "no-list",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": {}, "limits": {} }
+    }
+  ],
+  "cases": {
+    "enabled-default": {
+      "model": "reasoner",
+      "reasoning": { "mode": "enabled" },
+      "expected": {
+        "reasoning": { "effort": "high", "summary": "detailed" },
+        "effects": []
+      }
+    },
+    "enabled-configured": {
+      "model": "reasoner",
+      "reasoning": { "mode": "enabled" },
+      "policies": { "modelReasoningEfforts": { "reasoner": "low" } },
+      "expected": {
+        "reasoning": { "effort": "low", "summary": "detailed" },
+        "effects": []
+      }
+    },
+    "enabled-other-model": {
+      "model": "reasoner",
+      "reasoning": { "mode": "enabled" },
+      "policies": { "modelReasoningEfforts": { "other": "low" } },
+      "expected": {
+        "reasoning": { "effort": "high", "summary": "detailed" },
+        "effects": []
+      }
+    },
+    "adaptive-configured": {
+      "model": "reasoner",
+      "reasoning": { "mode": "adaptive" },
+      "policies": { "modelReasoningEfforts": { "reasoner": "low" } },
+      "expected": {
+        "reasoning": { "effort": "medium", "summary": "detailed" },
+        "effects": []
+      }
+    },
+    "explicit-wins": {
+      "model": "reasoner",
+      "reasoning": { "mode": "enabled", "effort": "high" },
+      "policies": { "modelReasoningEfforts": { "reasoner": "low" } },
+      "expected": {
+        "reasoning": { "effort": "high", "summary": "detailed" },
+        "effects": []
+      }
+    },
+    "disabled-lossy": {
+      "model": "reasoner",
+      "reasoning": { "mode": "disabled", "effort": "high" },
+      "expected": {
+        "reasoning": { "effort": "none", "summary": null },
+        "effects": ["lossy_field_ignored:output_config.effort"]
+      }
+    },
+    "clamp-configured": {
+      "model": "reasoner",
+      "reasoning": { "mode": "enabled" },
+      "policies": { "modelReasoningEfforts": { "reasoner": "max" } },
+      "expected": {
+        "reasoning": { "effort": "high", "summary": "detailed" },
+        "effects": []
+      }
+    },
+    "clamp-above-advertised-max": {
+      "model": "low-cap",
+      "reasoning": { "mode": "enabled" },
+      "policies": { "modelReasoningEfforts": { "low-cap": "high" } },
+      "expected": {
+        "reasoning": { "effort": "medium", "summary": "detailed" },
+        "effects": []
+      }
+    },
+    "no-advertised-passthrough": {
+      "model": "no-list",
+      "reasoning": { "mode": "enabled" },
+      "policies": { "modelReasoningEfforts": { "no-list": "low" } },
+      "expected": {
+        "reasoning": { "effort": "low", "summary": "detailed" },
+        "effects": []
+      }
+    }
+  }
+}

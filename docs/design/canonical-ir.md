@@ -832,9 +832,26 @@ Request ops, unconditional (Goal 0008), in execution order:
 
 Request ops, configurable (Goal 0011b): compaction slicing
 (`RemoveArrayElementsWhere responses_before_latest_compaction`, enabled by
-`responsesApiAutoCompactInput`), context management injection, configured parameter filters. They
-run in ghc-proxy's order: compaction -> phase -> context management -> parameter filters -> output
-floor.
+`responsesApiAutoCompactInput`), context management injection and configured parameter filters.
+They run in ghc-proxy's order: compaction -> phase -> context management -> parameter filters ->
+output floor -> `stream: null` -> effort clamp (passthrough only). `responses_before_latest_compaction`
+is facts-marked: the scan records the indices before the last `type:"compaction"` item after marker
+removal and the unresolvable-item filter (passthrough) or in the encoded body (translated); only
+those indices are removed and `responses.input_compacted:<n>` is recorded when `n > 0`. Context
+management injects `context_management:[{"type":"compaction","compact_threshold":<n>}]` (threshold
+`floor(max_prompt_tokens * 0.9)` when the resolved model advertises a positive finite limit, else
+50000) only when enabled, the resolved model id is an exact ordinal member of
+`responsesApiContextManagementModels`, and the payload root has no `context_management` key
+(`null` counts as present); effects: `responses.context_management`. Parameter filters use the
+default `temperature`/`top_p` rule for reasoning models unless
+`responsesApiParameterFiltersReplaceDefault` is true (no `*-codex` exemption), then union every
+glob-matching configured rule's params in order, deduped; a param is removed (deleted, never nulled)
+only when it is a root key of the payload about to dispatch, including an injected
+`context_management`; effect: `responses.parameter_filter:<removed>`. Root-key presence is read
+from the scanner (`RootKeys`) on passthrough and from the encoded-body scan on the translated
+cell, whose facts carry `RootKeys`, `Model`, `CompactionFacts` and `PhaseCountAfterCompaction`;
+`GenerationPlan.RewriteFacts` carries those compaction marks. `/responses/input_tokens` runs none
+of these three policies (`BuildInputTokens` is unchanged).
 
 Headers:
 

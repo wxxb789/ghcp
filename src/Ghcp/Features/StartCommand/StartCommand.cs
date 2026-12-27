@@ -488,7 +488,7 @@ public static partial class StartCommand
         string accountType = legacyResolved?.AccountType ?? options.AccountType.Value;
         string? gheDomain = legacyResolved?.GheDomain;
 
-        var resolved = new GhcpRuntimeOptions
+        var resolved = new GhcpRuntimeOptions(options.File)
         {
             Host = bindHost,
             Port = listenPort,

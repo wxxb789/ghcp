@@ -1,0 +1,161 @@
+{
+  "catalog": [
+    {
+      "id": "gpt-4.1",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": {}, "limits": {} }
+    },
+    {
+      "id": "limit-model",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": {}, "limits": { "max_prompt_tokens": 100000 } }
+    },
+    {
+      "id": "tiny-limit",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": {}, "limits": { "max_prompt_tokens": 1 } }
+    },
+    {
+      "id": "reasoner",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": { "reasoning_effort": ["low", "medium", "high"] }, "limits": {} }
+    },
+    {
+      "id": "responses-only",
+      "supported_endpoints": ["/responses"],
+      "capabilities": { "supports": {}, "limits": { "max_prompt_tokens": 100000 } }
+    }
+  ],
+  "cases": {
+    "disabled-no-inject": {
+      "body": { "model": "gpt-4.1", "store": false, "input": "hi" },
+      "policies": {
+        "responsesApiAutoContextManagement": false,
+        "responsesApiContextManagementModels": ["gpt-4.1"]
+      },
+      "expected": {
+        "effects": []
+      }
+    },
+    "enabled-listed-default": {
+      "body": { "model": "gpt-4.1", "store": false, "input": "hi" },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["gpt-4.1"]
+      },
+      "expected": {
+        "context_management": [{ "type": "compaction", "compact_threshold": 50000 }],
+        "effects": ["responses.context_management"]
+      }
+    },
+    "max-prompt-tokens-floor": {
+      "body": { "model": "limit-model", "store": false, "input": "hi" },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["limit-model"]
+      },
+      "expected": {
+        "context_management": [{ "type": "compaction", "compact_threshold": 90000 }],
+        "effects": ["responses.context_management"]
+      }
+    },
+    "max-prompt-tokens-floor-zero": {
+      "body": { "model": "tiny-limit", "store": false, "input": "hi" },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["tiny-limit"]
+      },
+      "expected": {
+        "context_management": [{ "type": "compaction", "compact_threshold": 0 }],
+        "effects": ["responses.context_management"]
+      }
+    },
+    "not-listed": {
+      "body": { "model": "gpt-4.1", "store": false, "input": "hi" },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["other"]
+      },
+      "expected": {
+        "effects": []
+      }
+    },
+    "glob-not-match": {
+      "body": { "model": "gpt-4.1", "store": false, "input": "hi" },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["gpt-*"]
+      },
+      "expected": {
+        "effects": []
+      }
+    },
+    "existing-null": {
+      "body": { "model": "gpt-4.1", "store": false, "input": "hi", "context_management": null },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["gpt-4.1"]
+      },
+      "expected": {
+        "context_management": null,
+        "effects": []
+      }
+    },
+    "existing-value": {
+      "body": {
+        "model": "gpt-4.1",
+        "store": false,
+        "input": "hi",
+        "context_management": [{ "type": "compaction", "compact_threshold": 1234 }]
+      },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["gpt-4.1"]
+      },
+      "expected": {
+        "context_management": [{ "type": "compaction", "compact_threshold": 1234 }],
+        "effects": []
+      }
+    },
+    "effect-once": {
+      "body": { "model": "gpt-4.1", "store": false, "input": "hi" },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["gpt-4.1"]
+      },
+      "expected": {
+        "context_management": [{ "type": "compaction", "compact_threshold": 50000 }],
+        "effects": ["responses.context_management"]
+      }
+    },
+    "translated-inject": {
+      "messagesBody": {
+        "model": "responses-only",
+        "max_tokens": 16,
+        "messages": [{ "role": "user", "content": "hi" }]
+      },
+      "model": "responses-only",
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["responses-only"]
+      },
+      "expected": {
+        "context_management": [{ "type": "compaction", "compact_threshold": 90000 }],
+        "effects": ["responses.context_management"]
+      }
+    },
+    "ordering-strip": {
+      "body": { "model": "reasoner", "store": false, "input": "hi" },
+      "policies": {
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["reasoner"],
+        "responsesApiParameterFilters": [
+          { "models": ["reasoner"], "params": ["context_management"] }
+        ]
+      },
+      "expected": {
+        "effects": ["responses.context_management", "responses.parameter_filter:1"]
+      }
+    }
+  }
+}

@@ -34,12 +34,14 @@ public sealed class MessagesCountTokensHandler
     private readonly ModelResolver _resolver;
     private readonly AccountRuntimeAccessor _accessor;
     private readonly ModelRoutingOptions _modelRouting;
+    private readonly RequestPolicyOptions _requestPolicies;
     private readonly RequestActivityAccessor? _activity;
 
     public MessagesCountTokensHandler(
         ModelResolver resolver,
         AccountRuntimeAccessor accessor,
         ModelRoutingOptions modelRouting,
+        RequestPolicyOptions? requestPolicies = null,
         RequestActivityAccessor? activity = null)
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -48,6 +50,7 @@ public sealed class MessagesCountTokensHandler
         _resolver = resolver;
         _accessor = accessor;
         _modelRouting = modelRouting;
+        _requestPolicies = requestPolicies ?? RequestPolicyOptions.Default;
         _activity = activity;
     }
 
@@ -129,7 +132,7 @@ public sealed class MessagesCountTokensHandler
             body,
             contentType,
             parsed,
-            acceptToolReference: false,
+            acceptToolReference: _requestPolicies.AcceptToolReference,
             AnthropicMessagesValidationMode.CountTokens);
         if (validation.Error is { } invalid)
         {

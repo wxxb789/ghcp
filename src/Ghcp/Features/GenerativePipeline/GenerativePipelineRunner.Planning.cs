@@ -95,8 +95,8 @@ public sealed partial class GenerativePipelineRunner
                     chatFacts.HadBom);
             case ClientProtocol.AnthropicMessages:
                 AnthropicMessagesValidationResult messages = guard is null
-                    ? AnthropicMessagesRequestValidator.Validate(body, contentType, acceptToolReference: false)
-                    : AnthropicMessagesRequestValidator.ValidateSchema(body, contentType, parsed, acceptToolReference: false);
+                    ? AnthropicMessagesRequestValidator.Validate(body, contentType, acceptToolReference: _requestPolicies.AcceptToolReference)
+                    : AnthropicMessagesRequestValidator.ValidateSchema(body, contentType, parsed, acceptToolReference: _requestPolicies.AcceptToolReference);
                 if (messages.Error is { } messagesError)
                 {
                     throw new ProxyErrorException(messagesError);
@@ -286,7 +286,8 @@ public sealed partial class GenerativePipelineRunner
                     responsesFacts,
                     resolution,
                     profile,
-                    clientContext);
+                    clientContext,
+                    _requestPolicies);
                 if (selection.Rejection is { } responsesRejection)
                 {
                     throw new ProxyErrorException(responsesRejection);
@@ -339,7 +340,7 @@ public sealed partial class GenerativePipelineRunner
             null, resolution.Steps);
     }
 
-    private static GenerationPlan PrepareTranslatedResponses(
+    private GenerationPlan PrepareTranslatedResponses(
         AnthropicMessagesRequestFacts facts,
         ModelResolutionResult resolution,
         ModelProfile profile,
@@ -352,7 +353,7 @@ public sealed partial class GenerativePipelineRunner
         try
         {
             decoded = MessagesClient.Decode(lease, facts, resolution.ResolvedModel, clientContext);
-            encoded = ResponsesWire.Encode(decoded, profile);
+            encoded = ResponsesWire.Encode(decoded, profile, _requestPolicies);
         }
         catch (ConversationTranslationException exception)
         {
@@ -366,7 +367,11 @@ public sealed partial class GenerativePipelineRunner
             planFacts = planFacts with { Marker = marker };
         }
 
-        CopilotResponsesPatchPlan plan = ResponsesWire.BuildTranslated(planFacts, profile, clientContext);
+        CopilotResponsesPatchPlan plan = ResponsesWire.BuildTranslated(
+            planFacts,
+            profile,
+            clientContext,
+            _requestPolicies);
         return new(
             plan.RequestOps,
             plan.Headers,
@@ -376,6 +381,8 @@ public sealed partial class GenerativePipelineRunner
             GenerationOutput.TranslatedMessagesResponses,
             encoded.Body,
             null,
-            null, resolution.Steps);
+            null,
+            resolution.Steps,
+            plan.PatchFacts);
     }
 }

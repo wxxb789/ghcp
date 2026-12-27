@@ -75,20 +75,19 @@
         "modelReasoningEfforts": { "m": "low" }
       },
       "expected": {
-        "pending": [
-          "responsesApiAutoCompactInput (0011b)",
-          "responsesApiAutoContextManagement (0011b)",
-          "responsesApiContextManagementModels (0011b)",
-          "responsesApiParameterFilters (0011b)",
-          "responsesApiParameterFiltersReplaceDefault (0011b)",
-          "acceptToolReference (0011b)",
-          "modelReasoningEfforts (0011b)"
-        ],
+        "pending": [],
         "applied": [
           "modelFallback",
           "smallModel",
           "compactUseSmallModel",
-          "modelRewrites"
+          "modelRewrites",
+          "responsesApiAutoCompactInput",
+          "responsesApiAutoContextManagement",
+          "responsesApiContextManagementModels",
+          "responsesApiParameterFilters",
+          "responsesApiParameterFiltersReplaceDefault",
+          "acceptToolReference",
+          "modelReasoningEfforts"
         ]
       }
     },

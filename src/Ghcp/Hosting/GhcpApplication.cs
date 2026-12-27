@@ -111,6 +111,21 @@ public static class GhcpApplication
             options.UseFunctionApplyPatch,
             options.ResponsesChatCompletionsFallback,
             options.CrossWireReach));
+        var requestPolicies = new RequestPolicyOptions
+        {
+            AcceptToolReference = options.AcceptToolReference,
+            ModelReasoningEfforts = options.ModelReasoningEfforts,
+            ResponsesApiAutoCompactInput = options.ResponsesApiAutoCompactInput,
+            ResponsesApiAutoContextManagement = options.ResponsesApiAutoContextManagement,
+            ResponsesApiContextManagementModels = options.ResponsesApiContextManagementModels,
+            ResponsesApiParameterFilters =
+            [
+                .. options.ResponsesApiParameterFilters.Select(
+                    static rule => new ResponseParameterFilterRule(rule.Models, rule.Params)),
+            ],
+            ResponsesApiParameterFiltersReplaceDefault = options.ResponsesApiParameterFiltersReplaceDefault,
+        };
+        builder.Services.AddSingleton(requestPolicies);
         builder.Services.AddSingleton(options.OverloadFallbacks);
         builder.Services.AddSingleton(sp =>
             sp.GetRequiredService<GhcpRuntimeOptions>().ModelFallback ?? ModelFallbackSelection.CreateDefault());
@@ -186,6 +201,7 @@ public static class GhcpApplication
             sp.GetRequiredService<ResponsesShapingOptions>(),
             sp.GetRequiredService<OverloadFallbackMap>(),
             sp.GetRequiredService<ModelRoutingOptions>(),
+            sp.GetRequiredService<RequestPolicyOptions>(),
             sp.GetRequiredService<RequestActivityAccessor>()));
         builder.Services.AddSingleton<ChatCompletionsHandler>();
         builder.Services.AddSingleton<MessagesHandler>();
@@ -193,6 +209,7 @@ public static class GhcpApplication
             sp.GetRequiredService<ModelResolver>(),
             sp.GetRequiredService<AccountRuntimeAccessor>(),
             sp.GetRequiredService<ModelRoutingOptions>(),
+            sp.GetRequiredService<RequestPolicyOptions>(),
             sp.GetRequiredService<RequestActivityAccessor>()));
         builder.Services.AddSingleton<ResponsesHandler>();
         builder.Services.AddSingleton(sp => new ResponsesResourcesHandler(

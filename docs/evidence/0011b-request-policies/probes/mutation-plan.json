@@ -1,0 +1,86 @@
+[
+  {
+    "id": "p01",
+    "area": "Request policies",
+    "entry": "acceptToolReference: _requestPolicies.AcceptToolReference -> acceptToolReference: false",
+    "proof": "Ghcp.HostTests.RequestPolicyParityTests.MessagesToolReferenceForwardedWhenAccepted",
+    "result": "caught"
+  },
+  {
+    "id": "p02",
+    "area": "Request policies",
+    "entry": "acceptToolReference: _requestPolicies.AcceptToolReference -> acceptToolReference: false",
+    "proof": "Ghcp.HostTests.RequestPolicyParityTests.CountTokensAcceptsToolReferenceOnlyWhenConfigured",
+    "result": "caught"
+  },
+  {
+    "id": "p03",
+    "area": "Request policies",
+    "entry": "configured lookup in Enabled branch -> return \"high\";",
+    "proof": "Ghcp.CodecTests.ModelReasoningEffortPolicyTests.EnabledUsesConfiguredEffort",
+    "result": "caught"
+  },
+  {
+    "id": "p04",
+    "area": "Request policies",
+    "entry": "return \"medium\"; (adaptive) -> return policies.GetModelReasoningEffort(modelId);",
+    "proof": "Ghcp.CodecTests.ModelReasoningEffortPolicyTests.AdaptiveStaysMediumDespiteConfig",
+    "result": "caught"
+  },
+  {
+    "id": "p05",
+    "area": "Request policies",
+    "entry": "if (compactionRemoved > 0) -> if (compactionRemoved < 0)",
+    "proof": "Ghcp.CodecTests.ResponsesCompactionTests.DropsItemsBeforeLatestCompaction",
+    "result": "caught"
+  },
+  {
+    "id": "p06",
+    "area": "Request policies",
+    "entry": "compaction scan over finalItems -> markerSurvivors",
+    "proof": "Ghcp.CodecTests.ResponsesCompactionTests.IndexIsComputedAfterMarkerRemoval",
+    "result": "caught"
+  },
+  {
+    "id": "p07",
+    "area": "Request policies",
+    "entry": "drop policies.ResponsesApiAutoContextManagement && from the context-management condition",
+    "proof": "Ghcp.CodecTests.ResponsesContextManagementTests.DisabledDoesNotInject",
+    "result": "caught"
+  },
+  {
+    "id": "p08",
+    "area": "Request policies",
+    "entry": "DefaultCompactThreshold = 50_000 -> 60_000",
+    "proof": "Ghcp.CodecTests.ResponsesContextManagementTests.DefaultThresholdIs50000",
+    "result": "caught"
+  },
+  {
+    "id": "p09",
+    "area": "Request policies",
+    "entry": "!factsRootKeys.Contains(\"context_management\") -> true",
+    "proof": "Ghcp.CodecTests.ResponsesContextManagementTests.ExistingContextManagementPreserved",
+    "result": "caught"
+  },
+  {
+    "id": "p10",
+    "area": "Request policies",
+    "entry": "profile.IsReasoningModel in the default-filter condition -> false",
+    "proof": "Ghcp.CodecTests.ResponsesParameterFilterPolicyTests.DefaultStripsTemperatureAndTopPForReasoningModel",
+    "result": "caught"
+  },
+  {
+    "id": "p11",
+    "area": "Request policies",
+    "entry": "!policies.ResponsesApiParameterFiltersReplaceDefault in the condition -> true",
+    "proof": "Ghcp.CodecTests.ResponsesParameterFilterPolicyTests.ReplaceDefaultDisablesDefaultWithoutRules",
+    "result": "caught"
+  },
+  {
+    "id": "p12",
+    "area": "Request policies",
+    "entry": "if (ModelGlob.Matches(pattern, resolvedModelId)) -> if (pattern.Length < 0)",
+    "proof": "Ghcp.CodecTests.ResponsesParameterFilterPolicyTests.UserGlobRuleStripsParams",
+    "result": "caught"
+  }
+]

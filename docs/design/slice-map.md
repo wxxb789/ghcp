@@ -184,7 +184,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `UpstreamAdmission` | `UpstreamRecovery` (cooldown scope and local errors) |
 | `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile: `CopilotRequestContext`, `SubagentMarker`, `InitiatorResolution`), `Kernel/JsonRewrite` |
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
-| `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
+| `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite`, `ModelRoutingPolicy` (`ModelGlob` for 0011b configured parameter filters) |
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
 | `ModelResolution` (0019b) | `M365Target` (Claude family fallbacks for the M365 target); the GitHub fallback selection is unchanged |
 | `ModelRoutingPolicy` (0011a) | `GhcpConfiguration` (`ModelRewrite` rules), `ModelCatalog`, `ModelResolution` (resolver + result); `ModelGlob` is reused by 0011b's configured parameter filters (`CopilotResponsesWire -> ModelRoutingPolicy`) |

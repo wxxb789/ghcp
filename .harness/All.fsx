@@ -73,6 +73,7 @@
 #load "SmokeAccountRouting.fs"
 #load "SmokeAccountRegistry.fs"
 #load "SmokeModelRouting.fs"
+#load "SmokeRequestPolicy.fs"
 #load "SmokeObservability.fs"
 #load "SmokeM365.fs"
 #load "Smoke.fs"

@@ -38,6 +38,7 @@ public sealed partial class GenerativePipelineRunner
 
     private readonly ModelResolver _modelResolver;
     private readonly ModelRoutingOptions _modelRouting;
+    private readonly RequestPolicyOptions _requestPolicies;
     private readonly AccountRuntimeAccessor _accessor;
     private readonly ILogger<GenerativePipelineRunner>? _logger;
     private readonly OverloadFallbackMap _overloadFallbacks;
@@ -53,6 +54,7 @@ public sealed partial class GenerativePipelineRunner
         ResponsesShapingOptions? shapingOptions = null,
         OverloadFallbackMap? overloadFallbacks = null,
         ModelRoutingOptions? modelRouting = null,
+        RequestPolicyOptions? requestPolicies = null,
         RequestActivityAccessor? activityAccessor = null)
     {
         ArgumentNullException.ThrowIfNull(accessor);
@@ -60,6 +62,7 @@ public sealed partial class GenerativePipelineRunner
         _accessor = accessor;
         _modelResolver = modelResolver;
         _modelRouting = modelRouting ?? ModelRoutingOptions.Empty;
+        _requestPolicies = requestPolicies ?? RequestPolicyOptions.Default;
         _logger = logger;
         _overloadFallbacks = overloadFallbacks ?? OverloadFallbackMap.Empty;
         _useFunctionApplyPatch = shapingOptions?.UseFunctionApplyPatch ?? true;
@@ -327,7 +330,7 @@ public sealed partial class GenerativePipelineRunner
         JsonRewriteResult rewritten = JsonStreamRewriter.RewriteInto(
             source,
             plan.Ops,
-            request.Facts,
+            plan.RewriteFacts ?? request.Facts,
             headers: null,
             output);
         return rewritten.BodyChanged
@@ -364,24 +367,6 @@ public sealed partial class GenerativePipelineRunner
                 OfferLocalModelCooldown: offerLocalModelCooldown,
                 DefaultError: plan.DefaultError),
             cancellationToken);
-
-    private void LogPlanWarnings(CopilotMessagesPatchPlan plan)
-    {
-        if (_logger is null)
-        {
-            return;
-        }
-
-        if (plan.SamplingTemperature is { } temperature && plan.SamplingTopP is { } topP)
-        {
-            LogSamplingFiltered(_logger, topP, temperature);
-        }
-
-        if (plan.ClampedMaxTokensRequested is { } requested && plan.ClampedMaxTokensLimit is { } limit)
-        {
-            LogMaxTokensClamped(_logger, requested, limit);
-        }
-    }
 
     private static ProxyErrorException UnsupportedProtocol() =>
         new(ProxyError.InvalidRequest(400, "Unsupported client protocol"));
@@ -456,7 +441,8 @@ public sealed partial class GenerativePipelineRunner
         ReadOnlyMemory<byte>? PreEncodedBody,
         OpenAiResponsesBridgeContext? BridgeContext,
         OpenAiChatResponseContext? ChatContext,
-        IReadOnlyList<ModelTraceStep> ModelTrace);
+        IReadOnlyList<ModelTraceStep> ModelTrace,
+        RequestFacts? RewriteFacts = null);
 
     private PipelineActiveRuntime Capture()
     {
