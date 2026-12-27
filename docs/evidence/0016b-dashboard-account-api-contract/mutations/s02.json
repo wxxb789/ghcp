@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "6d71bf104b45ecd08f8114d8082f01fed0729d5f",
+  "commit": "e8e8d0fba61dea8cfc87c606fe1747a8b94140c1",
   "command": "cd Q:/repos/ghcp-wt/g0016b && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/DashboardAccountSessionTests/*\" --output detailed --report-trx --report-trx-filename s02.red.trx --results-directory docs/evidence/0016b-dashboard-account-api-contract/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/DashboardAccounts/AccountAuthenticationOrchestrator.cs",
-    "line": 333,
+    "line": 311,
     "old": "            registry.ReleaseAuthentication(session.AccountName, session.Hostname);",
     "new": "            _ = registry;"
   },
   "restored": {
     "path": "src/Ghcp/Features/DashboardAccounts/AccountAuthenticationOrchestrator.cs",
-    "line": 333
+    "line": 311
   }
 }

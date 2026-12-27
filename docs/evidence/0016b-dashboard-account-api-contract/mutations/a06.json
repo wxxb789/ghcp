@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "6d71bf104b45ecd08f8114d8082f01fed0729d5f",
+  "commit": "6e5d004a59c89e1d81156d536540edaa63622a24",
   "command": "cd Q:/repos/ghcp-wt/g0016b && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/DashboardAccountMutationTests/*\" --output detailed --report-trx --report-trx-filename a06.red.trx --results-directory docs/evidence/0016b-dashboard-account-api-contract/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/AccountRegistry/AccountRegistry.Mutations.cs",
-    "line": 254,
+    "line": 239,
     "old": "            cleanup?.Invoke();",
     "new": "            _ = cleanup;"
   },
   "restored": {
     "path": "src/Ghcp/Features/AccountRegistry/AccountRegistry.Mutations.cs",
-    "line": 254
+    "line": 239
   }
 }
