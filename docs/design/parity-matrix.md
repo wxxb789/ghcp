@@ -104,7 +104,7 @@ path's dialect. `ChatCompletionsHandlerTests` pins the 413 response as `invalid_
 | Timeouts (`--upstream-timeout`, `--idle-timeout`), client-abort propagation | `src/lib/request-timeout.ts`, `src/lib/upstream-signal.ts` | `UpstreamDispatch`, `Hosting` | P0 | 0012 |
 | Local rate limit (`--rate-limit/-r`, `--wait/-w`; `--wait` waiters capped at 1000 -> 503 `Rate limit queue full`) | `src/state/rate-limiter.ts` | `RequestGuard` | P1 | 0012 |
 | Manual approval (`--manual`; pending prompts capped at 1000 -> 503 `Approval queue full`) | `src/guard/approval.ts` | `RequestGuard` | P1 (D4) | 0012 |
-| CORS (loopback origins only, no credentials; operator routes excluded) | `src/lib/cors-policy.ts` | `LoopbackCors` | P0 | 0016a |
+| CORS (loopback origins only, no credentials; operator routes excluded; origin-form public paths only, asterisk-form `OPTIONS *` falls through to 404) | `src/lib/cors-policy.ts` | `LoopbackCors` | P0 | 0016a |
 | `x-request-id` correlation (preserve caller value or generate UUID; always wins over any upstream diagnostic `x-request-id` on routed responses) | `src/lib/request-logger.ts` | `RequestCorrelation` | P0 | 0016a |
 
 ## Auth, accounts, upstream targets
@@ -170,7 +170,7 @@ path's dialect. `ChatCompletionsHandlerTests` pins the 413 response as `invalid_
 
 | Surface | ghc-proxy source | ghcp slice | Pri | Goal |
 |---|---|---|---|---|
-| Request activity store: active + 256-entry ring; requested/effective model, transform trace, selected path, effects, sanitized error, status, duration | `src/observability/*` | `RequestActivity` | P0 | 0016a |
+| Request activity store: active + 256-entry ring; requested/effective model, transform trace, selected path, grammar-allowlisted effects capped at 256 dynamic IDs, sanitized error, status, duration | `src/observability/*` | `RequestActivity` | P0 | 0016a |
 | Console request log (`logRequests`), recovery summaries | `src/lib/request-logger.ts` | `RequestConsoleLog` | P0 | 0016a |
 | Effect counters (lossy translations, ignored fields, recovery events) | `src/observability/effects.ts` | `RequestActivity` | P1 | 0016a |
 | Quota projection with cache | `src/routes/dashboard/handler.ts` | `DashboardOverview` | P1 | 0016a |
@@ -251,7 +251,7 @@ those entries and nothing else, and `self-test` fails if the entry ids and the t
 | `ghe-base-url-override` | ghcp's process-wide `githubBaseUrl`/`githubApiBaseUrl` (CLI flag, env or `config.json`) win over both public defaults and a per-account `gheDomain`; with no override, an account's `gheDomain` derives `https://<domain>` and `https://api.<domain>`. ghc-proxy has no override keys | none | Tests and smoke point GHE accounts at the loopback mock while unit tests assert the derived URLs (Goal 0013b) |
 | `m365-routing-pending` | A compiled `accountRouting` that selects the reserved `m365` target is refused at startup with `accountRouting target "m365" is not available until Goal 0019b.`; ghc-proxy serves the M365 gateway target | none | 0013a reserves the target name and kind; Goal 0019b removes the refusal |
 | `editor-version-ascii` | `EditorVersionResolver.SemverRegex` is now a BCL validator over `char.IsAsciiDigit` runs, so `ExtractVersion("1.2.3")` accepts only ASCII digits like ghc-proxy's JavaScript regex; Unicode `Nd` inputs such as `١.٢.٣` and `１.２.３` are rejected | none | Restores ghc-proxy behavior; not a delta (Goal 0002d) |
-| `lossy-counted` | Dropped unknown fields are counted (`lossy_field_ignored:<path>`) and visible in the dashboard | none | Observability only; wire behavior unchanged |
+| `lossy-counted` | Dropped unknown fields are counted (`lossy_field_ignored:<path>`) and visible in the dashboard; dynamic IDs must match `^[a-z][a-z0-9_.-]*(?::[A-Za-z0-9_*\[\].-]+)?$` (length <= 128) and are capped at 256 distinct process-lifetime keys per store, with overflow collapsed into `lossy_dynamic_effects_capped` | none | Observability only; wire behavior unchanged; allowlist and cap keep untrusted client property names out of stored/API metadata |
 | `request-activity-tier-path` | The dashboard Requests response includes the ghcp-only optional `path` field (`forward-raw`, `passthrough-patched`, `translated`) recorded from `WireSelection`/`PassthroughDecision`; ghc-proxy's observed-request contract has no tier field | none | Observability only; dashboard JSON delta (Goal 0016a), no upstream/client wire bytes change |
 | `chat-validation-details` | Chat validation `details` are compared as ordered `(path, code)` plus the verbatim `custom` message; non-custom zod message text and `expected` are not asserted (recommended to follow zod) | client | Zod's internal message wording is not part of the wire contract; paths, codes, order and custom messages are (Goal 0005) |
 | `chat-validation-current-fields` | ghcp validates `max_completion_tokens` with the `max_tokens` rule (non-negative safe integer or null); ghc-proxy drops it unvalidated | client | Current field names are validated, not ignored (decision 15; Goal 0005) |

@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0016a-observability-dashboard-api.md",
+    "docs/evidence/0016a-observability-dashboard-api.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0016a-observability-dashboard-api/probes/mutation-plan.json",
+      "sha256": "49a52f1c1a8ccfdadc5620df0f51e257406e8d0bb9203b161e116ce957a3848a"
+    }
+  ]
+}

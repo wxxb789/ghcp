@@ -18,9 +18,24 @@ public sealed class CopilotModel
     [JsonPropertyName("name")]
     public JsonElement Name { get; set; }
 
+    [JsonPropertyName("version")]
+    public JsonElement Version { get; set; }
+
+    [JsonPropertyName("preview")]
+    public JsonElement Preview { get; set; }
+
+    [JsonPropertyName("model_picker_enabled")]
+    public JsonElement PickerEnabled { get; set; }
+
     [JsonPropertyName("supported_endpoints")]
     public List<string>? SupportedEndpoints { get; set; }
 
     [JsonPropertyName("capabilities")]
     public CopilotModelCapabilities? Capabilities { get; set; }
+
+    [JsonPropertyName("policy")]
+    public CopilotModelPolicy? Policy { get; set; }
+
+    [JsonPropertyName("billing")]
+    public CopilotModelBilling? Billing { get; set; }
 }

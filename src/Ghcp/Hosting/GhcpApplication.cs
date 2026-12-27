@@ -1,15 +1,24 @@
+using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.ChatCompletions;
 using Ghcp.Features.CopilotTokenExchange;
+using Ghcp.Features.DashboardBehavior;
+using Ghcp.Features.DashboardModels;
+using Ghcp.Features.DashboardOverview;
+using Ghcp.Features.DashboardRequests;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
+using Ghcp.Features.LoopbackCors;
 using Ghcp.Features.Messages;
 using Ghcp.Features.MessagesCountTokens;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.ModelRoutingPolicy;
 using Ghcp.Features.ModelsList;
+using Ghcp.Features.RequestActivity;
+using Ghcp.Features.RequestConsoleLog;
+using Ghcp.Features.RequestCorrelation;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.Responses;
 using Ghcp.Features.ResponsesResources;
@@ -43,11 +52,13 @@ public static class GhcpApplication
         GhcpRuntimeOptions options,
         RoutedAccountStartupInput? routed,
         Action<WebApplicationBuilder>? configureBuilder,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? legacyGitHubLogin = null)
     {
         ArgumentNullException.ThrowIfNull(options);
 
         TimeProvider timeProvider = options.TimeProvider ?? TimeProvider.System;
+        DateTimeOffset startupStartedAt = timeProvider.GetUtcNow();
         TextWriter consoleOut = options.ConsoleOut ?? Console.Out;
         TextWriter consoleError = options.ConsoleError ?? Console.Error;
         CopilotAccountType accountType = CopilotAccountTypeDefaults.ParseOrDefault(
@@ -79,6 +90,13 @@ public static class GhcpApplication
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddSingleton<AccountRuntimeTable>();
         builder.Services.AddSingleton<AccountRuntimeAccessor>();
+        builder.Services.AddSingleton<AccountRegistryAccessor>();
+        builder.Services.AddSingleton<RequestActivityStore>();
+        builder.Services.AddSingleton<RequestActivityAccessor>();
+        builder.Services.AddSingleton<RequestCorrelationAccessor>();
+        builder.Services.AddSingleton<RequestCorrelationMiddleware>();
+        builder.Services.AddSingleton(new RequestConsoleLogWriter(options.ConsoleOut, options.ConsoleError, options.Verbose));
+        builder.Services.AddSingleton(sp => new RecoveryEventLog(options.ConsoleError));
         CopilotHttpClientSetup.AddUpstreamClients(
             builder.Services,
             options.PrimaryHandlerFactory,
@@ -93,6 +111,59 @@ public static class GhcpApplication
         builder.Services.AddSingleton(sp =>
             sp.GetRequiredService<GhcpRuntimeOptions>().ModelFallback ?? ModelFallbackSelection.CreateDefault());
         builder.Services.AddSingleton(sp => new CopilotUsageClient(sp.GetRequiredService<AccountRuntimeAccessor>()));
+        builder.Services.AddSingleton(sp =>
+        {
+            AccountRuntimeAccessor runtimeAccessor = sp.GetRequiredService<AccountRuntimeAccessor>();
+            CopilotUsageClient usageClient = sp.GetRequiredService<CopilotUsageClient>();
+            return new DashboardQuotaCache(
+                (runtime, cancellationToken) =>
+                {
+                    using IDisposable scope = runtimeAccessor.Bind(runtime);
+                    return usageClient.GetQuotaAsync(cancellationToken);
+                },
+                timeProvider);
+        });
+        builder.Services.AddSingleton(sp =>
+        {
+            AccountRuntimeAccessor runtimeAccessor = sp.GetRequiredService<AccountRuntimeAccessor>();
+            ModelFallbackSelection fallback = sp.GetRequiredService<ModelFallbackSelection>();
+            return new DashboardBehaviorInput
+            {
+                LiveModelRouting = () =>
+                {
+                    AccountRuntime runtime = runtimeAccessor.Current;
+                    ModelFallbackValues values = fallback.Resolve(runtime.Catalog.ModelIdSet);
+                    return new DashboardBehaviorLiveRouting(
+                        runtime.Catalog.Models is { Count: > 0 },
+                        new DashboardBehaviorFamilyFallbacks(
+                            values.ClaudeOpus,
+                            values.ClaudeSonnet,
+                            values.ClaudeHaiku));
+                },
+                OverloadFallbacks = options.OverloadFallbacks.Entries,
+                ResponsesChatCompletionsFallback = options.ResponsesChatCompletionsFallback,
+                FunctionApplyPatch = options.UseFunctionApplyPatch,
+            };
+        });
+        builder.Services.AddSingleton(sp => new DashboardOverviewHandler(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<RequestActivityStore>(),
+            sp.GetRequiredService<DashboardQuotaCache>(),
+            sp.GetRequiredService<AccountRegistryAccessor>(),
+            timeProvider,
+            startupStartedAt));
+        builder.Services.AddSingleton(sp => new DashboardRequestsHandler(
+            sp.GetRequiredService<RequestActivityStore>(),
+            timeProvider));
+        builder.Services.AddSingleton(sp => new DashboardModelsHandler(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<AccountRegistryAccessor>(),
+            options.ResponsesChatCompletionsFallback,
+            timeProvider));
+        builder.Services.AddSingleton(sp => new DashboardBehaviorHandler(
+            sp.GetRequiredService<RequestActivityStore>(),
+            sp.GetRequiredService<DashboardBehaviorInput>(),
+            timeProvider));
         builder.Services.AddSingleton(sp => new ModelResolver(
             sp.GetRequiredService<AccountRuntimeAccessor>(),
             sp.GetRequiredService<ModelFallbackSelection>()));
@@ -110,20 +181,27 @@ public static class GhcpApplication
             sp.GetService<ILogger<GenerativePipelineRunner>>(),
             sp.GetRequiredService<ResponsesShapingOptions>(),
             sp.GetRequiredService<OverloadFallbackMap>(),
-            sp.GetRequiredService<ModelRoutingOptions>()));
+            sp.GetRequiredService<ModelRoutingOptions>(),
+            sp.GetRequiredService<RequestActivityAccessor>()));
         builder.Services.AddSingleton<ChatCompletionsHandler>();
         builder.Services.AddSingleton<MessagesHandler>();
         builder.Services.AddSingleton(sp => new MessagesCountTokensHandler(
             sp.GetRequiredService<ModelResolver>(),
             sp.GetRequiredService<AccountRuntimeAccessor>(),
-            sp.GetRequiredService<ModelRoutingOptions>()));
+            sp.GetRequiredService<ModelRoutingOptions>(),
+            sp.GetRequiredService<RequestActivityAccessor>()));
         builder.Services.AddSingleton<ResponsesHandler>();
         builder.Services.AddSingleton(sp => new ResponsesResourcesHandler(
             sp.GetRequiredService<AccountRuntimeAccessor>(),
-            sp.GetRequiredService<ResponsesShapingOptions>()));
-        builder.Services.AddSingleton(sp => new ModelsListHandler(sp.GetRequiredService<AccountRuntimeAccessor>()));
+            sp.GetRequiredService<ResponsesShapingOptions>(),
+            sp.GetRequiredService<RequestActivityAccessor>()));
+        builder.Services.AddSingleton(sp => new ModelsListHandler(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<RequestActivityAccessor>()));
         builder.Services.AddSingleton(sp => new TokenStatusHandler(sp.GetRequiredService<AccountRuntimeAccessor>()));
-        builder.Services.AddSingleton(sp => new UsageStatusHandler(sp.GetRequiredService<CopilotUsageClient>()));
+        builder.Services.AddSingleton(sp => new UsageStatusHandler(
+            sp.GetRequiredService<CopilotUsageClient>(),
+            sp.GetRequiredService<RequestActivityAccessor>()));
         builder.Services.AddSingleton(sp => new HealthHandler(sp.GetRequiredService<AccountRuntimeAccessor>()));
         builder.Services.AddSingleton(sp => new CopilotBearerSource(
             options.GitHubApiBaseUrl,
@@ -152,7 +230,8 @@ public static class GhcpApplication
                 ConfiguredDuration(options.UpstreamQueueMaxDelaySeconds),
                 options.UpstreamJitter),
             ConfiguredDuration(options.UpstreamTimeoutSeconds),
-            sp.GetRequiredService<ILogger<UpstreamDispatcher>>()));
+            sp.GetRequiredService<ILogger<UpstreamDispatcher>>(),
+            sp.GetRequiredService<RecoveryEventLog>().Write));
         builder.Services.AddSingleton<ModelCatalogCache>();
 
         configureBuilder?.Invoke(builder);
@@ -173,7 +252,8 @@ public static class GhcpApplication
                     ConfiguredDuration(options.UpstreamQueueMaxDelaySeconds),
                     options.UpstreamJitter),
                 ConfiguredDuration(options.UpstreamTimeoutSeconds),
-                loggerFactory.CreateLogger<UpstreamDispatcher>()),
+                loggerFactory.CreateLogger<UpstreamDispatcher>(),
+                app.Services.GetRequiredService<RecoveryEventLog>().Write),
             () => new RequestRateLimiter(
                 options.RateLimitSeconds,
                 options.Wait,
@@ -207,7 +287,8 @@ public static class GhcpApplication
                     app.Services.GetRequiredService<CopilotBearerSource>(),
                     app.Services.GetRequiredService<ModelCatalogCache>(),
                     app.Services.GetRequiredService<UpstreamAdmissionQueue>(),
-                    app.Services.GetRequiredService<UpstreamDispatcher>());
+                    app.Services.GetRequiredService<UpstreamDispatcher>(),
+                    legacyGitHubLogin);
                 await startup.BuildLegacyAsync(options, legacy, runtimeAccessor, runtimeTable, cancellationToken);
             }
         }
@@ -236,6 +317,23 @@ public static class GhcpApplication
         app.Lifetime.ApplicationStopped.Register(drainTracker.Dispose);
         app.Use((context, next) =>
             AccountRoutingSelectionMiddleware.InvokeAsync(context, next, runtimeTable, runtimeAccessor));
+        RequestCorrelationAccessor correlationAccessor = app.Services.GetRequiredService<RequestCorrelationAccessor>();
+        RequestCorrelationMiddleware correlationMiddleware = app.Services.GetRequiredService<RequestCorrelationMiddleware>();
+        app.Use((context, next) => correlationMiddleware.InvokeAsync(context, next));
+        RequestActivityStore activityStore = app.Services.GetRequiredService<RequestActivityStore>();
+        RequestActivityAccessor activityAccessor = app.Services.GetRequiredService<RequestActivityAccessor>();
+        RequestConsoleLogWriter consoleLogWriter = app.Services.GetRequiredService<RequestConsoleLogWriter>();
+        app.Use((context, next) => RequestActivityMiddleware.InvokeAsync(
+            context,
+            next,
+            activityStore,
+            activityAccessor,
+            correlationAccessor,
+            consoleLogWriter,
+            runtimeTable,
+            runtimeAccessor));
+        var loopbackCors = new LoopbackCorsMiddleware();
+        app.Use((context, next) => loopbackCors.InvokeAsync(context, next));
         app.Use(async (context, next) =>
         {
             using IDisposable registration = drainTracker.TrackRequest(context);

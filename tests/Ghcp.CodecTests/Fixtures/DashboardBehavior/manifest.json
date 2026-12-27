@@ -1,0 +1,10 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardBehavior/behavior-cases.json",
+      "sha256": "eb69d27e07d0372532d26cc55675a3b03bef0ce179e7d003edac9362dfa303ef"
+    }
+  ]
+}

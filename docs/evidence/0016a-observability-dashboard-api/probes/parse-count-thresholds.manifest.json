@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0016a-observability-dashboard-api.md",
+    "docs/evidence/0016a-observability-dashboard-api.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0016a-observability-dashboard-api/probes/count-thresholds.oracle.json",
+      "sha256": "80b90b29adf33490ef973418633afcb8342b147d6f4176721325bbc19d290100"
+    }
+  ]
+}
