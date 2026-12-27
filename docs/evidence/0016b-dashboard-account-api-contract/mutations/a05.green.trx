@@ -1,243 +1,213 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="45129ce3-2706-4e69-9e6c-223f123d189b" name="lhan@CPC-lhan-AWGGLB 2026-12-27 17:11:11.8022258" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-27T17:11:10.2473756Z" queuing="2026-12-27T17:11:10.2473756Z" start="2026-12-27T17:11:10.2473756Z" finish="2026-12-27T17:11:11.8031025Z" />
-  <TestSettings name="default" id="678719c1-a3bd-48e4-abaf-c0e567954d2b">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_17_11_11.8022258" />
+<TestRun id="d50e0240-11b7-4dbf-b0c7-9ca377b70486" name="lhan@CPC-lhan-AWGGLB 2026-12-27 18:38:45.2813311" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T18:38:44.0570021Z" queuing="2026-12-27T18:38:44.0570021Z" start="2026-12-27T18:38:44.0570021Z" finish="2026-12-27T18:38:45.2820699Z" />
+  <TestSettings name="default" id="b1b5bfe3-afd0-407d-82fc-e6241572920e">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_18_38_45.2813311" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="cfc3e368-0360-4713-98d1-c1178b8ca57c" testId="fa72a9d8-58c3-60ac-e676-d65ae320d41d" testName="DefaultSameDefaultIsNoOp" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1861527" startTime="2026-12-27T17:11:10.9674343+00:00" endTime="2026-12-27T17:11:11.1535870+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cfc3e368-0360-4713-98d1-c1178b8ca57c" />
-    <UnitTestResult executionId="24ca0ba3-86e1-420f-96d7-82f8c41a7ab3" testId="1a2f8421-12bd-4f81-c461-6adea14e1b55" testName="RemoveOnlyAccountIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1680376" startTime="2026-12-27T17:11:10.9670388+00:00" endTime="2026-12-27T17:11:11.1350764+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="24ca0ba3-86e1-420f-96d7-82f8c41a7ab3" />
-    <UnitTestResult executionId="3f8e5442-c4e4-43f7-9d70-bd56289daec0" testId="10160843-0368-efbb-4250-71295ee9e23d" testName="AddExistingHostnameIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0866858" startTime="2026-12-27T17:11:11.0483781+00:00" endTime="2026-12-27T17:11:11.1350639+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3f8e5442-c4e4-43f7-9d70-bd56289daec0" />
-    <UnitTestResult executionId="2b6048de-223c-4302-8d45-6f8cc6157fe4" testId="f71deac6-eabf-2222-9ed2-2b2099f91120" testName="AddExistingAccountIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0890714" startTime="2026-12-27T17:11:11.0459996+00:00" endTime="2026-12-27T17:11:11.1350710+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2b6048de-223c-4302-8d45-6f8cc6157fe4" />
-    <UnitTestResult executionId="d1042c2f-f2dc-4293-98c4-f6df942bfc7a" testId="e7568c0a-4c0a-310d-cff7-7124f1e1f5be" testName="DefaultMissingAccountIs404" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1679388" startTime="2026-12-27T17:11:10.9671080+00:00" endTime="2026-12-27T17:11:11.1350468+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d1042c2f-f2dc-4293-98c4-f6df942bfc7a" />
-    <UnitTestResult executionId="a4798a58-ad1c-4742-bdf4-ab588c2609cd" testId="0556a081-6768-904c-9df7-da2831a905de" testName="AddBaseHostnameIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0978983" startTime="2026-12-27T17:11:11.0371819+00:00" endTime="2026-12-27T17:11:11.1350802+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a4798a58-ad1c-4742-bdf4-ab588c2609cd" />
-    <UnitTestResult executionId="1570ba08-962a-46ed-aed7-7695c879614f" testId="f7b3dc2d-39a6-befd-9fae-3f858f49bcf7" testName="AddReservedM365NameIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0996347" startTime="2026-12-27T17:11:11.0354160+00:00" endTime="2026-12-27T17:11:11.1350507+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1570ba08-962a-46ed-aed7-7695c879614f" />
-    <UnitTestResult executionId="e98221a3-73d5-4d86-91de-5998881aced8" testId="3eadd7b3-8234-4acf-af01-186eac5822b2" testName="AddInvalidNameIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1028883" startTime="2026-12-27T17:11:11.0321842+00:00" endTime="2026-12-27T17:11:11.1350725+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e98221a3-73d5-4d86-91de-5998881aced8" />
-    <UnitTestResult executionId="f8ed5d40-b768-4630-8ec4-6564b24c8103" testId="fed4c59d-600b-fb5c-2248-d05f0225edec" testName="RemoveMissingAccountIs404" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1677886" startTime="2026-12-27T17:11:10.9672834+00:00" endTime="2026-12-27T17:11:11.1350720+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f8ed5d40-b768-4630-8ec4-6564b24c8103" />
-    <UnitTestResult executionId="cd83e01a-8cb9-4850-af06-fc1c11aec0ef" testId="f2db5bbe-8c9d-6d2d-c643-d294e88707d6" testName="AddRoutingWriteFailureRestoresCredential" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1345352" startTime="2026-12-27T17:11:11.0530677+00:00" endTime="2026-12-27T17:11:11.1876029+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cd83e01a-8cb9-4850-af06-fc1c11aec0ef" />
-    <UnitTestResult executionId="29f7d40f-c45a-4190-ad8c-ff338549463a" testId="e5d382d0-fb3e-6896-7e85-fa31ebe697c5" testName="AddRollbackFailureReportsRecoveryMessage" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1385894" startTime="2026-12-27T17:11:11.0501786+00:00" endTime="2026-12-27T17:11:11.1887680+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="29f7d40f-c45a-4190-ad8c-ff338549463a" />
-    <UnitTestResult executionId="8b28059f-f552-4dd9-b3e0-4337bc7a809f" testId="7a219ba6-edd8-7efc-b673-55941139db83" testName="DefaultConflictsWhenCredentialRemovedByAnotherProcess" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2220496" startTime="2026-12-27T17:11:10.9673357+00:00" endTime="2026-12-27T17:11:11.1893853+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8b28059f-f552-4dd9-b3e0-4337bc7a809f" />
-    <UnitTestResult executionId="999eda3d-4bb4-4879-85d2-252d520d578c" testId="aec5d39f-bf13-7446-5cd7-b85e53422bbb" testName="AddInvalidHostnameIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1061220" startTime="2026-12-27T17:11:11.0289691+00:00" endTime="2026-12-27T17:11:11.1350911+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="999eda3d-4bb4-4879-85d2-252d520d578c" />
-    <UnitTestResult executionId="d4dd1e51-d7f3-48d7-8fb6-4e6cae03fec3" testId="702c3e71-e17e-44d9-7e0f-3e34b552b0be" testName="AddPublishesRuntimeTableInJournal" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1352791" startTime="2026-12-27T17:11:11.0559081+00:00" endTime="2026-12-27T17:11:11.1911872+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d4dd1e51-d7f3-48d7-8fb6-4e6cae03fec3" />
-    <UnitTestResult executionId="7924a4e8-e496-413a-8736-c959c2f16da8" testId="985c4106-211e-7580-1d62-821c02213267" testName="RemoveActiveAccountReplacementSelectsFirstSorted" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2246536" startTime="2026-12-27T17:11:10.9670101+00:00" endTime="2026-12-27T17:11:11.1916637+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7924a4e8-e496-413a-8736-c959c2f16da8" />
-    <UnitTestResult executionId="2077c8b0-8f12-4903-a59d-f3840f259843" testId="29bd9268-dcfe-1f2a-e8a3-76bba37389aa" testName="RemoveRoutingWriteFailureRestoresCredential" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1391147" startTime="2026-12-27T17:11:11.0529557+00:00" endTime="2026-12-27T17:11:11.1920704+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2077c8b0-8f12-4903-a59d-f3840f259843" />
-    <UnitTestResult executionId="42b3d3fe-e1fd-4178-8cc9-03034909f8b4" testId="69e2d6fe-ee23-49e9-ecac-96b1144c7e93" testName="RebaseDropsRemovedTargetHostnames" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2276294" startTime="2026-12-27T17:11:10.9669501+00:00" endTime="2026-12-27T17:11:11.1945795+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="42b3d3fe-e1fd-4178-8cc9-03034909f8b4" />
-    <UnitTestResult executionId="9f4d2947-d6b2-494e-a69d-bc5f781adb83" testId="b38875d5-4066-32ac-b410-6822a788e4a1" testName="DefaultRebasesOverAccountAddedByAnotherProcess" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2277059" startTime="2026-12-27T17:11:10.9671374+00:00" endTime="2026-12-27T17:11:11.1948433+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9f4d2947-d6b2-494e-a69d-bc5f781adb83" />
-    <UnitTestResult executionId="56aa0627-7d7b-4f80-8da8-32fe520bafbf" testId="ea75b376-225c-8651-af54-22a4c165dbc7" testName="AddInvalidGheDomainIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1061624" startTime="2026-12-27T17:11:11.0288845+00:00" endTime="2026-12-27T17:11:11.1350469+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="56aa0627-7d7b-4f80-8da8-32fe520bafbf" />
-    <UnitTestResult executionId="9eef21f8-10ae-40b9-99d7-1ebc8cd41c50" testId="4491a80c-d490-640d-f4a2-079fe8ccf08a" testName="RemoveDefaultAccountIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1680179" startTime="2026-12-27T17:11:10.9670682+00:00" endTime="2026-12-27T17:11:11.1350861+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9eef21f8-10ae-40b9-99d7-1ebc8cd41c50" />
-    <UnitTestResult executionId="92ca95cf-6882-4ce8-9cd0-33536bea8fde" testId="6f82db16-96a7-35f8-299c-b3a4dcbe593e" testName="DefaultRoutingDisabledIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1677515" startTime="2026-12-27T17:11:10.9673098+00:00" endTime="2026-12-27T17:11:11.1350613+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="92ca95cf-6882-4ce8-9cd0-33536bea8fde" />
-    <UnitTestResult executionId="a0c79995-65ad-4ca2-b0d7-e24e6e3db5d2" testId="a9ffc057-1ddf-a3a0-ead1-ca1e1c2bb9b2" testName="AddCredentialWriteFailureRollsBack" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1451338" startTime="2026-12-27T17:11:11.0520804+00:00" endTime="2026-12-27T17:11:11.1972142+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a0c79995-65ad-4ca2-b0d7-e24e6e3db5d2" />
-    <UnitTestResult executionId="86d0837d-51a5-46f2-9dff-75e48b4b1311" testId="51410b03-0091-6c11-706a-d4f89538cb25" testName="FailedPublishRepublishesPrevious" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2305652" startTime="2026-12-27T17:11:10.9672569+00:00" endTime="2026-12-27T17:11:11.1978221+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="86d0837d-51a5-46f2-9dff-75e48b4b1311" />
-    <UnitTestResult executionId="148d8849-ae62-4f75-83c0-9bf21b7c7d84" testId="d082ae1e-42ba-a3c2-adc2-64006b3d3276" testName="DefaultPersistsAndPublishes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2309617" startTime="2026-12-27T17:11:10.9669350+00:00" endTime="2026-12-27T17:11:11.1978967+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="148d8849-ae62-4f75-83c0-9bf21b7c7d84" />
-    <UnitTestResult executionId="93a60c58-cd2e-4b29-a2dc-941cb66ade60" testId="46b3d5d2-2abf-aca8-2d57-fb532b661062" testName="AddPersistsCredentialAndRoutingInJournal" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2309994" startTime="2026-12-27T17:11:10.9672197+00:00" endTime="2026-12-27T17:11:11.1982191+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="93a60c58-cd2e-4b29-a2dc-941cb66ade60" />
-    <UnitTestResult executionId="fe152d5a-0c08-4152-be25-4054f7256044" testId="ba6aa4a0-1225-a0a0-7068-2b2f29d66c30" testName="BootstrapHostnameEqualsBaseIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1683429" startTime="2026-12-27T17:11:10.9669090+00:00" endTime="2026-12-27T17:11:11.1352519+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fe152d5a-0c08-4152-be25-4054f7256044" />
-    <UnitTestResult executionId="607de202-b963-47e9-bc48-bd7b3933ea02" testId="172ad0ed-ab18-7042-71ca-2d3d77179127" testName="BootstrapAlreadyEnabledIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0877588" startTime="2026-12-27T17:11:11.0474200+00:00" endTime="2026-12-27T17:11:11.1351788+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="607de202-b963-47e9-bc48-bd7b3933ea02" />
-    <UnitTestResult executionId="fb00b09f-4b4a-4433-8f87-5e40e92858d0" testId="b8d2250e-af3b-587b-e8c5-a838604a67c7" testName="RemoveStopsRefreshCleanupAfterCommit" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2397536" startTime="2026-12-27T17:11:10.9672002+00:00" endTime="2026-12-27T17:11:11.2069538+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fb00b09f-4b4a-4433-8f87-5e40e92858d0" />
-    <UnitTestResult executionId="0fc2bc9c-21f7-44eb-8c04-3d541af1f3e0" testId="88ea1c3d-d067-4415-0e16-fe55ed8ffe47" testName="StartupRuntimeBearersDisposeOnlyAfterRemoveCommitAndOnStop" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1671991" startTime="2026-12-27T17:11:11.0399404+00:00" endTime="2026-12-27T17:11:11.2071395+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0fc2bc9c-21f7-44eb-8c04-3d541af1f3e0" />
-    <UnitTestResult executionId="4cbe7a2c-953a-40de-8be9-93190a5ebe11" testId="0426c5fb-234a-803f-06ce-a6d04fc14697" testName="BootstrapGuardsDelegateTo0013bAfterCommitConfigure" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2413915" startTime="2026-12-27T17:11:10.9671813+00:00" endTime="2026-12-27T17:11:11.2085728+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4cbe7a2c-953a-40de-8be9-93190a5ebe11" />
-    <UnitTestResult executionId="fb784951-62b8-4f43-80fb-5da174d45637" testId="ca93f6f1-0b0c-778c-ca0e-7d59c96a8ede" testName="AddRoutingDisabledIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0195860" startTime="2026-12-27T17:11:11.1952603+00:00" endTime="2026-12-27T17:11:11.2148463+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fb784951-62b8-4f43-80fb-5da174d45637" />
-    <UnitTestResult executionId="819750ab-eed7-47ba-ae9d-242b3513f3c4" testId="72a0e11f-03c4-a92c-4ae0-423b7db54973" testName="AddCommitFailureRollsBack" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1641928" startTime="2026-12-27T17:11:11.0505985+00:00" endTime="2026-12-27T17:11:11.2147913+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="819750ab-eed7-47ba-ae9d-242b3513f3c4" />
-    <UnitTestResult executionId="4730f96d-5f5c-4c11-9799-ed8e2d020d6b" testId="7eab632e-f6b2-62d3-52a4-7b71629a1001" testName="RemoveLastCredentialDeletesCredentialsFile" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0283155" startTime="2026-12-27T17:11:11.1965259+00:00" endTime="2026-12-27T17:11:11.2248414+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4730f96d-5f5c-4c11-9799-ed8e2d020d6b" />
-    <UnitTestResult executionId="ff9e00c1-29ca-4a5f-8832-75a55049a8a3" testId="f7394198-316a-8abd-4293-9319d2620c87" testName="CancelledRequestTokenDoesNotCancelJournaledMutations" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0309887" startTime="2026-12-27T17:11:11.1965871+00:00" endTime="2026-12-27T17:11:11.2275758+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ff9e00c1-29ca-4a5f-8832-75a55049a8a3" />
-    <UnitTestResult executionId="678c3f9a-23b7-4326-9197-eefecc9f1f3b" testId="e83da11d-db48-7bd6-1040-3e569d17a655" testName="BeginJournalFailureMapsToOperationFailure" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2687247" startTime="2026-12-27T17:11:10.9668842+00:00" endTime="2026-12-27T17:11:11.2356089+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="678c3f9a-23b7-4326-9197-eefecc9f1f3b" />
-    <UnitTestResult executionId="8e2f59f4-e5ea-4b5c-90f3-6a9dd7ca5f08" testId="7e813168-33f7-c559-3358-fe3d91f84628" testName="RemovePersistsCredentialAndRoutingInJournal" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0546399" startTime="2026-12-27T17:11:11.1959800+00:00" endTime="2026-12-27T17:11:11.2506199+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8e2f59f4-e5ea-4b5c-90f3-6a9dd7ca5f08" />
-    <UnitTestResult executionId="a1d532e1-4413-4408-acef-45b26e18fbf9" testId="56594748-d6f6-2629-dcf8-0aae382a4da5" testName="RemoveCredentialWriteFailureRollsBack" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0590005" startTime="2026-12-27T17:11:11.1965396+00:00" endTime="2026-12-27T17:11:11.2555401+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a1d532e1-4413-4408-acef-45b26e18fbf9" />
+    <UnitTestResult executionId="1d1d417f-c3d3-4957-9c22-466d2f9ce709" testId="6f82db16-96a7-35f8-299c-b3a4dcbe593e" testName="DefaultRoutingDisabledIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1282256" startTime="2026-12-27T18:38:44.5682882+00:00" endTime="2026-12-27T18:38:44.6965138+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1d1d417f-c3d3-4957-9c22-466d2f9ce709" />
+    <UnitTestResult executionId="a87c8d4c-e7ea-4caa-b870-c7aa4e7f4c5c" testId="aec5d39f-bf13-7446-5cd7-b85e53422bbb" testName="AddInvalidHostnameIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0535562" startTime="2026-12-27T18:38:44.6430674+00:00" endTime="2026-12-27T18:38:44.6966236+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a87c8d4c-e7ea-4caa-b870-c7aa4e7f4c5c" />
+    <UnitTestResult executionId="789eadcd-6cb5-45cf-abd7-5542c2474a21" testId="4491a80c-d490-640d-f4a2-079fe8ccf08a" testName="RemoveDefaultAccountIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1284765" startTime="2026-12-27T18:38:44.5681430+00:00" endTime="2026-12-27T18:38:44.6966195+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="789eadcd-6cb5-45cf-abd7-5542c2474a21" />
+    <UnitTestResult executionId="d84178c0-b314-40df-b7a7-48da8dc8cff4" testId="f7b3dc2d-39a6-befd-9fae-3f858f49bcf7" testName="AddReservedM365NameIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0544314" startTime="2026-12-27T18:38:44.6421629+00:00" endTime="2026-12-27T18:38:44.6965943+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d84178c0-b314-40df-b7a7-48da8dc8cff4" />
+    <UnitTestResult executionId="3896368b-06fa-4bf7-8f49-d8bea4fc5617" testId="fa72a9d8-58c3-60ac-e676-d65ae320d41d" testName="DefaultSameDefaultIsNoOp" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1582508" startTime="2026-12-27T18:38:44.5686081+00:00" endTime="2026-12-27T18:38:44.7268589+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3896368b-06fa-4bf7-8f49-d8bea4fc5617" />
+    <UnitTestResult executionId="cfdfe0bc-85bf-4e64-a1fa-e2ac1c233868" testId="ba6aa4a0-1225-a0a0-7068-2b2f29d66c30" testName="BootstrapHostnameEqualsBaseIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0687289" startTime="2026-12-27T18:38:44.6282116+00:00" endTime="2026-12-27T18:38:44.6969405+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cfdfe0bc-85bf-4e64-a1fa-e2ac1c233868" />
+    <UnitTestResult executionId="e6e0fe3c-9447-49d7-87de-e7b46612309c" testId="7eab632e-f6b2-62d3-52a4-7b71629a1001" testName="RemoveLastCredentialDeletesCredentialsFile" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1350306" startTime="2026-12-27T18:38:44.5681869+00:00" endTime="2026-12-27T18:38:44.7032175+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e6e0fe3c-9447-49d7-87de-e7b46612309c" />
+    <UnitTestResult executionId="45bb8d71-47ff-48a4-a4f2-2baba67a2752" testId="3eadd7b3-8234-4acf-af01-186eac5822b2" testName="AddInvalidNameIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0503861" startTime="2026-12-27T18:38:44.6463800+00:00" endTime="2026-12-27T18:38:44.6967661+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="45bb8d71-47ff-48a4-a4f2-2baba67a2752" />
+    <UnitTestResult executionId="ba6bafb5-e2a4-42f7-94d2-9bb6b282758a" testId="ca93f6f1-0b0c-778c-ca0e-7d59c96a8ede" testName="AddRoutingDisabledIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0515902" startTime="2026-12-27T18:38:44.6450576+00:00" endTime="2026-12-27T18:38:44.6966478+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ba6bafb5-e2a4-42f7-94d2-9bb6b282758a" />
+    <UnitTestResult executionId="bf3724b0-9f17-4a67-86b2-5a28c6977be8" testId="ea75b376-225c-8651-af54-22a4c165dbc7" testName="AddInvalidGheDomainIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0760456" startTime="2026-12-27T18:38:44.6204879+00:00" endTime="2026-12-27T18:38:44.6965335+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bf3724b0-9f17-4a67-86b2-5a28c6977be8" />
+    <UnitTestResult executionId="b6946ec0-e560-4eb9-ac25-8bb6f82a065c" testId="10160843-0368-efbb-4250-71295ee9e23d" testName="AddExistingHostnameIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0486676" startTime="2026-12-27T18:38:44.6480165+00:00" endTime="2026-12-27T18:38:44.6966841+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b6946ec0-e560-4eb9-ac25-8bb6f82a065c" />
+    <UnitTestResult executionId="993807d1-59fc-416a-9350-186855a1ba69" testId="e7568c0a-4c0a-310d-cff7-7124f1e1f5be" testName="DefaultMissingAccountIs404" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1284760" startTime="2026-12-27T18:38:44.5680870+00:00" endTime="2026-12-27T18:38:44.6965630+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="993807d1-59fc-416a-9350-186855a1ba69" />
+    <UnitTestResult executionId="8a220bcc-fe23-4c24-994a-2f7382d0855e" testId="1a2f8421-12bd-4f81-c461-6adea14e1b55" testName="RemoveOnlyAccountIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1286536" startTime="2026-12-27T18:38:44.5681094+00:00" endTime="2026-12-27T18:38:44.6967630+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8a220bcc-fe23-4c24-994a-2f7382d0855e" />
+    <UnitTestResult executionId="7036a96c-aff4-49ec-9b94-67b1d2d15add" testId="0556a081-6768-904c-9df7-da2831a905de" testName="AddBaseHostnameIs400" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0536753" startTime="2026-12-27T18:38:44.6430607+00:00" endTime="2026-12-27T18:38:44.6967360+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7036a96c-aff4-49ec-9b94-67b1d2d15add" />
+    <UnitTestResult executionId="45a281af-2eee-4634-b4f4-bf9906dc1463" testId="172ad0ed-ab18-7042-71ca-2d3d77179127" testName="BootstrapAlreadyEnabledIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1282712" startTime="2026-12-27T18:38:44.5683165+00:00" endTime="2026-12-27T18:38:44.6965877+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="45a281af-2eee-4634-b4f4-bf9906dc1463" />
+    <UnitTestResult executionId="4d83feb0-3e85-4f40-a2a4-020a469f7c3e" testId="f71deac6-eabf-2222-9ed2-2b2099f91120" testName="AddExistingAccountIs409" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0537989" startTime="2026-12-27T18:38:44.6427862+00:00" endTime="2026-12-27T18:38:44.6965851+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4d83feb0-3e85-4f40-a2a4-020a469f7c3e" />
+    <UnitTestResult executionId="dd5824f3-b79e-4afd-845a-05a46c065cb3" testId="fed4c59d-600b-fb5c-2248-d05f0225edec" testName="RemoveMissingAccountIs404" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1282781" startTime="2026-12-27T18:38:44.5684773+00:00" endTime="2026-12-27T18:38:44.6967554+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dd5824f3-b79e-4afd-845a-05a46c065cb3" />
+    <UnitTestResult executionId="b30b1eb8-0c61-4262-aa36-68021942520c" testId="985c4106-211e-7580-1d62-821c02213267" testName="RemoveActiveAccountReplacementSelectsFirstSorted" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2012746" startTime="2026-12-27T18:38:44.5680664+00:00" endTime="2026-12-27T18:38:44.7693410+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b30b1eb8-0c61-4262-aa36-68021942520c" />
+    <UnitTestResult executionId="8f10b955-75f4-4536-a769-3aa0d4da3a78" testId="702c3e71-e17e-44d9-7e0f-3e34b552b0be" testName="AddPublishesRuntimeTableInJournal" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1299955" startTime="2026-12-27T18:38:44.6401798+00:00" endTime="2026-12-27T18:38:44.7701753+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8f10b955-75f4-4536-a769-3aa0d4da3a78" />
+    <UnitTestResult executionId="e57ec0b8-3e90-4024-8dcf-696358dfc5ce" testId="56594748-d6f6-2629-dcf8-0aae382a4da5" testName="RemoveCredentialWriteFailureRollsBack" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2032694" startTime="2026-12-27T18:38:44.5682106+00:00" endTime="2026-12-27T18:38:44.7714800+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e57ec0b8-3e90-4024-8dcf-696358dfc5ce" />
+    <UnitTestResult executionId="a2a0004d-495a-4ed3-b0e3-bdf9867b9345" testId="29bd9268-dcfe-1f2a-e8a3-76bba37389aa" testName="RemoveRoutingWriteFailureRestoresCredential" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2033729" startTime="2026-12-27T18:38:44.5686173+00:00" endTime="2026-12-27T18:38:44.7719902+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a2a0004d-495a-4ed3-b0e3-bdf9867b9345" />
+    <UnitTestResult executionId="95ca97df-e159-408a-94ce-b8cba3fa5958" testId="f2db5bbe-8c9d-6d2d-c643-d294e88707d6" testName="AddRoutingWriteFailureRestoresCredential" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1211611" startTime="2026-12-27T18:38:44.6514559+00:00" endTime="2026-12-27T18:38:44.7726170+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="95ca97df-e159-408a-94ce-b8cba3fa5958" />
+    <UnitTestResult executionId="16ff44e3-0046-4a46-8642-f05945705966" testId="69e2d6fe-ee23-49e9-ecac-96b1144c7e93" testName="RebaseDropsRemovedTargetHostnames" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2052542" startTime="2026-12-27T18:38:44.5683411+00:00" endTime="2026-12-27T18:38:44.7735953+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="16ff44e3-0046-4a46-8642-f05945705966" />
+    <UnitTestResult executionId="e0dfdb46-c159-4e50-9ad4-ca31b3452524" testId="0426c5fb-234a-803f-06ce-a6d04fc14697" testName="BootstrapGuardsDelegateTo0013bAfterCommitConfigure" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1451660" startTime="2026-12-27T18:38:44.6291033+00:00" endTime="2026-12-27T18:38:44.7742693+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e0dfdb46-c159-4e50-9ad4-ca31b3452524" />
+    <UnitTestResult executionId="1c636a69-ab70-46f7-9bcb-3a8e6b27d681" testId="72a0e11f-03c4-a92c-4ae0-423b7db54973" testName="AddCommitFailureRollsBack" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1298724" startTime="2026-12-27T18:38:44.6454019+00:00" endTime="2026-12-27T18:38:44.7752743+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1c636a69-ab70-46f7-9bcb-3a8e6b27d681" />
+    <UnitTestResult executionId="5fd2b56f-3804-40a5-885e-f46d07e2318c" testId="7e813168-33f7-c559-3358-fe3d91f84628" testName="RemovePersistsCredentialAndRoutingInJournal" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2109849" startTime="2026-12-27T18:38:44.5680388+00:00" endTime="2026-12-27T18:38:44.7790237+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="5fd2b56f-3804-40a5-885e-f46d07e2318c" />
+    <UnitTestResult executionId="51b3511f-8a1b-4f0c-9077-15a768f0185f" testId="46b3d5d2-2abf-aca8-2d57-fb532b661062" testName="AddPersistsCredentialAndRoutingInJournal" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2105890" startTime="2026-12-27T18:38:44.5685801+00:00" endTime="2026-12-27T18:38:44.7791691+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="51b3511f-8a1b-4f0c-9077-15a768f0185f" />
+    <UnitTestResult executionId="4e0a6620-5a8b-4421-8cdd-2d40b8da64a7" testId="51410b03-0091-6c11-706a-d4f89538cb25" testName="FailedPublishRepublishesPrevious" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2110334" startTime="2026-12-27T18:38:44.5682462+00:00" endTime="2026-12-27T18:38:44.7792796+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4e0a6620-5a8b-4421-8cdd-2d40b8da64a7" />
+    <UnitTestResult executionId="d37a91aa-4e7f-4857-85ef-faa02d2995de" testId="a9ffc057-1ddf-a3a0-ead1-ca1e1c2bb9b2" testName="AddCredentialWriteFailureRollsBack" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1390382" startTime="2026-12-27T18:38:44.6403219+00:00" endTime="2026-12-27T18:38:44.7793601+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d37a91aa-4e7f-4857-85ef-faa02d2995de" />
+    <UnitTestResult executionId="0a4f48f0-3ee4-4d51-9860-b486e64e8492" testId="d082ae1e-42ba-a3c2-adc2-64006b3d3276" testName="DefaultPersistsAndPublishes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2110071" startTime="2026-12-27T18:38:44.5684625+00:00" endTime="2026-12-27T18:38:44.7794696+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0a4f48f0-3ee4-4d51-9860-b486e64e8492" />
+    <UnitTestResult executionId="f2c20d66-71f3-498c-8090-0c5c39e2ece4" testId="e5d382d0-fb3e-6896-7e85-fa31ebe697c5" testName="AddRollbackFailureReportsRecoveryMessage" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1579600" startTime="2026-12-27T18:38:44.6269806+00:00" endTime="2026-12-27T18:38:44.7849406+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f2c20d66-71f3-498c-8090-0c5c39e2ece4" />
+    <UnitTestResult executionId="fb08b708-de8f-413b-af21-16a1223c94ea" testId="b8d2250e-af3b-587b-e8c5-a838604a67c7" testName="RemoveStopsRefreshCleanupAfterCommit" computerName="CPC-lhan-AWGGLB" duration="00:00:00.2199550" startTime="2026-12-27T18:38:44.5683657+00:00" endTime="2026-12-27T18:38:44.7883207+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fb08b708-de8f-413b-af21-16a1223c94ea" />
   </Results>
   <TestDefinitions>
-    <UnitTest name="DefaultSameDefaultIsNoOp" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fa72a9d8-58c3-60ac-e676-d65ae320d41d">
-      <Execution id="cfc3e368-0360-4713-98d1-c1178b8ca57c" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="DefaultSameDefaultIsNoOp" />
-    </UnitTest>
-    <UnitTest name="RemoveOnlyAccountIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1a2f8421-12bd-4f81-c461-6adea14e1b55">
-      <Execution id="24ca0ba3-86e1-420f-96d7-82f8c41a7ab3" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveOnlyAccountIs409" />
-    </UnitTest>
-    <UnitTest name="AddExistingHostnameIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="10160843-0368-efbb-4250-71295ee9e23d">
-      <Execution id="3f8e5442-c4e4-43f7-9d70-bd56289daec0" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddExistingHostnameIs409" />
-    </UnitTest>
-    <UnitTest name="AddExistingAccountIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f71deac6-eabf-2222-9ed2-2b2099f91120">
-      <Execution id="2b6048de-223c-4302-8d45-6f8cc6157fe4" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddExistingAccountIs409" />
-    </UnitTest>
-    <UnitTest name="DefaultMissingAccountIs404" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e7568c0a-4c0a-310d-cff7-7124f1e1f5be">
-      <Execution id="d1042c2f-f2dc-4293-98c4-f6df942bfc7a" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="DefaultMissingAccountIs404" />
-    </UnitTest>
-    <UnitTest name="AddBaseHostnameIs400" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0556a081-6768-904c-9df7-da2831a905de">
-      <Execution id="a4798a58-ad1c-4742-bdf4-ab588c2609cd" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddBaseHostnameIs400" />
-    </UnitTest>
-    <UnitTest name="AddReservedM365NameIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f7b3dc2d-39a6-befd-9fae-3f858f49bcf7">
-      <Execution id="1570ba08-962a-46ed-aed7-7695c879614f" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddReservedM365NameIs409" />
-    </UnitTest>
-    <UnitTest name="AddInvalidNameIs400" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3eadd7b3-8234-4acf-af01-186eac5822b2">
-      <Execution id="e98221a3-73d5-4d86-91de-5998881aced8" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddInvalidNameIs400" />
-    </UnitTest>
-    <UnitTest name="RemoveMissingAccountIs404" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fed4c59d-600b-fb5c-2248-d05f0225edec">
-      <Execution id="f8ed5d40-b768-4630-8ec4-6564b24c8103" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveMissingAccountIs404" />
-    </UnitTest>
-    <UnitTest name="AddRoutingWriteFailureRestoresCredential" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f2db5bbe-8c9d-6d2d-c643-d294e88707d6">
-      <Execution id="cd83e01a-8cb9-4850-af06-fc1c11aec0ef" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddRoutingWriteFailureRestoresCredential" />
-    </UnitTest>
-    <UnitTest name="AddRollbackFailureReportsRecoveryMessage" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e5d382d0-fb3e-6896-7e85-fa31ebe697c5">
-      <Execution id="29f7d40f-c45a-4190-ad8c-ff338549463a" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddRollbackFailureReportsRecoveryMessage" />
-    </UnitTest>
-    <UnitTest name="DefaultConflictsWhenCredentialRemovedByAnotherProcess" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7a219ba6-edd8-7efc-b673-55941139db83">
-      <Execution id="8b28059f-f552-4dd9-b3e0-4337bc7a809f" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="DefaultConflictsWhenCredentialRemovedByAnotherProcess" />
-    </UnitTest>
-    <UnitTest name="AddInvalidHostnameIs400" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="aec5d39f-bf13-7446-5cd7-b85e53422bbb">
-      <Execution id="999eda3d-4bb4-4879-85d2-252d520d578c" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddInvalidHostnameIs400" />
-    </UnitTest>
-    <UnitTest name="AddPublishesRuntimeTableInJournal" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="702c3e71-e17e-44d9-7e0f-3e34b552b0be">
-      <Execution id="d4dd1e51-d7f3-48d7-8fb6-4e6cae03fec3" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddPublishesRuntimeTableInJournal" />
-    </UnitTest>
-    <UnitTest name="RemoveActiveAccountReplacementSelectsFirstSorted" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="985c4106-211e-7580-1d62-821c02213267">
-      <Execution id="7924a4e8-e496-413a-8736-c959c2f16da8" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveActiveAccountReplacementSelectsFirstSorted" />
-    </UnitTest>
-    <UnitTest name="RemoveRoutingWriteFailureRestoresCredential" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="29bd9268-dcfe-1f2a-e8a3-76bba37389aa">
-      <Execution id="2077c8b0-8f12-4903-a59d-f3840f259843" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveRoutingWriteFailureRestoresCredential" />
-    </UnitTest>
-    <UnitTest name="RebaseDropsRemovedTargetHostnames" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="69e2d6fe-ee23-49e9-ecac-96b1144c7e93">
-      <Execution id="42b3d3fe-e1fd-4178-8cc9-03034909f8b4" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RebaseDropsRemovedTargetHostnames" />
-    </UnitTest>
-    <UnitTest name="DefaultRebasesOverAccountAddedByAnotherProcess" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b38875d5-4066-32ac-b410-6822a788e4a1">
-      <Execution id="9f4d2947-d6b2-494e-a69d-bc5f781adb83" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="DefaultRebasesOverAccountAddedByAnotherProcess" />
-    </UnitTest>
-    <UnitTest name="AddInvalidGheDomainIs400" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ea75b376-225c-8651-af54-22a4c165dbc7">
-      <Execution id="56aa0627-7d7b-4f80-8da8-32fe520bafbf" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddInvalidGheDomainIs400" />
-    </UnitTest>
-    <UnitTest name="RemoveDefaultAccountIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4491a80c-d490-640d-f4a2-079fe8ccf08a">
-      <Execution id="9eef21f8-10ae-40b9-99d7-1ebc8cd41c50" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveDefaultAccountIs409" />
-    </UnitTest>
     <UnitTest name="DefaultRoutingDisabledIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6f82db16-96a7-35f8-299c-b3a4dcbe593e">
-      <Execution id="92ca95cf-6882-4ce8-9cd0-33536bea8fde" />
+      <Execution id="1d1d417f-c3d3-4957-9c22-466d2f9ce709" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="DefaultRoutingDisabledIs409" />
     </UnitTest>
-    <UnitTest name="AddCredentialWriteFailureRollsBack" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a9ffc057-1ddf-a3a0-ead1-ca1e1c2bb9b2">
-      <Execution id="a0c79995-65ad-4ca2-b0d7-e24e6e3db5d2" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddCredentialWriteFailureRollsBack" />
+    <UnitTest name="AddInvalidHostnameIs400" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="aec5d39f-bf13-7446-5cd7-b85e53422bbb">
+      <Execution id="a87c8d4c-e7ea-4caa-b870-c7aa4e7f4c5c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddInvalidHostnameIs400" />
     </UnitTest>
-    <UnitTest name="FailedPublishRepublishesPrevious" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="51410b03-0091-6c11-706a-d4f89538cb25">
-      <Execution id="86d0837d-51a5-46f2-9dff-75e48b4b1311" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="FailedPublishRepublishesPrevious" />
+    <UnitTest name="RemoveDefaultAccountIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4491a80c-d490-640d-f4a2-079fe8ccf08a">
+      <Execution id="789eadcd-6cb5-45cf-abd7-5542c2474a21" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveDefaultAccountIs409" />
     </UnitTest>
-    <UnitTest name="DefaultPersistsAndPublishes" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d082ae1e-42ba-a3c2-adc2-64006b3d3276">
-      <Execution id="148d8849-ae62-4f75-83c0-9bf21b7c7d84" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="DefaultPersistsAndPublishes" />
+    <UnitTest name="AddReservedM365NameIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f7b3dc2d-39a6-befd-9fae-3f858f49bcf7">
+      <Execution id="d84178c0-b314-40df-b7a7-48da8dc8cff4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddReservedM365NameIs409" />
     </UnitTest>
-    <UnitTest name="AddPersistsCredentialAndRoutingInJournal" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="46b3d5d2-2abf-aca8-2d57-fb532b661062">
-      <Execution id="93a60c58-cd2e-4b29-a2dc-941cb66ade60" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddPersistsCredentialAndRoutingInJournal" />
+    <UnitTest name="DefaultSameDefaultIsNoOp" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fa72a9d8-58c3-60ac-e676-d65ae320d41d">
+      <Execution id="3896368b-06fa-4bf7-8f49-d8bea4fc5617" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="DefaultSameDefaultIsNoOp" />
     </UnitTest>
     <UnitTest name="BootstrapHostnameEqualsBaseIs400" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ba6aa4a0-1225-a0a0-7068-2b2f29d66c30">
-      <Execution id="fe152d5a-0c08-4152-be25-4054f7256044" />
+      <Execution id="cfdfe0bc-85bf-4e64-a1fa-e2ac1c233868" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="BootstrapHostnameEqualsBaseIs400" />
     </UnitTest>
-    <UnitTest name="BootstrapAlreadyEnabledIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="172ad0ed-ab18-7042-71ca-2d3d77179127">
-      <Execution id="607de202-b963-47e9-bc48-bd7b3933ea02" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="BootstrapAlreadyEnabledIs409" />
-    </UnitTest>
-    <UnitTest name="RemoveStopsRefreshCleanupAfterCommit" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b8d2250e-af3b-587b-e8c5-a838604a67c7">
-      <Execution id="fb00b09f-4b4a-4433-8f87-5e40e92858d0" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveStopsRefreshCleanupAfterCommit" />
-    </UnitTest>
-    <UnitTest name="StartupRuntimeBearersDisposeOnlyAfterRemoveCommitAndOnStop" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="88ea1c3d-d067-4415-0e16-fe55ed8ffe47">
-      <Execution id="0fc2bc9c-21f7-44eb-8c04-3d541af1f3e0" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="StartupRuntimeBearersDisposeOnlyAfterRemoveCommitAndOnStop" />
-    </UnitTest>
-    <UnitTest name="BootstrapGuardsDelegateTo0013bAfterCommitConfigure" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0426c5fb-234a-803f-06ce-a6d04fc14697">
-      <Execution id="4cbe7a2c-953a-40de-8be9-93190a5ebe11" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="BootstrapGuardsDelegateTo0013bAfterCommitConfigure" />
-    </UnitTest>
-    <UnitTest name="AddRoutingDisabledIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ca93f6f1-0b0c-778c-ca0e-7d59c96a8ede">
-      <Execution id="fb784951-62b8-4f43-80fb-5da174d45637" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddRoutingDisabledIs409" />
-    </UnitTest>
-    <UnitTest name="AddCommitFailureRollsBack" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="72a0e11f-03c4-a92c-4ae0-423b7db54973">
-      <Execution id="819750ab-eed7-47ba-ae9d-242b3513f3c4" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddCommitFailureRollsBack" />
-    </UnitTest>
     <UnitTest name="RemoveLastCredentialDeletesCredentialsFile" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7eab632e-f6b2-62d3-52a4-7b71629a1001">
-      <Execution id="4730f96d-5f5c-4c11-9799-ed8e2d020d6b" />
+      <Execution id="e6e0fe3c-9447-49d7-87de-e7b46612309c" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveLastCredentialDeletesCredentialsFile" />
     </UnitTest>
-    <UnitTest name="CancelledRequestTokenDoesNotCancelJournaledMutations" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f7394198-316a-8abd-4293-9319d2620c87">
-      <Execution id="ff9e00c1-29ca-4a5f-8832-75a55049a8a3" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="CancelledRequestTokenDoesNotCancelJournaledMutations" />
+    <UnitTest name="AddInvalidNameIs400" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3eadd7b3-8234-4acf-af01-186eac5822b2">
+      <Execution id="45bb8d71-47ff-48a4-a4f2-2baba67a2752" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddInvalidNameIs400" />
     </UnitTest>
-    <UnitTest name="BeginJournalFailureMapsToOperationFailure" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e83da11d-db48-7bd6-1040-3e569d17a655">
-      <Execution id="678c3f9a-23b7-4326-9197-eefecc9f1f3b" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="BeginJournalFailureMapsToOperationFailure" />
+    <UnitTest name="AddRoutingDisabledIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ca93f6f1-0b0c-778c-ca0e-7d59c96a8ede">
+      <Execution id="ba6bafb5-e2a4-42f7-94d2-9bb6b282758a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddRoutingDisabledIs409" />
     </UnitTest>
-    <UnitTest name="RemovePersistsCredentialAndRoutingInJournal" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7e813168-33f7-c559-3358-fe3d91f84628">
-      <Execution id="8e2f59f4-e5ea-4b5c-90f3-6a9dd7ca5f08" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemovePersistsCredentialAndRoutingInJournal" />
+    <UnitTest name="AddInvalidGheDomainIs400" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ea75b376-225c-8651-af54-22a4c165dbc7">
+      <Execution id="bf3724b0-9f17-4a67-86b2-5a28c6977be8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddInvalidGheDomainIs400" />
+    </UnitTest>
+    <UnitTest name="AddExistingHostnameIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="10160843-0368-efbb-4250-71295ee9e23d">
+      <Execution id="b6946ec0-e560-4eb9-ac25-8bb6f82a065c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddExistingHostnameIs409" />
+    </UnitTest>
+    <UnitTest name="DefaultMissingAccountIs404" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e7568c0a-4c0a-310d-cff7-7124f1e1f5be">
+      <Execution id="993807d1-59fc-416a-9350-186855a1ba69" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="DefaultMissingAccountIs404" />
+    </UnitTest>
+    <UnitTest name="RemoveOnlyAccountIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1a2f8421-12bd-4f81-c461-6adea14e1b55">
+      <Execution id="8a220bcc-fe23-4c24-994a-2f7382d0855e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveOnlyAccountIs409" />
+    </UnitTest>
+    <UnitTest name="AddBaseHostnameIs400" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0556a081-6768-904c-9df7-da2831a905de">
+      <Execution id="7036a96c-aff4-49ec-9b94-67b1d2d15add" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddBaseHostnameIs400" />
+    </UnitTest>
+    <UnitTest name="BootstrapAlreadyEnabledIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="172ad0ed-ab18-7042-71ca-2d3d77179127">
+      <Execution id="45a281af-2eee-4634-b4f4-bf9906dc1463" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="BootstrapAlreadyEnabledIs409" />
+    </UnitTest>
+    <UnitTest name="AddExistingAccountIs409" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f71deac6-eabf-2222-9ed2-2b2099f91120">
+      <Execution id="4d83feb0-3e85-4f40-a2a4-020a469f7c3e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddExistingAccountIs409" />
+    </UnitTest>
+    <UnitTest name="RemoveMissingAccountIs404" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="fed4c59d-600b-fb5c-2248-d05f0225edec">
+      <Execution id="dd5824f3-b79e-4afd-845a-05a46c065cb3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveMissingAccountIs404" />
+    </UnitTest>
+    <UnitTest name="RemoveActiveAccountReplacementSelectsFirstSorted" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="985c4106-211e-7580-1d62-821c02213267">
+      <Execution id="b30b1eb8-0c61-4262-aa36-68021942520c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveActiveAccountReplacementSelectsFirstSorted" />
+    </UnitTest>
+    <UnitTest name="AddPublishesRuntimeTableInJournal" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="702c3e71-e17e-44d9-7e0f-3e34b552b0be">
+      <Execution id="8f10b955-75f4-4536-a769-3aa0d4da3a78" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddPublishesRuntimeTableInJournal" />
     </UnitTest>
     <UnitTest name="RemoveCredentialWriteFailureRollsBack" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="56594748-d6f6-2629-dcf8-0aae382a4da5">
-      <Execution id="a1d532e1-4413-4408-acef-45b26e18fbf9" />
+      <Execution id="e57ec0b8-3e90-4024-8dcf-696358dfc5ce" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveCredentialWriteFailureRollsBack" />
+    </UnitTest>
+    <UnitTest name="RemoveRoutingWriteFailureRestoresCredential" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="29bd9268-dcfe-1f2a-e8a3-76bba37389aa">
+      <Execution id="a2a0004d-495a-4ed3-b0e3-bdf9867b9345" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveRoutingWriteFailureRestoresCredential" />
+    </UnitTest>
+    <UnitTest name="AddRoutingWriteFailureRestoresCredential" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f2db5bbe-8c9d-6d2d-c643-d294e88707d6">
+      <Execution id="95ca97df-e159-408a-94ce-b8cba3fa5958" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddRoutingWriteFailureRestoresCredential" />
+    </UnitTest>
+    <UnitTest name="RebaseDropsRemovedTargetHostnames" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="69e2d6fe-ee23-49e9-ecac-96b1144c7e93">
+      <Execution id="16ff44e3-0046-4a46-8642-f05945705966" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RebaseDropsRemovedTargetHostnames" />
+    </UnitTest>
+    <UnitTest name="BootstrapGuardsDelegateTo0013bAfterCommitConfigure" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0426c5fb-234a-803f-06ce-a6d04fc14697">
+      <Execution id="e0dfdb46-c159-4e50-9ad4-ca31b3452524" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="BootstrapGuardsDelegateTo0013bAfterCommitConfigure" />
+    </UnitTest>
+    <UnitTest name="AddCommitFailureRollsBack" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="72a0e11f-03c4-a92c-4ae0-423b7db54973">
+      <Execution id="1c636a69-ab70-46f7-9bcb-3a8e6b27d681" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddCommitFailureRollsBack" />
+    </UnitTest>
+    <UnitTest name="RemovePersistsCredentialAndRoutingInJournal" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7e813168-33f7-c559-3358-fe3d91f84628">
+      <Execution id="5fd2b56f-3804-40a5-885e-f46d07e2318c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemovePersistsCredentialAndRoutingInJournal" />
+    </UnitTest>
+    <UnitTest name="AddPersistsCredentialAndRoutingInJournal" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="46b3d5d2-2abf-aca8-2d57-fb532b661062">
+      <Execution id="51b3511f-8a1b-4f0c-9077-15a768f0185f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddPersistsCredentialAndRoutingInJournal" />
+    </UnitTest>
+    <UnitTest name="FailedPublishRepublishesPrevious" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="51410b03-0091-6c11-706a-d4f89538cb25">
+      <Execution id="4e0a6620-5a8b-4421-8cdd-2d40b8da64a7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="FailedPublishRepublishesPrevious" />
+    </UnitTest>
+    <UnitTest name="AddCredentialWriteFailureRollsBack" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a9ffc057-1ddf-a3a0-ead1-ca1e1c2bb9b2">
+      <Execution id="d37a91aa-4e7f-4857-85ef-faa02d2995de" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddCredentialWriteFailureRollsBack" />
+    </UnitTest>
+    <UnitTest name="DefaultPersistsAndPublishes" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d082ae1e-42ba-a3c2-adc2-64006b3d3276">
+      <Execution id="0a4f48f0-3ee4-4d51-9860-b486e64e8492" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="DefaultPersistsAndPublishes" />
+    </UnitTest>
+    <UnitTest name="AddRollbackFailureReportsRecoveryMessage" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e5d382d0-fb3e-6896-7e85-fa31ebe697c5">
+      <Execution id="f2c20d66-71f3-498c-8090-0c5c39e2ece4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="AddRollbackFailureReportsRecoveryMessage" />
+    </UnitTest>
+    <UnitTest name="RemoveStopsRefreshCleanupAfterCommit" storage="q:\repos\ghcp-wt\g0016b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b8d2250e-af3b-587b-e8c5-a838604a67c7">
+      <Execution id="fb08b708-de8f-413b-af21-16a1223c94ea" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DashboardAccountMutationTests" name="RemoveStopsRefreshCleanupAfterCommit" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="fa72a9d8-58c3-60ac-e676-d65ae320d41d" executionId="cfc3e368-0360-4713-98d1-c1178b8ca57c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="1a2f8421-12bd-4f81-c461-6adea14e1b55" executionId="24ca0ba3-86e1-420f-96d7-82f8c41a7ab3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="10160843-0368-efbb-4250-71295ee9e23d" executionId="3f8e5442-c4e4-43f7-9d70-bd56289daec0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="f71deac6-eabf-2222-9ed2-2b2099f91120" executionId="2b6048de-223c-4302-8d45-6f8cc6157fe4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="e7568c0a-4c0a-310d-cff7-7124f1e1f5be" executionId="d1042c2f-f2dc-4293-98c4-f6df942bfc7a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="0556a081-6768-904c-9df7-da2831a905de" executionId="a4798a58-ad1c-4742-bdf4-ab588c2609cd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="f7b3dc2d-39a6-befd-9fae-3f858f49bcf7" executionId="1570ba08-962a-46ed-aed7-7695c879614f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="3eadd7b3-8234-4acf-af01-186eac5822b2" executionId="e98221a3-73d5-4d86-91de-5998881aced8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="fed4c59d-600b-fb5c-2248-d05f0225edec" executionId="f8ed5d40-b768-4630-8ec4-6564b24c8103" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="f2db5bbe-8c9d-6d2d-c643-d294e88707d6" executionId="cd83e01a-8cb9-4850-af06-fc1c11aec0ef" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="e5d382d0-fb3e-6896-7e85-fa31ebe697c5" executionId="29f7d40f-c45a-4190-ad8c-ff338549463a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="7a219ba6-edd8-7efc-b673-55941139db83" executionId="8b28059f-f552-4dd9-b3e0-4337bc7a809f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="aec5d39f-bf13-7446-5cd7-b85e53422bbb" executionId="999eda3d-4bb4-4879-85d2-252d520d578c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="702c3e71-e17e-44d9-7e0f-3e34b552b0be" executionId="d4dd1e51-d7f3-48d7-8fb6-4e6cae03fec3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="985c4106-211e-7580-1d62-821c02213267" executionId="7924a4e8-e496-413a-8736-c959c2f16da8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="29bd9268-dcfe-1f2a-e8a3-76bba37389aa" executionId="2077c8b0-8f12-4903-a59d-f3840f259843" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="69e2d6fe-ee23-49e9-ecac-96b1144c7e93" executionId="42b3d3fe-e1fd-4178-8cc9-03034909f8b4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="b38875d5-4066-32ac-b410-6822a788e4a1" executionId="9f4d2947-d6b2-494e-a69d-bc5f781adb83" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="ea75b376-225c-8651-af54-22a4c165dbc7" executionId="56aa0627-7d7b-4f80-8da8-32fe520bafbf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="4491a80c-d490-640d-f4a2-079fe8ccf08a" executionId="9eef21f8-10ae-40b9-99d7-1ebc8cd41c50" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="6f82db16-96a7-35f8-299c-b3a4dcbe593e" executionId="92ca95cf-6882-4ce8-9cd0-33536bea8fde" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="a9ffc057-1ddf-a3a0-ead1-ca1e1c2bb9b2" executionId="a0c79995-65ad-4ca2-b0d7-e24e6e3db5d2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="51410b03-0091-6c11-706a-d4f89538cb25" executionId="86d0837d-51a5-46f2-9dff-75e48b4b1311" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="d082ae1e-42ba-a3c2-adc2-64006b3d3276" executionId="148d8849-ae62-4f75-83c0-9bf21b7c7d84" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="46b3d5d2-2abf-aca8-2d57-fb532b661062" executionId="93a60c58-cd2e-4b29-a2dc-941cb66ade60" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="ba6aa4a0-1225-a0a0-7068-2b2f29d66c30" executionId="fe152d5a-0c08-4152-be25-4054f7256044" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="172ad0ed-ab18-7042-71ca-2d3d77179127" executionId="607de202-b963-47e9-bc48-bd7b3933ea02" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="b8d2250e-af3b-587b-e8c5-a838604a67c7" executionId="fb00b09f-4b4a-4433-8f87-5e40e92858d0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="88ea1c3d-d067-4415-0e16-fe55ed8ffe47" executionId="0fc2bc9c-21f7-44eb-8c04-3d541af1f3e0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="0426c5fb-234a-803f-06ce-a6d04fc14697" executionId="4cbe7a2c-953a-40de-8be9-93190a5ebe11" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="ca93f6f1-0b0c-778c-ca0e-7d59c96a8ede" executionId="fb784951-62b8-4f43-80fb-5da174d45637" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="72a0e11f-03c4-a92c-4ae0-423b7db54973" executionId="819750ab-eed7-47ba-ae9d-242b3513f3c4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="7eab632e-f6b2-62d3-52a4-7b71629a1001" executionId="4730f96d-5f5c-4c11-9799-ed8e2d020d6b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="f7394198-316a-8abd-4293-9319d2620c87" executionId="ff9e00c1-29ca-4a5f-8832-75a55049a8a3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="e83da11d-db48-7bd6-1040-3e569d17a655" executionId="678c3f9a-23b7-4326-9197-eefecc9f1f3b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="7e813168-33f7-c559-3358-fe3d91f84628" executionId="8e2f59f4-e5ea-4b5c-90f3-6a9dd7ca5f08" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="56594748-d6f6-2629-dcf8-0aae382a4da5" executionId="a1d532e1-4413-4408-acef-45b26e18fbf9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6f82db16-96a7-35f8-299c-b3a4dcbe593e" executionId="1d1d417f-c3d3-4957-9c22-466d2f9ce709" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aec5d39f-bf13-7446-5cd7-b85e53422bbb" executionId="a87c8d4c-e7ea-4caa-b870-c7aa4e7f4c5c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4491a80c-d490-640d-f4a2-079fe8ccf08a" executionId="789eadcd-6cb5-45cf-abd7-5542c2474a21" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f7b3dc2d-39a6-befd-9fae-3f858f49bcf7" executionId="d84178c0-b314-40df-b7a7-48da8dc8cff4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fa72a9d8-58c3-60ac-e676-d65ae320d41d" executionId="3896368b-06fa-4bf7-8f49-d8bea4fc5617" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ba6aa4a0-1225-a0a0-7068-2b2f29d66c30" executionId="cfdfe0bc-85bf-4e64-a1fa-e2ac1c233868" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7eab632e-f6b2-62d3-52a4-7b71629a1001" executionId="e6e0fe3c-9447-49d7-87de-e7b46612309c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3eadd7b3-8234-4acf-af01-186eac5822b2" executionId="45bb8d71-47ff-48a4-a4f2-2baba67a2752" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ca93f6f1-0b0c-778c-ca0e-7d59c96a8ede" executionId="ba6bafb5-e2a4-42f7-94d2-9bb6b282758a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ea75b376-225c-8651-af54-22a4c165dbc7" executionId="bf3724b0-9f17-4a67-86b2-5a28c6977be8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="10160843-0368-efbb-4250-71295ee9e23d" executionId="b6946ec0-e560-4eb9-ac25-8bb6f82a065c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e7568c0a-4c0a-310d-cff7-7124f1e1f5be" executionId="993807d1-59fc-416a-9350-186855a1ba69" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1a2f8421-12bd-4f81-c461-6adea14e1b55" executionId="8a220bcc-fe23-4c24-994a-2f7382d0855e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0556a081-6768-904c-9df7-da2831a905de" executionId="7036a96c-aff4-49ec-9b94-67b1d2d15add" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="172ad0ed-ab18-7042-71ca-2d3d77179127" executionId="45a281af-2eee-4634-b4f4-bf9906dc1463" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f71deac6-eabf-2222-9ed2-2b2099f91120" executionId="4d83feb0-3e85-4f40-a2a4-020a469f7c3e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fed4c59d-600b-fb5c-2248-d05f0225edec" executionId="dd5824f3-b79e-4afd-845a-05a46c065cb3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="985c4106-211e-7580-1d62-821c02213267" executionId="b30b1eb8-0c61-4262-aa36-68021942520c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="702c3e71-e17e-44d9-7e0f-3e34b552b0be" executionId="8f10b955-75f4-4536-a769-3aa0d4da3a78" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="56594748-d6f6-2629-dcf8-0aae382a4da5" executionId="e57ec0b8-3e90-4024-8dcf-696358dfc5ce" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="29bd9268-dcfe-1f2a-e8a3-76bba37389aa" executionId="a2a0004d-495a-4ed3-b0e3-bdf9867b9345" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f2db5bbe-8c9d-6d2d-c643-d294e88707d6" executionId="95ca97df-e159-408a-94ce-b8cba3fa5958" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="69e2d6fe-ee23-49e9-ecac-96b1144c7e93" executionId="16ff44e3-0046-4a46-8642-f05945705966" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0426c5fb-234a-803f-06ce-a6d04fc14697" executionId="e0dfdb46-c159-4e50-9ad4-ca31b3452524" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="72a0e11f-03c4-a92c-4ae0-423b7db54973" executionId="1c636a69-ab70-46f7-9bcb-3a8e6b27d681" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7e813168-33f7-c559-3358-fe3d91f84628" executionId="5fd2b56f-3804-40a5-885e-f46d07e2318c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="46b3d5d2-2abf-aca8-2d57-fb532b661062" executionId="51b3511f-8a1b-4f0c-9077-15a768f0185f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="51410b03-0091-6c11-706a-d4f89538cb25" executionId="4e0a6620-5a8b-4421-8cdd-2d40b8da64a7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a9ffc057-1ddf-a3a0-ead1-ca1e1c2bb9b2" executionId="d37a91aa-4e7f-4857-85ef-faa02d2995de" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d082ae1e-42ba-a3c2-adc2-64006b3d3276" executionId="0a4f48f0-3ee4-4d51-9860-b486e64e8492" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e5d382d0-fb3e-6896-7e85-fa31ebe697c5" executionId="f2c20d66-71f3-498c-8090-0c5c39e2ece4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b8d2250e-af3b-587b-e8c5-a838604a67c7" executionId="fb08b708-de8f-413b-af21-16a1223c94ea" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
     <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
   </TestLists>
   <ResultSummary outcome="Completed">
-    <Counters total="37" executed="37" passed="37" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Counters total="32" executed="32" passed="32" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <CollectorDataEntries>
       <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
         <UriAttachments>
