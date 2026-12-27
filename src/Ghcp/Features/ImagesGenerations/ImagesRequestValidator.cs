@@ -17,7 +17,7 @@ public static class ImagesRequestValidator
     public static ImageGenerationRequest ValidateGeneration(JsonRewriteParseResult parsed)
     {
         JsonRewriteNode root = RequireObject(parsed, GenerationContext);
-        var issues = new List<Issue>();
+        var issues = new List<ImagesIssue>();
         ValidateOptions(root, issues);
         ValidateRequiredNonEmptyString(root.FindProperty("model"), ["model"], issues);
         if (issues.Count > 0)
@@ -40,7 +40,7 @@ public static class ImagesRequestValidator
     public static ImageEditRequest ValidateEdit(JsonRewriteParseResult parsed)
     {
         JsonRewriteNode root = RequireObject(parsed, EditContext);
-        var issues = new List<Issue>();
+        var issues = new List<ImagesIssue>();
         ValidateOptions(root, issues);
         ValidateEditModel(root, issues);
         var images = new List<ImageReference>();
@@ -97,7 +97,7 @@ public static class ImagesRequestValidator
         return result;
     }
 
-    private static void ValidateOptions(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateOptions(JsonRewriteNode root, List<ImagesIssue> issues)
     {
         ValidateRequiredNonEmptyString(root.FindProperty("prompt"), ["prompt"], issues);
         ValidateStream(root, issues);
@@ -113,7 +113,7 @@ public static class ImagesRequestValidator
         ValidateNullableString(root.FindProperty("user"), ["user"], issues);
     }
 
-    private static void ValidateReference(JsonRewriteNode node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateReference(JsonRewriteNode node, IReadOnlyList<object> path, List<ImagesIssue> issues)
     {
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -157,7 +157,7 @@ public static class ImagesRequestValidator
         return new ImageReference(imageUrl, fileId);
     }
 
-    private static void ValidateImages(JsonRewriteNode? node, List<Issue> issues, List<ImageReference> output)
+    private static void ValidateImages(JsonRewriteNode? node, List<ImagesIssue> issues, List<ImageReference> output)
     {
         if (node is null)
         {
@@ -192,7 +192,7 @@ public static class ImagesRequestValidator
         }
     }
 
-    private static void ValidateEditModel(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateEditModel(JsonRewriteNode root, List<ImagesIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("model");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -207,7 +207,7 @@ public static class ImagesRequestValidator
         JsonRewriteNode reference,
         string field,
         IReadOnlyList<object> path,
-        List<Issue> issues)
+        List<ImagesIssue> issues)
     {
         JsonRewriteNode? node = reference.FindProperty(field);
         if (node is null)
@@ -221,7 +221,7 @@ public static class ImagesRequestValidator
     private static void ValidateRequiredNonEmptyString(
         JsonRewriteNode? node,
         IReadOnlyList<object> path,
-        List<Issue> issues)
+        List<ImagesIssue> issues)
     {
         if (node is null)
         {
@@ -232,7 +232,7 @@ public static class ImagesRequestValidator
         ValidateNonEmptyString(node, path, issues);
     }
 
-    private static void ValidateNonEmptyString(JsonRewriteNode node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateNonEmptyString(JsonRewriteNode node, IReadOnlyList<object> path, List<ImagesIssue> issues)
     {
         if (node.Kind != JsonRewriteNodeKind.StringValue)
         {
@@ -247,7 +247,7 @@ public static class ImagesRequestValidator
         }
     }
 
-    private static void ValidateNullableString(JsonRewriteNode? node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateNullableString(JsonRewriteNode? node, IReadOnlyList<object> path, List<ImagesIssue> issues)
     {
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
         {
@@ -261,7 +261,7 @@ public static class ImagesRequestValidator
         }
     }
 
-    private static void ValidateNullableInteger(JsonRewriteNode? node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateNullableInteger(JsonRewriteNode? node, IReadOnlyList<object> path, List<ImagesIssue> issues)
     {
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
         {
@@ -293,7 +293,7 @@ public static class ImagesRequestValidator
         }
     }
 
-    private static void ValidateStream(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateStream(JsonRewriteNode root, List<ImagesIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("stream");
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -320,7 +320,7 @@ public static class ImagesRequestValidator
         if (root.Kind != JsonRewriteNodeKind.ObjectValue)
         {
             throw ValidationFailure(context,
-                [new Issue([], "invalid_type", $"Invalid input: expected object, received {DescribeType(root)}", "object")]);
+                [new ImagesIssue([], "invalid_type", $"Invalid input: expected object, received {DescribeType(root)}", "object")]);
         }
 
         return root;
@@ -335,12 +335,12 @@ public static class ImagesRequestValidator
     }
 
     private static void AddIssue(
-        List<Issue> issues,
+        List<ImagesIssue> issues,
         IReadOnlyList<object> path,
         string code,
         string message,
         string? expected = null) =>
-        issues.Add(new Issue(path, code, message, expected));
+        issues.Add(new ImagesIssue(path, code, message, expected));
 
     private static string DescribeType(JsonRewriteNode? node) =>
         node switch
@@ -355,14 +355,14 @@ public static class ImagesRequestValidator
             _ => "undefined",
         };
 
-    private static ProxyErrorException ValidationFailure(string context, IReadOnlyList<Issue> issues) =>
+    private static ProxyErrorException ValidationFailure(string context, IReadOnlyList<ImagesIssue> issues) =>
         new(ProxyError.Validation("Invalid request payload", context, FormatIssues(issues)));
 
-    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<Issue> issues)
+    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<ImagesIssue> issues)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var details = new List<ProxyErrorDetail>();
-        foreach (Issue issue in issues)
+        foreach (ImagesIssue issue in issues)
         {
             string pathKey = string.Join('\u001E', issue.Path.Select(static segment =>
                 segment is int index ? "#" + index : "$" + segment));
@@ -386,9 +386,9 @@ public static class ImagesRequestValidator
         return details;
     }
 
-    private sealed class Issue
+    private sealed class ImagesIssue
     {
-        public Issue(IReadOnlyList<object> path, string code, string message, string? expected = null)
+        public ImagesIssue(IReadOnlyList<object> path, string code, string message, string? expected = null)
         {
             Path = path;
             Code = code;

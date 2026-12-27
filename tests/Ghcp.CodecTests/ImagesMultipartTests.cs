@@ -11,11 +11,11 @@ public sealed class ImagesMultipartTests
     private const string Boundary = "boundary-0014a";
     private const string ContentType = "multipart/form-data; boundary=" + Boundary;
 
-    private static byte[] Build(params Part[] parts)
+    private static byte[] Build(params MultipartPartSpec[] parts)
     {
         using var stream = new MemoryStream();
         void Write(string text) => stream.Write(Encoding.UTF8.GetBytes(text));
-        foreach (Part part in parts)
+        foreach (MultipartPartSpec part in parts)
         {
             Write("--" + Boundary + "\r\n");
             Write($"Content-Disposition: form-data; name=\"{part.Name}\"");
@@ -68,12 +68,12 @@ public sealed class ImagesMultipartTests
         throw new InvalidOperationException("expected multipart validation error");
     }
 
-    private sealed record Part(string Name, string? Text = null, string? FileName = null, string? PartContentType = null, byte[]? Bytes = null);
+    private sealed record MultipartPartSpec(string Name, string? Text = null, string? FileName = null, string? PartContentType = null, byte[]? Bytes = null);
 
-    private static Part File(string name, string fileName, string contentType, byte[] bytes) =>
+    private static MultipartPartSpec File(string name, string fileName, string contentType, byte[] bytes) =>
         new(name, FileName: fileName, PartContentType: contentType, Bytes: bytes);
 
-    private static Part Text(string name, string text) => new(name, Text: text);
+    private static MultipartPartSpec Text(string name, string text) => new(name, Text: text);
 
     [Test]
     public async Task FileBytesPreservedExactly(CancellationToken ct)

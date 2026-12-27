@@ -41,7 +41,7 @@ public static class EmbeddingsRequestValidator
         {
             string received = contentType is null ? "undefined" : "string";
             throw ValidationFailure(
-                [new Issue([], "invalid_type", $"Invalid input: expected object, received {received}", "object")]);
+                [new EmbeddingsIssue([], "invalid_type", $"Invalid input: expected object, received {received}", "object")]);
         }
 
         if (parsed is not { Success: true })
@@ -53,10 +53,10 @@ public static class EmbeddingsRequestValidator
         if (root.Kind != JsonRewriteNodeKind.ObjectValue)
         {
             throw ValidationFailure(
-                [new Issue([], "invalid_type", $"Invalid input: expected object, received {DescribeType(root)}", "object")]);
+                [new EmbeddingsIssue([], "invalid_type", $"Invalid input: expected object, received {DescribeType(root)}", "object")]);
         }
 
-        var issues = new List<Issue>();
+        var issues = new List<EmbeddingsIssue>();
         ValidateInput(root, issues);
         ValidateModel(root, issues);
         ValidateDimensions(root, issues);
@@ -71,7 +71,7 @@ public static class EmbeddingsRequestValidator
         if (!modelNode.TryGetString(out string? model) || model is null)
         {
             throw ValidationFailure(
-                [new Issue(["model"], "invalid_type", "Invalid input: expected string, received undefined", "string")]);
+                [new EmbeddingsIssue(["model"], "invalid_type", "Invalid input: expected string, received undefined", "string")]);
         }
 
         JsonRewriteNode inputNode = root.FindProperty("input")!;
@@ -81,7 +81,7 @@ public static class EmbeddingsRequestValidator
         return new EmbeddingsRequest(model, inputIsString, start, length, parsed.HadBom);
     }
 
-    private static void ValidateInput(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateInput(JsonRewriteNode root, List<EmbeddingsIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("input");
         if (node is null)
@@ -112,13 +112,13 @@ public static class EmbeddingsRequestValidator
                 return;
             }
 
-            issues.Add(new Issue(["input"], "invalid_type", "Invalid input: expected string, received array", "string"));
+            issues.Add(new EmbeddingsIssue(["input"], "invalid_type", "Invalid input: expected string, received array", "string"));
             int index = 0;
             foreach (JsonRewriteNode element in node.Elements ?? [])
             {
                 if (element.Kind != JsonRewriteNodeKind.StringValue)
                 {
-                    issues.Add(new Issue(
+                    issues.Add(new EmbeddingsIssue(
                         ["input", index],
                         "invalid_type",
                         $"Invalid input: expected string, received {DescribeType(element)}",
@@ -134,21 +134,21 @@ public static class EmbeddingsRequestValidator
         AddUnionTypeIssues(issues, DescribeType(node));
     }
 
-    private static void AddUnionTypeIssues(List<Issue> issues, string received)
+    private static void AddUnionTypeIssues(List<EmbeddingsIssue> issues, string received)
     {
-        issues.Add(new Issue(
+        issues.Add(new EmbeddingsIssue(
             ["input"],
             "invalid_type",
             $"Invalid input: expected string, received {received}",
             "string"));
-        issues.Add(new Issue(
+        issues.Add(new EmbeddingsIssue(
             ["input"],
             "invalid_type",
             $"Invalid input: expected array, received {received}",
             "array"));
     }
 
-    private static void ValidateModel(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateModel(JsonRewriteNode root, List<EmbeddingsIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("model");
         if (node is null)
@@ -170,7 +170,7 @@ public static class EmbeddingsRequestValidator
         }
     }
 
-    private static void ValidateDimensions(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateDimensions(JsonRewriteNode root, List<EmbeddingsIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("dimensions");
         if (node is null)
@@ -210,7 +210,7 @@ public static class EmbeddingsRequestValidator
         }
     }
 
-    private static void ValidateEncodingFormat(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateEncodingFormat(JsonRewriteNode root, List<EmbeddingsIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("encoding_format");
         if (node is null)
@@ -229,7 +229,7 @@ public static class EmbeddingsRequestValidator
             "Invalid option: expected one of \"float\"|\"base64\"");
     }
 
-    private static void ValidateUser(JsonRewriteNode root, List<Issue> issues)
+    private static void ValidateUser(JsonRewriteNode root, List<EmbeddingsIssue> issues)
     {
         JsonRewriteNode? node = root.FindProperty("user");
         if (node is null)
@@ -267,21 +267,21 @@ public static class EmbeddingsRequestValidator
         };
 
     private static void AddIssue(
-        List<Issue> issues,
+        List<EmbeddingsIssue> issues,
         IReadOnlyList<object> path,
         string code,
         string message,
         string? expected = null) =>
-        issues.Add(new Issue(path, code, message, expected));
+        issues.Add(new EmbeddingsIssue(path, code, message, expected));
 
-    private static ProxyErrorException ValidationFailure(IReadOnlyList<Issue> issues) =>
+    private static ProxyErrorException ValidationFailure(IReadOnlyList<EmbeddingsIssue> issues) =>
         new(ProxyError.Validation("Invalid request payload", Context, FormatIssues(issues)));
 
-    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<Issue> issues)
+    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<EmbeddingsIssue> issues)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var details = new List<ProxyErrorDetail>();
-        foreach (Issue issue in issues)
+        foreach (EmbeddingsIssue issue in issues)
         {
             string pathKey = string.Join('\u001E', issue.Path.Select(static segment =>
                 segment is int index ? "#" + index : "$" + segment));
@@ -305,9 +305,9 @@ public static class EmbeddingsRequestValidator
         return details;
     }
 
-    private sealed class Issue
+    private sealed class EmbeddingsIssue
     {
-        public Issue(IReadOnlyList<object> path, string code, string message, string? expected = null)
+        public EmbeddingsIssue(IReadOnlyList<object> path, string code, string message, string? expected = null)
         {
             Path = path;
             Code = code;

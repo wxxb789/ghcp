@@ -6,13 +6,13 @@ namespace Ghcp.HostTests;
 /// <summary>Captures the raw outgoing upstream request (path, headers, body) before forwarding to the mock.</summary>
 public sealed class UpstreamRequestCapture
 {
-    private readonly ConcurrentQueue<CapturedRequest> _requests = new();
+    private readonly ConcurrentQueue<CapturedUpstreamRequest> _requests = new();
 
-    public IReadOnlyList<CapturedRequest> Requests => _requests.ToArray();
+    public IReadOnlyList<CapturedUpstreamRequest> Requests => _requests.ToArray();
 
-    public CapturedRequest One(string path) => Requests.Single(request => request.Path == path);
+    public CapturedUpstreamRequest One(string path) => Requests.Single(request => request.Path == path);
 
-    public IReadOnlyList<CapturedRequest> At(string path) =>
+    public IReadOnlyList<CapturedUpstreamRequest> At(string path) =>
         Requests.Where(request => request.Path == path).ToArray();
 
     public Func<HttpMessageHandler, HttpMessageHandler> Wrap => inner => new DelegateHttpHandler(
@@ -35,7 +35,7 @@ public sealed class UpstreamRequestCapture
                 }
             }
 
-            _requests.Enqueue(new CapturedRequest(
+            _requests.Enqueue(new CapturedUpstreamRequest(
                 request.Method.Method,
                 request.RequestUri?.AbsolutePath ?? string.Empty,
                 request.RequestUri?.PathAndQuery ?? string.Empty,
@@ -45,7 +45,7 @@ public sealed class UpstreamRequestCapture
             return await invoker.SendAsync(request, cancellationToken);
         });
 
-    public sealed record CapturedRequest(
+    public sealed record CapturedUpstreamRequest(
         string Method,
         string Path,
         string Target,

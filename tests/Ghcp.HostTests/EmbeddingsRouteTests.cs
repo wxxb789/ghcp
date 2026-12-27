@@ -51,7 +51,7 @@ public sealed class EmbeddingsRouteTests
         using HttpResponseMessage response = await PostAsync(app, """{"input":"hello","model":"mock-embedding"}""", ct: ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(await BodyAsync(response, ct)).IsEqualTo(Encoding.UTF8.GetString(MockEndpointMap.EmbeddingsBody));
-        UpstreamRequestCapture.CapturedRequest upstream = capture.One(MockEndpointMap.EmbeddingsPath);
+        UpstreamRequestCapture.CapturedUpstreamRequest upstream = capture.One(MockEndpointMap.EmbeddingsPath);
         await Assert.That(upstream.Method).IsEqualTo("POST");
         await Assert.That(upstream.Header("Authorization")).StartsWith("Bearer ");
         await Assert.That(upstream.Text).IsEqualTo("""{"input":["hello"],"model":"mock-embedding"}""");

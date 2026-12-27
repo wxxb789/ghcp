@@ -18,18 +18,18 @@ public sealed class ImagesMultipartRouteTests
 
     private static readonly string ImagesJson = Encoding.UTF8.GetString(MockEndpointMap.ImagesBody);
 
-    private sealed record Part(string Name, string? Text = null, string? FileName = null, string? PartContentType = null, byte[]? Bytes = null);
+    private sealed record MultipartFormPart(string Name, string? Text = null, string? FileName = null, string? PartContentType = null, byte[]? Bytes = null);
 
-    private static Part Text(string name, string text) => new(name, Text: text);
+    private static MultipartFormPart Text(string name, string text) => new(name, Text: text);
 
-    private static Part File(string name, string fileName, string contentType, byte[] bytes) =>
+    private static MultipartFormPart File(string name, string fileName, string contentType, byte[] bytes) =>
         new(name, FileName: fileName, PartContentType: contentType, Bytes: bytes);
 
-    private static byte[] Multipart(params Part[] parts)
+    private static byte[] Multipart(params MultipartFormPart[] parts)
     {
         using var stream = new MemoryStream();
         void Write(string text) => stream.Write(Encoding.UTF8.GetBytes(text));
-        foreach (Part part in parts)
+        foreach (MultipartFormPart part in parts)
         {
             Write("--" + Boundary + "\r\n");
             Write($"Content-Disposition: form-data; name=\"{part.Name}\"");
@@ -106,7 +106,7 @@ public sealed class ImagesMultipartRouteTests
         using HttpResponseMessage response = await PostMultipartAsync(app, body, ct: ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(await BodyAsync(response, ct)).IsEqualTo(ImagesJson);
-        UpstreamRequestCapture.CapturedRequest upstream = capture.One(MockEndpointMap.ImagesEditsPath);
+        UpstreamRequestCapture.CapturedUpstreamRequest upstream = capture.One(MockEndpointMap.ImagesEditsPath);
         await Assert.That(upstream.Header("content-type")).IsEqualTo(ContentType);
         await Assert.That(upstream.Text.StartsWith("--" + Boundary + "\r\n", StringComparison.Ordinal)).IsTrue();
         await Assert.That(upstream.Text.Contains("name=\"image\"; filename=\"a.bin\"", StringComparison.Ordinal)).IsTrue();
@@ -159,7 +159,7 @@ public sealed class ImagesMultipartRouteTests
             Text("x-extra", "kept"));
         using HttpResponseMessage response = await PostMultipartAsync(app, body, ct: ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
-        UpstreamRequestCapture.CapturedRequest upstream = capture.One(MockEndpointMap.ImagesEditsPath);
+        UpstreamRequestCapture.CapturedUpstreamRequest upstream = capture.One(MockEndpointMap.ImagesEditsPath);
         await Assert.That(upstream.Header("content-type")).IsEqualTo(ContentType);
         await Assert.That(upstream.Text.Contains("name=\"model\"\r\n\r\nimg.dot\r\n", StringComparison.Ordinal)).IsTrue();
         await Assert.That(upstream.Text.Contains("img-dot", StringComparison.Ordinal)).IsFalse();
@@ -188,7 +188,7 @@ public sealed class ImagesMultipartRouteTests
         using HttpResponseMessage response = await PostMultipartAsync(app, body, ct: ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(app.Control.GetPathCount(MockEndpointMap.ModelsPath)).IsEqualTo(0);
-        UpstreamRequestCapture.CapturedRequest upstream = capture.One(MockEndpointMap.ImagesEditsPath);
+        UpstreamRequestCapture.CapturedUpstreamRequest upstream = capture.One(MockEndpointMap.ImagesEditsPath);
         await Assert.That(upstream.Body.AsSpan().SequenceEqual(body)).IsTrue();
         await Assert.That(upstream.Text.Contains("model", StringComparison.Ordinal)).IsFalse();
     }

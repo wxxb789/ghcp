@@ -105,7 +105,7 @@ public sealed class ImagesRouteTests
         using HttpResponseMessage response = await PostJsonAsync(app, "/v1/images/generations", body, ct: ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
         await Assert.That(await response.Content.ReadAsStringAsync(ct)).IsEqualTo(ImagesJson);
-        UpstreamRequestCapture.CapturedRequest upstream = capture.One(MockEndpointMap.ImagesGenerationsPath);
+        UpstreamRequestCapture.CapturedUpstreamRequest upstream = capture.One(MockEndpointMap.ImagesGenerationsPath);
         await Assert.That(upstream.Text)
             .IsEqualTo("""{"model":"img.dot","prompt":"draw","n":1,"extra":{"keep":1}}""");
         await Assert.That(upstream.Header("content-type") ?? string.Empty).StartsWith("application/json");
