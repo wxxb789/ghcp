@@ -61,16 +61,21 @@ public sealed class ClaudeFamilyResolutionTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task ChatScopeSkipsFamilyMapping(CancellationToken ct)
+    public async Task ChatScopeMapsFamily(CancellationToken ct)
     {
         using JsonDocument document = FixtureJson.ReadDocument(OraclePath);
         ModelResolver resolver = await CreateResolverAsync(document.RootElement, "A", default, ct);
         ModelResolutionResult result = resolver.Resolve("claude-opus-4-1-20250805", ModelResolutionScope.Chat);
         await Assert.That(result.RequestedModel).IsEqualTo("claude-opus-4-1-20250805");
-        await Assert.That(result.ResolvedModel).IsEqualTo("claude-opus-4-1-20250805");
-        await Assert.That(result.Changed).IsFalse();
-        await Assert.That(result.Reason).IsEqualTo(ModelResolutionReason.Exact);
-        await Assert.That(result.Model).IsNull();
+        await Assert.That(result.ResolvedModel).IsEqualTo("claude-opus-5.5");
+        await Assert.That(result.Changed).IsTrue();
+        await Assert.That(result.Reason).IsEqualTo(ModelResolutionReason.Family);
+        await Assert.That(result.Model).IsNotNull();
+        await Assert.That(result.Model!.Id.GetString()).IsEqualTo("claude-opus-5.5");
+        await Assert.That(result.Steps.Count).IsEqualTo(1);
+        await Assert.That(result.Steps[0].TagText).IsEqualTo("MODEL_RESOLVE");
+        await Assert.That(result.Steps[0].From).IsEqualTo("claude-opus-4-1-20250805");
+        await Assert.That(result.Steps[0].To).IsEqualTo("claude-opus-5.5");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 

@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "eea4dbc5fa0b0a42d033c4f9a09fbd73791ce2f9",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/CompactModelRoutingTests/*\" --report-trx --report-trx-filename r09.red.trx --results-directory docs/evidence/0011a-model-routing-policy/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs",
+    "line": 172,
+    "old": "            messagesFacts: null);",
+    "new": "            messagesFacts: new MessagesRoutingFacts(true, false, false, false, false));"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/MessagesCountTokens/MessagesCountTokensHandler.cs",
+    "line": 172
+  }
+}

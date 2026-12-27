@@ -146,12 +146,12 @@ public sealed class ConfigCommandTests
     public async Task PendingKeysPrintOneWarningNamingAllOfThem(CancellationToken ct)
     {
         (int exitCode, _, string error) = await RunAsync(
-            """{"modelRewrites":[],"upstreamQueueConcurrency":1,"responsesApiAutoCompactInput":true}""",
+            """{"responsesApiAutoCompactInput":true,"upstreamQueueConcurrency":1}""",
             ["start"], ct);
 
         await Assert.That(exitCode).IsEqualTo(2);
         await Assert.That(error).Contains(
-            "config.json keys not applied yet: responsesApiAutoCompactInput (0011), modelRewrites (0011)");
+            "config.json keys not applied yet: responsesApiAutoCompactInput (0011b)");
         await Assert.That(error.Contains("upstreamQueueConcurrency (0012)", StringComparison.Ordinal)).IsFalse();
     }
 

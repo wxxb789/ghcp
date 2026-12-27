@@ -1,0 +1,73 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "pinned": [
+    {
+      "path": "src/transform/model-rewrite.ts",
+      "sha256": "ffc2cfba3b40a1782ba933ceb15859764becc7be0c352f7c0f346ddca1994126"
+    },
+    {
+      "path": "src/transform/request-model-policy.ts",
+      "sha256": "96b9eac5605a55a6718d5d56ad4836c379851ff0cab332189b51621f2a2d5cd8"
+    },
+    {
+      "path": "src/transform/resolve-model.ts",
+      "sha256": "5ad785cea024f9d82eaf25093426ab0394c5a6567c3451147786becffb05622a"
+    },
+    {
+      "path": "src/transform/constants.ts",
+      "sha256": "ef34876a59b29c8cff4ea5c6e5dae8a9a2d3ac4a59bc9b9a19c050c6dafb178c"
+    },
+    {
+      "path": "src/lib/model-resolver.ts",
+      "sha256": "d84a32023e1cfdc4a0a5747a02eb1a377c845f1e6db8bceeb3fba6c016d2c30a"
+    }
+  ],
+  "glob": {
+    "anchored": true,
+    "starReplacement": true,
+    "metacharactersLiteral": true,
+    "noStarExact": true
+  },
+  "compactPrefix": "You are a helpful AI assistant tasked with summarizing conversations",
+  "contextBetaRegex": "^context-\\d+[km]-",
+  "compactChecks": [
+    "endpoints",
+    "tools",
+    "thinking",
+    "vision"
+  ],
+  "routeOrder": [
+    "rewrite",
+    "compact",
+    "lookup"
+  ],
+  "modelTransformTags": [
+    "AUTO_CORRECT",
+    "CONFIG_REWRITE",
+    "COMPACT",
+    "MODEL_RESOLVE",
+    "OVERLOAD_FALLBACK"
+  ],
+  "fallbackEnvVars": {
+    "claudeOpus": "MODEL_FALLBACK_CLAUDE_OPUS",
+    "claudeSonnet": "MODEL_FALLBACK_CLAUDE_SONNET",
+    "claudeHaiku": "MODEL_FALLBACK_CLAUDE_HAIKU"
+  },
+  "fallbackDefaults": {
+    "claudeOpus": "claude-opus-5.5",
+    "claudeSonnet": "claude-sonnet-5.5",
+    "claudeHaiku": "claude-haiku-5.5"
+  },
+  "legacyFallbacks": {
+    "claudeSonnet": "claude-sonnet-5",
+    "claudeHaiku": "claude-haiku-4.5"
+  },
+  "fallbackPrecedence": [
+    "env",
+    "file",
+    "default"
+  ],
+  "legacyRule": "current default replaced by legacy only when the current id is absent and the legacy id is present"
+}

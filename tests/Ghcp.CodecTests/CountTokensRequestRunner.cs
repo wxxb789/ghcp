@@ -9,6 +9,7 @@ using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.MessagesCountTokens;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
+using Ghcp.Features.ModelRoutingPolicy;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.ProxyErrors;
@@ -29,7 +30,7 @@ internal static class CountTokensRequestRunner
         CancellationToken ct)
     {
         (ModelResolver resolver, AccountRuntimeAccessor accessor) = await ResolverAsync(meta, ct);
-        var handler = new MessagesCountTokensHandler(resolver, accessor);
+        var handler = new MessagesCountTokensHandler(resolver, accessor, ModelRoutingOptions.Empty);
         var context = new DefaultHttpContext();
         context.Request.Method = "POST";
         context.Request.Path = "/v1/messages/count_tokens";

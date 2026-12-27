@@ -1,0 +1,72 @@
+[
+  {
+    "id": "r01",
+    "area": "Model routing policy",
+    "entry": "catalog.FindByNormalizedId(rule.To) ?? rule.To -> rule.To",
+    "proof": "Ghcp.CodecTests.ModelRewritePolicyTests.RuleTargetIsDashDotNormalized",
+    "result": "caught"
+  },
+  {
+    "id": "r02",
+    "area": "Model routing policy",
+    "entry": "break; -> continue; in the rule loop",
+    "proof": "Ghcp.CodecTests.ModelRewritePolicyTests.FirstMatchingRuleWins",
+    "result": "caught"
+  },
+  {
+    "id": "r03",
+    "area": "Model routing policy",
+    "entry": "pattern.IndexOf('*') -> -1 (treat * literally)",
+    "proof": "Ghcp.CodecTests.ModelRewritePolicyTests.GlobStarMatchesSuffixAndPrefix",
+    "result": "caught"
+  },
+  {
+    "id": "r04",
+    "area": "Model routing policy",
+    "entry": "if (ClaudeFamilyTable.TryResolve(...)) -> if (scope == ModelResolutionScope.Messages && ClaudeFamilyTable.TryResolve(...))",
+    "proof": "Ghcp.CodecTests.ClaudeFamilyResolutionTests.ChatScopeMapsFamily",
+    "result": "caught"
+  },
+  {
+    "id": "r05",
+    "area": "Model routing policy",
+    "entry": "add scope != ModelResolutionScope.Responses && to the family branch",
+    "proof": "Ghcp.CodecTests.ModelFamilyFallbackScopeTests.ResponsesScopeMapsFamily",
+    "result": "caught"
+  },
+  {
+    "id": "r06",
+    "area": "Model routing policy",
+    "entry": "text.StartsWith(CompactSystemPromptPrefix, StringComparison.Ordinal) -> text.Contains(CompactSystemPromptPrefix, StringComparison.Ordinal)",
+    "proof": "Ghcp.CodecTests.CompactModelRoutingTests.SystemPrefixMidTextDoesNotRoute",
+    "result": "caught"
+  },
+  {
+    "id": "r07",
+    "area": "Model routing policy",
+    "entry": "final return true; in the context-token check -> return false;",
+    "proof": "Ghcp.CodecTests.CompactModelRoutingTests.ContextBetaSkipsCompact",
+    "result": "caught"
+  },
+  {
+    "id": "r08",
+    "area": "Model routing policy",
+    "entry": "if (!ModelCatalog.SupportsEndpoint(small, endpoint)) -> if (endpoint.Length == 0)",
+    "proof": "Ghcp.CodecTests.CompactModelRoutingTests.SmallEndpointSubsetRejected",
+    "result": "caught"
+  },
+  {
+    "id": "r09",
+    "area": "Model routing policy",
+    "entry": "in the ModelRoutingResolver.Resolve(...) call: messagesFacts: null -> messagesFacts: new MessagesRoutingFacts(true, false, false, false, false)",
+    "proof": "Ghcp.CodecTests.CompactModelRoutingTests.NonMessagesScopesAndCountTokensNeverCompact",
+    "result": "caught"
+  },
+  {
+    "id": "r10",
+    "area": "Model routing policy",
+    "entry": "ModelTraceTag.Compact -> ModelTraceTag.AutoCorrect in the compact trace step",
+    "proof": "Ghcp.CodecTests.ModelRoutingTraceTests.CompactTraceComesAfterRewrite",
+    "result": "caught"
+  }
+]
