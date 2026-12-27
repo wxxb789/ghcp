@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="887fd920-4474-4760-b3ac-78a19d63e271" name="lhan@CPC-lhan-AWGGLB 2026-12-27 03:16:46.2487623" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T03:16:45.3598453Z" queuing="2026-12-27T03:16:45.3598453Z" start="2026-12-27T03:16:45.3598453Z" finish="2026-12-27T03:16:46.2493771Z" />
+  <TestSettings name="default" id="e133f132-9528-4bcd-86d9-dc718d27e9bb">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_03_16_46.2487623" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="bcc8840a-cc2b-4164-9bcc-12e33da8fdfd" testId="53a31991-7d08-c7fe-074b-333a638bbb3e" testName="RewriteRecordsConfigRewrite" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1306490" startTime="2026-12-27T03:16:45.6607517+00:00" endTime="2026-12-27T03:16:45.7914007+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bcc8840a-cc2b-4164-9bcc-12e33da8fdfd" />
+    <UnitTestResult executionId="a4875a96-ade4-43c6-9c6a-5ae5b0171d9d" testId="9b42b84d-811e-d47c-20ea-8b1cd6caf4f8" testName="ExactModelHasNoSteps" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1307275" startTime="2026-12-27T03:16:45.6605872+00:00" endTime="2026-12-27T03:16:45.7913147+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a4875a96-ade4-43c6-9c6a-5ae5b0171d9d" />
+    <UnitTestResult executionId="b90c51bb-8fda-479a-b788-14b8baf7ce63" testId="00699fdf-f8dd-9388-7c9f-05ad9956fdee" testName="DashDotRecordsAutoCorrect" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1306853" startTime="2026-12-27T03:16:45.6607190+00:00" endTime="2026-12-27T03:16:45.7914043+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b90c51bb-8fda-479a-b788-14b8baf7ce63" />
+    <UnitTestResult executionId="d06953dc-a66b-436c-bcec-a87e58b89103" testId="1e74622e-a89c-0912-3900-41c5e2169368" testName="FamilyRecordsModelResolveOnChatAndResponses" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1306119" startTime="2026-12-27T03:16:45.6607507+00:00" endTime="2026-12-27T03:16:45.7913626+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d06953dc-a66b-436c-bcec-a87e58b89103" />
+    <UnitTestResult executionId="b7677cba-9d8f-4288-94d5-bc8b16dacc76" testId="35ea8049-fa3a-141a-37e9-1acda9c0e1f3" testName="TagTextMappingAndStepOrder" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1307193" startTime="2026-12-27T03:16:45.6605636+00:00" endTime="2026-12-27T03:16:45.7912829+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b7677cba-9d8f-4288-94d5-bc8b16dacc76" />
+    <UnitTestResult executionId="352d737c-847c-4dbb-aa56-50fa8f5ecd31" testId="8cbe6c19-4dd7-301a-feb1-a3652e9431a2" testName="CompactTraceComesAfterRewrite" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1525006" startTime="2026-12-27T03:16:45.6606512+00:00" endTime="2026-12-27T03:16:45.8131518+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="352d737c-847c-4dbb-aa56-50fa8f5ecd31">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to Compact
+but received AutoCorrect
+
+at Assert.That(result.Steps[1].Tag).IsEqualTo(ModelTraceTag.Compact)</Message>
+          <StackTrace>   at Ghcp.CodecTests.ModelRoutingTraceTests.CompactTraceComesAfterRewrite(CancellationToken ct) in Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\ModelRoutingTraceTests.cs:line 157
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="RewriteRecordsConfigRewrite" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="53a31991-7d08-c7fe-074b-333a638bbb3e">
+      <Execution id="bcc8840a-cc2b-4164-9bcc-12e33da8fdfd" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelRoutingTraceTests" name="RewriteRecordsConfigRewrite" />
+    </UnitTest>
+    <UnitTest name="ExactModelHasNoSteps" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9b42b84d-811e-d47c-20ea-8b1cd6caf4f8">
+      <Execution id="a4875a96-ade4-43c6-9c6a-5ae5b0171d9d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelRoutingTraceTests" name="ExactModelHasNoSteps" />
+    </UnitTest>
+    <UnitTest name="DashDotRecordsAutoCorrect" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="00699fdf-f8dd-9388-7c9f-05ad9956fdee">
+      <Execution id="b90c51bb-8fda-479a-b788-14b8baf7ce63" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelRoutingTraceTests" name="DashDotRecordsAutoCorrect" />
+    </UnitTest>
+    <UnitTest name="FamilyRecordsModelResolveOnChatAndResponses" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1e74622e-a89c-0912-3900-41c5e2169368">
+      <Execution id="d06953dc-a66b-436c-bcec-a87e58b89103" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelRoutingTraceTests" name="FamilyRecordsModelResolveOnChatAndResponses" />
+    </UnitTest>
+    <UnitTest name="TagTextMappingAndStepOrder" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="35ea8049-fa3a-141a-37e9-1acda9c0e1f3">
+      <Execution id="b7677cba-9d8f-4288-94d5-bc8b16dacc76" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelRoutingTraceTests" name="TagTextMappingAndStepOrder" />
+    </UnitTest>
+    <UnitTest name="CompactTraceComesAfterRewrite" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8cbe6c19-4dd7-301a-feb1-a3652e9431a2">
+      <Execution id="352d737c-847c-4dbb-aa56-50fa8f5ecd31" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelRoutingTraceTests" name="CompactTraceComesAfterRewrite" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="53a31991-7d08-c7fe-074b-333a638bbb3e" executionId="bcc8840a-cc2b-4164-9bcc-12e33da8fdfd" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9b42b84d-811e-d47c-20ea-8b1cd6caf4f8" executionId="a4875a96-ade4-43c6-9c6a-5ae5b0171d9d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="00699fdf-f8dd-9388-7c9f-05ad9956fdee" executionId="b90c51bb-8fda-479a-b788-14b8baf7ce63" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1e74622e-a89c-0912-3900-41c5e2169368" executionId="d06953dc-a66b-436c-bcec-a87e58b89103" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="35ea8049-fa3a-141a-37e9-1acda9c0e1f3" executionId="b7677cba-9d8f-4288-94d5-bc8b16dacc76" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8cbe6c19-4dd7-301a-feb1-a3652e9431a2" executionId="352d737c-847c-4dbb-aa56-50fa8f5ecd31" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="6" executed="6" passed="5" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T03:16:46.261691">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>
