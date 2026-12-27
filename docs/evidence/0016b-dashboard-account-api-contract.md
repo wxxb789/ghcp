@@ -5,7 +5,7 @@ Goal: `goals/0016b-dashboard-account-api-contract.md`.
 ## Done when
 
 - Codec 58 + Host 27 = 85 targeted cases pass and the `count-thresholds.json` rows match the
-  contract R-COUNTS table (8 rows).
+  contract R-COUNTS table (9 rows).
 - Base-red on `888983b1` (the 0016a merge base; zero tests in every new class, exit 8),
   14 mutation proofs (`a01`-`s02`), probes regenerate byte-identically, and the two
   `SmokeDashboardAccounts.fs` checks pass on the published binary.
@@ -65,7 +65,8 @@ On base `888983b1` (the 0016a merge commit), every new class filter ran with `--
 
 | Class | Project | Passed | Threshold |
 |---|---|---|---|
-| `DashboardAccountMutationTests` | `Ghcp.CodecTests` | 37 | 37 |
+| `DashboardAccountMutationTests` | `Ghcp.CodecTests` | 32 | 32 |
+| `DashboardAccountReviewTests` | `Ghcp.CodecTests` | 5 | 5 |
 | `GitHubTokenStoreMutationTests` | `Ghcp.CodecTests` | 8 | 8 |
 | `DashboardAccountSessionTests` | `Ghcp.CodecTests` | 10 | 10 |
 | `DashboardAccountThresholdsTests` | `Ghcp.CodecTests` | 1 | 1 |
@@ -74,7 +75,7 @@ On base `888983b1` (the 0016a merge commit), every new class filter ran with `--
 | `DashboardAccountApiTests` | `Ghcp.HostTests` | 18 | 18 |
 | `DashboardAccountStartTests` | `Ghcp.HostTests` | 9 | 9 |
 
-Targeted head runs: Codec 37 + 8 + 10 + 1 + 1 + 1 = 58, Host 18 + 9 = 27 (85 total).
+Targeted head runs: Codec 32 + 5 + 8 + 10 + 1 + 1 + 1 = 58, Host 18 + 9 = 27 (85 total).
 `dotnet fsi build.fsx smoke --json artifacts/0016b/smoke.json` exits 0 with `ok: true`, 63 checks,
 both `Goal 0016b account API mutations` and `Goal 0016b dashboard device-auth session` pass.
 `probes/count-thresholds.oracle.json`, `probes/mutation-plan.json`,

@@ -68,6 +68,7 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(DashboardMonitorMutationPlanTests), violations);
         Inspect(typeof(DashboardMonitorProvenanceTests), violations);
         Inspect(typeof(DashboardAccountMutationTests), violations);
+        Inspect(typeof(DashboardAccountReviewTests), violations);
         Inspect(typeof(GitHubTokenStoreMutationTests), violations);
         Inspect(typeof(DashboardAccountSessionTests), violations);
         Inspect(typeof(DashboardAccountThresholdsTests), violations);

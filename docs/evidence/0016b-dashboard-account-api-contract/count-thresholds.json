@@ -2,7 +2,12 @@
   {
     "class": "DashboardAccountMutationTests",
     "project": "Ghcp.CodecTests",
-    "threshold": 37
+    "threshold": 32
+  },
+  {
+    "class": "DashboardAccountReviewTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 5
   },
   {
     "class": "GitHubTokenStoreMutationTests",

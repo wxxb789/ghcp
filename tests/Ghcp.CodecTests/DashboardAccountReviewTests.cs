@@ -7,8 +7,28 @@ using static Ghcp.CodecTests.DashboardAccountFixture;
 
 namespace Ghcp.CodecTests;
 
-public sealed partial class DashboardAccountMutationTests
+[Timeout(10_000)]
+public sealed class DashboardAccountReviewTests
 {
+    private const string TwoHostnames =
+        """{"keep":1,"accountRouting":{"baseHostname":"localhost","defaultAccount":"a","hostnames":{"a.localhost":"a","b.localhost":"b"}}}""";
+
+    private const string TwoAccounts = """{"version":1,"activeAccount":"a","accounts":{"a":{"githubToken":"Z2h1X0ZBS0VFX2E="},"b":{"githubToken":"Z2h1X0ZBS0VFX2I="}}}""";
+
+    private static AccountRegistryAddRequest AddRequest() => new("c", "c.localhost", null, "ghu_NEW_TOKEN");
+
+    private static (DashboardAccountFixture Fixture, AccountRuntime Runtime) AddFixture()
+    {
+        CompiledAccountRouting routing = Routing("a", ("a", "a.localhost"), ("b", "b.localhost"));
+        var fixture = new DashboardAccountFixture(
+            routing,
+            routingEnabled: true,
+            [Runtime("a"), Runtime("b")],
+            TwoAccounts,
+            TwoHostnames);
+        return (fixture, Runtime("c"));
+    }
+
     [Test]
     public async Task StartupRuntimeBearersDisposeOnlyAfterRemoveCommitAndOnStop(CancellationToken ct)
     {

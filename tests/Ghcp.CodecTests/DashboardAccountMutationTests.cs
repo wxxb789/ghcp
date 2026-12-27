@@ -8,7 +8,7 @@ using static Ghcp.CodecTests.DashboardAccountFixture;
 namespace Ghcp.CodecTests;
 
 [Timeout(10_000)]
-public sealed partial class DashboardAccountMutationTests
+public sealed class DashboardAccountMutationTests
 {
     private const string TwoHostnames =
         """{"keep":1,"accountRouting":{"baseHostname":"localhost","defaultAccount":"a","hostnames":{"a.localhost":"a","b.localhost":"b"}}}""";
