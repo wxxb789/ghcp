@@ -101,6 +101,7 @@ public static class HostFixture
         bool manual = false,
         int? idleTimeoutSeconds = 120,
         bool responsesChatCompletionsFallback = false,
+        bool crossWireReach = true,
         bool verbose = false,
         TextWriter? consoleOut = null,
         TextWriter? consoleError = null) =>
@@ -128,6 +129,7 @@ public static class HostFixture
             Manual = manual,
             IdleTimeoutSeconds = idleTimeoutSeconds,
             ResponsesChatCompletionsFallback = responsesChatCompletionsFallback,
+            CrossWireReach = crossWireReach,
             Verbose = verbose,
             ConsoleOut = consoleOut,
             ConsoleError = consoleError,
@@ -202,6 +204,7 @@ public static class HostFixture
         bool manual = false,
         int? idleTimeoutSeconds = 120,
         bool responsesChatCompletionsFallback = false,
+        bool crossWireReach = true,
         bool verbose = false,
         TextWriter? consoleOut = null,
         TextWriter? consoleError = null,
@@ -239,7 +242,7 @@ public static class HostFixture
                     timeProvider, jitter, upstreamQueueConcurrency, upstreamQueueMaxRetries,
                     upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
                     upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds,
-                    responsesChatCompletionsFallback, verbose, consoleOut, consoleError),
+                    responsesChatCompletionsFallback, crossWireReach, verbose, consoleOut, consoleError),
                 builder =>
                 {
                     builder.WebHost.UseTestServer();

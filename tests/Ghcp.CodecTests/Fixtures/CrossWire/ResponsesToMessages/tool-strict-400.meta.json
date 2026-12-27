@@ -1,0 +1,32 @@
+{
+  "row": "tool-strict-400",
+  "model": "messages-target",
+  "catalog": [
+    {
+      "id": "messages-target",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "limits": {
+          "max_output_tokens": 32000
+        }
+      }
+    }
+  ],
+  "headers": {
+    "content-type": "application/json"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "row": "usage-mapping",
+  "includeUsage": false,
+  "expectedStatus": 200
+}

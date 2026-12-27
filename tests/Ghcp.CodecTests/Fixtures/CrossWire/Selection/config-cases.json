@@ -1,0 +1,150 @@
+{
+  "catalog": [
+    {
+      "id": "responses-only",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {},
+        "limits": {}
+      }
+    },
+    {
+      "id": "messages-only",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {},
+        "limits": {}
+      }
+    },
+    {
+      "id": "chat-messages",
+      "supported_endpoints": [
+        "/chat/completions",
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {},
+        "limits": {}
+      }
+    },
+    {
+      "id": "responses-messages",
+      "supported_endpoints": [
+        "/responses",
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {},
+        "limits": {}
+      }
+    }
+  ],
+  "cases": {
+    "DefaultsCrossWireOn": {
+      "config": {},
+      "checks": [
+        {
+          "client": "Chat",
+          "model": "responses-only",
+          "expected": {
+            "wire": "CopilotResponses",
+            "tier": "Translated"
+          }
+        },
+        {
+          "client": "Chat",
+          "model": "messages-only",
+          "expected": {
+            "wire": "CopilotMessages",
+            "tier": "Translated"
+          }
+        },
+        {
+          "client": "Responses",
+          "model": "messages-only",
+          "expected": {
+            "wire": "CopilotMessages",
+            "tier": "Translated"
+          }
+        }
+      ]
+    },
+    "CrossWireOffChatResponses": {
+      "config": {
+        "crossWireReach": false
+      },
+      "checks": [
+        {
+          "client": "Chat",
+          "model": "responses-only",
+          "expected": {
+            "wire": "CopilotChat",
+            "tier": "PassthroughPatched"
+          }
+        }
+      ]
+    },
+    "CrossWireOffChatMessages": {
+      "config": {
+        "crossWireReach": false
+      },
+      "checks": [
+        {
+          "client": "Chat",
+          "model": "messages-only",
+          "expected": {
+            "wire": "CopilotChat",
+            "tier": "PassthroughPatched"
+          }
+        }
+      ]
+    },
+    "CrossWireOffResponsesMessages": {
+      "config": {
+        "crossWireReach": false
+      },
+      "checks": [
+        {
+          "client": "Responses",
+          "model": "messages-only",
+          "expected": {
+            "status": 400,
+            "param": "model",
+            "message": "The selected model does not support the responses endpoint."
+          }
+        }
+      ]
+    },
+    "FallbackPrecedenceChatMessagesModel": {
+      "config": {},
+      "checks": [
+        {
+          "client": "Responses",
+          "model": "chat-messages",
+          "options": {
+            "responsesChatCompletionsFallback": true
+          },
+          "expected": {
+            "wire": "CopilotChat",
+            "tier": "Translated"
+          }
+        },
+        {
+          "client": "Responses",
+          "model": "chat-messages",
+          "options": {
+            "responsesChatCompletionsFallback": false
+          },
+          "expected": {
+            "wire": "CopilotMessages",
+            "tier": "Translated"
+          }
+        }
+      ]
+    }
+  }
+}

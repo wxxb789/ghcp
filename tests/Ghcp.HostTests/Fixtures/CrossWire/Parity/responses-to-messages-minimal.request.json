@@ -1,0 +1,11 @@
+{
+  "model": "claude-sonnet-4.5",
+  "store": false,
+  "input": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "max_output_tokens": 128
+}

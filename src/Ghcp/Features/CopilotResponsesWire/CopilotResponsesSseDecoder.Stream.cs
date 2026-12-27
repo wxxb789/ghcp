@@ -17,15 +17,15 @@ public sealed partial class CopilotResponsesSseDecoder
         Func<CancellationToken, ValueTask<FlushResult>> flush,
         CancellationToken cancellationToken,
         Func<ValueTask<FlushResult>>? flushFinal = null,
+        ClientProtocol client = ClientProtocol.AnthropicMessages,
         Action<PatchTerminal>? observeTerminal = null)
     {
-        var decoder = new CopilotResponsesSseDecoder();
+        var decoder = new CopilotResponsesSseDecoder(client);
         bool Return(bool value)
         {
             observeTerminal?.Invoke(decoder.Terminal);
             return value;
         }
-
         Stream upstream;
         try
         {

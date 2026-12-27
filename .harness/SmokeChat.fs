@@ -264,6 +264,181 @@ module SmokeChat =
             retrieveOk
             (sprintf "status %d, body %s" retrieveStatus (SmokeSupport.truncate retrieveBody))
 
+    let private chatSseSummary (body: byte[]) : bool * string =
+        try
+            use stream = new MemoryStream(body, writable = false)
+            let events = SseParser.Create(stream).Enumerate() |> Seq.toArray
+            let hasDone = events |> Array.exists (fun item -> item.Data = "[DONE]")
+            let text =
+                events
+                |> Array.choose (fun item ->
+                    try
+                        use document = JsonDocument.Parse item.Data
+                        match document.RootElement.TryGetProperty("choices") with
+                        | true, choices when choices.ValueKind = JsonValueKind.Array ->
+                            let mutable chunk = ""
+                            for choice in choices.EnumerateArray() do
+                                match choice.TryGetProperty("delta") with
+                                | true, delta ->
+                                    match delta.TryGetProperty("content") with
+                                    | true, content when content.ValueKind = JsonValueKind.String ->
+                                        chunk <- chunk + content.GetString()
+                                    | _ -> ()
+                                | _ -> ()
+                            if chunk.Length > 0 then Some chunk else None
+                        | _ -> None
+                    with _ -> None)
+                |> String.concat ""
+            hasDone, text
+        with _ -> false, ""
+
+    let runCrossWireCases
+        (root: string)
+        (client: HttpClient)
+        (ghcpPort: int)
+        (captureDirectory: string)
+        (addResult: string -> bool -> string -> unit)
+        : unit =
+        let baseUrl = sprintf "http://127.0.0.1:%d" ghcpPort
+
+        let chatResponsesStatus, chatResponsesBody, chatResponsesType =
+            postBytes
+                client
+                (baseUrl + "/chat/completions")
+                (Encoding.UTF8.GetBytes """{"model":"mock-responses-only","messages":[{"role":"user","content":"hello"}],"stream":true}""")
+
+        let chatResponsesDone, chatResponsesText = chatSseSummary chatResponsesBody
+        let chatResponsesCapture =
+            match readCapturedByPath "/responses" captureDirectory with
+            | None -> false, "no captured /responses request"
+            | Some(body, headers, _) ->
+                try
+                    use actual = JsonDocument.Parse body
+                    let rootElement = actual.RootElement
+                    let input = rootElement.GetProperty("input")
+                    let shaped =
+                        rootElement.GetProperty("model").GetString() = "mock-responses-only"
+                        && rootElement.GetProperty("store").GetBoolean() = false
+                        && rootElement.GetProperty("stream").GetBoolean()
+                        && input.GetArrayLength() = 1
+                        && Map.tryFind "x-initiator" headers = Some "user"
+                    shaped,
+                    sprintf
+                        "model %s, store %b, input %d, x-initiator %A"
+                        (rootElement.GetProperty("model").GetString())
+                        (rootElement.GetProperty("store").GetBoolean())
+                        (input.GetArrayLength())
+                        (Map.tryFind "x-initiator" headers)
+                with ex -> false, ex.Message
+        addResult
+            "cross-wire-chat-responses"
+            (chatResponsesStatus = 200
+             && chatResponsesType = "text/event-stream"
+             && chatResponsesDone
+             && chatResponsesText = "Calling the tool."
+             && fst chatResponsesCapture)
+            (sprintf
+                "status %d, type %s, done %b, text %s, upstream %b (%s)"
+                chatResponsesStatus
+                chatResponsesType
+                chatResponsesDone
+                chatResponsesText
+                (fst chatResponsesCapture)
+                (snd chatResponsesCapture))
+
+        let chatMessagesStatus, chatMessagesBody, chatMessagesType =
+            postBytes
+                client
+                (baseUrl + "/chat/completions")
+                (Encoding.UTF8.GetBytes """{"model":"claude-sonnet-4.5","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":128,"stream":true}""")
+
+        let chatMessagesDone, chatMessagesText = chatSseSummary chatMessagesBody
+        let chatMessagesCapture =
+            match readCapturedByPath "/v1/messages" captureDirectory with
+            | None -> false, "no captured /v1/messages request"
+            | Some(body, headers, names) ->
+                try
+                    use actual = JsonDocument.Parse body
+                    let rootElement = actual.RootElement
+                    let shaped =
+                        rootElement.GetProperty("model").GetString() = "claude-sonnet-4.5"
+                        && rootElement.GetProperty("max_tokens").GetInt32() = 128
+                        && rootElement.GetProperty("stream").GetBoolean()
+                        && Map.tryFind "x-initiator" headers = Some "agent"
+                        && not (Set.contains "anthropic-version" names)
+                    shaped,
+                    sprintf
+                        "model %s, max_tokens %s, x-initiator %A"
+                        (rootElement.GetProperty("model").GetString())
+                        (rootElement.GetProperty("max_tokens").GetRawText())
+                        (Map.tryFind "x-initiator" headers)
+                with ex -> false, ex.Message
+        addResult
+            "cross-wire-chat-messages"
+            (chatMessagesStatus = 200
+             && chatMessagesType = "text/event-stream"
+             && chatMessagesDone
+             && chatMessagesText.Length > 0
+             && fst chatMessagesCapture)
+            (sprintf
+                "status %d, type %s, done %b, text %s, upstream %b (%s)"
+                chatMessagesStatus
+                chatMessagesType
+                chatMessagesDone
+                chatMessagesText
+                (fst chatMessagesCapture)
+                (snd chatMessagesCapture))
+
+        let responsesMessagesStatus, responsesMessagesBody, responsesMessagesType =
+            postBytes
+                client
+                (baseUrl + "/responses")
+                (Encoding.UTF8.GetBytes """{"model":"claude-sonnet-4.5","store":false,"input":[{"type":"message","role":"user","content":"hello"}],"max_output_tokens":128,"stream":true}""")
+
+        let responsesMessagesEvents =
+            try
+                use stream = new MemoryStream(responsesMessagesBody, writable = false)
+                SseParser.Create(stream).Enumerate()
+                |> Seq.map (fun item -> item.EventType)
+                |> Seq.toArray
+            with _ -> [||]
+        let responsesMessagesCapture =
+            match readCapturedByPath "/v1/messages" captureDirectory with
+            | None -> false, "no captured /v1/messages request"
+            | Some(body, headers, _) ->
+                try
+                    use actual = JsonDocument.Parse body
+                    let rootElement = actual.RootElement
+                    let shaped =
+                        rootElement.GetProperty("model").GetString() = "claude-sonnet-4.5"
+                        && rootElement.GetProperty("max_tokens").GetInt32() = 128
+                        && rootElement.GetProperty("stream").GetBoolean()
+                        && Map.tryFind "x-initiator" headers = Some "agent"
+                    shaped,
+                    sprintf
+                        "model %s, max_tokens %s, x-initiator %A"
+                        (rootElement.GetProperty("model").GetString())
+                        (rootElement.GetProperty("max_tokens").GetRawText())
+                        (Map.tryFind "x-initiator" headers)
+                with ex -> false, ex.Message
+        let responsesMessagesEventsOk =
+            Array.contains "response.created" responsesMessagesEvents
+            && Array.contains "response.completed" responsesMessagesEvents
+        addResult
+            "cross-wire-responses-messages"
+            (responsesMessagesStatus = 200
+             && responsesMessagesType = "text/event-stream"
+             && responsesMessagesEventsOk
+             && fst responsesMessagesCapture)
+            (sprintf
+                "status %d, type %s, events %d (%b), upstream %b (%s)"
+                responsesMessagesStatus
+                responsesMessagesType
+                responsesMessagesEvents.Length
+                responsesMessagesEventsOk
+                (fst responsesMessagesCapture)
+                (snd responsesMessagesCapture))
+
     let runResponsesChatBridgeCase
         (root: string)
         (client: HttpClient)

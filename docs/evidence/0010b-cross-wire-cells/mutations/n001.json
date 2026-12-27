@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "25ca2f19c01bf0809718e904694c55698da5d524",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ThreeByThreeMatrixTests/*\" --report-trx --report-trx-filename n001.red.trx --results-directory docs/evidence/0010b-cross-wire-cells/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/WireSelection/WireSelector.cs",
+    "line": 36,
+    "old": "                if (!profile.SupportsEndpoint(\"/chat/completions\") && profile.SupportsEndpoint(\"/responses\"))",
+    "new": "                if (!profile.SupportsEndpoint(\"/chat/completions\") && false)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/WireSelection/WireSelector.cs",
+    "line": 36
+  }
+}

@@ -30,6 +30,12 @@ parses the goal's test-quality table and this file's mutation table into `mutati
 generated fixture and probe claims are listed in `generate-responses-bridge.manifest.json` and
 `parse-bridge-tables.manifest.json`.
 
+Goal 0010b re-recorded `selection.oracle.json`, `generate-responses-bridge.ts`, its manifest,
+`.out.txt` and `generators.check.json` as a generator delta: the generator now applies the
+ghcp-only `crossWireReach` delta (the six `chat-{messages,responses}` / `responses-messages`
+`{minimal,tool}` cells) after the ghc-proxy reference run, recorded under `deltas` in the manifest.
+No other 0010a fixture or oracle changed.
+
 ## Filtered counts
 
 Committed in `count-thresholds.json`, parsed from the goal's contract table by

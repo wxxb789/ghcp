@@ -1,0 +1,92 @@
+[
+  {
+    "class": "ThreeByThreeMatrixTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 18
+  },
+  {
+    "class": "CrossWireSelectionConfigTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 5
+  },
+  {
+    "class": "ChatToResponsesRequestTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 27
+  },
+  {
+    "class": "ChatToResponsesResponseTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 12
+  },
+  {
+    "class": "ChatToResponsesStreamTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "ChatToMessagesRequestTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 28
+  },
+  {
+    "class": "ChatToMessagesResponseTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 5
+  },
+  {
+    "class": "ChatToMessagesStreamTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 5
+  },
+  {
+    "class": "ResponsesToMessagesRequestTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 21
+  },
+  {
+    "class": "ResponsesToMessagesResponseTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 5
+  },
+  {
+    "class": "ResponsesToMessagesStreamTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 5
+  },
+  {
+    "class": "CrossWireUsageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "CrossWireProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "CrossWireThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CrossWireMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "CrossWireMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 3
+  },
+  {
+    "class": "CrossWireParityTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 11
+  },
+  {
+    "class": "CrossWireReachOffTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 3
+  }
+]

@@ -100,7 +100,7 @@ public static partial class CopilotResponsesRequestEncoder
             }
 
             writer.WriteBoolean("store", false);
-            writer.WriteBoolean("parallel_tool_calls", true);
+            writer.WriteBoolean("parallel_tool_calls", request.ParallelToolCalls ?? true);
             WriteTextFormat(writer, request.OutputFormat);
             WriteReasoning(writer, request, profile, effects);
             writer.WriteEndObject();
@@ -187,6 +187,9 @@ public static partial class CopilotResponsesRequestEncoder
             case ConversationRole.System:
                 WriteSystemTurn(writer, turn, effects, scan);
                 return;
+            case ConversationRole.Developer:
+                WriteSystemTurn(writer, turn, effects, scan, "developer");
+                return;
             case ConversationRole.Assistant:
                 WriteAssistantTurn(writer, turn, effects, scan);
                 return;
@@ -203,13 +206,14 @@ public static partial class CopilotResponsesRequestEncoder
         Utf8JsonWriter writer,
         ConversationTurn turn,
         List<string> effects,
-        InputScan scan)
+        InputScan scan,
+        string role = "system")
     {
         if (turn.ContentIsString)
         {
             if (turn.Parts is [ConversationPart.TextPart { Text.IsEmpty: false } text])
             {
-                WriteStringMessage(writer, "system", null, text.Text, scan);
+                WriteStringMessage(writer, role, null, text.Text, scan);
             }
 
             return;
@@ -233,7 +237,7 @@ public static partial class CopilotResponsesRequestEncoder
             return;
         }
 
-        WriteMessageStart(writer, "system");
+        WriteMessageStart(writer, role);
         writer.WriteStartArray("content");
         foreach (ConversationPart part in turn.Parts)
         {
@@ -257,7 +261,7 @@ public static partial class CopilotResponsesRequestEncoder
 
         writer.WriteEndArray();
         writer.WriteEndObject();
-        scan.NoteMessage("system");
+        scan.NoteMessage(role);
     }
 
     private static bool HasSystemItem(ConversationPart[] parts)

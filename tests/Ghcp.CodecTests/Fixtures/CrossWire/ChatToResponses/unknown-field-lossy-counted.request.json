@@ -1,0 +1,13 @@
+{
+  "model": "mock-responses-only",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "custom_extension": {
+    "x": 1
+  },
+  "user": "plain-user"
+}

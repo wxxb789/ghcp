@@ -1,0 +1,14 @@
+{
+  "clientPath": "/chat/completions",
+  "expectedStatus": 529,
+  "overloadFallback": {
+    "source": "mock-responses-only",
+    "target": "mock-chat-responses"
+  },
+  "script": [
+    {
+      "path": "/responses",
+      "status": 529
+    }
+  ]
+}

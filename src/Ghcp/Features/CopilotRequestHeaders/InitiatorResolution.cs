@@ -1,3 +1,4 @@
+using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsonRewrite;
 
 namespace Ghcp.Features.CopilotRequestHeaders;
@@ -70,6 +71,24 @@ public static class InitiatorResolution
         }
 
         return headers;
+    }
+
+    public static Dictionary<string, string> BuildMessagesHeaders(
+        ConversationClientContext context,
+        string? anthropicBetaHeader)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return BuildMessagesHeaders(
+            new CopilotRequestContext
+            {
+                InteractionType = context.InteractionType,
+                InteractionId = context.InteractionId,
+                AgentTaskId = context.AgentTaskId,
+                ParentAgentTaskId = context.ParentAgentTaskId,
+                ClientSessionId = context.ClientSessionId,
+                ClientMachineId = context.ClientMachineId,
+            },
+            anthropicBetaHeader);
     }
 
     public static Dictionary<string, string> BuildResponsesHeaders(

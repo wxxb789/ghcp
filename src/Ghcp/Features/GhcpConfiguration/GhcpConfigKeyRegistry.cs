@@ -63,6 +63,7 @@ public static class GhcpConfigKeyRegistry
             ChatCompletionsUseMaxCompletionTokens = (IReadOnlyList<string>?)Get("chatCompletionsUseMaxCompletionTokens"),
             ResponsesOfficialEmulator = (bool?)Get("responsesOfficialEmulator"),
             ResponsesChatCompletionsFallback = (bool?)Get("responsesChatCompletionsFallback"),
+            CrossWireReach = (bool?)Get("crossWireReach"),
             AcceptToolReference = (bool?)Get("acceptToolReference"),
             ResponsesOfficialEmulatorTtlSeconds = (int?)Get("responsesOfficialEmulatorTtlSeconds"),
             ModelReasoningEfforts = (IReadOnlyDictionary<string, string>?)Get("modelReasoningEfforts"),
@@ -121,6 +122,7 @@ public static class GhcpConfigKeyRegistry
         new("editorVersionUrl", "0004b", true, value => ConfigJson.Text(value, "editorVersionUrl")),
         new("editorVersionLocalProbe", "0004b", true, value => ConfigJson.Bool(value, "editorVersionLocalProbe")),
         new("extraCaCertsPath", "0004c", true, ParseExtraCaCertsPath),
+        new("crossWireReach", "0010b", true, value => ConfigJson.Bool(value, "crossWireReach")),
     ];
 
     private static string ParseExtraCaCertsPath(JsonElement value)

@@ -1,0 +1,16 @@
+{
+  "model": "messages-target",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "n": 1,
+  "frequency_penalty": 0,
+  "presence_penalty": 0,
+  "logit_bias": {},
+  "logprobs": false,
+  "top_logprobs": 0,
+  "seed": null
+}

@@ -32,6 +32,7 @@ public sealed partial class CopilotResponsesSseDecoder
 
     private readonly Dictionary<int, ToolLane> _lanes = [];
     private static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 1024 };
+    private readonly ClientProtocol _client;
     private readonly HashSet<int> _blocksWithDelta = [];
     private readonly HashSet<string> _summaryPartsWithDelta = [];
     private string? _activeScalarKey;
@@ -41,6 +42,11 @@ public sealed partial class CopilotResponsesSseDecoder
     private bool _terminal;
     private bool _responseFailed;
     private bool _streamEof;
+
+    public CopilotResponsesSseDecoder(ClientProtocol client = ClientProtocol.AnthropicMessages)
+    {
+        _client = client;
+    }
 
     /// <summary>True once a terminal event ended the translation: the driver stops reading frames.</summary>
     public bool IsCompleted => _completed;
@@ -138,6 +144,8 @@ public sealed partial class CopilotResponsesSseDecoder
             "response.output_text.done" => HandleOutputTextDone(frame, emit),
             "response.reasoning_summary_text.delta" => HandleSummaryDelta(frame, emit),
             "response.reasoning_summary_text.done" => HandleSummaryDone(frame, emit),
+            "response.refusal.delta" when _client == ClientProtocol.OpenAiChat => HandleRefusalDelta(frame, emit),
+            "response.refusal.done" when _client == ClientProtocol.OpenAiChat => HandleRefusalDone(frame, emit),
             "response.function_call_arguments.delta" => HandleArgumentsDelta(frame, emit),
             "response.function_call_arguments.done" => HandleArgumentsDone(frame, emit),
             "response.completed" or "response.incomplete" => HandleCompleted(frame, emit),
@@ -184,19 +192,34 @@ public sealed partial class CopilotResponsesSseDecoder
         return false;
     }
 
-    private static bool HandleResponseCreated(ConversationJson frame, Action<ConversationStreamEvent> emit)
+    private bool HandleResponseCreated(ConversationJson frame, Action<ConversationStreamEvent> emit)
     {
         ConversationJson response = Field(frame, "response"u8);
         ConversationText id = CopilotResponsesResponseDecoder.ReadTextField(response, "id"u8) ?? default;
         ConversationText model = CopilotResponsesResponseDecoder.ReadTextField(response, "model"u8) ?? default;
-        var (_, usage) = CopilotResponsesResponseDecoder.MapTerminal(response);
-        var provisional = new ConversationTokenUsage(
-            InputTokens: usage.InputTokens ?? 0,
-            CacheReadInputTokens: usage.CacheReadInputTokens ?? 0)
+        var (_, usage) = CopilotResponsesResponseDecoder.MapTerminal(response, _client);
+        ConversationTokenUsage? provisional;
+        if (_client == ClientProtocol.OpenAiChat)
         {
-            // `message_start` always reports the cache-read field, 0 when the upstream omitted it.
-            CacheReadInputTokensPresent = true,
-        };
+            bool hasUsage = usage.InputTokens is not null
+                || usage.OutputTokens is not null
+                || usage.CacheReadInputTokens is not null
+                || usage.CacheCreationInputTokens is not null
+                || usage.ReasoningTokens is not null
+                || usage.TotalTokens is not null;
+            provisional = hasUsage ? usage : null;
+        }
+        else
+        {
+            provisional = new ConversationTokenUsage(
+                InputTokens: usage.InputTokens ?? 0,
+                CacheReadInputTokens: usage.CacheReadInputTokens ?? 0)
+            {
+                // `message_start` always reports the cache-read field, 0 when the upstream omitted it.
+                CacheReadInputTokensPresent = true,
+            };
+        }
+
         emit(new ConversationStreamEvent.ResponseStartedEvent(id, model, provisional));
         return true;
     }
@@ -229,6 +252,11 @@ public sealed partial class CopilotResponsesSseDecoder
         {
             case "compaction":
                 {
+                    if (_client == ClientProtocol.OpenAiChat)
+                    {
+                        return true;
+                    }
+
                     ConversationText? id = CopilotResponsesResponseDecoder.ReadTextField(item, "id"u8);
                     ConversationText? encrypted = CopilotResponsesResponseDecoder.ReadTextField(item, "encrypted_content"u8);
                     if (id is null || id.Value.IsEmpty || encrypted is null || encrypted.Value.IsEmpty)
@@ -253,6 +281,13 @@ public sealed partial class CopilotResponsesSseDecoder
 
             case "reasoning":
                 {
+                    if (_client == ClientProtocol.OpenAiChat
+                        && !HasSummary(item)
+                        && !string.Equals(_activeScalarKey, ThinkingKey(outputIndex), StringComparison.Ordinal))
+                    {
+                        return true;
+                    }
+
                     int blockIndex = OpenThinkingBlock(outputIndex, emit);
                     if (!HasSummary(item) && !_blocksWithDelta.Contains(blockIndex))
                     {
@@ -364,6 +399,34 @@ public sealed partial class CopilotResponsesSseDecoder
         return true;
     }
 
+    private bool HandleRefusalDelta(ConversationJson frame, Action<ConversationStreamEvent> emit)
+    {
+        if (FieldText(frame, "delta"u8) is not { } delta)
+        {
+            return true;
+        }
+
+        int blockIndex = OpenScalarBlock(RefusalKey(frame), ConversationStreamPartKind.Refusal, emit);
+        emit(new ConversationStreamEvent.RefusalDeltaEvent(blockIndex, delta));
+        _blocksWithDelta.Add(blockIndex);
+        return true;
+    }
+
+    private bool HandleRefusalDone(ConversationJson frame, Action<ConversationStreamEvent> emit)
+    {
+        string key = RefusalKey(frame);
+        int blockIndex = OpenScalarBlock(key, ConversationStreamPartKind.Refusal, emit);
+        ConversationText? text = FieldText(frame, "refusal"u8) ?? FieldText(frame, "text"u8);
+        if (!_blocksWithDelta.Contains(blockIndex) && text is { IsEmpty: false } value)
+        {
+            emit(new ConversationStreamEvent.RefusalDeltaEvent(blockIndex, value));
+            _blocksWithDelta.Add(blockIndex);
+        }
+
+        CloseScalarBlock(key, emit);
+        return true;
+    }
+
     private bool HandleArgumentsDelta(ConversationJson frame, Action<ConversationStreamEvent> emit)
     {
         // The reference returns early on a falsy delta, so an empty delta neither opens the lane
@@ -410,7 +473,7 @@ public sealed partial class CopilotResponsesSseDecoder
         }
 
         CloseAllOpenBlocks(emit);
-        var (stop, usage) = CopilotResponsesResponseDecoder.MapTerminal(Field(frame, "response"u8));
+        var (stop, usage) = CopilotResponsesResponseDecoder.MapTerminal(Field(frame, "response"u8), _client);
         _completed = true;
         _terminal = true;
         CleanTerminal = true;
@@ -435,6 +498,9 @@ public sealed partial class CopilotResponsesSseDecoder
 
     private static string TextKey(ConversationJson frame) =>
         $"text:{Index(frame, "output_index"u8)}:{Index(frame, "content_index"u8)}";
+
+    private static string RefusalKey(ConversationJson frame) =>
+        $"refusal:{Index(frame, "output_index"u8)}:{Index(frame, "content_index"u8)}";
 
     private static string ThinkingKey(int outputIndex) => $"thinking:{outputIndex}";
 

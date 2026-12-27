@@ -103,7 +103,8 @@ public static class GhcpApplication
             options.TrustAnchors);
         builder.Services.AddSingleton(new ResponsesShapingOptions(
             options.UseFunctionApplyPatch,
-            options.ResponsesChatCompletionsFallback));
+            options.ResponsesChatCompletionsFallback,
+            options.CrossWireReach));
         builder.Services.AddSingleton(options.OverloadFallbacks);
         builder.Services.AddSingleton(sp =>
             sp.GetRequiredService<GhcpRuntimeOptions>().ModelFallback ?? ModelFallbackSelection.CreateDefault());

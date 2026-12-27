@@ -1,0 +1,17 @@
+{
+  "model": "messages-target",
+  "messages": [
+    {
+      "role": "system",
+      "content": "sys"
+    },
+    {
+      "role": "developer",
+      "content": "dev"
+    },
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ]
+}

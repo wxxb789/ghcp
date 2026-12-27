@@ -1,0 +1,15 @@
+{
+  "clientPath": "/chat/completions",
+  "expectedStatus": 200,
+  "media": "application/json",
+  "overloadFallback": {
+    "source": "mock-responses-only",
+    "target": "grok-4.5"
+  },
+  "script": [
+    {
+      "path": "/responses",
+      "status": 529
+    }
+  ]
+}

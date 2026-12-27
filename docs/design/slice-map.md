@@ -97,6 +97,7 @@ src/Ghcp/
     OpenAiChatProtocol/  OpenAiResponsesProtocol/  AnthropicMessagesProtocol/
         <Protocol>RequestDecoder <Protocol>ResponseEncoder <Protocol>StreamEncoder <Protocol>ErrorEncoder
         OpenAiChatProtocol: OpenAiChatAdapter OpenAiChatRequestValidator OpenAiChatRequestFacts OpenAiChatValidationResult
+                            OpenAiChatRequestDecoder OpenAiChatResponseEncoder OpenAiChatStreamEncoder (0010b)
         OpenAiChatProtocol: OpenAiErrorEncoder (moved from ChatCompletions in 0006)
         OpenAiResponsesProtocol: OpenAiResponsesAdapter OpenAiResponsesRequestDecoder OpenAiResponsesResponseEncoder
                                  OpenAiResponsesStreamEncoder OpenAiResponsesRequestFacts OpenAiResponsesBridgeContext
@@ -110,6 +111,7 @@ src/Ghcp/
         CopilotChatWire: CopilotChatPatchPlan CopilotChatFrameProjection CopilotChatResponseShaper
                          CopilotChatAdapter CopilotChatRequestEncoder CopilotChatResponseDecoder CopilotChatSseDecoder
         CopilotMessagesWire: CopilotMessagesAdapter CopilotMessagesPatchPlan CopilotMessagesFrameWriter
+                             CopilotMessagesRequestEncoder CopilotMessagesResponseDecoder CopilotMessagesSseDecoder (0010b)
     CopilotDecisionsWire/  CopilotSystemOneWire/
     # --- generative HTTP endpoints (thin: map -> GenerativePipeline) ---
     ChatCompletions/  Messages/  MessagesCountTokens/  Responses/  ResponsesResources/  ResponsesEmulator/
@@ -117,6 +119,7 @@ src/Ghcp/
     GenerativePipeline/                GenerativePipelineRunner PatchOutcome, owns the request lease for all tiers;
                                        0009 also runs the translated Messages -> Responses branch here
                                        0010a also runs the translated Responses -> Chat bridge branch here
+                                       0010b also runs the Chat -> Responses/Messages and Responses -> Messages branches here
                                        OverloadFallbackEligibility OverloadFallbackModelDisclosure
     WireSelection/                     WireSelector WireSelection PassthroughDecision CopilotFidelityTable
                                        SemanticFieldList IgnoredFieldList
@@ -172,6 +175,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `Responses` | `GenerativePipeline` (runner entry point only), `OpenAiChatProtocol` (`OpenAiErrorEncoder`) |
 | `ResponsesResources` | `OpenAiResponsesProtocol`, `CopilotResponsesWire`, `OpenAiChatProtocol` |
 | `OpenAiResponsesProtocol` | `ModelResolution` (request decoder takes `ModelProfile`) |
+| `OpenAiChatProtocol` | `ModelResolution` (translated request decoder takes `ModelProfile` and the catalog default max tokens, 0010b) |
 | `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `UpstreamRecovery`, `RequestActivity` |
 | `UpstreamDispatch` | `UpstreamAdmission`, `UpstreamRecovery` |
 | `UpstreamAdmission` | `UpstreamRecovery` (cooldown scope and local errors) |

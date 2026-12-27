@@ -1,0 +1,26 @@
+{
+  "model": "messages-target",
+  "store": false,
+  "input": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "lookup",
+      "description": "Look up.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string"
+          }
+        }
+      },
+      "namespace": "files"
+    }
+  ]
+}

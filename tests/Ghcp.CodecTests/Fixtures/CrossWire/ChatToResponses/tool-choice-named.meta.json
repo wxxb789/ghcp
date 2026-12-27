@@ -1,0 +1,27 @@
+{
+  "row": "tool-choice-named",
+  "model": "mock-responses-only",
+  "catalog": [
+    {
+      "id": "mock-responses-only",
+      "supported_endpoints": [
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "vision": true,
+          "structured_outputs": true
+        },
+        "limits": {
+          "max_output_tokens": 32000
+        }
+      }
+    }
+  ],
+  "headers": {
+    "content-type": "application/json"
+  }
+}

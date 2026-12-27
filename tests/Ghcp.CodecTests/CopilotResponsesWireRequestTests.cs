@@ -53,7 +53,8 @@ public sealed class CopilotResponsesWireRequestTests
             WireSelection selection = WireSelector.Select(
                 ClientProtocol.OpenAiResponses,
                 facts.GenericFacts,
-                profile);
+                profile,
+                new WireSelectionOptions(ResponsesChatCompletionsFallback: false, DisableCrossWireReach: true));
             ProxyErrorException? rejection = null;
             try
             {
