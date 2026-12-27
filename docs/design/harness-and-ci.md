@@ -1089,9 +1089,9 @@ identity. Their logging reference comes from the runtime selected by FSI, includ
 patches. The F# server handles `scrape-guard`, its baseline and input checks, and F# load-order
 queries. The C# server never runs those checks; the F# server never compiles a Roslyn cell. Both use
 the same reviewed FSI loader, so process isolation refers to the analysis workloads, not which
-assemblies FSI references while compiling the loader. Starting a server role stops every live server
-of the other role, so Roslyn and FCS are never resident together. The F# scan releases each
-project's typed cache after extracting findings and uses.
+assemblies FSI references while compiling the loader. Roslyn compilations and FCS typed trees never
+share a resident process. The F# scan releases each project's typed cache after extracting findings
+and uses.
 
 The gate sends the C# guards together, each with its original scope and evaluated build matrix.
 The server opens one configuration/RID cell, reuses exact-input compilations among guards in

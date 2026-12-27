@@ -271,22 +271,15 @@ module AnalyzerHost =
             startServer root kind sdk assets framework
         | _ -> startServer root kind sdk assets framework
 
-    let private stopOtherKinds kind =
-        for KeyValue(other, servers) in serverPools do
-            if other <> kind then
-                for root in List.ofSeq servers.Keys do stopServer root other
-
     // Plans and replies use fixed files and one pipe. Only preparation outside this lock can overlap.
-    // Roslyn and FCS workloads never share a process or stay resident together.
     let private withServer root kind sdk assets framework run =
         lock serverGate (fun () ->
-            stopOtherKinds kind
             try run (getServer root kind sdk assets framework)
             with _ ->
                 stopServer root kind
                 reraise ())
 
-    let private request (server: Server) (label: string) send =
+    let private requestWith (timeout: TimeSpan) (server: Server) (label: string) send =
         let outPath = Path.Combine(server.Directory, "out.json")
         File.Delete outPath
         use writer = new BinaryWriter(server.Pipe, Encoding.UTF8, true)
@@ -294,7 +287,6 @@ module AnalyzerHost =
         send writer
         writer.Flush()
         let watch = Stopwatch.StartNew()
-        let timeout = TimeSpan.FromMinutes(if label = "csharp-guards" then 15.0 else 5.0)
         let status = Task.Run<int>(fun () -> reader.ReadInt32()).WaitAsync(timeout).GetAwaiter().GetResult()
         let wallMs = watch.ElapsedMilliseconds
         let workingSet, privateBytes = childMemory outPath
@@ -304,6 +296,8 @@ module AnalyzerHost =
               PeakWorkingSetBytes = workingSet
               PeakPrivateBytes = privateBytes }
         outPath, status
+
+    let private request server label send = requestWith (TimeSpan.FromMinutes 5.0) server label send
 
     /// Peak memory of every analyzer child this invocation started, the live one included.
     let memoryReport () : AnalyzerServerMemory list =
@@ -570,10 +564,14 @@ module AnalyzerHost =
                                 for _, plan in plans do plan.WritePlan writer server
                                 writer.WriteEndArray())
                         File.WriteAllText(Path.Combine(server.Directory, "msbuild.json"), json)
-                        let outPath, status = request server "csharp-guards" (fun writer -> writer.Write 6)
+                        let timeout = TimeSpan.FromMinutes(5.0 * float plans.Length)
+                        let outPath, status = requestWith timeout server "csharp-guards" (fun writer -> writer.Write 6)
+                        let failKnown identity failures errors =
+                            plans |> List.fold (fun state (guard, plan) ->
+                                Map.add guard (finishScan root roslynPath sdkVersion plan identity failures) state) errors
                         match readResponse outPath status (if status = 0 then "" else serverOutput server.Child) with
                         | Error failures -> fail plans failures errors
-                        | Ok((_ :: _ as failures), _, _) -> fail plans failures errors
+                        | Ok((_ :: _ as failures), identity, _) -> failKnown identity failures errors
                         | Ok([], _, None) -> fail plans [ hostFinding "C# batch response has no guard results" ] errors
                         | Ok([], identity, Some payload) ->
                             plans |> List.fold (fun state (guard, plan) ->
@@ -581,9 +579,9 @@ module AnalyzerHost =
                                     try
                                         let response = payload.GetProperty(guard: string)
                                         match HostJson.stringProperty "failure" response with
-                                        | Some message -> hostFinding message :: plan.Suppressions
+                                        | Some message -> finishScan root roslynPath sdkVersion plan identity [ hostFinding message ]
                                         | None -> finishScan root roslynPath sdkVersion plan identity (responseFindings response)
-                                    with ex -> hostFinding ex.Message :: plan.Suppressions
+                                    with ex -> finishScan root roslynPath sdkVersion plan identity [ hostFinding ex.Message ]
                                 Map.add guard guardFindings state) errors)
             with ex -> fail plans [ hostFinding ex.Message ] errors
 
