@@ -52,7 +52,7 @@ public sealed partial class GenerativePipelineRunner
             GenerationOutput.TranslatedChatResponses,
             encoded.Body,
             null,
-            new OpenAiChatResponseContext(decoded.Request.Streaming.IncludeUsage));
+            new OpenAiChatResponseContext(decoded.Request.Streaming.IncludeUsage), resolution.Steps);
     }
 
     private static GenerationPlan PrepareTranslatedChatMessages(
@@ -91,6 +91,6 @@ public sealed partial class GenerativePipelineRunner
             GenerationOutput.TranslatedChatMessages,
             encoded.Body,
             null,
-            new OpenAiChatResponseContext(decoded.Request.Streaming.IncludeUsage));
+            new OpenAiChatResponseContext(decoded.Request.Streaming.IncludeUsage), resolution.Steps);
     }
 }

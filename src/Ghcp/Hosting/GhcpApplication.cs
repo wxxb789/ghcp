@@ -8,6 +8,7 @@ using Ghcp.Features.Messages;
 using Ghcp.Features.MessagesCountTokens;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
+using Ghcp.Features.ModelRoutingPolicy;
 using Ghcp.Features.ModelsList;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.Responses;
@@ -95,17 +96,27 @@ public static class GhcpApplication
         builder.Services.AddSingleton(sp => new ModelResolver(
             sp.GetRequiredService<AccountRuntimeAccessor>(),
             sp.GetRequiredService<ModelFallbackSelection>()));
+        builder.Services.AddSingleton(sp =>
+        {
+            GhcpRuntimeOptions runtime = sp.GetRequiredService<GhcpRuntimeOptions>();
+            return new ModelRoutingOptions(
+                runtime.ModelRewrites,
+                runtime.SmallModel,
+                runtime.CompactUseSmallModel);
+        });
         builder.Services.AddSingleton(sp => new GenerativePipelineRunner(
             sp.GetRequiredService<AccountRuntimeAccessor>(),
             sp.GetRequiredService<ModelResolver>(),
             sp.GetService<ILogger<GenerativePipelineRunner>>(),
             sp.GetRequiredService<ResponsesShapingOptions>(),
-            sp.GetRequiredService<OverloadFallbackMap>()));
+            sp.GetRequiredService<OverloadFallbackMap>(),
+            sp.GetRequiredService<ModelRoutingOptions>()));
         builder.Services.AddSingleton<ChatCompletionsHandler>();
         builder.Services.AddSingleton<MessagesHandler>();
         builder.Services.AddSingleton(sp => new MessagesCountTokensHandler(
             sp.GetRequiredService<ModelResolver>(),
-            sp.GetRequiredService<AccountRuntimeAccessor>()));
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<ModelRoutingOptions>()));
         builder.Services.AddSingleton<ResponsesHandler>();
         builder.Services.AddSingleton(sp => new ResponsesResourcesHandler(
             sp.GetRequiredService<AccountRuntimeAccessor>(),

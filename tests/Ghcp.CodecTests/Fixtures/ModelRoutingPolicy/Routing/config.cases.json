@@ -1,0 +1,123 @@
+{
+  "cases": {
+    "defaults": {
+      "config": {},
+      "expected": {
+        "modelRewrites": [],
+        "smallModel": null,
+        "compactUseSmallModel": false,
+        "pending": []
+      }
+    },
+    "blank-small-model": {
+      "config": { "smallModel": "   " },
+      "expected": { "smallModel": null }
+    },
+    "trimmed-small-model": {
+      "config": { "smallModel": "  small-x  " },
+      "expected": { "smallModel": "small-x" }
+    },
+    "rewrites-order": {
+      "config": {
+        "modelRewrites": [
+          { "from": "z-*", "to": "gpt-4.1" },
+          { "from": "a-*", "to": "dot.id" }
+        ]
+      },
+      "expected": {
+        "modelRewrites": [
+          { "from": "z-*", "to": "gpt-4.1" },
+          { "from": "a-*", "to": "dot.id" }
+        ]
+      }
+    },
+    "invalid-rewrites": {
+      "config": { "modelRewrites": "bad" },
+      "expected": {
+        "modelRewrites": [],
+        "warningContains": "modelRewrites"
+      }
+    },
+    "invalid-compact": {
+      "config": { "compactUseSmallModel": "no" },
+      "expected": {
+        "compactUseSmallModel": false,
+        "warningContains": "compactUseSmallModel"
+      }
+    },
+    "invalid-small-surrogate": {
+      "configText": "{\"smallModel\":\"\\uD800\",\"compactUseSmallModel\":true}",
+      "expected": {
+        "smallModel": null,
+        "compactUseSmallModel": true,
+        "warningContains": "smallModel"
+      }
+    },
+    "rewrites-applied": {
+      "config": { "modelRewrites": [] },
+      "expected": {
+        "pending": [],
+        "applied": ["modelRewrites"]
+      }
+    },
+    "all-seven-pending": {
+      "config": {
+        "modelFallback": { "claudeOpus": "o" },
+        "smallModel": "s",
+        "compactUseSmallModel": true,
+        "modelRewrites": [],
+        "responsesApiAutoCompactInput": true,
+        "responsesApiAutoContextManagement": true,
+        "responsesApiContextManagementModels": ["m"],
+        "responsesApiParameterFilters": [{ "models": ["m"], "params": ["temperature"] }],
+        "responsesApiParameterFiltersReplaceDefault": true,
+        "acceptToolReference": true,
+        "modelReasoningEfforts": { "m": "low" }
+      },
+      "expected": {
+        "pending": [
+          "responsesApiAutoCompactInput (0011b)",
+          "responsesApiAutoContextManagement (0011b)",
+          "responsesApiContextManagementModels (0011b)",
+          "responsesApiParameterFilters (0011b)",
+          "responsesApiParameterFiltersReplaceDefault (0011b)",
+          "acceptToolReference (0011b)",
+          "modelReasoningEfforts (0011b)"
+        ],
+        "applied": [
+          "modelFallback",
+          "smallModel",
+          "compactUseSmallModel",
+          "modelRewrites"
+        ]
+      }
+    },
+    "model-fallback-precedence": {
+      "config": {
+        "modelFallback": { "claudeOpus": "file-opus", "claudeSonnet": "file-sonnet" }
+      },
+      "env": {
+        "MODEL_FALLBACK_CLAUDE_OPUS": "env-opus",
+        "MODEL_FALLBACK_CLAUDE_SONNET": ""
+      },
+      "expected": {
+        "claudeOpus": "env-opus",
+        "claudeOpusSource": "Environment",
+        "claudeSonnet": "file-sonnet",
+        "claudeSonnetSource": "ConfigFile",
+        "claudeHaiku": "claude-haiku-5.5",
+        "claudeHaikuSource": "Default"
+      }
+    },
+    "legacy-default-with-catalog": {
+      "config": {},
+      "env": {},
+      "catalog": ["claude-sonnet-5"],
+      "expected": {
+        "claudeOpus": "claude-opus-5.5",
+        "claudeSonnet": "claude-sonnet-5",
+        "claudeHaiku": "claude-haiku-5.5"
+      }
+    }
+  }
+}

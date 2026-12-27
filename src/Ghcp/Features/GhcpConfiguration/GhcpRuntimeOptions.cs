@@ -61,6 +61,12 @@ public sealed class GhcpRuntimeOptions
 
     public ModelFallbackSelection? ModelFallback { get; init; }
 
+    public IReadOnlyList<ModelRewrite> ModelRewrites { get; init; } = Array.Empty<ModelRewrite>();
+
+    public string? SmallModel { get; init; }
+
+    public bool CompactUseSmallModel { get; init; }
+
     public bool UseFunctionApplyPatch { get; init; } = true;
 
     public bool ResponsesChatCompletionsFallback { get; init; }

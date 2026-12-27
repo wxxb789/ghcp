@@ -204,6 +204,10 @@ jobs:
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0013b --thresholds docs/evidence/0013b-account-registry-ghe/count-thresholds.json
+      - name: Capture Goal 0011a filtered test counts
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0011a --thresholds docs/evidence/0011a-model-routing-policy/count-thresholds.json
       - name: Verify CLI zero-match processes
         run: dotnet fsi build.fsx self-test --filter cli.zero-match-filter
       - name: Verify native test runner exit classification

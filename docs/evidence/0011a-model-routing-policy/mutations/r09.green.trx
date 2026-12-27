@@ -1,0 +1,113 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="f0404360-fb26-4adf-b8a2-a48eabc45f26" name="lhan@CPC-lhan-AWGGLB 2026-12-27 03:16:36.6817489" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T03:16:35.3172194Z" queuing="2026-12-27T03:16:35.3172194Z" start="2026-12-27T03:16:35.3172194Z" finish="2026-12-27T03:16:36.6823882Z" />
+  <TestSettings name="default" id="6b3776bb-9b36-44eb-bb72-ab0fe978a04c">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_03_16_36.6817489" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="7c2eeaab-be93-4fbb-9c6d-53f77d1d7d92" testId="b6cac0af-9bb3-0796-1f83-790fea394cae" testName="VisionWithoutSmallVisionRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1626894" startTime="2026-12-27T03:16:35.7221594+00:00" endTime="2026-12-27T03:16:35.8848488+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7c2eeaab-be93-4fbb-9c6d-53f77d1d7d92" />
+    <UnitTestResult executionId="9880939d-bda2-426e-b356-de3ad42b7cfa" testId="56b1433f-6e1d-5a1a-4a37-4ebdf3dd0a6d" testName="NoSmallModelDoesNotRoute" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1626434" startTime="2026-12-27T03:16:35.7221644+00:00" endTime="2026-12-27T03:16:35.8848078+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9880939d-bda2-426e-b356-de3ad42b7cfa" />
+    <UnitTestResult executionId="dc5ccfb1-901e-4238-9c56-5c0ce5cc880b" testId="ec912b15-8366-6887-7efa-c8c520b33a43" testName="ContextBetaSkipsCompact" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1627045" startTime="2026-12-27T03:16:35.7221796+00:00" endTime="2026-12-27T03:16:35.8848841+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dc5ccfb1-901e-4238-9c56-5c0ce5cc880b" />
+    <UnitTestResult executionId="502f038c-9ed5-471c-8f46-15ffd20a2d24" testId="b25e7972-36e6-93f7-aec5-4652a2121692" testName="SmallEndpointSupersetAccepted" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1705348" startTime="2026-12-27T03:16:35.7222271+00:00" endTime="2026-12-27T03:16:35.8927619+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="502f038c-9ed5-471c-8f46-15ffd20a2d24" />
+    <UnitTestResult executionId="42f75c64-3f40-4b28-878b-af81b05fb0a0" testId="c04f796f-0666-95a9-06da-a13a21515ee9" testName="SystemPrefixMidTextDoesNotRoute" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1636243" startTime="2026-12-27T03:16:35.7212819+00:00" endTime="2026-12-27T03:16:35.8849062+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="42f75c64-3f40-4b28-878b-af81b05fb0a0" />
+    <UnitTestResult executionId="26c6143a-f8d3-4178-8c6d-0ce33ace2c7a" testId="9c5acf96-7279-e9d2-9b73-b7e5f7ba73a1" testName="CompactUseSmallModelFalseDoesNotRoute" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1626940" startTime="2026-12-27T03:16:35.7221442+00:00" endTime="2026-12-27T03:16:35.8848382+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="26c6143a-f8d3-4178-8c6d-0ce33ace2c7a" />
+    <UnitTestResult executionId="6a6a4b06-969b-4382-9b2b-1d83515f3645" testId="388e613a-5227-6ce1-c896-f791e2fc32d4" testName="UnrelatedBetaDoesNotSkipCompact" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1704441" startTime="2026-12-27T03:16:35.7222407+00:00" endTime="2026-12-27T03:16:35.8926848+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6a6a4b06-969b-4382-9b2b-1d83515f3645" />
+    <UnitTestResult executionId="aafa85c8-0300-47d3-a9f1-c4192828a8ac" testId="5892a41d-b40a-0c2a-0379-3223849b3703" testName="StringSystemPrefixRoutesToSmall" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1704393" startTime="2026-12-27T03:16:35.7222592+00:00" endTime="2026-12-27T03:16:35.8926985+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="aafa85c8-0300-47d3-a9f1-c4192828a8ac" />
+    <UnitTestResult executionId="6a5d33ed-766c-4c95-a47b-1a40e83da676" testId="025c5290-bd7e-1d23-f9e6-afa3479f0085" testName="SmallEndpointSubsetRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1635959" startTime="2026-12-27T03:16:35.7213280+00:00" endTime="2026-12-27T03:16:35.8849239+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6a5d33ed-766c-4c95-a47b-1a40e83da676" />
+    <UnitTestResult executionId="ad4bac2d-9f7f-434f-af16-a58f8cd510f4" testId="a2ca94ea-9db2-8073-b481-a7e83c557623" testName="ToolsWithoutSmallToolCallsRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1625941" startTime="2026-12-27T03:16:35.7221932+00:00" endTime="2026-12-27T03:16:35.8847873+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ad4bac2d-9f7f-434f-af16-a58f8cd510f4" />
+    <UnitTestResult executionId="099694d6-9d96-4efe-99e9-f85cba4d1e10" testId="0687b971-fa66-37e4-2218-d93adf6f8db6" testName="ContextBeta200kSkipsCompact" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1626208" startTime="2026-12-27T03:16:35.7222401+00:00" endTime="2026-12-27T03:16:35.8848609+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="099694d6-9d96-4efe-99e9-f85cba4d1e10" />
+    <UnitTestResult executionId="220f91c4-52db-4aec-87e9-82d54ac22b05" testId="ac574e43-358d-0284-3307-340026fc0d8e" testName="ArrayTextBlockPrefixRoutesToSmall" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1715087" startTime="2026-12-27T03:16:35.7213118+00:00" endTime="2026-12-27T03:16:35.8928205+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="220f91c4-52db-4aec-87e9-82d54ac22b05" />
+    <UnitTestResult executionId="3a9e9e0a-4517-4f2f-8751-a2e504b4af66" testId="1908d52b-e996-fb2e-4c5a-df3e454ecc7c" testName="ThinkingWithoutSmallAdaptiveThinkingRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1626336" startTime="2026-12-27T03:16:35.7221840+00:00" endTime="2026-12-27T03:16:35.8848176+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3a9e9e0a-4517-4f2f-8751-a2e504b4af66" />
+    <UnitTestResult executionId="93cf7b57-b495-47c5-acae-985d4c07f1b2" testId="8a658bb9-c77a-a025-1f68-6e34d1323135" testName="NonMessagesScopesAndCountTokensNeverCompact" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5497152" startTime="2026-12-27T03:16:35.7222333+00:00" endTime="2026-12-27T03:16:36.2719485+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="93cf7b57-b495-47c5-acae-985d4c07f1b2" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="VisionWithoutSmallVisionRejected" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b6cac0af-9bb3-0796-1f83-790fea394cae">
+      <Execution id="7c2eeaab-be93-4fbb-9c6d-53f77d1d7d92" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="VisionWithoutSmallVisionRejected" />
+    </UnitTest>
+    <UnitTest name="NoSmallModelDoesNotRoute" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="56b1433f-6e1d-5a1a-4a37-4ebdf3dd0a6d">
+      <Execution id="9880939d-bda2-426e-b356-de3ad42b7cfa" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="NoSmallModelDoesNotRoute" />
+    </UnitTest>
+    <UnitTest name="ContextBetaSkipsCompact" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ec912b15-8366-6887-7efa-c8c520b33a43">
+      <Execution id="dc5ccfb1-901e-4238-9c56-5c0ce5cc880b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="ContextBetaSkipsCompact" />
+    </UnitTest>
+    <UnitTest name="SmallEndpointSupersetAccepted" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b25e7972-36e6-93f7-aec5-4652a2121692">
+      <Execution id="502f038c-9ed5-471c-8f46-15ffd20a2d24" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="SmallEndpointSupersetAccepted" />
+    </UnitTest>
+    <UnitTest name="SystemPrefixMidTextDoesNotRoute" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c04f796f-0666-95a9-06da-a13a21515ee9">
+      <Execution id="42f75c64-3f40-4b28-878b-af81b05fb0a0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="SystemPrefixMidTextDoesNotRoute" />
+    </UnitTest>
+    <UnitTest name="CompactUseSmallModelFalseDoesNotRoute" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="9c5acf96-7279-e9d2-9b73-b7e5f7ba73a1">
+      <Execution id="26c6143a-f8d3-4178-8c6d-0ce33ace2c7a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="CompactUseSmallModelFalseDoesNotRoute" />
+    </UnitTest>
+    <UnitTest name="UnrelatedBetaDoesNotSkipCompact" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="388e613a-5227-6ce1-c896-f791e2fc32d4">
+      <Execution id="6a6a4b06-969b-4382-9b2b-1d83515f3645" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="UnrelatedBetaDoesNotSkipCompact" />
+    </UnitTest>
+    <UnitTest name="StringSystemPrefixRoutesToSmall" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5892a41d-b40a-0c2a-0379-3223849b3703">
+      <Execution id="aafa85c8-0300-47d3-a9f1-c4192828a8ac" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="StringSystemPrefixRoutesToSmall" />
+    </UnitTest>
+    <UnitTest name="SmallEndpointSubsetRejected" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="025c5290-bd7e-1d23-f9e6-afa3479f0085">
+      <Execution id="6a5d33ed-766c-4c95-a47b-1a40e83da676" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="SmallEndpointSubsetRejected" />
+    </UnitTest>
+    <UnitTest name="ToolsWithoutSmallToolCallsRejected" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a2ca94ea-9db2-8073-b481-a7e83c557623">
+      <Execution id="ad4bac2d-9f7f-434f-af16-a58f8cd510f4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="ToolsWithoutSmallToolCallsRejected" />
+    </UnitTest>
+    <UnitTest name="ContextBeta200kSkipsCompact" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="0687b971-fa66-37e4-2218-d93adf6f8db6">
+      <Execution id="099694d6-9d96-4efe-99e9-f85cba4d1e10" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="ContextBeta200kSkipsCompact" />
+    </UnitTest>
+    <UnitTest name="ArrayTextBlockPrefixRoutesToSmall" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ac574e43-358d-0284-3307-340026fc0d8e">
+      <Execution id="220f91c4-52db-4aec-87e9-82d54ac22b05" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="ArrayTextBlockPrefixRoutesToSmall" />
+    </UnitTest>
+    <UnitTest name="ThinkingWithoutSmallAdaptiveThinkingRejected" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1908d52b-e996-fb2e-4c5a-df3e454ecc7c">
+      <Execution id="3a9e9e0a-4517-4f2f-8751-a2e504b4af66" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="ThinkingWithoutSmallAdaptiveThinkingRejected" />
+    </UnitTest>
+    <UnitTest name="NonMessagesScopesAndCountTokensNeverCompact" storage="q:\repos\ghcp-wt\g0011a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="8a658bb9-c77a-a025-1f68-6e34d1323135">
+      <Execution id="93cf7b57-b495-47c5-acae-985d4c07f1b2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.CompactModelRoutingTests" name="NonMessagesScopesAndCountTokensNeverCompact" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="b6cac0af-9bb3-0796-1f83-790fea394cae" executionId="7c2eeaab-be93-4fbb-9c6d-53f77d1d7d92" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="56b1433f-6e1d-5a1a-4a37-4ebdf3dd0a6d" executionId="9880939d-bda2-426e-b356-de3ad42b7cfa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ec912b15-8366-6887-7efa-c8c520b33a43" executionId="dc5ccfb1-901e-4238-9c56-5c0ce5cc880b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b25e7972-36e6-93f7-aec5-4652a2121692" executionId="502f038c-9ed5-471c-8f46-15ffd20a2d24" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c04f796f-0666-95a9-06da-a13a21515ee9" executionId="42f75c64-3f40-4b28-878b-af81b05fb0a0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9c5acf96-7279-e9d2-9b73-b7e5f7ba73a1" executionId="26c6143a-f8d3-4178-8c6d-0ce33ace2c7a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="388e613a-5227-6ce1-c896-f791e2fc32d4" executionId="6a6a4b06-969b-4382-9b2b-1d83515f3645" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5892a41d-b40a-0c2a-0379-3223849b3703" executionId="aafa85c8-0300-47d3-a9f1-c4192828a8ac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="025c5290-bd7e-1d23-f9e6-afa3479f0085" executionId="6a5d33ed-766c-4c95-a47b-1a40e83da676" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a2ca94ea-9db2-8073-b481-a7e83c557623" executionId="ad4bac2d-9f7f-434f-af16-a58f8cd510f4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0687b971-fa66-37e4-2218-d93adf6f8db6" executionId="099694d6-9d96-4efe-99e9-f85cba4d1e10" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ac574e43-358d-0284-3307-340026fc0d8e" executionId="220f91c4-52db-4aec-87e9-82d54ac22b05" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1908d52b-e996-fb2e-4c5a-df3e454ecc7c" executionId="3a9e9e0a-4517-4f2f-8751-a2e504b4af66" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8a658bb9-c77a-a025-1f68-6e34d1323135" executionId="93cf7b57-b495-47c5-acae-985d4c07f1b2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="14" executed="14" passed="14" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

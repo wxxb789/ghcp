@@ -13,7 +13,11 @@ public sealed class GhcpConfigFile
 
     public string? SmallModel { get; init; }
 
+    public string? EffectiveSmallModel => string.IsNullOrWhiteSpace(SmallModel) ? null : SmallModel!.Trim();
+
     public bool? CompactUseSmallModel { get; init; }
+
+    public bool EffectiveCompactUseSmallModel => CompactUseSmallModel ?? false;
 
     public bool? UseFunctionApplyPatch { get; init; }
 
@@ -51,6 +55,8 @@ public sealed class GhcpConfigFile
     public IReadOnlyDictionary<string, string>? ModelReasoningEfforts { get; init; }
 
     public IReadOnlyList<ModelRewrite>? ModelRewrites { get; init; }
+
+    public IReadOnlyList<ModelRewrite> EffectiveModelRewrites => ModelRewrites ?? Array.Empty<ModelRewrite>();
 
     public long? UpstreamQueueConcurrency { get; init; }
 

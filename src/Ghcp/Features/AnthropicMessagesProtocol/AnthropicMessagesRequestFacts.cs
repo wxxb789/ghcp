@@ -9,6 +9,9 @@ namespace Ghcp.Features.AnthropicMessagesProtocol;
 /// </summary>
 public sealed class AnthropicMessagesRequestFacts
 {
+    public const string CompactSystemPromptPrefix =
+        "You are a helpful AI assistant tasked with summarizing conversations";
+
     private AnthropicMessagesRequestFacts(
         ReadOnlyMemory<byte> body,
         JsonRewriteNode root,
@@ -122,6 +125,10 @@ public sealed class AnthropicMessagesRequestFacts
     internal bool HasTools { get; private init; }
 
     internal bool FallbackVision { get; private init; }
+
+    public bool CompactSystemPromptStart { get; private init; }
+
+    public bool ThinkingPresent { get; private init; }
 
     public double ThinkingBudgetTokens { get; }
 
@@ -276,8 +283,46 @@ public sealed class AnthropicMessagesRequestFacts
             ThinkingAdaptive = thinkingType == "adaptive",
             HasTools = tools is { Kind: JsonRewriteNodeKind.Array, Elements.Count: > 0 },
             FallbackVision = JsonVisionContent.Contains(messages),
+            CompactSystemPromptStart = IsCompactSystemPromptStart(root.FindProperty("system")),
+            ThinkingPresent = thinking is { Kind: not JsonRewriteNodeKind.Null },
         };
     }
+
+    private static bool IsCompactSystemPromptStart(JsonRewriteNode? system)
+    {
+        if (system is null)
+        {
+            return false;
+        }
+
+        if (system.Kind == JsonRewriteNodeKind.StringValue)
+        {
+            return StartsWithCompactPrefix(system);
+        }
+
+        if (system.Kind != JsonRewriteNodeKind.Array)
+        {
+            return false;
+        }
+
+        foreach (JsonRewriteNode block in system.Elements!)
+        {
+            if (block.Kind == JsonRewriteNodeKind.ObjectValue
+                && block.FindProperty("text") is { } text
+                && StartsWithCompactPrefix(text))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool StartsWithCompactPrefix(JsonRewriteNode node) =>
+        node.Kind == JsonRewriteNodeKind.StringValue
+        && node.TryGetString(out string? text)
+        && text is not null
+        && text.StartsWith(CompactSystemPromptPrefix, StringComparison.Ordinal);
 
     private static void ScanSystem(
         JsonRewriteNode? system,
