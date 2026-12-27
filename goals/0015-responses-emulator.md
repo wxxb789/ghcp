@@ -1,18 +1,15 @@
 # 0015 - Responses official emulator
 
-Status: Provisional (2026-12-27, contract lane; full contract body below; **blocked on the owner decision**:
-the honest size is **13.0 h** (band 12-14.5 h), over the 12 h rule, and no clean <= 12 h split exists (see Size);
-recommendation: waive the 12 h rule for one contract on the 0009/0010a/0010b precedent; do not dispatch until the
-owner records waive vs split).
+Status: Ready (2026-12-27 owner waiver: 13.0 h, band 12-14.5 h; split analysis found no clean <=12 h split; approved under owner decision item 78 and the standing <=24 h no-clean-split rule)
 
 Prerequisite: **0010a merged** (PR #39, `2de43cb9`), **0010b merged** (PR #45, `462beb2c`), **0008 merged**
 (PR #20), **0005 merged** (PR #15), **0012 merged** (PR #22), **0013a/0013b merged** (PR #38/#41). **Verified on
 `origin/main` `462beb2cbc61be596e4b50fa6eb1225ddc7d6138` (2026-12-27)**: every surface this contract consumes is present
 and cited below. The contract branch later merged `origin/main` `29f9579d` (PR #46 0014 contracts, PR #47 0011
-contracts), which touches only other goals/design rows; every cited 0015 anchor is unchanged (`parity-matrix` `:20`/`:90`,
-`canonical-ir` `:127`, `design.md` 0015 row `:193`). 0016a/b/c are Ready but not merged and not prerequisites;
-0011a/0011b/0011c (split from 0011, merged #47) and 0014a/0014b (split from 0014, merged #46) are Ready and not
-prerequisites.
+contracts) and `984df9ab` (PR #50 0011a implementation); design-doc anchors re-verified on the merged branch
+(`parity-matrix` `:20`/`:90`, `canonical-ir` `:127`, `design.md` 0015 row `:194`), while `src/`/`tests/` line anchors
+below remain base `462beb2c` facts. 0016a/b/c are Ready but not merged and not prerequisites; 0011a is Done (PR #50),
+0011b/0011c and 0014a/0014b (merged #47/#46 as Ready contracts) are not prerequisites.
 
 Design: [canonical-ir section 5](../docs/design/canonical-ir.md) (stateful features force `translated`; the Responses
 emulator is the named example at `:553-554`), [parity-matrix](../docs/design/parity-matrix.md) (ROUTES row `:20`, bridge
@@ -102,7 +99,7 @@ mergeable alone.
   already round-tripped by `GhcpConfigResilienceTests.EveryTypedKeyRoundTripsIntoItsProperty` (`:204,208,247,251`). On
   `462beb2c` the pending-key tests (`GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` `:93-102`,
   `GhcpOptionsResolverTests.PendingKeysWarnOnce` `:217-224`, `HostTests/ConfigCommandTests.PendingKeysPrintOneWarningNamingAllOfThem`
-  `:146-156`) expect 0011 keys; if 0011 (PR #47) has merged first and the branch base names an 0015 pending key there,
+  `:146-156`) expect the 0011b key; if 0011b has merged first and the branch base names an 0015 pending key there,
   apply the conditional Section H1 re-pin, otherwise they stay unchanged.
 - **Frozen earlier goals.** 0005/0006/0008/0009/0010a/0010b/0012/0013a/0013b fixtures, oracles, thresholds, mutation logs
   and smoke cases stay untouched: emulator defaults off, so every existing selection/resource/bridge test keeps its
@@ -261,8 +258,8 @@ available for the reference oracle generator). Every probe runs against this com
   bool CrossWireReach = true, bool ResponsesOfficialEmulator = false);` existing 3-arg callers compile unchanged;
   `src/Ghcp/Hosting/GhcpApplication.cs:87-90` passes `options.ResponsesOfficialEmulator`. Config resilience/pending
   behavior is unchanged: invalid fields warn and use defaults; both keys disappear from pending warnings once applied.
-  With 0011 not merged, `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` still sees the two 0011 keys
-  and no pending-key test edit is needed; if 0011 (PR #47) has merged first and the branch base names an 0015 pending
+  With 0011b not merged, `GhcpConfigResilienceTests.PendingKeysAreListedOnceWithTheirGoals` still sees the 0011b key
+  and no pending-key test edit is needed; if 0011b has merged first and the branch base names an 0015 pending
   key in `GhcpConfigResilienceTests`/`GhcpOptionsResolverTests`/`ConfigCommandTests`, apply the conditional Section H1
   re-pin (and record the chosen key in evidence).
 
@@ -640,7 +637,7 @@ response/error/state compared:
    `EffectiveResponsesOfficialEmulatorTtlSeconds == 14400`; explicit `true`/`5` resolve directly; invalid fields warn
    and fall back.
 7. `RegistryKeysAreAppliedWithOwner0015AndNotPending` — both registry entries owner `"0015"`,
-   `AppliedInThisBuild: true`; `DescribePendingKeys` excludes them when present and still lists the two 0011 keys;
+   `AppliedInThisBuild: true`; `DescribePendingKeys` excludes them when present and still lists the 0011b key;
    `EveryTypedKeyRoundTripsIntoItsProperty` remains green.
 8. `RuntimeOptionsDefaultsMatchContract` — `GhcpRuntimeOptions` defaults false/14400 and carries explicit values.
 
@@ -782,11 +779,11 @@ Host total: 24 + 2 = 26.
 
 ### G. Design-doc edits the implementation PR makes (same PR)
 
-- **`docs/design.md`:** goal-table row 0015 stays `Provisional` until the owner decision and becomes `Ready` when
-  waived (or split rows 0015a/0015b if the owner chooses split) and `Done` (first word) only at the merge PR; append
-  `0015-responses-emulator` to `.harness/evidence-frozen.txt` only in the merging PR. When the status changes, update
-  the row's prerequisite cell from `0010a` to the contract prerequisite set `0008, 0010a, 0010b, 0012, 0013a` (0005
-  and 0013b merge transitively through those rows).
+- **`docs/design.md`:** goal-table row 0015 is `Ready` with the 2026-12-27 owner waiver note and its prerequisite cell
+  is the contract prerequisite set `0008, 0010a, 0010b, 0012, 0013a` (0005 and 0013b merge transitively through those
+  rows); operator decision-log row D18 records the owner standing size rule and the 0015 waiver (item 78). The
+  implementation PR keeps `Ready` and writes `Done` (first word) only at the merge PR; append
+  `0015-responses-emulator` to `.harness/evidence-frozen.txt` only in the merging PR.
 - **`docs/design/parity-matrix.md`:** ROUTES row `:20` wording names `responsesOfficialEmulator` and the local vs
   forwarded switch; protocol table gains the emulator create/continuation row (state decoration, `store:true` with the
   emulator on, `background` 400, local `previous_response_id`/`conversation` expansion, persistence on terminal, TTL
@@ -1052,10 +1049,10 @@ Host total: 24 + 2 = 26.
    - *Seam (e): thin rows or drop stream/bridge/fallback/TTL.* Forbidden (parity rows; rows are never thinned).
    - **Conclusion:** no clean split yields two <= 12 h contracts without dead code, an intermediate broken parity state,
      double evidence/probe/CI/smoke churn, or thinning. 0015 stays one contract at **13.0 h** (band 12-14.5 h).
-     **Owner decision needed:** waive the 12 h rule for one 13.0 h contract on the 0009 (22.0 h) / 0010a (21.25 h) /
-     0010b (22.0 h) precedent (recommended), or direct the 0015a/0015b split (~11.5-12.75 h + ~4.5-5.5 h, total
-     ~16-18 h, with a second evidence set and the 0015a boundary still near 12 h). Status remains `Provisional`
-     blocked on this decision; the contract body is complete and dispatch-ready once the owner records waive (or split).
+     **Owner waiver (2026-12-27, owner decision item 78):** the 12 h rule is waived for 0015 as one contract / one PR
+     under the owner standing rule (>12 h goal review-confirmed not cleanly splittable, <=24 h approved without
+     asking), on the 0009 (22.0 h) / 0010a (21.25 h) / 0010b (22.0 h) precedent; the 0015a/0015b split is not taken.
+     Ready as one PR; counts unchanged (121 cases, 19 mutations, 3 smoke).
 
 ## Out of scope
 
@@ -1177,7 +1174,7 @@ Host total: 24 + 2 = 26.
     `docs/design/canonical-ir.md` (section 2/4/5/7 notes listed in G), `docs/design/slice-map.md` + `.harness/slice-dependencies.txt`
     (new slice types and the seven dependency rows of G/H5), `docs/design/security.md` (emulator in-memory state/logging),
     `docs/design/harness-and-ci.md` (capture step/smoke/evidence root), `docs/design/aot-and-dependencies.md` (no new
-    package; TimeProvider timer note), `docs/design.md` (row status transitions per owner decision/merge),
+    package; TimeProvider timer note), `docs/design.md` (row stays Ready; first word `Done` only at the merging PR),
     `.harness/evidence-frozen.txt` (append `0015-responses-emulator` at merge). `docs/design/performance.md` unchanged.
 16. **Evidence/probes (new, own root):** `docs/evidence/0015-responses-emulator.md`,
     `docs/evidence/0015-responses-emulator/{count-thresholds.json,smoke-expected.json,probes/,mutations/}`; own
@@ -1190,7 +1187,7 @@ Host total: 24 + 2 = 26.
     `OpenAiResponsesStreamEncoder.cs` (783 lines on base); other runner/emulator seams also prefer partial files.
 19. **Error dialect:** local 404 uses `LocalRefusal` -> `invalid_request_error` as pinned, no edit to
     `ProxyErrorBody.TypeFor`/`ErrorDialectTests`; all existing error fixtures stay byte-identical.
-20. **Stop/report:** if the owner decision is pending, do not dispatch; if a pinned existing test cannot stay green
+20. **Stop/report:** if a pinned existing test cannot stay green
     without an assertion change beyond Section H, stop and report instead of editing it.
 
 ## Change log
@@ -1219,11 +1216,11 @@ Host total: 24 + 2 = 26.
     runner/encoders/frame pipeline/resources handler/test helpers/CI/smoke/design/evidence/no new guard/stop-report).
   - Size re-costed to **13.0 h** (band **12-14.5 h**) against 0009/0010a/0010b/0013b/0016a; seam analysis of five
     seams; no clean <= 12 h split; **owner decision needed**: waive 12 h for one 13.0 h contract (recommended) or
-    split 0015a (~11.5-12.75 h) / 0015b (~4.5-5.5 h, total ~16-18 h). Status stays `Provisional` blocked on that
-    decision; the full body below is otherwise dispatch-ready.
+    split 0015a (~11.5-12.75 h) / 0015b (~4.5-5.5 h, total ~16-18 h). Status awaited the owner decision; the full body
+    below was otherwise dispatch-ready.
 - **Contract review r1 fixes (2026-12-27, PR #49 head `7ca246f3`, reviewer report
   `Q:/.tools/.temp/0015-contract-review-r1-7ca246f3.md`).** Docs-only contract corrections; no product code; status
-  stays `Provisional` blocked on the owner decision.
+  awaited the owner decision.
   - P1-1 mutation proof citations: e004 drops the Host citation (the Codec selection test fails; Host create flow does
     not gate on tier) and pins `WireSelector.cs:86`; e011 proof is now
     `ResponsesEmulatorParityTests.PreviousResponseIdContinuationExpandsUpstreamInput` (row 3 asserts
@@ -1256,8 +1253,8 @@ Host total: 24 + 2 = 26.
     Done-when 1; seam (a) arithmetic A = 4.5 h (~11.5-12.75 h); TTL rule drops "(integer)"; design.md row
     prerequisite cell updated to `0008, 0010a, 0010b, 0012, 0013a` when the status changes.
 - **Contract review r2 fixes (2026-12-27, PR #49 head `41cd1f39`, reviewer report
-  `Q:/.tools/.temp/0015-contract-review-r2-41cd1f39.md`).** Docs-only; no product code; Status stays `Provisional`
-  blocked on the owner decision; counts unchanged (121 cases, 19 mutations).
+  `Q:/.tools/.temp/0015-contract-review-r2-41cd1f39.md`).** Docs-only; no product code; status awaited the owner
+  decision at r2; counts unchanged (121 cases, 19 mutations).
   - N2-1: H1 and the Done-when Start check now use the proven object shape
     `{"m365":{"endpoint":"https://delve.office.com/api"}}` combined with each test's other fixture fields (e.g.
     `{"upstreamQueueConcurrency":1,"m365":{"endpoint":"https://delve.office.com/api"}}` for H6/H8) instead of the
@@ -1270,3 +1267,10 @@ Host total: 24 + 2 = 26.
     deletion-flag helpers 163-197/`deletionMap` 199-206, prune/evict/enforce 208-253, returned API 255-359).
   - P3-2: `EffectiveResponsesOfficialEmulatorTtlSeconds` lands at `GhcpConfigFile.cs:51` (the line after the TTL
     property, which shifts from base `:49` to `:50` after the `:36` insert); Scope A, H1, e002 and the P3 note updated.
+- **Owner waiver (2026-12-27, PR #49, owner decision item 78).** Owner waived the 12 h rule for 0015 as one contract /
+  one PR: 13.0 h honest size (band 12-14.5 h), split analysis found no clean <= 12 h split, approved under the owner
+  standing rule (>12 h goal review-confirmed not cleanly splittable, <=24 h approved without asking). Status is `Ready`
+  with the dated waiver text; Size conclusion, Section G/H15/20 updated; `docs/design.md` goal-table row 0015 is `Ready`
+  with the waiver note and prerequisite set `0008, 0010a, 0010b, 0012, 0013a`, and operator decision-log row D18
+  records the standing size rule and waiver. Merged `origin/main` `984df9ab` (PR #50 Goal 0011a) at the same time;
+  counts unchanged (121 cases, 19 mutations, 3 smoke).
