@@ -35,16 +35,21 @@ module SmokeEmbeddingsImages =
                         let requestBody = Encoding.UTF8.GetBytes("""{"input":"hello","model":"mock-embedding"}""")
                         let response = post client (localUrl port + "/embeddings") requestBody
                         require (response.Status = 200) (sprintf "status %d, body %s" response.Status (truncate response.Body))
-                        require (response.MediaType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
-                            (sprintf "media type %s" response.MediaType)
-                        let bodyText = Encoding.UTF8.GetString response.Body
-                        require (bodyText.Contains("\"embedding\"", StringComparison.Ordinal))
+                        require (response.MediaType = "application/json") (sprintf "media type %s" response.MediaType)
+                        use responseDocument = JsonDocument.Parse response.Body
+                        let data = responseDocument.RootElement.GetProperty("data")
+                        require (data.GetArrayLength() > 0) (sprintf "unexpected embeddings body %s" (truncate response.Body))
+                        require (data.[0].GetProperty("object").GetString() = "embedding")
                             (sprintf "unexpected embeddings body %s" (truncate response.Body))
                         let requests = capturedRequests capture
                                                   |> Array.filter (fun request -> request.GetProperty("path").GetString() = "/embeddings")
                         require (requests.Length = 1) (sprintf "expected one capture on /embeddings, saw %d" requests.Length)
                         let upstreamBody = requests.[0].GetProperty("body").GetString()
-                        require (upstreamBody = """{"input":["hello"],"model":"mock-embedding"}""")
+                        use upstreamDocument = JsonDocument.Parse upstreamBody
+                        let input = upstreamDocument.RootElement.GetProperty("input")
+                        require (input.ValueKind = JsonValueKind.Array && input.GetArrayLength() = 1
+                                 && input.[0].GetString() = "hello"
+                                 && upstreamDocument.RootElement.GetProperty("model").GetString() = "mock-embedding")
                             (sprintf "unexpected upstream body %s" upstreamBody)
                         "200, normalized string input forwarded as an array to /embeddings"))))
 
@@ -70,9 +75,9 @@ module SmokeEmbeddingsImages =
                         let generation = post client (localUrl port + "/v1/images/generations") generationBody
                         require (generation.Status = 200)
                             (sprintf "generation status %d, body %s" generation.Status (truncate generation.Body))
-                        require (generation.MediaType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
-                            (sprintf "generation media type %s" generation.MediaType)
-                        require ((Encoding.UTF8.GetString generation.Body).Contains("\"b64_json\"", StringComparison.Ordinal))
+                        require (generation.MediaType = "application/json") (sprintf "generation media type %s" generation.MediaType)
+                        use generationDocument = JsonDocument.Parse generation.Body
+                        require (generationDocument.RootElement.GetProperty("data").[0].GetProperty("b64_json").GetString() = "aW1hZ2U=")
                             (sprintf "unexpected generation body %s" (truncate generation.Body))
                         let generationRequests =
                             capturedRequests capture
@@ -82,7 +87,8 @@ module SmokeEmbeddingsImages =
                         let editBody = Encoding.UTF8.GetBytes("""{"prompt":"smoke edit","images":[{"image_url":"https://example.test/a.png"}]}""")
                         let edit = post client (localUrl port + "/v1/images/edits") editBody
                         require (edit.Status = 200) (sprintf "edit status %d, body %s" edit.Status (truncate edit.Body))
-                        require ((Encoding.UTF8.GetString edit.Body).Contains("\"b64_json\"", StringComparison.Ordinal))
+                        use editDocument = JsonDocument.Parse edit.Body
+                        require (editDocument.RootElement.GetProperty("data").[0].GetProperty("b64_json").GetString() = "aW1hZ2U=")
                             (sprintf "unexpected edit body %s" (truncate edit.Body))
                         let editRequests =
                             capturedRequests capture
