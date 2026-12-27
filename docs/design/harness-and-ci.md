@@ -1084,27 +1084,34 @@ runs `CSharpGeneratorDriver`, and runs diagnostic suppressors through `Compilati
 MSBuild's `BeforeCompile` hooks provide generated inputs such as the test platform entry point without
 running `CoreCompile`. The host identifies intermediate generated inputs using MSBuild's normalized
 `IntermediateAssembly.FullPath`, not the raw `IntermediateOutputPath` property.
-The persistent child runs inside the selected SDK so both Roslyn assemblies and FCS are the SDK's own
-copies. Its logging reference comes from the runtime actually selected by FSI, including servicing patches.
-The child compiles the evaluated build matrix in bounded chunks of cells (configuration and RID, at
-most four concurrently) and runs a cell's guard rules before pulling the next cell. Only the active
-chunk's semantic models stay alive; they are collected before the next chunk is built. The
-persistent cache keeps at most eight project/build cells: one compilation per project and cell,
-an edited file or fixture never leaves a second solution alive. A changed input replaces its own
-entry, cells beyond the cap are evicted and collected, and the scrape scan drops the entire Roslyn
-cache before FCS checks its projects and scripts so the two toolchains never stack.
-Fixture overlays compile only the affected project subgraph, are never cached, and are collected when
-the request ends. Metadata references are keyed by path and replaced when the file identity changes.
-The cross-cell facts the trust and banned-API rules need (allowlisted-symbol coverage and
-`BannedSymbols` resolution) are folded out, and the banned-API scan collects after each cell. Each
-response carries the child's own peak working set and private bytes; `gate --group guards --json`
-reports them under `analyzerMemory` (with per-request `wallMs`) and fails the `analyzer-memory` check
-when either peak exceeds the budget in `AnalyzerHostMemory.fs`.
+The C# and F# servers run inside the selected SDK, use its compiler assemblies and verify their
+identity. Their logging reference comes from the runtime selected by FSI, including servicing
+patches. The F# server handles `scrape-guard`, its baseline and input checks, and F# load-order
+queries. The C# server never runs those checks; the F# server never compiles a Roslyn cell. Both use
+the same reviewed FSI loader, so process isolation refers to the analysis workloads, not which
+assemblies FSI references while compiling the loader. Roslyn compilations and FCS typed trees never
+share a resident process. The F# scan releases each project's typed cache after extracting findings
+and uses.
+
+The gate sends the C# guards together, each with its original scope and evaluated build matrix.
+The server opens one configuration/RID cell, reuses exact-input compilations among guards in
+that cell, and releases the compiler graph before opening the next cell. The cross-cell state is
+findings, coverage, and rule facts such as trust allowlist coverage, resolved banned symbols and
+suppression locations. Standalone guards use the same cell loop. Fixture overlays only recompile
+the affected project subgraph and are not cached. Metadata references are keyed by path and
+replaced when the file identity changes. On the merged step-2 matrix the batched C# server peaks
+at 2,458 MiB working set / 2,388 MiB private bytes and the F# scrape server at 3,087 MiB / 2,638 MiB.
+
+Scan responses carry the child's own high-water working set and private bytes.
+`gate --group guards --json` reports both counters by server role under `analyzerMemory.processes`,
+with per-request `wallMs`; the C# batch appears as `csharp-guards`. The `analyzer-memory` check
+compares the highest reading of each counter across child processes with the budget in
+`AnalyzerHostMemory.fs`. It is a per-process limit, not a sum or a machine-wide memory reading.
 Waivers are per repo-relative file and API, optionally narrowed to one binding, in
 `.harness/scrape-waivers.json`; `scrape-guard` parses the FCS typed trees for Debug and Release, rejects
 scraping APIs, process shells/grep, unchecked F# files and bad hash directives, and
 checks primitive bodies, callers, signatures, docs, list format and waiver reasons.
-`source-literal-guard` loads its protocol rules in this same child and reuses the host's
+`source-literal-guard` loads its protocol rules in the C# child and reuses the host's
 compile inputs, generator runs and `SCAN.*` failures. `harness-compile` builds both harness
 projects and checks the analyzer loader against the analyzer project's compile items.
 

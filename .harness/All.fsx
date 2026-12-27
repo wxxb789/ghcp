@@ -40,6 +40,7 @@
 #load "TestTrx.fs"
 #load "HostTypes.fs"
 #load "AnalyzerHostSupport.fs"
+#load "AnalyzerHostPlan.fs"
 #load "AnalyzerHostBaseline.fs"
 #load "AnalyzerHost.fs"
 #load "AnalyzerHostMemory.fs"

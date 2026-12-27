@@ -53,6 +53,7 @@
     <Compile Include="TestTrx.fs" />
     <Compile Include="HostTypes.fs" />
     <Compile Include="AnalyzerHostSupport.fs" />
+    <Compile Include="AnalyzerHostPlan.fs" />
     <Compile Include="AnalyzerHostBaseline.fs" />
     <Compile Include="AnalyzerHost.fs" />
     <Compile Include="AnalyzerHostMemory.fs" />
