@@ -1,0 +1,32 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "pinnedCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "eligibility": {
+    "reasons": [
+      "unsupported-endpoint",
+      "unsupported-parallel-tools",
+      "unsupported-reasoning",
+      "unsupported-streaming",
+      "unsupported-structured-output",
+      "unsupported-thinking",
+      "unsupported-tools",
+      "unsupported-vision"
+    ],
+    "messagesFormatOnChatReason": "unsupported-structured-output",
+    "unavailableStrategyReason": "unsupported-endpoint",
+    "responsesJsonObjectBridgeExemption": true,
+    "responsesJsonObjectBridgeStrategy": "responses-chat-completions"
+  },
+  "fallback": {
+    "appendsOverloadFallbackStep": true,
+    "singleFallbackDispatch": true,
+    "retryLimitPinned": true,
+    "targetExactLookup": true,
+    "disclosesActualModel": true,
+    "disclosureFields": [
+      "message",
+      "model",
+      "response"
+    ]
+  }
+}

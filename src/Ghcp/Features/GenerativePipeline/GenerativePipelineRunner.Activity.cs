@@ -30,7 +30,7 @@ public sealed partial class GenerativePipelineRunner
         }
 
         recorder.RecordRequestedModel(source.RequestedModel);
-        recorder.RecordModelMapping(new ObservedModelMapping(source.RequestedModel, BuildSourceSteps(source)));
+        recorder.RecordModelMapping(new ObservedModelMapping(source.RequestedModel, ProjectSteps(source.Steps)));
         RecordStrategyAndPath(recorder, request.Protocol, selection);
         recorder.RecordEffects(planEffects);
     }
@@ -39,7 +39,7 @@ public sealed partial class GenerativePipelineRunner
         RequestActivityRecorder? recorder,
         GenerationRequest request,
         ModelResolutionResult source,
-        string targetModel,
+        IReadOnlyList<ModelTraceStep> trace,
         SelectedWire selection)
     {
         if (recorder is null)
@@ -47,9 +47,7 @@ public sealed partial class GenerativePipelineRunner
             return;
         }
 
-        var steps = BuildSourceSteps(source);
-        steps.Add(new ObservedModelTransform("OVERLOAD_FALLBACK", source.ResolvedModel, targetModel));
-        recorder.RecordModelMapping(new ObservedModelMapping(source.RequestedModel, steps));
+        recorder.RecordModelMapping(new ObservedModelMapping(source.RequestedModel, ProjectSteps(trace)));
         RecordStrategyAndPath(recorder, request.Protocol, selection);
     }
 
@@ -58,16 +56,18 @@ public sealed partial class GenerativePipelineRunner
         recorder?.RecordEffects(planEffects);
     }
 
-    private static List<ObservedModelTransform> BuildSourceSteps(ModelResolutionResult source)
+    private static List<ObservedModelTransform> ProjectSteps(IReadOnlyList<ModelTraceStep> steps)
     {
-        var steps = new List<ObservedModelTransform>(1);
-        if (source.Changed)
+        var projected = new List<ObservedModelTransform>(steps.Count);
+        foreach (ModelTraceStep step in steps)
         {
-            string tag = source.Reason == ModelResolutionReason.Family ? "MODEL_RESOLVE" : "AUTO_CORRECT";
-            steps.Add(new ObservedModelTransform(tag, source.RequestedModel, source.ResolvedModel));
+            projected.Add(new ObservedModelTransform(
+                step.TagText,
+                step.From,
+                step.To));
         }
 
-        return steps;
+        return projected;
     }
 
     private static void RecordStrategyAndPath(

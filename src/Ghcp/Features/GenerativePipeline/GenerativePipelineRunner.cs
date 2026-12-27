@@ -193,8 +193,7 @@ public sealed partial class GenerativePipelineRunner
         bool offerLocalModelCooldown = FindFallbackTarget(
             active.ModelResolver,
             source.ResolvedModel,
-            request,
-            plan.Selection) is not null;
+            request) is not null;
         var effects = new List<string>();
         UpstreamRecoveryRecord recovery = active.Dispatcher.CreateRecovery(source.ResolvedModel, effects);
         if (recorder is not null)
@@ -227,7 +226,7 @@ public sealed partial class GenerativePipelineRunner
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (error.Recovery.SourceModel is not { } sourceId
-                    || FindFallbackTarget(active.ModelResolver, sourceId, request, plan.Selection) is not { } target
+                    || FindFallbackTarget(active.ModelResolver, sourceId, request) is not { } target
                     || !error.TryClaimFallback())
                 {
                     throw;
@@ -236,7 +235,8 @@ public sealed partial class GenerativePipelineRunner
                 recorder?.BeginEffectBuffer();
                 var served = await TryDispatchFallbackAsync(
                     active,
-                    plan.Selection,
+                    plan.ModelTrace,
+                    source.ResolvedModel,
                     request,
                     target,
                     context,
@@ -255,7 +255,7 @@ public sealed partial class GenerativePipelineRunner
                 recorder?.CommitEffectBuffer();
                 (exchange, plan) = hop;
                 fallback = new OverloadFallback(sourceId, target.ResolvedModel);
-                RecordFallbackActivity(recorder, request, source, target.ResolvedModel, hop.Plan.Selection);
+                RecordFallbackActivity(recorder, request, source, plan.ModelTrace, plan.Selection);
             }
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)

@@ -212,6 +212,10 @@ jobs:
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0011b --thresholds docs/evidence/0011b-request-policies/count-thresholds.json
+      - name: Capture Goal 0011c filtered test counts
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0011c --thresholds docs/evidence/0011c-cross-wire-overload-fallback/count-thresholds.json
       - name: Capture Goal 0016a filtered test counts
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}

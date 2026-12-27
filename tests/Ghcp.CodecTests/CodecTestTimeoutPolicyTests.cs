@@ -83,6 +83,12 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(ModelRoutingMutationPlanTests), violations);
         Inspect(typeof(ModelRoutingProvenanceTests), violations);
         Inspect(typeof(ModelRoutingMatrixCoverageTests), violations);
+        Inspect(typeof(CrossWireOverloadEligibilityTests), violations);
+        Inspect(typeof(CrossWireOverloadTraceTests), violations);
+        Inspect(typeof(CrossWireOverloadThresholdsTests), violations);
+        Inspect(typeof(CrossWireOverloadMutationPlanTests), violations);
+        Inspect(typeof(CrossWireOverloadProvenanceTests), violations);
+        Inspect(typeof(CrossWireOverloadMatrixCoverageTests), violations);
         Inspect(typeof(ModelReasoningEffortPolicyTests), violations);
         Inspect(typeof(AcceptToolReferencePolicyTests), violations);
         Inspect(typeof(ResponsesCompactionTests), violations);

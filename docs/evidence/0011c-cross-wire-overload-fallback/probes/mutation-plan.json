@@ -1,0 +1,65 @@
+[
+  {
+    "id": "x01",
+    "area": "Cross-wire overload fallback",
+    "entry": "x01: src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:<line> - Messages selection rejection: return \"unsupported-structured-output\"; -> return null;",
+    "proof": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.MessagesFormatOnChatTargetRejected",
+    "result": "caught"
+  },
+  {
+    "id": "x02",
+    "area": "Cross-wire overload fallback",
+    "entry": "x02: src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:<line> - Responses selection rejection: return \"unsupported-endpoint\"; -> return null;",
+    "proof": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.ResponsesMessagesOnlyTargetRejectedWithReachOff",
+    "result": "caught"
+  },
+  {
+    "id": "x03",
+    "area": "Cross-wire overload fallback",
+    "entry": "x03: src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:<line> - Responses exemption selection.Decision.Wire == UpstreamWire.CopilotChat && request.JsonObjectFormat -> false",
+    "proof": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.ResponsesChatBridgeJsonObjectExemptWithoutStructuredOutputs",
+    "result": "caught"
+  },
+  {
+    "id": "x04",
+    "area": "Cross-wire overload fallback",
+    "entry": "x04: src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:<line> - Responses exemption -> request.JsonObjectFormat (exempts Messages wire too)",
+    "proof": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.ResponsesMessagesJsonObjectRequiresStructuredOutputs",
+    "result": "caught"
+  },
+  {
+    "id": "x05",
+    "area": "Cross-wire overload fallback",
+    "entry": "x05: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:393 (WireSelectionOptions line in Prepare) - DisableCrossWireReach: !_crossWireReach -> DisableCrossWireReach: true",
+    "proof": "Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget",
+    "result": "caught"
+  },
+  {
+    "id": "x06",
+    "area": "Cross-wire overload fallback",
+    "entry": "x06: src/Ghcp/Features/GenerativePipeline/OverloadFallbackEligibility.cs:<line> - Messages selection reject condition -> `selection.Rejection is not null |  | selection.Decision.Wire != UpstreamWire.CopilotMessages` (same-wire guard reintroduced)",
+    "proof": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.MessagesChatOnlyTargetEligible",
+    "result": "caught"
+  },
+  {
+    "id": "x07",
+    "area": "Cross-wire overload fallback",
+    "entry": "x07: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:<line> - trace composition line [.. sourceTrace, new ModelTraceStep(...)] -> sourceTrace",
+    "proof": "Ghcp.CodecTests.CrossWireOverloadTraceTests.SourceTracePreservedAndOverloadStepAppended",
+    "result": "caught"
+  },
+  {
+    "id": "x08",
+    "area": "Cross-wire overload fallback",
+    "entry": "x08: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:234 - new(fallback.Target) -> null (no disclosure)",
+    "proof": "Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget (JSON model assertion)",
+    "result": "caught"
+  },
+  {
+    "id": "x09",
+    "area": "Cross-wire overload fallback",
+    "entry": "x09: src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs:<line> - recovery.RetryLimit = recovery.RetryCount; -> recovery.RetryLimit = recovery.RetryCount + 1;",
+    "proof": "Ghcp.HostTests.CrossWireOverloadFallbackTests.CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance",
+    "result": "caught"
+  }
+]

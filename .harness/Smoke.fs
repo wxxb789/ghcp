@@ -697,6 +697,7 @@ module Smoke =
             SmokeAccountRegistry.run root ghcp.Executable mock.Executable results
             SmokeModelRouting.run root ghcp.Executable mock.Executable results
             SmokeRequestPolicy.run root ghcp.Executable mock.Executable results
+            SmokeCrossWireFallback.run root ghcp.Executable mock.Executable results
             SmokeObservability.run root ghcp.Executable mock.Executable results
             SmokeDashboardAccounts.run root ghcp.Executable mock.Executable results
 

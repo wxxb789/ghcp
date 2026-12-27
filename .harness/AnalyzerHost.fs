@@ -414,7 +414,7 @@ module AnalyzerHost =
     let private readBase root revision (paths: string list) =
         let listed =
             Proc.runCaptureBounded
-                (2 * Proc.MaxCaptureBytes)
+                Proc.RepoListingCaptureBytes
                 root
                 []
                 (Some(TimeSpan.FromSeconds 120.0))

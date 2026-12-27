@@ -20,40 +20,10 @@ internal static class OverloadFallbackEligibility
             thinking: request.ThinkingBudgetValue > 0)
         ?? CheckStructuredOutput(request.StructuredOutputRequested, target);
 
-    /// <summary>
-    /// A translated Chat source selects its target on the same wire with the same options; the
-    /// endpoint-agnostic passthrough eligibility above must not become a cross-wire translated hop.
-    /// </summary>
-    public static string? Rejection(
-        OpenAiChatRequestFacts request,
-        ModelProfile target,
-        WireSelectionOptions options,
-        UpstreamWire sourceWire)
-    {
-        var selection = WireSelector.Select(ClientProtocol.OpenAiChat, request.GenericFacts, target, options);
-        if (selection.Rejection is not null || selection.Decision.Wire != sourceWire)
-        {
-            return "cross-wire-pending";
-        }
-
-        return CheckCapabilities(
-                target,
-                tools: request.EffectiveToolCount > 0,
-                parallelTools: request.ParallelToolCalls,
-                stream: request.StreamTrue,
-                vision: request.FallbackVision,
-                reasoning: request.ReasoningEffortRequested,
-                thinking: request.ThinkingBudgetValue > 0)
-            ?? CheckStructuredOutput(request.StructuredOutputRequested, target);
-    }
-
-    public static string? Rejection(AnthropicMessagesRequestFacts request, ModelProfile target) =>
-        Rejection(request, target, UpstreamWire.CopilotMessages);
-
     public static string? Rejection(
         AnthropicMessagesRequestFacts request,
         ModelProfile target,
-        UpstreamWire sourceWire)
+        WireSelectionOptions options)
     {
         if (ModelResolver.IsImageOnly(target.Model))
         {
@@ -76,66 +46,42 @@ internal static class OverloadFallbackEligibility
         var selection = WireSelector.Select(
             ClientProtocol.AnthropicMessages,
             request.GenericFacts,
-            target);
+            target,
+            options);
         if (selection.Rejection is not null)
         {
-            return request.EffectiveFormatPresent && !target.SupportsEndpoint("/responses")
-                ? "unsupported-structured-output"
-                : "cross-wire-pending";
+            return "unsupported-structured-output";
         }
 
-        // sourceWire is the source selection's wire: CopilotMessages for a native Messages
-        // request, or CopilotChat for a 0007a translated Messages request. The fallback stays
-        // on that same wire.
-        return selection.Decision.Wire == sourceWire ? null : "cross-wire-pending";
+        return null;
     }
 
-    public static string? Rejection(OpenAiResponsesRequestFacts request, ModelProfile target) =>
-        !target.SupportsEndpoint("/responses")
-            ? "unsupported-endpoint"
-            : CheckCapabilities(
-                target,
-                tools: request.HasTools,
-                parallelTools: request.ParallelToolCalls,
-                stream: request.StreamTrue,
-                vision: request.FallbackVision,
-                reasoning: request.ReasoningEffortRequested,
-                thinking: false)
-                ?? CheckStructuredOutput(request.StructuredOutputRequested, target);
-
-    /// <summary>
-    /// A translated Responses source (the 0010a Chat bridge) selects its target on the same wire with
-    /// the same options; json_object needs no structured-output capability on the bridge.
-    /// </summary>
     public static string? Rejection(
         OpenAiResponsesRequestFacts request,
         ModelProfile target,
-        WireSelectionOptions options,
-        UpstreamWire sourceWire)
+        WireSelectionOptions options)
     {
-        if (sourceWire is not (UpstreamWire.CopilotChat or UpstreamWire.CopilotMessages))
-        {
-            return Rejection(request, target);
-        }
-
         var selection = WireSelector.Select(ClientProtocol.OpenAiResponses, request.GenericFacts, target, options);
-        if (selection.Rejection is not null || selection.Decision.Wire != sourceWire)
+        if (selection.Rejection is not null)
         {
-            return "cross-wire-pending";
+            return "unsupported-endpoint";
         }
 
-        return CheckCapabilities(
-                target,
-                tools: request.HasTools,
-                parallelTools: request.ParallelToolCalls,
-                stream: request.StreamTrue,
-                vision: request.FallbackVision,
-                reasoning: request.ReasoningEffortRequested,
-                thinking: false)
-            ?? CheckStructuredOutput(
-                request.StructuredOutputRequested
-                    && !(sourceWire == UpstreamWire.CopilotChat && request.JsonObjectFormat),
-                target);
+        string? failure = CheckCapabilities(
+            target,
+            tools: request.HasTools,
+            parallelTools: request.ParallelToolCalls,
+            stream: request.StreamTrue,
+            vision: request.FallbackVision,
+            reasoning: request.ReasoningEffortRequested,
+            thinking: false);
+        if (failure is not null)
+        {
+            return failure;
+        }
+
+        bool jsonMode = selection.Decision.Wire == UpstreamWire.CopilotChat && request.JsonObjectFormat;
+        return CheckStructuredOutput(request.StructuredOutputRequested && !jsonMode, target);
     }
 
     private static string? CheckStructuredOutput(bool requested, ModelProfile target) =>

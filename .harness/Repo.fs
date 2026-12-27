@@ -181,10 +181,8 @@ module Repo =
 
     let private lsFiles (root: string) (includeUntracked: bool) : string list =
         let result =
-            // Path lists outgrow the generic 1 MiB capture cap once the repo carries many fixtures; the file
-            // guard scans only need the complete list, never the elided-middle text.
             Proc.runCaptureBounded
-                (2 * Proc.MaxCaptureBytes)
+                Proc.RepoListingCaptureBytes
                 root
                 (gitEnvironmentFor root)
                 (Some(TimeSpan.FromSeconds 120.0))

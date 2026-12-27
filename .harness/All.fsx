@@ -74,6 +74,7 @@
 #load "SmokeAccountRegistry.fs"
 #load "SmokeModelRouting.fs"
 #load "SmokeRequestPolicy.fs"
+#load "SmokeCrossWireFallback.fs"
 #load "SmokeObservability.fs"
 #load "SmokeDashboardAccounts.fs"
 #load "Smoke.fs"
