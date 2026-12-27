@@ -267,6 +267,8 @@ public sealed class AccountAuthenticationOrchestrator
         string? gheDomain,
         Registry registry)
     {
+        string finalState;
+        string? finalMessage = null;
         try
         {
             AuthenticatedAccount authenticated = await completion.ConfigureAwait(false);
@@ -294,20 +296,14 @@ public sealed class AccountAuthenticationOrchestrator
                 throw;
             }
 
-            lock (_gate)
-            {
-                session.State = "succeeded";
-            }
+            finalState = "succeeded";
         }
         catch (Exception error)
         {
-            lock (_gate)
-            {
-                session.State = "failed";
-                session.Message = error is AccountManagementException management && management.Status == 409
-                    ? management.Message
-                    : CompletionFailureMessage;
-            }
+            finalState = "failed";
+            finalMessage = error is AccountManagementException management && management.Status == 409
+                ? management.Message
+                : CompletionFailureMessage;
         }
         finally
         {
@@ -317,6 +313,8 @@ public sealed class AccountAuthenticationOrchestrator
 
         lock (_gate)
         {
+            session.State = finalState;
+            session.Message = finalMessage;
             return PublicLocked(session);
         }
     }
