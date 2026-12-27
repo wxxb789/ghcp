@@ -24,7 +24,7 @@
   "inputs": [
     {
       "path": "goals/0011b-request-policies.md",
-      "sha256": "c457a8db9cf72e631339cbb71f67ffbb12404fb25ef04cc1c130c3984fd9d919"
+      "sha256": "72ee3d08e9f0d1c30574e4d7c5311585d7cef49375b58c3f7a43182f8f6b70f9"
     },
     {
       "path": "docs/design/parity-matrix.md",

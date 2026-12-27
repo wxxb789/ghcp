@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "96fd8bc5e820715f49359d3d66014672978abad8",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesContextManagementTests/*\" --report-trx --report-trx-filename p09.red.trx --results-directory docs/evidence/0011b-request-policies/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.Policies.cs",
+    "line": 37,
+    "old": "                rootHasContextManagement: rootKeys.Contains(\"context_management\"),",
+    "new": "                rootHasContextManagement: false,"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotResponsesWire/CopilotResponsesPatchPlan.Policies.cs",
+    "line": 37
+  }
+}

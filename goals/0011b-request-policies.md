@@ -1,6 +1,6 @@
 # 0011b - Request policies: modelReasoningEfforts, acceptToolReference, Responses compaction, context management and parameter filters
 
-Status: Ready (2026-12-27, contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
+Status: Done (PR #51, 2026-12-27; contract lane r2; split from former 0011 under the 12 h ceiling with no waiver:
 0011b ~11.0 h, band 10.25-11.75 h; series 0011a + 0011b + 0011c ~29.25 h, band 26.75-32.5 h)
 
 Prerequisite: **0011a merged** (`goals/0011a-model-routing-policy.md`, Ready; base `main` at or after 0011a's
@@ -513,3 +513,8 @@ Responses shaping trio from config/effort/acceptToolReference and duplicate the 
   aligned `RewriteFacts` to `GenerationPlan`; removed draft deliberation in E/F with single threshold/no-match
   rules; fixed context-management/responses-upstream anchors; pinned shared-file placement after the last
   existing item; size **11.0 h, band 10.25-11.75 h**.
+- **2026-12-27 - implementation (PR #51).** Implemented the seven request-policy config keys, acceptToolReference
+  validation/forwarding, modelReasoningEfforts, Responses compaction slicing, context management injection and
+  configured parameter filters, with 61 Codec + 12 Host cases, 12 mutation proofs (`p01`-`p12`), probes, smoke
+  registration and the CI capture step. 0016a is not merged at base `984df9ab`, so H26-H27 remain pending and
+  are recorded in `docs/evidence/0011b-request-policies.md`.
