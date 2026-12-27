@@ -504,6 +504,48 @@ public sealed class CrossWireParityTests
         RunCaseAsync("Parity", "fallback-same-wire", ct);
 
     [Test, Timeout(10_000)]
-    public Task FallbackToDifferentWireRejected(CancellationToken ct) =>
-        RunCaseAsync("Parity", "fallback-different-wire", ct);
+    public async Task FallbackToDifferentWireSucceeds(CancellationToken ct)
+    {
+        var capture = new CrossWireParityCapture();
+        byte[] requestBody = await File.ReadAllBytesAsync(
+            FilePath(Path.Combine("Parity", "fallback-different-wire")) + ".request.json",
+            ct);
+        Func<HttpMessageHandler, HttpMessageHandler> wrapPrimary = inner =>
+            new DelegateHttpHandler(async (outgoing, token) =>
+            {
+                if (outgoing.RequestUri?.AbsolutePath is string path && path is "/responses" or "/chat/completions")
+                {
+                    string body = outgoing.Content is null ? string.Empty : await outgoing.Content.ReadAsStringAsync(token);
+                    lock (capture)
+                    {
+                        capture.Items.Add((path, body, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)));
+                    }
+                }
+
+                using var invoker = new HttpMessageInvoker(inner, disposeHandler: false);
+                return await invoker.SendAsync(outgoing, token);
+            });
+        var fallbackMap = new OverloadFallbackMap([
+            new KeyValuePair<string, string>("mock-responses-only", "mock-chat-responses"),
+        ]);
+        await using TestApp app = await HostFixture.StartAsync(
+            overloadFallbacks: fallbackMap,
+            upstreamQueueMaxRetries: 0,
+            wrapPrimary: wrapPrimary);
+        app.Control.SetScript(MockEndpointMap.ResponsesPath, new MockScriptStep(Status: 529));
+        using var content = new ByteArrayContent(requestBody);
+        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+        using HttpResponseMessage response = await app.Client.PostAsync("/chat/completions", content, ct);
+        await Assert.That((int)response.StatusCode).IsEqualTo(200);
+        using JsonDocument responseDocument = JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(ct));
+        await Assert.That(responseDocument.RootElement.GetProperty("model").GetString())
+            .IsEqualTo("mock-chat-responses");
+        await Assert.That(capture.Items.Count).IsEqualTo(2);
+        await Assert.That(capture.Items[0].Path).IsEqualTo("/responses");
+        using JsonDocument first = JsonDocument.Parse(capture.Items[0].Body);
+        await Assert.That(first.RootElement.GetProperty("model").GetString()).IsEqualTo("mock-responses-only");
+        await Assert.That(capture.Items[1].Path).IsEqualTo("/chat/completions");
+        using JsonDocument second = JsonDocument.Parse(capture.Items[1].Body);
+        await Assert.That(second.RootElement.GetProperty("model").GetString()).IsEqualTo("mock-chat-responses");
+    }
 }

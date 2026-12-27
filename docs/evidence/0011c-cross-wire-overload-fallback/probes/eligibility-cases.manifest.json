@@ -1,0 +1,9 @@
+{
+  "oracleSource": "hand-authored",
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/GenerativePipeline/CrossWireFallback/eligibility-cases.json",
+      "sha256": "b08055081dd0aec63a1ffe67a39203e488292fdfbac5a7001b29fb639eda4bd1"
+    }
+  ]
+}

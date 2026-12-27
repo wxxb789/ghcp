@@ -186,7 +186,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | 0010c (round-trip suite; goal not yet written) | Round-trip property: per-protocol `encode_P(decode_P(x))` JSON equivalence over an "exact" fixture set with its case count | Provisional | 0010b |
 | [0011a](../goals/0011a-model-routing-policy.md) | Model routing policy: `modelRewrites`, D5 family fallback on all scopes, compact small-model routing, model trace (split from 0011) | Done (PR #50) | 0010a, 0010b, 0012 |
 | [0011b](../goals/0011b-request-policies.md) | Request policies: `modelReasoningEfforts`, `acceptToolReference`, Responses compaction, context management and parameter filters (split from 0011) | Done (PR #51) | 0011a |
-| [0011c](../goals/0011c-cross-wire-overload-fallback.md) | Cross-wire overload fallback: selection-based eligibility, pristine re-encode, disclosure and trace (split from 0011) | Ready | 0011a, 0010b, 0012 |
+| [0011c](../goals/0011c-cross-wire-overload-fallback.md) | Cross-wire overload fallback: selection-based eligibility, pristine re-encode, disclosure and trace (split from 0011) | Done (PR #52) | 0011a, 0010b, 0012 |
 | [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Done (PR #22) | 0006 |
 | [0013a](../goals/0013a-multi-account-routing.md) | Multi-account hostname routing and per-target isolation (split from 0013) | Done (PR #38) | 0012 |
 | [0013b](../goals/0013b-account-registry-ghe.md) | Account registry, ConfigFileStore, legacy migration and GHE Cloud (split from 0013) | Done (PR #41) | 0013a |

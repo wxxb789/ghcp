@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "name": "rewrite-and-family-source-steps",
+      "sourceModel": "claude-opus-5.5",
+      "targetModel": "claude-sonnet-4.5",
+      "sourceTrace": [
+        {"tag": "CONFIG_REWRITE", "from": "legacy-opus", "to": "claude-opus-4-1-20250805"},
+        {"tag": "MODEL_RESOLVE", "from": "claude-opus-4-1-20250805", "to": "claude-opus-5.5"}
+      ],
+      "expected": [
+        {"tag": "CONFIG_REWRITE", "from": "legacy-opus", "to": "claude-opus-4-1-20250805"},
+        {"tag": "MODEL_RESOLVE", "from": "claude-opus-4-1-20250805", "to": "claude-opus-5.5"},
+        {"tag": "OVERLOAD_FALLBACK", "from": "claude-opus-5.5", "to": "claude-sonnet-4.5"}
+      ]
+    },
+    {
+      "name": "empty-source-trace",
+      "sourceModel": "gpt-4.1",
+      "targetModel": "claude-sonnet-4.5",
+      "sourceTrace": [],
+      "expected": [
+        {"tag": "OVERLOAD_FALLBACK", "from": "gpt-4.1", "to": "claude-sonnet-4.5"}
+      ]
+    }
+  ]
+}

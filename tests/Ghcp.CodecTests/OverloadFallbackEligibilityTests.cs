@@ -6,6 +6,7 @@ using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.ModelResolution;
 using Ghcp.Features.OpenAiChatProtocol;
 using Ghcp.Features.OpenAiResponsesProtocol;
+using Ghcp.Features.WireSelection;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.Wire;
 
@@ -40,14 +41,24 @@ public sealed class OverloadFallbackEligibilityTests
         JsonElement row = Oracle.GetProperty("eligibility").GetProperty(protocol)[requestIndex];
         JsonElement outcome = row.GetProperty("results").GetProperty(target);
         string? expected = outcome.GetProperty("reason").GetString();
-        // Goal 0012 intentionally leaves Messages translation to goal 0011.
-        if (expected is null && protocol == "messages" && outcome.GetProperty("strategy").GetString() != "native-messages")
-        {
-            expected = "cross-wire-pending";
-        }
-
         var profile = new ModelProfile(Oracle.GetProperty("targets").GetProperty(target)
             .Deserialize(CopilotModelsJsonContext.Default.CopilotModel)!);
+        // Goal 0011c adds the reach-on Responses -> Messages cell; the oracle predates that delta.
+        if (protocol == "responses"
+            && expected == "unsupported-endpoint"
+            && !ModelResolver.IsImageOnly(profile.Model)
+            && profile.SupportsEndpoint("/v1/messages"))
+        {
+            JsonElement request = row.GetProperty("request");
+            bool structured = request.TryGetProperty("text", out JsonElement text)
+                && text.TryGetProperty("format", out JsonElement format)
+                && format.TryGetProperty("type", out JsonElement type)
+                && type.GetString() != "text";
+            expected = structured && profile.Model?.Capabilities?.Supports?.StructuredOutputs != true
+                ? "unsupported-structured-output"
+                : null;
+        }
+
         byte[] body = Encoding.UTF8.GetBytes(row.GetProperty("request").GetRawText());
         string? actual = Rejection(protocol, body, profile);
         await Assert.That(actual).IsEqualTo(expected).Because($"{protocol}/{requestName}/{target}");
@@ -71,7 +82,7 @@ public sealed class OverloadFallbackEligibilityTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task TranslatedMessagesSourceFallsBackOnlyWithinChatWire(CancellationToken ct)
+    public async Task TranslatedMessagesSourceFallsBackAcrossWires(CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         ModelProfile Profile(string name) => new(Oracle.GetProperty("targets").GetProperty(name)
@@ -80,13 +91,14 @@ public sealed class OverloadFallbackEligibilityTests
             """{"model":"claude-sonnet-5","max_tokens":64,"messages":[{"role":"user","content":"hi"}]}""");
         JsonRewriteParseResult parsed = JsonRewriteParser.Parse(body, rejectDuplicateKeys: true);
         AnthropicMessagesRequestFacts facts = AnthropicMessagesRequestFacts.Create(body, parsed.Root!, parsed.HadBom);
+        var options = new WireSelectionOptions();
 
-        await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("chatOnly"), UpstreamWire.CopilotChat))
+        await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("chatOnly"), options))
             .IsNull();
-        await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("messagesOnly"), UpstreamWire.CopilotChat))
-            .IsEqualTo("cross-wire-pending");
-        await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("chatOnly"), UpstreamWire.CopilotMessages))
-            .IsEqualTo("cross-wire-pending");
+        await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("messagesOnly"), options))
+            .IsNull();
+        await Assert.That(OverloadFallbackEligibility.Rejection(facts, Profile("responsesOnly"), options))
+            .IsNull();
     }
 
     private static string? Rejection(string protocol, ReadOnlyMemory<byte> body, ModelProfile profile)
@@ -102,10 +114,13 @@ public sealed class OverloadFallbackEligibilityTests
         return protocol switch
         {
             "messages" => OverloadFallbackEligibility.Rejection(
-                AnthropicMessagesRequestFacts.Create(body, parsed.Root!, parsed.HadBom), profile),
+                AnthropicMessagesRequestFacts.Create(body, parsed.Root!, parsed.HadBom),
+                profile,
+                new WireSelectionOptions()),
             "responses" => OverloadFallbackEligibility.Rejection(
                 OpenAiResponsesRequestScanner.Scan(body, parsed.Root!, parsed.HadBom, inputTokensMode: false, useFunctionApplyPatch: true),
-                profile),
+                profile,
+                new WireSelectionOptions()),
             _ => throw new InvalidOperationException($"Unknown fixture protocol: {protocol}"),
         };
     }
