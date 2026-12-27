@@ -18,11 +18,11 @@ Priority: **P0** required for drop-in parity, **P1** expected before 1.0, **P2**
 | `POST /responses/input_tokens` root+v1 (forwarded with `store: false` injected) | `src/routes/responses/{route,resource-dispatcher}.ts` | `ResponsesResources` | P0 | 0008 |
 | `GET /responses/:id`, `GET /responses/:id/input_items`, `DELETE /responses/:id` root+v1 (forwarded) | `src/routes/responses/resource-*.ts` | `ResponsesResources` | P0 | 0008 |
 | Same resource routes + local `input_tokens` from emulator state | `src/routes/responses/emulator.ts`, `src/state/responses-emulator-state.ts` | `ResponsesEmulator` | P1 | 0015 |
-| `POST /embeddings` root+v1 (string input -> array) | `src/routes/embeddings/*` | `Embeddings` | P0 | 0014 |
-| `POST /images/generations` root+v1, JSON or SSE out | `src/routes/images/*` | `ImagesGenerations` | P1 | 0014 |
-| `POST /images/edits` root+v1, JSON refs or multipart in, JSON or SSE out | `src/routes/images/*`, `src/ingest/validation/images.ts` | `ImagesEdits` | P1 | 0014 |
-| `POST /decisions` root+v1 (native or via System One) | `src/routes/decisions/*`, `src/translator/decisions/*` | `Decisions` | P1 | 0014 |
-| `POST /systemone` root+v1 | `src/routes/systemone/*` | `SystemOne` | P1 | 0014 |
+| `POST /embeddings` root+v1 (string input -> array) | `src/routes/embeddings/*` | `Embeddings` | P0 | 0014a |
+| `POST /images/generations` root+v1, JSON or SSE out | `src/routes/images/*` | `ImagesGenerations` | P1 | 0014a |
+| `POST /images/edits` root+v1, JSON refs or multipart in, JSON or SSE out | `src/routes/images/*`, `src/ingest/validation/images.ts` | `ImagesEdits` | P1 | 0014a |
+| `POST /decisions` root+v1 (native or via System One) | `src/routes/decisions/*`, `src/translator/decisions/*` | `Decisions` | P1 | 0014b |
+| `POST /systemone` root+v1 | `src/routes/systemone/*` | `SystemOne` | P1 | 0014b |
 | `GET /models` root+v1: each entry has OpenAI (`object:"model"`, `created:0`, `owned_by`) and Anthropic (`type:"model"`, `created_at` epoch ISO, `display_name`) fields; top level `object:"list"`, `data`, `has_more:false`; catalog lazy-loaded on cache miss | `src/routes/models/handler.ts` | `ModelsList` | P0 | 0004 |
 | `GET /token` (loopback peer only) | `src/routes/token/*` | `TokenStatus` | P1 | 0004 |
 | `GET /usage` (loopback peer only) | `src/routes/usage/*` | `UsageStatus` | P1 | 0004 |
