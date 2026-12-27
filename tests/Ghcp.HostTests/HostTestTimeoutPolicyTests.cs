@@ -53,6 +53,8 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(CorsRouteTests),
         typeof(DashboardAccessGuardTests),
         typeof(DashboardMonitorRouteTests),
+        typeof(DashboardAccountApiTests),
+        typeof(DashboardAccountStartTests),
         typeof(ModelRoutingPolicyParityTests),
     ];
 

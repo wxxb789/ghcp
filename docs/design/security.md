@@ -225,7 +225,15 @@ and replaces the file.
   success/error/guard response carries the five base headers (`Cache-Control: no-store`,
   `Cross-Origin-Resource-Policy: same-origin`, `Referrer-Policy: no-referrer`,
   `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`). Preflights and dashboard routes are
-  excluded from the activity ring and console log. The mutation Content-Type rule remains 0016b.
+  excluded from the activity ring and console log. Goal 0016b adds the mutation Content-Type rule:
+  any `POST`/`PUT`/`PATCH`/`DELETE` on `/dashboard/api/*` that sends a `Content-Type` must use
+  `application/json`; `accounts`, `accounts/bootstrap` and `accounts/default` also require it, while
+  bodyless mutations (`refresh`, `m365/probe`, `DELETE accounts/:name`) may omit it. All dashboard
+  API mutations (account add/remove/default, bootstrap) are serialized behind one registry queue and
+  resolved inside the registry/journal transaction before a response is sent; failures roll the
+  journal back. Account responses never contain GitHub tokens, Copilot tokens, prompts, device codes
+  or controller/session internals; device-auth sessions are capped at 32 pending, reject reserved
+  `m365` names and are cancelled on shutdown.
 - Kestrel enforces request body size caps (JSON 32 MB, multipart images 64 MB) and header limits.
 
 ## Upstream proxy and overrides

@@ -113,3 +113,7 @@ DashboardModels -> AccountRegistry
 DashboardModels -> DashboardAccessGuard
 DashboardBehavior -> RequestActivity
 DashboardBehavior -> DashboardAccessGuard
+DashboardAccounts -> AccountRegistry
+DashboardAccounts -> DashboardOverview
+DashboardAccounts -> DashboardAccessGuard
+AccountRegistry -> GitHubEnterpriseDomain

@@ -20,7 +20,9 @@ public static class AccountRegistryFactory
         IProcessLiveness processLiveness,
         ConfigFileStore configStore,
         TokenStore tokenStore,
-        Action<string>? warn = null) =>
+        Action<string>? warn = null,
+        Action<CompiledAccountRouting, IReadOnlyCollection<AccountRuntime>>? applyRuntime = null,
+        IReadOnlyDictionary<string, Action>? refreshCleanups = null) =>
         new(
             routing,
             routingEnabled,
@@ -30,7 +32,9 @@ public static class AccountRegistryFactory
             processLiveness,
             configStore,
             tokenStore,
-            warn);
+            warn,
+            applyRuntime,
+            refreshCleanups);
 
     public static void AttachRouted(
         AccountRegistryAccessor accessor,
@@ -70,6 +74,7 @@ public static class AccountRegistryFactory
             processLiveness,
             configStore,
             tokenStore,
-            warn));
+            warn,
+            applyRuntime: (routing, runtimes) => table.Configure(routing, runtimes)));
     }
 }

@@ -454,6 +454,12 @@ public static partial class StartCommand
             Port = listenPort,
             GitHubToken = origin?.Token ?? string.Empty,
             GitHubApiBaseUrl = gitHubApiBaseUrl,
+            GitHubBaseUrlOverride = options.GitHubBaseUrl.Source == GhcpOptionSource.Default
+                ? null
+                : options.GitHubBaseUrl.Value,
+            GitHubApiBaseUrlOverride = options.GitHubApiBaseUrl.Source == GhcpOptionSource.Default
+                ? null
+                : options.GitHubApiBaseUrl.Value,
             AccountType = accountType,
             GheDomain = gheDomain,
             LegacyAccountName = legacyResolved?.RuntimeAccountName,

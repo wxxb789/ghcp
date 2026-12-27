@@ -33,6 +33,12 @@ public sealed class GhcpRuntimeOptions
 
     public required Uri GitHubApiBaseUrl { get; init; }
 
+    /// <summary>Explicit GitHub web base override (config/env/flag) for dashboard device auth; null uses the GHE/public default.</summary>
+    public Uri? GitHubBaseUrlOverride { get; init; }
+
+    /// <summary>Explicit GitHub API base override for dashboard device auth; null uses the GHE/public default.</summary>
+    public Uri? GitHubApiBaseUrlOverride { get; init; }
+
     public string AccountType { get; init; } = "individual";
 
     public string? GheDomain { get; init; }

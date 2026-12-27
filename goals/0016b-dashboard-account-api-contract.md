@@ -1,6 +1,6 @@
 # 0016b - Dashboard account API, account mutations and device auth
 
-Status: Ready (2026-12-27, contract lane r2; split from former 0016 under the 12 h ceiling with no waiver: 0016a
+Status: Done (2026-12-27, contract lane r2; split from former 0016 under the 12 h ceiling with no waiver: 0016a
 ~11.75 h, 0016b ~10.75 h, 0016c ~4.5 h; combined ~27.0 h, band 24-29 h)
 
 Prerequisite: **0016a merged** (`0016a-observability-dashboard-api`), which itself requires 0013a (`66f342b1`, PR
