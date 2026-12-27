@@ -226,7 +226,11 @@ and replaces the file.
   `Cross-Origin-Resource-Policy: same-origin`, `Referrer-Policy: no-referrer`,
   `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`). Preflights and dashboard routes are
   excluded from the activity ring and console log. The mutation Content-Type rule remains 0016b.
-- Kestrel enforces request body size caps (JSON 32 MB, multipart images 64 MB) and header limits.
+- Kestrel's default 30,000,000-byte request body limit is raised to 33,554,432 (32 MiB) for all JSON
+  routes; multipart image edits get 64 MiB through the per-request feature, and handlers additionally
+  use explicit bounded reads with `413 invalid_request_error` "Request body too large." before dispatch
+  (`RequestLimits`, Goal 0014a). Host tests prove the handler-level checks only; header limits stay
+  Kestrel's defaults.
 
 ## Upstream proxy and overrides
 

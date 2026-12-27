@@ -114,3 +114,10 @@ DashboardModels -> AccountRegistry
 DashboardModels -> DashboardAccessGuard
 DashboardBehavior -> RequestActivity
 DashboardBehavior -> DashboardAccessGuard
+Embeddings -> OpenAiChatProtocol
+Embeddings -> RequestActivity
+ImagesGenerations -> OpenAiChatProtocol
+ImagesGenerations -> ModelCatalog
+ImagesGenerations -> ModelResolution
+ImagesGenerations -> RequestActivity
+ImagesEdits -> ImagesGenerations

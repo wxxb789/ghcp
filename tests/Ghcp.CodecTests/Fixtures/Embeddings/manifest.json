@@ -1,0 +1,31 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generators": [
+    "bun docs/evidence/0014a-embeddings-images/probes/generate-embeddings-oracle.ts"
+  ],
+  "inputs": [
+    {
+      "path": "goals/0014a-embeddings-images.md",
+      "sha256": "73e788e027d502bf236b7b71ebb79432343f5ae4a0146dea1fd965f98373abd2"
+    },
+    {
+      "path": "docs/evidence/0014a-embeddings-images.md",
+      "sha256": "03f3f007b48e7bf8f707c8ed08918497aac0f8705e80b56193c9c0fa49f4e68d"
+    },
+    {
+      "path": "docs/evidence/0014a-embeddings-images/probes/generate-embeddings-oracle.ts",
+      "sha256": "23503b4c7e348a045b33a0fa5133591240da93b5fcf441d9cadb61c4598fcca3"
+    },
+    {
+      "path": "docs/evidence/0014a-embeddings-images/probes/oracle-run.ts",
+      "sha256": "1d17a5998cc4f20a5ba698f496ec72270f0ad3e078a1e7b5658697948c43d414"
+    }
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Embeddings/validation.json",
+      "sha256": "023caec9c11b7c689e92a6e909e8b4c28ef40a86327bebfb0e8324cdad54435f"
+    }
+  ]
+}

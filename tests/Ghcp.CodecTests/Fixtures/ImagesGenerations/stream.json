@@ -1,0 +1,78 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014a-embeddings-images/probes/generate-stream-oracle.ts",
+  "cases": [
+    {
+      "name": "frames-preserve-id-event-data-in-order",
+      "chunks": [
+        {
+          "id": 1,
+          "event": "image",
+          "data": "{\"a\":1}"
+        },
+        {
+          "id": 2,
+          "event": "image",
+          "data": "{\"b\":2}"
+        }
+      ],
+      "expected": "id: 1\nevent: image\ndata: {\"a\":1}\n\nid: 2\nevent: image\ndata: {\"b\":2}\n\n"
+    },
+    {
+      "name": "multiline-data-forwarded-verbatim",
+      "chunks": [
+        {
+          "data": "line1\nline2"
+        }
+      ],
+      "expected": "data: line1\ndata: line2\n\n"
+    },
+    {
+      "name": "comments-and-retry-dropped",
+      "chunks": [
+        {
+          "id": "kept",
+          "event": "image",
+          "data": "{\"ok\":true}"
+        }
+      ],
+      "expected": "id: kept\nevent: image\ndata: {\"ok\":true}\n\n"
+    },
+    {
+      "name": "done-frame-forwards-without-data",
+      "chunks": [
+        {
+          "event": "done"
+        }
+      ],
+      "expected": "event: done\ndata: \n\n"
+    },
+    {
+      "name": "error-envelope-serialized-for-timeout",
+      "error": {
+        "name": "TimeoutError"
+      },
+      "timeout": true,
+      "expected": "event: error\ndata: {\"error\":{\"type\":\"timeout_error\",\"message\":\"Upstream image request timed out.\"}}\n\n"
+    },
+    {
+      "name": "error-envelope-serialized-for-server-error",
+      "error": {
+        "name": "Error"
+      },
+      "timeout": false,
+      "expected": "event: error\ndata: {\"error\":{\"type\":\"server_error\",\"message\":\"Upstream image stream failed.\"}}\n\n"
+    },
+    {
+      "name": "upstream-error-frame-forwarded",
+      "chunks": [
+        {
+          "event": "error",
+          "data": "{\"error\":{\"message\":\"upstream failed\",\"type\":\"server_error\"}}"
+        }
+      ],
+      "expected": "event: error\ndata: {\"error\":{\"message\":\"upstream failed\",\"type\":\"server_error\"}}\n\n"
+    }
+  ]
+}

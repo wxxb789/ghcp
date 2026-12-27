@@ -1,5 +1,7 @@
 using System.Buffers;
 using System.IO.Pipelines;
+using Ghcp.Kernel.RequestBody;
+using Microsoft.AspNetCore.Http;
 
 namespace Ghcp.Kernel.Conversation;
 
@@ -54,7 +56,16 @@ public sealed class RequestBufferLease : IDisposable
     /// <summary>Consume the body without taking ownership of the pipe reader.</summary>
     public static async ValueTask<RequestBufferLease> ReadAsync(
         PipeReader reader, CancellationToken cancellationToken = default)
+        => await ReadAsync(reader, long.MaxValue, cancellationToken);
+
+    /// <summary>
+    /// Consume the body without taking ownership of the pipe reader, rejecting the first chunk that
+    /// would grow the buffered body past <paramref name="maxBytes"/> with the shared 413 response.
+    /// </summary>
+    public static async ValueTask<RequestBufferLease> ReadAsync(
+        PipeReader reader, long maxBytes, CancellationToken cancellationToken = default)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(maxBytes);
         byte[]? buffer = ArrayPool<byte>.Shared.Rent(InitialBufferSize);
         int length = 0;
         try
@@ -71,7 +82,15 @@ public sealed class RequestBufferLease : IDisposable
 
                 try
                 {
-                    int required = checked(length + (int)sequence.Length);
+                    long requiredLong = (long)length + sequence.Length;
+                    if (requiredLong > maxBytes)
+                    {
+                        reader.AdvanceTo(sequence.Start);
+                        throw new BadHttpRequestException(
+                            RequestLimits.TooLargeMessage, StatusCodes.Status413PayloadTooLarge);
+                    }
+
+                    int required = checked((int)requiredLong);
                     if (required > buffer.Length)
                     {
                         int capacity = Math.Max(required, (int)Math.Min((long)buffer.Length * 2, Array.MaxLength));

@@ -1,6 +1,6 @@
 # 0014a - Embeddings and images passthrough
 
-Status: Ready (2026-12-27, contract lane r2; first contract split from former 0014 under the 12 h
+Status: Done (2026-12-28; first contract split from former 0014 under the 12 h
 ceiling with no waiver: 0014a ~10.75 h, 0014b ~11.75 h; combined ~22.5 h, band 21-24 h)
 
 Prerequisite: merged **0012** (`28eb2963`, PR #22), **0013a** (`66f342b1`, PR #38) and **0013b**
@@ -342,19 +342,19 @@ script `x-request-id: mock-correlation-0001` on the upstream 2xx so the correlat
   | Area | Proof test(s) | Mutation |
   |---|---|---|
   | Embeddings validation | `Ghcp.CodecTests.EmbeddingsValidationTests.MissingModelRejected` | **e02** `src/Ghcp/Features/Embeddings/EmbeddingsRequestValidator.cs:61` — skip the required `model` presence check |
-  | Embeddings normalization | `Ghcp.HostTests.EmbeddingsRouteTests.StringInputNormalizesToArrayUpstream` | **e01** `src/Ghcp/Features/Embeddings/EmbeddingsHandler.cs:48` — skip string→array `input` normalization |
-  | Image JSON refs | `Ghcp.CodecTests.ImagesValidationTests.BothImageReferencesRejected` | **e03** `src/Ghcp/Features/ImagesGenerations/ImagesRequestValidator.cs:74` — accept both `image_url` and `file_id` |
-  | Multipart bytes | `Ghcp.CodecTests.ImagesMultipartTests.FileBytesPreservedExactly` | **e04** `src/Ghcp/Features/ImagesEdits/ImagesMultipartCodec.cs:83` — flip the first copied file payload byte |
-  | Multipart model rewrite | `Ghcp.CodecTests.ImagesMultipartTests.ModelRewriteKeepsPartsAndBoundary` | **e05** `src/Ghcp/Features/ImagesEdits/ImagesMultipartCodec.cs:112` — skip replacing the `model` text part |
-  | Image endpoint gate | `Ghcp.CodecTests.ImageModelAdmissionTests.GenerationMissingRejected` | **e06** `src/Ghcp/Features/ImagesGenerations/ImagesModelAdmission.cs:34` — accept a model that does not advertise the endpoint |
-  | Image model rewrite | `Ghcp.HostTests.ImagesRouteTests.GenerationResolvesAndRewritesModel` | **e07** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:118` — forward the requested model instead of the resolved id |
-  | Image content type | `Ghcp.HostTests.ImagesRouteTests.GenerationContentTypeMissingExactError` | **e08** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:52` — treat missing content type as JSON |
-  | Edit omitted model | `Ghcp.HostTests.ImagesRouteTests.EditJsonOmittedModelSkipsCatalogAndGate` | **e09** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:97` — resolve/catalog-gate an omitted edit model as empty instead of skipping |
-  | Image stream timeout | `Ghcp.HostTests.ImagesRouteTests.GenerationStreamTimeoutEmitsTimeoutError` | **e10** `src/Ghcp/Features/ImagesGenerations/ImagesStreamWriter.cs:64` — emit server_error/server message for timeout |
-  | Image SSE frames | `Ghcp.CodecTests.ImagesStreamTests.FramesPreserveIdEventDataInOrder` | **e11** `src/Ghcp/Features/ImagesGenerations/ImagesStreamWriter.cs:31` — drop frame `id`/`event` metadata |
-  | Image retry class | `Ghcp.HostTests.ImagesRouteTests.CapacityRetryReplaysButFiveHundredDoesNot` | **e12** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:139` — dispatch images as `EffectFree` instead of `Capacity` |
+  | Embeddings normalization | `Ghcp.HostTests.EmbeddingsRouteTests.StringInputNormalizesToArrayUpstream` | **e01** `src/Ghcp/Features/Embeddings/EmbeddingsHandler.cs:32` — skip string→array `input` normalization |
+  | Image JSON refs | `Ghcp.CodecTests.ImagesValidationTests.BothImageReferencesRejected` | **e03** `src/Ghcp/Features/ImagesGenerations/ImagesRequestValidator.cs:135` — accept both `image_url` and `file_id` |
+  | Multipart bytes | `Ghcp.CodecTests.ImagesMultipartTests.FileBytesPreservedExactly` | **e04** `src/Ghcp/Features/ImagesEdits/ImagesMultipartCodec.cs:127` — flip the first copied file payload byte |
+  | Multipart model rewrite | `Ghcp.CodecTests.ImagesMultipartTests.ModelRewriteKeepsPartsAndBoundary` | **e05** `src/Ghcp/Features/ImagesEdits/ImagesMultipartCodec.cs:88` — skip replacing the `model` text part |
+  | Image endpoint gate | `Ghcp.CodecTests.ImageModelAdmissionTests.GenerationMissingRejected` | **e06** `src/Ghcp/Features/ImagesGenerations/ImagesModelAdmission.cs:76` — accept a model that does not advertise the endpoint |
+  | Image model rewrite | `Ghcp.HostTests.ImagesRouteTests.GenerationResolvesAndRewritesModel` | **e07** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:143` — forward the requested model instead of the resolved id |
+  | Image content type | `Ghcp.HostTests.ImagesRouteTests.GenerationContentTypeMissingExactError` | **e08** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:79` — treat missing content type as JSON |
+  | Edit omitted model | `Ghcp.HostTests.ImagesRouteTests.EditJsonOmittedModelSkipsCatalogAndGate` | **e09** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:132` — resolve/catalog-gate an omitted edit model as empty instead of skipping |
+  | Image stream timeout | `Ghcp.HostTests.ImagesRouteTests.GenerationStreamTimeoutEmitsTimeoutError` | **e10** `src/Ghcp/Features/ImagesGenerations/ImagesStreamWriter.cs:43` — emit server_error/server message for timeout |
+  | Image SSE frames | `Ghcp.CodecTests.ImagesStreamTests.FramesPreserveIdEventDataInOrder` | **e11** `src/Ghcp/Features/ImagesGenerations/ImagesStreamWriter.cs:36` — drop frame `id`/`event` metadata |
+  | Image retry class | `Ghcp.HostTests.ImagesRouteTests.CapacityRetryReplaysButFiveHundredDoesNot` | **e12** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:180` — dispatch images as `EffectFree` instead of `Capacity` |
   | Body caps | `Ghcp.HostTests.ImagesRouteTests.BodyCapsBoundJsonAndMultipart` | **e13** `src/Ghcp/Kernel/RequestBody/RequestLimits.cs:12` — set multipart cap to 32 MiB |
-  | Upstream JSON check | `Ghcp.HostTests.ImagesRouteTests.InvalidUpstreamJsonBecomesFiveHundred` | **e14** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:171` — copy an invalid 2xx upstream body instead of answering 500 |
+  | Upstream JSON check | `Ghcp.HostTests.ImagesRouteTests.InvalidUpstreamJsonBecomesFiveHundred` | **e14** `src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:200` — copy an invalid 2xx upstream body instead of answering 500 |
 
 - **Design-doc edits (implementation PR).**
   - `docs/design.md`: 0014a row becomes `Done` with the PR number; no other row changes (the activation PR
@@ -396,7 +396,7 @@ script `x-request-id: mock-correlation-0001` on the upstream 2xx so the correlat
   - `src/Ghcp/Features/UpstreamDispatch/UpstreamFailureException.cs:80-94,131-150` — public success
     diagnostic copy helper (or add it beside `CaptureDiagnostics`), post-0016a set with no `x-request-id`.
   - `docs/design.md:189`, `docs/design/parity-matrix.md:21-23,260` (already edited by activation for rows/tags;
-    implementation edits deltas/row status), `docs/design/canonical-ir.md:57`, `docs/design/security.md:198`,
+    implementation edits deltas/row status), `docs/design/canonical-ir.md:57`, `docs/design/security.md:229`,
     `docs/design/slice-map.md:94,115,131`, `.harness/slice-dependencies.txt`,
     `docs/design/harness-and-ci.md:120-142`, `.harness/evidence-frozen.txt` (implementation only).
   - `.github/workflows/ci.yml:203-206` (capture step insertion after the last existing capture step).

@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "command": "bun docs/evidence/0014a-embeddings-images/probes/check-generators.ts",
+  "inputs": [
+    "goals/0014a-embeddings-images.md",
+    "docs/evidence/0014a-embeddings-images.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0014a-embeddings-images/probes/generators.check.json",
+      "sha256": "96937c164979bcdf794762ca9a2b19325aa5ce355f9be44e5d4ba0b46b0d6381"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+wrote tests/Ghcp.CodecTests/Fixtures/Embeddings/validation.json
+wrote tests/Ghcp.CodecTests/Fixtures/Embeddings/manifest.json

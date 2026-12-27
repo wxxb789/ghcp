@@ -1,0 +1,16 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "command": "bun docs/evidence/0014a-embeddings-images/probes/parse-mutation-plan.ts",
+  "inputs": [
+    "goals/0014a-embeddings-images.md",
+    "docs/evidence/0014a-embeddings-images.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0014a-embeddings-images/probes/mutation-plan.json",
+      "sha256": "73bcc6aecbda315057016f433899dee8be1435019af0f8fd2da29c67be4e4238"
+    }
+  ]
+}

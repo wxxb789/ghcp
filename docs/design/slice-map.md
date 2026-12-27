@@ -131,7 +131,11 @@ src/Ghcp/
                             ModelGlob ContextBetaParser MessagesRoutingFacts MessagesCompactPolicy
                             ModelRoutingResolver (rewrite -> compact -> resolve; single model trace)
     # --- other API endpoints ---
-    Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/
+    Embeddings/          EmbeddingsEndpoint EmbeddingsHandler EmbeddingsRequestValidator EmbeddingsRequest
+    ImagesGenerations/   ImagesGenerationsEndpoint ImagesHandler ImagesRequestValidator ImageGenerationRequest
+                         ImageEditRequest ImageReference ImagesModelAdmission ImagesStreamWriter
+    ImagesEdits/         ImagesEditsEndpoint ImagesMultipartCodec ImagesMultipartForm ImagesMultipartPart
+    Decisions/  SystemOne/
     ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004; CopilotUsageClient, Goal 0004b)
     LoopbackPeerGuard/                 LoopbackPeerGuardFilter (403 endpoint filter, Goal 0004)
     # --- upstream access ---
@@ -199,6 +203,9 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv`; `GitHubEnterpriseDomain` (0013b) |
 | `GhcProxyImport` | `GitHubTokenStore` |
 | `ModelsList`, `Health` | `ModelCatalog` |
+| `Embeddings` (0014a) | `OpenAiChatProtocol` (`OpenAiErrorEncoder`), `RequestActivity` (activity accessor/recorder); `Kernel/RequestBody/RequestLimits`, `RequestBufferLease`, `UpstreamDispatch`, `RequestGuard` and `AccountRouting` via existing rows |
+| `ImagesGenerations` (0014a) | `OpenAiChatProtocol` (`OpenAiErrorEncoder`), `ModelCatalog` (lazy catalog load and endpoint gate), `ModelResolution`, `RequestActivity`; `Kernel/RequestBody/RequestLimits`, `RequestBufferLease`, `UpstreamDispatch`, `RequestGuard` and `AccountRouting` via existing rows |
+| `ImagesEdits` (0014a) | `ImagesGenerations` (shared handler, request/response types and `ImagesHandler.IImagesMultipartRequest`), `Kernel/RequestBody/RequestLimits`; `ImagesGenerations` exposes the shared 64 MiB cap |
 | `TokenStatus` | `LoopbackPeerGuard` |
 | `UsageStatus` | `GhcpConfiguration`, `LoopbackPeerGuard`, `ModelsList` (shared JSON error response writer) |
 | `CheckUsageCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `StartCommand` (origin + editor version), `UpstreamProxyFromEnv`, `UsageStatus`; `GitHubEnterpriseDomain` (0013b) |

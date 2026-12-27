@@ -1,0 +1,215 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014a-embeddings-images/probes/generate-embeddings-oracle.ts",
+  "cases": [
+    {
+      "name": "minimal-string-model",
+      "input": {
+        "input": "hello",
+        "model": "embedding-model"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "empty-string",
+      "input": {
+        "input": "",
+        "model": "embedding-model"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "array-input",
+      "input": {
+        "input": [
+          "alpha",
+          "beta"
+        ],
+        "model": "embedding-model"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "empty-array",
+      "input": {
+        "input": [],
+        "model": "embedding-model"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "dimensions-0",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "dimensions": 0
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "dimensions-2048",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "dimensions": 2048
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "large-dimensions",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "dimensions": 9007199254740991
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "encoding-float",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "encoding_format": "float"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "encoding-base64",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "encoding_format": "base64"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "user",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "user": "user-1"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "unknown-field",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "extra": {
+          "keep": true
+        }
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "dimensions-null",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "dimensions": null
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.embeddings",
+            "details": [
+              {
+                "path": [
+                  "dimensions"
+                ],
+                "message": "Invalid input: expected number, received null",
+                "code": "invalid_type",
+                "expected": "number"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "encoding-null",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "encoding_format": null
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.embeddings",
+            "details": [
+              {
+                "path": [
+                  "encoding_format"
+                ],
+                "message": "Invalid option: expected one of \"float\"|\"base64\"",
+                "code": "invalid_value"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "user-null",
+      "input": {
+        "input": "x",
+        "model": "embedding-model",
+        "user": null
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.embeddings",
+            "details": [
+              {
+                "path": [
+                  "user"
+                ],
+                "message": "Invalid input: expected string, received null",
+                "code": "invalid_type",
+                "expected": "string"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

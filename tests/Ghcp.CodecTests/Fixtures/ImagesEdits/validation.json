@@ -1,0 +1,196 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014a-embeddings-images/probes/generate-images-oracle.ts",
+  "cases": [
+    {
+      "name": "edit-omitted-model",
+      "input": {
+        "prompt": "edit it",
+        "images": [
+          {
+            "image_url": "https://example.test/a.png"
+          }
+        ]
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "edit-null-model",
+      "input": {
+        "model": null,
+        "prompt": "edit it",
+        "images": [
+          {
+            "file_id": "file-1"
+          }
+        ]
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "edit-empty-images",
+      "input": {
+        "model": "img-model",
+        "prompt": "edit it",
+        "images": []
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.edits",
+            "details": [
+              {
+                "path": [
+                  "images"
+                ],
+                "message": "Too small: expected array to have >=1 items",
+                "code": "too_small"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "edit-missing-images",
+      "input": {
+        "model": "img-model",
+        "prompt": "edit it"
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.edits",
+            "details": [
+              {
+                "path": [
+                  "images"
+                ],
+                "message": "Invalid input: expected array, received undefined",
+                "code": "invalid_type",
+                "expected": "array"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "edit-empty-image-url",
+      "input": {
+        "model": "img-model",
+        "prompt": "edit it",
+        "images": [
+          {
+            "image_url": ""
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.edits",
+            "details": [
+              {
+                "path": [
+                  "images",
+                  0,
+                  "image_url"
+                ],
+                "message": "Too small: expected string to have >=1 characters",
+                "code": "too_small"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "edit-empty-file-id",
+      "input": {
+        "model": "img-model",
+        "prompt": "edit it",
+        "images": [
+          {
+            "file_id": ""
+          }
+        ]
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.edits",
+            "details": [
+              {
+                "path": [
+                  "images",
+                  0,
+                  "file_id"
+                ],
+                "message": "Too small: expected string to have >=1 characters",
+                "code": "too_small"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "edit-mask-both-refs",
+      "input": {
+        "model": "img-model",
+        "prompt": "edit it",
+        "images": [
+          {
+            "image_url": "https://example.test/a.png"
+          }
+        ],
+        "mask": {
+          "image_url": "https://example.test/m.png",
+          "file_id": "file-2"
+        }
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.edits",
+            "details": [
+              {
+                "path": [
+                  "mask"
+                ],
+                "message": "Provide exactly one of image_url or file_id.",
+                "code": "custom"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
