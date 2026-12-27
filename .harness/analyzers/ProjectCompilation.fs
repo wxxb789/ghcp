@@ -362,33 +362,7 @@ module ProjectCompilation =
         | Some _ as snapshot -> snapshot
         | None -> readFile path
 
-    type private CellKeyComparer() =
-        interface IEqualityComparer<struct (string * string * string)> with
-            member _.Equals(struct (pathA, configurationA, ridA), struct (pathB, configurationB, ridB)) =
-                pathComparer.Equals(pathA, pathB)
-                && String.Equals(configurationA, configurationB, StringComparison.Ordinal)
-                && String.Equals(ridA, ridB, StringComparison.Ordinal)
-
-            member _.GetHashCode(struct (path, configuration, rid)) =
-                HashCode.Combine(
-                    pathComparer.GetHashCode path,
-                    StringComparer.Ordinal.GetHashCode configuration,
-                    StringComparer.Ordinal.GetHashCode rid)
-
-    // One compilation per project and build cell, replaced when what Roslyn consumes changes. The
-    // server lives across scans, so the cache must be bounded by the evaluated matrix (a handful of
-    // cells), never by the number of distinct inputs a session sees: an edited file used to leave the
-    // previous full compilation of every dependent project behind.
-    let private maxCachedCells = 8
-
-    let private compilationCache =
-        Dictionary<struct (string * string * string), struct (CompilationInput * Lazy<CompiledProject>)>(CellKeyComparer())
-
-    let private cacheGate = obj()
-    let private cachedCells = ResizeArray<string * string>()
-    let private cellProjects = Dictionary<string * string, HashSet<string>>()
-    let private activeCells = HashSet<string * string>()
-    let private protectedCells = HashSet<string * string>()
+    type private CellCache = Dictionary<string, CompilationInput * CompiledProject>
 
     let private compilationInput project (fixture: FixtureOverride list) readFile readMetadata (dependencies: Dictionary<string, CSharpCompilation>) =
         let read = readInput project readFile
@@ -514,94 +488,18 @@ module ProjectCompilation =
                       GeneratorDiagnostics = generatorDiagnostics.Length }
           Findings = List.ofSeq failures }
 
-    let private cachedProject (project: ProjectPlan) input =
-        // Resolve inputs and dependencies before entering this lazy. Its factory never waits on
-        // another cell: the lock only guards the dictionary, and each cell keeps its own entry.
-        let key = struct (project.FullPath, project.Configuration, project.Rid)
-        let cell = project.Configuration, project.Rid
-
-        let touch () =
-            let index = cachedCells.IndexOf cell
-            if index >= 0 then cachedCells.RemoveAt index
-            cachedCells.Add cell
-
-        let evictCell cell =
-            cachedCells.Remove cell |> ignore
-            match cellProjects.TryGetValue cell with
-            | true, paths ->
-                for path in paths do compilationCache.Remove(struct (path, fst cell, snd cell)) |> ignore
-                cellProjects.Remove cell |> ignore
-            | false, _ -> ()
-
-        let keepCells current =
-            let evictable cell = cell <> current && not (activeCells.Contains cell)
-            let rec evict () =
-                if cachedCells.Count > maxCachedCells then
-                    let candidate =
-                        cachedCells
-                        |> Seq.tryFind (fun cell -> evictable cell && not (protectedCells.Contains cell))
-                        |> Option.orElseWith (fun () -> cachedCells |> Seq.tryFind evictable)
-                    match candidate with
-                    | Some victim ->
-                        evictCell victim
-                        true
-                    | None -> false
-                else false
-            evict ()
-
-        let mutable evicted = false
-        let entry =
-            lock cacheGate (fun () ->
-                match compilationCache.TryGetValue key with
-                | true, struct (cachedInput, cached) when cachedInput = input ->
-                    touch ()
-                    cached
-                | _ ->
-                    let created = lazy (buildProject project input)
-                    compilationCache.[key] <- struct (input, created)
-                    match cellProjects.TryGetValue cell with
-                    | true, paths -> paths.Add project.FullPath |> ignore
-                    | false, _ -> cellProjects.Add(cell, HashSet<string>([ project.FullPath ], pathComparer))
-                    touch ()
-                    evicted <- keepCells cell
-                    created)
-        if evicted then HostMemory.collectGarbage ()
-
-        let evict () =
-            lock cacheGate (fun () ->
-                match compilationCache.TryGetValue key with
-                | true, struct (_, cached) when obj.ReferenceEquals(cached, entry) ->
-                    compilationCache.Remove key |> ignore
-                    match cellProjects.TryGetValue cell with
-                    | true, paths -> paths.Remove project.FullPath |> ignore
-                    | false, _ -> ()
-                | _ -> ())
-
-        try
-            let built = entry.Value
-            // An unresolved reference or missing input is not evidence for cross-cell reuse.
-            if not built.Findings.IsEmpty then evict ()
+    let private cachedProject (cache: CellCache) (project: ProjectPlan) input =
+        match cache.TryGetValue project.FullPath with
+        | true, (previous, built) when previous = input -> built
+        | _ ->
+            let built = buildProject project input
+            if built.Findings.IsEmpty then cache.[project.FullPath] <- input, built
             built
-        with _ ->
-            evict ()
-            reraise ()
 
     let private hostFinding (project: ProjectPlan) (ex: exn) =
         { Rule = "SCAN.host"; Path = project.RelativePath; Line = 0; Message = ex.Message }
 
-    /// FCS project checks need several GiB; drop every cached Roslyn cell before they run so the
-    /// scrape request does not stack on top of the C# matrix.
-    let clearCompilationCache () =
-        let cleared =
-            lock cacheGate (fun () ->
-                let hadCells = cellProjects.Count > 0
-                compilationCache.Clear()
-                cachedCells.Clear()
-                cellProjects.Clear()
-                hadCells)
-        if cleared then HostMemory.collectGarbage ()
-
-    let private compileCell readFile readMetadata (fixtureByProject: Map<string, FixtureOverride list>) (projects: ProjectPlan list) =
+    let private compileCell cache readFile readMetadata (fixtureByProject: Map<string, FixtureOverride list>) (projects: ProjectPlan list) =
         let compiled = Dictionary<string, CSharpCompilation>(pathComparer)
         let affected = HashSet<string>(pathComparer)
         [ for project in projects do
@@ -617,7 +515,7 @@ module ProjectCompilation =
                           if usesFixture then
                               affected.Add project.FullPath |> ignore
                               buildProject project input
-                          else cachedProject project input
+                          else cachedProject cache project input
                       compiled.Add(project.FullPath, built.Compilation)
                       Ok built
                   with ex -> Error(hostFinding project ex)
@@ -638,6 +536,7 @@ module ProjectCompilation =
         reads.FileTexts.GetOrAdd(path, fun key -> lazy (if File.Exists key then Some(File.ReadAllText key) else None)).Value
 
     let private buildCell
+        (cache: CellCache)
         (plan: ScanPlan)
         (reads: ScanReads)
         (fixtureByProject: Map<string, FixtureOverride list>)
@@ -664,7 +563,7 @@ module ProjectCompilation =
         let sourceLiteral = plan.Guard = "source-literal-guard"
         let metrics = Dictionary<CSharpCompilation, CompilerMetrics>()
         let additionalFiles = Dictionary<CSharpCompilation, ImmutableArray<AdditionalText>>()
-        let cell = compileCell (readScanFile reads) (readScanMetadata reads) fixtureByProject projects
+        let cell = compileCell cache (readScanFile reads) (readScanMetadata reads) fixtureByProject projects
 
         for project, outcome in cell do
             match outcome with
@@ -700,55 +599,40 @@ module ProjectCompilation =
         { Projects = List.ofSeq results; Sources = List.ofSeq sources
           AdditionalFiles = additionalFiles; Metrics = metrics; Findings = List.ofSeq findings }
 
-    /// Compiles the matrix in chunks of up to four cells and yields cells in input order. The caller
-    /// consumes one cell's findings and sources before pulling the next, so only the current chunk's
-    /// semantic models and generated inputs are in flight.
-    let compileCells (plan: ScanPlan) (overrides: FixtureOverride list) : CompilationSet seq =
+    /// Visit every guard's view of a cell before opening the next cell. Reuse compilations
+    /// only on exact inputs (including compilation references) within that cell.
+    let visitCells (scans: (ScanPlan * FixtureOverride list * (CompilationSet -> unit)) list) =
         let reads =
             { FileTexts = ConcurrentDictionary<string, Lazy<string option>>(pathComparer)
               MetadataInputs = ConcurrentDictionary<string, Lazy<string>>() }
-        let fixtureByProject =
-            overrides |> List.groupBy (fun item -> item.ProjectRelativePath) |> Map.ofList
-        let files = Dictionary<string, FilePlan>(pathComparer)
-        let diagnosticPaths = Dictionary<string, string>(pathComparer)
+        let visits =
+            [ for plan, overrides, visit in scans do
+                  let fixtureByProject =
+                      overrides |> List.groupBy (fun item -> item.ProjectRelativePath) |> Map.ofList
+                  let files = Dictionary<string, FilePlan>(pathComparer)
+                  let diagnosticPaths = Dictionary<string, string>(pathComparer)
 
-        for file in plan.Files do
-            files.[file.FullPath] <- file
-            diagnosticPaths.[file.FullPath] <- file.RelativePath
+                  for file in plan.Files do
+                      files.[file.FullPath] <- file
+                      diagnosticPaths.[file.FullPath] <- file.RelativePath
 
-        for project in plan.Projects do
-            for path, relative, _ in project.CompileFiles do diagnosticPaths.[path] <- relative
+                  for project in plan.Projects do
+                      for path, relative, _ in project.CompileFiles do diagnosticPaths.[path] <- relative
 
-        let cells : ((string * string) option * ProjectPlan list) list =
-            match plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) with
-            | [] ->
-                // A plan with no project (an XML-only fixture, for example) still has file-level
-                // rules to run: yield the single empty cell the merged result used to produce.
-                [ (None, []) ]
-            | groups -> groups |> List.map (fun (cell, projects) -> (Some cell, projects))
-        let workers = max 1 (min 4 Environment.ProcessorCount)
-        let chunks = cells |> List.chunkBySize workers
-        seq {
-            for chunkIndex in 0 .. chunks.Length - 1 do
-                let chunk = chunks.[chunkIndex]
-                let future = HashSet<string * string>()
-                for cell, _ in chunks |> List.skip chunkIndex |> List.collect id do
-                    cell |> Option.iter (fun key -> future.Add key |> ignore)
-                lock cacheGate (fun () ->
-                    activeCells.Clear()
-                    for cell in chunk do cell |> fst |> Option.iter (fun key -> activeCells.Add key |> ignore)
-                    protectedCells.Clear()
-                    for cell in future do protectedCells.Add cell |> ignore)
-                let compiled =
-                    chunk |> List.map (fun (_, projects) -> async { return buildCell plan reads fixtureByProject files diagnosticPaths projects })
-                    |> Async.Parallel
-                    |> Async.RunSynchronously
-                for index in 0 .. compiled.Length - 1 do
-                    let cell = compiled.[index]
-                    compiled.[index] <- Unchecked.defaultof<CompilationSet>
-                    yield cell
-                if not plan.FixtureMode then HostMemory.collectGarbage ()
-        }
+                  match plan.Projects |> List.groupBy (fun project -> project.Configuration, project.Rid) with
+                  | [] ->
+                      // XML-only fixtures still run the same rules over an empty compilation.
+                      yield None, fun cache -> visit (buildCell cache plan reads fixtureByProject files diagnosticPaths [])
+                  | cells ->
+                      for key, projects in cells do
+                          yield Some key, fun cache -> visit (buildCell cache plan reads fixtureByProject files diagnosticPaths projects) ]
+        let visitCell guards =
+            let cache = CellCache(pathComparer)
+            for _, visit in guards do visit cache
+        let collect = scans |> List.exists (fun (plan, _, _) -> not plan.FixtureMode)
+        for _, guards in visits |> List.groupBy fst do
+            visitCell guards
+            if collect then HostMemory.collectGarbage ()
 
     /// A source no cell compiled is a host problem, and only the last cell knows that no cell
     /// compiled it: the check runs over the whole matrix, never per cell.
@@ -771,7 +655,7 @@ module ProjectCompilation =
         let metrics = Dictionary<CSharpCompilation, CompilerMetrics>()
         let covered = HashSet<string>(pathComparer)
 
-        for cell in compileCells plan overrides do
+        let visit (cell: CompilationSet) =
             findings.AddRange cell.Findings
             results.AddRange cell.Projects
             sources.AddRange cell.Sources
@@ -785,6 +669,7 @@ module ProjectCompilation =
             for source in cell.Sources do
                 covered.Add source.File.FullPath |> ignore
 
+        visitCells [ plan, overrides, visit ]
         findings.AddRange(coverageFindings plan covered)
         { Projects = List.ofSeq results; Sources = List.ofSeq sources
           AdditionalFiles = additionalFiles; Metrics = metrics; Findings = List.ofSeq findings }

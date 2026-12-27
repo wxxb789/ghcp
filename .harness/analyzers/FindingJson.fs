@@ -92,21 +92,24 @@ module JsonWrite =
         writer.WriteString("runtimeDir", host.RuntimeDir)
         writer.WriteEndObject()
 
+    let writeFindings (writer: Utf8JsonWriter) (response: RuleFinding list) =
+        writer.WriteStartArray("findings")
+
+        for finding in response do
+            writer.WriteStartObject()
+            writer.WriteString("rule", finding.Rule)
+            writer.WriteString("path", finding.Path)
+            writer.WriteNumber("line", finding.Line)
+            writer.WriteString("message", finding.Message)
+            writer.WriteEndObject()
+
+        writer.WriteEndArray()
+
     let responseWith (response: RuleFinding list) (host: HostInfo) (failure: string option) (writePayload: Utf8JsonWriter -> unit) : string =
         encode (fun writer ->
             writer.WriteStartObject()
             writer.WriteNumber("schema", 1)
-            writer.WriteStartArray("findings")
-
-            for finding in response do
-                writer.WriteStartObject()
-                writer.WriteString("rule", finding.Rule)
-                writer.WriteString("path", finding.Path)
-                writer.WriteNumber("line", finding.Line)
-                writer.WriteString("message", finding.Message)
-                writer.WriteEndObject()
-
-            writer.WriteEndArray()
+            writeFindings writer response
             writeHost writer host
             HostMemory.writeJson writer
 

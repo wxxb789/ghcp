@@ -206,7 +206,12 @@ module ScrapeRules =
         let checkOptions relative (options: FSharpProjectOptions) =
             let parseOptions, errors = checker.GetParsingOptionsFromProjectOptions options
             diagnostics relative errors
-            checkProject relative parseOptions options
+            try
+                checkProject relative parseOptions options
+            finally
+                // The typed implementation has been reduced to findings and use records.
+                checker.ClearCache [ options ]
+                if not plan.FixtureMode then HostMemory.collectGarbage ()
 
         let scripts =
             files.Values

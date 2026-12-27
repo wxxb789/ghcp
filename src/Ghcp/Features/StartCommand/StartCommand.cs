@@ -390,7 +390,7 @@ public static partial class StartCommand
         GitHubTokenOrigin? origin = null;
         RoutedAccountStartupInput? routedInput = null;
         LegacyStartResolved? legacyResolved = null;
-        ServiceProvider provider = bootstrapServices.BuildServiceProvider();
+        await using ServiceProvider provider = bootstrapServices.BuildServiceProvider();
         try
         {
             RoutedM365Settings m365Settings = BuildM365Settings(options.File.M365, requested.MscAuthAccount);
@@ -460,14 +460,12 @@ public static partial class StartCommand
         }
         catch (Exception ex) when (ex is AppDataLocationException or StartOriginUsageException)
         {
-            await provider.DisposeAsync();
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 2;
         }
         catch (Exception ex)
             when (ex is CopilotTokenExchangeException or GitHubDeviceFlowException or GitHubTokenStoreException or GheDomainException or IOException or UnauthorizedAccessException or InvalidOperationException or FormatException or SocketException)
         {
-            await provider.DisposeAsync();
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }
@@ -481,19 +479,19 @@ public static partial class StartCommand
                 consoleError);
         }
 
-        // Test seam: an ephemeral bind overrides the resolved port here, after the resolver has validated
-        // --port (0 stays exit 2 at the CLI).
+        // Test seam: an ephemeral bind overrides the resolved port here, after the resolver has validated --port (0 stays exit 2 at the CLI).
         int listenPort = requested.BindEphemeralPort is null ? options.Port.Value : 0;
         Uri gitHubApiBaseUrl = legacyResolved?.GitHubApiBaseUrl ?? options.GitHubApiBaseUrl.Value;
         string accountType = legacyResolved?.AccountType ?? options.AccountType.Value;
         string? gheDomain = legacyResolved?.GheDomain;
-
         var resolved = new GhcpRuntimeOptions(options.File)
         {
             Host = bindHost,
             Port = listenPort,
             GitHubToken = origin?.Token ?? string.Empty,
             GitHubApiBaseUrl = gitHubApiBaseUrl,
+            GitHubBaseUrlOverride = options.GitHubBaseUrl.Source == GhcpOptionSource.Default ? null : options.GitHubBaseUrl.Value,
+            GitHubApiBaseUrlOverride = options.GitHubApiBaseUrl.Source == GhcpOptionSource.Default ? null : options.GitHubApiBaseUrl.Value,
             AccountType = accountType,
             GheDomain = gheDomain,
             LegacyAccountName = legacyResolved?.RuntimeAccountName,
@@ -586,7 +584,6 @@ public static partial class StartCommand
                     Warning(consoleError));
             }
 
-            await provider.DisposeAsync();
             await app.StartAsync(cancellationToken);
             string localProxy = GhcpApplication.BuildUrl(bindHost, listenPort);
             string? routingBaseHostname = routedInput?.Routing.BaseHostname
@@ -615,13 +612,11 @@ public static partial class StartCommand
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            await provider.DisposeAsync();
             return 0;
         }
         catch (Exception ex)
             when (ex is UpstreamFailureException or ModelCatalogException or CopilotTokenExchangeException or AccountManagementException or InvalidOperationException or IOException or HttpRequestException or SocketException or UnauthorizedAccessException or FormatException)
         {
-            await provider.DisposeAsync();
             consoleError.WriteLine("ghcp: " + ex.Message);
             return 1;
         }

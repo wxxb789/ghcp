@@ -44,7 +44,7 @@ module HostMain =
                                 Line = RuleLocation.lineOfLocation (trivia.GetLocation())
                                 Message = "disabled preprocessor text is not allowed" } ]
 
-    let private scanCSharp (plan: ScanPlan) =
+    let private csharpScan (plan: ScanPlan) =
         let findings = ResizeArray<RuleFinding>()
         let covered = Collections.Generic.HashSet<string>(ProjectCompilation.pathComparer)
         let mutable trust = TrustRules.empty
@@ -55,9 +55,7 @@ module HostMain =
         if plan.Guard = "dependency-guard" then findings.AddRange(DependencyRules.runPlan plan)
         if banned then findings.AddRange(BannedRules.checkSuppressions plan)
 
-        // Cells stream one at a time: generated inputs die with the iteration, while the warm cache
-        // keeps at most eight project/build cells and drops models for cells outside the scan.
-        for compiled in ProjectCompilation.compileCells plan (FixtureCompilation.overrides plan) do
+        let visit (compiled: CompilationSet) =
             findings.AddRange compiled.Findings
             findings.AddRange(inactiveCodeFindings compiled)
 
@@ -75,45 +73,90 @@ module HostMain =
             | "banned" | "banned-api" -> findings.AddRange(BannedRules.runCell compiled plan symbols.Value)
             | _ -> ()
             HostMemory.sample ()
-            if banned then HostMemory.collectGarbage ()
 
-        findings.AddRange(ProjectCompilation.roslynBehindFindings plan.Projects)
-        findings.AddRange(ProjectCompilation.coverageFindings plan covered)
+        let finish () =
+            findings.AddRange(ProjectCompilation.roslynBehindFindings plan.Projects)
+            findings.AddRange(ProjectCompilation.coverageFindings plan covered)
 
-        if plan.Guard = "trust-guard" then
-            findings.AddRange(TrustRules.allowlistFindings trust plan)
+            if plan.Guard = "trust-guard" then
+                findings.AddRange(TrustRules.allowlistFindings trust plan)
 
-        match symbols with
-        | Some facts -> findings.AddRange(BannedRules.manifestFindings facts plan)
-        | None -> ()
+            match symbols with
+            | Some facts -> findings.AddRange(BannedRules.manifestFindings facts plan)
+            | None -> ()
 
-        List.ofSeq findings
-        |> List.distinct
-        |> List.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule, finding.Message)
+            List.ofSeq findings
+            |> List.distinct
+            |> List.sortBy (fun finding -> finding.Path, finding.Line, finding.Rule, finding.Message)
 
-    let private dispatch (plan: ScanPlan) =
-        match plan.Guard with
-        | "scrape-guard" -> ScrapeRules.run plan
-        | "scrape-guard-baseline" -> ScrapeRules.baseline plan
-        | "scrape-inputs" -> ScrapeRules.sourceInputFindings plan
-        | _ -> scanCSharp plan
+        visit, finish
 
-    let private scan (msbuildPath: string) (outPath: string) =
+    let private scanCSharp plans =
+        let states =
+            [ for plan in plans do
+                  try
+                      let visit, finish = csharpScan plan
+                      let mutable failure = None
+                      let checkedVisit compiled =
+                          if failure.IsNone then
+                              try visit compiled
+                              with ex -> failure <- Some ex
+                      let checkedFinish () =
+                          try
+                              match failure with
+                              | Some ex -> Error (ex.ToString())
+                              | None -> Ok (finish ())
+                          with ex -> Error (ex.ToString())
+                      yield plan.Guard, Some (plan, FixtureCompilation.overrides plan, checkedVisit), checkedFinish
+                  with ex ->
+                      yield plan.Guard, None, fun () -> Error (ex.ToString()) ]
+        states |> List.choose (fun (_, visit, _) -> visit) |> ProjectCompilation.visitCells
+        [ for guard, _, finish in states -> guard, finish () ]
+
+    let private isFSharp guard =
+        guard = "scrape-guard" || guard = "scrape-guard-baseline" || guard = "scrape-inputs"
+
+    let private scan (fsharp: bool option) (msbuildPath: string) (outPath: string) =
         let host = hostInfo ()
-        let findings, failure, collect =
+        let findings, failure =
             try
                 use document = JsonDocument.Parse(File.ReadAllText msbuildPath)
                 let plan = ProjectCompilation.parsePlan document.RootElement
-                if (plan.Guard = "scrape-guard" || plan.Guard = "scrape-guard-baseline") && not plan.FixtureMode then
-                    ProjectCompilation.clearCompilationCache ()
-                let collect =
-                    plan.FixtureMode
-                    || plan.Guard = "scrape-guard"
-                    || plan.Guard = "scrape-guard-baseline"
-                dispatch plan, None, collect
-            with ex -> [], Some(ex.ToString()), false
-        if collect then HostMemory.collectGarbage ()
+                if fsharp |> Option.exists (fun expected -> expected <> isFSharp plan.Guard) then
+                    failwithf "scan %s sent to the wrong analyzer server" plan.Guard
+                match plan.Guard with
+                | "scrape-guard" -> ScrapeRules.run plan, None
+                | "scrape-guard-baseline" -> ScrapeRules.baseline plan, None
+                | "scrape-inputs" -> ScrapeRules.sourceInputFindings plan, None
+                | _ ->
+                    match scanCSharp [ plan ] |> List.exactlyOne |> snd with
+                    | Ok results -> results, None
+                    | Error message -> [], Some message
+            with ex -> [], Some(ex.ToString())
+        HostMemory.collectGarbage ()
         File.WriteAllText(outPath, JsonWrite.response findings host failure)
+        if failure.IsSome then 1 else 0
+
+    let private scanBatch (msbuildPath: string) (outPath: string) =
+        let host = hostInfo ()
+        let results, failure =
+            try
+                use document = JsonDocument.Parse(File.ReadAllText msbuildPath)
+                let plans = [ for element in document.RootElement.EnumerateArray() -> ProjectCompilation.parsePlan element ]
+                if plans |> List.exists (fun plan -> plan.FixtureMode || isFSharp plan.Guard) then
+                    failwith "a C# guard batch only accepts repository C# scans"
+                scanCSharp plans, None
+            with ex -> [], Some(ex.ToString())
+        let output = JsonWrite.responseWith [] host failure (fun writer ->
+            writer.WriteStartObject("guards")
+            for guard, result in results do
+                writer.WriteStartObject guard
+                match result with
+                | Ok findings -> JsonWrite.writeFindings writer findings
+                | Error message -> writer.WriteString("failure", message)
+                writer.WriteEndObject()
+            writer.WriteEndObject())
+        File.WriteAllText(outPath, output)
         if failure.IsSome then 1 else 0
 
     let private sourceLiteral (msbuildPath: string) (outPath: string) plants =
@@ -396,7 +439,7 @@ module HostMain =
         writer.WriteEndObject()
         writer.Flush()
 
-    let private runServer directory pipeName =
+    let private runServer directory pipeName fsharp =
         use pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.InOut)
         pipe.Connect(120000)
         use reader = new BinaryReader(pipe)
@@ -412,17 +455,18 @@ module HostMain =
                 let status =
                     try
                         match value with
-                        | 1 -> scan (Path.Combine(directory, "msbuild.json")) outPath
-                        | 2 ->
+                        | 1 -> scan (Some fsharp) (Path.Combine(directory, "msbuild.json")) outPath
+                        | 2 when fsharp ->
                             writeLoadOrder (reader.ReadString()) outPath
                             0
-                        | 3 -> ScanParityRules.run (reader.ReadString()) (reader.ReadString())
-                        | 4 -> sourceLiteral (Path.Combine(directory, "msbuild.json")) outPath (reader.ReadBoolean())
-                        | 5 ->
+                        | 3 when not fsharp -> ScanParityRules.run (reader.ReadString()) (reader.ReadString())
+                        | 4 when not fsharp -> sourceLiteral (Path.Combine(directory, "msbuild.json")) outPath (reader.ReadBoolean())
+                        | 5 when not fsharp ->
                             let count = reader.ReadInt32()
                             let paths = [ for _ in 1 .. count -> reader.ReadString() ]
                             writeMarkdown paths outPath
                             0
+                        | 6 when not fsharp -> scanBatch (Path.Combine(directory, "msbuild.json")) outPath
                         | _ -> failwithf "unknown analyzer host request %d" value
                     with ex ->
                         Console.Error.WriteLine(ex.ToString())
@@ -435,9 +479,10 @@ module HostMain =
     let run (argv: string array) =
         try
             match argv with
-            | [| "--server"; directory; pipeName |] -> runServer directory pipeName
+            | [| "--server"; directory; pipeName; "csharp" |] -> runServer directory pipeName false
+            | [| "--server"; directory; pipeName; "fsharp" |] -> runServer directory pipeName true
             | [| "--parity-comments"; inputPath; outputPath |] -> ScanParityRules.run inputPath outputPath
-            | [| _repoRoot; msbuildPath; _rulesPath; outPath |] -> scan msbuildPath outPath
+            | [| _repoRoot; msbuildPath; _rulesPath; outPath |] -> scan None msbuildPath outPath
             | _ ->
                 Console.Error.WriteLine "usage: dotnet fsi <loader.fsx> <repo> <msbuild.json> <rules.json> <out.json>"
                 2

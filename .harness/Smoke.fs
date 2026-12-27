@@ -700,6 +700,7 @@ module Smoke =
             SmokeCrossWireFallback.run root ghcp.Executable mock.Executable results
             SmokeObservability.run root ghcp.Executable mock.Executable results
             SmokeM365.run root rid ghcp.Executable results
+            SmokeDashboardAccounts.run root ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

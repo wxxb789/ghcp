@@ -40,15 +40,17 @@ internal static class RecoveryRouteProbe
 
     internal static ObservingFakeTimeProvider Clock() => new(new DateTimeOffset(2026, 12, 19, 0, 0, 0, TimeSpan.Zero));
 
-    internal static async Task AdvanceZeroRetriesAsync(
+    internal static async Task<long> AdvanceZeroRetriesAsync(
         ObservingFakeTimeProvider clock, long checkpoint, CancellationToken ct, int retries = 1)
     {
+        long last = checkpoint;
         for (int index = 0; index < retries; index++)
         {
-            await clock.WaitForTimerAsync(TimeSpan.Zero, checkpoint).WaitAsync(ct);
-            checkpoint = clock.TimerSequence;
+            last = await clock.WaitForNextTimerAsync(TimeSpan.Zero, last).WaitAsync(ct);
             clock.Advance(TimeSpan.Zero);
         }
+
+        return last;
     }
 
     internal static OverloadFallbackMap Fallback(string source = Source, string target = Target) => new([new(source, target)]);

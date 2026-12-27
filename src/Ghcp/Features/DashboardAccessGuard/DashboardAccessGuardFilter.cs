@@ -49,7 +49,48 @@ public sealed class DashboardAccessGuardFilter : IEndpointFilter
             }
         }
 
+        if (RejectsMutationContentType(http.Request))
+        {
+            await DashboardErrorResponses.WriteForbiddenAsync(http);
+            return null;
+        }
+
         return await next(context);
+    }
+
+    private static bool RejectsMutationContentType(HttpRequest request)
+    {
+        string method = request.Method;
+        if (!string.Equals(method, "POST", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(method, "PUT", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(method, "PATCH", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(method, "DELETE", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        string path = request.Path.Value ?? string.Empty;
+        if (path.Length > 1 && path.EndsWith('/'))
+        {
+            path = path[..^1];
+        }
+
+        if (!path.StartsWith("/dashboard/api/", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        bool requiresJsonBody = string.Equals(path, "/dashboard/api/accounts", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(path, "/dashboard/api/accounts/bootstrap", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(path, "/dashboard/api/accounts/default", StringComparison.OrdinalIgnoreCase);
+        bool headerPresent = request.Headers.TryGetValue("content-type", out StringValues contentTypeValues);
+        if (!headerPresent)
+        {
+            return requiresJsonBody;
+        }
+
+        string mediaType = contentTypeValues.ToString().Split(';', 2)[0].Trim().ToLowerInvariant();
+        return !string.Equals(mediaType, "application/json", StringComparison.Ordinal);
     }
 
     private static string RequestOrigin(HttpRequest request)

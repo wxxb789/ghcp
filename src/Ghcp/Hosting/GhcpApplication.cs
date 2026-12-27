@@ -2,6 +2,7 @@ using Ghcp.Features.AccountRegistry;
 using Ghcp.Features.AccountRouting;
 using Ghcp.Features.ChatCompletions;
 using Ghcp.Features.CopilotTokenExchange;
+using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.DashboardBehavior;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
@@ -254,46 +255,64 @@ public static class GhcpApplication
             sp.GetRequiredService<ILogger<UpstreamDispatcher>>(),
             sp.GetRequiredService<RecoveryEventLog>().Write));
         builder.Services.AddSingleton<ModelCatalogCache>();
-
-        configureBuilder?.Invoke(builder);
-        WebApplication app = builder.Build();
-
-        IHttpClientFactory httpClientFactory = app.Services.GetRequiredService<IHttpClientFactory>();
-        ILoggerFactory loggerFactory = app.Services.GetRequiredService<ILoggerFactory>();
-        var hostingFactories = new RoutedHostingFactories(
-            queue => new UpstreamDispatcher(
-                httpClientFactory,
-                options.EditorVersion,
-                timeProvider,
-                queue,
-                new UpstreamRecoveryOptions(
-                    options.UpstreamQueueMaxRetries,
-                    TimeSpan.FromSeconds(options.UpstreamRecoveryBudgetSeconds),
-                    ConfiguredDuration(options.UpstreamQueueBaseDelaySeconds),
-                    ConfiguredDuration(options.UpstreamQueueMaxDelaySeconds),
-                    options.UpstreamJitter),
-                ConfiguredDuration(options.UpstreamTimeoutSeconds),
-                loggerFactory.CreateLogger<UpstreamDispatcher>(),
-                app.Services.GetRequiredService<RecoveryEventLog>().Write),
-            () => new RequestRateLimiter(
-                options.RateLimitSeconds,
-                options.Wait,
-                timeProvider,
-                loggerFactory.CreateLogger<RequestRateLimiter>()));
-        var hostingContext = new RoutedHostingContext(
-            httpClientFactory,
-            loggerFactory,
+        builder.Services.AddSingleton(sp =>
+        {
+            IHttpClientFactory httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
+            ILoggerFactory loggerFactory = sp.GetRequiredService<ILoggerFactory>();
+            RecoveryEventLog recoveryLog = sp.GetRequiredService<RecoveryEventLog>();
+            return new RoutedHostingFactories(
+                queue => new UpstreamDispatcher(
+                    httpClientFactory,
+                    options.EditorVersion,
+                    timeProvider,
+                    queue,
+                    new UpstreamRecoveryOptions(
+                        options.UpstreamQueueMaxRetries,
+                        TimeSpan.FromSeconds(options.UpstreamRecoveryBudgetSeconds),
+                        ConfiguredDuration(options.UpstreamQueueBaseDelaySeconds),
+                        ConfiguredDuration(options.UpstreamQueueMaxDelaySeconds),
+                        options.UpstreamJitter),
+                    ConfiguredDuration(options.UpstreamTimeoutSeconds),
+                    loggerFactory.CreateLogger<UpstreamDispatcher>(),
+                    recoveryLog.Write),
+                () => new RequestRateLimiter(
+                    options.RateLimitSeconds,
+                    options.Wait,
+                    timeProvider,
+                    loggerFactory.CreateLogger<RequestRateLimiter>()));
+        });
+        builder.Services.AddSingleton(sp => new RoutedHostingContext(
+            sp.GetRequiredService<IHttpClientFactory>(),
+            sp.GetRequiredService<ILoggerFactory>(),
             timeProvider,
             options.EditorVersion,
             ShowToken: routed is null && options.ShowToken,
             consoleOut,
-            app.Services,
-            app.Services.GetService<IUpstreamAdmissionObserver>(),
+            sp,
+            sp.GetService<IUpstreamAdmissionObserver>(),
             options.Manual
                 ? new ManualApprovalGate(
-                    app.Services.GetRequiredService<IApprovalConsole>(),
-                    app.Services.GetRequiredService<ILogger<ManualApprovalGate>>())
-                : null);
+                    sp.GetRequiredService<IApprovalConsole>(),
+                    sp.GetRequiredService<ILogger<ManualApprovalGate>>())
+                : null));
+        builder.Services.AddSingleton(sp => new AccountAuthenticationOrchestrator(
+            sp.GetRequiredService<AccountRegistryAccessor>(),
+            new DeviceAuthenticationFlow(
+                sp.GetRequiredService<RoutedHostingContext>(),
+                sp.GetRequiredService<RoutedHostingFactories>(),
+                options)));
+        builder.Services.AddSingleton(sp => new DashboardAccountsHandler(
+            sp.GetRequiredService<AccountRegistryAccessor>(),
+            sp.GetRequiredService<AccountAuthenticationOrchestrator>(),
+            sp.GetRequiredService<AccountRuntimeTable>(),
+            sp.GetRequiredService<DashboardQuotaCache>(),
+            timeProvider));
+
+        configureBuilder?.Invoke(builder);
+        WebApplication app = builder.Build();
+
+        RoutedHostingFactories hostingFactories = app.Services.GetRequiredService<RoutedHostingFactories>();
+        RoutedHostingContext hostingContext = app.Services.GetRequiredService<RoutedHostingContext>();
         var startup = new RoutedAccountStartup(hostingContext, hostingFactories);
         AccountRuntimeAccessor runtimeAccessor = app.Services.GetRequiredService<AccountRuntimeAccessor>();
         AccountRuntimeTable runtimeTable = app.Services.GetRequiredService<AccountRuntimeTable>();
@@ -320,9 +339,12 @@ public static class GhcpApplication
             throw;
         }
 
-        if (routed is not null)
+        AccountAuthenticationOrchestrator accountOrchestrator =
+            app.Services.GetRequiredService<AccountAuthenticationOrchestrator>();
+        app.Lifetime.ApplicationStopped.Register(() =>
         {
-            app.Lifetime.ApplicationStopped.Register(() =>
+            accountOrchestrator.StopAsync().GetAwaiter().GetResult();
+            if (routed is not null)
             {
                 foreach (AccountRuntime runtime in runtimeTable.Runtimes.Values)
                 {
@@ -331,8 +353,8 @@ public static class GhcpApplication
                         disposable.DisposeAsync().AsTask().GetAwaiter().GetResult();
                     }
                 }
-            });
-        }
+            }
+        });
 
         var drainTracker = new ShutdownDrainTracker(shutdownTimeout, timeProvider, consoleError);
         RegisterShutdownMessages(app, consoleOut, drainTracker);

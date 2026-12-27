@@ -6,13 +6,13 @@ open System.Text.Json
 /// self-test proof case and the `gate` JSON report. Nothing here parses a log or a process listing.
 module AnalyzerHostMemory =
 
-    /// Budget for both peaks of the long-lived analyzer child over one gate `guards` run. On main
-    /// the unbounded cache peaked at 11,364 MiB working set / 9,573 MiB private bytes; the fixed
-    /// host keeps at most eight project/build cells, releases models after each chunk and clears
-    /// the cache before FCS, measuring under 5.5 GiB working set / 4.7 GiB private bytes. 7 GiB is
-    /// that peak plus ~30% headroom for a newer Roslyn, an added project and the fixture corpus.
+    /// Budget for both peaks of any analyzer child over one gate run. On main the unbounded cache
+    /// peaked at 11,364 MiB working set / 9,573 MiB private bytes; PR #35 measured 5,357 MiB / 4,771
+    /// MiB. Streaming one cell through the batched C# guards now peaks at 2,458 MiB / 2,388 MiB, and
+    /// the separate F# scrape server peaks at 3,087 MiB / 2,638 MiB. 4 GiB is the highest measured
+    /// peak plus ~30% headroom for a newer Roslyn, an added project and the fixture corpus.
     [<Literal>]
-    let BudgetBytes = 7_516_192_768L
+    let BudgetBytes = 4_294_967_296L
 
     let private mib (bytes: int64) : string =
         sprintf "%d MiB" (bytes / 1048576L)
@@ -48,8 +48,9 @@ module AnalyzerHostMemory =
               | _ :: _ ->
                   let busiest = server.Requests |> List.maxBy (fun item -> item.PeakWorkingSetBytes)
                   sprintf
-                      "%s: %s working set, %s private bytes (%d requests, largest %s, %d ms)"
+                      "%s (%s): %s working set, %s private bytes (%d requests, largest %s, %d ms)"
                       server.Root
+                      server.Kind
                       (mib server.PeakWorkingSetBytes)
                       (mib server.PeakPrivateBytes)
                       server.Requests.Length
@@ -57,8 +58,9 @@ module AnalyzerHostMemory =
                       busiest.WallMs
               | [] ->
                   sprintf
-                      "%s: %s working set, %s private bytes (no requests)"
+                      "%s (%s): %s working set, %s private bytes (no requests)"
                       server.Root
+                      server.Kind
                       (mib server.PeakWorkingSetBytes)
                       (mib server.PeakPrivateBytes) ]
 
@@ -75,6 +77,7 @@ module AnalyzerHostMemory =
         for server in servers do
             writer.WriteStartObject()
             writer.WriteString("root", server.Root)
+            writer.WriteString("kind", server.Kind)
             writer.WriteNumber("peakWorkingSetBytes", server.PeakWorkingSetBytes)
             writer.WriteNumber("peakPrivateBytes", server.PeakPrivateBytes)
             writer.WriteStartArray("requests")
@@ -95,6 +98,7 @@ module AnalyzerHostMemory =
 
     let private server peakWorkingSet peakPrivate : AnalyzerServerMemory =
         { Root = "self-test"
+          Kind = "self-test"
           Requests = []
           PeakWorkingSetBytes = peakWorkingSet
           PeakPrivateBytes = peakPrivate }
@@ -105,19 +109,22 @@ module AnalyzerHostMemory =
         let within = verdict [ server 1024L 1024L ]
         let overWorkingSet = verdict [ server (BudgetBytes + 1L) 1024L ]
         let overPrivate = verdict [ server 1024L (BudgetBytes + 1L) ]
+        let previousPeak = verdict [ server 5_618_081_792L 5_003_296_768L ]
         let missing = verdict [ server 0L 0L ]
         let noServer = verdict []
         let passed =
             within.Ok
             && not overWorkingSet.Ok
             && not overPrivate.Ok
+            && not previousPeak.Ok
             && not missing.Ok
             && not noServer.Ok
         passed,
         sprintf
-            "under budget %b, over working set %b, over private %b, missing reading %b, no server %b"
+            "under budget %b, over working set %b, over private %b, previous peak rejected %b, missing reading %b, no server %b"
             within.Ok
             overWorkingSet.Ok
             overPrivate.Ok
+            (not previousPeak.Ok)
             missing.Ok
             noServer.Ok

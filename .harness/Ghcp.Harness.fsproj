@@ -53,6 +53,7 @@
     <Compile Include="TestTrx.fs" />
     <Compile Include="HostTypes.fs" />
     <Compile Include="AnalyzerHostSupport.fs" />
+    <Compile Include="AnalyzerHostPlan.fs" />
     <Compile Include="AnalyzerHostBaseline.fs" />
     <Compile Include="AnalyzerHost.fs" />
     <Compile Include="AnalyzerHostMemory.fs" />
@@ -90,6 +91,7 @@
     <Compile Include="SmokeCrossWireFallback.fs" />
     <Compile Include="SmokeObservability.fs" />
     <Compile Include="SmokeM365.fs" />
+    <Compile Include="SmokeDashboardAccounts.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />
     <Compile Include="BenchMacro.fs" />

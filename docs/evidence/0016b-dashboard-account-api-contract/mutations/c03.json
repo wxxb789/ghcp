@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "6e5d004a59c89e1d81156d536540edaa63622a24",
+  "command": "cd Q:/repos/ghcp-wt/g0016b && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/GitHubTokenStoreMutationTests/*\" --output detailed --report-trx --report-trx-filename c03.red.trx --results-directory docs/evidence/0016b-dashboard-account-api-contract/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/GitHubTokenStore/GitHubTokenStore.cs",
+    "line": 166,
+    "old": "        if (trimmedToken.Length == 0)",
+    "new": "        if (trimmedToken.Length < 0)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/GitHubTokenStore/GitHubTokenStore.cs",
+    "line": 166
+  }
+}
