@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="6ab0802c-e46b-4c42-9022-fe37f2a07057" name="lhan@CPC-lhan-AWGGLB 2026-12-27 06:16:12.4062719" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T06:16:11.4657383Z" queuing="2026-12-27T06:16:11.4657383Z" start="2026-12-27T06:16:11.4657383Z" finish="2026-12-27T06:16:12.4069357Z" />
+  <TestSettings name="default" id="2b838e08-9743-4538-bb8d-5b9cc2506b20">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_06_16_12.4062719" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="ed79b43c-0bbc-4848-a1db-361907e8e394" testId="54a14cab-4a6f-81e8-b3ae-6e4332f53647" testName="DisabledProducesNoneWithLossyEffort" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1453824" startTime="2026-12-27T06:16:11.8095059+00:00" endTime="2026-12-27T06:16:11.9548883+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ed79b43c-0bbc-4848-a1db-361907e8e394" />
+    <UnitTestResult executionId="68eed625-7456-40ee-a7bb-bc2425a8385a" testId="d3ec7d75-86d4-85fb-6bc8-b30762e6390a" testName="ExplicitEffortWinsOverConfig" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1454866" startTime="2026-12-27T06:16:11.8093993+00:00" endTime="2026-12-27T06:16:11.9548859+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="68eed625-7456-40ee-a7bb-bc2425a8385a" />
+    <UnitTestResult executionId="f23d47a2-578e-4dbf-8565-ee51a886b251" testId="dd25619d-0b38-6f31-937e-5046a2ad40f6" testName="EnabledUsesConfiguredEffort" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1456195" startTime="2026-12-27T06:16:11.8093564+00:00" endTime="2026-12-27T06:16:11.9549759+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f23d47a2-578e-4dbf-8565-ee51a886b251" />
+    <UnitTestResult executionId="f822ff7d-9c40-4342-8200-a324e28ebd9d" testId="7942e543-f700-3201-cb0b-3ce0304be35d" testName="NoAdvertisedListPassesThrough" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1455020" startTime="2026-12-27T06:16:11.8094565+00:00" endTime="2026-12-27T06:16:11.9549585+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f822ff7d-9c40-4342-8200-a324e28ebd9d" />
+    <UnitTestResult executionId="b68378b1-9453-42df-8a86-73940d94ca48" testId="73d05e9a-8f93-f035-2cdb-411c83b3a98e" testName="ClampConfiguredAboveAdvertisedMax" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1447560" startTime="2026-12-27T06:16:11.8101568+00:00" endTime="2026-12-27T06:16:11.9549128+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b68378b1-9453-42df-8a86-73940d94ca48" />
+    <UnitTestResult executionId="d1bfb68e-4e8f-4a2b-810b-eb3cb2c4516a" testId="07b244ad-35b0-fad2-135c-972c366ddf5a" testName="ClampConfiguredEffortToAdvertised" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1454606" startTime="2026-12-27T06:16:11.8094759+00:00" endTime="2026-12-27T06:16:11.9549365+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d1bfb68e-4e8f-4a2b-810b-eb3cb2c4516a" />
+    <UnitTestResult executionId="636bdedf-024e-4e21-ae0a-3588c8813f82" testId="6d5b3a09-47f4-1b9f-9f50-ca0a2bdc25d7" testName="EnabledIgnoresConfigKeyedByAnotherModel" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1454558" startTime="2026-12-27T06:16:11.8094397+00:00" endTime="2026-12-27T06:16:11.9548955+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="636bdedf-024e-4e21-ae0a-3588c8813f82" />
+    <UnitTestResult executionId="e2924eaf-18f3-48f8-afc5-4dbe23a30d5c" testId="397d9fe5-b0f9-2d73-9743-2364c0b517fd" testName="EnabledWithoutConfigDefaultsHigh" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1453828" startTime="2026-12-27T06:16:11.8095093+00:00" endTime="2026-12-27T06:16:11.9548921+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e2924eaf-18f3-48f8-afc5-4dbe23a30d5c" />
+    <UnitTestResult executionId="30a3bfbc-04ca-45f4-8012-cd1556ba0dec" testId="7bfeb1dc-b455-76eb-ac24-14a8e4183c19" testName="AdaptiveStaysMediumDespiteConfig" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1616950" startTime="2026-12-27T06:16:11.8093799+00:00" endTime="2026-12-27T06:16:11.9710749+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="30a3bfbc-04ca-45f4-8012-cd1556ba0dec">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true, because adaptive-configured: actual {"effort":"low","summary":"detailed"}
+but found False
+
+at Assert.That(FixtureJson.CanonicalEqual(reasoning, expected.GetProperty("reasoning"))).IsTrue().Because("adaptive-configured: actual {"effort":"low","summary":"detailed"}")</Message>
+          <StackTrace>   at Ghcp.CodecTests.ModelReasoningEffortPolicyTests.AssertCaseAsync(String caseName, CancellationToken ct) in /_/tests/Ghcp.CodecTests/ModelReasoningEffortPolicyTests.cs:line 46
+   at Ghcp.CodecTests.ModelReasoningEffortPolicyTests.AdaptiveStaysMediumDespiteConfig(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ModelReasoningEffortPolicyTests.cs:line 79
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="DisabledProducesNoneWithLossyEffort" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="54a14cab-4a6f-81e8-b3ae-6e4332f53647">
+      <Execution id="ed79b43c-0bbc-4848-a1db-361907e8e394" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelReasoningEffortPolicyTests" name="DisabledProducesNoneWithLossyEffort" />
+    </UnitTest>
+    <UnitTest name="ExplicitEffortWinsOverConfig" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d3ec7d75-86d4-85fb-6bc8-b30762e6390a">
+      <Execution id="68eed625-7456-40ee-a7bb-bc2425a8385a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelReasoningEffortPolicyTests" name="ExplicitEffortWinsOverConfig" />
+    </UnitTest>
+    <UnitTest name="EnabledUsesConfiguredEffort" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="dd25619d-0b38-6f31-937e-5046a2ad40f6">
+      <Execution id="f23d47a2-578e-4dbf-8565-ee51a886b251" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelReasoningEffortPolicyTests" name="EnabledUsesConfiguredEffort" />
+    </UnitTest>
+    <UnitTest name="NoAdvertisedListPassesThrough" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7942e543-f700-3201-cb0b-3ce0304be35d">
+      <Execution id="f822ff7d-9c40-4342-8200-a324e28ebd9d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelReasoningEffortPolicyTests" name="NoAdvertisedListPassesThrough" />
+    </UnitTest>
+    <UnitTest name="ClampConfiguredAboveAdvertisedMax" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="73d05e9a-8f93-f035-2cdb-411c83b3a98e">
+      <Execution id="b68378b1-9453-42df-8a86-73940d94ca48" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelReasoningEffortPolicyTests" name="ClampConfiguredAboveAdvertisedMax" />
+    </UnitTest>
+    <UnitTest name="ClampConfiguredEffortToAdvertised" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="07b244ad-35b0-fad2-135c-972c366ddf5a">
+      <Execution id="d1bfb68e-4e8f-4a2b-810b-eb3cb2c4516a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelReasoningEffortPolicyTests" name="ClampConfiguredEffortToAdvertised" />
+    </UnitTest>
+    <UnitTest name="EnabledIgnoresConfigKeyedByAnotherModel" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="6d5b3a09-47f4-1b9f-9f50-ca0a2bdc25d7">
+      <Execution id="636bdedf-024e-4e21-ae0a-3588c8813f82" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelReasoningEffortPolicyTests" name="EnabledIgnoresConfigKeyedByAnotherModel" />
+    </UnitTest>
+    <UnitTest name="EnabledWithoutConfigDefaultsHigh" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="397d9fe5-b0f9-2d73-9743-2364c0b517fd">
+      <Execution id="e2924eaf-18f3-48f8-afc5-4dbe23a30d5c" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelReasoningEffortPolicyTests" name="EnabledWithoutConfigDefaultsHigh" />
+    </UnitTest>
+    <UnitTest name="AdaptiveStaysMediumDespiteConfig" storage="q:\repos\ghcp-wt\g0011b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7bfeb1dc-b455-76eb-ac24-14a8e4183c19">
+      <Execution id="30a3bfbc-04ca-45f4-8012-cd1556ba0dec" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0011b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ModelReasoningEffortPolicyTests" name="AdaptiveStaysMediumDespiteConfig" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="54a14cab-4a6f-81e8-b3ae-6e4332f53647" executionId="ed79b43c-0bbc-4848-a1db-361907e8e394" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d3ec7d75-86d4-85fb-6bc8-b30762e6390a" executionId="68eed625-7456-40ee-a7bb-bc2425a8385a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dd25619d-0b38-6f31-937e-5046a2ad40f6" executionId="f23d47a2-578e-4dbf-8565-ee51a886b251" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7942e543-f700-3201-cb0b-3ce0304be35d" executionId="f822ff7d-9c40-4342-8200-a324e28ebd9d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="73d05e9a-8f93-f035-2cdb-411c83b3a98e" executionId="b68378b1-9453-42df-8a86-73940d94ca48" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="07b244ad-35b0-fad2-135c-972c366ddf5a" executionId="d1bfb68e-4e8f-4a2b-810b-eb3cb2c4516a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="6d5b3a09-47f4-1b9f-9f50-ca0a2bdc25d7" executionId="636bdedf-024e-4e21-ae0a-3588c8813f82" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="397d9fe5-b0f9-2d73-9743-2364c0b517fd" executionId="e2924eaf-18f3-48f8-afc5-4dbe23a30d5c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7bfeb1dc-b455-76eb-ac24-14a8e4183c19" executionId="30a3bfbc-04ca-45f4-8012-cd1556ba0dec" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="9" executed="9" passed="8" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T06:16:12.4193517">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>
