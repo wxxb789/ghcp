@@ -105,7 +105,7 @@ module SmokeM365 =
                         require (healthStatus = 200) (sprintf "GET /health returned %d" healthStatus)
 
                         let unavailable =
-                            "The Microsoft 365 target is unavailable: M365 requires the Windows token broker"
+                            "The Microsoft 365 target is unavailable: the selected account could not obtain a gateway token; pick another account; winrt: Unavailable: M365 requires the Windows token broker; msal: Unavailable: M365 requires the Windows token broker"
                         let messagesBody =
                             """{"model":"claude-opus-5.5","max_tokens":8,"messages":[{"role":"user","content":"hi"}]}"""
                         let messages = post client (url + "/v1/messages") (Encoding.UTF8.GetBytes messagesBody)
