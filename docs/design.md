@@ -189,7 +189,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0012](../goals/0012-upstream-queue-recovery.md) | Upstream admission, same-model recovery, same-wire overload fallback, timeouts, throttling, manual approval | Done (PR #22) | 0006 |
 | [0013a](../goals/0013a-multi-account-routing.md) | Multi-account hostname routing and per-target isolation (split from 0013) | Done (PR #38) | 0012 |
 | [0013b](../goals/0013b-account-registry-ghe.md) | Account registry, ConfigFileStore, legacy migration and GHE Cloud (split from 0013) | Done (PR #41) | 0013a |
-| [0014a](../goals/0014a-embeddings-images.md) | Embeddings and images passthrough (split from 0014) | Done | 0012, 0016a |
+| [0014a](../goals/0014a-embeddings-images.md) | Embeddings and images passthrough (split from 0014) | Done (PR #55) | 0012, 0016a |
 | [0014b](../goals/0014b-decisions-systemone.md) | Decisions and System One (split from 0014) | Ready | 0012, 0016a, 0014a |
 | [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Provisional | 0010a |
 | [0016a](../goals/0016a-observability-dashboard-api.md) | Observability, correlation, CORS and dashboard monitor API (split from 0016) | Done (PR #48) | 0013a, 0013b |
