@@ -24,7 +24,7 @@
   "inputs": [
     {
       "path": "goals/0011a-model-routing-policy.md",
-      "sha256": "b44330ad05971e99589705a1dc8b137e4eaf361ff800a4987d664f3580da988f"
+      "sha256": "4f9d1e455f390208bf42c51ca802c1a6aaac1b21b0aae37075b0c8d029ac980e"
     },
     {
       "path": "docs/design/parity-matrix.md",
