@@ -43,7 +43,7 @@ URL, credential source, header profile and gates. Targets and wires are orthogon
 x `UpstreamWire`), so M365 adds zero translators.
 
 The M365 target uses the same three inbound adapters and three outbound wire adapters as GitHub:
-`UpstreamBearer.HeaderProfile` selects the `M365Headers` header profile in `UpstreamDispatcher`
+`UpstreamBearer.Profile` selects the `M365Headers` header profile in `UpstreamDispatcher`
 (Bearer, `Content-Type: application/json`, versioned M365 host headers, fresh conversation/call
 UUIDs, overlay only `anthropic-beta`; no Copilot identity headers), and the merged 0010b Responses
 -> Messages cross-wire cell is reused unchanged for M365 (no new translator). Path gates normalize

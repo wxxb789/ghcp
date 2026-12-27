@@ -33,7 +33,7 @@ public sealed class M365TargetInitializer
         {
             if (_pending is null)
             {
-                _pending = RunAsync(cancellationToken);
+                _pending = RunAsync(CancellationToken.None);
             }
 
             task = _pending;
@@ -52,6 +52,7 @@ public sealed class M365TargetInitializer
             }
             catch (UpstreamTargetUnavailableException ex)
             {
+                _catalog.Publish(M365CatalogFallbacks.Models);
                 _state.MarkUnavailable(ex.Cause);
                 return;
             }
@@ -63,6 +64,7 @@ public sealed class M365TargetInitializer
             }
             catch (M365CatalogAccessDeniedException ex)
             {
+                _catalog.Publish(M365CatalogFallbacks.Models);
                 _state.MarkUnavailable(ex.Message);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

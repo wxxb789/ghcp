@@ -1,3 +1,4 @@
+using Ghcp.Features.M365BrokerCredential;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.UpstreamCredentials;
@@ -43,6 +44,8 @@ public sealed class M365Target : IUpstreamBearerSource, IAsyncDisposable
 
     public string? CurrentToken => _credential.CurrentToken;
 
+    public void UpdateOptions(M365BrokerOptions replacement) => _credential.UpdateOptions(replacement);
+
     public Task InitializeAsync(CancellationToken cancellationToken) =>
         _initializer.InitializeAsync(cancellationToken);
 
@@ -54,6 +57,11 @@ public sealed class M365Target : IUpstreamBearerSource, IAsyncDisposable
         }
         catch (UpstreamTargetUnavailableException ex)
         {
+            if (Catalog.Models is null)
+            {
+                Catalog.Publish(M365CatalogFallbacks.Models);
+            }
+
             State.MarkUnavailable(ex.Cause);
             throw;
         }

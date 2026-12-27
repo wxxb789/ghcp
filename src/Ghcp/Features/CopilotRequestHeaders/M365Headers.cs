@@ -23,10 +23,10 @@ public static class M365Headers
         headers.TryAddWithoutValidation("Authorization", "Bearer " + bearerToken);
         if (request.Content is null)
         {
-            request.Content = new ByteArrayContent([]);
+            // Bodyless requests omit content-type without attaching empty content.
         }
-
-        request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        else
+            request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         headers.TryAddWithoutValidation("anthropic-version", AnthropicVersion);
         headers.TryAddWithoutValidation("X-ClientType", "Copilot");
         headers.TryAddWithoutValidation("X-ClientFeature", "LlmApiProxy");

@@ -361,8 +361,6 @@ public static class GhcpApplication
         app.Lifetime.ApplicationStopped.Register(drainTracker.Dispose);
         app.Use((context, next) =>
             AccountRoutingSelectionMiddleware.InvokeAsync(context, next, runtimeTable, runtimeAccessor));
-        app.Use((context, next) =>
-            M365TargetGateMiddleware.InvokeAsync(context, next, runtimeAccessor));
         RequestCorrelationAccessor correlationAccessor = app.Services.GetRequiredService<RequestCorrelationAccessor>();
         RequestCorrelationMiddleware correlationMiddleware = app.Services.GetRequiredService<RequestCorrelationMiddleware>();
         app.Use((context, next) => correlationMiddleware.InvokeAsync(context, next));
@@ -378,6 +376,8 @@ public static class GhcpApplication
             consoleLogWriter,
             runtimeTable,
             runtimeAccessor));
+        app.Use((context, next) =>
+            M365TargetGateMiddleware.InvokeAsync(context, next, runtimeAccessor));
         var loopbackCors = new LoopbackCorsMiddleware();
         app.Use((context, next) => loopbackCors.InvokeAsync(context, next));
         app.Use(async (context, next) =>

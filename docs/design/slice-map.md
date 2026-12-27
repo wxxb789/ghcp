@@ -251,7 +251,7 @@ than one backend. Install, status, `ghcp m365 install`, the dashboard and `debug
 outside `PlatformRegistration`. Test projects are exempt from that naming rule.
 
 The M365 header profile lives in `CopilotRequestHeaders` (`M365Headers`, selected by
-`UpstreamBearer.HeaderProfile = UpstreamHeaderProfile.M365` in `UpstreamDispatcher`), and
+`UpstreamBearer.Profile = UpstreamHeaderProfile.M365` in `UpstreamDispatcher`), and
 `ModelCatalog` exposes the target-neutral `IModelCatalogSource` seam (`GitHubModelCatalogSource` for
 GitHub, `M365Catalog` for the M365 gateway). `AccountRuntime` carries nullable GitHub token/API-base
 fields and the optional `M365TargetState`; M365 targets never populate GitHub identity fields.

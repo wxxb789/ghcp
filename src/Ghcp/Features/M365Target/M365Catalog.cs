@@ -51,7 +51,7 @@ public sealed class M365Catalog : IModelCatalogSource
         List<string>? effects = null,
         ModelCatalogRecovery? configureRecovery = null)
     {
-        using UpstreamTimeoutPolicy catalogTimeout = dispatcher.CreateTimeout(CatalogTimeout, cancellationToken);
+        using var catalogTimeout = dispatcher.CreateTimeout(CatalogTimeout, timeout?.Token ?? cancellationToken);
         var recovery = dispatcher.CreateRecovery(null, effects);
         configureRecovery?.Apply(recovery);
         UpstreamExchange exchange;

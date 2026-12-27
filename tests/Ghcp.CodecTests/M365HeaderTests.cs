@@ -25,7 +25,10 @@ public sealed class M365HeaderTests
     [Test, Timeout(10_000)]
     public async Task GatewayHeaderSetMatchesOracle(CancellationToken ct)
     {
-        var request = new HttpRequestMessage(HttpMethod.Post, M365TestSupport.Endpoint + "/v1/messages");
+        var request = new HttpRequestMessage(HttpMethod.Post, M365TestSupport.Endpoint + "/v1/messages")
+        {
+            Content = new ByteArrayContent([]),
+        };
         M365Headers.Apply(request, "TOKEN");
         Dictionary<string, string> actual = Headers(request);
         JsonElement template = M365TestSupport.Oracle.RootElement.GetProperty("headers").GetProperty("template");
@@ -106,9 +109,9 @@ public sealed class M365HeaderTests
         M365Headers.Apply(bodyless, "TOKEN");
         M365Headers.Apply(withBody, "TOKEN");
 
-        await Assert.That(bodyless.Content!.Headers.ContentType!.MediaType).IsEqualTo("application/json");
+        await Assert.That(bodyless.Content).IsNull();
         await Assert.That(withBody.Content!.Headers.ContentType!.MediaType).IsEqualTo("application/json");
-        await Assert.That(Headers(bodyless)["content-type"]).IsEqualTo("application/json");
+        await Assert.That(Headers(bodyless).ContainsKey("content-type")).IsFalse();
         await Assert.That(Headers(withBody)["content-type"]).IsEqualTo("application/json");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
@@ -186,7 +189,14 @@ public sealed class M365HeaderTests
         JsonElement template = M365TestSupport.Oracle.RootElement.GetProperty("headers").GetProperty("template");
         foreach (JsonProperty property in template.EnumerateObject())
         {
-            await Assert.That(headers.ContainsKey(property.Name)).IsTrue().Because(property.Name);
+            if (string.Equals(property.Name, "content-type", StringComparison.OrdinalIgnoreCase))
+            {
+                await Assert.That(headers.ContainsKey(property.Name)).IsFalse().Because("bodyless GET omits content-type");
+            }
+            else
+            {
+                await Assert.That(headers.ContainsKey(property.Name)).IsTrue().Because(property.Name);
+            }
         }
 
         await Assert.That(headers["anthropic-version"]).IsEqualTo("2023-06-01");

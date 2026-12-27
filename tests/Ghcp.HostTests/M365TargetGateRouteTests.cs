@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Ghcp.Features.M365Target;
 using Ghcp.Features.M365TargetGate;
+using Ghcp.Features.RequestActivity;
 using Ghcp.MockUpstream;
 using Ghcp.Platform;
 using Microsoft.AspNetCore.Http;
@@ -19,7 +20,7 @@ public sealed class M365TargetGateRouteTests
 
     private static string Catalog() => M365HostSupport.CatalogJson(("claude-opus-5.5", ["/v1/messages"]));
 
-    private static async Task<(int Status, string Body)> SendAsync(
+    private static async Task<HttpResponseMessage> SendResponseAsync(
         TestApp app,
         HttpMethod method,
         string path,
@@ -37,8 +38,41 @@ public sealed class M365TargetGateRouteTests
                 },
         };
         request.Headers.TryAddWithoutValidation("Host", host);
-        using HttpResponseMessage response = await app.Client.SendAsync(request, HttpCompletionOption.ResponseContentRead, ct);
+        return await app.Client.SendAsync(request, HttpCompletionOption.ResponseContentRead, ct);
+    }
+
+    private static async Task<(int Status, string Body)> SendAsync(
+        TestApp app,
+        HttpMethod method,
+        string path,
+        string host = "localhost",
+        string? body = null,
+        CancellationToken ct = default)
+    {
+        using HttpResponseMessage response = await SendResponseAsync(app, method, path, host, body, ct);
         return ((int)response.StatusCode, await response.Content.ReadAsStringAsync(ct));
+    }
+
+    private static async Task AssertGateRefusalAsync(
+        TestApp app,
+        HttpResponseMessage response,
+        string method,
+        string path,
+        int status,
+        CancellationToken ct)
+    {
+        await Assert.That((int)response.StatusCode).IsEqualTo(status).Because(path);
+        await Assert.That(response.Headers.TryGetValues("x-request-id", out IEnumerable<string>? values))
+            .IsTrue().Because("gate refusal must carry x-request-id");
+        string requestId = values is { } found ? found.Single() : string.Empty;
+        await Assert.That(Guid.TryParse(requestId, out _)).IsTrue().Because(requestId);
+        RequestActivitySnapshot snapshot = app.Services.GetRequiredService<RequestActivityStore>().Snapshot();
+        ObservedRequest? record = snapshot.Recent.SingleOrDefault(entry => entry.RequestId == requestId);
+        await Assert.That(record).IsNotNull().Because("gate refusal must be recorded: " + path);
+        await Assert.That(record!.Method).IsEqualTo(method).Because(path);
+        await Assert.That(record.Endpoint).IsEqualTo(path).Because(path);
+        await Assert.That(record.Status).IsEqualTo(status).Because(path);
+        await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
     private static async Task<(int Status, string Body)> GetAsync(
@@ -54,11 +88,14 @@ public sealed class M365TargetGateRouteTests
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async([broker], Catalog());
         app.Accessor.Address = peer;
-        (int status, string body) = await GetAsync(app, "/health", ct: ct);
+        using HttpResponseMessage response = await SendResponseAsync(app, HttpMethod.Get, "/health", ct: ct);
+        int status = (int)response.StatusCode;
+        string body = await response.Content.ReadAsStringAsync(ct);
         if (peer is null || !System.Net.IPAddress.IsLoopback(peer))
         {
             await Assert.That(status).IsEqualTo(403).Because(body);
             await Assert.That(body).Contains(M365TargetGatePolicy.PeerRefusalMessage);
+            await AssertGateRefusalAsync(app, response, "GET", "/health", 403, ct);
         }
         else
         {
@@ -102,9 +139,10 @@ public sealed class M365TargetGateRouteTests
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async([broker], Catalog());
 
-        (int status, string body) = await GetAsync(app, "/token", ct: ct);
+        using HttpResponseMessage response = await SendResponseAsync(app, HttpMethod.Get, "/token", ct: ct);
+        string body = await response.Content.ReadAsStringAsync(ct);
 
-        await Assert.That(status).IsEqualTo(400);
+        await AssertGateRefusalAsync(app, response, "GET", "/token", 400, ct);
         await Assert.That(body).Contains(M365TargetGatePolicy.PathRefusalMessage);
     }
 
@@ -228,9 +266,10 @@ public sealed class M365TargetGateRouteTests
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
         int before = broker.SilentCalls;
 
-        (int status, string body) = await PostAsync(app, "/v1/messages", MessagesRequest, ct: ct);
+        using HttpResponseMessage response = await SendResponseAsync(app, HttpMethod.Post, "/v1/messages", body: MessagesRequest, ct: ct);
+        string body = await response.Content.ReadAsStringAsync(ct);
 
-        await Assert.That(status).IsEqualTo(503).Because(body);
+        await AssertGateRefusalAsync(app, response, "POST", "/v1/messages", 503, ct);
         await Assert.That(body).Contains("The Microsoft 365 target is unavailable:");
         await Assert.That(body).Contains("\"type\":\"error\"");
         await Assert.That(broker.SilentCalls).IsGreaterThan(before);
@@ -246,10 +285,17 @@ public sealed class M365TargetGateRouteTests
         };
         await using TestApp app = await M365HostSupport.StartM365Async([broker], Catalog());
         int silent = broker.SilentCalls;
+        await Assert.That(silent).IsEqualTo(1);
 
         (int status, string body) = await GetAsync(app, "/health", ct: ct);
 
         await Assert.That(status).IsEqualTo(200).Because(body);
+        await Assert.That(broker.SilentCalls).IsEqualTo(silent);
+
+        (int modelsStatus, string modelsBody) = await GetAsync(app, "/v1/models", ct: ct);
+
+        await Assert.That(modelsStatus).IsEqualTo(200).Because(modelsBody);
+        await Assert.That(modelsBody).Contains("claude-opus-5.5");
         await Assert.That(broker.SilentCalls).IsEqualTo(silent);
     }
 

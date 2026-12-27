@@ -14,7 +14,7 @@ Goal: `goals/0019b-m365-target.md`.
   descriptors and red/green class-scoped TRX logs; every result is `caught`/`red`, no `not run`.
 - Fixture and probe generators regenerate byte-identically; the two `SmokeM365.fs` checks are
   registered once in `Smoke.fs` (`Goal 0019b m365 config validation` on every RID, `Goal 0019b m365
-  routing gate and bind` on non-Windows RIDs) and the CI capture step runs after the 0016a capture.
+  routing gate and bind` on non-Windows RIDs) and the CI capture step runs after the 0016b capture.
 - `gate --group all --json`, `evidence-guard --json` (`findings: []`) and `git diff --check` pass.
 
 ## Mutation proofs
