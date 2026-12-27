@@ -427,6 +427,49 @@ public sealed class RequestActivityRouteTests
     }
 
     [Test]
+    public async Task CrossWireFallbackRecordsComposedTraceOnce(CancellationToken ct)
+    {
+        await using TestApp app = await HostFixture.StartAsync(
+            timeProvider: Clock(),
+            jitter: () => 0,
+            modelsBody: Catalog,
+            overloadFallbacks: Fallback(MessagesSource, "claude-sonnet-5"),
+            upstreamQueueMaxRetries: 0);
+        app.Control.SetScript(MockEndpointMap.MessagesPath, Capacity());
+        app.Control.SetScript(MockEndpointMap.ChatPath, new MockScriptStep(Headers: JsonHeader(), Body: ChatJson));
+        using HttpResponseMessage response = await PostAsync(app, MessagesPath, ct, Messages("claude-opus-5-5"));
+        await Assert.That((int)response.StatusCode).IsEqualTo(200).Because(await response.Content.ReadAsStringAsync(ct));
+
+        for (int index = 0; index < 10_000; index++)
+        {
+            if (Store(app).Snapshot().Recent.Count > 0 && Store(app).Snapshot().Recent[0].State == ObservedRequestState.Completed)
+            {
+                break;
+            }
+
+            await Task.Yield();
+        }
+
+        RequestActivitySnapshot snapshot = Store(app).Snapshot();
+        ObservedRequest fallback = snapshot.Recent[0];
+        await Assert.That(fallback.State).IsEqualTo(ObservedRequestState.Completed);
+        await Assert.That(fallback.RequestedModel).IsEqualTo("claude-opus-5-5");
+        await Assert.That(fallback.EffectiveModel).IsEqualTo("claude-sonnet-5");
+        await Assert.That(fallback.ModelTransforms.Count).IsEqualTo(2);
+        await Assert.That(fallback.ModelTransforms.Count(step => step.Tag == "OVERLOAD_FALLBACK")).IsEqualTo(1);
+        ObservedModelTransform corrected = fallback.ModelTransforms[0];
+        await Assert.That(corrected.Tag).IsEqualTo("AUTO_CORRECT");
+        await Assert.That(corrected.From).IsEqualTo("claude-opus-5-5");
+        await Assert.That(corrected.To).IsEqualTo("claude-opus-5.5");
+        ObservedModelTransform hop = fallback.ModelTransforms[1];
+        await Assert.That(hop.Tag).IsEqualTo("OVERLOAD_FALLBACK");
+        await Assert.That(hop.From).IsEqualTo("claude-opus-5.5");
+        await Assert.That(hop.To).IsEqualTo("claude-sonnet-5");
+        await Assert.That(fallback.Effects.Count(effect => effect.Id == "model.auto_correct" && effect.Count == 1)).IsEqualTo(1);
+        await Assert.That(fallback.Effects.Count(effect => effect.Id == "model.overload_fallback" && effect.Count == 1)).IsEqualTo(1);
+    }
+
+    [Test]
     public async Task NonPipelineResourceAndModelRecoveryEffectsAttributed(CancellationToken ct)
     {
         ObservingFakeTimeProvider clock = Clock();

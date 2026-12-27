@@ -181,9 +181,11 @@ module Repo =
 
     let private lsFiles (root: string) (includeUntracked: bool) : string list =
         let result =
-            Proc.runCaptureInEnv
+            Proc.runCaptureBounded
+                Proc.RepoListingCaptureBytes
                 root
                 (gitEnvironmentFor root)
+                (Some(TimeSpan.FromSeconds 120.0))
                 "git"
                 (if includeUntracked then
                      [ "ls-files"; "-z"; "--cached"; "--others"; "--exclude-standard" ]

@@ -1,0 +1,132 @@
+{
+  "classes": [
+    {
+      "class": "CrossWireOverloadEligibilityTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 10,
+      "composition": [
+        "MessagesChatOnlyTargetEligible",
+        "MessagesUnroutableTargetEligible",
+        "MessagesResponsesOnlyTargetEligible",
+        "MessagesFormatOnChatTargetRejected",
+        "MessagesFormatOnResponsesTargetEligible",
+        "MessagesImageOnlyTargetRejected",
+        "ResponsesMessagesOnlyTargetEligibleWithReachOn",
+        "ResponsesMessagesOnlyTargetRejectedWithReachOff",
+        "ResponsesChatBridgeJsonObjectExemptWithoutStructuredOutputs (also asserts json_schema is rejected without structured outputs on that bridge)",
+        "ResponsesMessagesJsonObjectRequiresStructuredOutputs"
+      ]
+    },
+    {
+      "class": "CrossWireOverloadTraceTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 3,
+      "composition": [
+        "SourceTracePreservedAndOverloadStepAppended (rewrite/family source steps kept, single OVERLOAD_FALLBACK from source resolved id to target resolved id, target steps not appended)",
+        "EmptySourceTraceYieldsSingleOverloadStep",
+        "OverloadTagTextIsOverloadFallback (TagText == \"OVERLOAD_FALLBACK\")"
+      ]
+    },
+    {
+      "class": "CrossWireOverloadThresholdsTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 1,
+      "composition": [
+        "committed count-thresholds.json equals parsed oracle rows (Codec 21, Host 12)"
+      ]
+    },
+    {
+      "class": "CrossWireOverloadMutationPlanTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 1,
+      "composition": [
+        "planned mutation ids unique, caught, red+green logs exist (early return only while plan file absent)"
+      ]
+    },
+    {
+      "class": "CrossWireOverloadProvenanceTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 3,
+      "composition": [
+        "fixture files under Fixtures/GenerativePipeline/CrossWireFallback claimed exactly once with matching sha256",
+        "probe manifests/generators sha claims",
+        "frozen 0012 oracle sha unchanged, threshold/oracle sha claims and the two 0011c smoke names pass (early return only while smoke artifact absent after every other assertion)"
+      ]
+    },
+    {
+      "class": "CrossWireOverloadMatrixCoverageTests",
+      "project": "Ghcp.CodecTests",
+      "threshold": 3,
+      "composition": [
+        "every 0011c parity row and delta-removal row maps to a class in R-COUNTS",
+        "no cross-wire-pending string remains in src/ or tests/",
+        "frozen 0012 oracle file is unchanged and every reach-on row has an eligibility case"
+      ]
+    },
+    {
+      "class": "CrossWireOverloadFallbackTests",
+      "project": "Ghcp.HostTests",
+      "threshold": 12,
+      "composition": [
+        "ChatSourceFallsBackToResponsesTarget (gpt-4.1 -> thin-responses, script /chat/completions 529, /responses 200",
+        "capture /responses body model thin-responses, Chat JSON response model thin-responses)",
+        "ChatSourceFallsBackToMessagesTarget (gpt-4.1 -> claude-sonnet-4.5, /v1/messages capture)",
+        "ChatToResponsesStreamingDisclosesAndCompletes",
+        "MessagesSourceFallsBackToResponsesTarget (claude-opus-5.5 -> thin-responses, /responses capture, Messages JSON model)",
+        "MessagesToResponsesStreamingDisclosesAndCompletes",
+        "TranslatedMessagesSourceFallsBackToResponsesTarget (claude-sonnet-5 chat-only source -> thin-responses)",
+        "MessagesToChatStreamingDisclosesAndCompletes",
+        "ResponsesSourceFallsBackToMessagesTarget (gpt-4.1 -> claude-sonnet-4.5, reach on, /v1/messages capture)",
+        "ResponsesSourceFallsBackToChatBridge (responsesChatCompletionsFallback=true, gpt-4.1 -> claude-sonnet-5, /chat/completions capture)",
+        "ReachOffKeepsChatSourceOnChatPassthrough (crossWireReach=false, gpt-4.1 -> thin-responses, two /chat/completions calls)",
+        "ReachOffRejectsResponsesToMessagesTarget (crossWireReach=false, gpt-4.1 -> claude-sonnet-4.5, source 529 returned, zero /v1/messages calls)",
+        "CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance (hold target gate, assert lease valid/pristine during hop, one target call under retries=2, lease disposed once after, outcome OverloadFallback and ModelTrace ends with OVERLOAD_FALLBACK)"
+      ]
+    }
+  ],
+  "parityRows": [
+    {
+      "table": "Surface",
+      "surface": "Overload model fallback (overloadFallbacks, one hop after terminal 529 or local model cooldown; re-encodes in GenerativePipelineRunner)"
+    }
+  ],
+  "deltaRemoval": "overload-fallback-cross-wire-pending",
+  "mutations": [
+    {
+      "id": "x01",
+      "proofTest": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.MessagesFormatOnChatTargetRejected"
+    },
+    {
+      "id": "x02",
+      "proofTest": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.ResponsesMessagesOnlyTargetRejectedWithReachOff"
+    },
+    {
+      "id": "x03",
+      "proofTest": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.ResponsesChatBridgeJsonObjectExemptWithoutStructuredOutputs"
+    },
+    {
+      "id": "x04",
+      "proofTest": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.ResponsesMessagesJsonObjectRequiresStructuredOutputs"
+    },
+    {
+      "id": "x05",
+      "proofTest": "Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget"
+    },
+    {
+      "id": "x06",
+      "proofTest": "Ghcp.CodecTests.CrossWireOverloadEligibilityTests.MessagesChatOnlyTargetEligible"
+    },
+    {
+      "id": "x07",
+      "proofTest": "Ghcp.CodecTests.CrossWireOverloadTraceTests.SourceTracePreservedAndOverloadStepAppended"
+    },
+    {
+      "id": "x08",
+      "proofTest": "Ghcp.HostTests.CrossWireOverloadFallbackTests.ChatSourceFallsBackToResponsesTarget (JSON model assertion)"
+    },
+    {
+      "id": "x09",
+      "proofTest": "Ghcp.HostTests.CrossWireOverloadFallbackTests.CrossWireFallbackUsesSingleDispatchWithoutNewRetryAllowance"
+    }
+  ]
+}

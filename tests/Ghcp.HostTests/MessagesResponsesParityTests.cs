@@ -19,6 +19,9 @@ public sealed class MessagesResponsesParityTests
     private const string ResponsesBody =
         """{"id":"resp-parity","object":"response","status":"completed","model":"served","output":[{"type":"message","content":[{"type":"output_text","text":"answer"}]}],"usage":{"input_tokens":12,"output_tokens":3,"input_tokens_details":{"cached_tokens":2}}}""";
 
+    private const string ChatBody =
+        """{"id":"chatcmpl-fallback","object":"chat.completion","created":1765939200,"model":"served","choices":[{"index":0,"message":{"role":"assistant","content":"answer"},"finish_reason":"stop"}],"usage":{"prompt_tokens":12,"completion_tokens":3,"total_tokens":15}}""";
+
     // 21 structural spaces: the guard's limit is 20, so the first delta trips it.
     private const string GuardStream = """
         event: response.created
@@ -331,7 +334,7 @@ public sealed class MessagesResponsesParityTests
     }
 
     [Test, Timeout(10_000)]
-    public async Task OverloadRetryStaysOnCopilotResponses(CancellationToken ct)
+    public async Task OverloadRetryFallsBackOnCopilotResponsesAndTranslatedChat(CancellationToken ct)
     {
         const string models = """
             {"data":[
@@ -357,8 +360,7 @@ public sealed class MessagesResponsesParityTests
         await Assert.That(Model(calls[1].Body)).IsEqualTo("mock-responses-thin");
         await Assert.That(app.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(0);
 
-        // The same 529 with a Chat-only target is rejected: the fallback never runs, so the source
-        // 529 surfaces after a single upstream call on the same wire.
+        // The same 529 with a Chat-only target falls back to translated Chat on /chat/completions.
         using var rejectedCapture = new Capture();
         await using TestApp rejected = await HostFixture.StartAsync(
             timeProvider: Clock(),
@@ -368,10 +370,17 @@ public sealed class MessagesResponsesParityTests
             captureDirectory: rejectedCapture.DirectoryPath,
             overloadFallbacks: Fallback("mock-responses-only", "chat-only"));
         rejected.Control.SetScript(MockEndpointMap.ResponsesPath, Capacity());
+        rejected.Control.SetScript(MockEndpointMap.ChatPath, new MockScriptStep(Body: ChatBody));
         using HttpResponseMessage rejectedResponse =
             await rejected.Client.PostAsync("/v1/messages", Messages(Request()), ct);
-        await Assert.That((int)rejectedResponse.StatusCode).IsEqualTo(529);
-        await Assert.That(rejectedCapture.At(MockEndpointMap.ResponsesPath).Count).IsEqualTo(1);
-        await Assert.That(rejected.Control.GetPathCount(MockEndpointMap.ChatPath)).IsEqualTo(0);
+        await Assert.That((int)rejectedResponse.StatusCode).IsEqualTo(200);
+        using JsonDocument payload = JsonDocument.Parse(await rejectedResponse.Content.ReadAsByteArrayAsync(ct));
+        await Assert.That(payload.RootElement.GetProperty("model").GetString()).IsEqualTo("chat-only");
+        List<Call> sourceCalls = rejectedCapture.At(MockEndpointMap.ResponsesPath);
+        await Assert.That(sourceCalls.Count).IsEqualTo(1);
+        await Assert.That(Model(sourceCalls[0].Body)).IsEqualTo("mock-responses-only");
+        List<Call> chatCalls = rejectedCapture.At(MockEndpointMap.ChatPath);
+        await Assert.That(chatCalls.Count).IsEqualTo(1);
+        await Assert.That(Model(chatCalls[0].Body)).IsEqualTo("chat-only");
     }
 }

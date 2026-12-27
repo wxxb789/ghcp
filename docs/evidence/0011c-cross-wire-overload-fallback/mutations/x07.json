@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "299a7dfbfc00398722d09169351bd0beb4d183f6",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/CrossWireOverloadTraceTests/*\" --report-trx --report-trx-filename x07.red.trx --results-directory docs/evidence/0011c-cross-wire-overload-fallback/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs",
+    "line": 22,
+    "old": "        return [.. sourceTrace, new ModelTraceStep(ModelTraceTag.OverloadFallback, sourceModel, targetModel)];",
+    "new": "        return sourceTrace;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Fallback.cs",
+    "line": 22
+  }
+}

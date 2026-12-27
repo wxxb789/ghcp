@@ -159,8 +159,7 @@ public sealed partial class GenerativePipelineRunner
         ModelResolutionResult resolution,
         HttpContext context,
         CopilotRequestContext clientContext,
-        RequestBufferLease lease,
-        bool enableCrossWireReach = true)
+        RequestBufferLease lease)
     {
         var profile = new ModelProfile(resolution.Model, resolution.Reason);
         SelectedWire selection = WireSelector.Select(
@@ -169,7 +168,7 @@ public sealed partial class GenerativePipelineRunner
             profile,
             new WireSelectionOptions(
                 _responsesChatCompletionsFallback,
-                DisableCrossWireReach: !_crossWireReach || !enableCrossWireReach));
+                DisableCrossWireReach: !_crossWireReach));
         switch (request.ProtocolFacts)
         {
             case OpenAiChatRequestFacts chatFacts:
