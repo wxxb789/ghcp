@@ -484,7 +484,7 @@ test case.
      `0016b-dashboard-account-api-contract` to `.harness/evidence-frozen.txt`.
 7. **Constraints that must hold.** No new config key, no new CLI flag on the product binary, no new guard
    implementation, no new NuGet package, no pnpm/Node/`ui/`; no M365 targets/
-   routes (`m365` name reserved, M365 methods 0019b); no `disableAccountRouting()` port (only republish current
+   routes (`m365` name reserved, M365 methods 0019c); no `disableAccountRouting()` port (only republish current
    routing/runtimes); product behavior without mutations unchanged (single-account legacy, 0013a/0013b smoke and
    0009/0010a/0012 fixtures unchanged); no `OperatingSystem.Is*` outside `Platform/`; files <=1,000 lines and no
    file crosses the 800-line ratchet (split `AccountRegistry` mutation partials as `AccountRegistry.Mutations.cs`/
@@ -511,7 +511,7 @@ test case.
   mutation Content-Type guard.
 - **`docs/design/parity-matrix.md`**: activation PR already tags account API/mutation/session/credential rows
   `0016b` and the guard row `0016a` + `0016b`; implementation notes `disableAccountRouting` branch not ported and
-  M365 routes 0019b; no new behavior delta id.
+  M365 routes 0019c; no new behavior delta id.
 - **`docs/design/slice-map.md` + `.harness/slice-dependencies.txt`**: materialize `DashboardAccounts` (routes,
   strict schemas, orchestrator); rows:
   `DashboardAccounts -> AccountRegistry`, `DashboardAccounts -> DashboardOverview` (account health/quota cache),
@@ -568,7 +568,7 @@ test case.
    request/response types; preserve pipeline order from 0016a and 0016a's account endpoint mapping baseline.
 8. **`src/Ghcp/Hosting/GhcpEndpointMap.cs`**: map account routes (`/dashboard/api/accounts`, `/accounts/bootstrap`,
    `/accounts/default`, `/account-auth/{id}`, `/accounts/{accountName}` with method fixes) and ensure each HTTP
-   slice exposes `DashboardAccountsEndpoint`; do not map M365/UI routes (0019b/0017).
+   slice exposes `DashboardAccountsEndpoint`; do not map M365/UI routes (0019c/0017).
 9. **`src/Ghcp/Features/DashboardAccessGuard/DashboardAccessGuardFilter.cs`**: add the mutation Content-Type rule of
    Scope B; keep 0016a's peer/hostname/fetch-metadata/Origin/base-header checks unchanged.
 10. **`tests/Ghcp.CodecTests/CodecTestTimeoutPolicyTests.cs:19-46`**: add `typeof` entries for
