@@ -58,4 +58,18 @@ public sealed class ModelProfile
                 : null;
         }
     }
+
+    public double? MaxPromptTokens
+    {
+        get
+        {
+            JsonElement limit = Model?.Capabilities?.Limits?.MaxPromptTokens ?? default;
+            return limit.ValueKind == JsonValueKind.Number
+                && limit.TryGetDouble(out double value)
+                && double.IsFinite(value)
+                && value > 0
+                    ? value
+                    : null;
+        }
+    }
 }

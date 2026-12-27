@@ -152,7 +152,7 @@ src/Ghcp/
     # --- configuration ---
     GhcpConfiguration/                 GhcpOptions GhcpOptionsResolver GhcpConfigFile GhcpConfigKeyRegistry ConfigFileReader
                                        DnsHostname AccountRoutingSchema M365EndpointSchema IntegerArguments (0004)
-                                       ConfigFileStore (writer, 0013b; m365 merge 0019b)
+                                       ConfigFileStore (writer, 0013b; m365 merge 0019c)
     # --- observability & dashboard ---
     RequestCorrelation/  RequestActivity/  RequestConsoleLog/  LoopbackCors/  DashboardAccessGuard/
     DashboardShell/                    DashboardAssetEndpoint DashboardAssetIndex (built from manifest resource names)
@@ -184,14 +184,14 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `UpstreamAdmission` | `UpstreamRecovery` (cooldown scope and local errors) |
 | `CopilotChatWire` | `OpenAiChatProtocol`, `ModelResolution`, `CopilotRequestHeaders` (shared header profile: `CopilotRequestContext`, `SubagentMarker`, `InitiatorResolution`), `Kernel/JsonRewrite` |
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
-| `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
+| `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite`, `ModelRoutingPolicy` (`ModelGlob` for 0011b configured parameter filters) |
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
 | `ModelRoutingPolicy` (0011a) | `GhcpConfiguration` (`ModelRewrite` rules), `ModelCatalog`, `ModelResolution` (resolver + result); `ModelGlob` is reused by 0011b's configured parameter filters (`CopilotResponsesWire -> ModelRoutingPolicy`) |
-| `Hosting` | all slices for the endpoint map, the unknown-route fallback, the first-pipeline hostname-selection middleware, the process-wide `AccountRuntimeTable`/`AccountRuntimeAccessor` and the per-target dispatcher/rate-limiter factories passed to `AccountRouting`'s routed startup composition |
+| `Hosting` | all slices for the endpoint map, the unknown-route fallback, the first-pipeline hostname-selection middleware, the process-wide `AccountRuntimeTable`/`AccountRuntimeAccessor`, the per-target dispatcher/rate-limiter factories passed to `AccountRouting`'s routed startup composition, and (0016a) correlation -> activity -> CORS pipeline ordering, the monitor handlers/`DashboardBehaviorInput`/`DashboardQuotaCache` wiring, `AccountRegistryAccessor`, and `AccountRegistryFactory` attachment for routed/migrated starts |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `AccountRuntime`) |
 | `AccountRouting` (0013a) | `GhcpConfiguration`, `CopilotTokenExchange`, `ModelCatalog`, `UpstreamAdmission`, `RequestGuard` (`UpstreamDispatch` through the existing `Any -> UpstreamDispatch` row; `Hosting` supplies per-target dispatcher/limiter factories, so no `UpstreamRecovery` edge is needed); 0013b adds `GitHubEnterpriseDomain` (per-account GHE URLs/account-type promotion). `GenerativePipeline`, `ModelResolution` and `UsageStatus` reach the current runtime through the `Any -> AccountRouting` row |
-| `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal); `AccountRouting` through the `Any -> AccountRouting` row. The add/remove/default mutations, in-journal publish/republish and credential write operations are 0016b's; the `m365` methods are 0019b's |
-| `Dashboard*` | read-only snapshot types published by the slice they project; `DashboardAccounts` (0016b) owns account API routes and device-auth session orchestration; `DashboardRefresh` and `DashboardContract` (0016c) own metadata refresh and the schema snapshots |
+| `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal); `AccountRouting` through the `Any -> AccountRouting` row. The add/remove/default mutations, in-journal publish/republish and credential write operations are 0016b's; the `m365` methods are 0019c's |
+| `Dashboard*` | read-only snapshot types published by the slice they project (`AccountRegistry.GetSnapshot()`, `RequestActivityStore`, `ModelCatalog`, `CopilotUsage`/`CopilotBearerSource` status, admission queue snapshot) and `DashboardAccessGuard` base headers/error helpers; 0016a has no mutation methods and keeps `DashboardOverview`/`DashboardRequests`/`DashboardModels`/`DashboardBehavior` read-only. `DashboardAccounts` (0016b) owns account API routes and device-auth session orchestration; `DashboardRefresh` and `DashboardContract` (0016c) own metadata refresh and the schema snapshots; `DashboardM365` and the M365 accounts/models/overview/refresh branches are 0019c's |
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
 | `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant); `AccountRegistry` (journal recovery and migration bootstrap, 0013b; registry attachment, 0016a); `GitHubEnterpriseDomain` (0013b) |
@@ -205,6 +205,23 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `UpstreamProxyFromEnv` | `GhcpConfiguration` |
 | `M365Target`, `DashboardM365`, `StartCommand`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
 | `M365Command` (0019a) | `M365BrokerCredential`, `GhcpConfiguration`, `UpstreamProxyFromEnv` (one composition for all five subcommands: options, trust, shared clients) |
+| `RequestConsoleLog` (0016a) | `RequestActivity` (completed query/effect record), `UpstreamRecovery` (structured recovery event); `Kernel` types otherwise |
+| `ResponsesResources` (0016a) | `RequestActivity` (activity accessor/effects), `UpstreamRecovery` (per-request effects collector); existing rows unchanged |
+| `ModelsList` (0016a) | `RequestActivity` (activity accessor for model list lifecycle), `UpstreamRecovery` (optional recovery/effects collector); existing `ModelCatalog` row unchanged |
+| `ModelCatalog` (0016a) | `UpstreamRecovery` (optional recovery/effects collector on catalog refresh) |
+| `Health`, `TokenStatus`, `UsageStatus`, `MessagesCountTokens` (0016a) | `RequestActivity` (activity accessor metadata); existing rows unchanged |
+| `DashboardOverview` (0016a) | `RequestActivity`, `AccountRegistry`, `UsageStatus`, `ModelCatalog`, `UpstreamAdmission`, `CopilotTokenExchange` (read-only bearer status), `DashboardAccessGuard` |
+| `DashboardRequests` (0016a) | `RequestActivity`, `DashboardAccessGuard` |
+| `DashboardModels` (0016a) | `ModelCatalog`, `ModelResolution`, `WireSelection`, `AccountRegistry`, `DashboardAccessGuard` |
+| `DashboardBehavior` (0016a) | `RequestActivity`, `DashboardAccessGuard` |
+
+Goal 0016a slice notes: `RequestActivity` uses only `TimeProvider` and `Kernel`; it has no
+`WireSelection` edge because `GenerativePipeline` (already `-> RequestActivity` and `-> WireSelection`)
+maps `PassthroughTier` to `ObservedRequestPath` before calling the recorder. `RequestCorrelation` and
+`LoopbackCors` use `Kernel` only. Hosting invokes the `DashboardBehaviorInput` live routing delegate
+under the selected runtime bind so `DashboardBehavior` needs no `ModelCatalog`/`ModelResolution` row.
+`DashboardModels` resolves targets through `AccountRegistryAccessor`; detached legacy hosts expose
+`targets: []` with no table fallback.
 
 The table lives in `.harness/slice-dependencies.txt` (landing with 0002, seeded with these rows) and
 is checked by `slice-deps-guard` from `using` directives and fully qualified names: namespace
@@ -219,7 +236,7 @@ the chain, selection, token cache and backend B in Goal 0019 (until 0019a, `msal
 adapter and `config.json` binding in 0019b. All options reach the slice as one `M365BrokerOptions` record
 (`AuthBackends`, the `--msc-auth-account` slot, `Account`, `Upn`): 0019 fills it from `ghcp m365` flags, 0019b
 also from `config.json` `m365.*` and `start --msc-auth-account`. The options are replaceable at runtime through the
-credential's `UpdateOptions(M365BrokerOptions)` entry point, which re-resolves the pin (0019b's config reload calls it).
+credential's `UpdateOptions(M365BrokerOptions)` entry point, which re-resolves the pin (0019c's config reload calls it).
 `PlatformRegistration` registers an **unordered set of named backends** (`winrt`, `msal`; only
 `UnsupportedM365TokenBroker` on Unix). `M365BrokerChain` is the only reader of `m365.authBackends`
 (default `["winrt", "msal"]`). On every OS the list is validated against the fixed name set

@@ -5,6 +5,9 @@ namespace Ghcp.Features.GhcpConfiguration;
 /// <summary>The validated `config.json` values. An absent key is null; invalid keys are absent.</summary>
 public sealed class GhcpConfigFile
 {
+    private static readonly IReadOnlyDictionary<string, string> EmptyEfforts =
+        new Dictionary<string, string>(StringComparer.Ordinal);
+
     public static GhcpConfigFile Empty { get; } = new();
 
     public IReadOnlyList<string> PresentKeys { get; init; } = Array.Empty<string>();
@@ -26,13 +29,26 @@ public sealed class GhcpConfigFile
 
     public bool? ResponsesApiAutoCompactInput { get; init; }
 
+    public bool EffectiveResponsesApiAutoCompactInput => ResponsesApiAutoCompactInput ?? false;
+
     public bool? ResponsesApiAutoContextManagement { get; init; }
+
+    public bool EffectiveResponsesApiAutoContextManagement => ResponsesApiAutoContextManagement ?? false;
 
     public IReadOnlyList<string>? ResponsesApiContextManagementModels { get; init; }
 
+    public IReadOnlyList<string> EffectiveResponsesApiContextManagementModels =>
+        ResponsesApiContextManagementModels ?? Array.Empty<string>();
+
     public IReadOnlyList<ResponsesApiParameterFilter>? ResponsesApiParameterFilters { get; init; }
 
+    public IReadOnlyList<ResponsesApiParameterFilter> EffectiveResponsesApiParameterFilters =>
+        ResponsesApiParameterFilters ?? Array.Empty<ResponsesApiParameterFilter>();
+
     public bool? ResponsesApiParameterFiltersReplaceDefault { get; init; }
+
+    public bool EffectiveResponsesApiParameterFiltersReplaceDefault =>
+        ResponsesApiParameterFiltersReplaceDefault ?? false;
 
     public IReadOnlyList<string>? ChatCompletionsUseMaxCompletionTokens { get; init; }
 
@@ -50,9 +66,14 @@ public sealed class GhcpConfigFile
 
     public bool? AcceptToolReference { get; init; }
 
+    public bool EffectiveAcceptToolReference => AcceptToolReference ?? false;
+
     public int? ResponsesOfficialEmulatorTtlSeconds { get; init; }
 
     public IReadOnlyDictionary<string, string>? ModelReasoningEfforts { get; init; }
+
+    public IReadOnlyDictionary<string, string> EffectiveModelReasoningEfforts =>
+        ModelReasoningEfforts ?? EmptyEfforts;
 
     public IReadOnlyList<ModelRewrite>? ModelRewrites { get; init; }
 

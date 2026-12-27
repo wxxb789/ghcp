@@ -217,11 +217,11 @@ public sealed class GhcpOptionsResolverTests
     public async Task PendingKeysWarnOnce(CancellationToken ct)
     {
         (_, List<string> warnings) = await ResolveAsync(
-            """{"responsesApiAutoCompactInput":true,"upstreamQueueConcurrency":1}""");
+            """{"responsesOfficialEmulator":true}""");
 
         await Assert.That(warnings.Count).IsEqualTo(1);
         await Assert.That(warnings[0]).IsEqualTo(
-            "config.json keys not applied yet: responsesApiAutoCompactInput (0011b)");
+            "config.json keys not applied yet: responsesOfficialEmulator (0015)");
     }
 
     [Test]

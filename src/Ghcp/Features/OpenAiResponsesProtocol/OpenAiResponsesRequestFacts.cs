@@ -8,6 +8,8 @@ namespace Ghcp.Features.OpenAiResponsesProtocol;
 /// </summary>
 public sealed class OpenAiResponsesRequestFacts
 {
+    private static readonly IReadOnlySet<string> EmptyKeys = new HashSet<string>(StringComparer.Ordinal);
+
     public ReadOnlyMemory<byte> Body { get; init; }
 
     internal JsonRewriteNode Root { get; init; } = null!;
@@ -54,7 +56,15 @@ public sealed class OpenAiResponsesRequestFacts
 
     public bool Vision { get; init; }
 
+    public bool VisionAfterCompaction { get; init; }
+
     public int PhaseCount { get; init; }
+
+    public int PhaseCountAfterCompaction { get; init; }
+
+    public int CompactionRemovedCount { get; init; }
+
+    public IReadOnlySet<string> RootKeys { get; init; } = EmptyKeys;
 
     public bool TemperaturePresent { get; init; }
 

@@ -210,6 +210,26 @@ public sealed class ResponsesResourcesTests
         Dictionary<string, string> expectedHeaders = ReadStringMap(expected, "headers");
         foreach ((string name, string value) in expectedHeaders)
         {
+            if (string.Equals(name, "x-request-id", StringComparison.OrdinalIgnoreCase))
+            {
+                string? caller = requestHeaders.FirstOrDefault(
+                    pair => string.Equals(pair.Key, "x-request-id", StringComparison.OrdinalIgnoreCase)).Value;
+                string? actualCorrelation = ReadHeader(response, name);
+                await Assert.That(actualCorrelation).IsNotNull().Because($"{caseName}: x-request-id");
+                if (!string.IsNullOrEmpty(caller))
+                {
+                    await Assert.That(actualCorrelation).IsEqualTo(caller).Because($"{caseName}: x-request-id caller");
+                }
+                else
+                {
+                    await Assert.That(Guid.TryParse(actualCorrelation, out _)).IsTrue()
+                        .Because($"{caseName}: x-request-id uuid {actualCorrelation}");
+                }
+
+                await Assert.That(actualCorrelation).IsNotEqualTo(value).Because($"{caseName}: upstream x-request-id leaked");
+                continue;
+            }
+
             await Assert.That(ReadHeader(response, name)).IsEqualTo(value).Because($"{caseName}: header {name}");
         }
 

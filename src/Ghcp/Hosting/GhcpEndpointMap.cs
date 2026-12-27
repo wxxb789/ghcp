@@ -1,4 +1,8 @@
 using Ghcp.Features.ChatCompletions;
+using Ghcp.Features.DashboardBehavior;
+using Ghcp.Features.DashboardModels;
+using Ghcp.Features.DashboardOverview;
+using Ghcp.Features.DashboardRequests;
 using Ghcp.Features.Health;
 using Ghcp.Features.Messages;
 using Ghcp.Features.MessagesCountTokens;
@@ -23,6 +27,10 @@ public static class GhcpEndpointMap
         HealthEndpoint.Map(app);
         TokenStatusEndpoint.Map(app);
         UsageStatusEndpoint.Map(app);
+        DashboardOverviewEndpoint.Map(app);
+        DashboardRequestsEndpoint.Map(app);
+        DashboardModelsEndpoint.Map(app);
+        DashboardBehaviorEndpoint.Map(app);
         UnknownRouteEndpoint.Map(app);
     }
 }

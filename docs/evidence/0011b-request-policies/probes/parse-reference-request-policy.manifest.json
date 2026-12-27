@@ -1,0 +1,50 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "pinned": [
+    {
+      "path": "src/transform/parameter-filter.ts",
+      "sha256": "e7f23588099ef28c85f3826a4acddfd050d2c383fd33057f0591ed8eb71c6b7f"
+    },
+    {
+      "path": "src/transform/context-management.ts",
+      "sha256": "e1151d70b04941b0840590e126be71427f0fa21a2d2d661d9519d343b42c5313"
+    },
+    {
+      "path": "src/transform/responses-input.ts",
+      "sha256": "b3afa813a9f31471277004f0392a07bfbe3a0e7cf188d85afa3c5cb8263761df"
+    },
+    {
+      "path": "src/transform/responses-upstream.ts",
+      "sha256": "fc42ea92965b05a8466b3feef1f0dd35cbb91dd56355502baa9cf356dfdced00"
+    },
+    {
+      "path": "src/translator/responses/anthropic-to-responses.ts",
+      "sha256": "b42efbb464c7405c4ff05b6978d18799deaa3824322b7faf642d3fc64f16cb60"
+    },
+    {
+      "path": "src/state/config-store.ts",
+      "sha256": "0920e68f17427a862580b2ce0ba2e099899bbb2b817ab8a4c5cf5a59a6c709f0"
+    },
+    {
+      "path": "src/ingest/validation/anthropic-messages.ts",
+      "sha256": "b9971abd7dae7496c358068a5e74734fb50f3aaf39a3d038fb8a01068a01e313"
+    },
+    {
+      "path": "src/routes/messages/count-tokens-handler.ts",
+      "sha256": "153505dbb4336f77b21e37470108c612b0b164d7b47eb1f9c28c148a79531dd1"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0011b-request-policies/probes/reference-policy.oracle.json",
+      "sha256": "85ab9d40a99f132f65ba57b374103f5437af1cecb632f2e088bc6d57cf33ed16"
+    },
+    {
+      "path": "docs/evidence/0011b-request-policies/probes/parse-reference-request-policy.out.txt",
+      "sha256": "df789147d6ba7024543e005bc65d2d4d4e32c49d0c4aafb4c4af0b65b114f48a"
+    }
+  ],
+  "inputs": []
+}

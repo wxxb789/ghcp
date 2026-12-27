@@ -1,0 +1,610 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "snapshots": {
+    "active": {
+      "active": [
+        {
+          "requestId": "req-1",
+          "accountName": "unknown",
+          "method": "OTHER",
+          "endpoint": "/v1/messages",
+          "state": "in_flight",
+          "startedAt": "1970-01-01T00:00:01.000Z",
+          "durationMs": 250,
+          "requestedModel": "claude-sonnet-4-5",
+          "effectiveModel": "claude-sonnet-4.5",
+          "modelTransforms": [
+            {
+              "tag": "AUTO_CORRECT",
+              "from": "claude-sonnet-4-5",
+              "to": "claude-sonnet-4.5"
+            }
+          ],
+          "selectedStrategy": "native-messages",
+          "effects": [
+            {
+              "id": "model.auto_correct",
+              "count": 1
+            },
+            {
+              "id": "responses.phase_filtered",
+              "count": 1
+            },
+            {
+              "id": "custom.dynamic",
+              "count": 2
+            },
+            {
+              "id": "lossy_field_ignored:path",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "recent": [],
+      "totals": {
+        "started": 1,
+        "completed": 0,
+        "failed": 0,
+        "aborted": 0
+      },
+      "effectCounts": {
+        "model.auto_correct": 1,
+        "responses.phase_filtered": 1,
+        "custom.dynamic": 2,
+        "lossy_field_ignored:path": 1
+      }
+    },
+    "headerComplete": null,
+    "streaming": {
+      "active": [
+        {
+          "requestId": "req-1",
+          "accountName": "unknown",
+          "method": "OTHER",
+          "endpoint": "/v1/messages",
+          "state": "in_flight",
+          "startedAt": "1970-01-01T00:00:01.000Z",
+          "durationMs": 500,
+          "requestedModel": "claude-sonnet-4-5",
+          "effectiveModel": "claude-sonnet-4.5",
+          "modelTransforms": [
+            {
+              "tag": "AUTO_CORRECT",
+              "from": "claude-sonnet-4-5",
+              "to": "claude-sonnet-4.5"
+            }
+          ],
+          "selectedStrategy": "native-messages",
+          "effects": [
+            {
+              "id": "model.auto_correct",
+              "count": 1
+            },
+            {
+              "id": "responses.phase_filtered",
+              "count": 1
+            },
+            {
+              "id": "custom.dynamic",
+              "count": 2
+            },
+            {
+              "id": "lossy_field_ignored:path",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "recent": [],
+      "totals": {
+        "started": 1,
+        "completed": 0,
+        "failed": 0,
+        "aborted": 0
+      },
+      "effectCounts": {
+        "model.auto_correct": 1,
+        "responses.phase_filtered": 1,
+        "custom.dynamic": 2,
+        "lossy_field_ignored:path": 1
+      }
+    },
+    "streamComplete": {
+      "requestId": "req-1",
+      "accountName": "unknown",
+      "method": "OTHER",
+      "endpoint": "/v1/messages",
+      "state": "completed",
+      "startedAt": "1970-01-01T00:00:01.000Z",
+      "durationMs": 500,
+      "status": 200,
+      "requestedModel": "claude-sonnet-4-5",
+      "effectiveModel": "claude-sonnet-4.5",
+      "modelTransforms": [
+        {
+          "tag": "AUTO_CORRECT",
+          "from": "claude-sonnet-4-5",
+          "to": "claude-sonnet-4.5"
+        }
+      ],
+      "selectedStrategy": "native-messages",
+      "effects": [
+        {
+          "id": "model.auto_correct",
+          "count": 1
+        },
+        {
+          "id": "responses.phase_filtered",
+          "count": 1
+        },
+        {
+          "id": "custom.dynamic",
+          "count": 2
+        },
+        {
+          "id": "lossy_field_ignored:path",
+          "count": 1
+        }
+      ]
+    },
+    "afterStream": {
+      "active": [],
+      "recent": [
+        {
+          "requestId": "req-1",
+          "accountName": "unknown",
+          "method": "OTHER",
+          "endpoint": "/v1/messages",
+          "state": "completed",
+          "startedAt": "1970-01-01T00:00:01.000Z",
+          "durationMs": 500,
+          "status": 200,
+          "requestedModel": "claude-sonnet-4-5",
+          "effectiveModel": "claude-sonnet-4.5",
+          "modelTransforms": [
+            {
+              "tag": "AUTO_CORRECT",
+              "from": "claude-sonnet-4-5",
+              "to": "claude-sonnet-4.5"
+            }
+          ],
+          "selectedStrategy": "native-messages",
+          "effects": [
+            {
+              "id": "model.auto_correct",
+              "count": 1
+            },
+            {
+              "id": "responses.phase_filtered",
+              "count": 1
+            },
+            {
+              "id": "custom.dynamic",
+              "count": 2
+            },
+            {
+              "id": "lossy_field_ignored:path",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "started": 1,
+        "completed": 1,
+        "failed": 0,
+        "aborted": 0
+      },
+      "effectCounts": {
+        "model.auto_correct": 1,
+        "responses.phase_filtered": 1,
+        "custom.dynamic": 2,
+        "lossy_field_ignored:path": 1
+      }
+    },
+    "aborted": {
+      "requestId": "req-2",
+      "method": "POST",
+      "endpoint": "/v1/chat/completions",
+      "state": "aborted",
+      "startedAt": "1970-01-01T00:00:01.500Z",
+      "durationMs": 500,
+      "status": 200,
+      "modelTransforms": [],
+      "effects": []
+    },
+    "failed": {
+      "requestId": "req-3",
+      "method": "POST",
+      "endpoint": "/responses",
+      "state": "failed",
+      "startedAt": "1970-01-01T00:00:02.000Z",
+      "durationMs": 200,
+      "status": 200,
+      "modelTransforms": [],
+      "effects": [],
+      "errorSummary": "Unhandled proxy error"
+    },
+    "afterLateAbort": {
+      "active": [],
+      "recent": [
+        {
+          "requestId": "req-3",
+          "method": "POST",
+          "endpoint": "/responses",
+          "state": "failed",
+          "startedAt": "1970-01-01T00:00:02.000Z",
+          "durationMs": 200,
+          "status": 200,
+          "modelTransforms": [],
+          "effects": [],
+          "errorSummary": "Unhandled proxy error"
+        },
+        {
+          "requestId": "req-2",
+          "method": "POST",
+          "endpoint": "/v1/chat/completions",
+          "state": "aborted",
+          "startedAt": "1970-01-01T00:00:01.500Z",
+          "durationMs": 500,
+          "status": 200,
+          "modelTransforms": [],
+          "effects": []
+        },
+        {
+          "requestId": "req-1",
+          "accountName": "unknown",
+          "method": "OTHER",
+          "endpoint": "/v1/messages",
+          "state": "completed",
+          "startedAt": "1970-01-01T00:00:01.000Z",
+          "durationMs": 500,
+          "status": 200,
+          "requestedModel": "claude-sonnet-4-5",
+          "effectiveModel": "claude-sonnet-4.5",
+          "modelTransforms": [
+            {
+              "tag": "AUTO_CORRECT",
+              "from": "claude-sonnet-4-5",
+              "to": "claude-sonnet-4.5"
+            }
+          ],
+          "selectedStrategy": "native-messages",
+          "effects": [
+            {
+              "id": "model.auto_correct",
+              "count": 1
+            },
+            {
+              "id": "responses.phase_filtered",
+              "count": 1
+            },
+            {
+              "id": "custom.dynamic",
+              "count": 2
+            },
+            {
+              "id": "lossy_field_ignored:path",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "totals": {
+        "started": 3,
+        "completed": 2,
+        "failed": 1,
+        "aborted": 1
+      },
+      "effectCounts": {
+        "model.auto_correct": 1,
+        "responses.phase_filtered": 1,
+        "custom.dynamic": 2,
+        "lossy_field_ignored:path": 1
+      }
+    },
+    "abortedStream": {
+      "requestId": "req-4",
+      "method": "POST",
+      "endpoint": "/v1/messages",
+      "state": "aborted",
+      "startedAt": "1970-01-01T00:00:02.200Z",
+      "durationMs": 200,
+      "status": 200,
+      "modelTransforms": [],
+      "effects": []
+    },
+    "abortedStream2": {
+      "requestId": "req-5",
+      "method": "POST",
+      "endpoint": "/v1/messages",
+      "state": "aborted",
+      "startedAt": "1970-01-01T00:00:02.400Z",
+      "durationMs": 100,
+      "status": 200,
+      "modelTransforms": [],
+      "effects": []
+    }
+  },
+  "ring": {
+    "ids": [
+      "r257",
+      "r256",
+      "r255",
+      "r254",
+      "r253",
+      "r252",
+      "r251",
+      "r250",
+      "r249",
+      "r248",
+      "r247",
+      "r246",
+      "r245",
+      "r244",
+      "r243",
+      "r242",
+      "r241",
+      "r240",
+      "r239",
+      "r238",
+      "r237",
+      "r236",
+      "r235",
+      "r234",
+      "r233",
+      "r232",
+      "r231",
+      "r230",
+      "r229",
+      "r228",
+      "r227",
+      "r226",
+      "r225",
+      "r224",
+      "r223",
+      "r222",
+      "r221",
+      "r220",
+      "r219",
+      "r218",
+      "r217",
+      "r216",
+      "r215",
+      "r214",
+      "r213",
+      "r212",
+      "r211",
+      "r210",
+      "r209",
+      "r208",
+      "r207",
+      "r206",
+      "r205",
+      "r204",
+      "r203",
+      "r202",
+      "r201",
+      "r200",
+      "r199",
+      "r198",
+      "r197",
+      "r196",
+      "r195",
+      "r194",
+      "r193",
+      "r192",
+      "r191",
+      "r190",
+      "r189",
+      "r188",
+      "r187",
+      "r186",
+      "r185",
+      "r184",
+      "r183",
+      "r182",
+      "r181",
+      "r180",
+      "r179",
+      "r178",
+      "r177",
+      "r176",
+      "r175",
+      "r174",
+      "r173",
+      "r172",
+      "r171",
+      "r170",
+      "r169",
+      "r168",
+      "r167",
+      "r166",
+      "r165",
+      "r164",
+      "r163",
+      "r162",
+      "r161",
+      "r160",
+      "r159",
+      "r158",
+      "r157",
+      "r156",
+      "r155",
+      "r154",
+      "r153",
+      "r152",
+      "r151",
+      "r150",
+      "r149",
+      "r148",
+      "r147",
+      "r146",
+      "r145",
+      "r144",
+      "r143",
+      "r142",
+      "r141",
+      "r140",
+      "r139",
+      "r138",
+      "r137",
+      "r136",
+      "r135",
+      "r134",
+      "r133",
+      "r132",
+      "r131",
+      "r130",
+      "r129",
+      "r128",
+      "r127",
+      "r126",
+      "r125",
+      "r124",
+      "r123",
+      "r122",
+      "r121",
+      "r120",
+      "r119",
+      "r118",
+      "r117",
+      "r116",
+      "r115",
+      "r114",
+      "r113",
+      "r112",
+      "r111",
+      "r110",
+      "r109",
+      "r108",
+      "r107",
+      "r106",
+      "r105",
+      "r104",
+      "r103",
+      "r102",
+      "r101",
+      "r100",
+      "r99",
+      "r98",
+      "r97",
+      "r96",
+      "r95",
+      "r94",
+      "r93",
+      "r92",
+      "r91",
+      "r90",
+      "r89",
+      "r88",
+      "r87",
+      "r86",
+      "r85",
+      "r84",
+      "r83",
+      "r82",
+      "r81",
+      "r80",
+      "r79",
+      "r78",
+      "r77",
+      "r76",
+      "r75",
+      "r74",
+      "r73",
+      "r72",
+      "r71",
+      "r70",
+      "r69",
+      "r68",
+      "r67",
+      "r66",
+      "r65",
+      "r64",
+      "r63",
+      "r62",
+      "r61",
+      "r60",
+      "r59",
+      "r58",
+      "r57",
+      "r56",
+      "r55",
+      "r54",
+      "r53",
+      "r52",
+      "r51",
+      "r50",
+      "r49",
+      "r48",
+      "r47",
+      "r46",
+      "r45",
+      "r44",
+      "r43",
+      "r42",
+      "r41",
+      "r40",
+      "r39",
+      "r38",
+      "r37",
+      "r36",
+      "r35",
+      "r34",
+      "r33",
+      "r32",
+      "r31",
+      "r30",
+      "r29",
+      "r28",
+      "r27",
+      "r26",
+      "r25",
+      "r24",
+      "r23",
+      "r22",
+      "r21",
+      "r20",
+      "r19",
+      "r18",
+      "r17",
+      "r16",
+      "r15",
+      "r14",
+      "r13",
+      "r12",
+      "r11",
+      "r10",
+      "r9",
+      "r8",
+      "r7",
+      "r6",
+      "r5",
+      "r4",
+      "r3",
+      "r2"
+    ],
+    "summary": {
+      "active": 0,
+      "recent": 256,
+      "totals": {
+        "started": 258,
+        "completed": 258,
+        "failed": 0,
+        "aborted": 0
+      },
+      "effectCounts": {}
+    }
+  },
+  "sanitizers": {
+    "endpointTrailingSlash": "/v1/messages",
+    "endpointDashboard": null,
+    "endpointInputItems": "/responses/:responseId/input_items",
+    "endpointMalformed": "unmatched",
+    "errorCategory": "HTTP 429 (rate_limit_error)",
+    "errorValidation": "Request validation failed",
+    "errorTimeout": "Upstream timeout"
+  }
+}

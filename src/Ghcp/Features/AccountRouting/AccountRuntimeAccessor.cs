@@ -31,10 +31,10 @@ public sealed class AccountRuntimeAccessor
         ArgumentNullException.ThrowIfNull(runtime);
         AccountRuntime? previous = _ambient.Value;
         _ambient.Value = runtime;
-        return new Scope(_ambient, previous);
+        return new RuntimeAmbientScope(_ambient, previous);
     }
 
-    private sealed class Scope(AsyncLocal<AccountRuntime?> ambient, AccountRuntime? previous) : IDisposable
+    private sealed class RuntimeAmbientScope(AsyncLocal<AccountRuntime?> ambient, AccountRuntime? previous) : IDisposable
     {
         public void Dispose() => ambient.Value = previous;
     }

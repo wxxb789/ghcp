@@ -781,7 +781,7 @@ Host total: 24 + 2 = 26.
 
 - **`docs/design.md`:** goal-table row 0015 is `Ready` with the 2026-12-27 owner waiver note and its prerequisite cell
   is the contract prerequisite set `0008, 0010a, 0010b, 0012, 0013a` (0005 and 0013b merge transitively through those
-  rows); operator decision-log row D18 records the owner standing size rule and the 0015 waiver (item 78). The
+  rows); operator decision-log row D19 records the owner standing size rule and the 0015 waiver (item 78). The
   implementation PR keeps `Ready` and writes `Done` (first word) only at the merge PR; append
   `0015-responses-emulator` to `.harness/evidence-frozen.txt` only in the merging PR.
 - **`docs/design/parity-matrix.md`:** ROUTES row `:20` wording names `responsesOfficialEmulator` and the local vs
@@ -1271,6 +1271,6 @@ Host total: 24 + 2 = 26.
   one PR: 13.0 h honest size (band 12-14.5 h), split analysis found no clean <= 12 h split, approved under the owner
   standing rule (>12 h goal review-confirmed not cleanly splittable, <=24 h approved without asking). Status is `Ready`
   with the dated waiver text; Size conclusion, Section G/H15/20 updated; `docs/design.md` goal-table row 0015 is `Ready`
-  with the waiver note and prerequisite set `0008, 0010a, 0010b, 0012, 0013a`, and operator decision-log row D18
+  with the waiver note and prerequisite set `0008, 0010a, 0010b, 0012, 0013a`, and operator decision-log row D19
   records the standing size rule and waiver. Merged `origin/main` `984df9ab` (PR #50 Goal 0011a) at the same time;
   counts unchanged (121 cases, 19 mutations, 3 smoke).

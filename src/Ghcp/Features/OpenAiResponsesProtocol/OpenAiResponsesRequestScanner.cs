@@ -145,9 +145,35 @@ public static class OpenAiResponsesRequestScanner
             genericFacts,
             out int filteredCount);
         bool remoteImageHit = finalItems.Any(entry => ItemContainsRemoteImage(entry.Node, entry.SourceIndex, removedContentParts));
-        bool vision = finalItems.Any(entry => ItemContainsVisionContent(entry.Node, entry.SourceIndex, removedContentParts));
         bool hasAgentInitiator = ComputeHasAgentInitiator(finalItems);
-        int phaseCount = CountPhaseItems(finalItems);
+        int phaseCount = CountPhaseItems(finalItems, 0);
+        int compactionKeepFrom = FindLatestCompactionIndex(finalItems);
+        int compactionRemovedCount = 0;
+        if (compactionKeepFrom > 0)
+        {
+            for (int index = 0; index < compactionKeepFrom; index++)
+            {
+                genericFacts.MarkArrayElementRemoved(
+                    "input",
+                    JsonPatchPredicate.ResponsesBeforeLatestCompaction,
+                    finalItems[index].SourceIndex);
+            }
+
+            compactionRemovedCount = compactionKeepFrom;
+        }
+
+        bool vision = AnyItemContainsVision(finalItems, 0, removedContentParts);
+        bool visionAfterCompaction = AnyItemContainsVision(finalItems, compactionKeepFrom, removedContentParts);
+        int phaseCountAfterCompaction = CountPhaseItems(finalItems, compactionKeepFrom);
+
+        var rootKeys = new HashSet<string>(StringComparer.Ordinal);
+        if (root.Kind == JsonRewriteNodeKind.ObjectValue)
+        {
+            foreach (JsonRewriteProperty property in root.Properties!)
+            {
+                rootKeys.Add(property.Name);
+            }
+        }
 
         bool temperaturePresent = root.FindProperty("temperature") is not null;
         bool topPPresent = root.FindProperty("top_p") is not null;
@@ -258,7 +284,11 @@ public static class OpenAiResponsesRequestScanner
             RemoteImageHit = remoteImageHit,
             HasAgentInitiator = hasAgentInitiator,
             Vision = vision,
+            VisionAfterCompaction = visionAfterCompaction,
             PhaseCount = phaseCount,
+            PhaseCountAfterCompaction = phaseCountAfterCompaction,
+            CompactionRemovedCount = compactionRemovedCount,
+            RootKeys = rootKeys,
             TemperaturePresent = temperaturePresent,
             TopPPresent = topPPresent,
             MaxOutputTokens = maxOutputTokens,
@@ -457,11 +487,28 @@ public static class OpenAiResponsesRequestScanner
             && string.Equals(roleText, "assistant", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static int CountPhaseItems(List<(JsonRewriteNode Node, int SourceIndex)> items)
+    private static bool AnyItemContainsVision(
+        List<(JsonRewriteNode Node, int SourceIndex)> items,
+        int startIndex,
+        Dictionary<int, HashSet<int>>? removedContentParts)
+    {
+        for (int index = startIndex; index < items.Count; index++)
+        {
+            if (ItemContainsVisionContent(items[index].Node, items[index].SourceIndex, removedContentParts))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static int CountPhaseItems(List<(JsonRewriteNode Node, int SourceIndex)> items, int startIndex)
     {
         int count = 0;
-        foreach ((JsonRewriteNode item, _) in items)
+        for (int index = startIndex; index < items.Count; index++)
         {
+            JsonRewriteNode item = items[index].Node;
             if (item.Kind != JsonRewriteNodeKind.ObjectValue
                 || item.FindProperty("phase") is null)
             {
@@ -476,6 +523,20 @@ public static class OpenAiResponsesRequestScanner
         }
 
         return count;
+    }
+
+    private static int FindLatestCompactionIndex(List<(JsonRewriteNode Node, int SourceIndex)> items)
+    {
+        for (int index = items.Count - 1; index >= 0; index--)
+        {
+            JsonRewriteNode item = items[index].Node;
+            if (item.Kind == JsonRewriteNodeKind.ObjectValue && GetString(item, "type") == "compaction")
+            {
+                return index;
+            }
+        }
+
+        return 0;
     }
 
     private static int FindMcpConnectorIndex(JsonRewriteNode? tools)

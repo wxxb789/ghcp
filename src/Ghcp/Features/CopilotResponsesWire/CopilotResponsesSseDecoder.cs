@@ -40,6 +40,8 @@ public sealed partial class CopilotResponsesSseDecoder
     private int _nextBlockIndex;
     private bool _completed;
     private bool _terminal;
+    private bool _responseFailed;
+    private bool _streamEof;
 
     public CopilotResponsesSseDecoder(ClientProtocol client = ClientProtocol.AnthropicMessages)
     {
@@ -55,6 +57,12 @@ public sealed partial class CopilotResponsesSseDecoder
     /// upstream deadline. A failure frame keeps the deadline-supervised flush.
     /// </summary>
     public bool CleanTerminal { get; private set; }
+
+    /// <summary>The Responses terminal classification observed on this upstream stream.</summary>
+    public PatchTerminal Terminal =>
+        _responseFailed ? PatchTerminal.ResponseFailed
+        : _streamEof ? PatchTerminal.ResponseStreamEof
+        : PatchTerminal.None;
 
     /// <summary>Consumes one borrowed frame. False means no further frames are wanted.</summary>
     public bool DecodeFrame(string? eventName, ReadOnlyMemory<byte> data, Action<ConversationStreamEvent> emit)
@@ -165,6 +173,7 @@ public sealed partial class CopilotResponsesSseDecoder
         _completed = true;
         _terminal = true;
         CleanTerminal = true;
+        _streamEof = true;
         emit(new ConversationStreamEvent.StreamFailedEvent(TranslationFailure(StreamEndedMessage)));
     }
 
@@ -481,6 +490,7 @@ public sealed partial class CopilotResponsesSseDecoder
 
         // `response.failed` closes nothing: the reference emits the error frame alone.
         ConversationJson error = Field(Field(frame, "response"u8), "error"u8);
+        _responseFailed = true;
         return Fail(CopilotResponsesResponseDecoder.ReadTextField(error, "message"u8) is { IsEmpty: false } message
             ? message.Decode()
             : FailedDefaultMessage, emit);

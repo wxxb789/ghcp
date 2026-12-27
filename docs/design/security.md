@@ -153,6 +153,23 @@ and replaces the file.
 - No token, `Authorization` header, cookie, prompt, message content, tool arguments, request or
   response body is logged or stored in the request activity store. This is enforced by
   `LoggerMessage` templates with typed non-secret parameters and by `secret-log-guard`.
+- Request activity (Goal 0016a) is metadata-only: a bounded active map and 256-entry newest-first ring
+  hold correlation/internal ids, caller id, selected account name (routed mode only), method
+  allowlist (`OTHER` fallback), classifier endpoint (dynamic Responses ids collapsed,
+  `/dashboard*` excluded), status, state, duration, requested/effective model allowlist and
+  transform trace, selected strategy, ghcp-only tier path, normalized effect counters (dynamic IDs
+  grammar-allowlisted to length <= 128 and capped at 256 distinct process-lifetime keys with a fixed
+  `lossy_dynamic_effects_capped` overflow bucket) and one
+  allowlisted error summary (`Unhandled proxy error`, `Upstream timeout`, `Request validation failed`,
+  `Unknown endpoint`, bounded `(Upstream )?HTTP nnn (category)`). No raw URL, query, header, body,
+  token, prompt, message, tool argument or raw upstream error enters the store or its projections.
+- Console access/recovery logs (Goal 0016a) use the reference line formats with caller/account
+  sanitizers (`_` replacement, 128/64 caps), model traces from the completed activity record, 5xx
+  error / 4xx warn / verbose-only debug levels, and structured recovery summaries with routine
+  cooldown/grant-with-zero-wait/retry suppressed; no token, prompt, body or raw error text is logged.
+  `x-request-id` preserves a caller value or generates a UUID v4 and is written in `OnStarting`, so
+  it wins over any upstream diagnostic `x-request-id` on every routed response (errors and local 500
+  included); 421 hostname refusals keep their reference headers only.
 - `--show-token` (parity) prints tokens to the console at fetch/refresh, only when explicitly
   passed and never to the structured request log. It is documented as unsafe for shared terminals.
 - Upstream error bodies are sanitized (length cap, token patterns masked) before reaching the
@@ -195,6 +212,20 @@ and replaces the file.
   on DNS names, IPv6 brackets kept, IPv4 numeric host forms canonicalized to a dotted quad before the
   `127.0.0.1` alias check); the 421 message quotes that canonical hostname as JSON.
 - CORS allows loopback origins only and never credentials; operator routes are outside the policy.
+- Goal 0016a enforces CORS in `LoopbackCors`: protected paths (`/dashboard`, `/dashboard/*`, `/token`,
+  `/usage`, one trailing slash normalized) get no CORS header and no preflight; public routes always
+  send `Vary: Origin`, grant only parseable loopback hostname origins (`localhost`, `*.localhost`,
+  loopback IP literals; `0.0.0.0` and `null` rejected) without credentials, and answer `OPTIONS` with
+  204, fallback/echo allow headers and `Access-Control-Max-Age: 600`. The policy applies only to
+  origin-form targets whose path starts with `/`; empty/non-origin-form targets, including
+  asterisk-form `OPTIONS *`, fall through to routing's 404 `not_found_error` without CORS headers.
+  Registered `/dashboard/api/*`
+  monitor routes run `DashboardAccessGuard`: loopback peer (missing rejected), loopback request host,
+  `Sec-Fetch-Site` same-origin/none/absent, and exact `Origin` equality; every dashboard
+  success/error/guard response carries the five base headers (`Cache-Control: no-store`,
+  `Cross-Origin-Resource-Policy: same-origin`, `Referrer-Policy: no-referrer`,
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`). Preflights and dashboard routes are
+  excluded from the activity ring and console log. The mutation Content-Type rule remains 0016b.
 - Kestrel enforces request body size caps (JSON 32 MB, multipart images 64 MB) and header limits.
 
 ## Upstream proxy and overrides

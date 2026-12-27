@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "29c2c3213423ffc07cf66d2a2e22e6c0edcb18d3",
+  "command": "cd Q:/repos/ghcp-wt/g0016a && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/RequestActivityStoreTests/*\" --output detailed --report-trx --report-trx-filename o04.red.trx --results-directory docs/evidence/0016a-observability-dashboard-api/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/RequestActivity/RequestActivityStore.cs",
+    "line": 265,
+    "old": "                    entry => entry.RequestId == requestId && entry.State == ObservedRequestState.Completed,",
+    "new": "                    entry => entry.RequestId == requestId && entry.State == ObservedRequestState.Failed,"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/RequestActivity/RequestActivityStore.cs",
+    "line": 265
+  }
+}

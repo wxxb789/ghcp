@@ -1,7 +1,6 @@
 # 0016a - Observability, correlation, CORS and dashboard monitor API
 
-Status: Ready (2026-12-27, contract lane r2; split from former 0016 under the 12 h ceiling with no waiver: 0016a
-~11.75 h, 0016b ~10.75 h, 0016c ~4.5 h; combined ~27.0 h, band 24-29 h)
+Status: Done (PR #48, 2026-12-27)
 
 Prerequisite: **0013a merged** (`66f342b1`, PR #38) and **0013b merged** (`039b0e2f`, PR #41); plus 0012
 (`28eb2963`, PR #22), 0009 (`fa372972`, PR #34), 0010a (`2de43cb9`, PR #39), 0003 and 0004. This goal is the first
@@ -231,6 +230,10 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
       `deprecated_field_upgraded:<path>`, `lossy_*`, `stream_upstream_failed`, `stream_frame_unprojectable`,
       `chat.max_completion_tokens_defaulted`, `responses.chat_translation_lossy`); accepted only when matching
       `^[a-z][a-z0-9_.-]*(?::[A-Za-z0-9_*\[\].-]+)?$` and length <= 128; anything else is dropped, never stored.
+      Dynamic IDs are additionally capped per store lifetime at 256 distinct keys (`RequestActivityStore.MaxDynamicEffectIds`);
+      every further new dynamic ID collapses into the fixed bucket `lossy_dynamic_effects_capped` (valid grammar,
+      `lossy_*` prefix), which is excluded from the cap count and preserves occurrence counts. The store revalidates
+      the same grammar before recording as defense in depth.
     - reference `chat.max_tokens_defaulted` maps to ghcp `chat.max_completion_tokens_defaulted` (ghcp always writes
       `max_completion_tokens`, decision 16); reference `chat.max_tokens_renamed` is never emitted (ghcp's
       `deprecated_field_upgraded:max_tokens` covers the inbound upgrade). `model.config_rewrite` and
@@ -248,8 +251,9 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
       one (contract update required otherwise).
     - `Behavior.effects` = the 35 catalogue entries in reference order (each with live total count) followed by every
       observed dynamic ID sorted with `StringComparer.Ordinal`, category `"Compatibility"`, label equal to the id, and
-      live count. `Requests.effectCounts` is the raw `Record<string, number>` of all normalized IDs (catalogue and
-      dynamic), sorted by key at serialization.
+      live count; capped dynamic IDs appear as the fixed overflow bucket. `Requests.effectCounts` is the raw
+      `Record<string, number>` of all normalized IDs (catalogue and capped dynamic IDs, including the overflow
+      bucket), sorted by key at serialization.
   - **Sanitizers (exact reference allowlists):** known endpoints set (root and `/v1` aliases for models, chat,
     Responses, Messages, images, decisions, systemone, `/`, `/health`, `/token`, `/usage`, `/embeddings`,
     `/responses/input_tokens`); dynamic regexes for `/responses/:responseId` and
@@ -303,8 +307,10 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
   line (security.md; `secret-log-guard` + redaction test).
 - **`LoopbackCors`**: `LoopbackCorsPolicy` pure policy (`IsProtectedPath`, `AllowedOrigin`) + `LoopbackCorsMiddleware`
   installed after hostname selection and before route/guard; protected paths normalized one trailing slash
-  (`/dashboard`, `/dashboard/*`, `/token`, `/usage`) receive no CORS header and no preflight response; public routes
-  always add `Vary: Origin`, add `Access-Control-Allow-Origin: <origin>` only when origin parses and its hostname is
+  (`/dashboard`, `/dashboard/*`, `/token`, `/usage`) receive no CORS header and no preflight response; public
+  origin-form routes (path starts with `/`; empty/non-origin-form targets such as asterisk-form `OPTIONS *` fall
+  through to routing and its 404 `not_found_error`) always add `Vary: Origin`, add `Access-Control-Allow-Origin:
+  <origin>` only when origin parses and its hostname is
   loopback (`localhost`, `*.localhost`, loopback IP literal; `0.0.0.0` excluded; `null` rejected), never
   `Access-Control-Allow-Credentials`; `OPTIONS` public route answers 204 with exact fallback/echo headers and
   `Access-Control-Max-Age: 600`; foreign/no origin answers 204 without ACAO; preflights never enter the activity store
@@ -435,7 +441,8 @@ New slices under `src/Ghcp/Features/` (slice-map.md names; one top-level type pe
 - **Hosting pipeline order** (`GhcpApplication.cs`): hostname selection (`AccountRoutingSelectionMiddleware`) stays
   first; then (1) `RequestCorrelationMiddleware` (correlation id; response header after selection), (2) request
   activity start for non-OPTIONS non-dashboard requests (records account name from selected runtime only when routing
-  enabled; legacy omits `accountName`), (3) `LoopbackCorsMiddleware` (public routes; protected paths skipped), (4)
+  enabled; legacy omits `accountName`), (3) `LoopbackCorsMiddleware` (origin-form public routes; protected paths and
+  non-origin-form targets skipped), (4)
   drain tracker/non-canonical-path middleware (unchanged), (5) endpoint map; responses/errors complete the activity
   record and write console log. Preflight OPTIONS and dashboard paths never start an activity entry. No new
   `GhcpRuntimeOptions` member is added: Hosting reads existing `ConsoleOut`/`ConsoleError`/`Verbose` and passes the
@@ -648,9 +655,9 @@ table and wires everything):
 
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
-| `RequestActivityStoreTests` | `Ghcp.CodecTests` | 22 | active start/sanitize/account; duplicate start ignored; requested model; model mapping/trace/effects; strategy; effect buffer commit; effect buffer discard; effect count floor/ignore; error summary; streaming state; complete active to recent; stream-owned deferral/status; completeStream default; failed/aborted classification; markAborted active; late abort reclassifies completed; late abort keeps failed; complete unknown request is no-op; ring cap 256 newest-first; active separate/snapshot order; summary/reset; snapshot arrays cloned |
+| `RequestActivityStoreTests` | `Ghcp.CodecTests` | 22 | active start/sanitize/account; duplicate start ignored; requested model; model mapping/trace/effects; strategy; effect buffer commit; effect buffer discard; effect count floor/ignore; error summary; streaming state; complete active to recent; stream-owned deferral/status; completeStream default; failed/aborted classification; markAborted active; late abort reclassifies completed; late abort keeps failed; complete unknown request is no-op; ring cap 256 newest-first; active separate/snapshot order; summary/reset plus dynamic effect cap 256 with overflow bucket; snapshot arrays cloned |
 | `RequestActivitySanitizerTests` | `Ghcp.CodecTests` | 14 | known endpoints; trailing-slash/unknown; dynamic response IDs collapsed; dashboard excluded; malformed URL; method allowlist; model-id allowlist; tag allowlist; accepted error summaries; unknown error summary; timeout/504; NOT_FOUND/VALIDATION/PARSE; HTTP/4xx safe category; 5xx/unknown and unsafe category |
-| `RequestEffectCatalogTests` | `Ghcp.CodecTests` | 12 | catalog ids unique/non-empty/ordered with valid categories and labels; fixture oracle equality for definitions plus mapping rows; model-tag mapping; six strategy cells; unknown mapping undefined; catalog id count 1; catalog id count suffix; lossy dynamic preserved; deprecated dynamic preserved; ghcp-only chat/stream effects preserved and reference rename absent; invalid/long effect dropped; behavior list order with dynamic sorted |
+| `RequestEffectCatalogTests` | `Ghcp.CodecTests` | 12 | catalog ids unique/non-empty/ordered with valid categories and labels; fixture oracle equality for definitions plus mapping rows; model-tag mapping; six strategy cells; unknown mapping undefined; catalog id count 1; catalog id count suffix; lossy dynamic preserved (including bracket/star path); deprecated dynamic preserved; ghcp-only chat/stream effects preserved and reference rename absent; invalid/long/allowlist-violating effect dropped; behavior list order with dynamic sorted |
 | `RequestCorrelationTests` | `Ghcp.CodecTests` | 8 | generated UUID/response id; caller preserved/internal distinct; same caller two requests distinct internal; empty caller behavior; caller sanitizer; account sanitizer; UUID format; independent per-request records |
 | `DashboardQuotaCacheTests` | `Ghcp.CodecTests` | 10 | quota projection fields; TTL cache hit; force bypass; concurrent coalesce; distinct runtimes isolated; same-name replacement isolated; unavailable cached; stale prior value; timeout/stale; reset |
 | `DashboardModelsProjectionTests` | `Ghcp.CodecTests` | 12 | billing normalization/long-context; malformed billing; image-only messages unavailable; bridge strategy; sparse metadata; upstream/effective separation; structured output gates; allowlisted capabilities/limits/vision/policy; `/models` bytes unchanged; `/models` v1 alias bytes; unknown fields tolerated; strategy mapping fixture |
@@ -658,11 +665,11 @@ table and wires everything):
 | `DashboardMonitorThresholdsTests` | `Ghcp.CodecTests` | 1 | committed count thresholds equal parsed oracle (15 rows) |
 | `DashboardMonitorMutationPlanTests` | `Ghcp.CodecTests` | 1 | every planned mutation id unique, `caught`, red+green logs exist (early return only while plan file absent) |
 | `DashboardMonitorProvenanceTests` | `Ghcp.CodecTests` | 1 | fixture trees claimed exactly once with matching sha256; probe manifests list goal+evidence, pinned commit/clean; generator closure imports ghc-proxy src; parser declares mdast/GFM inputs; then the three 0016a smoke names `pass` in smoke artifact (early return only while smoke artifact absent after every other assertion) |
-| `RequestActivityRouteTests` | `Ghcp.HostTests` | 18 | successful JSON recorded; unmatched 404 sanitized; validation 400; upstream category; 5xx; timeout 504; stream active/complete; abort before headers; abort mid-stream; late abort vs failed; Responses terminal failed; Responses EOF/no terminal; Messages-via-Responses terminal; model trace/strategy/effects; failed fallback preserves source then successful fallback trace; non-pipeline resource/model recovery effects attributed; tier path records forward-raw/passthrough-patched/translated from WireSelection and follows a fallback; upstream diagnostic x-request-id is replaced by the correlation id on upstream error and local 500 (no upstream value leaked) |
+| `RequestActivityRouteTests` | `Ghcp.HostTests` | 18 | successful JSON recorded; unmatched 404 sanitized; validation 400; upstream category; 5xx; timeout 504; stream active/complete; abort before headers; abort mid-stream; late abort vs failed; Responses terminal failed; Responses EOF/no terminal; Messages-via-Responses terminal; model trace/strategy/effects including unknown property name with space dropped and absent from /dashboard/api/requests; failed fallback preserves source then successful fallback trace; non-pipeline resource/model recovery effects attributed; tier path records forward-raw/passthrough-patched/translated from WireSelection and follows a fallback; upstream diagnostic x-request-id is replaced by the correlation id on upstream error and local 500 (no upstream value leaked) plus correlation scope bound across an async continuation |
 | `RequestConsoleLogTests` | `Ghcp.HostTests` | 10 | 2xx debug only; 4xx warn; 5xx error; path+query and model trace format; sanitized caller/account; log reads completed record; absent console writer suppresses access log but still records store; dashboard excluded; routine recovery suppressed; non-routine recovery line sanitized/bounded |
-| `CorsRouteTests` | `Ghcp.HostTests` | 9 | loopback origin grant/Vary/no credentials; foreign origin no ACAO served; null origin; public preflight 204 fallback/echo/max-age/Vary; foreign preflight 204 no ACAO; protected paths no CORS/preflight; dashboard OPTIONS not permissive; 421 unknown host no CORS; preflights leave no active record |
+| `CorsRouteTests` | `Ghcp.HostTests` | 9 | loopback origin grant/Vary/no credentials; foreign origin no ACAO served; null origin; public preflight 204 fallback/echo/max-age/Vary plus asterisk-form OPTIONS * falls through to 404 not_found_error without CORS; foreign preflight 204 no ACAO; protected paths no CORS/preflight; dashboard OPTIONS not permissive; 421 unknown host no CORS; preflights leave no active record |
 | `DashboardAccessGuardTests` | `Ghcp.HostTests` | 11 | non-loopback peer 403 body+headers; missing peer 403; foreign host 403; 0.0.0.0 host 403; loopback hosts accepted; cross-site Sec-Fetch-Site rejected; same-origin/none/absent accepted; foreign Origin rejected; matching Origin accepted; guard runs before handler/body parsing (mock request count unchanged); base headers on success/403/404/500 |
-| `DashboardMonitorRouteTests` | `Ghcp.HostTests` | 14 | overview envelope/fields; overview current/default/total accounts (routed and detached legacy); overview no tokens/unsafe quota; quota statuses; activity+queue snapshot; requests snapshot capacity/order/totals with ghcp-only path; models current target/targets/models; models?target other/unknown 404; target picker routed/legacy; behavior projection from live bound runtime (autoCorrect/familyFallbacks follow catalog); behavior live effect counts; dashboard excluded from activity/log; guard base headers on routes/errors; overview redaction of fixture tokens/prompts |
+| `DashboardMonitorRouteTests` | `Ghcp.HostTests` | 14 | overview envelope/fields; overview current/default/total accounts (routed and detached legacy); overview no tokens/unsafe quota; quota statuses; activity+queue snapshot; requests snapshot capacity/order/totals with ghcp-only path; models current target/targets/models; models?target other/unknown 404 with first value on repeated target and JSON-quoted unknown target; target picker routed/legacy; behavior projection from live bound runtime (autoCorrect/familyFallbacks follow catalog); behavior live effect counts; dashboard excluded from activity/log; guard base headers on routes/errors; overview redaction of fixture tokens/prompts |
 
 4. **Behavior checks behind the counts.**
    - Store/sanitizer/effect tests run pure with `FakeTimeProvider` (no sleeps), deterministic ring/order/summary,
@@ -720,7 +727,7 @@ table and wires everything):
    evidence stay unchanged); `/models` bytes unchanged; no new package, no new config key, no
    new guard implementation, no new CLI flag; no `OperatingSystem.Is*` outside `Platform/`; no new NuGet package; no
    `ui/`, pnpm or `tools/Ghcp.ContractExport` in this goal (0016c); no account mutations or account API routes
-   (0016b); no `POST refresh`/metadata refresher (0016c); no M365 routes/target (0019b); no `disableAccountRouting`;
+   (0016b); no `POST refresh`/metadata refresher (0016c); no M365 target (0019b) or M365 routes (0019c); no `disableAccountRouting`;
    files stay <=1,000 lines and no file crosses
    the 800-line ratchet (split new slices so `GenerativePipelineRunner` partials, `GhcpApplication` and handlers stay
    under limits). Stop and report before code if the pinned reference checkout is not clean at `ee0b3d56`, a new
@@ -887,6 +894,15 @@ table and wires everything):
 
 ## Change log
 
+- **Implementation review r2 (2026-12-27, PR #48 head fixes).** Restricted `LoopbackCorsMiddleware` to origin-form
+  targets so asterisk-form `OPTIONS *` falls through to the 404 `not_found_error` path (preserving 0012
+  `ResponsesResourcesEdgeTests`); replaced relaxed JSON encoding of unknown model targets with a JSON.stringify-
+  equivalent char loop (lowercase `\u00xx`, raw DEL/U+2028/U+2029/non-BMP) and added control/emoji assertions; made
+  the correlation async-scope test discriminating via an await-probing `SynchronizationContext` (old synchronous
+  `return next` fails); added effect-ID length boundary rows at 128 kept / 129 dropped. Optional P3-4
+  (`_dynamicKeyCount`) and P3-5 (parameter order) unchanged. Counts unchanged: 89 Codec + 62 Host = 151, 17
+  mutations (o12 refreshed), 3 smoke checks.
+- **Implementation review r1 (2026-12-27, PR #48 head fixes).** Merged current `origin/main` (`0b475503`). Enforced the binding dynamic-effect grammar with a pure char-loop and a 256-distinct dynamic-ID cap plus the fixed `lossy_dynamic_effects_capped` overflow bucket (store also revalidates grammar); added Codec negative/cap assertions and a Host unknown-property-name row. Removed dead `DashboardOverviewEnvelope`, `RequestErrorSanitizer.SanitizeProxyError`, `RequestConsoleLogWriter.WriteRecovery`, `RequestActivityStore.ActiveCount`, and the redundant AccountRegistry snapshot filter; kept `DashboardJsonSerializerContext` as the contract-named shared 0016b/0016c Kernel context and `DashboardQuotaCache.RefreshAsync` as the documented 0016c force-refresh extension point. Removed `GhcpRuntimeOptions.GitHubLogin` (legacy login now flows through `GhcpApplication.CreateAsync(legacyGitHubLogin)` and `RoutedLegacyRuntime.GitHubLogin`, keeping Section B/H no-new-option binding). Fixed `RequestCorrelationMiddleware` async scope disposal, JSON-quoted/quoted-target and first-repeated `?target=` handling in `DashboardModelsEndpoint`, and `[LoggerMessage]` Warning logging in monitor endpoint catch blocks. Recorded evidence deviations for o08 (rename keeps 35 definitions), o10 (Host proof observes middleware), o12 (actual early return in `LoopbackCorsMiddleware`), and guard-v2 `.trx` format. Counts unchanged: 89 Codec + 62 Host = 151, 17 mutations, 3 smoke checks.
 - **2026-12-27 - Goal 0011 activation retarget (docs-only).** Replaced `until 0011` references with the split
   successors: 0011a supplies `ModelResolutionResult.Steps` as the single trace producer projected to
   `ObservedModelTransform` (`CONFIG_REWRITE`/`COMPACT` model effects, `MODEL_RESOLVE` family step) and populates

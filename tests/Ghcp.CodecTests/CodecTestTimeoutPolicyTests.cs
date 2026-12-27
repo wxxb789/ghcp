@@ -57,6 +57,16 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(AccountRegistryThresholdsTests), violations);
         Inspect(typeof(AccountRegistryMutationPlanTests), violations);
         Inspect(typeof(AccountRegistryProvenanceTests), violations);
+        Inspect(typeof(RequestActivityStoreTests), violations);
+        Inspect(typeof(RequestActivitySanitizerTests), violations);
+        Inspect(typeof(RequestEffectCatalogTests), violations);
+        Inspect(typeof(RequestCorrelationTests), violations);
+        Inspect(typeof(DashboardQuotaCacheTests), violations);
+        Inspect(typeof(DashboardModelsProjectionTests), violations);
+        Inspect(typeof(DashboardBehaviorProjectionTests), violations);
+        Inspect(typeof(DashboardMonitorThresholdsTests), violations);
+        Inspect(typeof(DashboardMonitorMutationPlanTests), violations);
+        Inspect(typeof(DashboardMonitorProvenanceTests), violations);
         Inspect(typeof(ModelRewritePolicyTests), violations);
         Inspect(typeof(ModelFamilyFallbackScopeTests), violations);
         Inspect(typeof(CompactModelRoutingTests), violations);
@@ -66,6 +76,16 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(ModelRoutingMutationPlanTests), violations);
         Inspect(typeof(ModelRoutingProvenanceTests), violations);
         Inspect(typeof(ModelRoutingMatrixCoverageTests), violations);
+        Inspect(typeof(ModelReasoningEffortPolicyTests), violations);
+        Inspect(typeof(AcceptToolReferencePolicyTests), violations);
+        Inspect(typeof(ResponsesCompactionTests), violations);
+        Inspect(typeof(ResponsesContextManagementTests), violations);
+        Inspect(typeof(ResponsesParameterFilterPolicyTests), violations);
+        Inspect(typeof(RequestPolicyConfigTests), violations);
+        Inspect(typeof(RequestPolicyThresholdsTests), violations);
+        Inspect(typeof(RequestPolicyMutationPlanTests), violations);
+        Inspect(typeof(RequestPolicyProvenanceTests), violations);
+        Inspect(typeof(RequestPolicyMatrixCoverageTests), violations);
 
         await Assert.That(violations).IsEmpty();
     }

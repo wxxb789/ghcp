@@ -1,0 +1,407 @@
+{
+  "models": [
+    {
+      "id": "claude-sonnet-4.5",
+      "name": "Claude Sonnet 4.5",
+      "vendor": "Anthropic",
+      "version": "2025-09-29",
+      "preview": false,
+      "model_picker_enabled": true,
+      "supported_endpoints": [
+        "/chat/completions",
+        "/v1/messages",
+        "/responses",
+        "/v1/images/generations",
+        "relative",
+        "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "capabilities": {
+        "family": "claude-sonnet-4",
+        "object": "chat",
+        "tokenizer": "cl100k_base",
+        "type": "chat",
+        "limits": {
+          "max_context_window_tokens": 200000,
+          "max_output_tokens": 64000,
+          "max_prompt_tokens": 180000,
+          "max_inputs": 1,
+          "vision": {
+            "max_prompt_image_size": 1000000,
+            "max_prompt_images": 5,
+            "supported_media_types": [
+              "image/png",
+              "image/jpeg"
+            ]
+          }
+        },
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "dimensions": false,
+          "adaptive_thinking": true,
+          "vision": true,
+          "streaming": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "policy": {
+        "state": "enabled",
+        "terms": "https://example.test/terms"
+      },
+      "billing": {
+        "token_prices": {
+          "batch_size": 1000,
+          "default": {
+            "input_price": 0.4,
+            "output_price": 2.5,
+            "cache_read_price": 0.04,
+            "cache_write_price": 0.1,
+            "image_input_price": 0,
+            "image_output_price": 3,
+            "max_prompt_tokens": 128000
+          },
+          "long_context": {
+            "input_price": 0.8,
+            "output_price": 5,
+            "cache_read_price": 0.04,
+            "cache_write_price": 0.1,
+            "image_input_price": 0,
+            "image_output_price": 3,
+            "max_prompt_tokens": 128000
+          }
+        }
+      }
+    },
+    {
+      "id": "malformed-billing",
+      "name": "Malformed Billing",
+      "vendor": "Test",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "billing": {
+        "token_prices": {
+          "batch_size": "1000",
+          "default": {
+            "input_price": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "negative-billing",
+      "name": "Negative Billing",
+      "vendor": "Test",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "billing": {
+        "token_prices": {
+          "batch_size": 1000,
+          "default": {
+            "input_price": -1
+          }
+        }
+      }
+    },
+    {
+      "id": "image-only",
+      "name": "Image Only",
+      "vendor": "Test",
+      "supported_endpoints": [
+        "/v1/images/generations",
+        "/v1/images/edits"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": false
+        }
+      }
+    },
+    {
+      "id": "chat-bridge",
+      "name": "Chat Bridge",
+      "vendor": "Test",
+      "supported_endpoints": [
+        "/chat/completions"
+      ]
+    },
+    {
+      "id": "sparse",
+      "vendor": null,
+      "supported_endpoints": []
+    },
+    {
+      "id": "claude-opus-4.7",
+      "name": "Claude Opus 4.7",
+      "vendor": "Anthropic",
+      "supported_endpoints": [
+        "/v1/messages",
+        "/responses"
+      ],
+      "capabilities": {
+        "supports": {
+          "structured_outputs": true
+        }
+      }
+    },
+    {
+      "id": "structured-ok",
+      "name": "Structured OK",
+      "vendor": "Test",
+      "supported_endpoints": [
+        "/v1/messages"
+      ],
+      "capabilities": {
+        "supports": {
+          "structured_outputs": true
+        }
+      }
+    },
+    {
+      "id": "unknown-fields",
+      "name": "Unknown Fields",
+      "vendor": "Test",
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "future_flag": true
+        },
+        "future_capability": {
+          "x": 1
+        }
+      },
+      "future_top": {
+        "ignored": true
+      }
+    }
+  ],
+  "cases": [
+    {
+      "name": "billing-normalization-long-context",
+      "modelIndex": 0,
+      "responsesChatCompletionsFallback": false,
+      "expected": {
+        "billing": {
+          "tokenPrices": {
+            "batchSize": 1000,
+            "default": {
+              "input": 4,
+              "output": 25,
+              "cacheRead": 0.4,
+              "cacheWrite": 1,
+              "imageInput": 0,
+              "imageOutput": 30,
+              "maxPromptTokens": 128000
+            },
+            "longContext": {
+              "input": 8,
+              "output": 50,
+              "cacheRead": 0.4,
+              "cacheWrite": 1,
+              "imageInput": 0,
+              "imageOutput": 30,
+              "maxPromptTokens": 128000
+            }
+          }
+        },
+        "effective": {
+          "defaultMessagesStrategy": "native-messages",
+          "nativeMessagesAvailable": true,
+          "responsesAvailable": true,
+          "nativeResponsesAvailable": true,
+          "defaultResponsesStrategy": "responses-passthrough",
+          "outputConfig": false,
+          "nativeStructuredOutput": true,
+          "messagesStructuredOutput": false,
+          "toolCalls": true,
+          "vision": true,
+          "adaptiveThinking": true,
+          "reasoningEffort": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "responsesParameterFilters": [],
+          "contextManagement": false,
+          "chatTokenParameter": "max_completion_tokens"
+        }
+      }
+    },
+    {
+      "name": "malformed-billing",
+      "modelIndex": 1,
+      "responsesChatCompletionsFallback": false,
+      "expected": {
+        "hasBilling": false
+      }
+    },
+    {
+      "name": "negative-billing",
+      "modelIndex": 2,
+      "responsesChatCompletionsFallback": false,
+      "expected": {
+        "hasBilling": false
+      }
+    },
+    {
+      "name": "image-only-messages-unavailable",
+      "modelIndex": 3,
+      "responsesChatCompletionsFallback": false,
+      "expected": {
+        "defaultMessagesStrategy": "unavailable",
+        "defaultResponsesStrategy": null,
+        "toolCalls": false
+      }
+    },
+    {
+      "name": "bridge-strategy",
+      "modelIndex": 4,
+      "responsesChatCompletionsFallback": true,
+      "expected": {
+        "defaultMessagesStrategy": "chat-completions",
+        "defaultResponsesStrategy": "responses-chat-completions"
+      }
+    },
+    {
+      "name": "bridge-strategy-disabled",
+      "modelIndex": 4,
+      "responsesChatCompletionsFallback": false,
+      "expected": {
+        "defaultMessagesStrategy": "chat-completions",
+        "defaultResponsesStrategy": null
+      }
+    },
+    {
+      "name": "sparse-metadata",
+      "modelIndex": 5,
+      "responsesChatCompletionsFallback": false,
+      "expected": {
+        "serialized": {
+          "id": "sparse",
+          "vendor": null,
+          "upstream": {
+            "endpoints": [],
+            "capabilities": {
+              "limits": {},
+              "supports": {}
+            }
+          }
+        },
+        "omitted": [
+          "name",
+          "version",
+          "preview",
+          "pickerEnabled"
+        ]
+      }
+    },
+    {
+      "name": "structured-output-blocked",
+      "modelIndex": 6,
+      "responsesChatCompletionsFallback": false,
+      "expected": {
+        "nativeStructuredOutput": false,
+        "messagesStructuredOutput": false,
+        "defaultMessagesStrategy": "native-messages"
+      }
+    },
+    {
+      "name": "structured-output-allowed",
+      "modelIndex": 7,
+      "responsesChatCompletionsFallback": false,
+      "expected": {
+        "nativeStructuredOutput": true,
+        "messagesStructuredOutput": true,
+        "defaultMessagesStrategy": "native-messages"
+      }
+    },
+    {
+      "name": "unknown-fields-tolerated",
+      "modelIndex": 8,
+      "responsesChatCompletionsFallback": false,
+      "expected": {
+        "id": "unknown-fields",
+        "toolCalls": true,
+        "defaultMessagesStrategy": "chat-completions"
+      }
+    }
+  ],
+  "capabilitiesCase": {
+    "modelIndex": 0,
+    "expected": {
+      "endpoints": [
+        "/chat/completions",
+        "/v1/messages",
+        "/responses",
+        "/v1/images/generations"
+      ],
+      "capabilities": {
+        "family": "claude-sonnet-4",
+        "object": "chat",
+        "tokenizer": "cl100k_base",
+        "type": "chat",
+        "limits": {
+          "max_context_window_tokens": 200000,
+          "max_output_tokens": 64000,
+          "max_prompt_tokens": 180000,
+          "max_inputs": 1,
+          "vision": {
+            "max_prompt_image_size": 1000000,
+            "max_prompt_images": 5,
+            "supported_media_types": [
+              "image/png",
+              "image/jpeg"
+            ]
+          }
+        },
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "dimensions": false,
+          "adaptive_thinking": true,
+          "vision": true,
+          "streaming": true,
+          "structured_outputs": true,
+          "reasoning_effort": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "policy": {
+        "state": "enabled",
+        "terms": "https://example.test/terms"
+      }
+    }
+  },
+  "modelsListBytesCase": {
+    "model": {
+      "id": "claude-opus-5.5",
+      "vendor": "Anthropic",
+      "name": "Claude Opus 5.5",
+      "version": "1",
+      "preview": false,
+      "model_picker_enabled": true,
+      "supported_endpoints": [
+        "/chat/completions"
+      ],
+      "capabilities": {
+        "family": "claude",
+        "limits": {
+          "max_output_tokens": 1000
+        }
+      }
+    },
+    "expected": "{\"object\":\"list\",\"data\":[{\"id\":\"claude-opus-5.5\",\"object\":\"model\",\"type\":\"model\",\"created\":0,\"created_at\":\"1970-01-01T00:00:00.000Z\",\"owned_by\":\"Anthropic\",\"display_name\":\"Claude Opus 5.5\"}],\"has_more\":false}"
+  }
+}

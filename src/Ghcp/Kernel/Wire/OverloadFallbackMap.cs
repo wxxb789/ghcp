@@ -13,6 +13,8 @@ public sealed class OverloadFallbackMap
 
     public static OverloadFallbackMap Empty { get; } = new([]);
 
+    public IReadOnlyDictionary<string, string> Entries => _targets;
+
     public bool TryGetTarget(string sourceModel, [NotNullWhen(true)] out string? targetModel) =>
         _targets.TryGetValue(sourceModel, out targetModel);
 }

@@ -1,0 +1,14 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0016a-observability-dashboard-api.md",
+    "docs/evidence/0016a-observability-dashboard-api.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0016a-observability-dashboard-api/probes/generators.check.json",
+      "sha256": "841a8e2eaf634d8851f266a09b1c07bac908fb34f127d0e327875975eb710af0"
+    }
+  ]
+}
