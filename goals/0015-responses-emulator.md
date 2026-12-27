@@ -7,9 +7,12 @@ owner records waive vs split).
 
 Prerequisite: **0010a merged** (PR #39, `2de43cb9`), **0010b merged** (PR #45, `462beb2c`), **0008 merged**
 (PR #20), **0005 merged** (PR #15), **0012 merged** (PR #22), **0013a/0013b merged** (PR #38/#41). **Verified on
-`origin/main` `462beb2cbc61be596e4b50fa6eb1225ddc7d6138` (2026-12-27)**: the branch base is that commit; every surface
-this contract consumes is present and cited below. 0016a/b/c are Ready but not merged and not prerequisites; 0011
-(model routing policies/parameter filters) is Provisional and not a prerequisite.
+`origin/main` `462beb2cbc61be596e4b50fa6eb1225ddc7d6138` (2026-12-27)**: every surface this contract consumes is present
+and cited below. The contract branch later merged `origin/main` `29f9579d` (PR #46 0014 contracts, PR #47 0011
+contracts), which touches only other goals/design rows; every cited 0015 anchor is unchanged (`parity-matrix` `:20`/`:90`,
+`canonical-ir` `:127`, `design.md` 0015 row `:193`). 0016a/b/c are Ready but not merged and not prerequisites;
+0011a/0011b/0011c (split from 0011, merged #47) and 0014a/0014b (split from 0014, merged #46) are Ready and not
+prerequisites.
 
 Design: [canonical-ir section 5](../docs/design/canonical-ir.md) (stateful features force `translated`; the Responses
 emulator is the named example at `:553-554`), [parity-matrix](../docs/design/parity-matrix.md) (ROUTES row `:20`, bridge
@@ -479,8 +482,11 @@ when present (emulator enabled):
 - **0016a (future, not a prerequisite):** the emulator create path is a translated-tier request and continues to
   publish `PatchOutcome.Terminal`; it adds no new request-activity fields and never puts prompts/bodies in activity or
   logs. Emulator state is separate in-memory state (see Security below).
-- **0011 (future):** parameter/context filters run over the expanded payload inside the existing op slots; effective
-  input items are extracted from the final encoded body, so an input-removing filter is reflected automatically.
+- **0011a/0011b/0011c (future, not prerequisites; Ready contracts merged #47):** 0011a model routing runs before
+  selection; 0011b parameter/context filters run over the expanded payload inside the existing op slots and effective
+  input items are extracted from the final encoded body, so an input-removing filter is reflected automatically; 0011c
+  cross-wire overload fallback composes with the served-attempt persistence rule (only the attempt that serves
+  persists).
 - **0007d tokenizer:** reuse `TokenizerBackend`/`TokenCounter.SelectEncoding` unchanged; legacy-encoding counts follow
   the `tokenizer` delta (o200k fallback). No edit to `MessagesCountTokens` sources.
 
