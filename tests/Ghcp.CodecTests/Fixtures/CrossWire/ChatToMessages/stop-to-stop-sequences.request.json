@@ -1,0 +1,13 @@
+{
+  "model": "messages-target",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "stop": [
+    "END",
+    "STOP"
+  ]
+}

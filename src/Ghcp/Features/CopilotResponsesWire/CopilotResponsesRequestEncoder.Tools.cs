@@ -44,7 +44,7 @@ public static partial class CopilotResponsesRequestEncoder
         ConversationToolDeclaration.FunctionTool tool,
         List<string> effects)
     {
-        if (tool.Strict is not null)
+        if (tool.Strict is not null && !tool.StrictCarried)
         {
             AddEffect(effects, "lossy_field_ignored:tools[*].strict");
         }
@@ -57,6 +57,11 @@ public static partial class CopilotResponsesRequestEncoder
         if (tool.Description is { IsEmpty: false } description)
         {
             WriteText(writer, "description", description);
+        }
+
+        if (tool.Strict is { } strict && tool.StrictCarried)
+        {
+            writer.WriteBoolean("strict", strict);
         }
 
         writer.WriteEndObject();

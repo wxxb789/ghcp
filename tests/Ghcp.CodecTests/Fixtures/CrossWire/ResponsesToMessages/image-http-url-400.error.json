@@ -1,0 +1,1 @@
+{"status":400,"type":"translation_error","code":"unsupported_input_image","message":"Responses image input must be a base64 data URL for the Messages execution path."}

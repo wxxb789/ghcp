@@ -1,0 +1,1 @@
+{"model":"messages-target","max_tokens":32000,"messages":[{"role":"user","content":[{"type":"text","text":"hello"}]}],"tools":[{"name":"lookup","description":"Look up.","input_schema":{"type":"object","properties":{"q":{"type":"string"}},"required":["q"]}}],"tool_choice":{"type":"auto","disable_parallel_tool_use":true}}

@@ -1,0 +1,1 @@
+{"model":"mock-responses-only","input":[{"type":"message","role":"user","content":"hello"}],"instructions":null,"temperature":null,"top_p":null,"max_output_tokens":null,"tools":null,"tool_choice":"auto","metadata":null,"safety_identifier":"abc","prompt_cache_key":"s1","store":false,"parallel_tool_calls":true}

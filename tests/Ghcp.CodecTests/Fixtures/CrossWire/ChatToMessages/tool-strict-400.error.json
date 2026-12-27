@@ -1,0 +1,1 @@
+{"status":400,"type":"translation_error","code":"unsupported_tool_strict","message":"Chat function tools with strict:true cannot be forwarded through the Messages execution path."}

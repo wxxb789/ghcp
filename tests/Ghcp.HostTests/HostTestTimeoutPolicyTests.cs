@@ -39,6 +39,8 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(MessagesResponsesParityTests),
         typeof(ResponsesChatBridgeParityTests),
         typeof(ResponsesChatBridgeConfigTests),
+        typeof(CrossWireParityTests),
+        typeof(CrossWireReachOffTests),
         typeof(ResponsesParityTests),
         typeof(CopilotHttpClientDrainTests),
         typeof(UpstreamStreamTerminalTests),
@@ -46,6 +48,7 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(MultiAccountIsolationTests),
         typeof(AccountMigrationStartTests),
         typeof(GheCommandTests),
+        typeof(ModelRoutingPolicyParityTests),
     ];
 
     internal static bool MustInjectTimeProvider(string sourcePath) =>

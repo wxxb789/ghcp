@@ -1,0 +1,1 @@
+{"status":400,"type":"translation_error","code":"unsupported_max_tokens","message":"Chat request has no max_completion_tokens and the model advertises no max_output_tokens."}

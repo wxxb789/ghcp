@@ -12,6 +12,7 @@ MessagesCountTokens -> ModelResolution
 Responses -> GenerativePipeline
 ResponsesResources -> OpenAiResponsesProtocol
 OpenAiResponsesProtocol -> ModelResolution
+OpenAiChatProtocol -> ModelResolution
 ResponsesResources -> CopilotResponsesWire
 ResponsesResources -> OpenAiChatProtocol
 GenerativePipeline -> *Protocol
@@ -29,6 +30,10 @@ CopilotMessagesWire -> ModelResolution
 CopilotResponsesWire -> OpenAiResponsesProtocol
 CopilotResponsesWire -> ModelResolution
 GenerativePipeline -> ModelRoutingPolicy
+ModelRoutingPolicy -> GhcpConfiguration
+ModelRoutingPolicy -> ModelCatalog
+ModelRoutingPolicy -> ModelResolution
+MessagesCountTokens -> ModelRoutingPolicy
 GenerativePipeline -> UpstreamDispatch
 GenerativePipeline -> UpstreamRecovery
 GenerativePipeline -> RequestActivity

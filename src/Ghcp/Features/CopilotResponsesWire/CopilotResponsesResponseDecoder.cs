@@ -4,6 +4,7 @@ using Ghcp.Kernel.Conversation;
 using Ghcp.Kernel.JsJson;
 using Ghcp.Kernel.JsonRewrite;
 using Ghcp.Kernel.ProxyErrors;
+using Ghcp.Kernel.Wire;
 
 namespace Ghcp.Features.CopilotResponsesWire;
 
@@ -19,15 +20,18 @@ public static class CopilotResponsesResponseDecoder
 
     private static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 1024 };
 
-    public static ConversationResponse Decode(ReadOnlyMemory<byte> body, List<string> effects)
+    public static ConversationResponse Decode(
+        ReadOnlyMemory<byte> body,
+        List<string> effects,
+        ClientProtocol client = ClientProtocol.AnthropicMessages)
     {
         ArgumentNullException.ThrowIfNull(effects);
         try
         {
             ReadOnlyMemory<byte> payload = body.Span.StartsWith("\uFEFF"u8) ? body[3..] : body;
             ConversationJson document = ConversationJson.BorrowFrame(payload);
-            ResponsesEnvelope envelope = ReadEnvelope(document);
-            ConversationPart[] output = ReadOutput(envelope.Output);
+            ResponsesEnvelope envelope = ReadEnvelope(document, client);
+            ConversationPart[] output = ReadOutput(envelope.Output, client);
             if (output.Length == 0 && envelope.OutputText is { IsEmpty: false } fallback)
             {
                 output = [new ConversationPart.TextPart(fallback)];
@@ -48,10 +52,11 @@ public static class CopilotResponsesResponseDecoder
 
     /// <summary>Maps one Responses result object; shared with the SSE decoder's terminal events.</summary>
     internal static (ConversationPart[] Output, ConversationStopReason Stop, ConversationTokenUsage Usage) MapResult(
-        ConversationJson response)
+        ConversationJson response,
+        ClientProtocol client = ClientProtocol.AnthropicMessages)
     {
-        ResponsesEnvelope envelope = ReadEnvelope(response);
-        ConversationPart[] output = ReadOutput(envelope.Output);
+        ResponsesEnvelope envelope = ReadEnvelope(response, client);
+        ConversationPart[] output = ReadOutput(envelope.Output, client);
         if (output.Length == 0 && envelope.OutputText is { IsEmpty: false } fallback)
         {
             output = [new ConversationPart.TextPart(fallback)];
@@ -62,13 +67,14 @@ public static class CopilotResponsesResponseDecoder
 
     /// <summary>The stop reason and usage of one Responses result object, without mapping its output.</summary>
     internal static (ConversationStopReason Stop, ConversationTokenUsage Usage) MapTerminal(
-        ConversationJson response)
+        ConversationJson response,
+        ClientProtocol client = ClientProtocol.AnthropicMessages)
     {
-        ResponsesEnvelope envelope = ReadEnvelope(response);
+        ResponsesEnvelope envelope = ReadEnvelope(response, client);
         return (envelope.StopReason, envelope.Usage ?? default);
     }
 
-    private static ResponsesEnvelope ReadEnvelope(ConversationJson body)
+    private static ResponsesEnvelope ReadEnvelope(ConversationJson body, ClientProtocol client)
     {
         // `Utf8JsonReader` throws on an empty final block instead of reading no token, so a missing
         // envelope (`{"type":"response.completed"}`) is rejected as a shape violation, not a parse one.
@@ -116,7 +122,7 @@ public static class CopilotResponsesResponseDecoder
             else if (reader.ValueTextEquals("usage"u8))
             {
                 reader.Read();
-                usage = ReadUsage(body, ref reader);
+                usage = ReadUsage(body, ref reader, client);
             }
             else if (reader.ValueTextEquals("output"u8))
             {
@@ -134,7 +140,7 @@ public static class CopilotResponsesResponseDecoder
             model,
             output,
             outputText,
-            MapStopReason(status.Decode(), incompleteReason.Decode(), output),
+            MapStopReason(status.Decode(), incompleteReason.Decode(), output, client),
             usage);
     }
 
@@ -165,11 +171,17 @@ public static class CopilotResponsesResponseDecoder
     private static ConversationStopReason MapStopReason(
         string status,
         string incompleteReason,
-        ConversationJson output)
+        ConversationJson output,
+        ClientProtocol client)
     {
         if (string.Equals(status, "completed", StringComparison.Ordinal))
         {
             return HasFunctionCall(output) ? ConversationStopReason.ToolUse : ConversationStopReason.EndTurn;
+        }
+
+        if (string.Equals(status, "failed", StringComparison.Ordinal))
+        {
+            return client == ClientProtocol.OpenAiChat ? ConversationStopReason.Failed : ConversationStopReason.None;
         }
 
         if (string.Equals(status, "incomplete", StringComparison.Ordinal))
@@ -181,7 +193,9 @@ public static class CopilotResponsesResponseDecoder
 
             if (string.Equals(incompleteReason, "content_filter", StringComparison.Ordinal))
             {
-                return ConversationStopReason.EndTurn;
+                return client == ClientProtocol.OpenAiChat
+                    ? ConversationStopReason.ContentFilter
+                    : ConversationStopReason.EndTurn;
             }
         }
 
@@ -219,7 +233,7 @@ public static class CopilotResponsesResponseDecoder
         return false;
     }
 
-    private static ConversationPart[] ReadOutput(ConversationJson output)
+    private static ConversationPart[] ReadOutput(ConversationJson output, ClientProtocol client)
     {
         if (output.IsEmpty)
         {
@@ -238,7 +252,14 @@ public static class CopilotResponsesResponseDecoder
             }
 
             ConversationJson item = output.ReadValue(ref reader);
-            ConversationPart? part = MapItem(item);
+            if (client == ClientProtocol.OpenAiChat
+                && string.Equals(ReadString(item, "type"u8), "message", StringComparison.Ordinal))
+            {
+                parts.AddRange(ReadMessageParts(item));
+                continue;
+            }
+
+            ConversationPart? part = MapItem(item, client);
             if (part is not null)
             {
                 parts.Add(part);
@@ -248,14 +269,14 @@ public static class CopilotResponsesResponseDecoder
         return parts.ToArray();
     }
 
-    private static ConversationPart? MapItem(ConversationJson item)
+    private static ConversationPart? MapItem(ConversationJson item, ClientProtocol client)
     {
         string type = ReadString(item, "type"u8) ?? string.Empty;
         switch (type)
         {
             case "reasoning":
                 {
-                    ConversationText? summary = ExtractReasoningText(item);
+                    ConversationText? summary = ExtractReasoningText(item, client);
                     if (summary is null)
                     {
                         return null;
@@ -276,7 +297,14 @@ public static class CopilotResponsesResponseDecoder
                         return null;
                     }
 
-                    return new ConversationPart.ToolCallPart(callId.Value, name.Value, ParseArguments(item));
+                    var part = new ConversationPart.ToolCallPart(callId.Value, name.Value, ParseArguments(item));
+                    if (client == ClientProtocol.OpenAiChat
+                        && ReadTextField(item, "arguments"u8) is { } arguments)
+                    {
+                        part = part with { ArgumentsText = arguments };
+                    }
+
+                    return part;
                 }
 
             case "message":
@@ -287,6 +315,11 @@ public static class CopilotResponsesResponseDecoder
 
             case "compaction":
                 {
+                    if (client == ClientProtocol.OpenAiChat)
+                    {
+                        return null;
+                    }
+
                     ConversationText? id = ReadTextField(item, "id"u8);
                     ConversationText? encrypted = ReadTextField(item, "encrypted_content"u8);
                     if (id is null || id.Value.IsEmpty || encrypted is null || encrypted.Value.IsEmpty)
@@ -323,11 +356,11 @@ public static class CopilotResponsesResponseDecoder
     }
 
     /// <summary>The reference's joined summary text, or <c>null</c> when the trimmed text is empty.</summary>
-    private static ConversationText? ExtractReasoningText(ConversationJson item)
+    private static ConversationText? ExtractReasoningText(ConversationJson item, ClientProtocol client)
     {
         if (item.IsEmpty)
         {
-            return ConversationText.FromOwned(ThinkingText);
+            return client == ClientProtocol.OpenAiChat ? null : ConversationText.FromOwned(ThinkingText);
         }
 
         var reader = new Utf8JsonReader(item.Span, ReaderOptions);
@@ -347,13 +380,13 @@ public static class CopilotResponsesResponseDecoder
 
         if (summary.IsEmpty)
         {
-            return ConversationText.FromOwned(ThinkingText);
+            return client == ClientProtocol.OpenAiChat ? null : ConversationText.FromOwned(ThinkingText);
         }
 
         var summaryReader = new Utf8JsonReader(summary.Span, ReaderOptions);
         if (!summaryReader.Read() || summaryReader.TokenType != JsonTokenType.StartArray)
         {
-            return ConversationText.FromOwned(ThinkingText);
+            return client == ClientProtocol.OpenAiChat ? null : ConversationText.FromOwned(ThinkingText);
         }
 
         var text = new System.Text.StringBuilder();
@@ -376,11 +409,79 @@ public static class CopilotResponsesResponseDecoder
 
         if (!any)
         {
-            return ConversationText.FromOwned(ThinkingText);
+            return client == ClientProtocol.OpenAiChat ? null : ConversationText.FromOwned(ThinkingText);
         }
 
         string joined = TrimJs(text.ToString());
         return joined.Length == 0 ? null : ConversationText.FromOwned(joined);
+    }
+
+    private static List<ConversationPart> ReadMessageParts(ConversationJson item)
+    {
+        var parts = new List<ConversationPart>();
+        if (item.IsEmpty)
+        {
+            return parts;
+        }
+
+        var reader = new Utf8JsonReader(item.Span, ReaderOptions);
+        Require(reader.Read() && reader.TokenType == JsonTokenType.StartObject);
+        ConversationJson content = default;
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            if (reader.ValueTextEquals("content"u8))
+            {
+                reader.Read();
+                content = item.ReadValue(ref reader);
+                continue;
+            }
+
+            reader.Skip();
+        }
+
+        if (content.IsEmpty)
+        {
+            return parts;
+        }
+
+        var contentReader = new Utf8JsonReader(content.Span, ReaderOptions);
+        if (!contentReader.Read() || contentReader.TokenType != JsonTokenType.StartArray)
+        {
+            return parts;
+        }
+
+        while (contentReader.Read() && contentReader.TokenType != JsonTokenType.EndArray)
+        {
+            if (contentReader.TokenType != JsonTokenType.StartObject)
+            {
+                contentReader.Skip();
+                continue;
+            }
+
+            ConversationJson block = content.ReadValue(ref contentReader);
+            string? type = ReadString(block, "type"u8);
+            if (type == "refusal")
+            {
+                if (ReadTextField(block, "refusal"u8) is { } refusal)
+                {
+                    parts.Add(new ConversationPart.RefusalPart(refusal));
+                }
+
+                continue;
+            }
+
+            ConversationText? value = type == "output_text"
+                ? ReadTextField(block, "text"u8)
+                : type == "text"
+                    ? ReadTextField(block, "text"u8)
+                    : null;
+            if (value is { } segment)
+            {
+                parts.Add(new ConversationPart.TextPart(segment));
+            }
+        }
+
+        return parts;
     }
 
     private static ConversationText? CombineMessageText(ConversationJson item)
@@ -486,7 +587,7 @@ public static class CopilotResponsesResponseDecoder
         return ConversationJson.FromOwned(buffer.WrittenMemory.ToArray());
     }
 
-    private static ConversationTokenUsage? ReadUsage(ConversationJson body, ref Utf8JsonReader reader)
+    private static ConversationTokenUsage? ReadUsage(ConversationJson body, ref Utf8JsonReader reader, ClientProtocol client)
     {
         ConversationJson usage = body.ReadValue(ref reader);
         if (usage.IsEmpty)
@@ -513,6 +614,8 @@ public static class CopilotResponsesResponseDecoder
         double? cached = null;
         bool cachedPresent = false;
         double? written = null;
+        double? total = null;
+        double? reasoning = null;
         while (usageReader.Read() && usageReader.TokenType == JsonTokenType.PropertyName)
         {
             if (usageReader.ValueTextEquals("input_tokens"u8))
@@ -533,10 +636,34 @@ public static class CopilotResponsesResponseDecoder
                 cachedPresent = present;
                 written = ReadNumber(details, "cache_write_tokens"u8, out _);
             }
+            else if (usageReader.ValueTextEquals("total_tokens"u8))
+            {
+                usageReader.Read();
+                total = ReadTokenCount(ref usageReader);
+            }
+            else if (usageReader.ValueTextEquals("output_tokens_details"u8))
+            {
+                usageReader.Read();
+                ConversationJson details = usage.ReadValue(ref usageReader);
+                reasoning = ReadNumber(details, "reasoning_tokens"u8, out _);
+            }
             else
             {
                 usageReader.Skip();
             }
+        }
+
+        if (client == ClientProtocol.OpenAiChat)
+        {
+            return new ConversationTokenUsage(
+                InputTokens: inputTokens,
+                OutputTokens: outputTokens,
+                CacheReadInputTokens: cached,
+                ReasoningTokens: reasoning,
+                TotalTokens: total)
+            {
+                CacheReadInputTokensPresent = cachedPresent,
+            };
         }
 
         double input = inputTokens ?? 0;

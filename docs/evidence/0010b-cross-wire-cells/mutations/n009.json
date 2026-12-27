@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "25ca2f19c01bf0809718e904694c55698da5d524",
+  "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --output detailed --treenode-filter \"/*/*/ChatToMessagesRequestTests/*\" --report-trx --report-trx-filename n009.red.trx --results-directory docs/evidence/0010b-cross-wire-cells/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesRequestEncoder.cs",
+    "line": 62,
+    "old": "            writer.WritePropertyName(\"max_tokens\");",
+    "new": "            writer.WritePropertyName(\"max_completion_tokens\");"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotMessagesWire/CopilotMessagesRequestEncoder.cs",
+    "line": 62
+  }
+}

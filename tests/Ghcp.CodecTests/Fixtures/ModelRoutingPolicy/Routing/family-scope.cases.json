@@ -1,0 +1,168 @@
+{
+  "catalogs": {
+    "A": [
+      {
+        "id": "claude-opus-5.5",
+        "supported_endpoints": ["/chat/completions", "/v1/messages", "/responses"],
+        "capabilities": { "supports": {}, "limits": {} }
+      },
+      {
+        "id": "claude-sonnet-5.5",
+        "supported_endpoints": ["/chat/completions", "/v1/messages", "/responses"],
+        "capabilities": { "supports": {}, "limits": {} }
+      },
+      {
+        "id": "claude-haiku-5.5",
+        "supported_endpoints": ["/chat/completions", "/v1/messages", "/responses"],
+        "capabilities": { "supports": {}, "limits": {} }
+      },
+      {
+        "id": "claude-opus-4-1-20250805",
+        "supported_endpoints": ["/v1/messages"],
+        "capabilities": { "supports": {}, "limits": {} }
+      },
+      {
+        "id": "claude-sonnet-4.5",
+        "supported_endpoints": ["/v1/messages"],
+        "capabilities": { "supports": {}, "limits": {} }
+      }
+    ]
+  },
+  "cases": {
+    "chat-maps-sonnet": {
+      "catalog": "A",
+      "request": "claude-sonnet-4-5-20250929",
+      "env": {},
+      "file": {},
+      "expected": {
+        "Chat": {
+          "resolved": "claude-sonnet-5.5",
+          "reason": "Family",
+          "changed": true,
+          "model": "claude-sonnet-5.5"
+        }
+      }
+    },
+    "responses-maps-family": {
+      "catalog": "A",
+      "request": "claude-haiku-4-5-20251001",
+      "env": {},
+      "file": {},
+      "expected": {
+        "Responses": {
+          "resolved": "claude-haiku-5.5",
+          "reason": "Family",
+          "changed": true,
+          "model": "claude-haiku-5.5"
+        }
+      }
+    },
+    "messages-maps-family": {
+      "catalog": "A",
+      "request": "claude-sonnet-4-5-20250929",
+      "env": {},
+      "file": {},
+      "expected": {
+        "Messages": {
+          "resolved": "claude-sonnet-5.5",
+          "reason": "Family",
+          "changed": true,
+          "model": "claude-sonnet-5.5"
+        }
+      }
+    },
+    "env-beats-file-chat": {
+      "catalog": "A",
+      "request": "claude-opus-4-1-20250805-other",
+      "env": { "MODEL_FALLBACK_CLAUDE_OPUS": "env-opus-9" },
+      "file": { "claudeOpus": "file-opus-9" },
+      "expected": {
+        "Chat": {
+          "resolved": "env-opus-9",
+          "reason": "Family",
+          "changed": true,
+          "model": null
+        }
+      }
+    },
+    "file-beats-default-responses": {
+      "catalog": "A",
+      "request": "claude-sonnet-4-5-20250929",
+      "env": {},
+      "file": { "claudeSonnet": "file-sonnet-9" },
+      "expected": {
+        "Responses": {
+          "resolved": "file-sonnet-9",
+          "reason": "Family",
+          "changed": true,
+          "model": null
+        }
+      }
+    },
+    "unknown-non-family": {
+      "catalog": "A",
+      "request": "gpt-unknown",
+      "env": {},
+      "file": {},
+      "expected": {
+        "Chat": { "resolved": "gpt-unknown", "reason": "Exact", "changed": false, "model": null },
+        "Messages": { "resolved": "gpt-unknown", "reason": "Exact", "changed": false, "model": null },
+        "Responses": { "resolved": "gpt-unknown", "reason": "Exact", "changed": false, "model": null }
+      }
+    },
+    "exact-catalog-wins": {
+      "catalog": "A",
+      "request": "claude-opus-4-1-20250805",
+      "env": {},
+      "file": {},
+      "expected": {
+        "Chat": {
+          "resolved": "claude-opus-4-1-20250805",
+          "reason": "Exact",
+          "changed": false,
+          "model": "claude-opus-4-1-20250805"
+        },
+        "Responses": {
+          "resolved": "claude-opus-4-1-20250805",
+          "reason": "Exact",
+          "changed": false,
+          "model": "claude-opus-4-1-20250805"
+        }
+      }
+    },
+    "dashdot-normalized-wins": {
+      "catalog": "A",
+      "request": "claude-sonnet-4-5",
+      "env": {},
+      "file": {},
+      "expected": {
+        "Chat": {
+          "resolved": "claude-sonnet-4.5",
+          "reason": "Normalized",
+          "changed": true,
+          "model": "claude-sonnet-4.5"
+        },
+        "Responses": {
+          "resolved": "claude-sonnet-4.5",
+          "reason": "Normalized",
+          "changed": true,
+          "model": "claude-sonnet-4.5"
+        }
+      }
+    },
+    "family-reason-and-model": {
+      "catalog": "A",
+      "request": "claude-sonnet-4-5-20250929",
+      "env": {},
+      "file": {},
+      "expected": {
+        "Messages": {
+          "resolved": "claude-sonnet-5.5",
+          "reason": "Family",
+          "changed": true,
+          "model": "claude-sonnet-5.5"
+        }
+      }
+    }
+  }
+}

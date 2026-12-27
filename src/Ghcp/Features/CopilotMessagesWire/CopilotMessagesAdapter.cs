@@ -19,4 +19,13 @@ public sealed class CopilotMessagesAdapter : IOutboundConversationWire
         CopilotRequestContext context,
         string? betaHeader) =>
         CopilotMessagesPatchPlan.Build(facts, resolution, profile, context, betaHeader);
+
+    public CopilotMessagesEncodedRequest Encode(ConversationRequest request, ModelProfile profile) =>
+        CopilotMessagesRequestEncoder.Encode(request, profile);
+
+    public ConversationResponse DecodeResponse(ReadOnlyMemory<byte> body, List<string> effects) =>
+        CopilotMessagesResponseDecoder.Decode(body, effects);
+
+    public CopilotMessagesSseDecoder CreateStreamDecoder(Action<ConversationStreamEvent> emit) =>
+        new(emit);
 }

@@ -9,7 +9,8 @@ namespace Ghcp.Features.OpenAiResponsesProtocol;
 
 /// <summary>
 /// The Responses client's inbound entry point. The `/responses` routes validate through it; the
-/// IR decoder and the response/stream encoders are Goal 0010a's; the Chat client decoder is 0010b's.
+/// IR decoder and the response/stream encoders are Goal 0010a's; the target-aware Chat/Messages
+/// client path (Chat client decoder and Messages wire codecs) lands in Goal 0010b.
 /// </summary>
 public sealed class OpenAiResponsesAdapter : IInboundConversationAdapter
 {
@@ -37,7 +38,8 @@ public sealed class OpenAiResponsesAdapter : IInboundConversationAdapter
         string resolvedModel,
         CopilotRequestContext clientContext,
         bool useFunctionApplyPatch,
-        string? effectiveEffort = null) =>
+        string? effectiveEffort = null,
+        OpenAiResponsesTranslationTarget target = OpenAiResponsesTranslationTarget.Chat) =>
         OpenAiResponsesRequestDecoder.Decode(
             lease,
             facts,
@@ -45,7 +47,8 @@ public sealed class OpenAiResponsesAdapter : IInboundConversationAdapter
             resolvedModel,
             clientContext,
             useFunctionApplyPatch,
-            effectiveEffort);
+            effectiveEffort,
+            target);
 
     public byte[] EncodeResponse(
         ConversationResponse response,

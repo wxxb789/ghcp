@@ -1,0 +1,10 @@
+{
+  "model": "messages-target",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "max_tokens": 64
+}

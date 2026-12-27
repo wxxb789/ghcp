@@ -1,0 +1,1 @@
+{"id":"resp_1","object":"chat.completion","created":1700000000,"model":"mock-responses-only","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","content":"done"}}]}

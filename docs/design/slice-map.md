@@ -97,6 +97,7 @@ src/Ghcp/
     OpenAiChatProtocol/  OpenAiResponsesProtocol/  AnthropicMessagesProtocol/
         <Protocol>RequestDecoder <Protocol>ResponseEncoder <Protocol>StreamEncoder <Protocol>ErrorEncoder
         OpenAiChatProtocol: OpenAiChatAdapter OpenAiChatRequestValidator OpenAiChatRequestFacts OpenAiChatValidationResult
+                            OpenAiChatRequestDecoder OpenAiChatResponseEncoder OpenAiChatStreamEncoder (0010b)
         OpenAiChatProtocol: OpenAiErrorEncoder (moved from ChatCompletions in 0006)
         OpenAiResponsesProtocol: OpenAiResponsesAdapter OpenAiResponsesRequestDecoder OpenAiResponsesResponseEncoder
                                  OpenAiResponsesStreamEncoder OpenAiResponsesRequestFacts OpenAiResponsesBridgeContext
@@ -110,6 +111,7 @@ src/Ghcp/
         CopilotChatWire: CopilotChatPatchPlan CopilotChatFrameProjection CopilotChatResponseShaper
                          CopilotChatAdapter CopilotChatRequestEncoder CopilotChatResponseDecoder CopilotChatSseDecoder
         CopilotMessagesWire: CopilotMessagesAdapter CopilotMessagesPatchPlan CopilotMessagesFrameWriter
+                             CopilotMessagesRequestEncoder CopilotMessagesResponseDecoder CopilotMessagesSseDecoder (0010b)
     CopilotDecisionsWire/  CopilotSystemOneWire/
     # --- generative HTTP endpoints (thin: map -> GenerativePipeline) ---
     ChatCompletions/  Messages/  MessagesCountTokens/  Responses/  ResponsesResources/  ResponsesEmulator/
@@ -117,13 +119,17 @@ src/Ghcp/
     GenerativePipeline/                GenerativePipelineRunner PatchOutcome, owns the request lease for all tiers;
                                        0009 also runs the translated Messages -> Responses branch here
                                        0010a also runs the translated Responses -> Chat bridge branch here
+                                       0010b also runs the Chat -> Responses/Messages and Responses -> Messages branches here
                                        OverloadFallbackEligibility OverloadFallbackModelDisclosure
     WireSelection/                     WireSelector WireSelection PassthroughDecision CopilotFidelityTable
                                        SemanticFieldList IgnoredFieldList
     ModelResolution/  ModelRoutingPolicy/
         ModelResolution: ModelResolver ModelResolutionResult ModelResolutionScope ModelResolutionReason
                          ModelProfile CopilotModelQuirks ClaudeFamilyTable ClaudeFamily
-                         (exact id, dash/dot, then the Messages-scoped family step)
+                         (exact id, dash/dot, then the family step on every scope, D5; Steps trace)
+        ModelRoutingPolicy: ModelRoutingOptions ModelRewritePolicy ModelRewriteResult ModelRewriteReason
+                            ModelGlob ContextBetaParser MessagesRoutingFacts MessagesCompactPolicy
+                            ModelRoutingResolver (rewrite -> compact -> resolve; single model trace)
     # --- other API endpoints ---
     Embeddings/  ImagesGenerations/  ImagesEdits/  Decisions/  SystemOne/
     ModelsList/  Health/  TokenStatus/  UsageStatus/ (Goal 0004; CopilotUsageClient, Goal 0004b)
@@ -150,7 +156,7 @@ src/Ghcp/
     # --- observability & dashboard ---
     RequestCorrelation/  RequestActivity/  RequestConsoleLog/  LoopbackCors/  DashboardAccessGuard/
     DashboardShell/                    DashboardAssetEndpoint DashboardAssetIndex (built from manifest resource names)
-    DashboardOverview/  DashboardRequests/  DashboardModels/  DashboardBehavior/  DashboardAccounts/  DashboardM365/
+    DashboardOverview/  DashboardRequests/  DashboardModels/  DashboardBehavior/  DashboardAccounts/  DashboardRefresh/  DashboardContract/  DashboardM365/
     # --- CLI commands ---
     StartCommand/  AuthCommand/  M365Command/  CheckUsageCommand/  DebugCommand/  SelfcheckCommand/
     ClaudeCodeLaunchLine/  FailedPayloadDump/
@@ -168,10 +174,11 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | Consumer | May use |
 |---|---|
 | `ChatCompletions`, `Messages` | `GenerativePipeline` (runner entry point only) |
-| `MessagesCountTokens` | `AnthropicMessagesProtocol` (validator, decoder, error encoder), `CopilotChatWire` (token-count payload), `ModelCatalog` (`capabilities.tokenizer`), `ModelResolution` (Messages-scope resolution). The pooled request buffer (`Kernel/Conversation/RequestBufferLease`) and the guard interface (`Kernel/InboundGuard/IRequestGuard`) are `Kernel` types, not slice edges |
+| `MessagesCountTokens` | `AnthropicMessagesProtocol` (validator, decoder, error encoder), `CopilotChatWire` (token-count payload), `ModelCatalog` (`capabilities.tokenizer`), `ModelResolution` (Messages-scope resolution), `ModelRoutingPolicy` (`ModelRoutingResolver` rewrite/dash-dot/family, never compact). The pooled request buffer (`Kernel/Conversation/RequestBufferLease`) and the guard interface (`Kernel/InboundGuard/IRequestGuard`) are `Kernel` types, not slice edges |
 | `Responses` | `GenerativePipeline` (runner entry point only), `OpenAiChatProtocol` (`OpenAiErrorEncoder`) |
 | `ResponsesResources` | `OpenAiResponsesProtocol`, `CopilotResponsesWire`, `OpenAiChatProtocol` |
 | `OpenAiResponsesProtocol` | `ModelResolution` (request decoder takes `ModelProfile`) |
+| `OpenAiChatProtocol` | `ModelResolution` (translated request decoder takes `ModelProfile` and the catalog default max tokens, 0010b) |
 | `GenerativePipeline` | `*Protocol` and `*Wire` adapters via `Kernel/Wire` interfaces, `WireSelection`, `ModelResolution`, `ModelRoutingPolicy`, `UpstreamDispatch`, `UpstreamRecovery`, `RequestActivity` |
 | `UpstreamDispatch` | `UpstreamAdmission`, `UpstreamRecovery` |
 | `UpstreamAdmission` | `UpstreamRecovery` (cooldown scope and local errors) |
@@ -179,14 +186,15 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `CopilotMessagesWire` | `AnthropicMessagesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `CopilotResponsesWire` | `OpenAiResponsesProtocol`, `ModelResolution`, `CopilotRequestHeaders`, `Kernel/JsonRewrite` |
 | `ModelResolution` | `ModelCatalog`, `GhcpConfiguration` (family defaults) |
+| `ModelRoutingPolicy` (0011a) | `GhcpConfiguration` (`ModelRewrite` rules), `ModelCatalog`, `ModelResolution` (resolver + result); `ModelGlob` is reused by 0011b's configured parameter filters (`CopilotResponsesWire -> ModelRoutingPolicy`) |
 | `Hosting` | all slices for the endpoint map, the unknown-route fallback, the first-pipeline hostname-selection middleware, the process-wide `AccountRuntimeTable`/`AccountRuntimeAccessor` and the per-target dispatcher/rate-limiter factories passed to `AccountRouting`'s routed startup composition |
 | Any upstream-calling slice | `UpstreamDispatch`, `CopilotRequestHeaders`, `AccountRouting` (current `AccountRuntime`) |
 | `AccountRouting` (0013a) | `GhcpConfiguration`, `CopilotTokenExchange`, `ModelCatalog`, `UpstreamAdmission`, `RequestGuard` (`UpstreamDispatch` through the existing `Any -> UpstreamDispatch` row; `Hosting` supplies per-target dispatcher/limiter factories, so no `UpstreamRecovery` edge is needed); 0013b adds `GitHubEnterpriseDomain` (per-account GHE URLs/account-type promotion). `GenerativePipeline`, `ModelResolution` and `UsageStatus` reach the current runtime through the `Any -> AccountRouting` row |
-| `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal); `AccountRouting` through the `Any -> AccountRouting` row. The add/remove/default mutations, in-journal publish/republish and credential write operations are 0016's; the `m365` methods are 0019b's |
-| `Dashboard*` | read-only snapshot types published by the slice they project |
+| `AccountRegistry` (0013b) | `GhcpConfiguration` (`ConfigFileStore`), `GitHubTokenStore` (read current account names in the routing journal); `AccountRouting` through the `Any -> AccountRouting` row. The add/remove/default mutations, in-journal publish/republish and credential write operations are 0016b's; the `m365` methods are 0019b's |
+| `Dashboard*` | read-only snapshot types published by the slice they project; `DashboardAccounts` (0016b) owns account API routes and device-auth session orchestration; `DashboardRefresh` and `DashboardContract` (0016c) own metadata refresh and the schema snapshots |
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog` |
-| `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant); `AccountRegistry` (journal recovery and migration bootstrap, 0013b); `GitHubEnterpriseDomain` (0013b) |
+| `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant); `AccountRegistry` (journal recovery and migration bootstrap, 0013b; registry attachment, 0016a); `GitHubEnterpriseDomain` (0013b) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
 | `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv`; `GitHubEnterpriseDomain` (0013b) |
 | `GhcProxyImport` | `GitHubTokenStore` |

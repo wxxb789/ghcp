@@ -1,0 +1,11 @@
+{
+  "model": "mock-responses-only",
+  "messages": [
+    {
+      "role": "user",
+      "content": "hello"
+    }
+  ],
+  "temperature": 0.2,
+  "top_p": 0.9
+}

@@ -350,10 +350,10 @@
       "stream": false,
       "default": {
         "status": 200,
-        "dispatchPath": "/chat/completions",
-        "pathLabel": "/chat/completions",
-        "tier": "PassthroughPatched",
-        "wire": "CopilotChat",
+        "dispatchPath": "/v1/messages",
+        "pathLabel": "/v1/messages",
+        "tier": "Translated",
+        "wire": "CopilotMessages",
         "clientProtocol": "OpenAiChat",
         "rejection": null
       }
@@ -404,10 +404,10 @@
       "stream": false,
       "default": {
         "status": 200,
-        "dispatchPath": "/chat/completions",
-        "pathLabel": "/chat/completions",
-        "tier": "PassthroughPatched",
-        "wire": "CopilotChat",
+        "dispatchPath": "/v1/messages",
+        "pathLabel": "/v1/messages",
+        "tier": "Translated",
+        "wire": "CopilotMessages",
         "clientProtocol": "OpenAiChat",
         "rejection": null
       }
@@ -427,10 +427,10 @@
       "stream": false,
       "default": {
         "status": 200,
-        "dispatchPath": "/chat/completions",
-        "pathLabel": "/chat/completions",
-        "tier": "PassthroughPatched",
-        "wire": "CopilotChat",
+        "dispatchPath": "/responses",
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
         "clientProtocol": "OpenAiChat",
         "rejection": null
       }
@@ -481,10 +481,10 @@
       "stream": false,
       "default": {
         "status": 200,
-        "dispatchPath": "/chat/completions",
-        "pathLabel": "/chat/completions",
-        "tier": "PassthroughPatched",
-        "wire": "CopilotChat",
+        "dispatchPath": "/responses",
+        "pathLabel": "/responses",
+        "tier": "Translated",
+        "wire": "CopilotResponses",
         "clientProtocol": "OpenAiChat",
         "rejection": null
       }
@@ -872,34 +872,22 @@
       },
       "stream": false,
       "default": {
-        "status": 400,
-        "dispatchPath": null,
-        "pathLabel": "/responses",
+        "status": 200,
+        "dispatchPath": "/v1/messages",
+        "pathLabel": "/v1/messages",
         "tier": "Translated",
-        "wire": "CopilotResponses",
+        "wire": "CopilotMessages",
         "clientProtocol": "OpenAiResponses",
-        "rejection": {
-          "httpStatus": 400,
-          "kind": "InvalidRequest",
-          "message": "The selected model does not support the responses endpoint.",
-          "param": "model",
-          "code": null
-        }
+        "rejection": null
       },
       "flagged": {
-        "status": 400,
-        "dispatchPath": null,
-        "pathLabel": "/responses",
+        "status": 200,
+        "dispatchPath": "/v1/messages",
+        "pathLabel": "/v1/messages",
         "tier": "Translated",
-        "wire": "CopilotResponses",
+        "wire": "CopilotMessages",
         "clientProtocol": "OpenAiResponses",
-        "rejection": {
-          "httpStatus": 400,
-          "kind": "InvalidRequest",
-          "message": "The selected model does not support the responses endpoint.",
-          "param": "model",
-          "code": null
-        }
+        "rejection": null
       }
     },
     "responses-messages-tool": {
@@ -947,34 +935,22 @@
       },
       "stream": false,
       "default": {
-        "status": 400,
-        "dispatchPath": null,
-        "pathLabel": "/responses",
+        "status": 200,
+        "dispatchPath": "/v1/messages",
+        "pathLabel": "/v1/messages",
         "tier": "Translated",
-        "wire": "CopilotResponses",
+        "wire": "CopilotMessages",
         "clientProtocol": "OpenAiResponses",
-        "rejection": {
-          "httpStatus": 400,
-          "kind": "InvalidRequest",
-          "message": "The selected model does not support the responses endpoint.",
-          "param": "model",
-          "code": null
-        }
+        "rejection": null
       },
       "flagged": {
-        "status": 400,
-        "dispatchPath": null,
-        "pathLabel": "/responses",
+        "status": 200,
+        "dispatchPath": "/v1/messages",
+        "pathLabel": "/v1/messages",
         "tier": "Translated",
-        "wire": "CopilotResponses",
+        "wire": "CopilotMessages",
         "clientProtocol": "OpenAiResponses",
-        "rejection": {
-          "httpStatus": 400,
-          "kind": "InvalidRequest",
-          "message": "The selected model does not support the responses endpoint.",
-          "param": "model",
-          "code": null
-        }
+        "rejection": null
       }
     },
     "responses-responses-minimal": {

@@ -97,9 +97,8 @@ public sealed class GhcpConfigResilienceTests
 
         IReadOnlyList<string> pending = GhcpConfigKeyRegistry.DescribePendingKeys(file);
 
-        await Assert.That(pending.Count).IsEqualTo(2);
-        await Assert.That(pending[0]).IsEqualTo("responsesApiAutoCompactInput (0011)");
-        await Assert.That(pending[1]).IsEqualTo("modelRewrites (0011)");
+        await Assert.That(pending.Count).IsEqualTo(1);
+        await Assert.That(pending[0]).IsEqualTo("responsesApiAutoCompactInput (0011b)");
     }
 
     [Test]
@@ -203,6 +202,7 @@ public sealed class GhcpConfigResilienceTests
               "chatCompletionsUseMaxCompletionTokens":["m"],
               "responsesOfficialEmulator":true,
               "responsesChatCompletionsFallback":true,
+              "crossWireReach":true,
               "acceptToolReference":true,
               "responsesOfficialEmulatorTtlSeconds":5,
               "modelReasoningEfforts":{"m":"low"},
@@ -245,6 +245,7 @@ public sealed class GhcpConfigResilienceTests
         Check("chatCompletionsUseMaxCompletionTokens", file.ChatCompletionsUseMaxCompletionTokens);
         Check("responsesOfficialEmulator", file.ResponsesOfficialEmulator);
         Check("responsesChatCompletionsFallback", file.ResponsesChatCompletionsFallback);
+        Check("crossWireReach", file.CrossWireReach);
         Check("acceptToolReference", file.AcceptToolReference);
         Check("responsesOfficialEmulatorTtlSeconds", file.ResponsesOfficialEmulatorTtlSeconds);
         Check("modelReasoningEfforts", file.ModelReasoningEfforts);

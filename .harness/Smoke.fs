@@ -563,6 +563,12 @@ module Smoke =
                     ghcpPort
                     captureDirectory
                     (fun name passed detail -> results.Add { Name = name; Passed = passed; Detail = detail })
+                SmokeChat.runCrossWireCases
+                    root
+                    stageClient
+                    ghcpPort
+                    captureDirectory
+                    (fun name passed detail -> results.Add { Name = name; Passed = passed; Detail = detail })
 
                 let bridgeHome = Directory.CreateTempSubdirectory("ghcp-smoke-0010a-")
 
@@ -689,6 +695,7 @@ module Smoke =
             SmokeRecovery.run root ghcp.Executable mock.Executable results
             SmokeAccountRouting.run root ghcp.Executable mock.Executable results
             SmokeAccountRegistry.run root ghcp.Executable mock.Executable results
+            SmokeModelRouting.run root ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

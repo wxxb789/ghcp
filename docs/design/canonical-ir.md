@@ -9,7 +9,7 @@
 | Stream translation | `anthropic-stream-transducer.ts` (Chat SSE -> Anthropic), `responses-stream-translator.ts` (Responses SSE -> Anthropic), `chat-to-responses` stream bridge | 3 stateful transducers |
 | Same-protocol shaping | Chat: full rebuild via `OpenAIChatAdapter` + CAPI plan on every request and chunk. Messages native: sanitizer functions on the parsed payload. Responses: input policies + stream-id shim. Each written against its own parsed object model | 3 separate shaping styles |
 | Strategy selection | Three registries (`routes/{messages,responses,chat-completions}/strategy-registry.ts`), each with own fallback-eligibility file | 3 x registry + 3 x eligibility |
-| Combinations served | messages->{messages,responses,chat}, responses->{responses,chat}, chat->{chat} = 6 of 9 | ghcp: messages->{messages,responses,chat}, responses->{responses, opt-in chat bridge (`responsesChatCompletionsFallback`)}, chat->{chat} = 6 of 9; remaining cells (chat->{responses,messages}, responses->messages) land in 0010b |
+| Combinations served | messages->{messages,responses,chat}, responses->{responses,chat}, chat->{chat} = 6 of 9 | ghcp: messages->{messages,responses,chat}, responses->{responses,chat (bridge, `responsesChatCompletionsFallback`),messages}, chat->{chat,responses,messages} = 9 of 9; the three default-on cross-wire cells use `crossWireReach` (default true; false restores the pre-0010b behavior) |
 | Credentials | device flow (`auth.ts`, `accounts/device-auth.ts`), `--github-token`, `GH_TOKEN` via `entrypoint.sh`, legacy config migration in `credentials.ts`, M365 via `msc-auth.ts` (in-process in ghcp, D15); refresh in `copilot-token.ts` + `copilot-client.ts` + `m365-credential.ts` | origins handled at their call sites |
 | Config | `start.ts` merges CLI args with `config.json` per field (`parseIntArg` + manual fallbacks), env read at use sites (`model-resolver.ts`, `start.ts`), `ConfigStore` plus legacy `shouldUse*()` | each option resolved ad hoc |
 | UI | Each view fetches its own `/dashboard/api/*` projection; contract types hand-maintained in `routes/dashboard/contract.ts` | per-view fetch/poll code |
@@ -47,11 +47,11 @@ The six adapter entry points the counts above rely on (`IInboundConversationAdap
 
 | Side | Type | Protocol / wire | Entry points |
 |---|---|---|---|
-| Inbound | `OpenAiChatAdapter` | OpenAI Chat | request decoder, response encoder, stream encoder, error encoder |
+| Inbound | `OpenAiChatAdapter` | OpenAI Chat | request decoder (`OpenAiChatRequestDecoder`), response encoder (`OpenAiChatResponseEncoder`), stream encoder (`OpenAiChatStreamEncoder`), error encoder |
 | Inbound | `AnthropicMessagesAdapter` | Anthropic Messages | the same four, with the Anthropic SSE encoder (`messages-sse-multiline` framing) |
-| Inbound | `OpenAiResponsesAdapter` | OpenAI Responses | validator, request decoder (`OpenAiResponsesRequestDecoder`), response/stream/error encoders (`OpenAiResponsesResponseEncoder`, `OpenAiResponsesStreamEncoder`); 0010a bridge context; Chat client decoder and Messages wire codecs land in 0010b |
+| Inbound | `OpenAiResponsesAdapter` | OpenAI Responses | validator, request decoder (`OpenAiResponsesRequestDecoder`, Chat/Messages target), response/stream/error encoders (`OpenAiResponsesResponseEncoder`, `OpenAiResponsesStreamEncoder`); 0010a bridge context |
 | Outbound | `CopilotChatAdapter` | Copilot `/chat/completions` | request encoder, patch plan, JSON decoder, SSE decoder |
-| Outbound | `CopilotMessagesAdapter` | Copilot `/v1/messages` | the same four, with the Messages stream decoder |
+| Outbound | `CopilotMessagesAdapter` | Copilot `/v1/messages` | the same four: patch plan, `CopilotMessagesRequestEncoder`, `CopilotMessagesResponseDecoder`, `CopilotMessagesSseDecoder` |
 | Outbound | `CopilotResponsesAdapter` | Copilot `/responses` | the same four, plus `BuildTranslated`/`Encode` for the translated Messages cell (section 5) |
 
 Embeddings, images, models, token and usage have one client protocol and one upstream wire with the
@@ -64,7 +64,8 @@ or wire, including same-protocol paths that do not build an IR. 0009 completes 3
 (inbound Chat, Messages, Responses; outbound Chat, Messages, Responses). 0010a lands the Responses
 request decoder and client response/stream encoders plus the Chat wire strict bridge decode entry
 `CopilotChatBridgeDecoder` (the 0007a `CopilotChatResponseDecoder`/`CopilotChatSseDecoder` stay
-unchanged); the Chat client decoder and Messages wire codecs land in 0010b.
+unchanged). 0010b lands the Chat client decoder/response encoders and the
+Messages wire request encoder/response decoders (the count stays 3 + 3).
 
 ## 3. IR outline (`Kernel/Conversation`)
 
@@ -145,7 +146,7 @@ string escaping. Already-validated raw slices like function schemas need no pars
 | Field | Type / notes |
 |---|---|
 | `RequestedModel` | string as sent; `ResolvedModel` set by `ModelResolver` |
-| `ModelResolver` | exact catalog id, else dash/dot normalized, else `ClaudeFamilyTable` prefix -> family default (Messages scope in 0006; all generative scopes after 0011); `ModelResolutionResult.Reason` is `Exact`, `Normalized` or `Family` |
+| `ModelResolver` | exact catalog id, else dash/dot normalized, else `ClaudeFamilyTable` prefix -> family default (all generative scopes since 0011a, D5; Messages since 0006); `ModelResolutionResult.Reason` is `Exact`, `Normalized` or `Family`. Requests resolve through `ModelRoutingPolicy.ModelRoutingResolver`: `modelRewrites` glob first-match -> `/v1/messages` compact routing -> `ModelResolver`. `ModelResolutionResult.Steps` carries the ordered `Kernel/Wire` `ModelTraceStep(Tag, From, To)` entries (`CONFIG_REWRITE`, `AUTO_CORRECT`, `MODEL_RESOLVE`, `COMPACT`; 0011c appends `OVERLOAD_FALLBACK`); `PatchOutcome.ModelTrace` exposes the served attempt's trace and is the single trace producer (0016a projects `Steps` 1:1 when it lands) |
 | `Instructions` | `ConversationPart[]` (system / developer; Responses `instructions`) with `CacheHint?` |
 | `Turns` | `ConversationTurn[]`: `Role` (User, Assistant, Tool), `Parts` |
 | `ConversationPart` (closed union) | `Text{JsonText, Citations?}`, `Image{url or base64 + media type, detail}`, `Document{SourceType, Title?, Text?, Url?, FileId?, Data?, MediaType?}`, `SearchResult{source,title,content}`, `ToolCall{CallId, Name, ArgumentsJson, Kind: Function/Custom/Builtin}`, `ToolResult{CallId, Parts, IsError}`, `Reasoning{SummaryText?, Carrier?}`, `Refusal{JsonText}`, `ToolAddition/ToolRemoval/ToolReference{Name}`; any part may carry `CacheHint` |
@@ -269,9 +270,12 @@ catalog combined with dated quirk sets:
 A static feature x wire table alone cannot express these gates, so wire-level facts and model-level
 facts are kept separate, and the selector consults both.
 
-1. `WireSelector` rejects image-only models first. A Chat client stays on patched Chat, including
-   unknown ids. Messages prefers native when eligible, then Responses for exact and normalized
-   catalog matches, then Chat (including unknown ids and models with no advertised endpoint).
+1. `WireSelector` rejects image-only models first. A Chat client stays on patched Chat unless
+   `crossWireReach` is on, the model is resolved and lacks `/chat/completions`: `/responses`
+   selects translated `CopilotResponses` first, else `/v1/messages` selects translated
+   `CopilotMessages`; unknown ids and chat-advertising models stay patched Chat. Messages prefers
+   native when eligible, then Responses for exact and normalized catalog matches, then Chat
+   (including unknown ids and models with no advertised endpoint).
 2. When an exact or normalized model advertises `/responses` and is not eligible for native
    Messages, select the translated Responses cell, even if the model also advertises Chat or the
    request carries a format; that cell rejects `stop_sequences`, `service_tier` and a built-in
@@ -311,23 +315,47 @@ facts are kept separate, and the selector consults both.
    provenance in `corpus-manifest.json`, minimum 40 distinct recorded bodies checked by
    `corpus-guard`). Both halves are replayed by the same oracle test. Responses-client captures
    land with 0009 (Messages) and 0010a/0010b (the Responses -> Chat bridge and the cross-wire cells).
-7. **Responses -> Chat bridge selection.** `WireSelector.Select` takes
-   `WireSelectionOptions(bool ResponsesChatCompletionsFallback = false)` (3-arg callers keep
-   `false`, the resolver default). For a Responses client: unresolved model -> 400; model
+7. **Responses -> Chat bridge and cross-wire reach selection.** `WireSelector.Select` takes
+   `WireSelectionOptions(bool ResponsesChatCompletionsFallback = false, bool DisableCrossWireReach = false)`
+   (3-arg callers keep both defaults; `default(T)` is reach on). For a Chat client the ladder is:
+   image-only 400; with reach on and a resolved model lacking `/chat/completions`, `/responses`
+   -> translated `CopilotResponses`, else `/v1/messages` -> translated `CopilotMessages`;
+   otherwise patched `CopilotChat`. For a Responses client: unresolved model -> 400; model
    advertising `/responses` -> passthrough-patched `CopilotResponses` first (native-first, the
    flag never changes it); otherwise with `ResponsesChatCompletionsFallback=true` and
    `/chat/completions` advertised -> translated `CopilotChat` bridge with intent
-   `TranslatedResponsesBridge`; otherwise the existing 400 `The selected model does not support
-   the responses endpoint.`. The bridge requires `store=false` (absent or `true` -> 400
+   `TranslatedResponsesBridge`; otherwise with reach on and `/v1/messages` advertised ->
+   translated `CopilotMessages`; otherwise the existing 400 `The selected model does not support
+   the responses endpoint.`. `crossWireReach=false` disables the two Chat cross-wire steps and
+   the Responses -> Messages step (Chat stays patched Chat; Responses returns the 400). The
+   bridge requires `store=false` (absent or `true` -> 400
    `unsupported_responses_state` on `store`, before dispatch); `input_tokens`, retrieve,
    `input_items` and delete are unchanged. On the translated Responses source, overload fallback
    selects the target wire with the same options and accepts only an equal selected wire (the
-   `json_object` format exemption applies); a passthrough Responses source keeps its `/responses`
-   endpoint check, and Chat/Messages overload behavior is unchanged. `GenerationOutput.TranslatedResponsesBridge`
+   `json_object` format exemption applies); translated Chat sources accept only an equal
+   translated wire target (else `cross-wire-pending`); a passthrough Chat source prepares its
+   fallback hop with reach off so the pre-0010b passthrough selection is preserved; a passthrough
+   Responses source keeps its `/responses` endpoint check, and Messages overload behavior is
+   unchanged. `GenerationOutput.TranslatedResponsesBridge`
    dispatches the bridge in `GenerativePipeline` before `ResponsesWire.BuildPassthrough`; effort
    clamping reuses `CopilotResponsesPatchPlan.ClampEffort`. The deprecated Responses
    `prompt_cache_retention` and `prompt` rows carve out the translated bridge cells' pre-dispatch
    400 (the same 400 `deprecated-dropped` already applies to Responses create).
+8. **Chat and Messages wire translated codecs (0010b).** The Chat client decoder owns legacy
+   upgrades on translated paths (`max_tokens`, `functions`/`function_call`, assistant
+   `function_call`, `role:"function"`), neutral-sampling lossy counts and non-neutral sampling
+   400s, local `user` id parsing on the Responses target, and target-aware stop/remote-image/tool-
+   argument rejections. The Messages wire encoder emits clean Messages JSON from IR (top-level
+   system text blocks from instructions/System/Developer turns, tool_use/tool_result grouping,
+   `max_tokens` from `max_completion_tokens`/`max_output_tokens` or the catalog default,
+   `output_config`, `thinking`, `metadata.user_id`, `X-Initiator: agent`); its response and SSE
+   decoders map text/thinking/tool_use, stop reasons and summed usage into IR.
+   `CopilotResponsesRequestEncoder` writes `parallel_tool_calls ?? true`, carries `strict` when
+   `StrictCarried`, writes Developer role messages and `json_object` text.format; the Responses
+   response/SSE decoders take a defaulted client target (Chat rules for
+   content_filter/failed, refusal parts/deltas, inclusive usage, verbatim tool arguments and no
+   reasoning placeholder). The 0010a Responses encoders emit reasoning items (non-stream and
+   stream) and map the Messages stop reasons.
 
 ### Protocol versions: latest outbound, legacy inbound (design.md decision 15)
 
@@ -414,7 +442,7 @@ Messages `metadata.user_id`.
 
 `WireSelector.Select` is a pure function of (client protocol, `RequestFacts`, `ModelProfile`). Its
 `WireSelection` carries the `PassthroughDecision` and any rejection and is computed once per request.
-Goal 0016 also records the tier in the request activity as
+Goal 0016a also records the tier in the request activity as
 `path = forward-raw | passthrough-patched | translated`.
 
 **Patch operation vocabulary.** The list is closed: adding an op, a producer, a predicate or a
@@ -508,7 +536,7 @@ parsed frame (sharing the single parse with its frame patches) and the end of th
 - end of stream with no terminal event and no client abort records
   `Upstream HTTP 200 (response_stream_eof)`.
 
-The non-stream JSON body gets the same check. These records feed `RequestActivity` from Goal 0016;
+The non-stream JSON body gets the same check. These records feed `RequestActivity` from Goal 0016a;
 before that, they surface through the decision/outcome object returned to the caller.
 
 **Tiers**
@@ -543,7 +571,7 @@ before that, they surface through the decision/outcome object returned to the ca
   selected wire: Messages candidates whose `WireSelector` wire differs from the source selection
   are rejected (`cross-wire-pending`), so a native Messages source falls back only to native
   Messages and a 0007a translated Messages source (`CopilotChat`) only to another `CopilotChat`
-  target; Goal 0011 adds cross-wire fallback. The fallback gets one dispatch, no new retry
+  target; Goal 0011c adds cross-wire fallback. The fallback gets one dispatch, no new retry
   allowance and the same upstream deadline. A successful fallback discloses the served model in
   JSON and SSE.
 
@@ -691,7 +719,8 @@ Request ops:
    `2026-10-21` target actions run (version table: Copilot stays on no header).
 0a. **Model write-back.** `SetAtPath model <ResolvedModel>` when the resolved id differs from the
    sent one (same op as `CopilotChatPatchPlan`; family-mapped ids use the same path). No effect is
-   counted; `ModelResolutionResult.Reason` carries the trace.
+   counted; `ModelResolutionResult.Steps` (and after 0011c the composed `PatchOutcome.ModelTrace`)
+   carries the transform trace while `Reason` stays `Exact`/`Normalized`/`Family`.
 1. **Marker strip and emptied removal.** `RewriteString subagent_marker_strip` on `system`,
    `system[*].text`, string `messages[*].content` and `messages[*].content[*].text`; then
    `RemoveArrayElementsWhere subagent_marker_emptied` on `system`, `messages[*].content` and
@@ -744,7 +773,8 @@ Response handling: `stream:false` + non-JSON 2xx body -> `500 type:"error"`; any
 value is copied verbatim when it parses (delta `messages-response-bytes`); `stream:true` + JSON
 body -> `200 text/event-stream` (`Cache-Control: no-cache`) with an empty body; `stream:false` + SSE
 body -> `500 JSON parse error`. Non-2xx upstream responses go through the shared terminal mapping
-(`UpstreamFailureException` / `ProxyErrorMapping`, diagnostics copied) in both dialects.
+(`UpstreamFailureException` / `ProxyErrorMapping`, diagnostics copied except `x-request-id`, which always
+takes the `RequestCorrelation` id per `parity-matrix.md` `diagnostic-headers`) in both dialects.
 
 Frame ops: none (no per-frame JSON patch). Frames are parsed with the `fetch-event-stream` field
 rule (`SseFieldRule.FetchEventStream`: field value starts after the colon and whole leading JS `\s`
@@ -791,7 +821,7 @@ Request ops, unconditional (Goal 0008), in execution order:
 11. `RemoveAtPath stream` when it is `null` (M365 rejects null).
 12. Reasoning-effort clamp to the advertised set (`responses.reasoning_effort_lowered`).
 
-Request ops, configurable (Goal 0011): compaction slicing
+Request ops, configurable (Goal 0011b): compaction slicing
 (`RemoveArrayElementsWhere responses_before_latest_compaction`, enabled by
 `responsesApiAutoCompactInput`), context management injection, configured parameter filters. They
 run in ghc-proxy's order: compaction -> phase -> context management -> parameter filters -> output
@@ -909,6 +939,22 @@ events (`response.created`, `response.in_progress`, `response.output_item.added`
 Responses `error` event followed by `response.failed`, with no frames after it. Client aborts
 cancel the upstream request and never synthesize `error`/`response.failed`.
 
+For the 0010b cross-wire cells, the Chat client stream encoder emits OpenAI Chat chunks
+(`role`, `content`, `reasoning_text`, `refusal`, `tool_calls` deltas, finish chunk, optional
+`include_usage` usage chunk and `[DONE]`; a failure writes one OpenAI error frame and closes
+without `[DONE]`). Tool-call chunks carry `choices[].delta.tool_calls` with dense 0-based lane
+indexes (not upstream block indexes) and flush a zero-argument tool lane's opening chunk with
+`arguments:""`. Native Chat passthrough keeps the base `response_format` validation (`json_object`
+only); the translated Chat cells validate `text`/`json_object`/`json_schema` and count a non-null
+`response_format.json_schema` ignored beside `json_object`. The Messages wire upstream SSE decoder emits the same `ConversationStreamEvent`
+monoid from `message_start`/content/message_delta/message_stop (usage merged across events and held
+for the terminal chunk, error events as `StreamFailed`) and maps stop reasons through the Messages
+table; the Responses client stream encoder emits reasoning items
+(`response.output_item.added`/`reasoning_summary_part.added`/summary deltas/done/done) before
+message and tool items. The Responses SSE decoder target-aware Chat rules emit refusal parts as
+`RefusalDelta`, keep usage inclusive, and omit empty reasoning placeholders for the Chat client,
+while the default Anthropic target keeps every 0009 stream byte.
+
 ## 7. Test contract for adapters and patches
 
 - Fixtures: `tests/Ghcp.CodecTests/Fixtures/<Slice>/<case>.{in,out}.json|sse`. An `out` file that
@@ -990,6 +1036,16 @@ cancel the upstream request and never synthesize `error`/`response.failed`.
   `ResponsesChatBridgeThresholdsTests` (1), `BridgeSelectionConfigTests` (5),
   `ThreeByThreeMatrixTests` (18); Host `ResponsesChatBridgeParityTests` (12) and
   `ResponsesChatBridgeConfigTests` (2); the `responses-chat-bridge` smoke case.
+- Cross-wire cells (Goal 0010b) use `tests/Ghcp.CodecTests/Fixtures/CrossWire/`
+  (`ChatToResponses/`, `ChatToMessages/`, `ResponsesToMessages/`, `Selection/`, `Usage/`) and
+  `tests/Ghcp.HostTests/Fixtures/CrossWire/` (`Parity/`, `ReachOff/`). Suites:
+  `CrossWireSelectionConfigTests` (5), `ChatToResponses{Request,Response,Stream}Tests`
+  (27/12/10), `ChatToMessages{Request,Response,Stream}Tests` (28/5/5),
+  `ResponsesToMessages{Request,Response,Stream}Tests` (21/5/5), `CrossWireUsageTests` (8),
+  `CrossWireProvenanceTests` (3), `CrossWireThresholdsTests` (1),
+  `CrossWireMutationPlanTests` (1), `CrossWireMatrixCoverageTests` (3); Host
+  `CrossWireParityTests` (11) and `CrossWireReachOffTests` (3); smoke
+  `cross-wire-{chat-responses,chat-messages,responses-messages}`.
 - Cross-protocol tests are generated, not hand-written per pair: the same canonical scenarios
   (text, tools, images, reasoning, structured output, errors, streaming with tool-arg fragments)
   run through each decoder -> encoder pair; adding a protocol adds one fixture column.

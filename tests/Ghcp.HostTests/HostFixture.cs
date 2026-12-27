@@ -100,7 +100,11 @@ public static class HostFixture
         bool wait = false,
         bool manual = false,
         int? idleTimeoutSeconds = 120,
-        bool responsesChatCompletionsFallback = false) =>
+        bool responsesChatCompletionsFallback = false,
+        bool crossWireReach = true,
+        IReadOnlyList<ModelRewrite>? modelRewrites = null,
+        string? smallModel = null,
+        bool compactUseSmallModel = false) =>
         new()
         {
             Host = "127.0.0.1",
@@ -125,6 +129,10 @@ public static class HostFixture
             Manual = manual,
             IdleTimeoutSeconds = idleTimeoutSeconds,
             ResponsesChatCompletionsFallback = responsesChatCompletionsFallback,
+            CrossWireReach = crossWireReach,
+            ModelRewrites = modelRewrites ?? Array.Empty<ModelRewrite>(),
+            SmallModel = smallModel,
+            CompactUseSmallModel = compactUseSmallModel,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -196,6 +204,10 @@ public static class HostFixture
         bool manual = false,
         int? idleTimeoutSeconds = 120,
         bool responsesChatCompletionsFallback = false,
+        bool crossWireReach = true,
+        IReadOnlyList<ModelRewrite>? modelRewrites = null,
+        string? smallModel = null,
+        bool compactUseSmallModel = false,
         [CallerFilePath] string sourcePath = "")
     {
         if (timeProvider is null && HostTestTimeoutPolicyTests.MustInjectTimeProvider(sourcePath))
@@ -230,7 +242,7 @@ public static class HostFixture
                     timeProvider, jitter, upstreamQueueConcurrency, upstreamQueueMaxRetries,
                     upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
                     upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds,
-                    responsesChatCompletionsFallback),
+                    responsesChatCompletionsFallback, crossWireReach, modelRewrites, smallModel, compactUseSmallModel),
                 builder =>
                 {
                     builder.WebHost.UseTestServer();

@@ -61,7 +61,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
 | `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets, verifies moves and comment-only exceptions, and can write JSON; `newRule` permits only the [D11 `fail-prompt` move from `SECRETLOG.banned-placeholder` to `RS0030`](../evidence/0002d-parser-rule-security-guards/parity-reconciliations/secret-log-guard.fail-prompt.json) | 0002d |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
-| `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016 (schema snapshots only), 0017 (TS generation) |
+| `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016c (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
 | `bench micro\|baseline-setup\|macro\|equivalence\|cold-start\|size\|report\|compare` | performance.md | 0001 (`macro` S1 ghcp vs direct only), 0002 (`report`, `compare`, `micro`), 0022 (rest) |
 
@@ -766,7 +766,7 @@ lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its st
 | `SelfTestMore.fs`, `SelfTestScrape.fs`, `SelfTestHost.fs`, `SelfTestTrust.fs`, `SelfTestEvidence.fs` | self-test case modules |
 | `Cli.fs` | argument parsing and dispatch |
 
-Later goals add `Ui.fs`/`UiContract.fs`/`UiE2e.fs` (0016-0017), `DeprecatedFieldGuard.fs` (0005) and
+Later goals add `Ui.fs`/`UiContract.fs`/`UiE2e.fs` (0016c-0017), `DeprecatedFieldGuard.fs` (0005) and
 `BenchProcesses.fs`/`BenchEquivalence.fs`/`BenchBaseline.fs`/`TlsFrontCa.fs` (0022).
 
 `.harness/Ghcp.Harness.fsproj` targets **net10.0** (D13), so harness code provably compiles for

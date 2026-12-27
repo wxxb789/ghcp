@@ -1,0 +1,22 @@
+{
+  "files": [
+    {
+      "path": "docs/evidence/0010b-cross-wire-cells/probes/mutation-plan.json",
+      "sha256": "52e36614b7ec93bc8a2c5f65df40ba663ca0bd9cb5463ce6c6168dfa58815ae2"
+    },
+    {
+      "path": "docs/evidence/0010b-cross-wire-cells/probes/parse-mutation-plan.out.txt",
+      "sha256": "77687c437dcb1f43e7fab39f248e4f615123597ec99416e9bc48f58b66826a17"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "goals/0010b-cross-wire-cells.md",
+      "sha256": "1cdfafbeb0e9c8b711ff6de6522dbbab35ece589a978fb7383c2ffc730306a3c"
+    },
+    {
+      "path": "docs/evidence/0010b-cross-wire-cells.md",
+      "sha256": "08fed15e62aeb16701c6c5889ee2785c8d8606a49ec27e0c2207061218ffde47"
+    }
+  ]
+}

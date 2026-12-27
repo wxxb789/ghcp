@@ -31,6 +31,21 @@ public static class WireSelector
 
         if (clientProtocol == ClientProtocol.OpenAiChat)
         {
+            if (!options.DisableCrossWireReach && profile.Model is not null)
+            {
+                if (!profile.SupportsEndpoint("/chat/completions") && profile.SupportsEndpoint("/responses"))
+                {
+                    return new WireSelection(new PassthroughDecision(
+                        PassthroughTier.Translated, clientProtocol, UpstreamWire.CopilotResponses));
+                }
+
+                if (!profile.SupportsEndpoint("/chat/completions") && profile.SupportsEndpoint("/v1/messages"))
+                {
+                    return new WireSelection(new PassthroughDecision(
+                        PassthroughTier.Translated, clientProtocol, UpstreamWire.CopilotMessages));
+                }
+            }
+
             return new WireSelection(new PassthroughDecision(PassthroughTier.PassthroughPatched, clientProtocol, UpstreamWire.CopilotChat));
         }
 
@@ -75,6 +90,12 @@ public static class WireSelector
         {
             return new WireSelection(new PassthroughDecision(
                 PassthroughTier.Translated, ClientProtocol.OpenAiResponses, UpstreamWire.CopilotChat));
+        }
+
+        if (!options.DisableCrossWireReach && profile.SupportsEndpoint("/v1/messages"))
+        {
+            return new WireSelection(new PassthroughDecision(
+                PassthroughTier.Translated, ClientProtocol.OpenAiResponses, UpstreamWire.CopilotMessages));
         }
 
         return Rejected("The selected model does not support the responses endpoint.");

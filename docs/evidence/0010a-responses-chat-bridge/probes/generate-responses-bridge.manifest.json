@@ -7,6 +7,20 @@
     "interactionId": "x-interaction-id -> trace-fixture-1",
     "generatedIds": "resp_/msg_/fc_/ctc_ <24hex> -> <prefix>_fixture_<n>; created_at -> 1700000000"
   },
+  "deltas": [
+    {
+      "id": "cross-wire-reach",
+      "goal": "0010b",
+      "cells": [
+        "chat-messages-minimal",
+        "chat-messages-tool",
+        "chat-responses-minimal",
+        "chat-responses-tool",
+        "responses-messages-minimal",
+        "responses-messages-tool"
+      ]
+    }
+  ],
   "files": [
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/unknown-payload-key.in.json",
@@ -4130,7 +4144,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/ResponsesChatBridge/selection.oracle.json",
-      "sha256": "e2f65a2aeb753d96761e582ffaeb22ba5e6dfa5ce9908a20033e7832194cceaf"
+      "sha256": "366a17320c921911e0900d87e020a4b2dfeefad5b25cc2549feab8c224ece816"
     },
     {
       "path": "tests/Ghcp.HostTests/Fixtures/ResponsesChatBridge/minimal.request.json",

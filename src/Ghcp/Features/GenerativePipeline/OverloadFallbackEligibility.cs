@@ -20,6 +20,33 @@ internal static class OverloadFallbackEligibility
             thinking: request.ThinkingBudgetValue > 0)
         ?? CheckStructuredOutput(request.StructuredOutputRequested, target);
 
+    /// <summary>
+    /// A translated Chat source selects its target on the same wire with the same options; the
+    /// endpoint-agnostic passthrough eligibility above must not become a cross-wire translated hop.
+    /// </summary>
+    public static string? Rejection(
+        OpenAiChatRequestFacts request,
+        ModelProfile target,
+        WireSelectionOptions options,
+        UpstreamWire sourceWire)
+    {
+        var selection = WireSelector.Select(ClientProtocol.OpenAiChat, request.GenericFacts, target, options);
+        if (selection.Rejection is not null || selection.Decision.Wire != sourceWire)
+        {
+            return "cross-wire-pending";
+        }
+
+        return CheckCapabilities(
+                target,
+                tools: request.EffectiveToolCount > 0,
+                parallelTools: request.ParallelToolCalls,
+                stream: request.StreamTrue,
+                vision: request.FallbackVision,
+                reasoning: request.ReasoningEffortRequested,
+                thinking: request.ThinkingBudgetValue > 0)
+            ?? CheckStructuredOutput(request.StructuredOutputRequested, target);
+    }
+
     public static string? Rejection(AnthropicMessagesRequestFacts request, ModelProfile target) =>
         Rejection(request, target, UpstreamWire.CopilotMessages);
 
@@ -86,7 +113,7 @@ internal static class OverloadFallbackEligibility
         WireSelectionOptions options,
         UpstreamWire sourceWire)
     {
-        if (sourceWire != UpstreamWire.CopilotChat)
+        if (sourceWire is not (UpstreamWire.CopilotChat or UpstreamWire.CopilotMessages))
         {
             return Rejection(request, target);
         }
@@ -105,7 +132,10 @@ internal static class OverloadFallbackEligibility
                 vision: request.FallbackVision,
                 reasoning: request.ReasoningEffortRequested,
                 thinking: false)
-            ?? CheckStructuredOutput(request.StructuredOutputRequested && !request.JsonObjectFormat, target);
+            ?? CheckStructuredOutput(
+                request.StructuredOutputRequested
+                    && !(sourceWire == UpstreamWire.CopilotChat && request.JsonObjectFormat),
+                target);
     }
 
     private static string? CheckStructuredOutput(bool requested, ModelProfile target) =>

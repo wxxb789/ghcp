@@ -1,0 +1,1 @@
+{"status":400,"type":"translation_error","code":"unsupported_input_image","message":"Chat remote image URLs cannot be forwarded through the Messages execution path."}
