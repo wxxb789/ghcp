@@ -1,32 +1,32 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="adcf69e5-b81d-4cd3-baec-5221860aef93" name="lhan@CPC-lhan-AWGGLB 2026-12-27 00:36:03.6989412" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-27T00:36:02.4169978Z" queuing="2026-12-27T00:36:02.4169978Z" start="2026-12-27T00:36:02.4169978Z" finish="2026-12-27T00:36:03.6995054Z" />
-  <TestSettings name="default" id="f922de93-028a-4025-aea6-58579816d7f8">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_00_36_03.6989412" />
+<TestRun id="066a9fe4-c930-41d2-b1ff-1c11f2f7138c" name="lhan@CPC-lhan-AWGGLB 2026-12-27 03:23:53.2623378" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T03:23:51.898551Z" queuing="2026-12-27T03:23:51.898551Z" start="2026-12-27T03:23:51.898551Z" finish="2026-12-27T03:23:53.2630163Z" />
+  <TestSettings name="default" id="99a0320a-c3a2-49ce-a56d-d5749569331f">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_03_23_53.2623378" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="b6edb41a-c0e0-4631-af62-967c4e30b47b" testId="2dcd16a2-3a0d-e9f0-d86b-fe829316c082" testName="RoutineRecoverySuppressed" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0172629" startTime="2026-12-27T00:36:02.6263018+00:00" endTime="2026-12-27T00:36:02.6435647+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b6edb41a-c0e0-4631-af62-967c4e30b47b" />
-    <UnitTestResult executionId="70632259-48f5-4a25-8017-ee24405e9b41" testId="630577a2-33f9-32a9-b96d-29e6865d683c" testName="NonRoutineRecoveryLineSanitizedAndBounded" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0186110" startTime="2026-12-27T00:36:02.6249502+00:00" endTime="2026-12-27T00:36:02.6435612+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="70632259-48f5-4a25-8017-ee24405e9b41" />
-    <UnitTestResult executionId="15faeb45-0262-4676-998d-7e3722f0069f" testId="778adc5a-e9c9-5ca5-11db-8975ea9a2f80" testName="ClientErrorLoggedAtWarn" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5484295" startTime="2026-12-27T00:36:02.6249213+00:00" endTime="2026-12-27T00:36:03.1733508+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="15faeb45-0262-4676-998d-7e3722f0069f" />
-    <UnitTestResult executionId="1d976c4e-aa7c-4264-9e86-db175029f2f0" testId="83a3d683-5e78-9920-f6fc-046e6c724bea" testName="ServerErrorLoggedAtError" computerName="CPC-lhan-AWGGLB" duration="00:00:00.5903824" startTime="2026-12-27T00:36:02.6249796+00:00" endTime="2026-12-27T00:36:03.2153620+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1d976c4e-aa7c-4264-9e86-db175029f2f0" />
-    <UnitTestResult executionId="9d18982b-3c2e-4bb0-bb9d-3def0b64ba3e" testId="b1e6014b-183d-a097-2412-5550cb9f0360" testName="AbsentConsoleWriterSuppressesAccessLogButStillRecordsStore" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6220656" startTime="2026-12-27T00:36:02.6249090+00:00" endTime="2026-12-27T00:36:03.2469746+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9d18982b-3c2e-4bb0-bb9d-3def0b64ba3e">
+    <UnitTestResult executionId="445d5b65-bf47-4e7f-9432-8b967ea7e873" testId="630577a2-33f9-32a9-b96d-29e6865d683c" testName="NonRoutineRecoveryLineSanitizedAndBounded" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0208069" startTime="2026-12-27T03:23:52.1085164+00:00" endTime="2026-12-27T03:23:52.1293233+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="445d5b65-bf47-4e7f-9432-8b967ea7e873" />
+    <UnitTestResult executionId="2944e950-d9f7-4d57-b145-7ffbb2bb77d0" testId="2dcd16a2-3a0d-e9f0-d86b-fe829316c082" testName="RoutineRecoverySuppressed" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0207611" startTime="2026-12-27T03:23:52.1085442+00:00" endTime="2026-12-27T03:23:52.1293053+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2944e950-d9f7-4d57-b145-7ffbb2bb77d0" />
+    <UnitTestResult executionId="bb8d8ce7-c767-45eb-b3cd-4c7b0b77ced4" testId="778adc5a-e9c9-5ca5-11db-8975ea9a2f80" testName="ClientErrorLoggedAtWarn" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6153150" startTime="2026-12-27T03:23:52.1099103+00:00" endTime="2026-12-27T03:23:52.7252253+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bb8d8ce7-c767-45eb-b3cd-4c7b0b77ced4" />
+    <UnitTestResult executionId="4d524ad6-95ee-4c04-8dfe-c45e949d2a72" testId="83a3d683-5e78-9920-f6fc-046e6c724bea" testName="ServerErrorLoggedAtError" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6701350" startTime="2026-12-27T03:23:52.1085379+00:00" endTime="2026-12-27T03:23:52.7786729+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4d524ad6-95ee-4c04-8dfe-c45e949d2a72" />
+    <UnitTestResult executionId="bbe5428b-cbe4-4f3b-991d-c413d1ba8ee1" testId="b1e6014b-183d-a097-2412-5550cb9f0360" testName="AbsentConsoleWriterSuppressesAccessLogButStillRecordsStore" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6922268" startTime="2026-12-27T03:23:52.1098727+00:00" endTime="2026-12-27T03:23:52.8020995+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bbe5428b-cbe4-4f3b-991d-c413d1ba8ee1">
       <Output>
         <StdOut>info: System.Net.Http.HttpClient.github.LogicalHandler[100]
       Start processing HTTP request GET https://github.api.test/copilot_internal/v2/token
 info: System.Net.Http.HttpClient.github.ClientHandler[100]
       Sending HTTP request GET https://github.api.test/copilot_internal/v2/token
 info: System.Net.Http.HttpClient.github.ClientHandler[101]
-      Received HTTP response headers after 100.0464ms - 200
+      Received HTTP response headers after 116.532ms - 200
 info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-      End processing HTTP request after 112.1402ms - 200
+      End processing HTTP request after 130.0839ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
       Start processing HTTP request GET https://copilot.api.test/models
 info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
       Sending HTTP request GET https://copilot.api.test/models
 info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 6.7743ms - 200
+      Received HTTP response headers after 7.5258ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 6.8955ms - 200
+      End processing HTTP request after 7.6565ms - 200
 dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
       Hosting starting
 dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
@@ -56,178 +56,40 @@ info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
 info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
       Sending HTTP request POST https://copilot.api.test/chat/completions
 info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 7.2745ms - 200
+      Received HTTP response headers after 8.2617ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 7.389ms - 200
+      End processing HTTP request after 8.3711ms - 200
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://localhost/chat/completions - 200 - application/json 146.8705ms
+      Request finished HTTP/1.1 POST http://localhost/chat/completions - 200 - application/json 166.1546ms
+dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+      Hosting stopping
 Shutting down gracefully...
-dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
-      Hosting stopping
 dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
       Hosting stopped
 
 </StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="51977a68-1113-467b-add0-d73cb12f7e98" testId="bd4f410c-9c4c-0d9f-e726-82a423699fff" testName="PathQueryAndModelTraceFormat" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6352006" startTime="2026-12-27T00:36:02.6263110+00:00" endTime="2026-12-27T00:36:03.2615116+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="51977a68-1113-467b-add0-d73cb12f7e98">
+    <UnitTestResult executionId="15627802-d081-45ea-a7de-25edf606ea22" testId="18e6b0cf-3a20-3c59-8f71-e90155f2506a" testName="LogReadsCompletedRecord" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7091712" startTime="2026-12-27T03:23:52.1085972+00:00" endTime="2026-12-27T03:23:52.8177684+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="15627802-d081-45ea-a7de-25edf606ea22">
       <Output>
         <StdOut>info: System.Net.Http.HttpClient.github.LogicalHandler[100]
       Start processing HTTP request GET https://github.api.test/copilot_internal/v2/token
 info: System.Net.Http.HttpClient.github.ClientHandler[100]
       Sending HTTP request GET https://github.api.test/copilot_internal/v2/token
 info: System.Net.Http.HttpClient.github.ClientHandler[101]
-      Received HTTP response headers after 99.7101ms - 200
+      Received HTTP response headers after 116.1507ms - 200
 info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-      End processing HTTP request after 112.0908ms - 200
+      End processing HTTP request after 130.0821ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
       Start processing HTTP request GET https://copilot.api.test/models
 info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
       Sending HTTP request GET https://copilot.api.test/models
 info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 6.7215ms - 200
+      Received HTTP response headers after 7.5041ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 6.8268ms - 200
-dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
-      Hosting starting
-dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
-      Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
-dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
-      Wildcard detected, all requests with hosts will be allowed.
-info: Microsoft.Hosting.Lifetime[14]
-      Now listening on: http://127.0.0.1:4141
-dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
-      Loaded hosting startup assembly Ghcp.HostTests
-dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
-      Hosting started
-info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
-      Request starting HTTP/1.1 POST http://localhost/chat/completions?x=1&amp;y=two - application/json 71
-dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
-      2 candidate(s) found for the request path '/chat/completions'
-dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1005]
-      Endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync' with route pattern '/chat/completions' is valid for the request path '/chat/completions'
-dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1005]
-      Endpoint 'Fallback {*path:nonfile}' with route pattern '{*path:nonfile}' is valid for the request path '/chat/completions'
-dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
-      Request matched endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
-info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
-      Executing endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
-info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
-      Start processing HTTP request POST https://copilot.api.test/chat/completions
-info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
-      Sending HTTP request POST https://copilot.api.test/chat/completions
-info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 6.791ms - 200
-info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 6.893ms - 200
-info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
-      Executed endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
-info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://localhost/chat/completions?x=1&amp;y=two - 200 - application/json 146.5861ms
-dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
-      Hosting stopping
-dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
-      Hosting stopped
-
-</StdOut>
-        <ErrorInfo>
-          <Message>InvalidOperationException: expected console output</Message>
-          <StackTrace>   at Ghcp.HostTests.RequestConsoleLogTests.WaitForTextAsync(CaptureWriter writer, CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 89
-   at Ghcp.HostTests.RequestConsoleLogTests.PathQueryAndModelTraceFormat(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 217
-   at Ghcp.HostTests.RequestConsoleLogTests.PathQueryAndModelTraceFormat(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 221
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="815fa89e-f83a-4b1a-bf10-d88b2bc7d818" testId="05c8f4ef-fb9a-db94-405e-d5cc3df0bdf2" testName="SanitizedCallerAndAccountNames" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6352364" startTime="2026-12-27T00:36:02.6262918+00:00" endTime="2026-12-27T00:36:03.2615282+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="815fa89e-f83a-4b1a-bf10-d88b2bc7d818">
-      <Output>
-        <StdOut>info: System.Net.Http.HttpClient.github.LogicalHandler[100]
-      Start processing HTTP request GET https://github.api.test/copilot_internal/v2/token
-info: System.Net.Http.HttpClient.github.ClientHandler[100]
-      Sending HTTP request GET https://github.api.test/copilot_internal/v2/token
-info: System.Net.Http.HttpClient.github.ClientHandler[101]
-      Received HTTP response headers after 100.059ms - 200
-info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-      End processing HTTP request after 112.0978ms - 200
-info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
-      Start processing HTTP request GET https://copilot.api.test/models
-info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
-      Sending HTTP request GET https://copilot.api.test/models
-info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 6.822ms - 200
-info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 6.9281ms - 200
-dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
-      Hosting starting
-dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
-      Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
-dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
-      Wildcard detected, all requests with hosts will be allowed.
-info: Microsoft.Hosting.Lifetime[14]
-      Now listening on: http://127.0.0.1:4141
-dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
-      Loaded hosting startup assembly Ghcp.HostTests
-dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
-      Hosting started
-info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
-      Request starting HTTP/1.1 POST http://localhost/chat/completions - application/json 975
-dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
-      2 candidate(s) found for the request path '/chat/completions'
-dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1005]
-      Endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync' with route pattern '/chat/completions' is valid for the request path '/chat/completions'
-dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1005]
-      Endpoint 'Fallback {*path:nonfile}' with route pattern '{*path:nonfile}' is valid for the request path '/chat/completions'
-dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
-      Request matched endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
-info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
-      Executing endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
-info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
-      Start processing HTTP request POST https://copilot.api.test/chat/completions
-info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
-      Sending HTTP request POST https://copilot.api.test/chat/completions
-info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 7.2529ms - 200
-info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 7.3779ms - 200
-info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
-      Executed endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
-info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://localhost/chat/completions - 200 - application/json 146.7068ms
-dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
-      Hosting stopping
-dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
-      Hosting stopped
-
-</StdOut>
-        <ErrorInfo>
-          <Message>InvalidOperationException: expected console output</Message>
-          <StackTrace>   at Ghcp.HostTests.RequestConsoleLogTests.WaitForTextAsync(CaptureWriter writer, CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 89
-   at Ghcp.HostTests.RequestConsoleLogTests.SanitizedCallerAndAccountNames(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 232
-   at Ghcp.HostTests.RequestConsoleLogTests.SanitizedCallerAndAccountNames(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 241
-   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
-        </ErrorInfo>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="b08e0f50-8713-4dd5-98e8-6e31ec4ef96a" testId="18e6b0cf-3a20-3c59-8f71-e90155f2506a" testName="LogReadsCompletedRecord" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6363841" startTime="2026-12-27T00:36:02.6251510+00:00" endTime="2026-12-27T00:36:03.2615351+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b08e0f50-8713-4dd5-98e8-6e31ec4ef96a">
-      <Output>
-        <StdOut>info: System.Net.Http.HttpClient.github.LogicalHandler[100]
-      Start processing HTTP request GET https://github.api.test/copilot_internal/v2/token
-info: System.Net.Http.HttpClient.github.ClientHandler[100]
-      Sending HTTP request GET https://github.api.test/copilot_internal/v2/token
-info: System.Net.Http.HttpClient.github.ClientHandler[101]
-      Received HTTP response headers after 99.7257ms - 200
-info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-      End processing HTTP request after 112.0343ms - 200
-info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
-      Start processing HTTP request GET https://copilot.api.test/models
-info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
-      Sending HTTP request GET https://copilot.api.test/models
-info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 6.6308ms - 200
-info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 6.8123ms - 200
+      End processing HTTP request after 7.5819ms - 200
 dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
       Hosting starting
 dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
@@ -257,13 +119,13 @@ info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
 info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
       Sending HTTP request POST https://copilot.api.test/chat/completions
 info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 6.7012ms - 200
+      Received HTTP response headers after 7.9357ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 6.8446ms - 200
+      End processing HTTP request after 8.0644ms - 200
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://localhost/chat/completions - 200 - application/json 146.7083ms
+      Request finished HTTP/1.1 POST http://localhost/chat/completions - 200 - application/json 166.0041ms
 dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
       Hosting stopping
 dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
@@ -279,24 +141,24 @@ dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="88ffe83f-f5f1-4a45-993c-f7011bffc31f" testId="8c5f9332-8e39-15c7-4738-7f022ec156bb" testName="SuccessLoggedOnlyAtDebug" computerName="CPC-lhan-AWGGLB" duration="00:00:00.6464695" startTime="2026-12-27T00:36:02.6251513+00:00" endTime="2026-12-27T00:36:03.2716208+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="88ffe83f-f5f1-4a45-993c-f7011bffc31f">
+    <UnitTestResult executionId="7415f7a9-c717-40c0-a241-d9a1d7940e80" testId="8c5f9332-8e39-15c7-4738-7f022ec156bb" testName="SuccessLoggedOnlyAtDebug" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7193066" startTime="2026-12-27T03:23:52.1084893+00:00" endTime="2026-12-27T03:23:52.8277959+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7415f7a9-c717-40c0-a241-d9a1d7940e80">
       <Output>
         <StdOut>info: System.Net.Http.HttpClient.github.LogicalHandler[100]
       Start processing HTTP request GET https://github.api.test/copilot_internal/v2/token
 info: System.Net.Http.HttpClient.github.ClientHandler[100]
       Sending HTTP request GET https://github.api.test/copilot_internal/v2/token
 info: System.Net.Http.HttpClient.github.ClientHandler[101]
-      Received HTTP response headers after 1.5159ms - 200
+      Received HTTP response headers after 1.5546ms - 200
 info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-      End processing HTTP request after 1.6502ms - 200
+      End processing HTTP request after 1.6897ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
       Start processing HTTP request GET https://copilot.api.test/models
 info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
       Sending HTTP request GET https://copilot.api.test/models
 info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 1.5ms - 200
+      Received HTTP response headers after 1.5327ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 1.5762ms - 200
+      End processing HTTP request after 1.631ms - 200
 dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
       Hosting starting
 dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
@@ -326,13 +188,13 @@ info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
 info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
       Sending HTTP request POST https://copilot.api.test/chat/completions
 info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 0.4554ms - 200
+      Received HTTP response headers after 0.5821ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 0.5351ms - 200
+      End processing HTTP request after 0.6944ms - 200
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 POST http://localhost/chat/completions - 200 - application/json 2.5619ms
+      Request finished HTTP/1.1 POST http://localhost/chat/completions - 200 - application/json 3.2828ms
 dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
       Hosting stopping
 dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
@@ -348,24 +210,162 @@ dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
         </ErrorInfo>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="12ceb012-842c-40cc-9964-674d39424b21" testId="f28a4a10-7946-2184-b64f-aed1c2c8dddf" testName="DashboardRequestsExcludedFromConsoleLog" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7164174" startTime="2026-12-27T00:36:02.6249741+00:00" endTime="2026-12-27T00:36:03.3413915+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="12ceb012-842c-40cc-9964-674d39424b21">
+    <UnitTestResult executionId="8161e24e-ee31-4fdf-a2fd-7879eed5e279" testId="05c8f4ef-fb9a-db94-405e-d5cc3df0bdf2" testName="SanitizedCallerAndAccountNames" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7091522" startTime="2026-12-27T03:23:52.1086312+00:00" endTime="2026-12-27T03:23:52.8177834+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8161e24e-ee31-4fdf-a2fd-7879eed5e279">
       <Output>
         <StdOut>info: System.Net.Http.HttpClient.github.LogicalHandler[100]
       Start processing HTTP request GET https://github.api.test/copilot_internal/v2/token
 info: System.Net.Http.HttpClient.github.ClientHandler[100]
       Sending HTTP request GET https://github.api.test/copilot_internal/v2/token
 info: System.Net.Http.HttpClient.github.ClientHandler[101]
-      Received HTTP response headers after 99.6741ms - 200
+      Received HTTP response headers after 116.1928ms - 200
 info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-      End processing HTTP request after 112.0673ms - 200
+      End processing HTTP request after 130.0842ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
       Start processing HTTP request GET https://copilot.api.test/models
 info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
       Sending HTTP request GET https://copilot.api.test/models
 info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
-      Received HTTP response headers after 6.7868ms - 200
+      Received HTTP response headers after 7.4587ms - 200
 info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
-      End processing HTTP request after 6.8605ms - 200
+      End processing HTTP request after 7.5715ms - 200
+dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+      Hosting starting
+dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+      Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+      Wildcard detected, all requests with hosts will be allowed.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:4141
+dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+      Loaded hosting startup assembly Ghcp.HostTests
+dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+      Hosting started
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/chat/completions - application/json 975
+dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+      2 candidate(s) found for the request path '/chat/completions'
+dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1005]
+      Endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync' with route pattern '/chat/completions' is valid for the request path '/chat/completions'
+dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1005]
+      Endpoint 'Fallback {*path:nonfile}' with route pattern '{*path:nonfile}' is valid for the request path '/chat/completions'
+dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+      Request matched endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+      Start processing HTTP request POST https://copilot.api.test/chat/completions
+info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+      Sending HTTP request POST https://copilot.api.test/chat/completions
+info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+      Received HTTP response headers after 8.2898ms - 200
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+      End processing HTTP request after 8.4077ms - 200
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/chat/completions - 200 - application/json 166.0420ms
+dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+      Hosting stopping
+dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+      Hosting stopped
+
+</StdOut>
+        <ErrorInfo>
+          <Message>InvalidOperationException: expected console output</Message>
+          <StackTrace>   at Ghcp.HostTests.RequestConsoleLogTests.WaitForTextAsync(CaptureWriter writer, CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 89
+   at Ghcp.HostTests.RequestConsoleLogTests.SanitizedCallerAndAccountNames(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 232
+   at Ghcp.HostTests.RequestConsoleLogTests.SanitizedCallerAndAccountNames(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 241
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7e2a570e-6104-4b52-8a0a-25b810c77800" testId="bd4f410c-9c4c-0d9f-e726-82a423699fff" testName="PathQueryAndModelTraceFormat" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7092668" startTime="2026-12-27T03:23:52.1084794+00:00" endTime="2026-12-27T03:23:52.8177462+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7e2a570e-6104-4b52-8a0a-25b810c77800">
+      <Output>
+        <StdOut>info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+      Start processing HTTP request GET https://github.api.test/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[100]
+      Sending HTTP request GET https://github.api.test/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[101]
+      Received HTTP response headers after 116.2007ms - 200
+info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+      End processing HTTP request after 130.0763ms - 200
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+      Start processing HTTP request GET https://copilot.api.test/models
+info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+      Sending HTTP request GET https://copilot.api.test/models
+info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+      Received HTTP response headers after 7.4969ms - 200
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+      End processing HTTP request after 7.5946ms - 200
+dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
+      Hosting starting
+dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
+      Middleware configuration started with options: {AllowedHosts = *, AllowEmptyHosts = True, IncludeFailureMessage = True}
+dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[0]
+      Wildcard detected, all requests with hosts will be allowed.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:4141
+dbug: Microsoft.AspNetCore.Hosting.Diagnostics[13]
+      Loaded hosting startup assembly Ghcp.HostTests
+dbug: Microsoft.Extensions.Hosting.Internal.Host[2]
+      Hosting started
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 POST http://localhost/chat/completions?x=1&amp;y=two - application/json 71
+dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
+      2 candidate(s) found for the request path '/chat/completions'
+dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1005]
+      Endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync' with route pattern '/chat/completions' is valid for the request path '/chat/completions'
+dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1005]
+      Endpoint 'Fallback {*path:nonfile}' with route pattern '{*path:nonfile}' is valid for the request path '/chat/completions'
+dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
+      Request matched endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+      Start processing HTTP request POST https://copilot.api.test/chat/completions
+info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+      Sending HTTP request POST https://copilot.api.test/chat/completions
+info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+      Received HTTP response headers after 7.6898ms - 200
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+      End processing HTTP request after 7.8447ms - 200
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: POST /chat/completions =&gt; HandleAsync'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 POST http://localhost/chat/completions?x=1&amp;y=two - 200 - application/json 165.8342ms
+dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
+      Hosting stopping
+dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
+      Hosting stopped
+
+</StdOut>
+        <ErrorInfo>
+          <Message>InvalidOperationException: expected console output</Message>
+          <StackTrace>   at Ghcp.HostTests.RequestConsoleLogTests.WaitForTextAsync(CaptureWriter writer, CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 89
+   at Ghcp.HostTests.RequestConsoleLogTests.PathQueryAndModelTraceFormat(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 217
+   at Ghcp.HostTests.RequestConsoleLogTests.PathQueryAndModelTraceFormat(CancellationToken ct) in /_/tests/Ghcp.HostTests/RequestConsoleLogTests.cs:line 221
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a8c92f26-d1be-45e3-9abe-6bd3a83f2d84" testId="f28a4a10-7946-2184-b64f-aed1c2c8dddf" testName="DashboardRequestsExcludedFromConsoleLog" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7971780" startTime="2026-12-27T03:23:52.1099347+00:00" endTime="2026-12-27T03:23:52.9071127+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a8c92f26-d1be-45e3-9abe-6bd3a83f2d84">
+      <Output>
+        <StdOut>info: System.Net.Http.HttpClient.github.LogicalHandler[100]
+      Start processing HTTP request GET https://github.api.test/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[100]
+      Sending HTTP request GET https://github.api.test/copilot_internal/v2/token
+info: System.Net.Http.HttpClient.github.ClientHandler[101]
+      Received HTTP response headers after 116.2025ms - 200
+info: System.Net.Http.HttpClient.github.LogicalHandler[101]
+      End processing HTTP request after 129.9938ms - 200
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[100]
+      Start processing HTTP request GET https://copilot.api.test/models
+info: System.Net.Http.HttpClient.copilot.ClientHandler[100]
+      Sending HTTP request GET https://copilot.api.test/models
+info: System.Net.Http.HttpClient.copilot.ClientHandler[101]
+      Received HTTP response headers after 7.4804ms - 200
+info: System.Net.Http.HttpClient.copilot.LogicalHandler[101]
+      End processing HTTP request after 7.6057ms - 200
 dbug: Microsoft.Extensions.Hosting.Internal.Host[1]
       Hosting starting
 dbug: Microsoft.AspNetCore.HostFiltering.HostFilteringMiddleware[7]
@@ -395,9 +395,9 @@ info: System.Net.Http.HttpClient.github.LogicalHandler[100]
 info: System.Net.Http.HttpClient.github.ClientHandler[100]
       Sending HTTP request GET https://github.api.test/copilot_internal/user
 info: System.Net.Http.HttpClient.github.ClientHandler[101]
-      Received HTTP response headers after 4.1267ms - 200
+      Received HTTP response headers after 4.9901ms - 200
 info: System.Net.Http.HttpClient.github.LogicalHandler[101]
-      End processing HTTP request after 4.2538ms - 200
+      End processing HTTP request after 5.1158ms - 200
 info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/1.1 GET http://localhost/dashboard/api/requests - - -
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
@@ -413,11 +413,11 @@ dbug: Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
       Executing endpoint 'HTTP: GET /dashboard/api/requests =&gt; HandleAsync'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 GET http://localhost/dashboard/api/overview - 200 - application/json 119.8606ms
+      Request finished HTTP/1.1 GET http://localhost/dashboard/api/overview - 200 - application/json 138.0396ms
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: GET /dashboard/api/requests =&gt; HandleAsync'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 GET http://localhost/dashboard/api/requests - 200 - application/json 62.0354ms
+      Request finished HTTP/1.1 GET http://localhost/dashboard/api/requests - 200 - application/json 68.6633ms
 info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/1.1 GET http://localhost/dashboard/api/models - - -
 dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
@@ -433,7 +433,7 @@ info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: GET /dashboard/api/models =&gt; HandleAsync'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 GET http://localhost/dashboard/api/models - 200 - application/json 47.9253ms
+      Request finished HTTP/1.1 GET http://localhost/dashboard/api/models - 200 - application/json 50.9780ms
 info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
       Request starting HTTP/1.1 GET http://localhost/dashboard/api/behavior - - -
 dbug: Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]
@@ -449,7 +449,7 @@ info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
 info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
       Executed endpoint 'HTTP: GET /dashboard/api/behavior =&gt; HandleAsync'
 info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
-      Request finished HTTP/1.1 GET http://localhost/dashboard/api/behavior - 200 - application/json 27.9919ms
+      Request finished HTTP/1.1 GET http://localhost/dashboard/api/behavior - 200 - application/json 31.5126ms
 dbug: Microsoft.Extensions.Hosting.Internal.Host[3]
       Hosting stopping
 dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
@@ -460,58 +460,58 @@ dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="RoutineRecoverySuppressed" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="2dcd16a2-3a0d-e9f0-d86b-fe829316c082">
-      <Execution id="b6edb41a-c0e0-4631-af62-967c4e30b47b" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="RoutineRecoverySuppressed" />
-    </UnitTest>
     <UnitTest name="NonRoutineRecoveryLineSanitizedAndBounded" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="630577a2-33f9-32a9-b96d-29e6865d683c">
-      <Execution id="70632259-48f5-4a25-8017-ee24405e9b41" />
+      <Execution id="445d5b65-bf47-4e7f-9432-8b967ea7e873" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="NonRoutineRecoveryLineSanitizedAndBounded" />
     </UnitTest>
+    <UnitTest name="RoutineRecoverySuppressed" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="2dcd16a2-3a0d-e9f0-d86b-fe829316c082">
+      <Execution id="2944e950-d9f7-4d57-b145-7ffbb2bb77d0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="RoutineRecoverySuppressed" />
+    </UnitTest>
     <UnitTest name="ClientErrorLoggedAtWarn" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="778adc5a-e9c9-5ca5-11db-8975ea9a2f80">
-      <Execution id="15faeb45-0262-4676-998d-7e3722f0069f" />
+      <Execution id="bb8d8ce7-c767-45eb-b3cd-4c7b0b77ced4" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="ClientErrorLoggedAtWarn" />
     </UnitTest>
     <UnitTest name="ServerErrorLoggedAtError" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="83a3d683-5e78-9920-f6fc-046e6c724bea">
-      <Execution id="1d976c4e-aa7c-4264-9e86-db175029f2f0" />
+      <Execution id="4d524ad6-95ee-4c04-8dfe-c45e949d2a72" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="ServerErrorLoggedAtError" />
     </UnitTest>
     <UnitTest name="AbsentConsoleWriterSuppressesAccessLogButStillRecordsStore" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b1e6014b-183d-a097-2412-5550cb9f0360">
-      <Execution id="9d18982b-3c2e-4bb0-bb9d-3def0b64ba3e" />
+      <Execution id="bbe5428b-cbe4-4f3b-991d-c413d1ba8ee1" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="AbsentConsoleWriterSuppressesAccessLogButStillRecordsStore" />
     </UnitTest>
-    <UnitTest name="PathQueryAndModelTraceFormat" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="bd4f410c-9c4c-0d9f-e726-82a423699fff">
-      <Execution id="51977a68-1113-467b-add0-d73cb12f7e98" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="PathQueryAndModelTraceFormat" />
-    </UnitTest>
-    <UnitTest name="SanitizedCallerAndAccountNames" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="05c8f4ef-fb9a-db94-405e-d5cc3df0bdf2">
-      <Execution id="815fa89e-f83a-4b1a-bf10-d88b2bc7d818" />
-      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="SanitizedCallerAndAccountNames" />
-    </UnitTest>
     <UnitTest name="LogReadsCompletedRecord" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="18e6b0cf-3a20-3c59-8f71-e90155f2506a">
-      <Execution id="b08e0f50-8713-4dd5-98e8-6e31ec4ef96a" />
+      <Execution id="15627802-d081-45ea-a7de-25edf606ea22" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="LogReadsCompletedRecord" />
     </UnitTest>
     <UnitTest name="SuccessLoggedOnlyAtDebug" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8c5f9332-8e39-15c7-4738-7f022ec156bb">
-      <Execution id="88ffe83f-f5f1-4a45-993c-f7011bffc31f" />
+      <Execution id="7415f7a9-c717-40c0-a241-d9a1d7940e80" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="SuccessLoggedOnlyAtDebug" />
     </UnitTest>
+    <UnitTest name="SanitizedCallerAndAccountNames" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="05c8f4ef-fb9a-db94-405e-d5cc3df0bdf2">
+      <Execution id="8161e24e-ee31-4fdf-a2fd-7879eed5e279" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="SanitizedCallerAndAccountNames" />
+    </UnitTest>
+    <UnitTest name="PathQueryAndModelTraceFormat" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="bd4f410c-9c4c-0d9f-e726-82a423699fff">
+      <Execution id="7e2a570e-6104-4b52-8a0a-25b810c77800" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="PathQueryAndModelTraceFormat" />
+    </UnitTest>
     <UnitTest name="DashboardRequestsExcludedFromConsoleLog" storage="q:\repos\ghcp-wt\g0016a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="f28a4a10-7946-2184-b64f-aed1c2c8dddf">
-      <Execution id="12ceb012-842c-40cc-9964-674d39424b21" />
+      <Execution id="a8c92f26-d1be-45e3-9abe-6bd3a83f2d84" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0016a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.RequestConsoleLogTests" name="DashboardRequestsExcludedFromConsoleLog" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="2dcd16a2-3a0d-e9f0-d86b-fe829316c082" executionId="b6edb41a-c0e0-4631-af62-967c4e30b47b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="630577a2-33f9-32a9-b96d-29e6865d683c" executionId="70632259-48f5-4a25-8017-ee24405e9b41" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="778adc5a-e9c9-5ca5-11db-8975ea9a2f80" executionId="15faeb45-0262-4676-998d-7e3722f0069f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="83a3d683-5e78-9920-f6fc-046e6c724bea" executionId="1d976c4e-aa7c-4264-9e86-db175029f2f0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="b1e6014b-183d-a097-2412-5550cb9f0360" executionId="9d18982b-3c2e-4bb0-bb9d-3def0b64ba3e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="bd4f410c-9c4c-0d9f-e726-82a423699fff" executionId="51977a68-1113-467b-add0-d73cb12f7e98" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="05c8f4ef-fb9a-db94-405e-d5cc3df0bdf2" executionId="815fa89e-f83a-4b1a-bf10-d88b2bc7d818" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="18e6b0cf-3a20-3c59-8f71-e90155f2506a" executionId="b08e0f50-8713-4dd5-98e8-6e31ec4ef96a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="8c5f9332-8e39-15c7-4738-7f022ec156bb" executionId="88ffe83f-f5f1-4a45-993c-f7011bffc31f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="f28a4a10-7946-2184-b64f-aed1c2c8dddf" executionId="12ceb012-842c-40cc-9964-674d39424b21" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="630577a2-33f9-32a9-b96d-29e6865d683c" executionId="445d5b65-bf47-4e7f-9432-8b967ea7e873" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2dcd16a2-3a0d-e9f0-d86b-fe829316c082" executionId="2944e950-d9f7-4d57-b145-7ffbb2bb77d0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="778adc5a-e9c9-5ca5-11db-8975ea9a2f80" executionId="bb8d8ce7-c767-45eb-b3cd-4c7b0b77ced4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="83a3d683-5e78-9920-f6fc-046e6c724bea" executionId="4d524ad6-95ee-4c04-8dfe-c45e949d2a72" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b1e6014b-183d-a097-2412-5550cb9f0360" executionId="bbe5428b-cbe4-4f3b-991d-c413d1ba8ee1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="18e6b0cf-3a20-3c59-8f71-e90155f2506a" executionId="15627802-d081-45ea-a7de-25edf606ea22" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8c5f9332-8e39-15c7-4738-7f022ec156bb" executionId="7415f7a9-c717-40c0-a241-d9a1d7940e80" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="05c8f4ef-fb9a-db94-405e-d5cc3df0bdf2" executionId="8161e24e-ee31-4fdf-a2fd-7879eed5e279" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bd4f410c-9c4c-0d9f-e726-82a423699fff" executionId="7e2a570e-6104-4b52-8a0a-25b810c77800" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f28a4a10-7946-2184-b64f-aed1c2c8dddf" executionId="a8c92f26-d1be-45e3-9abe-6bd3a83f2d84" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
@@ -520,7 +520,7 @@ dbug: Microsoft.Extensions.Hosting.Internal.Host[4]
   <ResultSummary outcome="Failed">
     <Counters total="10" executed="10" passed="6" failed="4" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <RunInfos>
-      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T00:36:03.71317">
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T03:23:53.2774952">
         <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
       </RunInfo>
     </RunInfos>

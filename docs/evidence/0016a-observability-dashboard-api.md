@@ -23,10 +23,10 @@ Goal: `goals/0016a-observability-dashboard-api.md`.
 
 | Id | Mutation | Test | Red log | Green log | Result |
 |---|---|---|---|---|---|
-| o01 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:300` — force failed classification false in `Complete` | `Ghcp.CodecTests.RequestActivityStoreTests.LateAbortDoesNotOverwriteFailed` | [red](0016a-observability-dashboard-api/mutations/o01.red.trx) | [green](0016a-observability-dashboard-api/mutations/o01.green.trx) | red |
-| o02 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:58` — remove duplicate request-id guard in `Start` | `Ghcp.CodecTests.RequestActivityStoreTests.DuplicateStartIsIgnored` | [red](0016a-observability-dashboard-api/mutations/o02.red.trx) | [green](0016a-observability-dashboard-api/mutations/o02.green.trx) | red |
-| o03 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:290` — complete stream-owned requests at header time | `Ghcp.HostTests.RequestActivityRouteTests.StreamRemainsActiveUntilStreamEnd` | [red](0016a-observability-dashboard-api/mutations/o03.red.trx) | [green](0016a-observability-dashboard-api/mutations/o03.green.trx) | red |
-| o04 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:274` — reclassify failed recent entry as aborted | `Ghcp.CodecTests.RequestActivityStoreTests.LateAbortDoesNotOverwriteFailed` | [red](0016a-observability-dashboard-api/mutations/o04.red.trx) | [green](0016a-observability-dashboard-api/mutations/o04.green.trx) | red |
+| o01 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:291` — force failed classification false in `Complete` | `Ghcp.CodecTests.RequestActivityStoreTests.LateAbortDoesNotOverwriteFailed` | [red](0016a-observability-dashboard-api/mutations/o01.red.trx) | [green](0016a-observability-dashboard-api/mutations/o01.green.trx) | red |
+| o02 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:49` — remove duplicate request-id guard in `Start` | `Ghcp.CodecTests.RequestActivityStoreTests.DuplicateStartIsIgnored` | [red](0016a-observability-dashboard-api/mutations/o02.red.trx) | [green](0016a-observability-dashboard-api/mutations/o02.green.trx) | red |
+| o03 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:281` — complete stream-owned requests at header time | `Ghcp.HostTests.RequestActivityRouteTests.StreamRemainsActiveUntilStreamEnd` | [red](0016a-observability-dashboard-api/mutations/o03.red.trx) | [green](0016a-observability-dashboard-api/mutations/o03.green.trx) | red |
+| o04 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:265` — reclassify failed recent entry as aborted | `Ghcp.CodecTests.RequestActivityStoreTests.LateAbortDoesNotOverwriteFailed` | [red](0016a-observability-dashboard-api/mutations/o04.red.trx) | [green](0016a-observability-dashboard-api/mutations/o04.green.trx) | red |
 | o05 | `src/Ghcp/Features/RequestActivity/RequestActivityStore.cs:8` — `RecentRequestLimit = 257` | `Ghcp.CodecTests.RequestActivityStoreTests.RingHardCapExactly256NewestFirst` | [red](0016a-observability-dashboard-api/mutations/o05.red.trx) | [green](0016a-observability-dashboard-api/mutations/o05.green.trx) | red |
 | o06 | `src/Ghcp/Features/RequestActivity/RequestErrorSanitizer.cs:94` — store raw summary instead of `Unhandled proxy error` | `Ghcp.CodecTests.RequestActivitySanitizerTests.ErrorSummaryUnknownCollapsesToUnhandled` | [red](0016a-observability-dashboard-api/mutations/o06.red.trx) | [green](0016a-observability-dashboard-api/mutations/o06.green.trx) | red |
 | o07 | `src/Ghcp/Features/RequestActivity/RequestEndpointClassifier.cs:82` — retain dynamic response id instead of `:responseId` | `Ghcp.CodecTests.RequestActivitySanitizerTests.DynamicResponseEndpointsNormalized` | [red](0016a-observability-dashboard-api/mutations/o07.red.trx) | [green](0016a-observability-dashboard-api/mutations/o07.green.trx) | red |
@@ -37,8 +37,8 @@ Goal: `goals/0016a-observability-dashboard-api.md`.
 | o12 | `src/Ghcp/Features/LoopbackCors/LoopbackCorsMiddleware.cs:14` — drop protected-path early return | `Ghcp.HostTests.CorsRouteTests.ProtectedPathsGetNoCorsAndNoPreflight` | [red](0016a-observability-dashboard-api/mutations/o12.red.trx) | [green](0016a-observability-dashboard-api/mutations/o12.green.trx) | red |
 | o13 | `src/Ghcp/Features/DashboardAccessGuard/DashboardAccessGuardFilter.cs:26` — skip loopback hostname check | `Ghcp.HostTests.DashboardAccessGuardTests.ZeroAddressHostRejected` | [red](0016a-observability-dashboard-api/mutations/o13.red.trx) | [green](0016a-observability-dashboard-api/mutations/o13.green.trx) | red |
 | o14 | `src/Ghcp/Features/RequestActivity/RequestActivityRecorder.cs:62` — drop `response_failed` terminal error record | `Ghcp.HostTests.RequestActivityRouteTests.ResponsesTerminalFailureRecordedAsFailed` | [red](0016a-observability-dashboard-api/mutations/o14.red.trx) | [green](0016a-observability-dashboard-api/mutations/o14.green.trx) | red |
-| o15 | `src/Ghcp/Features/DashboardOverview/DashboardQuotaCache.cs:102` — key quota cache by account name instead of runtime identity | `Ghcp.CodecTests.DashboardQuotaCacheTests.SameNameReplacementHasSeparateCache` | [red](0016a-observability-dashboard-api/mutations/o15.red.trx) | [green](0016a-observability-dashboard-api/mutations/o15.green.trx) | red |
-| o16 | `src/Ghcp/Features/RequestConsoleLog/RequestConsoleLogWriter.cs:32` — log 2xx unconditionally | `Ghcp.HostTests.RequestConsoleLogTests.SuccessLoggedOnlyAtDebug` | [red](0016a-observability-dashboard-api/mutations/o16.red.trx) | [green](0016a-observability-dashboard-api/mutations/o16.green.trx) | red |
+| o15 | `src/Ghcp/Features/DashboardOverview/DashboardQuotaCache.cs:106` — key quota cache by account name instead of runtime identity | `Ghcp.CodecTests.DashboardQuotaCacheTests.SameNameReplacementHasSeparateCache` | [red](0016a-observability-dashboard-api/mutations/o15.red.trx) | [green](0016a-observability-dashboard-api/mutations/o15.green.trx) | red |
+| o16 | `src/Ghcp/Features/RequestConsoleLog/RequestConsoleLogWriter.cs:31` — log 2xx unconditionally | `Ghcp.HostTests.RequestConsoleLogTests.SuccessLoggedOnlyAtDebug` | [red](0016a-observability-dashboard-api/mutations/o16.red.trx) | [green](0016a-observability-dashboard-api/mutations/o16.green.trx) | red |
 | o17 | `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.Activity.cs:87` — drop mapping of `PassthroughTier` to `ObservedRequestPath` | `Ghcp.HostTests.RequestActivityRouteTests.TierPathFollowsPassthroughDecision` | [red](0016a-observability-dashboard-api/mutations/o17.red.trx) | [green](0016a-observability-dashboard-api/mutations/o17.green.trx) | red |
 
 ## Base-red proofs
@@ -75,13 +75,13 @@ Every new class filter exits 8 on the base with a zero-test TRX (`Counters/@tota
 | `DashboardMonitorRouteTests` | `Ghcp.HostTests` | 14 | 14 |
 
 Codec total 89, Host total 62 (151). All 17 mutation proofs are `caught` on commit
-`ef227a3d9e7d2f8fba8bf8382998a319443a408d` with class-scoped red/green TRX logs; the four probes
+`29c2c3213423ffc07cf66d2a2e22e6c0edcb18d3` with class-scoped red/green TRX logs; the four probes
 regenerate byte-identically (`check-generators.ts` reports `probes: 4`). Head verification:
 `dotnet build Ghcp.slnx -c Release` (0 warnings, 0 errors), `dotnet format Ghcp.slnx
 --verify-no-changes --no-restore` (pass), targeted filters (151 pass), regression suites
 (`OracleProvenanceTests` 5, `CodecTestTimeoutPolicyTests` 1, `ErrorRouteTests` 33,
 `UpstreamRecoveryRouteTests` 77, `ResponsesResourcesTests` 61, `ChatParityTests` 46,
-`UpstreamFailureTests` 10, `HostTestTimeoutPolicyTests` 1), evidence-guard and the harness guard
-set (0 findings), and `dotnet fsi build.fsx smoke --json artifacts/smoke.json` (`ok: true`, 55
+`UpstreamFailureTests` 10, `HostTestTimeoutPolicyTests` 1, `CrossWireReachOffTests` 3), evidence-guard and the harness guard
+set (0 findings), and after review fixes plus merge of `origin/main` (`0b475503`) `dotnet fsi build.fsx smoke --json artifacts/smoke.json` (`ok: true`, 58
 checks, the three `Goal 0016a ...` checks `pass`, win-x64).
 The S1 before/after macro benchmark (3 × 10,000 requests, 1,000 warmup, concurrency 1, win-x64; before `2f22c9a2`, after `9432c913`, clean checkouts) is stored under `bench/`: p50 404.05 → 416.10 us (+12.05 us, threshold 40.41), p99 617.70 → 638.70 us (+21.00 us, threshold 61.77), `compare: no regression`.
