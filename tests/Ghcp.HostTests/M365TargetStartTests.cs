@@ -26,6 +26,16 @@ public sealed class M365TargetStartTests
     private static string Catalog() =>
         M365HostSupport.CatalogJson(("claude-opus-5.5", ["/v1/messages"]), ("mock-responses-only", ["/responses"]));
 
+    private static Action<IServiceCollection> Brokers(params IM365TokenBroker[] brokers) =>
+        services =>
+        {
+            services.RemoveAll<IM365TokenBroker>();
+            foreach (IM365TokenBroker broker in brokers)
+            {
+                services.AddSingleton(broker);
+            }
+        };
+
     private static HttpResponseMessage Respond(HttpRequestMessage request)
     {
         string path = request.RequestUri?.AbsolutePath ?? string.Empty;
@@ -50,14 +60,14 @@ public sealed class M365TargetStartTests
     private static HttpResponseMessage Json(HttpStatusCode status, string body) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
-    private static async Task<(AccountMigrationStartFixture.StartRunResult Result, List<M365HostSupport.CapturedRequest> Captured)>
+    private static async Task<(AccountMigrationStartFixture.StartRunResult Result, List<M365HostSupport.M365CapturedRequest> Captured)>
         RunStartAsync(
             string home,
             StartCommandOptions options,
             CancellationToken ct,
             Func<string, Task>? whileBound = null)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         Func<HttpMessageHandler, HttpMessageHandler> wrap = M365HostSupport.Capture(captured);
         StartCommandOptions withHandler = options with
         {
@@ -138,7 +148,7 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("0.0.0.0", null, null, null)
             {
                 Upstream = "m365",
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
             (AccountMigrationStartFixture.StartRunResult result, _) =
                 await RunStartAsync(home, options, ct);
@@ -164,7 +174,7 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("127.0.0.1", null, null, null)
             {
                 Upstream = "m365",
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
             (AccountMigrationStartFixture.StartRunResult result, _) =
                 await RunStartAsync(home, options, ct);
@@ -194,7 +204,7 @@ public sealed class M365TargetStartTests
         CompiledAccountRouting compiled = AccountRoutingCompiler.Compile(routing, ["a"]);
 
         await Assert.That(M365TargetGateBind.IsM365OnlyRouting(compiled)).IsFalse();
-        await Assert.That(M365TargetGateBind.IsM365OnlyRouting(routing)).IsFalse();
+        await Assert.That(M365TargetGateBind.IsM365OnlyRouting(routing.DefaultAccount, routing.Hostnames.Values)).IsFalse();
         await Assert.That(M365TargetGateBind.ResolveHost("0.0.0.0", loopbackOnly: false)).IsEqualTo("0.0.0.0");
         await Assert.That(M365TargetGateBind.Warning("0.0.0.0", loopbackOnly: false)).IsNull();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
@@ -210,9 +220,9 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("127.0.0.1", null, null, null)
             {
                 Upstream = "m365",
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
-            (AccountMigrationStartFixture.StartRunResult result, List<M365HostSupport.CapturedRequest> captured) =
+            (AccountMigrationStartFixture.StartRunResult result, List<M365HostSupport.M365CapturedRequest> captured) =
                 await RunStartAsync(home, options, ct);
 
             await Assert.That(result.ExitCode).IsEqualTo(0).Because(result.Error);
@@ -282,7 +292,7 @@ public sealed class M365TargetStartTests
             {
                 Upstream = "m365",
                 MscAuthAccount = Second.HomeAccountId,
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
             (AccountMigrationStartFixture.StartRunResult result, _) = await RunStartAsync(home, options, ct);
 
@@ -314,7 +324,7 @@ public sealed class M365TargetStartTests
                 var options = new StartCommandOptions("127.0.0.1", null, null, null)
                 {
                     Upstream = "m365",
-                    M365Brokers = [broker],
+                    ConfigureServices = Brokers(broker),
                 };
                 (AccountMigrationStartFixture.StartRunResult result, _) = await RunStartAsync(home, options, ct);
 
@@ -340,7 +350,7 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("127.0.0.1", null, null, null)
             {
                 Upstream = "m365",
-                M365Brokers = [winrt, msal],
+                ConfigureServices = Brokers(winrt, msal),
             };
             (AccountMigrationStartFixture.StartRunResult result, _) = await RunStartAsync(home, options, ct);
 
@@ -366,7 +376,7 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("127.0.0.1", null, null, null)
             {
                 Upstream = "m365",
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
             (AccountMigrationStartFixture.StartRunResult result, _) = await RunStartAsync(home, options, ct);
 
@@ -419,7 +429,7 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("127.0.0.1", null, null, null)
             {
                 Upstream = "m365",
-                M365Brokers = [winrt, msal],
+                ConfigureServices = Brokers(winrt, msal),
             };
             int status = 0;
             string body = string.Empty;
@@ -553,7 +563,7 @@ public sealed class M365TargetStartTests
     public async Task ExplicitRoutingStartServesM365WithFakeBroker(CancellationToken ct)
     {
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         await using TestApp app = await HostFixture.StartAsync(
             routed: M365HostSupport.Route(),
             m365Brokers: [broker],
@@ -584,7 +594,7 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("127.0.0.1", null, null, null)
             {
                 Upstream = "m365",
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
             int m365Status = 0;
             int unknownStatus = 0;
@@ -622,7 +632,7 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("127.0.0.1", null, null, null)
             {
                 Upstream = "m365",
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
             int status = 0;
             (AccountMigrationStartFixture.StartRunResult result, _) = await RunStartAsync(
@@ -659,7 +669,7 @@ public sealed class M365TargetStartTests
             {
                 Upstream = "m365",
                 GheDomain = "not a domain",
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
             (AccountMigrationStartFixture.StartRunResult result, _) = await RunStartAsync(home, options, ct);
 
@@ -685,15 +695,15 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("127.0.0.1", null, ignored, null)
             {
                 Upstream = "m365",
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
-            (AccountMigrationStartFixture.StartRunResult result, List<M365HostSupport.CapturedRequest> captured) =
+            (AccountMigrationStartFixture.StartRunResult result, List<M365HostSupport.M365CapturedRequest> captured) =
                 await RunStartAsync(home, options, ct);
 
             await Assert.That(result.ExitCode).IsEqualTo(0).Because(result.Error);
             await Assert.That(result.BoundUrl).IsNotNull();
             await Assert.That(captured.Any(request => request.Path.StartsWith("/copilot_internal/", StringComparison.Ordinal))).IsFalse();
-            M365HostSupport.CapturedRequest catalog = captured.Single(request => request.Path == "/api/v1/llmapi/models");
+            M365HostSupport.M365CapturedRequest catalog = captured.Single(request => request.Path == "/api/v1/llmapi/models");
             await Assert.That(catalog.Headers.GetValueOrDefault("Authorization")).IsEqualTo("Bearer " + FakeToken);
             await Assert.That(catalog.Headers.Values.Any(value => value.Contains(ignored, StringComparison.Ordinal))).IsFalse();
         }
@@ -713,9 +723,9 @@ public sealed class M365TargetStartTests
             var options = new StartCommandOptions("127.0.0.1", null, null, null)
             {
                 Upstream = "m365",
-                M365Brokers = [broker],
+                ConfigureServices = Brokers(broker),
             };
-            (AccountMigrationStartFixture.StartRunResult result, List<M365HostSupport.CapturedRequest> captured) =
+            (AccountMigrationStartFixture.StartRunResult result, List<M365HostSupport.M365CapturedRequest> captured) =
                 await RunStartAsync(home, options, ct);
 
             await Assert.That(result.ExitCode).IsEqualTo(0).Because(result.Error);

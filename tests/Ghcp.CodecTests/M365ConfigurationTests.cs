@@ -54,16 +54,16 @@ public sealed class M365ConfigurationTests
         await Assert.That(file.GheDomain).IsEqualTo("x.ghe.com");
     }
 
-    [Test]
-    public async Task AuthBackendsDefaults()
+    [Test, Timeout(10_000)]
+    public async Task AuthBackendsDefaults(CancellationToken ct)
     {
         GhcpConfigFile file = await ReadAsync("""{"m365":{"account":"work"}}""");
 
         await Assert.That(string.Join(",", file.M365!.AuthBackends!)).IsEqualTo("winrt,msal");
     }
 
-    [Test]
-    public async Task KeepConfiguredOrder()
+    [Test, Timeout(10_000)]
+    public async Task KeepConfiguredOrder(CancellationToken ct)
     {
         GhcpConfigFile file = await ReadAsync("""{"m365":{"authBackends":["msal","winrt"]}}""");
 
@@ -71,8 +71,8 @@ public sealed class M365ConfigurationTests
         await Assert.That(file.M365.Extensions.Count).IsEqualTo(0);
     }
 
-    [Test]
-    public async Task RejectUnknownBackend()
+    [Test, Timeout(10_000)]
+    public async Task RejectUnknownBackend(CancellationToken ct)
     {
         foreach (string bad in new[] { "\"bogus\"", "\"WinRT\"", "\" winrt\"", "\"winrt \"" })
         {
@@ -83,8 +83,8 @@ public sealed class M365ConfigurationTests
         }
     }
 
-    [Test]
-    public async Task RejectDuplicateBackend()
+    [Test, Timeout(10_000)]
+    public async Task RejectDuplicateBackend(CancellationToken ct)
     {
         GhcpConfigurationException? error = await ErrorAsync("""{"m365":{"authBackends":["winrt","winrt"]}}""");
 
@@ -93,8 +93,8 @@ public sealed class M365ConfigurationTests
             "config.json m365 is invalid: m365.authBackends contains duplicate backend 'winrt'.");
     }
 
-    [Test]
-    public async Task RejectEmptyList()
+    [Test, Timeout(10_000)]
+    public async Task RejectEmptyList(CancellationToken ct)
     {
         GhcpConfigurationException? error = await ErrorAsync("""{"m365":{"authBackends":[]}}""");
 
@@ -102,8 +102,8 @@ public sealed class M365ConfigurationTests
         await Assert.That(error!.Message).IsEqualTo("config.json m365 is invalid: m365.authBackends must not be empty");
     }
 
-    [Test]
-    public async Task RejectNonArrayOrNonString()
+    [Test, Timeout(10_000)]
+    public async Task RejectNonArrayOrNonString(CancellationToken ct)
     {
         GhcpConfigurationException? nonArray = await ErrorAsync("""{"m365":{"authBackends":"winrt"}}""");
         await Assert.That(nonArray).IsNotNull();
@@ -116,8 +116,8 @@ public sealed class M365ConfigurationTests
             "config.json m365 is invalid: m365.authBackends entries must be strings");
     }
 
-    [Test]
-    public async Task OptionsBindAccountUpnAndFlagPrecedence()
+    [Test, Timeout(10_000)]
+    public async Task OptionsBindAccountUpnAndFlagPrecedence(CancellationToken ct)
     {
         GhcpConfigFile file = await ReadAsync(
             """{"m365":{"account":"config-account","upn":"config-upn@example.test","authBackends":["msal","winrt"]}}""");
@@ -140,15 +140,15 @@ public sealed class M365ConfigurationTests
         await Assert.That(upnOnly.UsernameOnly).IsTrue();
     }
 
-    [Test]
-    public async Task DefaultEndpointIsLoki()
+    [Test, Timeout(10_000)]
+    public async Task DefaultEndpointIsLoki(CancellationToken ct)
     {
         await Assert.That(M365TargetEndpoints.Default.AbsoluteUri).IsEqualTo("https://loki.delve.office.com/api/v1/llmapi");
         await Assert.That(M365TargetConfiguration.EndpointFor(null)).IsEqualTo(M365TargetEndpoints.Default);
     }
 
-    [Test]
-    public async Task BuiltInsAreTheThreeMicrosoftGateways()
+    [Test, Timeout(10_000)]
+    public async Task BuiltInsAreTheThreeMicrosoftGateways(CancellationToken ct)
     {
         await Assert.That(string.Join(",", M365TargetEndpoints.BuiltIns.Select(endpoint => endpoint.AbsoluteUri))).IsEqualTo(
             "https://loki.delve.office.com/api/v1/llmapi,"
@@ -156,8 +156,8 @@ public sealed class M365ConfigurationTests
             + "https://msit.loki.delve.office.com/api/v1/llmapi");
     }
 
-    [Test]
-    public async Task ServedEndpointListDeduplicatesBuiltInsSavedAndSelected()
+    [Test, Timeout(10_000)]
+    public async Task ServedEndpointListDeduplicatesBuiltInsSavedAndSelected(CancellationToken ct)
     {
         GhcpConfigFile file = await ReadAsync(
             """

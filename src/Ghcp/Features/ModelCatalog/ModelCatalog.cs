@@ -153,7 +153,7 @@ public sealed class ModelCatalog
             timeout,
             cancellationToken,
             effects,
-            configureRecovery);
+            configureRecovery is null ? null : new ModelCatalogRecovery(configureRecovery));
         return BuildIndex(result.Models);
     }
 

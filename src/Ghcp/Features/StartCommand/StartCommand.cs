@@ -366,7 +366,9 @@ public static partial class StartCommand
 
         using UpstreamTrustAnchors? trustAnchors = loadedAnchors;
         bool m365Only = m365OnlyRequested
-            || M365TargetGateBind.IsM365OnlyRouting(options.File.AccountRouting);
+            || M365TargetGateBind.IsM365OnlyRouting(
+                options.File.AccountRouting?.DefaultAccount,
+                options.File.AccountRouting?.Hostnames.Values);
         string bindHost = M365TargetGateBind.ResolveHost(options.Host.Value, m365Only);
         if (M365TargetGateBind.Warning(requested.Host, m365Only) is { } bindWarning)
         {
@@ -526,7 +528,6 @@ public static partial class StartCommand
             // CLI's own Console.Error would swallow a broken pipe and leave an unanswerable prompt.
             ApprovalConsoleError = approvalError,
             ConfigureSocketsHandler = requested.ConfigureSocketsHandler,
-            M365Brokers = requested.M365Brokers,
             PrimaryHandlerFactory = requested.PrimaryHandlerFactory,
         };
 
@@ -536,7 +537,9 @@ public static partial class StartCommand
             await using WebApplication app = await GhcpApplication.CreateAsync(
                 resolved,
                 routedInput,
-                configureBuilder: null,
+                configureBuilder: requested.ConfigureServices is null
+                    ? null
+                    : builder => requested.ConfigureServices(builder.Services),
                 cancellationToken,
                 legacyGitHubLogin: origin?.Login);
             if (legacyResolved?.Migration is { } initialMigration && legacyResolved.ConfigStore is { } legacyConfigStore)

@@ -1,5 +1,4 @@
 using Ghcp.Features.UpstreamDispatch;
-using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Features.ModelCatalog;
@@ -13,5 +12,5 @@ public interface IModelCatalogSource
         UpstreamTimeoutPolicy? timeout,
         CancellationToken cancellationToken,
         List<string>? effects = null,
-        Action<UpstreamRecoveryRecord>? configureRecovery = null);
+        ModelCatalogRecovery? configureRecovery = null);
 }

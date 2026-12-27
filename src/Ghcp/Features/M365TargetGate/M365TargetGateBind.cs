@@ -1,5 +1,5 @@
 using Ghcp.Features.AccountRouting;
-using Ghcp.Features.GhcpConfiguration;
+// Bind policy takes primitive routing fields so this slice does not depend on GhcpConfiguration.
 using Ghcp.Kernel.LoopbackPeer;
 
 namespace Ghcp.Features.M365TargetGate;
@@ -27,10 +27,10 @@ public static class M365TargetGateBind
         return true;
     }
 
-    public static bool IsM365OnlyRouting(AccountRoutingConfig? routing) =>
-        routing is not null
-        && string.Equals(routing.DefaultAccount, AccountRoutingCompiler.ReservedM365Target, StringComparison.Ordinal)
-        && routing.Hostnames.Values.All(name =>
+    public static bool IsM365OnlyRouting(string? defaultAccount, IEnumerable<string>? hostnames) =>
+        string.Equals(defaultAccount, AccountRoutingCompiler.ReservedM365Target, StringComparison.Ordinal)
+        && hostnames is not null
+        && hostnames.All(name =>
             string.Equals(name, AccountRoutingCompiler.ReservedM365Target, StringComparison.Ordinal));
 
     public static string ResolveHost(string? configuredHost, bool loopbackOnly)

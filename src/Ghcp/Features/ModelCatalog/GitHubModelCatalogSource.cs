@@ -1,7 +1,6 @@
 using System.Net.Sockets;
 using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
-using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Kernel.JsonText;
 using Ghcp.Kernel.UpstreamCredentials;
 
@@ -16,10 +15,10 @@ internal sealed class GitHubModelCatalogSource : IModelCatalogSource
         UpstreamTimeoutPolicy? timeout,
         CancellationToken cancellationToken,
         List<string>? effects = null,
-        Action<UpstreamRecoveryRecord>? configureRecovery = null)
+        ModelCatalogRecovery? configureRecovery = null)
     {
-        UpstreamRecoveryRecord recovery = dispatcher.CreateRecovery(null, effects);
-        configureRecovery?.Invoke(recovery);
+        var recovery = dispatcher.CreateRecovery(null, effects);
+        configureRecovery?.Apply(recovery);
         await using UpstreamExchange exchange = await dispatcher.SendAsync(
             new UpstreamAttempt(
                 bearerSource,

@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Ghcp.HostTests;
 
@@ -109,8 +110,7 @@ public static class HostFixture
         TextWriter? consoleError = null,
         IReadOnlyList<ModelRewrite>? modelRewrites = null,
         string? smallModel = null,
-        bool compactUseSmallModel = false,
-        IReadOnlyList<IM365TokenBroker>? m365Brokers = null) =>
+        bool compactUseSmallModel = false) =>
         new()
         {
             Host = "127.0.0.1",
@@ -142,7 +142,6 @@ public static class HostFixture
             ModelRewrites = modelRewrites ?? Array.Empty<ModelRewrite>(),
             SmallModel = smallModel,
             CompactUseSmallModel = compactUseSmallModel,
-            M365Brokers = m365Brokers,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -258,12 +257,20 @@ public static class HostFixture
                 upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
                 upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds,
                 responsesChatCompletionsFallback, crossWireReach, verbose, consoleOut, consoleError,
-                modelRewrites, smallModel, compactUseSmallModel, m365Brokers);
+                modelRewrites, smallModel, compactUseSmallModel);
             Action<WebApplicationBuilder> builderAction = builder =>
                 {
                     builder.WebHost.UseTestServer();
                     builder.Services.AddSingleton<IStartupFilter, TestServerRawTargetStartupFilter>();
                     builder.Services.AddSingleton<IStartupFilter>(new RemoteIpStartupFilter(peer));
+                    if (m365Brokers is not null)
+                    {
+                        builder.Services.RemoveAll<IM365TokenBroker>();
+                        foreach (IM365TokenBroker broker in m365Brokers)
+                        {
+                            builder.Services.AddSingleton(broker);
+                        }
+                    }
                     configureBuilder?.Invoke(builder);
                 };
             WebApplication ghcp = routed is null

@@ -1,6 +1,5 @@
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.UpstreamAdmission;
-using Ghcp.Platform;
 using Microsoft.Extensions.Logging;
 
 namespace Ghcp.Features.AccountRouting;
@@ -17,6 +16,6 @@ public sealed record RoutedHostingContext(
     string EditorVersion,
     bool ShowToken,
     TextWriter ConsoleOut,
+    IServiceProvider Services,
     IUpstreamAdmissionObserver? AdmissionObserver,
-    ManualApprovalGate? ApprovalGate,
-    IReadOnlyList<IM365TokenBroker>? M365Backends = null);
+    ManualApprovalGate? ApprovalGate = null);

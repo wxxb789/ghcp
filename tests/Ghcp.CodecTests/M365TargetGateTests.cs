@@ -311,8 +311,8 @@ public sealed class M365TargetGateTests
                 ["a.localhost"] = "a",
                 ["m365.localhost"] = AccountRoutingCompiler.ReservedM365Target,
             });
-        await Assert.That(M365TargetGateBind.IsM365OnlyRouting(m365Only)).IsTrue();
-        await Assert.That(M365TargetGateBind.IsM365OnlyRouting(mixed)).IsFalse();
+        await Assert.That(M365TargetGateBind.IsM365OnlyRouting(m365Only.DefaultAccount, m365Only.Hostnames.Values)).IsTrue();
+        await Assert.That(M365TargetGateBind.IsM365OnlyRouting(mixed.DefaultAccount, mixed.Hostnames.Values)).IsFalse();
         CompiledAccountRouting compiledMixed = AccountRoutingCompiler.Compile(mixed, ["a"]);
         await Assert.That(M365TargetGateBind.IsM365OnlyRouting(compiledMixed)).IsFalse();
         await Assert.That(M365TargetGateBind.IsM365OnlyRouting((CompiledAccountRouting?)null)).IsFalse();

@@ -2,7 +2,6 @@ using System.Net;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.Wire;
-using Ghcp.Platform;
 
 namespace Ghcp.Features.GhcpConfiguration;
 
@@ -57,9 +56,6 @@ public sealed class GhcpRuntimeOptions
     public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }
 
     public Action<SocketsHttpHandler>? ConfigureSocketsHandler { get; init; }
-
-    /// <summary>Injected M365 token brokers (tests); null resolves the platform registrations.</summary>
-    public IReadOnlyList<IM365TokenBroker>? M365Brokers { get; init; }
 
     public TimeProvider? TimeProvider { get; init; }
 

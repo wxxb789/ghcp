@@ -1,5 +1,5 @@
 using System.Net.Http;
-using Ghcp.Platform;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Ghcp.Features.StartCommand;
 
@@ -41,7 +41,7 @@ public sealed record StartCommandOptions(
 
     public string? MscAuthAccount { get; init; }
 
-    public IReadOnlyList<IM365TokenBroker>? M365Brokers { get; init; }
+    public Action<IServiceCollection>? ConfigureServices { get; init; }
 
     public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }
 

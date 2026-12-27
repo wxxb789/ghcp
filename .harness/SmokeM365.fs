@@ -6,6 +6,7 @@ module SmokeM365 =
     open System.IO
     open System.Net.Http
     open System.Text
+    open System.Text.Json
     open SmokeSupport
 
     let private configCases =
@@ -14,6 +15,28 @@ module SmokeM365 =
           "empty", """{"m365":{"authBackends":[]}}""", "m365.authBackends must not be empty"
           "non-array", """{"m365":{"authBackends":"winrt"}}""", "expected an array for m365.authBackends"
           "non-string", """{"m365":{"authBackends":["winrt",42]}}""", "m365.authBackends entries must be strings" ]
+
+    let private errorEnvelope (body: byte[]) : string option * string option =
+        try
+            use document = JsonDocument.Parse body
+            let root = document.RootElement
+
+            let topType =
+                match root.TryGetProperty "type" with
+                | true, value when value.ValueKind = JsonValueKind.String -> Some(value.GetString())
+                | _ -> None
+
+            let message =
+                match root.TryGetProperty "error" with
+                | true, error when error.ValueKind = JsonValueKind.Object ->
+                    match error.TryGetProperty "message" with
+                    | true, value when value.ValueKind = JsonValueKind.String -> Some(value.GetString())
+                    | _ -> None
+                | _ -> None
+
+            topType, message
+        with :? JsonException ->
+            None, None
 
     let private configValidation (root: string) (ghcpExecutable: string) (results: ResizeArray<SmokeCase>) =
         let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-0019b-config-")
@@ -33,11 +56,12 @@ module SmokeM365 =
                             @ editorOffEnv
                             @ clearedProxyEnv
                         let run =
-                            Proc.runCapture root env (Some timeout) ghcpExecutable
+                            Proc.runCapture root env (Some timeout) (Proc.publishedExecutable root ghcpExecutable)
                                 [ "start"; "--port"; string (Proc.findFreePort ()); "--upstream"; "m365" ]
-                        let expected = "config.json m365 is invalid: " + message
+                        let expectedLine = "ghcp: config.json m365 is invalid: " + message
                         require
-                            (run.ExitCode = 1 && run.Stderr.Contains(expected, StringComparison.Ordinal))
+                            (run.ExitCode = 1
+                             && (Output.nonEmptyLines run.Stderr |> Array.exists (fun line -> line = expectedLine)))
                             (sprintf "%s: exit %d, stderr %s" name run.ExitCode (truncate (Encoding.UTF8.GetBytes run.Stderr)))
                         sprintf "%s exit 1" name)
                 String.concat "; " outcomes)
@@ -48,7 +72,7 @@ module SmokeM365 =
                 ()
 
     let private routingGate (root: string) (rid: string) (ghcpExecutable: string) (results: ResizeArray<SmokeCase>) =
-        if rid.StartsWith("win-", StringComparison.Ordinal) then
+        if rid = "win-x64" || rid = "win-arm64" then
             ()
         else
             let scratch = Directory.CreateTempSubdirectory("ghcp-smoke-0019b-gate-")
@@ -62,10 +86,14 @@ module SmokeM365 =
                             [ "--upstream"; "m365"; "--host"; "0.0.0.0" ]
                     withChild child (fun _ ->
                         let log = if File.Exists child.LogPath then File.ReadAllText child.LogPath else ""
+                        let logLines = Output.nonEmptyLines log
                         let warning =
                             "Ignoring --host \"0.0.0.0\": an M365-only target listens on 127.0.0.1 because its credential is bound to this machine."
-                        require (log.Contains(warning, StringComparison.Ordinal)) (sprintf "missing bind warning: %s" (truncate (Encoding.UTF8.GetBytes log)))
-                        require (not (log.Contains("exposes the proxy to the network", StringComparison.Ordinal)))
+                        let exposure =
+                            "ghcp: warning: binding 0.0.0.0 exposes the proxy to the network; every client that can reach it can spend the Copilot quota of the signed-in account."
+                        require (logLines |> Array.exists (fun line -> line = "ghcp: warning: " + warning))
+                            (sprintf "missing bind warning: %s" (truncate (Encoding.UTF8.GetBytes log)))
+                        require (not (logLines |> Array.exists (fun line -> line = exposure)))
                             (sprintf "non-loopback bind warning leaked: %s" (truncate (Encoding.UTF8.GetBytes log)))
 
                         use client = createClient ()
@@ -76,37 +104,29 @@ module SmokeM365 =
                         let healthStatus = int healthResponse.StatusCode
                         require (healthStatus = 200) (sprintf "GET /health returned %d" healthStatus)
 
+                        let unavailable =
+                            "The Microsoft 365 target is unavailable: M365 requires the Windows token broker"
                         let messagesBody =
                             """{"model":"claude-opus-5.5","max_tokens":8,"messages":[{"role":"user","content":"hi"}]}"""
                         let messages = post client (url + "/v1/messages") (Encoding.UTF8.GetBytes messagesBody)
-                        let messagesText = Encoding.UTF8.GetString messages.Body
-                        require
-                            (messages.Status = 503
-                             && messagesText.Contains("M365 requires the Windows token broker", StringComparison.Ordinal)
-                             && messagesText.StartsWith("{\"type\":\"error\"", StringComparison.Ordinal))
+                        require (messages.Status = 503 && errorEnvelope messages.Body = (Some "error", Some unavailable))
                             (sprintf "POST /v1/messages: %d %s" messages.Status (truncate messages.Body))
 
                         let responses = post client (url + "/responses") (Encoding.UTF8.GetBytes """{"model":"claude-opus-5.5","input":"hi","store":false}""")
-                        let responsesText = Encoding.UTF8.GetString responses.Body
-                        require
-                            (responses.Status = 503
-                             && responsesText.StartsWith("{\"error\"", StringComparison.Ordinal)
-                             && responsesText.Contains("The Microsoft 365 target is unavailable:", StringComparison.Ordinal))
+                        require (responses.Status = 503 && errorEnvelope responses.Body = (None, Some unavailable))
                             (sprintf "POST /responses: %d %s" responses.Status (truncate responses.Body))
 
                         let refusalMessage =
                             "The Microsoft 365 target serves the Anthropic Messages endpoint and Responses creation only; use /v1/messages or /v1/responses."
                         let resource = post client (url + "/responses/resp_1") (Encoding.UTF8.GetBytes "{}")
-                        let resourceText = Encoding.UTF8.GetString resource.Body
-                        require (resource.Status = 400 && resourceText.Contains(refusalMessage, StringComparison.Ordinal))
+                        require (resource.Status = 400 && errorEnvelope resource.Body = (None, Some refusalMessage))
                             (sprintf "POST /responses/resp_1: %d %s" resource.Status (truncate resource.Body))
 
                         for path in [ "/token"; "/usage" ] do
                             let response = client.GetAsync(url + path).GetAwaiter().GetResult()
                             use response = response
                             let body = response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult()
-                            let text = Encoding.UTF8.GetString body
-                            require (int response.StatusCode = 400 && text.Contains(refusalMessage, StringComparison.Ordinal))
+                            require (int response.StatusCode = 400 && errorEnvelope body = (None, Some refusalMessage))
                                 (sprintf "GET %s: %d %s" path (int response.StatusCode) (truncate body))
 
                         "loopback bind warning; health 200; messages 503 Anthropic; responses 503 OpenAI; resource/token/usage 400"))

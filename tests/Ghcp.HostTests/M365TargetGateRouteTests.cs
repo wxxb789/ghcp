@@ -204,7 +204,7 @@ public sealed class M365TargetGateRouteTests
                 return ValueTask.FromResult(Token(TimeProvider.System.GetUtcNow().AddHours(1)));
             },
         };
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
         await Assert.That(broker.SilentCalls).IsEqualTo(1);
@@ -219,7 +219,7 @@ public sealed class M365TargetGateRouteTests
     [Test, Timeout(10_000)]
     public async Task UnavailableTargetStillUnavailableReturns503(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System)
         {
             Acquire = (_, _) => ValueTask.FromResult(M365BrokerResults.Fail<M365BrokerToken>(M365FailureClass.Unavailable, "offline")),

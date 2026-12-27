@@ -2,7 +2,7 @@ using System.Net.Sockets;
 using System.Text.Json;
 using Ghcp.Features.ModelCatalog;
 using Ghcp.Features.UpstreamDispatch;
-using Ghcp.Features.UpstreamRecovery;
+// Recovery configuration crosses the ModelCatalog seam so this slice owns no UpstreamRecovery edge.
 using Ghcp.Kernel.UpstreamCredentials;
 
 namespace Ghcp.Features.M365Target;
@@ -49,11 +49,11 @@ public sealed class M365Catalog : IModelCatalogSource
         UpstreamTimeoutPolicy? timeout,
         CancellationToken cancellationToken,
         List<string>? effects = null,
-        Action<UpstreamRecoveryRecord>? configureRecovery = null)
+        ModelCatalogRecovery? configureRecovery = null)
     {
         using UpstreamTimeoutPolicy catalogTimeout = dispatcher.CreateTimeout(CatalogTimeout, cancellationToken);
-        UpstreamRecoveryRecord recovery = dispatcher.CreateRecovery(null, effects);
-        configureRecovery?.Invoke(recovery);
+        var recovery = dispatcher.CreateRecovery(null, effects);
+        configureRecovery?.Apply(recovery);
         UpstreamExchange exchange;
         try
         {

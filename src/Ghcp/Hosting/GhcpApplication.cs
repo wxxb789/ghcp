@@ -270,13 +270,13 @@ public static class GhcpApplication
             options.EditorVersion,
             ShowToken: routed is null && options.ShowToken,
             consoleOut,
+            app.Services,
             app.Services.GetService<IUpstreamAdmissionObserver>(),
             options.Manual
                 ? new ManualApprovalGate(
                     app.Services.GetRequiredService<IApprovalConsole>(),
                     app.Services.GetRequiredService<ILogger<ManualApprovalGate>>())
-                : null,
-            options.M365Brokers ?? app.Services.GetServices<IM365TokenBroker>().ToArray());
+                : null);
         var startup = new RoutedAccountStartup(hostingContext, hostingFactories);
         AccountRuntimeAccessor runtimeAccessor = app.Services.GetRequiredService<AccountRuntimeAccessor>();
         AccountRuntimeTable runtimeTable = app.Services.GetRequiredService<AccountRuntimeTable>();

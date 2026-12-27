@@ -245,11 +245,7 @@ public sealed class RoutedAccountStartup
             ?? new RoutedM365Settings(M365BrokerOptions.Default, M365TargetEndpoints.Default);
         UpstreamAdmissionQueue queue = CreateQueue(target, options);
         UpstreamDispatcher dispatcher = CreateDispatcher(queue);
-        var credential = new Credential(
-            _context.M365Backends ?? [],
-            settings.Options,
-            _context.TimeProvider,
-            logger: _context.LoggerFactory.CreateLogger<Credential>());
+        Credential credential = Credential.Create(_context.Services, settings.Options);
         var m365Target = new Target(credential, settings.Endpoint, dispatcher);
         RequestRateLimiter? limiter = CreateRateLimiter(target, options);
         return new AccountRuntime

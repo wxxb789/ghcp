@@ -95,7 +95,7 @@ public sealed class M365CatalogTests
     [Test, Timeout(10_000)]
     public async Task FetchUsesSelectedEndpointAndBearerProfile(CancellationToken ct)
     {
-        var handler = new RecordingHandler(_ => Json(ModelsJson()));
+        var handler = new M365CatalogRecordingHandler(_ => Json(ModelsJson()));
         var catalog = new M365Catalog();
         string endpoint = "https://df.loki.delve.office.com/api/v1/llmapi";
 
@@ -118,7 +118,7 @@ public sealed class M365CatalogTests
     {
         JsonElement live = M365TestSupport.Oracle.RootElement.GetProperty("catalogCases")[0];
         string payload = live.GetProperty("input").GetRawText();
-        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        var handler = new M365CatalogRecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent(payload, Encoding.UTF8, "application/json"),
         });
@@ -160,7 +160,7 @@ public sealed class M365CatalogTests
     [Test, Timeout(10_000)]
     public async Task FetchDoesNotUseGitHubModelsPath(CancellationToken ct)
     {
-        var handler = new RecordingHandler(_ => Json(ModelsJson()));
+        var handler = new M365CatalogRecordingHandler(_ => Json(ModelsJson()));
         var catalog = new M365Catalog();
 
         await catalog.LoadAsync(
@@ -268,7 +268,7 @@ public sealed class M365CatalogTests
     [Test, Timeout(10_000)]
     public async Task InvalidJsonThrowsModelCatalogException(CancellationToken ct)
     {
-        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        var handler = new M365CatalogRecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent("not json", Encoding.UTF8, "application/json"),
         });
@@ -283,7 +283,7 @@ public sealed class M365CatalogTests
     [Test, Timeout(10_000)]
     public async Task GatewayErrorThrowsUpstreamFailure(CancellationToken ct)
     {
-        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
+        var handler = new M365CatalogRecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
             Content = new StringContent("""{"error":{"message":"missing","type":"upstream_error"}}""", Encoding.UTF8, "application/json"),
         });
@@ -300,7 +300,7 @@ public sealed class M365CatalogTests
     {
         foreach (HttpStatusCode status in new[] { HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden })
         {
-            var handler = new RecordingHandler(_ => new HttpResponseMessage(status)
+            var handler = new M365CatalogRecordingHandler(_ => new HttpResponseMessage(status)
             {
                 Content = new StringContent("""{"error":{"message":"denied","type":"upstream_error"}}""", Encoding.UTF8, "application/json"),
             });
@@ -322,7 +322,7 @@ public sealed class M365CatalogTests
     private static string ModelsJson() =>
         """{"data":[{"id":"claude-opus-5.5","name":"Claude Opus 5.5","publisher":"Anthropic","supported_endpoints":["/v1/messages"]}]}""";
 
-    private sealed class RecordingHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    private sealed class M365CatalogRecordingHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {
         internal List<(Uri Uri, string Method, Dictionary<string, string> Headers)> Requests { get; } = [];
 

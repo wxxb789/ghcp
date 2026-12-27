@@ -117,14 +117,14 @@ internal static class M365HostSupport
             timeProvider: timeProvider,
             upstreamQueueMaxRetries: 0);
 
-    internal sealed record CapturedRequest(
+    internal sealed record M365CapturedRequest(
         string Method,
         string Host,
         string Path,
         Dictionary<string, string> Headers);
 
     internal static Func<HttpMessageHandler, HttpMessageHandler> Capture(
-        List<CapturedRequest> captured,
+        List<M365CapturedRequest> captured,
         Func<HttpRequestMessage, HttpResponseMessage?>? intercept = null)
     {
         return inner => new DelegateHttpHandler(async (outgoing, token) =>
@@ -152,7 +152,7 @@ internal static class M365HostSupport
 
             lock (captured)
             {
-                captured.Add(new CapturedRequest(
+                captured.Add(new M365CapturedRequest(
                     outgoing.Method.Method,
                     outgoing.RequestUri?.Host ?? string.Empty,
                     outgoing.RequestUri?.AbsolutePath ?? string.Empty,

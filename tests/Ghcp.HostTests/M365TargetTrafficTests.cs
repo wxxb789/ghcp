@@ -35,7 +35,7 @@ public sealed class M365TargetTrafficTests
     private static HttpResponseMessage Json(HttpStatusCode status, string body) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
-    private static async Task AssertGatewayHeadersAsync(M365HostSupport.CapturedRequest request)
+    private static async Task AssertGatewayHeadersAsync(M365HostSupport.M365CapturedRequest request)
     {
         Dictionary<string, string> headers = request.Headers;
         await Assert.That(headers.GetValueOrDefault("Authorization")).IsEqualTo("Bearer " + FakeToken);
@@ -67,14 +67,14 @@ public sealed class M365TargetTrafficTests
         }
     }
 
-    private static M365HostSupport.CapturedRequest Upstream(
-        List<M365HostSupport.CapturedRequest> captured, string path) =>
+    private static M365HostSupport.M365CapturedRequest Upstream(
+        List<M365HostSupport.M365CapturedRequest> captured, string path) =>
         captured.Last(request => request.Path == path);
 
     [Test, Timeout(10_000)]
     public async Task MessagesNativeSendsToSelectedEndpointWithM365Headers(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -84,7 +84,7 @@ public sealed class M365TargetTrafficTests
         string body = await response.Content.ReadAsStringAsync(ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200).Because(body);
-        M365HostSupport.CapturedRequest messages = Upstream(captured, "/api/v1/llmapi/v1/messages");
+        M365HostSupport.M365CapturedRequest messages = Upstream(captured, "/api/v1/llmapi/v1/messages");
         await Assert.That(messages.Host).IsEqualTo("loki.delve.office.com");
         await AssertGatewayHeadersAsync(messages);
     }
@@ -92,7 +92,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task MessagesStreamPassesAnthropicSse(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -133,7 +133,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task ResponsesClientGptSendsToSelectedEndpointWithM365Headers(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -143,7 +143,7 @@ public sealed class M365TargetTrafficTests
         string body = await response.Content.ReadAsStringAsync(ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200).Because(body);
-        M365HostSupport.CapturedRequest sent = Upstream(captured, "/api/v1/llmapi/responses");
+        M365HostSupport.M365CapturedRequest sent = Upstream(captured, "/api/v1/llmapi/responses");
         await Assert.That(sent.Host).IsEqualTo("loki.delve.office.com");
         await AssertGatewayHeadersAsync(sent);
     }
@@ -151,7 +151,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task ResponsesStreamPassesOpenAiSse(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -172,7 +172,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task MessagesClientOnGptTranslatesToResponses(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -192,7 +192,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task MessagesClientOnGptStreamTranslates(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -214,7 +214,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task M365Upstream401IsReturnedWithoutReacquireOrReplay(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker],
@@ -238,7 +238,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task M365Upstream403ModelNotAllowedReturnedUnchanged(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         const string refused = """{"error":{"message":"model not allowed","type":"forbidden"}}""";
         await using TestApp app = await M365HostSupport.StartM365Async(
@@ -262,7 +262,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task M365Upstream400InvalidBodyReturnedUnchanged(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         const string invalid = """{"error":{"message":"invalid body","type":"invalid_request_error"}}""";
         await using TestApp app = await M365HostSupport.StartM365Async(
@@ -285,7 +285,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task M365NoChatCompletionsCallForAnyCatalogModel(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -321,7 +321,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task M365CatalogFetchesSelectedEndpointModelsWithM365Headers(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker],
@@ -329,7 +329,7 @@ public sealed class M365TargetTrafficTests
             wrapPrimary: M365HostSupport.Capture(captured),
             endpoint: new Uri(M365HostSupport.SecondEndpoint));
 
-        M365HostSupport.CapturedRequest catalog = Upstream(captured, "/api/v1/llmapi/models");
+        M365HostSupport.M365CapturedRequest catalog = Upstream(captured, "/api/v1/llmapi/models");
         await Assert.That(catalog.Host).IsEqualTo("df.loki.delve.office.com");
         await Assert.That(catalog.Headers.GetValueOrDefault("Authorization")).IsEqualTo("Bearer " + FakeToken);
         await Assert.That(catalog.Headers.GetValueOrDefault("X-Llm-Api-Version")).IsEqualTo("2026-10-16");
@@ -342,7 +342,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task M365CatalogRefreshUsesSameEndpoint(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         int attempts = 0;
         await using TestApp app = await M365HostSupport.StartM365Async(
@@ -362,7 +362,7 @@ public sealed class M365TargetTrafficTests
         string body = await response.Content.ReadAsStringAsync(ct);
 
         await Assert.That((int)response.StatusCode).IsEqualTo(200).Because(body);
-        M365HostSupport.CapturedRequest[] catalogs =
+        M365HostSupport.M365CapturedRequest[] catalogs =
             [.. captured.Where(request => request.Path == "/api/v1/llmapi/models")];
         await Assert.That(catalogs.Length).IsEqualTo(2);
         await Assert.That(catalogs.All(request => request.Host == "df.loki.delve.office.com")).IsTrue();
@@ -372,7 +372,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task MessagesHeaderSetMatchesGatewayContract(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -388,7 +388,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task ResponsesHeaderSetMatchesGatewayContract(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -404,7 +404,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task AnthropicBetaOnlyOverlayOnMessages(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -431,7 +431,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task CopilotIdentityHeadersAbsentOnAllM365Requests(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -448,7 +448,7 @@ public sealed class M365TargetTrafficTests
         }
 
         await Assert.That(captured.Count).IsGreaterThanOrEqualTo(3);
-        foreach (M365HostSupport.CapturedRequest request in captured)
+        foreach (M365HostSupport.M365CapturedRequest request in captured)
         {
             foreach (string excluded in ExcludedCopilotHeaders)
             {
@@ -462,7 +462,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task UuidConversationAndClientCallIdsAreFreshPerRequest(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
@@ -496,7 +496,7 @@ public sealed class M365TargetTrafficTests
     {
         foreach (bool reach in new[] { true, false })
         {
-            var captured = new List<M365HostSupport.CapturedRequest>();
+            var captured = new List<M365HostSupport.M365CapturedRequest>();
             var broker = new FakeM365Broker("winrt", TimeProvider.System);
             await using TestApp app = await M365HostSupport.StartM365Async(
                 [broker],
@@ -528,7 +528,7 @@ public sealed class M365TargetTrafficTests
     [Test, Timeout(10_000)]
     public async Task M365TargetDoesNotUseGithubCatalogOrQuota(CancellationToken ct)
     {
-        var captured = new List<M365HostSupport.CapturedRequest>();
+        var captured = new List<M365HostSupport.M365CapturedRequest>();
         var broker = new FakeM365Broker("winrt", TimeProvider.System);
         await using TestApp app = await M365HostSupport.StartM365Async(
             [broker], Catalog(), wrapPrimary: M365HostSupport.Capture(captured));
