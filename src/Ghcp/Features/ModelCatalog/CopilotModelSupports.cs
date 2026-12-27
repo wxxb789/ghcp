@@ -17,6 +17,9 @@ public sealed class CopilotModelSupports
     [JsonPropertyName("parallel_tool_calls")]
     public bool? ParallelToolCalls { get; set; }
 
+    [JsonPropertyName("dimensions")]
+    public bool? Dimensions { get; set; }
+
     [JsonPropertyName("streaming")]
     public bool? Streaming { get; set; }
 

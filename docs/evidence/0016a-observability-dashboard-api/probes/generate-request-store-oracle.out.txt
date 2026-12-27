@@ -1,0 +1,2 @@
+wrote tests/Ghcp.CodecTests/Fixtures/RequestActivity/store.oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/RequestActivity/manifest.json

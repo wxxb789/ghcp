@@ -1,0 +1,18 @@
+{
+  "tokens": [
+    "ghu_FAKE_0016a_alpha",
+    "ghu_FAKE_0016a_beta",
+    "mock-github-token",
+    "mock-copilot-token-0016a",
+    "gho_secret_0016a"
+  ],
+  "prompts": [
+    "SECRET_PROMPT_0016a",
+    "private-tool-argument-0016a",
+    "do-not-log-this-prompt",
+    "SECRET_RESPONSE_BODY_0016a"
+  ],
+  "queries": [
+    "secret_query_value=0016a"
+  ]
+}

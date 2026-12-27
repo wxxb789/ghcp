@@ -22,6 +22,12 @@ public sealed class AccountRuntime
 
     public bool IsDefault { get; init; }
 
+    public string AccountType { get; init; } = "individual";
+
+    public string? GitHubLogin { get; set; }
+
+    public DateTimeOffset? GitHubValidatedAt { get; set; }
+
     public required string GitHubToken { get; init; }
 
     public required Uri GitHubApiBaseUrl { get; init; }

@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "29c2c3213423ffc07cf66d2a2e22e6c0edcb18d3",
+  "command": "cd Q:/repos/ghcp-wt/g0016a && dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/RequestConsoleLogTests/*\" --output detailed --report-trx --report-trx-filename o16.red.trx --results-directory docs/evidence/0016a-observability-dashboard-api/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/RequestConsoleLog/RequestConsoleLogWriter.cs",
+    "line": 31,
+    "old": "        if (status < 400 && !_verbose)",
+    "new": "        if (status < 400)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/RequestConsoleLog/RequestConsoleLogWriter.cs",
+    "line": 31
+  }
+}

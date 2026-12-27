@@ -135,7 +135,6 @@ public sealed class UpstreamFailureException : Exception
             string name = header.Key;
             if (name.Equals("retry-after", StringComparison.OrdinalIgnoreCase)
                 || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
-                || name.Equals("x-request-id", StringComparison.OrdinalIgnoreCase)
                 || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase))
             {
                 diagnostics ??= new(StringComparer.OrdinalIgnoreCase);

@@ -409,8 +409,15 @@ public sealed class ChatParityTests
 
         await Assert.That(response.StatusCode).IsEqualTo(429);
         await Assert.That(Encoding.UTF8.GetString(response.Body)).IsEqualTo("""{"error":{"message":"upstream","type":"upstream_error"}}""");
+        await Assert.That(response.Header("x-request-id")).IsEqualTo(string.Empty);
+        await Assert.That(response.Header("x-request-id")).IsNotEqualTo("upstream-request");
         foreach ((string name, string value) in headers)
         {
+            if (name == "x-request-id")
+            {
+                continue;
+            }
+
             await Assert.That(response.Header(name)).IsEqualTo(value);
         }
     }

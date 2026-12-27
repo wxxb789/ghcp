@@ -31,6 +31,50 @@ public sealed class UpstreamRecoveryRecord
 
     public Guid RequestId => _requestId ??= Guid.NewGuid();
 
+    public Action<RecoveryEvent>? Observer { get; set; }
+
+    public string? AccountName { get; set; }
+
+    public string? CallerRequestId { get; set; }
+
+    internal void Emit(
+        string eventName,
+        int? status = null,
+        string? connectionClass = null,
+        string? scope = null,
+        long? queueWaitMs = null,
+        string? delaySource = null,
+        long? delayMs = null,
+        long? remainingBudgetMs = null,
+        string? decision = null,
+        int? activeSlots = null,
+        int? maxSlots = null,
+        int? pendingDepth = null,
+        int? maxPendingDepth = null)
+    {
+        Observer?.Invoke(new RecoveryEvent
+        {
+            RequestId = RequestId.ToString(),
+            AccountName = AccountName,
+            CallerRequestId = CallerRequestId,
+            Event = eventName,
+            RetryCount = RetryCount,
+            Status = status,
+            ConnectionClass = connectionClass,
+            EffectiveModel = SourceModel,
+            Scope = scope,
+            ActiveSlots = activeSlots,
+            MaxSlots = maxSlots,
+            PendingDepth = pendingDepth,
+            MaxPendingDepth = maxPendingDepth,
+            QueueWaitMs = queueWaitMs,
+            DelaySource = delaySource,
+            DelayMs = delayMs,
+            RemainingBudgetMs = remainingBudgetMs,
+            Decision = decision,
+        });
+    }
+
     internal void Start(long timestamp, long deadline)
     {
         if (StartedAt is null)
