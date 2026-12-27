@@ -1,3 +1,6 @@
+using System.Net.Http;
+using Ghcp.Platform;
+
 namespace Ghcp.Features.StartCommand;
 
 public sealed record StartCommandOptions(
@@ -33,6 +36,14 @@ public sealed record StartCommandOptions(
     public bool Manual { get; init; }
 
     public string? GheDomain { get; init; }
+
+    public string? Upstream { get; init; }
+
+    public string? MscAuthAccount { get; init; }
+
+    public IReadOnlyList<IM365TokenBroker>? M365Brokers { get; init; }
+
+    public Func<HttpMessageHandler>? PrimaryHandlerFactory { get; init; }
 
     public TimeSpan? ShutdownTimeout { get; init; }
 

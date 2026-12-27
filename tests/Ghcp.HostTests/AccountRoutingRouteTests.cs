@@ -395,23 +395,23 @@ public sealed class AccountRoutingRouteTests
     }
 
     [Test]
-    public async Task ExplicitRoutingRefusesM365TargetUntilGoal0019b(CancellationToken ct)
+    public async Task ExplicitRoutingAcceptsM365Target(CancellationToken ct)
     {
-        string home = HostFixture.NewTempDirectory("ghcp-routing-m365");
-        try
-        {
-            await HostStoreFixture.WriteOwnerOnlyConfigAsync(
-                home,
-                """{"accountRouting":{"baseHostname":"localhost","defaultAccount":"m365","hostnames":{"m365.localhost":"m365"}}}""");
-            (int exit, _, string error) = await RunCliAsync(home, ["start"], new Dictionary<string, string>());
-            await Assert.That(exit).IsEqualTo(1);
-            await Assert.That(error).Contains("accountRouting target \"m365\" is not available until Goal 0019b.");
-        }
-        finally
-        {
-            Directory.Delete(home, recursive: true);
-        }
-
+        var routing = new AccountRoutingConfig(
+            "localhost",
+            "m365",
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["m365.localhost"] = "m365" });
+        RoutedAccountStartupInput input = RoutedAccountStartup.Prepare(
+            routing,
+            new Dictionary<string, RoutedAccountCredential>(StringComparer.Ordinal),
+            new Uri("https://api.github.com/"),
+            "individual");
+        RoutedAccountDescriptor target = input.Targets.Single();
+        await Assert.That(target.AccountName).IsEqualTo("m365");
+        await Assert.That(target.TargetKind).IsEqualTo(AccountTargetKind.M365);
+        await Assert.That(target.GitHubToken).IsNull();
+        await Assert.That(target.GitHubApiBaseUrl).IsNull();
+        await Assert.That(target.M365).IsNotNull();
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
@@ -432,7 +432,7 @@ public sealed class AccountRoutingRouteTests
             new Uri("https://api.github.com/"),
             accountType: "individual",
             gitHubApiBaseUrlOverridden: false);
-        await Assert.That(derived.Targets.Single().GitHubApiBaseUrl.AbsoluteUri)
+        await Assert.That(derived.Targets.Single().GitHubApiBaseUrl!.AbsoluteUri)
             .IsEqualTo("https://api.corp.ghe.com/");
         await Assert.That(derived.Targets.Single().AccountType).IsEqualTo("enterprise");
 

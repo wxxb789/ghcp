@@ -1,0 +1,12 @@
+{
+  "nonWindows": [
+    "Goal 0019b m365 config validation",
+    "Goal 0019b m365 routing gate and bind"
+  ],
+  "windows": [
+    "Goal 0019b m365 config validation"
+  ],
+  "skippedOnWindows": [
+    "Goal 0019b m365 routing gate and bind"
+  ]
+}

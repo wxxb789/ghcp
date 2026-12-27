@@ -2,11 +2,13 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
+using Ghcp.Features.AccountRouting;
 using Ghcp.Features.CopilotRequestHeaders;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Hosting;
 using Ghcp.Kernel.Wire;
 using Ghcp.MockUpstream;
+using Ghcp.Platform;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -107,7 +109,8 @@ public static class HostFixture
         TextWriter? consoleError = null,
         IReadOnlyList<ModelRewrite>? modelRewrites = null,
         string? smallModel = null,
-        bool compactUseSmallModel = false) =>
+        bool compactUseSmallModel = false,
+        IReadOnlyList<IM365TokenBroker>? m365Brokers = null) =>
         new()
         {
             Host = "127.0.0.1",
@@ -139,6 +142,7 @@ public static class HostFixture
             ModelRewrites = modelRewrites ?? Array.Empty<ModelRewrite>(),
             SmallModel = smallModel,
             CompactUseSmallModel = compactUseSmallModel,
+            M365Brokers = m365Brokers,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -217,6 +221,9 @@ public static class HostFixture
         IReadOnlyList<ModelRewrite>? modelRewrites = null,
         string? smallModel = null,
         bool compactUseSmallModel = false,
+        IReadOnlyList<IM365TokenBroker>? m365Brokers = null,
+        RoutedAccountStartupInput? routed = null,
+        Action<WebApplication>? configureApp = null,
         [CallerFilePath] string sourcePath = "")
     {
         if (timeProvider is null && HostTestTimeoutPolicyTests.MustInjectTimeProvider(sourcePath))
@@ -236,7 +243,7 @@ public static class HostFixture
         {
             MockControlState control = mockApp.Services.GetRequiredService<MockControlState>();
             Func<HttpMessageHandler> primaryHandler = () => new RefusedUpstreamHandler(
-                mockServer.CreateHandler(),
+                new M365MockRewriteHandler(mockServer.CreateHandler()),
                 path => (refuseChat && path == MockEndpointMap.ChatPath) || control.TryRefuseScriptStep(path));
             if (wrapPrimary is not null)
             {
@@ -245,23 +252,25 @@ public static class HostFixture
             }
 
             var peer = new RemoteIpAccessor { Address = IPAddress.Loopback };
-            WebApplication ghcp = await GhcpApplication.CreateAsync(
-                BuildOptions(
-                    new Uri($"https://{GitHubApiHost}/"), primaryHandler, editorVersion, useFunctionApplyPatch,
-                    timeProvider, jitter, upstreamQueueConcurrency, upstreamQueueMaxRetries,
-                    upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
-                    upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds,
-                    responsesChatCompletionsFallback, crossWireReach, verbose, consoleOut, consoleError,
-                    modelRewrites, smallModel, compactUseSmallModel),
-                builder =>
+            GhcpRuntimeOptions options = BuildOptions(
+                new Uri($"https://{GitHubApiHost}/"), primaryHandler, editorVersion, useFunctionApplyPatch,
+                timeProvider, jitter, upstreamQueueConcurrency, upstreamQueueMaxRetries,
+                upstreamRecoveryBudgetSeconds, upstreamQueueBaseDelaySeconds, upstreamQueueMaxDelaySeconds,
+                upstreamTimeoutSeconds, overloadFallbacks, rateLimitSeconds, wait, manual, idleTimeoutSeconds,
+                responsesChatCompletionsFallback, crossWireReach, verbose, consoleOut, consoleError,
+                modelRewrites, smallModel, compactUseSmallModel, m365Brokers);
+            Action<WebApplicationBuilder> builderAction = builder =>
                 {
                     builder.WebHost.UseTestServer();
                     builder.Services.AddSingleton<IStartupFilter, TestServerRawTargetStartupFilter>();
                     builder.Services.AddSingleton<IStartupFilter>(new RemoteIpStartupFilter(peer));
                     configureBuilder?.Invoke(builder);
-                },
-                CancellationToken.None);
+                };
+            WebApplication ghcp = routed is null
+                ? await GhcpApplication.CreateAsync(options, builderAction, CancellationToken.None)
+                : await GhcpApplication.CreateAsync(options, routed, builderAction, CancellationToken.None);
 
+            configureApp?.Invoke(ghcp);
             await ghcp.StartAsync();
             return new TestApp(
                 ghcp,

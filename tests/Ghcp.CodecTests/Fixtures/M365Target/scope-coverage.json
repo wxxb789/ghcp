@@ -1,0 +1,72 @@
+{
+  "goal": "0019b-m365-target",
+  "surfaces": [
+    {
+      "surface": "S1",
+      "coverage": [
+        "M365ConfigurationTests.InvalidEndpointFailsNamingTheKey",
+        "M365ConfigurationTests.DefaultEndpointIsLoki",
+        "M365ConfigurationTests.BuiltInsAreTheThreeMicrosoftGateways",
+        "M365ConfigurationTests.ServedEndpointListDeduplicatesBuiltInsSavedAndSelected"
+      ]
+    },
+    {
+      "surface": "S2",
+      "coverage": [
+        "M365CatalogTests",
+        "M365TargetTrafficTests"
+      ]
+    },
+    {
+      "surface": "S3",
+      "coverage": [
+        "M365CatalogTests",
+        "M365ModelResolutionTests"
+      ]
+    },
+    {
+      "surface": "S4",
+      "coverage": [
+        "M365HeaderTests",
+        "M365TargetTrafficTests"
+      ]
+    },
+    {
+      "surface": "S5",
+      "coverage": [
+        "M365TargetCredentialAdapterTests",
+        "M365TargetTrafficTests"
+      ]
+    },
+    {
+      "surface": "S6",
+      "coverage": [
+        "M365TargetTrafficTests"
+      ]
+    },
+    {
+      "surface": "S7",
+      "coverage": [
+        "M365TargetGateTests",
+        "M365TargetGateRouteTests"
+      ]
+    },
+    {
+      "surface": "S8",
+      "coverage": [
+        "M365TargetStartTests",
+        "Goal 0019b m365 routing gate and bind",
+        "Goal 0019b m365 config validation"
+      ]
+    },
+    {
+      "surface": "S10",
+      "coverage": [
+        "M365TargetThresholdsTests",
+        "M365TargetMutationPlanTests",
+        "M365TargetProvenanceTests",
+        "M365TargetMatrixCoverageTests"
+      ]
+    }
+  ]
+}

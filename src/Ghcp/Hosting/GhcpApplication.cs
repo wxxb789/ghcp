@@ -10,6 +10,7 @@ using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
 using Ghcp.Features.LoopbackCors;
+using Ghcp.Features.M365TargetGate;
 using Ghcp.Features.Messages;
 using Ghcp.Features.MessagesCountTokens;
 using Ghcp.Features.ModelCatalog;
@@ -67,7 +68,9 @@ public static class GhcpApplication
         TimeSpan shutdownTimeout = options.ShutdownTimeout ?? DefaultShutdownTimeout;
 
         WebApplicationBuilder builder = WebApplication.CreateSlimBuilder();
-        builder.WebHost.UseUrls(BuildUrl(options.Host, options.Port));
+        bool m365Only = M365TargetGateBind.IsM365OnlyRouting(routed?.Routing);
+        string bindHost = M365TargetGateBind.ResolveHost(options.Host, m365Only);
+        builder.WebHost.UseUrls(BuildUrl(bindHost, options.Port));
         if (options.IdleTimeoutSeconds is int idleTimeout)
         {
             builder.WebHost.ConfigureKestrel(server => server.Limits.KeepAliveTimeout = idleTimeout == 0
@@ -79,6 +82,7 @@ public static class GhcpApplication
         builder.Services.Configure<HostOptions>(host => host.ShutdownTimeout = shutdownTimeout);
 
         builder.Services.AddSingleton(timeProvider);
+        PlatformRegistration.AddGhcpPlatform(builder.Services, timeProvider: timeProvider);
         builder.Services.AddSingleton(options);
         if (options.Manual)
         {
@@ -271,7 +275,8 @@ public static class GhcpApplication
                 ? new ManualApprovalGate(
                     app.Services.GetRequiredService<IApprovalConsole>(),
                     app.Services.GetRequiredService<ILogger<ManualApprovalGate>>())
-                : null);
+                : null,
+            options.M365Brokers ?? app.Services.GetServices<IM365TokenBroker>().ToArray());
         var startup = new RoutedAccountStartup(hostingContext, hostingFactories);
         AccountRuntimeAccessor runtimeAccessor = app.Services.GetRequiredService<AccountRuntimeAccessor>();
         AccountRuntimeTable runtimeTable = app.Services.GetRequiredService<AccountRuntimeTable>();
@@ -317,6 +322,8 @@ public static class GhcpApplication
         app.Lifetime.ApplicationStopped.Register(drainTracker.Dispose);
         app.Use((context, next) =>
             AccountRoutingSelectionMiddleware.InvokeAsync(context, next, runtimeTable, runtimeAccessor));
+        app.Use((context, next) =>
+            M365TargetGateMiddleware.InvokeAsync(context, next, runtimeAccessor));
         RequestCorrelationAccessor correlationAccessor = app.Services.GetRequiredService<RequestCorrelationAccessor>();
         RequestCorrelationMiddleware correlationMiddleware = app.Services.GetRequiredService<RequestCorrelationMiddleware>();
         app.Use((context, next) => correlationMiddleware.InvokeAsync(context, next));

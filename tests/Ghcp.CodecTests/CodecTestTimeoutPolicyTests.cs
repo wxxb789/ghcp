@@ -76,6 +76,14 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(ModelRoutingMutationPlanTests), violations);
         Inspect(typeof(ModelRoutingProvenanceTests), violations);
         Inspect(typeof(ModelRoutingMatrixCoverageTests), violations);
+        Inspect(typeof(M365CatalogTests), violations);
+        Inspect(typeof(M365HeaderTests), violations);
+        Inspect(typeof(M365ModelResolutionTests), violations);
+        Inspect(typeof(M365TargetGateTests), violations);
+        Inspect(typeof(M365TargetThresholdsTests), violations);
+        Inspect(typeof(M365TargetMutationPlanTests), violations);
+        Inspect(typeof(M365TargetProvenanceTests), violations);
+        Inspect(typeof(M365TargetMatrixCoverageTests), violations);
 
         await Assert.That(violations).IsEmpty();
     }

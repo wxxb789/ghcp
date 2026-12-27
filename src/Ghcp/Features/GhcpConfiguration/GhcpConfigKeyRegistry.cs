@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using Ghcp.Kernel.JsonText;
 using Microsoft.Extensions.Logging;
@@ -113,7 +114,7 @@ public static class GhcpConfigKeyRegistry
         new("upstreamQueueBaseDelaySeconds", "0012", true, value => ConfigJson.SafeInteger(value, 0, "upstreamQueueBaseDelaySeconds")),
         new("upstreamQueueMaxDelaySeconds", "0012", true, value => ConfigJson.SafeInteger(value, 1, "upstreamQueueMaxDelaySeconds")),
         new("gheDomain", "0013", true, value => ConfigJson.Text(value, "gheDomain")),
-        new("m365", "0019b", false, ParseM365),
+        new("m365", "0019b", true, ParseM365),
         new("accountRouting", "0013", true, ParseAccountRouting),
 
         // ghcp-only keys (parity-matrix.md, security.md).
@@ -239,6 +240,7 @@ public static class GhcpConfigKeyRegistry
 
         string? account = OptionalText(value, "account");
         string? upn = OptionalText(value, "upn");
+        IReadOnlyList<string> authBackends = ParseM365AuthBackends(value);
         JsonElement endpointElement = ConfigJson.OptionalProperty(value, "endpoint");
         Uri? endpoint = endpointElement.ValueKind == JsonValueKind.Undefined
             ? null
@@ -269,13 +271,57 @@ public static class GhcpConfigKeyRegistry
         foreach (JsonProperty property in value.EnumerateObject())
         {
             string name = property.Name;
-            if (name is not ("account" or "upn" or "endpoint" or "endpoints"))
+            if (name is not ("account" or "upn" or "endpoint" or "endpoints" or "authBackends"))
             {
                 extensions[name] = property.Value.Clone();
             }
         }
 
-        return new M365Config(account, upn, endpoint, endpoints, extensions);
+        return new M365Config(account, upn, endpoint, endpoints, extensions, authBackends);
+    }
+
+    private static ReadOnlyCollection<string> ParseM365AuthBackends(JsonElement value)
+    {
+        JsonElement element = ConfigJson.OptionalProperty(value, "authBackends");
+        if (element.ValueKind == JsonValueKind.Undefined)
+        {
+            return Array.AsReadOnly(["winrt", "msal"]);
+        }
+
+        if (element.ValueKind != JsonValueKind.Array)
+        {
+            throw new ConfigFieldException("expected an array for m365.authBackends");
+        }
+
+        var backends = new List<string>();
+        foreach (JsonElement item in element.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.String)
+            {
+                throw new ConfigFieldException("m365.authBackends entries must be strings");
+            }
+
+            string name = item.GetString() ?? string.Empty;
+            if (name is not ("winrt" or "msal"))
+            {
+                throw new ConfigFieldException(
+                    "m365.authBackends accepts only winrt and msal, in lowercase and without whitespace.");
+            }
+
+            if (backends.Contains(name, StringComparer.Ordinal))
+            {
+                throw new ConfigFieldException($"m365.authBackends contains duplicate backend '{name}'.");
+            }
+
+            backends.Add(name);
+        }
+
+        if (backends.Count == 0)
+        {
+            throw new ConfigFieldException("m365.authBackends must not be empty");
+        }
+
+        return backends.AsReadOnly();
     }
 
     private static AccountRoutingConfig ParseAccountRouting(JsonElement value) => AccountRoutingSchema.Parse(value);

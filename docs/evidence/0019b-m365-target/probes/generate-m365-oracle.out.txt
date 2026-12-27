@@ -1,0 +1,3 @@
+wrote tests/Ghcp.CodecTests/Fixtures/M365Target/m365-oracle.json
+wrote tests/Ghcp.CodecTests/Fixtures/M365Target/scope-coverage.json
+wrote tests/Ghcp.CodecTests/Fixtures/M365Target/manifest.json

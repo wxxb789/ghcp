@@ -1,3 +1,4 @@
+using Ghcp.Features.M365Target;
 using Ghcp.Features.RequestGuard;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
@@ -28,9 +29,9 @@ public sealed class AccountRuntime
 
     public DateTimeOffset? GitHubValidatedAt { get; set; }
 
-    public required string GitHubToken { get; init; }
+    public string? GitHubToken { get; init; }
 
-    public required Uri GitHubApiBaseUrl { get; init; }
+    public Uri? GitHubApiBaseUrl { get; init; }
 
     public string? GheDomain { get; init; }
 
@@ -48,6 +49,9 @@ public sealed class AccountRuntime
 
     /// <summary>Reserved for Goal 0015's per-target Responses emulator state; unused in 0013a.</summary>
     public object? ResponsesEmulator { get; init; }
+
+    /// <summary>The M365 target availability/model snapshot; null for GitHub targets.</summary>
+    public M365TargetState? M365 { get; init; }
 
     public override string ToString() => $"AccountRuntime({Name})";
 }
