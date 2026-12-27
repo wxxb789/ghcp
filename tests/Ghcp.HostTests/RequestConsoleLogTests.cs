@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using Ghcp.Features.RequestActivity;
 using Ghcp.Features.RequestConsoleLog;
@@ -74,7 +75,8 @@ public sealed class RequestConsoleLogTests
 
     private static async Task<string> WaitForTextAsync(CaptureWriter writer, CancellationToken ct)
     {
-        for (int index = 0; index < 10_000; index++)
+        long started = Stopwatch.GetTimestamp();
+        while (true)
         {
             ct.ThrowIfCancellationRequested();
             string text = writer.Text;
@@ -83,15 +85,19 @@ public sealed class RequestConsoleLogTests
                 return text;
             }
 
+            if (Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(3))
+            {
+                throw new InvalidOperationException("expected console output");
+            }
+
             await Task.Yield();
         }
-
-        throw new InvalidOperationException("expected console output");
     }
 
     private static async Task<ObservedRequest> WaitForRecentAsync(TestApp app, CancellationToken ct)
     {
-        for (int index = 0; index < 10_000; index++)
+        long started = Stopwatch.GetTimestamp();
+        while (true)
         {
             ct.ThrowIfCancellationRequested();
             RequestActivitySnapshot snapshot = Store(app).Snapshot();
@@ -100,10 +106,13 @@ public sealed class RequestConsoleLogTests
                 return snapshot.Recent[0];
             }
 
+            if (Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(3))
+            {
+                throw new InvalidOperationException("expected a recent request record");
+            }
+
             await Task.Yield();
         }
-
-        throw new InvalidOperationException("expected a recent request record");
     }
 
     private static Task<HttpResponseMessage> SendS1Async(TestApp app, string? callerId, CancellationToken ct)
