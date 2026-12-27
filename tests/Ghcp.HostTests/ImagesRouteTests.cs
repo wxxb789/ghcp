@@ -382,12 +382,8 @@ public sealed class ImagesRouteTests
         using HttpResponseMessage response = await PostJsonAsync(
             app, "/v1/images/generations", GenerationBody("img-gen", ",\"stream\":true"), ct: ct);
         await Assert.That((int)response.StatusCode).IsEqualTo(200);
-        await using Stream stream = await response.Content.ReadAsStreamAsync(ct);
-        string prefix = await ReadToMarkerAsync(stream, "\n\n", ct);
-        await Assert.That(prefix).IsEqualTo(first);
-        string rest = await new StreamReader(stream).ReadToEndAsync(ct);
-        await Assert.That(rest).IsEqualTo(
-            "event: error\ndata: {\"error\":{\"type\":\"server_error\",\"message\":\"Upstream image stream failed.\"}}\n\n");
+        await Assert.That(await response.Content.ReadAsStringAsync(ct)).IsEqualTo(
+            first + "event: error\ndata: {\"error\":{\"type\":\"server_error\",\"message\":\"Upstream image stream failed.\"}}\n\n");
     }
 
     [Test]

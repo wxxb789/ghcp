@@ -28,3 +28,4 @@
 0011b-request-policies
 0011c-cross-wire-overload-fallback
 0016a-observability-dashboard-api
+0014a-embeddings-images

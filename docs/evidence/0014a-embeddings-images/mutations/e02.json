@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a2a3e34dfbc2a57efb7fc39262f38247a2897f6e",
+  "command": "cd Q:/repos/ghcp-wt/g0014a && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/EmbeddingsValidationTests/*\" --output detailed --report-trx --report-trx-filename e02.red.trx --results-directory docs/evidence/0014a-embeddings-images/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/Embeddings/EmbeddingsRequestValidator.cs",
+    "line": 61,
+    "old": "        ValidateModel(root, issues);",
+    "new": "        if (root.FindProperty(\"model\") is not null) ValidateModel(root, issues);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/Embeddings/EmbeddingsRequestValidator.cs",
+    "line": 61
+  }
+}

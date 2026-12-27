@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a2a3e34dfbc2a57efb7fc39262f38247a2897f6e",
+  "command": "cd Q:/repos/ghcp-wt/g0014a && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/ImagesMultipartTests/*\" --output detailed --report-trx --report-trx-filename e04.red.trx --results-directory docs/evidence/0014a-embeddings-images/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/ImagesEdits/ImagesMultipartCodec.cs",
+    "line": 127,
+    "old": "                Write(output, bytes);",
+    "new": "                if (bytes.Length > 0) bytes[0] ^= 0xFF; Write(output, bytes);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/ImagesEdits/ImagesMultipartCodec.cs",
+    "line": 127
+  }
+}
