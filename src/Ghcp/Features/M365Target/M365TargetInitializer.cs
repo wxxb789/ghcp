@@ -31,12 +31,18 @@ public sealed class M365TargetInitializer
         Task task;
         lock (_sync)
         {
-            if (_pending is null)
+            if (_pending is { } pending)
             {
-                _pending = RunAsync(CancellationToken.None);
+                task = pending;
             }
-
-            task = _pending;
+            else
+            {
+                // RunAsync may complete synchronously (broker failures are completed ValueTasks); its
+                // finally block then sees _pending still null. Never cache a completed task: only an
+                // in-flight run is shared, and the next caller retries after completion.
+                task = RunAsync(CancellationToken.None);
+                _pending = task.IsCompleted ? null : task;
+            }
         }
 
         await task.WaitAsync(cancellationToken);
@@ -81,6 +87,8 @@ public sealed class M365TargetInitializer
         {
             lock (_sync)
             {
+                // Only this run can own _pending: a new run starts only after this clears it.
+                // Synchronous completion reaches here before InitializeAsync stores the task.
                 _pending = null;
             }
         }
