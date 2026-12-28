@@ -229,6 +229,7 @@ jobs:
         run: dotnet fsi build.fsx msalruntime-fetch
       - name: Guard self-tests (Windows cache-backed and OS-specific cases)
         if: needs.scope.outputs.self_tests == 'true'
+        shell: bash
         run: |
           set -euo pipefail
           dotnet fsi build.fsx self-test --filter-prefix dependency-guard.CL-7.
