@@ -5,6 +5,9 @@ namespace Ghcp.CodecTests;
 
 internal static class TranslationEvidenceCases
 {
+    internal static bool SelfTestRequired =>
+        string.Equals(Environment.GetEnvironmentVariable("GHCP_SELFTEST_REQUIRED"), "1", StringComparison.Ordinal);
+
     internal static string EvidencePath(string root, string name) => Path.Combine(root, "docs", "evidence", Goal, name);
 
     internal static HashSet<string> Names(JsonDocument document) => document.RootElement.EnumerateArray()
@@ -20,6 +23,12 @@ internal static class TranslationEvidenceCases
             if (File.Exists(artifact))
             {
                 path = artifact;
+            }
+            else if (kind == "selftest" && SelfTestRequired)
+            {
+                throw new FileNotFoundException(
+                    $"The live self-test artifact is required at {artifact}; the committed fallback is not accepted in CI.",
+                    artifact);
             }
             else if (File.Exists(committed))
             {

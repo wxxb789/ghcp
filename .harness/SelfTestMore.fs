@@ -277,6 +277,82 @@ module SelfTestMore =
         finally
             directory.Delete(true)
 
+    let private mechanicalTree (thresholds: bool) (goalProof: bool) =
+        let directory = Directory.CreateTempSubdirectory("ghcp-evidence-mechanical-")
+        let root = directory.FullName
+        let previousBase = Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
+        let previousMutation = Environment.GetEnvironmentVariable "GHCP_MUTATION_EVIDENCE_BASE"
+        let setBase value = Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", value)
+        let setMutation value = Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", value)
+        try
+            setBase null
+            setMutation null
+            SelfTestEvidence.write root "README.md" "fixture\n"
+            SelfTestEvidence.write root ".harness/evidence-legacy.json" """{"schema":1,"entries":[]}"""
+            SelfTestEvidence.init root
+            let baseCommit = SelfTestEvidence.commit root "chore: base"
+            SelfTestEvidence.write root ".harness/Fixture.fs" "let value = 1\n"
+            let proofText = if goalProof then "Base-red must-fail test fails before the fix." else "The result is checked."
+            let baseRedSection = if goalProof then "## Base-red proof\n\n- must-fail.\n\n" else ""
+            SelfTestEvidence.write root "goals/0099-fresh-goal.md"
+                ("# 0099 fresh\n\nStatus: Ready\n\n## Verification and mechanical Done-when\n\n" + proofText + "\n")
+            SelfTestEvidence.write root "docs/design.md" "| Goal | Status |\n|---|---|\n| [0099](../goals/0099-fresh-goal.md) | Ready |\n"
+            SelfTestEvidence.write root "docs/evidence/0099-fresh-goal.md"
+                ("# 0099 evidence\n\n## Done when\n\n- mechanical threshold.\n\n" + baseRedSection
+                 + "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| p001 | `.harness/Fixture.fs:1` changes the value | `Ghcp.CodecTests.FreshTests.MustFail` | [red](0099-fresh-goal/mutations/p001.red.trx) | [green](0099-fresh-goal/mutations/p001.green.trx) | red |\n")
+            SelfTestEvidence.write root "docs/evidence/0099-fresh-goal/probes/parse-mutation-plan.ts" "// fixture probe\n"
+            if thresholds then
+                SelfTestEvidence.write root "docs/evidence/0099-fresh-goal/count-thresholds.json"
+                    """[{"class":"FreshTests","project":"Ghcp.CodecTests","threshold":1}]"""
+            let scan () = EvidenceGuard.scan root |> List.map _.Rule
+            setBase baseCommit
+            let before = scan ()
+            SelfTestEvidence.write root ".harness/evidence-frozen.txt" "0099-fresh-goal\n"
+            SelfTestEvidence.write root "goals/0099-fresh-goal.md"
+                ("# 0099 fresh\n\nStatus: Done\n\n## Verification and mechanical Done-when\n\n" + proofText + "\n")
+            SelfTestEvidence.write root "docs/design.md" "| Goal | Status |\n|---|---|\n| [0099](../goals/0099-fresh-goal.md) | Done |\n"
+            SelfTestEvidence.commit root "feat: Goal 0099 fresh goal (#1)" |> ignore
+            setMutation "HEAD"
+            let afterFreeze = scan ()
+            before, afterFreeze
+        finally
+            setBase previousBase
+            setMutation previousMutation
+            for file in directory.EnumerateFiles("*", SearchOption.AllDirectories) do
+                if file.IsReadOnly then file.IsReadOnly <- false
+            directory.Delete(true)
+
+    let private freshGoalProbe () =
+        let before, afterFreeze = mechanicalTree true true
+        before.IsEmpty && afterFreeze.IsEmpty,
+        sprintf "before=%A afterFreeze=%A" before afterFreeze
+
+    let private freshGoalMechanicalFail () =
+        let before, _ = mechanicalTree false false
+        List.contains "MUT.mechanical-done-when" before,
+        sprintf "findings=%A" before
+
+    let private freshGoalPartialTriple () =
+        let root = Directory.CreateTempSubdirectory("ghcp-evidence-partial-")
+        let previousBase = Environment.GetEnvironmentVariable "GHCP_EVIDENCE_BASE"
+        let previousMutation = Environment.GetEnvironmentVariable "GHCP_MUTATION_EVIDENCE_BASE"
+        try
+            Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", null)
+            Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", null)
+            SelfTestEvidence.write root.FullName "docs/evidence/sample/mutations/one.red.json"
+                "{\"schema\":1,\"cases\":[{\"name\":\"fixture.case\",\"passed\":false,\"rule\":\"\",\"rules\":[],\"detail\":\"expected\"}]}\n"
+            SelfTestEvidence.write root.FullName "docs/evidence/sample.md"
+                "## Mutation proofs\n\n| Id | Mutation | Test | Red log | Green log | Result |\n|---|---|---|---|---|---|\n| one | `.harness/Fixture.fs:1` changes | `harness:fixture.case` | [red](sample/mutations/one.red.json) | [green](sample/mutations/one.green.json) | red |\n"
+            let rules = EvidenceGuard.scan root.FullName |> List.map _.Rule
+            List.contains "MUT.log-missing" rules && List.contains "MUT.format" rules,
+            sprintf "findings=%A" rules
+        finally
+            Environment.SetEnvironmentVariable("GHCP_EVIDENCE_BASE", previousBase)
+            Environment.SetEnvironmentVariable("GHCP_MUTATION_EVIDENCE_BASE", previousMutation)
+            for file in root.EnumerateFiles("*", SearchOption.AllDirectories) do
+                if file.IsReadOnly then file.IsReadOnly <- false
+            root.Delete(true)
+
     let cases (root: string) : (string * string list * Lazy<bool * string>) list =
         let pathCase () =
             let pathRoot = Path.Combine(Path.GetTempPath(), "ghcp-pathtext-root")
@@ -327,6 +403,9 @@ module SelfTestMore =
           yield unsafeWrapName, [ symbolRule ], lazy (List.contains symbolRule symbolRules.Value, sprintf "wrapped symbol: %A" symbolRules.Value)
           for name, check in primitiveCases () do yield name, [], check
           yield "evidence-guard.goal-status-punctuation", [ "MUT.lifecycle" ], lazy (evidenceStatusPunctuation ())
+          yield "evidence-guard.pass-uncommitted-logs", [], lazy (freshGoalProbe ())
+          yield "evidence-guard.fail-unbacked-mechanical", [ "MUT.mechanical-done-when" ], lazy (freshGoalMechanicalFail ())
+          yield "evidence-guard.fail-partial-triple", [ "MUT.log-missing"; "MUT.format" ], lazy (freshGoalPartialTriple ())
           yield rule "bypass.egress-guard/fail-single-quote-tunit" "egress-guard" "fail-single-quote-tunit" "EGRESS.detector-missing"
           yield "egress-guard.real-rid-neutral-clean", [ "EGRESS.detector-missing" ], lazy (cleanRidNeutralEgress root)
           yield rule "bypass.lockfile-guard/fail-feed-single-quote" "lockfile-guard" "fail-feed-single-quote" "LOCK.feed"

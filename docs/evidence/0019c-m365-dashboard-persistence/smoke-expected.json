@@ -1,0 +1,14 @@
+{
+  "checks": [
+    {
+      "name": "Goal 0019c m365 dashboard unregistered",
+      "rids": [
+        "win-x64",
+        "linux-x64",
+        "osx-arm64",
+        "linux-arm64",
+        "win-arm64"
+      ]
+    }
+  ]
+}

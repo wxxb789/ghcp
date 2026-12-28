@@ -1,0 +1,34 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0019c-m365-dashboard-persistence.md",
+    "docs/evidence/0019c-m365-dashboard-persistence.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0019c-m365-dashboard-persistence/probes/check-generators.out.txt",
+      "sha256": "833b015daa95df57965c097bd01b3c73f5c5c974f91a0fe75b578250189606ea"
+    },
+    {
+      "path": "docs/evidence/0019c-m365-dashboard-persistence/probes/count-thresholds.oracle.json",
+      "sha256": "e99fd0c80720a271c6fb983dce2cc13c9b6e15a6888290ccf085413ca4634d16"
+    },
+    {
+      "path": "docs/evidence/0019c-m365-dashboard-persistence/probes/generators.check.json",
+      "sha256": "5292f462ce133df0ded29a4d51f52251cb7ff405b2e2b0d9f5a37245e4fb96e0"
+    },
+    {
+      "path": "docs/evidence/0019c-m365-dashboard-persistence/probes/mutation-plan.json",
+      "sha256": "eb111d614f6b5fb2cb7c7bcad06f736cf03b1e354d91d11ff34c33dd31bb268b"
+    },
+    {
+      "path": "docs/evidence/0019c-m365-dashboard-persistence/probes/parse-count-thresholds.out.txt",
+      "sha256": "85a91e445d1e751e68fa41534b98903ff830c1500d937edd26e366fb56bd40d7"
+    },
+    {
+      "path": "docs/evidence/0019c-m365-dashboard-persistence/probes/parse-mutation-plan.out.txt",
+      "sha256": "27e88f5596a7ef0e3561ee79b6073dc897d286254f31a199d98f71d911515330"
+    }
+  ]
+}

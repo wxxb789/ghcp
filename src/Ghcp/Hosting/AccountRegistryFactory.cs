@@ -22,7 +22,9 @@ public static class AccountRegistryFactory
         TokenStore tokenStore,
         Action<string>? warn = null,
         Action<CompiledAccountRouting, IReadOnlyCollection<AccountRuntime>>? applyRuntime = null,
-        IReadOnlyDictionary<string, Action>? refreshCleanups = null)
+        IReadOnlyDictionary<string, Action>? refreshCleanups = null,
+        Func<RoutedM365Settings, string?, bool, AccountRuntime>? m365RuntimeFactory = null,
+        string? mscAuthAccount = null)
     {
         IReadOnlyList<AccountRuntime> runtimeList = [.. runtimes];
         return new(
@@ -36,7 +38,9 @@ public static class AccountRegistryFactory
             tokenStore,
             warn,
             applyRuntime,
-            refreshCleanups ?? AccountRegistry.CreateRefreshCleanups(runtimeList));
+            refreshCleanups ?? AccountRegistry.CreateRefreshCleanups(runtimeList),
+            m365RuntimeFactory,
+            mscAuthAccount);
     }
 
     public static void AttachRouted(
@@ -62,6 +66,10 @@ public static class AccountRegistryFactory
         ArgumentNullException.ThrowIfNull(file);
         ArgumentNullException.ThrowIfNull(warn);
         AccountRuntimeTable table = services.GetRequiredService<AccountRuntimeTable>();
+        RoutedHostingContext context = services.GetRequiredService<RoutedHostingContext>();
+        RoutedHostingFactories factories = services.GetRequiredService<RoutedHostingFactories>();
+        GhcpRuntimeOptions runtimeOptions = services.GetRequiredService<GhcpRuntimeOptions>();
+        var startup = new RoutedAccountStartup(context, factories);
         var configStore = new ConfigFileStore(
             paths.ConfigPath,
             fileStore,
@@ -78,6 +86,9 @@ public static class AccountRegistryFactory
             configStore,
             tokenStore,
             warn,
-            applyRuntime: (routing, runtimes) => table.Configure(routing, runtimes)));
+            applyRuntime: (routing, runtimes) => table.Configure(routing, runtimes),
+            m365RuntimeFactory: (settings, hostname, isDefault) =>
+                startup.CreateM365Runtime(settings, hostname, isDefault, runtimeOptions),
+            mscAuthAccount: input.M365?.Options.MscAuthAccount));
     }
 }

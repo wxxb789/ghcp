@@ -286,16 +286,23 @@ module EvidenceClauses =
             let report = reportPath directory
             if result.ExitCode = 0 then
                 if not (File.Exists report) then invalid "successful CI test run did not publish TRX: %s" directory
-                let job = Environment.GetEnvironmentVariable "GITHUB_JOB"
+                let rawJob = Environment.GetEnvironmentVariable "GITHUB_JOB"
+                let job = match TrxCounters.logicalCiJob rawJob with Some value -> value | None -> invalid "unexpected GITHUB_JOB %s for CI test report %s" rawJob directory
                 let rid = Host.hostRuntimeIdentifier ()
                 let baseDirectory = Path.Combine(root, "artifacts", "test-results")
                 let fullPath = Path.GetFullPath directory
 
                 match expectedReports |> List.tryFind (fun (expectedJob, expectedRid, suite) ->
                     job = expectedJob && rid = expectedRid && Path.GetFullPath(Path.Combine(baseDirectory, suite)) = fullPath) with
-                | Some (_, _, suite) ->
+                | Some (_, _, suite) when
+                    (rawJob = "tier1" || rawJob = "egress-deny" || rawJob = "egress-deny-tests"
+                     || ((rawJob = "tier1-test" || rawJob = "tier1-test-tests")
+                         && (suite = "test/codec" || suite = "test/host"))
+                     || ((rawJob = "tier1-aot" || rawJob = "tier1-aot-tests")
+                         && (suite = "test-aot/jit" || suite = "test-aot/aot"))) ->
                     writeOrigin (Path.Combine(directory, TrxCounters.ciOriginFile)) run job rid suite (TrxCounters.sha256File report)
                 | None -> invalid "unexpected CI job, RID or suite: %s/%s/%s" job rid directory
+                | Some _ -> invalid "unexpected CI job, RID or suite: %s/%s/%s" rawJob rid directory
         result
 
     let recordSelfTestOrigin root path =
@@ -311,9 +318,10 @@ module EvidenceClauses =
             if not (List.contains rid TrxCounters.tier1Rids) then
                 invalid "guard host RID %s is not a tier 1 RID" rid
 
-            let job = Environment.GetEnvironmentVariable "GITHUB_JOB"
-            if job <> "guards" then
-                invalid "unexpected GITHUB_JOB %s for CI self-test report %s" job path
+            let rawJob = Environment.GetEnvironmentVariable "GITHUB_JOB"
+            let job =
+                if rawJob = "guards" || rawJob = "guards-selftest" then "guards"
+                else invalid "unexpected GITHUB_JOB %s for CI self-test report %s" rawJob path
 
             writeSelfTestOrigin path run job rid
 

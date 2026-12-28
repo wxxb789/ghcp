@@ -44,6 +44,7 @@
     <Compile Include="SelfTestCorpus.fs" />
     <Compile Include="Host.fs" />
     <Compile Include="TrxCounters.fs" />
+    <Compile Include="TrxCountsDerived.fs" />
     <Compile Include="CaseResults.fs" />
     <Compile Include="EvidenceClauses.fs" />
     <Compile Include="RestoreSdkWorker.fs" />
@@ -73,6 +74,7 @@
     <Compile Include="EgressGuard.fs" />
     <Compile Include="EvidenceResults.fs" />
     <Compile Include="EvidenceLifecycle.fs" />
+    <Compile Include="EvidenceMechanical.fs" />
     <Compile Include="EvidenceGuard.fs" />
     <Compile Include="DeprecatedFieldGuard.fs" />
     <Compile Include="Secrets.fs" />
@@ -94,6 +96,7 @@
     <Compile Include="SmokeDashboardAccounts.fs" />
     <Compile Include="SmokeDashboardRefresh.fs" />
     <Compile Include="SmokeM365.fs" />
+    <Compile Include="SmokeM365Dashboard.fs" />
     <Compile Include="SmokeEmbeddingsImages.fs" />
     <Compile Include="SmokeDecisions.fs" />
     <Compile Include="SmokeResponsesEmulator.fs" />

@@ -21,6 +21,7 @@ internal sealed class FakeM365Broker(string name, TimeProvider time) : IM365Toke
     internal int InstallCalls => Volatile.Read(ref installCalls);
     internal int BackgroundInstallCalls => Volatile.Read(ref backgroundInstallCalls);
     internal M365BackendAvailability Availability { get; set; } = new(M365AvailabilityKind.Ready);
+    internal M365BackendInstallState? InstallStateOverride { get; set; }
     internal IReadOnlyList<M365BrokerAccount> Accounts { get; set; } = [First];
     internal Func<CancellationToken, ValueTask<M365BackendAvailability>>? Check { get; set; }
     internal Func<CancellationToken, ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>>>? List { get; set; }
@@ -66,7 +67,8 @@ internal sealed class FakeM365Broker(string name, TimeProvider time) : IM365Toke
     }
 
     public M365BackendInstallState GetInstallState() =>
-        new(Availability.Kind == M365AvailabilityKind.Installable ? M365InstallKind.NotInstalled : M365InstallKind.NotApplicable);
+        InstallStateOverride
+        ?? new(Availability.Kind == M365AvailabilityKind.Installable ? M365InstallKind.NotInstalled : M365InstallKind.NotApplicable);
 
     public ValueTask<M365BrokerResult<M365BackendInstallState>> InstallAsync(
         Action<string>? notice, CancellationToken cancellationToken)

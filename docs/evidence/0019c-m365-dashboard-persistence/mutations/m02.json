@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "08a80affac0a3435402bc274ecb869c6c4ec135b",
+  "command": "cd Q:/repos/ghcp-wt/g0019c && dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/Ghcp.HostTests/M365DashboardApiTests/*\" --output detailed --report-trx --report-trx-filename m02.red.trx --results-directory docs/evidence/0019c-m365-dashboard-persistence/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/AccountRegistry/AccountRegistry.M365.cs",
+    "line": 309,
+    "old": "            await RollbackDashboardMutationAsync(previousConfig, runtimeApplied);",
+    "new": "            _ = runtimeApplied;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/AccountRegistry/AccountRegistry.M365.cs",
+    "line": 309
+  }
+}

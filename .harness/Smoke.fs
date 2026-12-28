@@ -702,6 +702,7 @@ module Smoke =
             SmokeDashboardAccounts.run root ghcp.Executable mock.Executable results
             SmokeDashboardRefresh.run root ghcp.Executable mock.Executable results
             SmokeM365.run root rid ghcp.Executable results
+            SmokeM365Dashboard.run root ghcp.Executable mock.Executable results
             SmokeEmbeddingsImages.run root ghcp.Executable mock.Executable results
             SmokeDecisions.run root ghcp.Executable mock.Executable results
             SmokeResponsesEmulator.run root ghcp.Executable mock.Executable results

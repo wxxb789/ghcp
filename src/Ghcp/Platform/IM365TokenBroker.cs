@@ -3,6 +3,10 @@ namespace Ghcp.Platform;
 public interface IM365TokenBroker
 {
     string Name { get; }
+
+    /// <summary>False when this platform has no M365 broker implementation (Linux/macOS).</summary>
+    bool PlatformSupported => true;
+
     ValueTask<M365BackendAvailability> GetAvailabilityAsync(CancellationToken cancellationToken);
     ValueTask<M365BrokerResult<IReadOnlyList<M365BrokerAccount>>> ListAccountsAsync(CancellationToken cancellationToken);
     ValueTask<M365BrokerResult<M365BrokerToken>> AcquireSilentAsync(string homeAccountId, CancellationToken cancellationToken);

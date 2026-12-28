@@ -11,7 +11,7 @@ ghcp/
   src/Ghcp/                      the product: one AOT executable
   tools/Ghcp.MockUpstream/       deterministic mock Copilot/GitHub upstream (AOT exe + library for tests)
   tools/Ghcp.LoadClient/         macro load client (AOT exe)
-  tools/Ghcp.ContractExport/     net11 console: exports dashboard contract JSON Schemas (run by `ui-contract`)
+  tools/Ghcp.ContractExport/     net11 console: exports dashboard + CLI contract JSON Schemas (run by `ui-contract`, `cli-contract`)
   bench/Ghcp.Benchmarks/         BenchmarkDotNet micro suite
   bench/scenarios/               scenario definitions, known-deltas.json + canned upstream fixtures (JSON/SSE)
   bench/baseline/                pinned ghc-proxy 0.12.6 baseline manifest (package.json + lockfile only)
@@ -53,6 +53,8 @@ src/Ghcp/
     IEditorInstallProbe.cs             ordered version commands (empty on Windows) and the VS Code package.json
                                        candidates, one parity list on every OS (0004b)
     IApprovalConsole.cs                interactive key input for `--manual`; cross-platform BCL implementation
+    ICommandShellDetector.cs            shell detection for `start --claude-code` (CommandShell enum; OS implementations +
+                                       pure resolver, 0021b); no child-shell spawn
     IM365TokenBroker.cs                one M365 auth backend (D16): Name, GetAvailabilityAsync (Ready | Installable |
                                        Unavailable(cause)), ListAccountsAsync, AcquireSilentAsync(homeAccountId),
                                        SignInAsync(account | loginHint), GetInstallState() -> M365BackendInstallState
@@ -209,6 +211,7 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `DashboardAccounts` (0016b) | `AccountRegistry` (list snapshot, mutations, bootstrap), `DashboardOverview` (`DashboardQuotaCache`, `DashboardGithubHealth`/`DashboardCopilotHealth`/`DashboardQuota`), `DashboardAccessGuard` (base headers, error responses, endpoint filter); `DashboardAccountHealthProjection` reuses the 0016a health projection and `GitHubDeviceFlow` through `Hosting`'s `IAccountAuthenticationFlow` adapter |
 | Any slice | `Platform` interfaces (never implementations) |
 | `StartCommand` | `CopilotTokenExchange` (exchange entry point), `GhcpConfiguration` (startup options), `UpstreamProxyFromEnv`, `ModelCatalog`; 0019b adds `M365Target` (`--upstream m365` settings), `M365TargetGate` (bind/warning policy), `M365BrokerCredential` (`--msc-auth-account`/config options) |
+| `StartCommand` (0021b) | `ClaudeCodeLaunchLine` (model choice, prompts, launch-line formatting), `ICommandShellDetector` via `Any -> Platform` |
 | `StartCommand` | `GitHubTokenStore`, `GitHubDeviceFlow` (store origin and device-flow re-auth); `CopilotRequestHeaders` (editor-version fallback constant); `AccountRegistry` (journal recovery and migration bootstrap, 0013b; registry attachment, 0016a); `GitHubEnterpriseDomain` (0013b) |
 | `CopilotTokenExchange` | `GhcpConfiguration` (`GhcpApiBaseUrl`, `GhcpEnvironment`) |
 | `AuthCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `UpstreamProxyFromEnv`; `GitHubEnterpriseDomain` (0013b) |
@@ -224,7 +227,11 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `UsageStatus` | `GhcpConfiguration`, `LoopbackPeerGuard`, `ModelsList` (shared JSON error response writer) |
 | `CheckUsageCommand` | `GhcpConfiguration`, `GitHubTokenStore`, `GitHubDeviceFlow`, `StartCommand` (origin + editor version), `UpstreamProxyFromEnv`, `UsageStatus`; `GitHubEnterpriseDomain` (0013b) |
 | `UpstreamProxyFromEnv` | `GhcpConfiguration` |
-| `M365Target`, `DashboardM365`, `StartCommand`, `DebugCommand` (0021) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install) |
+| `M365Target`, `DashboardM365`, `StartCommand`, `DebugCommand`, `SelfcheckCommand` (0021a) | `M365BrokerCredential` (credential entry point: token, accounts, sign-in, install; debug/selfcheck use read-only status/install verification only) |
+| `DebugCommand` (0021a) | `GhcpConfiguration` (effective options), `GitHubTokenStore` (read-only credential state; sanitized errors, no token output), `AccountRegistry` (`AccountManagementPaths.FromAppDirectory` for app/config/credential paths), `M365Target` (`M365TargetConfiguration.BrokerOptionsFor`), `M365BrokerCredential` (status + read-only install verification) |
+| `SelfcheckCommand` (0021a) | `MessagesCountTokens` (tokenizer probes), `OpenAiChatProtocol`, `OpenAiResponsesProtocol`, `AnthropicMessagesProtocol` (payload and error-envelope probes), `UpstreamDispatch` (`UpstreamTimeoutPolicy` cancellation probe), `UpstreamRecovery` (`ConnectionEstablishmentClassifier` probe), `M365BrokerCredential` (read-only installed-runtime probe); no network, loopback listener probe only |
+| `FailedPayloadDump` (0021a) | `Platform` via `Any -> Platform` (`IAppDataLocation`, `IOwnerOnlyFileStore`) and Kernel types only; `GenerativePipeline -> FailedPayloadDump`; `UpstreamDispatch` uses only Kernel `UpstreamFailedPayload` with `Func<UpstreamFailedPayload, CancellationToken, ValueTask>? OnFailedPayload` (no feature-slice edge) |
+| `ClaudeCodeLaunchLine` (0021b) | `ModelCatalog` (`CopilotModel` id/picker), `Platform` via `Any -> Platform` (`CommandShell`, `ICommandShellDetector`); `StartCommand -> ClaudeCodeLaunchLine` |
 | `M365Command` (0019a) | `M365BrokerCredential`, `GhcpConfiguration`, `UpstreamProxyFromEnv` (one composition for all five subcommands: options, trust, shared clients) |
 | `RequestConsoleLog` (0016a) | `RequestActivity` (completed query/effect record), `UpstreamRecovery` (structured recovery event); `Kernel` types otherwise |
 | `ResponsesResources` (0016a) | `RequestActivity` (activity accessor/effects), `UpstreamRecovery` (per-request effects collector); existing rows unchanged |
@@ -237,6 +244,11 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `DashboardBehavior` (0016a) | `RequestActivity`, `DashboardAccessGuard` |
 | `DashboardRefresh` (0016c) | `AccountRegistry` (`AccountSnapshot`/`AccountSnapshotEntry`, runtime binding), `DashboardOverview` (`DashboardQuotaCache`/health projection), `ModelCatalog` (model reload delegate/status), `DashboardAccessGuard` (response/error/base-header helpers) |
 | `DashboardContract` (0016c) | `DashboardOverview`, `DashboardRequests`, `DashboardModels`, `DashboardBehavior`, `DashboardAccounts`, `DashboardRefresh`, `DashboardAccessGuard` (error/base helper types) |
+| `DashboardM365` (0019c) | `M365Target` (state/read helpers), `M365BrokerCredential` (`GetInstallState`/sign-in), `AccountRouting` (`AccountRuntimeTable`, `AccountTargetKind.M365`), `AccountRegistry` (M365 mutations, snapshot), `DashboardAccessGuard` (base headers, error responses, endpoint filter), `GhcpConfiguration` (`M365EndpointSchema`) |
+| `DashboardAccounts` M365 branch (0019c) | `M365Target` (identity/tenant, health projection) on top of 0016b's `AccountRegistry`/`DashboardAccessGuard` rows |
+| `DashboardModels` M365 branch (0019c) | `M365Target` through `AccountRegistryAccessor` snapshots; `target.upstream`/`targets[].upstream` report `"m365"` |
+| `DashboardOverview` M365 branch (0019c) | `M365Target` (`M365TargetState` availability, identity, token expiry); quota/github `not_applicable` and availability-aware `copilotHealthy` |
+| `DashboardRefresh` M365 branch (0019c) | `M365Target`; M365 accounts skip GitHub identity/quota refresh while models reload through the M365 catalog |
 
 Goal 0016a slice notes: `RequestActivity` uses only `TimeProvider` and `Kernel`; it has no
 `WireSelection` edge because `GenerativePipeline` (already `-> RequestActivity` and `-> WireSelection`)

@@ -439,17 +439,30 @@ module WorkflowGuard =
                 match jobs with
                 | None -> ()
                 | Some(_, jobsSection, jobHeaders) ->
-                    match
+                    let egressJobIds = [ "egress-deny"; "egress-deny-tests" ]
+                    let egressHeaders =
                         jobHeaders
-                        |> List.tryFind (fun line ->
+                        |> List.filter (fun line ->
                             match tryKeyValue line.Trimmed with
-                            | Some(key, _) -> key = "egress-deny"
+                            | Some(key, _) -> List.contains key egressJobIds
                             | None -> false)
-                    with
+                    let bodyTextOf header =
+                        blockAfter jobsSection header
+                        |> List.map (fun line -> line.Trimmed)
+                        |> String.concat "\n"
+                    let hasUnshare header =
+                        blockAfter jobsSection header
+                        |> List.map (fun line -> line.Trimmed)
+                        |> List.contains "sudo unshare --net -- sh -c '"
+                    let egressHeader =
+                        egressHeaders
+                        |> List.tryFind hasUnshare
+                        |> Option.orElseWith (fun () -> List.tryHead egressHeaders)
+                    match egressHeader with
                     | None -> add "WF.egress-deny-job" path 1 "no egress-deny job"
                     | Some jobHeader ->
                         let body = blockAfter jobsSection jobHeader
-                        let bodyText = body |> List.map (fun line -> line.Trimmed) |> String.concat "\n"
+                        let bodyText = bodyTextOf jobHeader
                         let runsOn =
                             body
                             |> List.tryPick (fun line ->

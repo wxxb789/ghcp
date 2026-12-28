@@ -6,7 +6,7 @@ module CliUsage =
 
     let usage (writer: TextWriter) : unit =
         writer.WriteLine "Usage:"
-        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--json [<path>]] [--no-publish]"
+        writer.WriteLine "  dotnet fsi build.fsx -- gate [--group build|guards|tests|all] [--check <id>]... [--skip <id>]... [--json [<path>]] [--no-publish] [--skip-restore-preflight]"
         writer.WriteLine "  dotnet fsi build.fsx -- list [--json]"
         writer.WriteLine "  dotnet fsi build.fsx -- build [--configuration Release]"
         writer.WriteLine "  dotnet fsi build.fsx -- restore [--configfile <path>]"
@@ -29,7 +29,7 @@ module CliUsage =
         writer.WriteLine "  dotnet fsi build.fsx -- ui-contract [--check] [--dir <path>]"
         writer.WriteLine "  dotnet fsi build.fsx -- oracle-regen --check | evidence-clauses (--trx <dir> | --verify)"
         writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --trx <dir> --thresholds <path> --out <path>"
-        writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --capture --trx <dir> --thresholds <path> (tier-1 CI only)"
+        writer.WriteLine "  dotnet fsi build.fsx -- trx-counts --capture --trx <dir> --thresholds <file|dir> [--source <gate-trx-dir>] (tier-1 CI only)"
         writer.WriteLine "  dotnet fsi build.fsx -- bench baseline-setup"
         writer.WriteLine "  dotnet fsi build.fsx -- bench equivalence [--scenario S1..S7|all] [--json <path>] [--no-publish]"
         writer.WriteLine "  dotnet fsi build.fsx -- bench macro [--scenario S1..S7|all] [--target direct|ghcp|node|bun|all] [--concurrency 1,32 | --sweep]"

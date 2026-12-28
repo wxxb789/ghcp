@@ -1,0 +1,44 @@
+[
+  {
+    "area": "Config merge (moved)",
+    "entry": "src/Ghcp/Features/GhcpConfiguration/ConfigFileStore.cs:<m365 raw seed> — seed the merged m365 object from an empty object instead of the stored raw object, dropping unknown futureKey",
+    "id": "c01",
+    "result": "caught"
+  },
+  {
+    "area": "Config merge",
+    "entry": "src/Ghcp/Features/GhcpConfiguration/ConfigFileStore.cs:<m365 null/absent> — write null for an absent update instead of removing the key",
+    "id": "c02",
+    "result": "caught"
+  },
+  {
+    "area": "Registry register",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.cs:<register failure> — use Could not update the M365 target. for register failure",
+    "id": "m01",
+    "result": "caught"
+  },
+  {
+    "area": "Registry configure",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.cs:<configure rollback> — skip restoring the previous snapshot/table on configure failure",
+    "id": "m02",
+    "result": "caught"
+  },
+  {
+    "area": "Registry remove",
+    "entry": "src/Ghcp/Features/AccountRegistry/AccountRegistry.cs:<remove failure> — use Could not update the M365 target. for remove failure",
+    "id": "m03",
+    "result": "caught"
+  },
+  {
+    "area": "Dashboard client model",
+    "entry": "src/Ghcp/Features/DashboardM365/DashboardM365Projection.cs:<client model> — pick the first catalog model instead of the first Messages-capable model",
+    "id": "d01",
+    "result": "caught"
+  },
+  {
+    "area": "Overview quota",
+    "entry": "src/Ghcp/Features/DashboardOverview/DashboardAccountHealth.cs:<M365 quota branch> — report unavailable instead of not_applicable for M365",
+    "id": "d02",
+    "result": "caught"
+  }
+]

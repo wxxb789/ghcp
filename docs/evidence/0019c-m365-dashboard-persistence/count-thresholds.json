@@ -1,0 +1,32 @@
+[
+  {
+    "class": "ConfigFileStoreTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 25
+  },
+  {
+    "class": "M365DashboardThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "M365DashboardMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "M365DashboardProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 2
+  },
+  {
+    "class": "M365DashboardMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "M365DashboardApiTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 28
+  }
+]

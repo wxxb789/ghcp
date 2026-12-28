@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "8f1da1ecb6e9fdc674ed773fbd39b8fa07ec6dba",
+  "command": "cd Q:/repos/ghcp-wt/g0019c && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/Ghcp.CodecTests/ConfigFileStoreTests/*\" --output detailed --report-trx --report-trx-filename c02.red.trx --results-directory docs/evidence/0019c-m365-dashboard-persistence/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/GhcpConfiguration/ConfigFileStore.M365.cs",
+    "line": 61,
+    "old": "            merged.Remove(name);",
+    "new": "            merged[name] = null;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/GhcpConfiguration/ConfigFileStore.M365.cs",
+    "line": 61
+  }
+}

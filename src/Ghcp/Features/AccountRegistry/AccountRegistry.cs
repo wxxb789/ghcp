@@ -30,6 +30,8 @@ public sealed partial class AccountRegistry
     private readonly Action<string>? _warn;
     private readonly Action<CompiledAccountRouting, IReadOnlyCollection<AccountRuntime>>? _applyRuntime;
     private readonly Dictionary<string, Action> _refreshCleanups;
+    private readonly Func<RoutedM365Settings, string?, bool, AccountRuntime>? _m365RuntimeFactory;
+    private readonly string? _mscAuthAccount;
     private readonly HashSet<string> _knownAccountNames;
     private readonly HashSet<string> _reservedAccountNames = new(StringComparer.Ordinal);
     private readonly HashSet<string> _reservedHostnames = new(StringComparer.Ordinal);
@@ -53,7 +55,9 @@ public sealed partial class AccountRegistry
         TokenStore tokenStore,
         Action<string>? warn = null,
         Action<CompiledAccountRouting, IReadOnlyCollection<AccountRuntime>>? applyRuntime = null,
-        IReadOnlyDictionary<string, Action>? refreshCleanups = null)
+        IReadOnlyDictionary<string, Action>? refreshCleanups = null,
+        Func<RoutedM365Settings, string?, bool, AccountRuntime>? m365RuntimeFactory = null,
+        string? mscAuthAccount = null)
     {
         ArgumentNullException.ThrowIfNull(routing);
         ArgumentNullException.ThrowIfNull(runtimes);
@@ -72,6 +76,8 @@ public sealed partial class AccountRegistry
         _tokenStore = tokenStore;
         _warn = warn;
         _applyRuntime = applyRuntime;
+        _m365RuntimeFactory = m365RuntimeFactory;
+        _mscAuthAccount = mscAuthAccount;
         _refreshCleanups = CreateRefreshCleanups(_runtimes.Values);
         if (refreshCleanups is not null)
         {

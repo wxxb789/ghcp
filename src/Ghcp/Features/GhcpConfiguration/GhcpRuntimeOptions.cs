@@ -90,6 +90,9 @@ public sealed partial class GhcpRuntimeOptions
 
     public IReadOnlyDictionary<string, string> ModelReasoningEfforts { get; init; } = EmptyEfforts;
 
+    /// <summary>The resolved `m365` config block, for read-only dashboard projection in legacy starts.</summary>
+    public M365Config? M365Config { get; init; }
+
     public bool ResponsesApiAutoCompactInput { get; init; }
 
     public bool ResponsesApiAutoContextManagement { get; init; }

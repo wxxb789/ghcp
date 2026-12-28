@@ -174,10 +174,17 @@ and replaces the file.
   passed and never to the structured request log. It is documented as unsafe for shared terminals.
 - Upstream error bodies are sanitized (length cap, token patterns masked) before reaching the
   dashboard.
-- `--dump-failed-payloads` / `DUMP_FAILED_PAYLOADS` (parity) writes only the request payload, status
-  and error message of a `/responses` upstream **400**. Files go to `<app dir>/dumps/<status>-<ts>.json`
-  with mode `0600` and never contain headers. The directory is pruned to the newest 20 files
-  (`MAX_DUMPS = 20`).
+- `--dump-failed-payloads` / `DUMP_FAILED_PAYLOADS` (parity; 0021a) writes only the shaped upstream
+  request body actually sent (`UpstreamAttempt.Body`; not the raw pre-shaping client body) as
+  `payload` plus `{timestamp, error:{status, message}}` for a native-wire `/responses` upstream
+  **400**. Files go to owner-only `<app dir>/dumps/400-<ts>.json` (directory `0700`, file `0600`
+  on Unix; owner-only ACL on Windows) through `IOwnerOnlyFileStore`, never contain headers, and
+  the directory is pruned to the newest 20 matching files (`MAX_DUMPS = 20`). Dump failures never
+  alter the client response and warn without payload content.
+- `debug` and `selfcheck` (0021a) never print tokens, ciphertext or payloads: `debug` reports only
+  `tokenExists` and a bounded sanitized `credentialError`; `selfcheck`'s M365 probe verifies an
+  installed msalruntime with pinned length/SHA-256 + Authenticode read-only (no load, no download,
+  no token), and the dashboard integrity probe reports resource paths only.
 
 ## Network exposure
 
@@ -212,6 +219,12 @@ and replaces the file.
   `M365TargetState` stores no token, and bounded causes redact Bearer/JWT values (never logged or
   persisted); no M365 token is written to `config.json` or credentials and `--show-token` does not
   apply to it.
+- Goal 0019c adds `/dashboard/api/m365*` under the same `DashboardAccessGuard`/CORS/base headers:
+  probe, sign-in and the register/account/hostname/endpoint mutations use the strict payload
+  schemas and exact 400/409/502 errors; projections and logs expose no token value, and
+  `servingBackend`/`installState` are read without token acquisition. `config.json` `m365.*`
+  updates preserve unknown sub-keys and other top-level lexemes, validate merged known fields
+  before writing, and leave the file unchanged on any validation or read failure.
 - Hostname routing rejects unknown or invalid `Host` values with 421 before any route, guard, body read
   or upstream work, which also defeats DNS rebinding. Only the request `Host` authority participates:
   `X-Forwarded-Host`, `Forwarded`, `X-Original-Host` and `X-Host` are ignored. The selection input is

@@ -31,6 +31,11 @@ public static class M365EndpointSchema
             throw new ConfigFieldException("the endpoint URL is not valid UTF-16");
         }
 
+        return Parse(text);
+    }
+
+    public static Uri Parse(string text)
+    {
         string trimmed = text.Trim();
 
         if (trimmed.Length == 0

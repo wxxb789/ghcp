@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "8f1da1ecb6e9fdc674ed773fbd39b8fa07ec6dba",
+  "command": "cd Q:/repos/ghcp-wt/g0019c && dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/Ghcp.HostTests/M365DashboardApiTests/*\" --output detailed --report-trx --report-trx-filename d01.red.trx --results-directory docs/evidence/0019c-m365-dashboard-persistence/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/DashboardM365/DashboardM365Projection.cs",
+    "line": 188,
+    "old": "        return messagesModel ?? (first.Count > 0 ? first[0] : DefaultClientModel);",
+    "new": "        _ = messagesModel; return first.Count > 0 ? first[0] : DefaultClientModel;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/DashboardM365/DashboardM365Projection.cs",
+    "line": 188
+  }
+}

@@ -434,6 +434,186 @@ public sealed class ConfigFileStoreTests
         await Assert.That(absentWasNull).IsTrue();
     }
 
+    [Test, Timeout(10_000)]
+    public async Task M365UpdateMergesKnownPropertiesAndPreservesUnknownSubKey(CancellationToken ct)
+    {
+        const string input =
+            """{"before":1,"m365":{"account":"old@example.test","endpoint":"https://loki.delve.office.com/api/v1/llmapi","futureKey":{"nested":true,"list":[1,2]}},"after":2}""";
+        using ConfigSandbox sandbox = ConfigSandbox.Text(input);
+        ConfigFileStore store = CreateStore(sandbox, out _);
+
+        await store.UpdateM365Async(
+            new M365ConfigUpdate
+            {
+                HasAccount = true,
+                Account = "new@example.test",
+                HasEndpoint = true,
+                Endpoint = new Uri("https://df.loki.delve.office.com/api/v1/llmapi"),
+                HasEndpoints = true,
+                Endpoints =
+                [
+                    new Uri("https://loki.delve.office.com/api/v1/llmapi"),
+                    new Uri("https://df.loki.delve.office.com/api/v1/llmapi"),
+                    new Uri("https://loki.delve.office.com/api/v1/llmapi"),
+                ],
+                HasAuthBackends = true,
+                AuthBackends = ["winrt", "msal"],
+            },
+            failOnReadError: true,
+            ct);
+
+        string text = await File.ReadAllTextAsync(sandbox.ConfigPath, ct);
+        const string expected =
+            "{\n"
+            + "  \"before\": 1,\n"
+            + "  \"m365\": {\n"
+            + "    \"account\": \"new@example.test\",\n"
+            + "    \"endpoint\": \"https://df.loki.delve.office.com/api/v1/llmapi\",\n"
+            + "    \"futureKey\": {\n"
+            + "      \"nested\": true,\n"
+            + "      \"list\": [\n"
+            + "        1,\n"
+            + "        2\n"
+            + "      ]\n"
+            + "    },\n"
+            + "    \"endpoints\": [\n"
+            + "      \"https://loki.delve.office.com/api/v1/llmapi\",\n"
+            + "      \"https://df.loki.delve.office.com/api/v1/llmapi\"\n"
+            + "    ],\n"
+            + "    \"authBackends\": [\n"
+            + "      \"winrt\",\n"
+            + "      \"msal\"\n"
+            + "    ]\n"
+            + "  },\n"
+            + "  \"after\": 2\n"
+            + "}";
+        await Assert.That(text).IsEqualTo(expected);
+        M365Config? parsed = store.Current.M365;
+        await Assert.That(parsed).IsNotNull();
+        await Assert.That(parsed!.Account).IsEqualTo("new@example.test");
+        await Assert.That(parsed.Endpoint?.AbsoluteUri).IsEqualTo("https://df.loki.delve.office.com/api/v1/llmapi");
+        await Assert.That(parsed.Endpoints).IsNotNull();
+        await Assert.That(parsed.Endpoints!.Count).IsEqualTo(2);
+        await Assert.That(parsed.AuthBackends is not null && parsed.AuthBackends.SequenceEqual(["winrt", "msal"])).IsTrue();
+        await Assert.That(parsed.Extensions.ContainsKey("futureKey")).IsTrue();
+        await Assert.That(parsed.Extensions["futureKey"].ValueKind).IsEqualTo(JsonValueKind.Object);
+        await Assert.That(parsed.Extensions["futureKey"].GetProperty("nested").GetBoolean()).IsTrue();
+        await Assert.That(parsed.Extensions["futureKey"].GetProperty("list").GetArrayLength()).IsEqualTo(2);
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task M365UpdateClearsNullPropertyAndAbsentUpdateRemovesKey(CancellationToken ct)
+    {
+        const string input =
+            """{"keep":1,"m365":{"account":"old@example.test","upn":"old@example.test","endpoint":"https://loki.delve.office.com/api/v1/llmapi","futureKey":{"x":1}}}""";
+        using ConfigSandbox sandbox = ConfigSandbox.Text(input);
+        ConfigFileStore store = CreateStore(sandbox, out _);
+
+        await store.UpdateM365Async(
+            new M365ConfigUpdate
+            {
+                HasAccount = true,
+                Account = null,
+                HasUpn = true,
+                Upn = null,
+            },
+            failOnReadError: true,
+            ct);
+
+        string text = await File.ReadAllTextAsync(sandbox.ConfigPath, ct);
+        using (JsonDocument document = JsonDocument.Parse(text))
+        {
+            JsonElement m365 = document.RootElement.GetProperty("m365");
+            await Assert.That(m365.TryGetProperty("account", out _)).IsFalse();
+            await Assert.That(m365.TryGetProperty("upn", out _)).IsFalse();
+            await Assert.That(m365.GetProperty("futureKey").GetProperty("x").GetInt32()).IsEqualTo(1);
+        }
+
+        M365Config? cleared = store.Current.M365;
+        await Assert.That(cleared).IsNotNull();
+        await Assert.That(cleared!.Account).IsNull();
+        await Assert.That(cleared.Upn).IsNull();
+        await Assert.That(cleared.Extensions.ContainsKey("futureKey")).IsTrue();
+
+        await store.UpdateM365Async(null, failOnReadError: true, ct);
+
+        await Assert.That(await File.ReadAllTextAsync(sandbox.ConfigPath, ct))
+            .IsEqualTo("{\n  \"keep\": 1\n}");
+        await Assert.That(store.Current.M365).IsNull();
+    }
+
+    [Test, Timeout(10_000)]
+    public async Task M365UpdateValidatesMergedConfigAndLeavesFileUnchanged(CancellationToken ct)
+    {
+        const string input = """{"m365":{"account":"old@example.test","futureKey":{"keep":true}}}""";
+        using ConfigSandbox sandbox = ConfigSandbox.Text(input);
+        ConfigFileStore store = CreateStore(sandbox, out _);
+        byte[] before = await File.ReadAllBytesAsync(sandbox.ConfigPath, ct);
+
+        ConfigFieldException? endpointError = null;
+        try
+        {
+            await store.UpdateM365Async(
+                new M365ConfigUpdate
+                {
+                    HasEndpoint = true,
+                    Endpoint = new Uri("http://evil.example/v1"),
+                },
+                failOnReadError: true,
+                ct);
+        }
+        catch (ConfigFieldException ex)
+        {
+            endpointError = ex;
+        }
+
+        await Assert.That(endpointError).IsNotNull();
+        await Assert.That(endpointError!.Message.StartsWith("config.json m365 is invalid: ", StringComparison.Ordinal)).IsTrue();
+        await Assert.That((await File.ReadAllBytesAsync(sandbox.ConfigPath, ct)).AsSpan().SequenceEqual(before)).IsTrue();
+
+        ConfigFieldException? backendError = null;
+        try
+        {
+            await store.UpdateM365Async(
+                new M365ConfigUpdate
+                {
+                    HasAuthBackends = true,
+                    AuthBackends = ["bogus"],
+                },
+                failOnReadError: true,
+                ct);
+        }
+        catch (ConfigFieldException ex)
+        {
+            backendError = ex;
+        }
+
+        await Assert.That(backendError).IsNotNull();
+        await Assert.That(backendError!.Message).IsEqualTo(
+            "config.json m365 is invalid: m365.authBackends accepts only winrt and msal, in lowercase and without whitespace.");
+        await Assert.That((await File.ReadAllBytesAsync(sandbox.ConfigPath, ct)).AsSpan().SequenceEqual(before)).IsTrue();
+
+        using ConfigSandbox invalidStored = ConfigSandbox.Text("""{"m365":{"account":123}}""");
+        ConfigFileStore invalidStore = CreateStore(invalidStored, out _);
+        byte[] invalidBefore = await File.ReadAllBytesAsync(invalidStored.ConfigPath, ct);
+        ConfigFieldException? storedError = null;
+        try
+        {
+            await invalidStore.UpdateM365Async(
+                new M365ConfigUpdate { HasUpn = true, Upn = "upn@example.test" },
+                failOnReadError: true,
+                ct);
+        }
+        catch (ConfigFieldException ex)
+        {
+            storedError = ex;
+        }
+
+        await Assert.That(storedError).IsNotNull();
+        await Assert.That(storedError!.Message.StartsWith("config.json m365 is invalid: ", StringComparison.Ordinal)).IsTrue();
+        await Assert.That((await File.ReadAllBytesAsync(invalidStored.ConfigPath, ct)).AsSpan().SequenceEqual(invalidBefore)).IsTrue();
+    }
+
     private static ConfigFileStore CreateStore(
         ConfigSandbox sandbox,
         out List<string> warnings,

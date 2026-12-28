@@ -6,6 +6,7 @@ using Ghcp.Features.CopilotSystemOneWire;
 using Ghcp.Features.CopilotTokenExchange;
 using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.DashboardBehavior;
+using Ghcp.Features.DashboardM365;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRefresh;
@@ -17,6 +18,7 @@ using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
 using Ghcp.Features.ImagesGenerations;
 using Ghcp.Features.LoopbackCors;
+using Ghcp.Features.M365BrokerCredential;
 using Ghcp.Features.M365TargetGate;
 using Ghcp.Features.Messages;
 using Ghcp.Features.MessagesCountTokens;
@@ -359,6 +361,12 @@ public static class GhcpApplication
             sp.GetRequiredService<DashboardMetadataRefresher>(),
             sp.GetRequiredService<DashboardQuotaCache>(),
             timeProvider));
+        builder.Services.AddSingleton(sp => new DashboardM365Handler(
+            sp.GetRequiredService<AccountRegistryAccessor>(),
+            sp.GetRequiredService<AccountRuntimeTable>(),
+            options => M365BrokerCredential.Create(sp, options),
+            timeProvider,
+            options));
 
         configureBuilder?.Invoke(builder);
         WebApplication app = builder.Build();
