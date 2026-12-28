@@ -16,25 +16,25 @@ public sealed class DashboardM365Handler
 
     private readonly AccountRegistryAccessor _accounts;
     private readonly AccountRuntimeTable _table;
-    private readonly IReadOnlyList<IM365TokenBroker> _brokers;
+    private readonly Func<M365BrokerOptions, Credential> _createCredential;
     private readonly TimeProvider _timeProvider;
     private readonly GhcpRuntimeOptions _options;
 
     public DashboardM365Handler(
         AccountRegistryAccessor accounts,
         AccountRuntimeTable table,
-        IEnumerable<IM365TokenBroker> brokers,
+        Func<M365BrokerOptions, Credential> createCredential,
         TimeProvider timeProvider,
         GhcpRuntimeOptions options)
     {
         ArgumentNullException.ThrowIfNull(accounts);
         ArgumentNullException.ThrowIfNull(table);
-        ArgumentNullException.ThrowIfNull(brokers);
+        ArgumentNullException.ThrowIfNull(createCredential);
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(options);
         _accounts = accounts;
         _table = table;
-        _brokers = [.. brokers];
+        _createCredential = createCredential;
         _timeProvider = timeProvider;
         _options = options;
     }
@@ -47,7 +47,8 @@ public sealed class DashboardM365Handler
     public async Task<DashboardM365ProbeResponse> ProbeAsync(CancellationToken cancellationToken = default)
     {
         DateTimeOffset now = _timeProvider.GetUtcNow();
-        if (_brokers.Count == 0)
+        using Credential credential = _createCredential(new M365BrokerOptions(GetAuthBackends()));
+        if (!credential.HasBackends)
         {
             return new DashboardM365ProbeResponse
             {
@@ -59,7 +60,7 @@ public sealed class DashboardM365Handler
             };
         }
 
-        if (!_brokers.Any(static broker => broker.PlatformSupported))
+        if (!credential.PlatformSupported)
         {
             return new DashboardM365ProbeResponse
             {
@@ -71,7 +72,6 @@ public sealed class DashboardM365Handler
             };
         }
 
-        using Credential credential = CreateCredential(new M365BrokerOptions(GetAuthBackends()));
         M365BrokerResult<IReadOnlyList<M365BrokerAccount>> accounts = await credential
             .AccountsAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -112,7 +112,7 @@ public sealed class DashboardM365Handler
         CancellationToken cancellationToken = default)
     {
         M365BrokerOptions options = new(GetAuthBackends(), Upn: upn);
-        using Credential credential = CreateCredential(options);
+        using Credential credential = _createCredential(options);
         M365BrokerResult<M365BrokerToken> result = await credential
             .SignInAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -177,9 +177,6 @@ public sealed class DashboardM365Handler
             cancellationToken).ConfigureAwait(false);
         return BuildState();
     }
-
-    private Credential CreateCredential(M365BrokerOptions options) =>
-        new(_brokers, options, _timeProvider);
 
     private IReadOnlyList<string> GetAuthBackends()
     {

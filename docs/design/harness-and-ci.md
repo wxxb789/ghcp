@@ -189,6 +189,18 @@ New guards and test tools follow the same parser rule.
   503 in OpenAI dialect, and 400 refusals for `/responses/resp_1`, `/token` and `/usage`. The tier-1
   matrix adds `trx-counts --capture --trx artifacts/counts/0019b --thresholds
   docs/evidence/0019b-m365-target/count-thresholds.json` after the 0016b capture step.
+- Goal 0019c adds `.harness/SmokeM365Dashboard.fs` (called once from `Smoke.fs` after
+  `SmokeM365.run`, loaded after `SmokeM365.fs` and before `Smoke.fs` in
+  `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx`) with `Goal 0019c m365 dashboard
+  unregistered`: a GitHub mock start in a temp home, `GET /dashboard/api/m365` 200 with
+  `registered:false`, default endpoint/built-ins and `modelCount:0`. The tier-1 matrix adds
+  `trx-counts --capture --trx artifacts/counts/0019c --thresholds
+  docs/evidence/0019c-m365-dashboard-persistence/count-thresholds.json` immediately after the last
+  existing capture step on the implementation merge-base (`0014b`). Its evidence layout is
+  `docs/evidence/0019c-m365-dashboard-persistence.md` plus its directory with `count-thresholds.json`,
+  `smoke-expected.json`, schema-2 mutation descriptors and class-scoped red/green TRX logs, and
+  `probes/` (`parse-count-thresholds.ts`, `parse-mutation-plan.ts`, `check-generators.ts` and their
+  manifests/extracted JSON); fixtures live in `tests/Ghcp.CodecTests/Fixtures/DashboardM365/`.
 - Goal 0014a adds two smoke checks in `.harness/SmokeEmbeddingsImages.fs` (called once from `Smoke.fs`
   after `SmokeObservability.run`): `smoke-embeddings` posts a string-input embeddings request and
   asserts the raw response and normalized array upstream body; `smoke-images` starts its own mock,

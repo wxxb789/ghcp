@@ -41,6 +41,10 @@ public sealed partial class M365BrokerCredential : IUpstreamBearerSource, IDispo
 
     public string? LastServingBackend { get; private set; }
 
+    public bool HasBackends => chain.HasBackends;
+
+    public bool PlatformSupported => chain.PlatformSupported;
+
     public string? Username
     {
         get

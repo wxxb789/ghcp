@@ -230,6 +230,11 @@ mapping (`ProxyErrorMapping` + `ErrorDialect.ForPath`).
 | `DashboardBehavior` (0016a) | `RequestActivity`, `DashboardAccessGuard` |
 | `DashboardRefresh` (0016c) | `AccountRegistry` (`AccountSnapshot`/`AccountSnapshotEntry`, runtime binding), `DashboardOverview` (`DashboardQuotaCache`/health projection), `ModelCatalog` (model reload delegate/status), `DashboardAccessGuard` (response/error/base-header helpers) |
 | `DashboardContract` (0016c) | `DashboardOverview`, `DashboardRequests`, `DashboardModels`, `DashboardBehavior`, `DashboardAccounts`, `DashboardRefresh`, `DashboardAccessGuard` (error/base helper types) |
+| `DashboardM365` (0019c) | `M365Target` (state/read helpers), `M365BrokerCredential` (`GetInstallState`/sign-in), `AccountRouting` (`AccountRuntimeTable`, `AccountTargetKind.M365`), `AccountRegistry` (M365 mutations, snapshot), `DashboardAccessGuard` (base headers, error responses, endpoint filter), `GhcpConfiguration` (`M365EndpointSchema`) |
+| `DashboardAccounts` M365 branch (0019c) | `M365Target` (identity/tenant, health projection) on top of 0016b's `AccountRegistry`/`DashboardAccessGuard` rows |
+| `DashboardModels` M365 branch (0019c) | `M365Target` through `AccountRegistryAccessor` snapshots; `target.upstream`/`targets[].upstream` report `"m365"` |
+| `DashboardOverview` M365 branch (0019c) | `M365Target` (`M365TargetState` availability, identity, token expiry); quota/github `not_applicable` and availability-aware `copilotHealthy` |
+| `DashboardRefresh` M365 branch (0019c) | `M365Target`; M365 accounts skip GitHub identity/quota refresh while models reload through the M365 catalog |
 
 Goal 0016a slice notes: `RequestActivity` uses only `TimeProvider` and `Kernel`; it has no
 `WireSelection` edge because `GenerativePipeline` (already `-> RequestActivity` and `-> WireSelection`)

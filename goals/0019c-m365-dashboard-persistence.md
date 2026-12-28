@@ -1,6 +1,6 @@
 # 0019c - M365 dashboard API, config persistence and account operations
 
-Status: Ready (2026-12-27 owner decision (item 78): split at F seam; ready contract, implementation waits on 0019b and 0016c; ~8.0 h, <=12 h, no waiver)
+Status: Done (2026-12-28; owner decision item 78 split at F seam; ~8.0 h, <=12 h, no waiver)
 
 Activation: full contract body below. Implement only after **0019b** and **0016c** have merged. Re-pin all anchors
 and base-red checks on the actual implementation merge-base (after those merges; currently expected after 0019b and

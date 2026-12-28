@@ -1,0 +1,25 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0019c-m365-dashboard-persistence.md",
+    "docs/evidence/0019c-m365-dashboard-persistence.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardM365/scope-coverage.json",
+      "sha256": "e1e8f2f95fa1232d8716541c1e66742e8d37d0428d65f930eca6f6ea8c017db8"
+    }
+  ],
+  "roots": [
+    {
+      "root": "tests/Ghcp.CodecTests/Fixtures/DashboardM365",
+      "files": [
+        {
+          "path": "tests/Ghcp.CodecTests/Fixtures/DashboardM365/scope-coverage.json",
+          "sha256": "e1e8f2f95fa1232d8716541c1e66742e8d37d0428d65f930eca6f6ea8c017db8"
+        }
+      ]
+    }
+  ]
+}

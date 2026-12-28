@@ -18,6 +18,7 @@ using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
 using Ghcp.Features.ImagesGenerations;
 using Ghcp.Features.LoopbackCors;
+using Ghcp.Features.M365BrokerCredential;
 using Ghcp.Features.M365TargetGate;
 using Ghcp.Features.Messages;
 using Ghcp.Features.MessagesCountTokens;
@@ -360,7 +361,7 @@ public static class GhcpApplication
         builder.Services.AddSingleton(sp => new DashboardM365Handler(
             sp.GetRequiredService<AccountRegistryAccessor>(),
             sp.GetRequiredService<AccountRuntimeTable>(),
-            sp.GetServices<IM365TokenBroker>(),
+            options => M365BrokerCredential.Create(sp, options),
             timeProvider,
             options));
 

@@ -81,6 +81,7 @@
 #load "SmokeDashboardAccounts.fs"
 #load "SmokeDashboardRefresh.fs"
 #load "SmokeM365.fs"
+#load "SmokeM365Dashboard.fs"
 #load "SmokeEmbeddingsImages.fs"
 #load "SmokeDecisions.fs"
 #load "Smoke.fs"

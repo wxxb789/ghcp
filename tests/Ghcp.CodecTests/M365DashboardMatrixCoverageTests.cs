@@ -66,7 +66,7 @@ public sealed class M365DashboardMatrixCoverageTests
                 }
                 else
                 {
-                    await Assert.That(false).IsTrue().Because($"{id}: unknown coverage entry {entry}");
+                    throw new InvalidOperationException($"{id}: unknown coverage entry {entry}");
                 }
             }
         }

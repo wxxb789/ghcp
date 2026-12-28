@@ -120,6 +120,10 @@ field pins pnpm): `svelte` 5.x, `vite`, `@sveltejs/vite-plugin-svelte`, `typescr
   reflection: catalog payloads use the source-generated `M365CatalogJsonContext` (STJ only), and
   target headers/state are plain typed code. NativeAOT/trimming warnings stay at zero, including
   the AOT Codec test run.
+- **M365 dashboard slice and schema regeneration (0019c).** `DashboardM365` uses the existing
+  source-generated STJ context and dashboard guard/error helpers; the M365 registry/config changes
+  add no package and no reflection. The contract export catalog stays at 10 files, with
+  `dashboard-{accounts,models,overview}.schema.json` regenerated for the M365 value sets.
 - **Reachability.** Both backends live in `Platform/Windows/` behind `[SupportedOSPlatform("windows")]`,
   selected in `PlatformRegistration` behind `OperatingSystem.IsWindows()`. ILC folds that check per RID,
   and evidence "Fold test" shows a guarded MSAL graph removed from a win-x64 binary. Goal 0019 measures

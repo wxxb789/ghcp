@@ -19,6 +19,11 @@ internal sealed class M365BrokerChain(
     private readonly HashSet<Task> installTasks = [];
     private bool disposed;
 
+    internal bool HasBackends => registered.Count > 0;
+
+    internal bool PlatformSupported =>
+        registered.Count > 0 && registered.Values.All(static backend => backend.PlatformSupported);
+
     internal async Task<IReadOnlyList<M365BackendStatus>> StatusAsync(M365BrokerOptions options, CancellationToken ct)
     {
         var states = new List<M365BackendStatus>();

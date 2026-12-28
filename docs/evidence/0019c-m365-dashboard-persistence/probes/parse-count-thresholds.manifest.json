@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0019c-m365-dashboard-persistence.md",
+    "docs/evidence/0019c-m365-dashboard-persistence.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0019c-m365-dashboard-persistence/probes/count-thresholds.oracle.json",
+      "sha256": "e99fd0c80720a271c6fb983dce2cc13c9b6e15a6888290ccf085413ca4634d16"
+    }
+  ]
+}
