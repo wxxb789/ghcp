@@ -2,7 +2,7 @@
 
 Status: Provisional
 Activation: refine against accepted earlier goals first.
-Prerequisite: 0017 accepted
+Prerequisite: 0017b accepted
 Design: [canonical-ir section 2](../docs/design/canonical-ir.md) (views over one generated client); D7
 Parity rows: Accounts view (GitHub device auth, default, remove), Models view (catalog, routing decisions, prices,
 target picker, copy endpoint), Behavior view (config, path order, effect counters).
