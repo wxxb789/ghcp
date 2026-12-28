@@ -1,0 +1,159 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="4dd3766b-a0c8-435f-9806-d606f6cc7a33" name="lhan@CPC-lhan-AWGGLB 2026-12-27 18:24:24.7977600" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T18:24:23.6180512Z" queuing="2026-12-27T18:24:23.6180512Z" start="2026-12-27T18:24:23.6180512Z" finish="2026-12-27T18:24:24.798827Z" />
+  <TestSettings name="default" id="17cdd31c-89e5-4c1b-a603-50b1c20861a7">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_18_24_24.7977600" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="3c50af77-6092-45fa-9f90-806e2f4226d8" testId="b580506a-f4ed-190b-e420-ade35acfc49a" testName="ErrorEnvelopeSerializedForTimeout" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0421595" startTime="2026-12-27T18:24:24.1213625+00:00" endTime="2026-12-27T18:24:24.1635220+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c50af77-6092-45fa-9f90-806e2f4226d8" />
+    <UnitTestResult executionId="33bc7661-b647-4b0d-b21a-2061ff2311c7" testId="ba4c7607-7a9b-b3ea-6986-47649ab0b2fb" testName="MultilineDataForwardedVerbatim" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0424376" startTime="2026-12-27T18:24:24.1211017+00:00" endTime="2026-12-27T18:24:24.1635393+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="33bc7661-b647-4b0d-b21a-2061ff2311c7" />
+    <UnitTestResult executionId="124410c9-2ca8-4c52-a23a-abcbab4b84b0" testId="5e75b483-b3f1-403b-64e9-ed5f60b2a006" testName="UpstreamErrorFrameForwarded" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1053626" startTime="2026-12-27T18:24:24.1210669+00:00" endTime="2026-12-27T18:24:24.2264295+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="124410c9-2ca8-4c52-a23a-abcbab4b84b0">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "event: error
+data: {"error":{"message":"upstream failed","type":"server_error"}}
+
+"
+but found multiline string with differences starting at line 1:
+- 1: event: error
++ 1: data: {"error":{"message":"upstream failed","type":"server_error"}}
+- 2: data: {"error":{"message":"upstream failed","type":"server_error"}}
++ 2: 
+  3: 
+- 4:
+
+at Assert.That(await CopyAsync(input, ct)).IsEqualTo(await ExpectedAsync("upstream-error-frame-forwarded", ct))</Message>
+          <StackTrace>   at Ghcp.CodecTests.ImagesStreamTests.UpstreamErrorFrameForwarded(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ImagesStreamTests.cs:line 79
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4739802a-981f-4eef-ba62-41542fe17d5b" testId="143a03d7-3192-1daf-e983-9d1a75b248cf" testName="CommentsAndRetryDropped" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1052136" startTime="2026-12-27T18:24:24.1211435+00:00" endTime="2026-12-27T18:24:24.2263571+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4739802a-981f-4eef-ba62-41542fe17d5b">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "id: kept
+event: image
+data: {"ok":true}
+
+"
+but found multiline string with differences starting at line 1:
+- 1: id: kept
++ 1: data: {"ok":true}
+- 2: event: image
++ 2: 
+- 3: data: {"ok":true}
++ 3: 
+  ... and 2 more differences
+
+at Assert.That(await CopyAsync(input, ct)).IsEqualTo(await ExpectedAsync("comments-and-retry-dropped", ct))</Message>
+          <StackTrace>   at Ghcp.CodecTests.ImagesStreamTests.CommentsAndRetryDropped(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ImagesStreamTests.cs:line 50
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3cc38e74-65b6-45f2-94cf-067ce6423180" testId="81afa23d-f7e6-98af-911c-19f55b4dc2fa" testName="FramesPreserveIdEventDataInOrder" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1052934" startTime="2026-12-27T18:24:24.1211257+00:00" endTime="2026-12-27T18:24:24.2264191+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3cc38e74-65b6-45f2-94cf-067ce6423180">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "id: 1
+event: image
+data: {"a":1}
+
+id: 2
+event: image
+data: {"b":2}
+
+"
+but found multiline string with differences starting at line 1:
+- 1: id: 1
++ 1: data: {"a":1}
+- 2: event: image
++ 2: 
+- 3: data: {"a":1}
++ 3: data: {"b":2}
+  4: 
+  ... and 5 more differences
+
+at Assert.That(await CopyAsync(input, ct)).IsEqualTo(await ExpectedAsync("frames-preserve-id-event-data-in-order", ct))</Message>
+          <StackTrace>   at Ghcp.CodecTests.ImagesStreamTests.FramesPreserveIdEventDataInOrder(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ImagesStreamTests.cs:line 34
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="489ecadf-30ce-440e-afd6-ef733c22ce53" testId="3a1f13b2-8250-42ec-0999-9de516bdc21f" testName="DoneFrameForwardsWithoutData" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1052402" startTime="2026-12-27T18:24:24.1211407+00:00" endTime="2026-12-27T18:24:24.2263809+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="489ecadf-30ce-440e-afd6-ef733c22ce53">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be equal to "event: done
+data: 
+
+"
+but found multiline string with differences starting at line 1:
+- 1: event: done
++ 1: data: 
+- 2: data: 
++ 2: 
+  3: 
+- 4:
+
+at Assert.That(await CopyAsync(input, ct)).IsEqualTo(await ExpectedAsync("done-frame-forwards-without-data", ct))</Message>
+          <StackTrace>   at Ghcp.CodecTests.ImagesStreamTests.DoneFrameForwardsWithoutData(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ImagesStreamTests.cs:line 58
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ErrorEnvelopeSerializedForTimeout" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="b580506a-f4ed-190b-e420-ade35acfc49a">
+      <Execution id="3c50af77-6092-45fa-9f90-806e2f4226d8" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ImagesStreamTests" name="ErrorEnvelopeSerializedForTimeout" />
+    </UnitTest>
+    <UnitTest name="MultilineDataForwardedVerbatim" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ba4c7607-7a9b-b3ea-6986-47649ab0b2fb">
+      <Execution id="33bc7661-b647-4b0d-b21a-2061ff2311c7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ImagesStreamTests" name="MultilineDataForwardedVerbatim" />
+    </UnitTest>
+    <UnitTest name="UpstreamErrorFrameForwarded" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="5e75b483-b3f1-403b-64e9-ed5f60b2a006">
+      <Execution id="124410c9-2ca8-4c52-a23a-abcbab4b84b0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ImagesStreamTests" name="UpstreamErrorFrameForwarded" />
+    </UnitTest>
+    <UnitTest name="CommentsAndRetryDropped" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="143a03d7-3192-1daf-e983-9d1a75b248cf">
+      <Execution id="4739802a-981f-4eef-ba62-41542fe17d5b" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ImagesStreamTests" name="CommentsAndRetryDropped" />
+    </UnitTest>
+    <UnitTest name="FramesPreserveIdEventDataInOrder" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="81afa23d-f7e6-98af-911c-19f55b4dc2fa">
+      <Execution id="3cc38e74-65b6-45f2-94cf-067ce6423180" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ImagesStreamTests" name="FramesPreserveIdEventDataInOrder" />
+    </UnitTest>
+    <UnitTest name="DoneFrameForwardsWithoutData" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="3a1f13b2-8250-42ec-0999-9de516bdc21f">
+      <Execution id="489ecadf-30ce-440e-afd6-ef733c22ce53" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ImagesStreamTests" name="DoneFrameForwardsWithoutData" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="b580506a-f4ed-190b-e420-ade35acfc49a" executionId="3c50af77-6092-45fa-9f90-806e2f4226d8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ba4c7607-7a9b-b3ea-6986-47649ab0b2fb" executionId="33bc7661-b647-4b0d-b21a-2061ff2311c7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5e75b483-b3f1-403b-64e9-ed5f60b2a006" executionId="124410c9-2ca8-4c52-a23a-abcbab4b84b0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="143a03d7-3192-1daf-e983-9d1a75b248cf" executionId="4739802a-981f-4eef-ba62-41542fe17d5b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="81afa23d-f7e6-98af-911c-19f55b4dc2fa" executionId="3cc38e74-65b6-45f2-94cf-067ce6423180" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3a1f13b2-8250-42ec-0999-9de516bdc21f" executionId="489ecadf-30ce-440e-afd6-ef733c22ce53" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="6" executed="6" passed="2" failed="4" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-27T18:24:24.8114578">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

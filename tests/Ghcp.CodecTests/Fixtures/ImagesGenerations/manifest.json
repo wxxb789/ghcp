@@ -1,0 +1,40 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generators": [
+    "bun docs/evidence/0014a-embeddings-images/probes/generate-images-oracle.ts",
+    "bun docs/evidence/0014a-embeddings-images/probes/generate-stream-oracle.ts"
+  ],
+  "inputs": [
+    {
+      "path": "goals/0014a-embeddings-images.md",
+      "sha256": "73e788e027d502bf236b7b71ebb79432343f5ae4a0146dea1fd965f98373abd2"
+    },
+    {
+      "path": "docs/evidence/0014a-embeddings-images.md",
+      "sha256": "8884bdd315e80a466fee9ec82161080ead8f922c545cb16f390379bdd735f80c"
+    },
+    {
+      "path": "docs/evidence/0014a-embeddings-images/probes/generate-images-oracle.ts",
+      "sha256": "7380f9f0748a601bfc2d2d46e8db19968c2c2759952b8bf49b7538e29f4fd381"
+    },
+    {
+      "path": "docs/evidence/0014a-embeddings-images/probes/generate-stream-oracle.ts",
+      "sha256": "6885fe3ef733cbffde0ee14963918c52a82d42802f14931414aa3adb693c53e8"
+    },
+    {
+      "path": "docs/evidence/0014a-embeddings-images/probes/oracle-run.ts",
+      "sha256": "1d17a5998cc4f20a5ba698f496ec72270f0ad3e078a1e7b5658697948c43d414"
+    }
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ImagesGenerations/validation.json",
+      "sha256": "b943b1f0f5d81522c596ad2a3ff00b43f17870e6de0ef8ce18c7d43d971fa84e"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/ImagesGenerations/stream.json",
+      "sha256": "95204d7696aa76bad9f9766f0998495d78d667128737f61571cb6a7783816c8f"
+    }
+  ]
+}

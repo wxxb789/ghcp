@@ -21,6 +21,7 @@
          sources must stay net10.0-compatible and host-free (no Platform, GhcpConfiguration or
          UpstreamDispatch); see docs/design/performance.md. -->
     <Compile Include="../../src/Ghcp/Kernel/Conversation/*.cs" />
+    <Compile Include="../../src/Ghcp/Kernel/RequestBody/*.cs" />
     <Compile Include="../../src/Ghcp/Kernel/JsJson/*.cs" />
     <Compile Include="../../src/Ghcp/Kernel/JsonRewrite/*.cs" />
     <!-- ProxyErrorMapping is the host terminal exception mapper and reaches UpstreamDispatch and

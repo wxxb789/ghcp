@@ -1,0 +1,227 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generator": "bun docs/evidence/0014a-embeddings-images/probes/generate-images-oracle.ts",
+  "cases": [
+    {
+      "name": "gen-minimal",
+      "input": {
+        "model": "img-model",
+        "prompt": "a cat"
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "gen-missing-model",
+      "input": {
+        "prompt": "a cat"
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.generations",
+            "details": [
+              {
+                "path": [
+                  "model"
+                ],
+                "message": "Invalid input: expected string, received undefined",
+                "code": "invalid_type",
+                "expected": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "gen-empty-model",
+      "input": {
+        "model": "",
+        "prompt": "a cat"
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.generations",
+            "details": [
+              {
+                "path": [
+                  "model"
+                ],
+                "message": "Too small: expected string to have >=1 characters",
+                "code": "too_small"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "gen-missing-prompt",
+      "input": {
+        "model": "img-model"
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.generations",
+            "details": [
+              {
+                "path": [
+                  "prompt"
+                ],
+                "message": "Invalid input: expected string, received undefined",
+                "code": "invalid_type",
+                "expected": "string"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "gen-empty-prompt",
+      "input": {
+        "model": "img-model",
+        "prompt": ""
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.generations",
+            "details": [
+              {
+                "path": [
+                  "prompt"
+                ],
+                "message": "Too small: expected string to have >=1 characters",
+                "code": "too_small"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "gen-stream-null",
+      "input": {
+        "model": "img-model",
+        "prompt": "a cat",
+        "stream": null
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "gen-stream-true",
+      "input": {
+        "model": "img-model",
+        "prompt": "a cat",
+        "stream": true
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "gen-stream-false",
+      "input": {
+        "model": "img-model",
+        "prompt": "a cat",
+        "stream": false
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "gen-stream-string",
+      "input": {
+        "model": "img-model",
+        "prompt": "a cat",
+        "stream": "true"
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.generations",
+            "details": [
+              {
+                "path": [
+                  "stream"
+                ],
+                "message": "Invalid input: expected boolean, received string",
+                "code": "invalid_type",
+                "expected": "boolean"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "gen-n-integer",
+      "input": {
+        "model": "img-model",
+        "prompt": "a cat",
+        "n": 2
+      },
+      "expected": {
+        "valid": true
+      }
+    },
+    {
+      "name": "gen-n-noninteger",
+      "input": {
+        "model": "img-model",
+        "prompt": "a cat",
+        "n": 2.5
+      },
+      "expected": {
+        "valid": false,
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "Invalid request payload",
+            "type": "invalid_request_error",
+            "param": "openai.images.generations",
+            "details": [
+              {
+                "path": [
+                  "n"
+                ],
+                "message": "Invalid input: expected int, received number",
+                "code": "invalid_type",
+                "expected": "int"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

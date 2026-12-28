@@ -65,7 +65,10 @@ The six adapter entry points the counts above rely on (`IInboundConversationAdap
 
 Embeddings, images, models, token and usage have one client protocol and one upstream wire with the
 same shapes. They are explicit passthrough slices (model admission + body normalization) and do not
-use the IR.
+use the IR: `Embeddings` forwards JSON with only a string `input` wrapped to an array;
+`ImagesGenerations` and `ImagesEdits` forward JSON or multipart (`ImagesEdits`, with the 64 MiB
+multipart cap and original boundary/content-type transport) after model admission, and return raw
+JSON or SSE frames without IR/adapters.
 
 `IInboundConversationAdapter` and `IOutboundConversationWire` identify the implemented protocol
 and wire entry points. The Roslyn `adapter-count` rule requires one implementation per protocol

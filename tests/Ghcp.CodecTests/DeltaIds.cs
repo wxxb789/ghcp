@@ -45,7 +45,8 @@ internal static class DeltaIds
         "responses-response-bytes", "responses-sse-multiline",
         "lossy-counted", "messages-schema-precision", "tokenizer",
         "messages-responses-stream-json-error", "messages-responses-stream-shape-error",
-        "count-tokens-special-tokens");
+        "count-tokens-special-tokens",
+        "auxiliary-json-safety", "auxiliary-content-type", "auxiliary-response-bytes", "request-body-caps");
 
     private static FrozenSet<string> Set(params string[] ids) => ids.ToFrozenSet(StringComparer.Ordinal);
 }

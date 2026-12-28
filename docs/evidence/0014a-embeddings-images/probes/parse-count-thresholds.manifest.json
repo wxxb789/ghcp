@@ -1,0 +1,16 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "command": "bun docs/evidence/0014a-embeddings-images/probes/parse-count-thresholds.ts",
+  "inputs": [
+    "goals/0014a-embeddings-images.md",
+    "docs/evidence/0014a-embeddings-images.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0014a-embeddings-images/probes/count-thresholds.oracle.json",
+      "sha256": "cce11bbab7dd6726ee3c63bb83fa4fd3c9407f08f9741a30305f908df8d3bb4f"
+    }
+  ]
+}

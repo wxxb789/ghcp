@@ -1,0 +1,100 @@
+[
+  {
+    "area": "Embeddings validation",
+    "entry": "src/Ghcp/Features/Embeddings/EmbeddingsRequestValidator.cs:61 — skip the required model presence check",
+    "proof": "Ghcp.CodecTests.EmbeddingsValidationTests.MissingModelRejected",
+    "id": "e02",
+    "result": "caught"
+  },
+  {
+    "area": "Embeddings normalization",
+    "entry": "src/Ghcp/Features/Embeddings/EmbeddingsHandler.cs:32 — skip string→array input normalization",
+    "proof": "Ghcp.HostTests.EmbeddingsRouteTests.StringInputNormalizesToArrayUpstream",
+    "id": "e01",
+    "result": "caught"
+  },
+  {
+    "area": "Image JSON refs",
+    "entry": "src/Ghcp/Features/ImagesGenerations/ImagesRequestValidator.cs:135 — accept both image_url and file_id",
+    "proof": "Ghcp.CodecTests.ImagesValidationTests.BothImageReferencesRejected",
+    "id": "e03",
+    "result": "caught"
+  },
+  {
+    "area": "Multipart bytes",
+    "entry": "src/Ghcp/Features/ImagesEdits/ImagesMultipartCodec.cs:127 — flip the first copied file payload byte",
+    "proof": "Ghcp.CodecTests.ImagesMultipartTests.FileBytesPreservedExactly",
+    "id": "e04",
+    "result": "caught"
+  },
+  {
+    "area": "Multipart model rewrite",
+    "entry": "src/Ghcp/Features/ImagesEdits/ImagesMultipartCodec.cs:88 — skip replacing the model text part",
+    "proof": "Ghcp.CodecTests.ImagesMultipartTests.ModelRewriteKeepsPartsAndBoundary",
+    "id": "e05",
+    "result": "caught"
+  },
+  {
+    "area": "Image endpoint gate",
+    "entry": "src/Ghcp/Features/ImagesGenerations/ImagesModelAdmission.cs:76 — accept a model that does not advertise the endpoint",
+    "proof": "Ghcp.CodecTests.ImageModelAdmissionTests.GenerationMissingRejected",
+    "id": "e06",
+    "result": "caught"
+  },
+  {
+    "area": "Image model rewrite",
+    "entry": "src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:143 — forward the requested model instead of the resolved id",
+    "proof": "Ghcp.HostTests.ImagesRouteTests.GenerationResolvesAndRewritesModel",
+    "id": "e07",
+    "result": "caught"
+  },
+  {
+    "area": "Image content type",
+    "entry": "src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:79 — treat missing content type as JSON",
+    "proof": "Ghcp.HostTests.ImagesRouteTests.GenerationContentTypeMissingExactError",
+    "id": "e08",
+    "result": "caught"
+  },
+  {
+    "area": "Edit omitted model",
+    "entry": "src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:132 — resolve/catalog-gate an omitted edit model as empty instead of skipping",
+    "proof": "Ghcp.HostTests.ImagesRouteTests.EditJsonOmittedModelSkipsCatalogAndGate",
+    "id": "e09",
+    "result": "caught"
+  },
+  {
+    "area": "Image stream timeout",
+    "entry": "src/Ghcp/Features/ImagesGenerations/ImagesStreamWriter.cs:43 — emit server_error/server message for timeout",
+    "proof": "Ghcp.HostTests.ImagesRouteTests.GenerationStreamTimeoutEmitsTimeoutError",
+    "id": "e10",
+    "result": "caught"
+  },
+  {
+    "area": "Image SSE frames",
+    "entry": "src/Ghcp/Features/ImagesGenerations/ImagesStreamWriter.cs:36 — drop frame id/event metadata",
+    "proof": "Ghcp.CodecTests.ImagesStreamTests.FramesPreserveIdEventDataInOrder",
+    "id": "e11",
+    "result": "caught"
+  },
+  {
+    "area": "Image retry class",
+    "entry": "src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:180 — dispatch images as EffectFree instead of Capacity",
+    "proof": "Ghcp.HostTests.ImagesRouteTests.CapacityRetryReplaysButFiveHundredDoesNot",
+    "id": "e12",
+    "result": "caught"
+  },
+  {
+    "area": "Body caps",
+    "entry": "src/Ghcp/Kernel/RequestBody/RequestLimits.cs:12 — set multipart cap to 32 MiB",
+    "proof": "Ghcp.HostTests.ImagesRouteTests.BodyCapsBoundJsonAndMultipart",
+    "id": "e13",
+    "result": "caught"
+  },
+  {
+    "area": "Upstream JSON check",
+    "entry": "src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs:200 — copy an invalid 2xx upstream body instead of answering 500",
+    "proof": "Ghcp.HostTests.ImagesRouteTests.InvalidUpstreamJsonBecomesFiveHundred",
+    "id": "e14",
+    "result": "caught"
+  }
+]

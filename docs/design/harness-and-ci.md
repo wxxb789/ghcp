@@ -179,6 +179,18 @@ New guards and test tools follow the same parser rule.
   503 in OpenAI dialect, and 400 refusals for `/responses/resp_1`, `/token` and `/usage`. The tier-1
   matrix adds `trx-counts --capture --trx artifacts/counts/0019b --thresholds
   docs/evidence/0019b-m365-target/count-thresholds.json` after the 0016b capture step.
+- Goal 0014a adds two smoke checks in `.harness/SmokeEmbeddingsImages.fs` (called once from `Smoke.fs`
+  after `SmokeObservability.run`): `smoke-embeddings` posts a string-input embeddings request and
+  asserts the raw response and normalized array upstream body; `smoke-images` starts its own mock,
+  sets the image catalog through `/__mock/control` before starting ghcp, then asserts generation model
+  admission/rewrite plus an unchanged omitted-model edit body on `/v1/images/edits`. Each case owns
+  and stops its mock/ghcp pair. The tier-1 matrix adds `trx-counts --capture --trx artifacts/counts/0014a
+  --thresholds docs/evidence/0014a-embeddings-images/count-thresholds.json` after the 0016a capture
+  step. Its evidence layout is `docs/evidence/0014a-embeddings-images.md` plus its directory with
+  schema-2 mutation descriptors and class-scoped red/green TRX logs, `probes/` (three pinned oracle
+  generators, `parse-count-thresholds`, `parse-mutation-plan`, `check-generators`), fixture manifests
+  under `Fixtures/Embeddings`, `Fixtures/ImagesGenerations` and `Fixtures/ImagesEdits`,
+  `count-thresholds.json`, `smoke-expected.json` and base-red artifacts under `artifacts/0014a/base/`.
 - `mock` publishes the mock binary and runs it with the remaining arguments in the foreground.
 - Goal 0004c smoke adds two loopback cases: S1 succeeds over HTTPS only with the matching CA
   bundle, and succeeds over SOCKS5 with method 2 while the credentials remain absent from the

@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a2a3e34dfbc2a57efb7fc39262f38247a2897f6e",
+  "command": "cd Q:/repos/ghcp-wt/g0014a && dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/ImagesRouteTests/*\" --output detailed --report-trx --report-trx-filename e13.red.trx --results-directory docs/evidence/0014a-embeddings-images/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Kernel/RequestBody/RequestLimits.cs",
+    "line": 12,
+    "old": "    public const int MultipartImageBytes = 64 * 1024 * 1024;",
+    "new": "    public const int MultipartImageBytes = 32 * 1024 * 1024;"
+  },
+  "restored": {
+    "path": "src/Ghcp/Kernel/RequestBody/RequestLimits.cs",
+    "line": 12
+  }
+}

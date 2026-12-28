@@ -1,0 +1,170 @@
+[
+  {
+    "file": "generate-embeddings-oracle.ts",
+    "kind": "reference",
+    "sha256": "23503b4c7e348a045b33a0fa5133591240da93b5fcf441d9cadb61c4598fcca3",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/ingest/validation/embeddings.ts",
+      "node:fs"
+    ],
+    "calls": [
+      "JSON.stringify",
+      "embeddings.parseEmbeddingRequest",
+      "expectedOf",
+      "inputs.map",
+      "oracle",
+      "readFileSync",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json",
+      "run.write",
+      "sha256"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "generate-images-oracle.ts",
+    "kind": "reference",
+    "sha256": "7380f9f0748a601bfc2d2d46e8db19968c2c2759952b8bf49b7538e29f4fd381",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/ingest/validation/images.ts",
+      "node:fs"
+    ],
+    "calls": [
+      "JSON.stringify",
+      "editInputs.map",
+      "expectedOf",
+      "generationInputs.map",
+      "oracle",
+      "parse",
+      "readFileSync",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json",
+      "run.write",
+      "sha256"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "generate-stream-oracle.ts",
+    "kind": "reference",
+    "sha256": "6885fe3ef733cbffde0ee14963918c52a82d42802f14931414aa3adb693c53e8",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/lib/execution-strategy.ts",
+      "ghc-proxy/src/lib/timeout-error.ts",
+      "node:fs"
+    ],
+    "calls": [
+      "JSON.stringify",
+      "chunks.map",
+      "errorCase",
+      "expectedOverride",
+      "framesCase",
+      "oracle",
+      "readFileSync",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json",
+      "run.write",
+      "sha256",
+      "strategy.passthroughSSEChunk",
+      "timeoutError.isTimeoutLikeError",
+      "toSse"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "parse-count-thresholds.ts",
+    "kind": "markdown",
+    "sha256": "9de80c69fe95c2bed9377ef1a7ae97ee1269e990bf0677111ab2932a952f1499",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs"
+    ],
+    "calls": [
+      "Error",
+      "Number.isInteger",
+      "Number.parseInt",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "name.trim",
+      "oracle",
+      "parse",
+      "project.trim",
+      "readFileSync",
+      "rows.map",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "tablesIn",
+      "threshold.replaceAll"
+    ],
+    "inputs": [
+      "docs/evidence/0014a-embeddings-images.md",
+      "goals/0014a-embeddings-images.md"
+    ]
+  },
+  {
+    "file": "parse-mutation-plan.ts",
+    "kind": "markdown",
+    "sha256": "8509ae837794d00127af147424844bd642bde49265023a788aef8d7a1841cf48",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs",
+      "node:path"
+    ],
+    "calls": [
+      "Error",
+      "Map",
+      "blocks.push",
+      "cell.trim",
+      "children.findIndex",
+      "children.slice",
+      "deriveResult",
+      "existsSync",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "hasLog",
+      "heads.every",
+      "link.includes",
+      "links.push",
+      "nodes.forEach",
+      "oracle",
+      "parse",
+      "planned.map",
+      "planned.push",
+      "planned.some",
+      "readFileSync",
+      "recorded.get",
+      "recorded.has",
+      "recorded.keys",
+      "recorded.set",
+      "resolve",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "section",
+      "tablesIn",
+      "textOf",
+      "walk"
+    ],
+    "inputs": [
+      "docs/evidence/0014a-embeddings-images.md",
+      "goals/0014a-embeddings-images.md"
+    ]
+  }
+]

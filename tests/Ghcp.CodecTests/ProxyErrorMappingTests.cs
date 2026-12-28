@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.ProxyErrors;
+using Ghcp.Kernel.RequestBody;
 using Ghcp.Kernel.UpstreamCredentials;
 using Microsoft.AspNetCore.Http;
 
@@ -322,10 +323,14 @@ public sealed class ProxyErrorMappingTests
     [Test, Timeout(10_000)]
     public async Task BadHttpRequestMapsToInvalidRequestWithItsStatus(CancellationToken ct)
     {
-        ProxyError? mapped = ProxyErrorMapping.Map(new BadHttpRequestException("too large", 413));
+        ProxyError? mapped = ProxyErrorMapping.Map(new BadHttpRequestException(
+            "Request body too large. The max request body size is 33554432 bytes.", 413));
         await Assert.That(mapped!.Kind).IsEqualTo(ProxyErrorKind.InvalidRequest);
         await Assert.That(mapped.HttpStatus).IsEqualTo(413);
-        await Assert.That(mapped.Message).IsEqualTo("too large");
+        await Assert.That(mapped.Message).IsEqualTo(RequestLimits.TooLargeMessage);
+        ProxyError? badRequest = ProxyErrorMapping.Map(new BadHttpRequestException("bad input", 400));
+        await Assert.That(badRequest!.HttpStatus).IsEqualTo(400);
+        await Assert.That(badRequest.Message).IsEqualTo("bad input");
         await Assert.That(ct.IsCancellationRequested).IsFalse();
     }
 
