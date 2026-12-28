@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "commit": "1ac9b7f0af5343496a952a382fbc2c2d76011494",
+  "commit": "2eb8163419992b7f42d22eb2310b020e067a6119",
   "command": "dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-build --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesEmulatorPrepareTests/*\" --report-trx --report-trx-filename e010.red.trx --results-directory docs/evidence/0015-responses-emulator/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs",
-    "line": 173,
+    "line": 163,
     "old": "        bool shouldStore = !(payload[\"store\"] is JsonValue storeValue",
     "new": "        bool shouldStore = false; bool _unused = !(payload[\"store\"] is JsonValue storeValue"
   },
   "restored": {
     "path": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs",
-    "line": 173
+    "line": 163
   }
 }

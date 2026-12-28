@@ -1,26 +1,26 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="81f0b057-93cd-4fe8-ab5f-d21a6260a6e2" name="lhan@CPC-lhan-AWGGLB 2026-12-28 00:51:36.9363109" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-28T00:51:34.8473094Z" queuing="2026-12-28T00:51:34.8473094Z" start="2026-12-28T00:51:34.8473094Z" finish="2026-12-28T00:51:36.9368765Z" />
-  <TestSettings name="default" id="e18102bc-b441-4f6c-a220-4826e9b5c79f">
-    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-28_00_51_36.9363109" />
+<TestRun id="a66695e1-9e06-4f4d-887b-d965f98ce6a7" name="lhan@CPC-lhan-AWGGLB 2026-12-28 05:45:53.5495725" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-28T05:45:49.6163968Z" queuing="2026-12-28T05:45:49.6163968Z" start="2026-12-28T05:45:49.6163968Z" finish="2026-12-28T05:45:53.5505443Z" />
+  <TestSettings name="default" id="36aefe70-2c65-4ccc-82c1-4e024976f8ec">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-28_05_45_53.5495725" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="08b4c472-ea00-424a-ace0-6592ab7bc896" testId="250ebf0f-ee84-a973-3950-5f1b5d0c8f32" testName="ConfigFileEnablesEmulatorAndTtl" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0638407" startTime="2026-12-28T00:51:35.0318458+00:00" endTime="2026-12-28T00:51:36.0956865+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="08b4c472-ea00-424a-ace0-6592ab7bc896" />
-    <UnitTestResult executionId="1389e672-6ad5-4b1e-b025-668126849a58" testId="7f2fe4ea-b470-6ed6-49d2-62a2be67dcd8" testName="DefaultConfigKeepsStatelessPassthrough" computerName="CPC-lhan-AWGGLB" duration="00:00:00.7420538" startTime="2026-12-28T00:51:36.1045640+00:00" endTime="2026-12-28T00:51:36.8466178+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1389e672-6ad5-4b1e-b025-668126849a58" />
+    <UnitTestResult executionId="a999c5b3-4035-4538-bc11-d0eee6f483bb" testId="250ebf0f-ee84-a973-3950-5f1b5d0c8f32" testName="ConfigFileEnablesEmulatorAndTtl" computerName="CPC-lhan-AWGGLB" duration="00:00:01.9704834" startTime="2026-12-28T05:45:49.9173591+00:00" endTime="2026-12-28T05:45:51.8878425+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a999c5b3-4035-4538-bc11-d0eee6f483bb" />
+    <UnitTestResult executionId="f1e73fe8-f2b3-4a1f-8221-2c6dd503b812" testId="7f2fe4ea-b470-6ed6-49d2-62a2be67dcd8" testName="DefaultConfigKeepsStatelessPassthrough" computerName="CPC-lhan-AWGGLB" duration="00:00:01.4743817" startTime="2026-12-28T05:45:51.9005453+00:00" endTime="2026-12-28T05:45:53.3749270+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f1e73fe8-f2b3-4a1f-8221-2c6dd503b812" />
   </Results>
   <TestDefinitions>
     <UnitTest name="ConfigFileEnablesEmulatorAndTtl" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="250ebf0f-ee84-a973-3950-5f1b5d0c8f32">
-      <Execution id="08b4c472-ea00-424a-ace0-6592ab7bc896" />
+      <Execution id="a999c5b3-4035-4538-bc11-d0eee6f483bb" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesEmulatorConfigTests" name="ConfigFileEnablesEmulatorAndTtl" />
     </UnitTest>
     <UnitTest name="DefaultConfigKeepsStatelessPassthrough" storage="q:\repos\ghcp-wt\g0015impl\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="7f2fe4ea-b470-6ed6-49d2-62a2be67dcd8">
-      <Execution id="1389e672-6ad5-4b1e-b025-668126849a58" />
+      <Execution id="f1e73fe8-f2b3-4a1f-8221-2c6dd503b812" />
       <TestMethod codeBase="Q:\repos\ghcp-wt\g0015impl\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ResponsesEmulatorConfigTests" name="DefaultConfigKeepsStatelessPassthrough" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="250ebf0f-ee84-a973-3950-5f1b5d0c8f32" executionId="08b4c472-ea00-424a-ace0-6592ab7bc896" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
-    <TestEntry testId="7f2fe4ea-b470-6ed6-49d2-62a2be67dcd8" executionId="1389e672-6ad5-4b1e-b025-668126849a58" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="250ebf0f-ee84-a973-3950-5f1b5d0c8f32" executionId="a999c5b3-4035-4538-bc11-d0eee6f483bb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7f2fe4ea-b470-6ed6-49d2-62a2be67dcd8" executionId="f1e73fe8-f2b3-4a1f-8221-2c6dd503b812" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />

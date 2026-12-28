@@ -86,7 +86,7 @@ cell request carries `max_output_tokens:128` for the mock catalog's messages-onl
 ## Mutation proofs
 
 Each recorded pair is one changed physical line on commit
-`1ac9b7f0af5343496a952a382fbc2c2d76011494`, restored byte-for-byte before the green run. Every
+`2eb8163419992b7f42d22eb2310b020e067a6119`, restored byte-for-byte before the green run. Every
 row cites a class-scoped TUnit TRX with `--output detailed`; red fails the cited test, green passes
 the same class cleanly, and all 19 planned mutations are `caught`.
 
@@ -102,7 +102,7 @@ the same class cleanly, and all 19 planned mutations are `caught`.
 | e008 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:277` — continuation history drops converted output items | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(continuation-previous-response-id)` | [red](0015-responses-emulator/mutations/e008.red.trx) | [green](0015-responses-emulator/mutations/e008.green.trx) | red |
 | e009 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:176` — `store` is not removed from the expanded payload | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(upstream-removes-state-fields)` | [red](0015-responses-emulator/mutations/e009.red.trx) | [green](0015-responses-emulator/mutations/e009.green.trx) | red |
 | e010 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:163` — `shouldStore` defaults to `false` | `Ghcp.CodecTests.ResponsesEmulatorPrepareTests.PrepareCaseMatchesReference(store-absent-defaults-true)` | [red](0015-responses-emulator/mutations/e010.red.trx) | [green](0015-responses-emulator/mutations/e010.green.trx) | red |
-| e011 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:198` — decoration `previous_response_id` becomes `null` | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(decorate-all-fields)` | [red](0015-responses-emulator/mutations/e011.red.trx) | [green](0015-responses-emulator/mutations/e011.green.trx) | red |
+| e011 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:188` — decoration `previous_response_id` becomes `null` | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(decorate-all-fields)` | [red](0015-responses-emulator/mutations/e011.red.trx) | [green](0015-responses-emulator/mutations/e011.green.trx) | red |
 | e012 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:67` — persistence skips `SetInputItems` | `Ghcp.CodecTests.ResponsesEmulatorDecorateTests.CaseMatchesReference(persist-stores-response-conversation-head-and-input-items)` | [red](0015-responses-emulator/mutations/e012.red.trx) | [green](0015-responses-emulator/mutations/e012.green.trx) | red |
 | e013 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:442` — expiry boundary `<=` -> `<` | `Ghcp.CodecTests.ResponsesEmulatorStateTests.EntriesExpireAtTtlBoundaryAndReadDeletesThem` | [red](0015-responses-emulator/mutations/e013.red.trx) | [green](0015-responses-emulator/mutations/e013.green.trx) | red |
 | e014 | `src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorState.cs:340` — cap check `<` -> `<=` (allows cap + 1) | `Ghcp.CodecTests.ResponsesEmulatorStateTests.CapEvictsOldestExpiryFromLargestMap` | [red](0015-responses-emulator/mutations/e014.red.trx) | [green](0015-responses-emulator/mutations/e014.green.trx) | red |

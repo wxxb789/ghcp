@@ -61,7 +61,7 @@
   },
   {
     "area": "Decoration previous_response_id/fields",
-    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:198 — decorate previous_response_id with null instead of previousResponseId",
+    "entry": "src/Ghcp/Features/ResponsesEmulator/ResponsesEmulatorRequests.cs:188 — decorate previous_response_id with null instead of previousResponseId",
     "id": "e011",
     "result": "caught"
   },

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "commit": "1ac9b7f0af5343496a952a382fbc2c2d76011494",
+  "commit": "2eb8163419992b7f42d22eb2310b020e067a6119",
   "command": "dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-build --no-restore -- --output detailed --treenode-filter \"/*/*/ResponsesEmulatorParityTests/*\" --report-trx --report-trx-filename e016.red.trx --results-directory docs/evidence/0015-responses-emulator/mutations",
   "mutation": {
     "path": "src/Ghcp/Features/GenerativePipeline/ResponsesChatBridgeRequest.cs",
