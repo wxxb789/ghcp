@@ -3,7 +3,7 @@ namespace Ghcp.Kernel.Decisions;
 /// <summary>One public decisions question instruction part (input_text, input_image or input_json).</summary>
 public sealed class DecisionInstructionPart
 {
-    public enum PartKind
+    public enum InstructionPartKind
     {
         InputText,
         InputImage,
@@ -11,7 +11,7 @@ public sealed class DecisionInstructionPart
     }
 
     private DecisionInstructionPart(
-        PartKind kind,
+        InstructionPartKind kind,
         string? text,
         string? imageUrl,
         string? detail,
@@ -28,7 +28,7 @@ public sealed class DecisionInstructionPart
         JsonDataRaw = jsonDataRaw;
     }
 
-    public PartKind Kind { get; }
+    public InstructionPartKind Kind { get; }
 
     public string? Text { get; }
 
@@ -46,15 +46,15 @@ public sealed class DecisionInstructionPart
         string text,
         bool hasPromptCacheBreakpoint = false,
         string? promptCacheBreakpointMode = null) =>
-        new(PartKind.InputText, text, null, null, hasPromptCacheBreakpoint, promptCacheBreakpointMode, default);
+        new(InstructionPartKind.InputText, text, null, null, hasPromptCacheBreakpoint, promptCacheBreakpointMode, default);
 
     public static DecisionInstructionPart ForImage(
         string imageUrl,
         string? detail = null,
         bool hasPromptCacheBreakpoint = false,
         string? promptCacheBreakpointMode = null) =>
-        new(PartKind.InputImage, null, imageUrl, detail, hasPromptCacheBreakpoint, promptCacheBreakpointMode, default);
+        new(InstructionPartKind.InputImage, null, imageUrl, detail, hasPromptCacheBreakpoint, promptCacheBreakpointMode, default);
 
     public static DecisionInstructionPart ForJson(ReadOnlyMemory<byte> data) =>
-        new(PartKind.InputJson, null, null, null, false, null, data);
+        new(InstructionPartKind.InputJson, null, null, null, false, null, data);
 }

@@ -79,7 +79,7 @@ public sealed class DecisionsModelAdmissionTests
     public async Task NativeEndpointPreferredWhenBothAdvertised(CancellationToken ct)
     {
         (DecisionModelAdmission admission, _, _) = await CreateAsync(true, ct);
-        DecisionModelAdmission.Result result = await admission.AdmitAsync(Request("model-both"), ct);
+        DecisionModelAdmission.AdmissionResult result = await admission.AdmitAsync(Request("model-both"), ct);
         await Assert.That(result.Native).IsTrue();
         await Assert.That(result.ResolvedModelId).IsEqualTo("model-both");
     }
@@ -88,7 +88,7 @@ public sealed class DecisionsModelAdmissionTests
     public async Task SystemOneFallbackWhenNativeMissing(CancellationToken ct)
     {
         (DecisionModelAdmission admission, _, _) = await CreateAsync(true, ct);
-        DecisionModelAdmission.Result result = await admission.AdmitAsync(Request("model-systemone"), ct);
+        DecisionModelAdmission.AdmissionResult result = await admission.AdmitAsync(Request("model-systemone"), ct);
         await Assert.That(result.Native).IsFalse();
         await Assert.That(result.ResolvedModelId).IsEqualTo("model-systemone");
     }
@@ -118,7 +118,7 @@ public sealed class DecisionsModelAdmissionTests
     {
         (DecisionModelAdmission admission, CatalogHttpHandler handler, ModelCatalogCache catalog) =
             await CreateAsync(false, ct);
-        DecisionModelAdmission.Result result = await admission.AdmitAsync(Request("model-native"), ct);
+        DecisionModelAdmission.AdmissionResult result = await admission.AdmitAsync(Request("model-native"), ct);
         await Assert.That(result.Native).IsTrue();
         await Assert.That(handler.Calls).IsEqualTo(1);
         await Assert.That(catalog.IsLoaded).IsTrue();
@@ -128,7 +128,7 @@ public sealed class DecisionsModelAdmissionTests
     public async Task NativeAllowsAboveSystemOneQuestionLimit(CancellationToken ct)
     {
         (DecisionModelAdmission admission, _, _) = await CreateAsync(true, ct);
-        DecisionModelAdmission.Result result =
+        DecisionModelAdmission.AdmissionResult result =
             await admission.AdmitAsync(Request("model-both", 300), ct);
         await Assert.That(result.Native).IsTrue();
         await Assert.That(result.ResolvedModelId).IsEqualTo("model-both");
@@ -138,7 +138,7 @@ public sealed class DecisionsModelAdmissionTests
     public async Task EndpointAdmissionUsesResolvedModelId(CancellationToken ct)
     {
         (DecisionModelAdmission admission, _, _) = await CreateAsync(true, ct);
-        DecisionModelAdmission.Result result = await admission.AdmitAsync(Request("model-dot"), ct);
+        DecisionModelAdmission.AdmissionResult result = await admission.AdmitAsync(Request("model-dot"), ct);
         await Assert.That(result.ResolvedModelId).IsEqualTo("model.dot");
         await Assert.That(result.Native).IsTrue();
     }

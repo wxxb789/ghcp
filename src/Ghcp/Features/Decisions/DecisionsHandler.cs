@@ -86,7 +86,7 @@ public sealed class DecisionsHandler
 
             DecisionInboundRequest inbound = _inbound.DecodeRequest(body, contentType);
             request = inbound.Request!;
-            DecisionModelAdmission.Result admitted = await _admission.AdmitAsync(
+            DecisionModelAdmission.AdmissionResult admitted = await _admission.AdmitAsync(
                 request, context.RequestAborted, effects);
             wire = admitted.Native ? _nativeWire : _systemOneWire;
             ReadOnlyMemory<byte> upstreamBody = wire.BuildRequest(request, admitted.ResolvedModelId, inbound.RawBody);

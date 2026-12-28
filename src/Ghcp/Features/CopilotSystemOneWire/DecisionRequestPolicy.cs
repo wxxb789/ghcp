@@ -85,21 +85,21 @@ public static class DecisionRequestPolicy
 
     private static void AssertPartSupported(DecisionContentPart part, string role)
     {
-        if (part.Kind == DecisionContentPart.PartKind.InputImage)
+        if (part.Kind == DecisionContentPart.ContentPartKind.InputImage)
         {
             Unsupported(
                 "unsupported_decisions_image",
                 "Image input is not supported by System One models.");
         }
 
-        if (part.Kind == DecisionContentPart.PartKind.InputText && part.HasPromptCacheBreakpoint)
+        if (part.Kind == DecisionContentPart.ContentPartKind.InputText && part.HasPromptCacheBreakpoint)
         {
             Unsupported(
                 "unsupported_decisions_prompt_cache_breakpoint",
                 "Prompt cache breakpoints are not supported by System One models.");
         }
 
-        if (part.Kind == DecisionContentPart.PartKind.InputJson && role != "user")
+        if (part.Kind == DecisionContentPart.ContentPartKind.InputJson && role != "user")
         {
             Unsupported(
                 "unsupported_decisions_json_role",
@@ -108,14 +108,14 @@ public static class DecisionRequestPolicy
 
         if (role == "assistant")
         {
-            if (part.Kind == DecisionContentPart.PartKind.Refusal)
+            if (part.Kind == DecisionContentPart.ContentPartKind.Refusal)
             {
                 Unsupported(
                     "unsupported_decisions_assistant_refusal",
                     "Assistant refusal evidence is not supported by System One models.");
             }
 
-            if (part.Kind != DecisionContentPart.PartKind.OutputText)
+            if (part.Kind != DecisionContentPart.ContentPartKind.OutputText)
             {
                 Unsupported(
                     "unsupported_decisions_assistant_content",
@@ -125,7 +125,7 @@ public static class DecisionRequestPolicy
             return;
         }
 
-        if (part.Kind is DecisionContentPart.PartKind.OutputText or DecisionContentPart.PartKind.Refusal)
+        if (part.Kind is DecisionContentPart.ContentPartKind.OutputText or DecisionContentPart.ContentPartKind.Refusal)
         {
             Unsupported(
                 "unsupported_decisions_message_content",
@@ -147,14 +147,14 @@ public static class DecisionRequestPolicy
 
         foreach (DecisionInstructionPart part in question.InstructionParts ?? [])
         {
-            if (part.Kind == DecisionInstructionPart.PartKind.InputImage)
+            if (part.Kind == DecisionInstructionPart.InstructionPartKind.InputImage)
             {
                 Unsupported(
                     "unsupported_decisions_image",
                     "Image input is not supported by System One models.");
             }
 
-            if (part.Kind == DecisionInstructionPart.PartKind.InputText && part.HasPromptCacheBreakpoint)
+            if (part.Kind == DecisionInstructionPart.InstructionPartKind.InputText && part.HasPromptCacheBreakpoint)
             {
                 Unsupported(
                     "unsupported_decisions_prompt_cache_breakpoint",

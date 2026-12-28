@@ -56,7 +56,7 @@ public static class DecisionsRequestValidator
         {
             string received = contentType is null ? "undefined" : "string";
             throw ValidationFailure(
-                [new Issue([], "invalid_type", $"Invalid input: expected object, received {received}", "object")]);
+                [new DecisionIssue([], "invalid_type", $"Invalid input: expected object, received {received}", "object")]);
         }
 
         if (parsed is not { Success: true })
@@ -68,10 +68,10 @@ public static class DecisionsRequestValidator
         if (root.Kind != JsonRewriteNodeKind.ObjectValue)
         {
             throw ValidationFailure(
-                [new Issue([], "invalid_type", $"Invalid input: expected object, received {DescribeType(root)}", "object")]);
+                [new DecisionIssue([], "invalid_type", $"Invalid input: expected object, received {DescribeType(root)}", "object")]);
         }
 
-        var issues = new List<Issue>();
+        var issues = new List<DecisionIssue>();
         AddUnknownKeyIssue(root, RootKeys, [], issues);
 
         string? model = ValidateRequiredString(root.FindProperty("model"), ["model"], 1, MaxModel, issues: issues);
@@ -215,7 +215,7 @@ public static class DecisionsRequestValidator
             cacheTtl);
     }
 
-    private static DecisionQuestion? ValidateQuestion(JsonRewriteNode node, IReadOnlyList<object> path, List<Issue> issues)
+    private static DecisionQuestion? ValidateQuestion(JsonRewriteNode node, IReadOnlyList<object> path, List<DecisionIssue> issues)
     {
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -368,7 +368,7 @@ public static class DecisionsRequestValidator
     private static DecisionChoiceOption? ValidateChoiceOption(
         JsonRewriteNode node,
         IReadOnlyList<object> path,
-        List<Issue> issues)
+        List<DecisionIssue> issues)
     {
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -415,7 +415,7 @@ public static class DecisionsRequestValidator
         return isBoolean ? DecisionChoiceOption.ForBoolean(booleanValue, description) : DecisionChoiceOption.ForString(stringValue!, description);
     }
 
-    private static DecisionLevel? ValidateLevel(JsonRewriteNode node, IReadOnlyList<object> path, List<Issue> issues)
+    private static DecisionLevel? ValidateLevel(JsonRewriteNode node, IReadOnlyList<object> path, List<DecisionIssue> issues)
     {
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -439,7 +439,7 @@ public static class DecisionsRequestValidator
     private static DecisionInstructionPart? ValidateInstructionPart(
         JsonRewriteNode node,
         IReadOnlyList<object> path,
-        List<Issue> issues)
+        List<DecisionIssue> issues)
     {
         DecisionContentPart? part = DecisionsContentValidator.ValidatePart(node, path, issues, questionInstruction: true);
         if (part is null)
@@ -449,11 +449,11 @@ public static class DecisionsRequestValidator
 
         return part.Kind switch
         {
-            DecisionContentPart.PartKind.InputText => DecisionInstructionPart.ForText(
+            DecisionContentPart.ContentPartKind.InputText => DecisionInstructionPart.ForText(
                 part.Text!, part.HasPromptCacheBreakpoint, part.PromptCacheBreakpointMode),
-            DecisionContentPart.PartKind.InputImage => DecisionInstructionPart.ForImage(
+            DecisionContentPart.ContentPartKind.InputImage => DecisionInstructionPart.ForImage(
                 part.ImageUrl!, part.Detail, part.HasPromptCacheBreakpoint, part.PromptCacheBreakpointMode),
-            DecisionContentPart.PartKind.InputJson => DecisionInstructionPart.ForJson(part.JsonDataRaw),
+            DecisionContentPart.ContentPartKind.InputJson => DecisionInstructionPart.ForJson(part.JsonDataRaw),
             _ => null,
         };
     }
@@ -463,7 +463,7 @@ public static class DecisionsRequestValidator
         IReadOnlyList<object> path,
         int min,
         int max,
-        List<Issue> issues,
+        List<DecisionIssue> issues,
         string? pattern = null)
     {
         if (node is null)
@@ -486,7 +486,7 @@ public static class DecisionsRequestValidator
         JsonRewriteNode? node,
         IReadOnlyList<object> path,
         int max,
-        List<Issue> issues)
+        List<DecisionIssue> issues)
     {
         if (node is null)
         {
@@ -507,7 +507,7 @@ public static class DecisionsRequestValidator
         JsonRewriteNode? node,
         IReadOnlyList<object> path,
         int max,
-        List<Issue> issues,
+        List<DecisionIssue> issues,
         string? pattern = null)
     {
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
@@ -531,7 +531,7 @@ public static class DecisionsRequestValidator
         int min,
         int max,
         string? pattern = null,
-        List<Issue>? issues = null)
+        List<DecisionIssue>? issues = null)
     {
         issues ??= [];
         if (!node.TryGetString(out string? value) || value is null)
@@ -578,7 +578,7 @@ public static class DecisionsRequestValidator
         JsonRewriteNode? node,
         IReadOnlyList<object> path,
         string[] values,
-        List<Issue> issues)
+        List<DecisionIssue> issues)
     {
         if (node is null)
         {
@@ -604,7 +604,7 @@ public static class DecisionsRequestValidator
         JsonRewriteNode? node,
         IReadOnlyList<object> path,
         string[] values,
-        List<Issue> issues)
+        List<DecisionIssue> issues)
     {
         if (node is null || node.Kind == JsonRewriteNodeKind.Null)
         {
@@ -622,7 +622,7 @@ public static class DecisionsRequestValidator
         int min,
         int max,
         IReadOnlyList<object> path,
-        List<Issue> issues)
+        List<DecisionIssue> issues)
     {
         if (count < min)
         {
@@ -639,7 +639,7 @@ public static class DecisionsRequestValidator
         JsonRewriteNode node,
         string[] allowed,
         IReadOnlyList<object> path,
-        List<Issue> issues)
+        List<DecisionIssue> issues)
     {
         var unknown = new List<string>();
         foreach (JsonRewriteProperty property in node.Properties ?? [])
@@ -665,13 +665,13 @@ public static class DecisionsRequestValidator
     private static string EscapeName(string name) =>
         name.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
 
-    internal static void AddUnionTypeIssues(List<Issue> issues, IReadOnlyList<object> path, string received)
+    internal static void AddUnionTypeIssues(List<DecisionIssue> issues, IReadOnlyList<object> path, string received)
     {
         AddIssue(issues, path, "invalid_type", $"Invalid input: expected string, received {received}", "string");
         AddIssue(issues, path, "invalid_type", $"Invalid input: expected array, received {received}", "array");
     }
 
-    private static void AddUnionTypeIssuesValue(List<Issue> issues, IReadOnlyList<object> path, string received)
+    private static void AddUnionTypeIssuesValue(List<DecisionIssue> issues, IReadOnlyList<object> path, string received)
     {
         AddIssue(issues, path, "invalid_type", $"Invalid input: expected string, received {received}", "string");
         AddIssue(issues, path, "invalid_type", $"Invalid input: expected boolean, received {received}", "boolean");
@@ -699,21 +699,21 @@ public static class DecisionsRequestValidator
     }
 
     internal static void AddIssue(
-        List<Issue> issues,
+        List<DecisionIssue> issues,
         IReadOnlyList<object> path,
         string code,
         string message,
         string? expected = null) =>
-        issues.Add(new Issue(path, code, message, expected));
+        issues.Add(new DecisionIssue(path, code, message, expected));
 
-    private static ProxyErrorException ValidationFailure(IReadOnlyList<Issue> issues) =>
+    private static ProxyErrorException ValidationFailure(IReadOnlyList<DecisionIssue> issues) =>
         new(ProxyError.Validation("Invalid request payload", Context, FormatIssues(issues)));
 
-    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<Issue> issues)
+    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<DecisionIssue> issues)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var details = new List<ProxyErrorDetail>();
-        foreach (Issue issue in issues)
+        foreach (DecisionIssue issue in issues)
         {
             string pathKey = string.Join('\u001E', issue.Path.Select(static segment =>
                 segment is int index ? "#" + index : "$" + segment));
@@ -737,9 +737,9 @@ public static class DecisionsRequestValidator
         return details;
     }
 
-    internal sealed class Issue
+    internal sealed class DecisionIssue
     {
-        public Issue(IReadOnlyList<object> path, string code, string message, string? expected = null)
+        public DecisionIssue(IReadOnlyList<object> path, string code, string message, string? expected = null)
         {
             Path = path;
             Code = code;

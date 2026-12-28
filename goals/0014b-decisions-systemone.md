@@ -1,6 +1,6 @@
 # 0014b - Decisions and System One
 
-Status: Ready (2026-12-27, contract lane r2; second contract split from former 0014 under the 12 h
+Status: Done (PR #58; 2026-12-28, 2026-12-27 contract lane r2; second contract split from former 0014 under the 12 h
 ceiling with no waiver: 0014a ~10.75 h, 0014b ~11.75 h; combined ~22.5 h, band 21-24 h)
 
 Prerequisite: merged **0012** (`28eb2963`, PR #22), **0013a** (`66f342b1`, PR #38) and **0013b**
@@ -324,24 +324,24 @@ correlation assertion is non-vacuous.
 
   | Area | Proof test(s) | Mutation |
   |---|---|---|
-  | Decisions validation | `Ghcp.CodecTests.DecisionsValidationTests.UnknownFieldRejected` | **d01** `src/Ghcp/Features/Decisions/DecisionsRequestValidator.cs:58` — accept an unknown top-level field |
-  | Decisions JSON limits | `Ghcp.CodecTests.DecisionsValidationTests.InputJsonDepthRejected` | **d02** `src/Ghcp/Features/Decisions/DecisionsRequestValidator.cs:196` — skip the `input_json` container-depth check |
-  | Choice arity | `Ghcp.CodecTests.DecisionsValidationTests.ChoiceQuestionNeedsTwoChoices` | **d03** `src/Ghcp/Features/Decisions/DecisionsRequestValidator.cs:171` — allow a choice question with one choice |
-  | Duplicate choice values | `Ghcp.CodecTests.DecisionsRequestTranslationTests.DuplicateChoiceValuesRejected` | **d04** `src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestPolicy.cs:86` — skip duplicate typed choice-value rejection |
-  | Choice criteria labels | `Ghcp.CodecTests.DecisionsRequestTranslationTests.ChoiceCriteriaQuotesStringsAndKeepsBooleans` | **d05** `src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestMap.cs:91` — render string choice labels unquoted instead of `JSON.stringify` |
-  | Instructions join | `Ghcp.CodecTests.DecisionsRequestTranslationTests.InstructionPartsJoinWithBlankLine` | **d06** `src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestMap.cs:44` — join instruction parts with a single newline |
-  | Image evidence | `Ghcp.CodecTests.DecisionsRequestTranslationTests.ImageEvidenceRejected` | **d07** `src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestPolicy.cs:29` — allow `input_image` through |
+  | Decisions validation | `Ghcp.CodecTests.DecisionsValidationTests.UnknownFieldRejected` | **d01** `src/Ghcp/Features/Decisions/DecisionsRequestValidator.cs:75` — accept an unknown top-level field |
+  | Decisions JSON limits | `Ghcp.CodecTests.DecisionsValidationTests.InputJsonDepthRejected` | **d02** `src/Ghcp/Features/Decisions/DecisionsContentValidator.cs:224` — skip the `input_json` container-depth check |
+  | Choice arity | `Ghcp.CodecTests.DecisionsValidationTests.ChoiceQuestionNeedsTwoChoices` | **d03** `src/Ghcp/Features/Decisions/DecisionsRequestValidator.cs:307` — allow a choice question with one choice |
+  | Duplicate choice values | `Ghcp.CodecTests.DecisionsRequestTranslationTests.DuplicateChoiceValuesRejected` | **d04** `src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestPolicy.cs:171` — skip duplicate typed choice-value rejection |
+  | Choice criteria labels | `Ghcp.CodecTests.DecisionsRequestTranslationTests.ChoiceCriteriaQuotesStringsAndKeepsBooleans` | **d05** `src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestMap.cs:94` — render string choice labels unquoted instead of `JSON.stringify` |
+  | Instructions join | `Ghcp.CodecTests.DecisionsRequestTranslationTests.InstructionPartsJoinWithBlankLine` | **d06** `src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestMap.cs:154` — join instruction parts with a single newline |
+  | Image evidence | `Ghcp.CodecTests.DecisionsRequestTranslationTests.ImageEvidenceRejected` | **d07** `src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestPolicy.cs:88` — allow `input_image` through |
   | Placeholder collisions | `Ghcp.CodecTests.DecisionsNativeTests.PlaceholderCollisionPrefixesUnderscoreUntilUnique` | **d08** `src/Ghcp/Features/CopilotDecisionsWire/NativeDecisionPlaceholders.cs:55` — assign `q{index}` without the collision prefix loop |
-  | Placeholder restore | `Ghcp.CodecTests.DecisionsNativeTests.PlaceholderRestoredInAnswers` | **d09** `src/Ghcp/Features/CopilotDecisionsWire/NativeDecisionPlaceholders.cs:97` — skip restoring placeholder names in answers |
-  | Native response answers | `Ghcp.CodecTests.DecisionsNativeTests.NativeResponseMissingAnswerRejected` | **d10** `src/Ghcp/Features/CopilotDecisionsWire/NativeDecisionResponseValidator.cs:42` — accept an answers array with wrong length |
-  | Choice response mapping | `Ghcp.CodecTests.DecisionsResponseTranslationTests.ChoiceAnswerMapsValueAndOrderedProbabilities` | **d11** `src/Ghcp/Features/CopilotSystemOneWire/DecisionResponseMap.cs:112` — emit the raw synthetic choice key instead of the original boolean/string value |
-  | Usage details | `Ghcp.CodecTests.DecisionsResponseTranslationTests.UsageDetailsDefaultZeros` | **d12** `src/Ghcp/Features/CopilotSystemOneWire/DecisionResponseMap.cs:41` — omit zero-default detail fields |
-  | Error type by status | `Ghcp.CodecTests.DecisionsErrorNormalizationTests.ErrorTypeByStatus` | **d13** `src/Ghcp/Features/CopilotSystemOneWire/DecisionErrorNormalizer.cs:88` — map all statuses to `invalid_request_error` |
-  | Error question paths | `Ghcp.CodecTests.DecisionsErrorNormalizationTests.ArrayDetailMapsQuestionPathsOrdered` | **d14** `src/Ghcp/Features/CopilotSystemOneWire/DecisionErrorNormalizer.cs:153` — keep internal `questions.qN` paths instead of `questions[N]` |
-  | Error detail cap | `Ghcp.CodecTests.DecisionsErrorNormalizationTests.ArrayDetailCapped20` | **d15** `src/Ghcp/Features/CopilotSystemOneWire/DecisionErrorNormalizer.cs:203` — remove the 20-detail cap |
-  | System One validation | `Ghcp.CodecTests.SystemOneValidationTests.UnknownFieldRejected` | **d16** `src/Ghcp/Features/SystemOne/SystemOneRequestValidator.cs:49` — accept an unknown top-level field |
-  | System One box order | `Ghcp.CodecTests.SystemOneResponseTests.InvertedBoxRejected` | **d17** `src/Ghcp/Features/SystemOne/SystemOneResponseValidator.cs:70` — skip box coordinate ordering check |
-  | Native model preference | `Ghcp.CodecTests.DecisionsModelAdmissionTests.NativeEndpointPreferredWhenBothAdvertised` | **d18** `src/Ghcp/Features/Decisions/DecisionModelAdmission.cs:38` — prefer System One before native when both endpoints are advertised |
+  | Placeholder restore | `Ghcp.CodecTests.DecisionsNativeTests.PlaceholderRestoredInAnswers` | **d09** `src/Ghcp/Features/CopilotDecisionsWire/NativeDecisionPlaceholders.cs:92` — skip restoring placeholder names in answers |
+  | Native response answers | `Ghcp.CodecTests.DecisionsNativeTests.NativeResponseMissingAnswerRejected` | **d10** `src/Ghcp/Features/CopilotDecisionsWire/NativeDecisionResponseValidator.cs:33` — accept an answers array with wrong length |
+  | Choice response mapping | `Ghcp.CodecTests.DecisionsResponseTranslationTests.ChoiceAnswerMapsValueAndOrderedProbabilities` | **d11** `src/Ghcp/Features/CopilotSystemOneWire/DecisionResponseMap.cs:109` — emit the raw synthetic choice key instead of the original boolean/string value |
+  | Usage details | `Ghcp.CodecTests.DecisionsResponseTranslationTests.UsageDetailsDefaultZeros` | **d12** `src/Ghcp/Features/CopilotSystemOneWire/DecisionResponseMap.cs:162` — omit zero-default detail fields |
+  | Error type by status | `Ghcp.CodecTests.DecisionsErrorNormalizationTests.ErrorTypeByStatus` | **d13** `src/Ghcp/Features/CopilotSystemOneWire/DecisionErrorNormalizer.cs:102` — map all statuses to `invalid_request_error` |
+  | Error question paths | `Ghcp.CodecTests.DecisionsErrorNormalizationTests.ArrayDetailMapsQuestionPathsOrdered` | **d14** `src/Ghcp/Features/CopilotSystemOneWire/DecisionErrorNormalizer.cs:373` — keep internal `questions.qN` paths instead of `questions[N]` |
+  | Error detail cap | `Ghcp.CodecTests.DecisionsErrorNormalizationTests.ArrayDetailCapped20` | **d15** `src/Ghcp/Features/CopilotSystemOneWire/DecisionErrorNormalizer.cs:146` — remove the 20-detail cap |
+  | System One validation | `Ghcp.CodecTests.SystemOneValidationTests.UnknownFieldRejected` | **d16** `src/Ghcp/Features/SystemOne/SystemOneRequestValidator.cs:91` — accept an unknown top-level field |
+  | System One box order | `Ghcp.CodecTests.SystemOneResponseTests.InvertedBoxRejected` | **d17** `src/Ghcp/Features/SystemOne/SystemOneResponseValidator.cs:116` — skip box coordinate ordering check |
+  | Native model preference | `Ghcp.CodecTests.DecisionsModelAdmissionTests.NativeEndpointPreferredWhenBothAdvertised` | **d18** `src/Ghcp/Features/Decisions/DecisionModelAdmission.cs:77` — prefer System One before native when both endpoints are advertised |
 
 - **Smoke checks (2):** extend `.harness/Smoke.fs` with `smoke-decisions-native` (mock `/v1/decisions`
   returns a native answer; client `/v1/decisions` gets restored name/model/answer, status 200) and

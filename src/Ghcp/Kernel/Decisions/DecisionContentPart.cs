@@ -3,7 +3,7 @@ namespace Ghcp.Kernel.Decisions;
 /// <summary>One message content or tool-output part.</summary>
 public sealed class DecisionContentPart
 {
-    public enum PartKind
+    public enum ContentPartKind
     {
         InputText,
         InputImage,
@@ -13,7 +13,7 @@ public sealed class DecisionContentPart
     }
 
     private DecisionContentPart(
-        PartKind kind,
+        ContentPartKind kind,
         string? text,
         string? refusalText,
         string? imageUrl,
@@ -32,7 +32,7 @@ public sealed class DecisionContentPart
         JsonDataRaw = jsonDataRaw;
     }
 
-    public PartKind Kind { get; }
+    public ContentPartKind Kind { get; }
 
     public string? Text { get; }
 
@@ -50,11 +50,11 @@ public sealed class DecisionContentPart
 
     public string TypeName => Kind switch
     {
-        PartKind.InputText => "input_text",
-        PartKind.InputImage => "input_image",
-        PartKind.InputJson => "input_json",
-        PartKind.OutputText => "output_text",
-        PartKind.Refusal => "refusal",
+        ContentPartKind.InputText => "input_text",
+        ContentPartKind.InputImage => "input_image",
+        ContentPartKind.InputJson => "input_json",
+        ContentPartKind.OutputText => "output_text",
+        ContentPartKind.Refusal => "refusal",
         _ => throw new InvalidOperationException("Unknown decision content part kind."),
     };
 
@@ -62,21 +62,21 @@ public sealed class DecisionContentPart
         string text,
         bool hasPromptCacheBreakpoint = false,
         string? promptCacheBreakpointMode = null) =>
-        new(PartKind.InputText, text, null, null, null, hasPromptCacheBreakpoint, promptCacheBreakpointMode, default);
+        new(ContentPartKind.InputText, text, null, null, null, hasPromptCacheBreakpoint, promptCacheBreakpointMode, default);
 
     public static DecisionContentPart ForImage(
         string imageUrl,
         string? detail = null,
         bool hasPromptCacheBreakpoint = false,
         string? promptCacheBreakpointMode = null) =>
-        new(PartKind.InputImage, null, null, imageUrl, detail, hasPromptCacheBreakpoint, promptCacheBreakpointMode, default);
+        new(ContentPartKind.InputImage, null, null, imageUrl, detail, hasPromptCacheBreakpoint, promptCacheBreakpointMode, default);
 
     public static DecisionContentPart ForJson(ReadOnlyMemory<byte> data) =>
-        new(PartKind.InputJson, null, null, null, null, false, null, data);
+        new(ContentPartKind.InputJson, null, null, null, null, false, null, data);
 
     public static DecisionContentPart ForOutputText(string text) =>
-        new(PartKind.OutputText, text, null, null, null, false, null, default);
+        new(ContentPartKind.OutputText, text, null, null, null, false, null, default);
 
     public static DecisionContentPart ForRefusal(string refusal) =>
-        new(PartKind.Refusal, null, refusal, null, null, false, null, default);
+        new(ContentPartKind.Refusal, null, refusal, null, null, false, null, default);
 }

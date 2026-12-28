@@ -73,7 +73,7 @@ public static class SystemOneRequestValidator
         {
             string received = contentType is null ? "undefined" : "string";
             throw ValidationFailure(
-                [new Issue([], "invalid_type", $"Invalid input: expected object, received {received}", "object")]);
+                [new SystemOneIssue([], "invalid_type", $"Invalid input: expected object, received {received}", "object")]);
         }
 
         if (parsed is not { Success: true })
@@ -84,10 +84,10 @@ public static class SystemOneRequestValidator
         JsonRewriteNode root = parsed.Root!;
         if (root.Kind != JsonRewriteNodeKind.ObjectValue)
         {
-            throw ValidationFailure([new Issue([], "custom", "Expected a plain JSON object")]);
+            throw ValidationFailure([new SystemOneIssue([], "custom", "Expected a plain JSON object")]);
         }
 
-        var issues = new List<Issue>();
+        var issues = new List<SystemOneIssue>();
         AddUnknownKeyIssue(root, ["model", "state", "questions"], [], issues);
         string? model = ValidateRequiredString(root.FindProperty("model"), ["model"], 1, MaxModel, issues);
         ValidateState(root.FindProperty("state"), issues);
@@ -120,7 +120,7 @@ public static class SystemOneRequestValidator
         return result;
     }
 
-    private static void ValidateState(JsonRewriteNode? node, List<Issue> issues)
+    private static void ValidateState(JsonRewriteNode? node, List<SystemOneIssue> issues)
     {
         if (node is null)
         {
@@ -194,7 +194,7 @@ public static class SystemOneRequestValidator
         return Visit(root, 1);
     }
 
-    private static IReadOnlyList<string> ValidateQuestions(JsonRewriteNode? node, List<Issue> issues)
+    private static IReadOnlyList<string> ValidateQuestions(JsonRewriteNode? node, List<SystemOneIssue> issues)
     {
         if (node is null || node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -230,7 +230,7 @@ public static class SystemOneRequestValidator
         return keys;
     }
 
-    private static void ValidateQuestion(JsonRewriteNode node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateQuestion(JsonRewriteNode node, IReadOnlyList<object> path, List<SystemOneIssue> issues)
     {
         string? type = ReadString(node.FindProperty("type"));
         if (type is not ("noul" or "choice" or "score"))
@@ -323,7 +323,7 @@ public static class SystemOneRequestValidator
         _ = before;
     }
 
-    private static void ValidateOptionalInstructions(JsonRewriteNode? node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateOptionalInstructions(JsonRewriteNode? node, IReadOnlyList<object> path, List<SystemOneIssue> issues)
     {
         if (node is null)
         {
@@ -343,7 +343,7 @@ public static class SystemOneRequestValidator
         }
     }
 
-    private static void ValidateOptionalString(JsonRewriteNode? node, IReadOnlyList<object> path, List<Issue> issues)
+    private static void ValidateOptionalString(JsonRewriteNode? node, IReadOnlyList<object> path, List<SystemOneIssue> issues)
     {
         if (node is null)
         {
@@ -362,7 +362,7 @@ public static class SystemOneRequestValidator
         IReadOnlyList<object> path,
         int min,
         int max,
-        List<Issue> issues)
+        List<SystemOneIssue> issues)
     {
         if (node is null)
         {
@@ -398,7 +398,7 @@ public static class SystemOneRequestValidator
         JsonRewriteNode node,
         string[] allowed,
         IReadOnlyList<object> path,
-        List<Issue> issues)
+        List<SystemOneIssue> issues)
     {
         var unknown = new List<string>();
         foreach (JsonRewriteProperty property in node.Properties ?? [])
@@ -442,21 +442,21 @@ public static class SystemOneRequestValidator
     }
 
     private static void AddIssue(
-        List<Issue> issues,
+        List<SystemOneIssue> issues,
         IReadOnlyList<object> path,
         string code,
         string message,
         string? expected = null) =>
-        issues.Add(new Issue(path, code, message, expected));
+        issues.Add(new SystemOneIssue(path, code, message, expected));
 
-    private static ProxyErrorException ValidationFailure(IReadOnlyList<Issue> issues) =>
+    private static ProxyErrorException ValidationFailure(IReadOnlyList<SystemOneIssue> issues) =>
         new(ProxyError.Validation("Invalid request payload", Context, FormatIssues(issues)));
 
-    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<Issue> issues)
+    private static List<ProxyErrorDetail> FormatIssues(IReadOnlyList<SystemOneIssue> issues)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var details = new List<ProxyErrorDetail>();
-        foreach (Issue issue in issues)
+        foreach (SystemOneIssue issue in issues)
         {
             string pathKey = string.Join('\u001E', issue.Path.Select(static segment =>
                 segment is int index ? "#" + index : "$" + segment));
@@ -480,9 +480,9 @@ public static class SystemOneRequestValidator
         return details;
     }
 
-    private sealed class Issue
+    private sealed class SystemOneIssue
     {
-        public Issue(IReadOnlyList<object> path, string code, string message, string? expected = null)
+        public SystemOneIssue(IReadOnlyList<object> path, string code, string message, string? expected = null)
         {
             Path = path;
             Code = code;

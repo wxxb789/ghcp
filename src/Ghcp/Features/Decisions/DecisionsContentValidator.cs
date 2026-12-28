@@ -12,7 +12,7 @@ internal static class DecisionsContentValidator
     internal static DecisionContentPart? ValidatePart(
         JsonRewriteNode node,
         IReadOnlyList<object> path,
-        List<DecisionsRequestValidator.Issue> issues,
+        List<DecisionsRequestValidator.DecisionIssue> issues,
         bool questionInstruction,
         bool outputOnly = false)
     {
@@ -135,7 +135,7 @@ internal static class DecisionsContentValidator
     private static void ValidatePromptCacheBreakpoint(
         JsonRewriteNode? node,
         IReadOnlyList<object> path,
-        List<DecisionsRequestValidator.Issue> issues,
+        List<DecisionsRequestValidator.DecisionIssue> issues,
         out bool hasBreakpoint,
         out string? mode)
     {
@@ -168,7 +168,7 @@ internal static class DecisionsContentValidator
     private static void ValidateJsonData(
         JsonRewriteNode dataNode,
         IReadOnlyList<object> path,
-        List<DecisionsRequestValidator.Issue> issues)
+        List<DecisionsRequestValidator.DecisionIssue> issues)
     {
         bool shapeOk = dataNode.Kind == JsonRewriteNodeKind.ObjectValue
             || (dataNode.Kind == JsonRewriteNodeKind.Array

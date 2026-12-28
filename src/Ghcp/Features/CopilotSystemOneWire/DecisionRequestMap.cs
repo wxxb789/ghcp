@@ -140,10 +140,10 @@ public static class DecisionRequestMap
         {
             switch (part.Kind)
             {
-                case DecisionInstructionPart.PartKind.InputJson:
+                case DecisionInstructionPart.InstructionPartKind.InputJson:
                     parts.Add(JsJsonWriter.Stringify(part.JsonDataRaw.Span));
                     break;
-                case DecisionInstructionPart.PartKind.InputImage:
+                case DecisionInstructionPart.InstructionPartKind.InputImage:
                     throw DecisionRequestPolicy.UnsupportedInput("Image input is not supported by System One models.");
                 default:
                     parts.Add(part.Text ?? string.Empty);
@@ -200,7 +200,7 @@ public static class DecisionRequestMap
     {
         switch (part.Kind)
         {
-            case DecisionContentPart.PartKind.InputJson:
+            case DecisionContentPart.ContentPartKind.InputJson:
                 writer.WriteStartObject();
                 writer.WritePropertyName("type");
                 JsJsonWriter.WriteString(writer, "input_json");
@@ -208,9 +208,9 @@ public static class DecisionRequestMap
                 JsJsonWriter.WriteValue(writer, part.JsonDataRaw.Span);
                 writer.WriteEndObject();
                 break;
-            case DecisionContentPart.PartKind.InputImage:
+            case DecisionContentPart.ContentPartKind.InputImage:
                 throw DecisionRequestPolicy.UnsupportedInput("Image input is not supported by System One models.");
-            case DecisionContentPart.PartKind.Refusal:
+            case DecisionContentPart.ContentPartKind.Refusal:
                 throw DecisionRequestPolicy.UnsupportedInput("Refusal evidence is not supported by System One models.");
             default:
                 writer.WriteStartObject();

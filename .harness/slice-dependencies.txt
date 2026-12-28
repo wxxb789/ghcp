@@ -142,7 +142,10 @@ Decisions -> ModelCatalog
 Decisions -> ModelResolution
 Decisions -> OpenAiChatProtocol
 Decisions -> RequestActivity
+Decisions -> UpstreamRecovery
 SystemOne -> ModelCatalog
 SystemOne -> ModelResolution
 SystemOne -> OpenAiChatProtocol
 SystemOne -> RequestActivity
+SystemOne -> CopilotSystemOneWire
+SystemOne -> UpstreamRecovery

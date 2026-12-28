@@ -10,11 +10,11 @@
   "inputs": [
     {
       "path": "goals/0014b-decisions-systemone.md",
-      "sha256": "2636aa38c2a28cd85b6d069f1a5348506c8ce148a0898e64cfff06d1301dc35d"
+      "sha256": "04fc3ed613d65260b54201b381a9a8c9be4f78a4a29dddd6c980fdcf840b31c0"
     },
     {
       "path": "docs/evidence/0014b-decisions-systemone.md",
-      "sha256": "f583cddab46b350a5e87a86d4ec745919e760658d1dc88f89acf6434c37d85e6"
+      "sha256": "db02148b35d3bc940faa908b1387ea9db477ba62c2deedb33838fbb070a50bbd"
     },
     {
       "path": "docs/evidence/0014b-decisions-systemone/probes/oracle-run.ts",

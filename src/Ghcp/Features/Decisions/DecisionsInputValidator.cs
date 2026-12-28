@@ -9,7 +9,7 @@ internal static class DecisionsInputValidator
     internal static DecisionInputItem? ValidateInputItem(
         JsonRewriteNode node,
         IReadOnlyList<object> path,
-        List<DecisionsRequestValidator.Issue> issues)
+        List<DecisionsRequestValidator.DecisionIssue> issues)
     {
         if (node.Kind != JsonRewriteNodeKind.ObjectValue)
         {
@@ -53,7 +53,7 @@ internal static class DecisionsInputValidator
     private static DecisionInputItem? ValidateMessage(
         JsonRewriteNode node,
         IReadOnlyList<object> path,
-        List<DecisionsRequestValidator.Issue> issues,
+        List<DecisionsRequestValidator.DecisionIssue> issues,
         int before,
         bool typePresent)
     {
@@ -128,7 +128,7 @@ internal static class DecisionsInputValidator
     private static DecisionInputItem? ValidateFunctionCall(
         JsonRewriteNode node,
         IReadOnlyList<object> path,
-        List<DecisionsRequestValidator.Issue> issues,
+        List<DecisionsRequestValidator.DecisionIssue> issues,
         int before,
         bool custom)
     {
@@ -163,7 +163,7 @@ internal static class DecisionsInputValidator
     private static DecisionInputItem? ValidateToolOutput(
         JsonRewriteNode node,
         IReadOnlyList<object> path,
-        List<DecisionsRequestValidator.Issue> issues,
+        List<DecisionsRequestValidator.DecisionIssue> issues,
         int before,
         bool custom)
     {

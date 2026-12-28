@@ -14,7 +14,7 @@
     },
     {
       "path": "tests/Ghcp.CodecTests/Fixtures/SystemOne/manifest.json",
-      "sha256": "1c4d357c3d6326975cb1abac8a83d58f2df958a307da8b9420b2c637954c8f1e"
+      "sha256": "40025f79849e8bdd3a8057feafd514a094ffbb646404bcfe55b84c0c8f28e207"
     }
   ]
 }

@@ -34,9 +34,9 @@ public sealed class DecisionModelAdmission
         _activity = activity;
     }
 
-    public sealed record Result(string ResolvedModelId, bool Native);
+    public sealed record AdmissionResult(string ResolvedModelId, bool Native);
 
-    public async Task<Result> AdmitAsync(
+    public async Task<AdmissionResult> AdmitAsync(
         DecisionRequest request,
         CancellationToken cancellationToken,
         List<string>? effects = null)
@@ -76,12 +76,12 @@ public sealed class DecisionModelAdmission
 
         if (ModelCatalogCache.SupportsEndpoint(resolution.Model, DecisionsEndpoint))
         {
-            return new Result(resolution.ResolvedModel, Native: true);
+            return new AdmissionResult(resolution.ResolvedModel, Native: true);
         }
 
         if (ModelCatalogCache.SupportsEndpoint(resolution.Model, SystemOneEndpoint))
         {
-            return new Result(resolution.ResolvedModel, Native: false);
+            return new AdmissionResult(resolution.ResolvedModel, Native: false);
         }
 
         throw new ProxyErrorException(new ProxyError(
