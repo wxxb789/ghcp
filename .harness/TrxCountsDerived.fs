@@ -109,13 +109,29 @@ module TrxCountsDerived =
 
     let private goalOutputDirectory (rootOutput: string) (goalStem: string) : string =
         // 0007a is the canonical root used by evidence-clauses; every later goal keeps its short id.
-        if goalStem = "0007a-canonical-ir-chat-translation" then
-            rootOutput
-        else
-            let separator = goalStem.IndexOf('-')
-            if separator <= 0 then
-                invalid "goal directory %s has no short id" goalStem
-            Path.Combine(rootOutput, goalStem.Substring(0, separator))
+        match goalStem with
+        | "0007a-canonical-ir-chat-translation" -> rootOutput
+        | "0007b-real-request-corpus" -> Path.Combine(rootOutput, "0007b")
+        | "0007c-rewriter-number-hardening" -> Path.Combine(rootOutput, "0007c")
+        | "0007d-count-tokens-tokenizer" -> Path.Combine(rootOutput, "0007d")
+        | "0009-messages-responses-translation" -> Path.Combine(rootOutput, "0009")
+        | "0010a-responses-chat-bridge" -> Path.Combine(rootOutput, "0010a")
+        | "0010b-cross-wire-cells" -> Path.Combine(rootOutput, "0010b")
+        | "0011a-model-routing-policy" -> Path.Combine(rootOutput, "0011a")
+        | "0011b-request-policies" -> Path.Combine(rootOutput, "0011b")
+        | "0011c-cross-wire-overload-fallback" -> Path.Combine(rootOutput, "0011c")
+        | "0012-upstream-queue-recovery" -> Path.Combine(rootOutput, "0012")
+        | "0013a-multi-account-routing" -> Path.Combine(rootOutput, "0013a")
+        | "0013b-account-registry-ghe" -> Path.Combine(rootOutput, "0013b")
+        | "0014a-embeddings-images" -> Path.Combine(rootOutput, "0014a")
+        | "0014b-decisions-systemone" -> Path.Combine(rootOutput, "0014b")
+        | "0015-responses-emulator" -> Path.Combine(rootOutput, "0015")
+        | "0016a-observability-dashboard-api" -> Path.Combine(rootOutput, "0016a")
+        | "0016b-dashboard-account-api-contract" -> Path.Combine(rootOutput, "0016b")
+        | "0016c-dashboard-refresh-contract" -> Path.Combine(rootOutput, "0016c")
+        | "0019b-m365-target" -> Path.Combine(rootOutput, "0019b")
+        | "0019c-m365-dashboard-persistence" -> Path.Combine(rootOutput, "0019c")
+        | other -> invalid "no filtered-count output directory mapping for goal %s" other
 
     let private getProjectReport
         (reports: Dictionary<string, TrxCounters.Report * string>)
