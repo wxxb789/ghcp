@@ -44,6 +44,7 @@ public sealed class DashboardAccountsHandler
         var accounts = new List<DashboardAccount>(snapshot.Accounts.Count);
         foreach (AccountSnapshotEntry entry in snapshot.Accounts)
         {
+            bool isM365 = entry.Runtime.TargetKind == AccountTargetKind.M365;
             DashboardAccountHealth health = await DashboardAccountHealthProjection.BuildAsync(
                 entry.Runtime,
                 now,
@@ -54,9 +55,13 @@ public sealed class DashboardAccountsHandler
                 Name = entry.Name,
                 Hostname = entry.Hostname,
                 IsDefault = entry.IsDefault,
-                Upstream = "github",
-                Identity = entry.Runtime.GitHubLogin,
-                Tenant = entry.Runtime.GheDomain ?? "github.com",
+                Upstream = isM365 ? "m365" : "github",
+                Identity = isM365
+                    ? DashboardAccountHealthProjection.M365Identity(entry.Runtime)
+                    : entry.Runtime.GitHubLogin,
+                Tenant = isM365
+                    ? DashboardAccountHealthProjection.M365Tenant(entry.Runtime)
+                    : entry.Runtime.GheDomain ?? "github.com",
                 Github = health.Github,
                 Copilot = health.Copilot,
                 Quota = health.Quota,

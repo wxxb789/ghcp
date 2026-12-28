@@ -218,30 +218,44 @@ public sealed class DashboardMetadataRefresher
             _timeout,
             Timeout.InfiniteTimeSpan);
 
-        Task<bool> githubTask = RunSourceAsync(
-            token => _dependencies.RefreshGitHubIdentity.RefreshAsync(token),
-            timeout.Token);
-        Task<DashboardQuota> quotaTask = quotaCache.RefreshAsync(account.Runtime, timeout.Token);
+        bool isM365 = account.Runtime.TargetKind == AccountTargetKind.M365;
+        Task<bool>? githubTask = isM365
+            ? null
+            : RunSourceAsync(
+                token => _dependencies.RefreshGitHubIdentity.RefreshAsync(token),
+                timeout.Token);
+        Task<DashboardQuota>? quotaTask = isM365
+            ? null
+            : quotaCache.RefreshAsync(account.Runtime, timeout.Token);
         Task<bool> modelsTask = RunSourceAsync(
             token => _dependencies.RefreshModels.RefreshAsync(token),
             timeout.Token);
 
-        bool githubOk = await githubTask.ConfigureAwait(false);
+        bool githubOk = githubTask is null || await githubTask.ConfigureAwait(false);
         bool modelsOk = await modelsTask.ConfigureAwait(false);
         string quotaStatus;
-        try
+        if (isM365)
         {
-            DashboardQuota quota = await quotaTask.ConfigureAwait(false);
-            quotaStatus = quota.Status;
+            quotaStatus = "not_applicable";
         }
-        catch (Exception)
+        else
         {
-            quotaStatus = "unavailable";
+            try
+            {
+                DashboardQuota quota = await quotaTask!.ConfigureAwait(false);
+                quotaStatus = quota.Status;
+            }
+            catch (Exception)
+            {
+                quotaStatus = "unavailable";
+            }
         }
 
-        string githubStatus = githubOk
-            ? "ok"
-            : account.Runtime.GitHubValidatedAt is not null ? "stale" : "unavailable";
+        string githubStatus = isM365
+            ? "not_applicable"
+            : githubOk
+                ? "ok"
+                : account.Runtime.GitHubValidatedAt is not null ? "stale" : "unavailable";
         string modelsStatus = modelsOk
             ? "ok"
             : account.Runtime.Catalog.IsLoaded ? "stale" : "unavailable";

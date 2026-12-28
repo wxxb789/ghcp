@@ -19,6 +19,11 @@ internal sealed class M365BrokerChain(
     private readonly HashSet<Task> installTasks = [];
     private bool disposed;
 
+    internal bool HasBackends => registered.Count > 0;
+
+    internal bool PlatformSupported =>
+        registered.Count > 0 && registered.Values.All(static backend => backend.PlatformSupported);
+
     internal async Task<IReadOnlyList<M365BackendStatus>> StatusAsync(M365BrokerOptions options, CancellationToken ct)
     {
         var states = new List<M365BackendStatus>();
@@ -70,6 +75,7 @@ internal sealed class M365BrokerChain(
         M365BrokerOptions options, Func<string?> readPin, Action<string> pin, CancellationToken ct) =>
         RunAsync(options, PassKind.Silent, async (backend, cap, token) =>
         {
+            M365BrokerAccount? selected = null;
             string? homeAccountId = readPin();
             if (homeAccountId is null)
             {
@@ -80,7 +86,8 @@ internal sealed class M365BrokerChain(
                     return M365BrokerResults.Fail<M365BrokerToken>(failure);
                 }
 
-                homeAccountId = M365AccountSelection.Select(accounts.Value!, options)?.HomeAccountId;
+                selected = M365AccountSelection.Select(accounts.Value!, options);
+                homeAccountId = selected?.HomeAccountId;
                 if (homeAccountId is null)
                 {
                     return M365BrokerResults.Fail<M365BrokerToken>(M365FailureClass.NoUniqueAccount,
@@ -92,7 +99,7 @@ internal sealed class M365BrokerChain(
 
             M365BrokerResult<M365BrokerToken> result = await M365BrokerDeadline.RunAsync(
                 callback => backend.AcquireSilentAsync(homeAccountId, callback), timeouts.Call, time, token, cap);
-            return WithBackend(result, backend.Name);
+            return WithBackend(result, backend.Name, homeAccountId, selected);
         }, ct);
 
     internal Task<M365BrokerResult<M365BrokerToken>> SignInAsync(
@@ -114,7 +121,7 @@ internal sealed class M365BrokerChain(
                 : null;
             M365BrokerResult<M365BrokerToken> result = await M365BrokerDeadline.RunAsync(
                 callback => backend.SignInAsync(selected, hint, callback), timeouts.SignIn, time, token, cap);
-            return WithBackend(result, backend.Name);
+            return WithBackend(result, backend.Name, selected?.HomeAccountId ?? homeAccountId, selected);
         }, ct);
 
     private async Task<M365BrokerResult<T>> RunAsync<T>(
@@ -340,10 +347,33 @@ internal sealed class M365BrokerChain(
         }
     }
 
-    private static M365BrokerResult<M365BrokerToken> WithBackend(M365BrokerResult<M365BrokerToken> result, string backend) =>
+    private static M365BrokerResult<M365BrokerToken> WithBackend(
+        M365BrokerResult<M365BrokerToken> result,
+        string backend,
+        string? homeAccountId,
+        M365BrokerAccount? selected) =>
         result.Value is { } token
-            ? M365BrokerResults.Success<M365BrokerToken>(new(token.Value, token.ExpiresAt, backend))
+            ? M365BrokerResults.Success<M365BrokerToken>(new(
+                token.Value,
+                token.ExpiresAt,
+                backend,
+                selected?.Username,
+                homeAccountId ?? token.HomeAccountId,
+                selected is null ? null : TenantOf(selected),
+                selected?.Environment))
             : result;
+
+    private static string? TenantOf(M365BrokerAccount account)
+    {
+        string homeAccountId = account.HomeAccountId;
+        int dot = homeAccountId.LastIndexOf('.');
+        if (dot >= 0 && dot + 1 < homeAccountId.Length)
+        {
+            return homeAccountId[(dot + 1)..];
+        }
+
+        return string.IsNullOrEmpty(account.Environment) ? null : account.Environment;
+    }
 
     private enum PassKind { Accounts, Silent, Interactive }
 }

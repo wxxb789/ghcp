@@ -219,6 +219,12 @@ and replaces the file.
   `M365TargetState` stores no token, and bounded causes redact Bearer/JWT values (never logged or
   persisted); no M365 token is written to `config.json` or credentials and `--show-token` does not
   apply to it.
+- Goal 0019c adds `/dashboard/api/m365*` under the same `DashboardAccessGuard`/CORS/base headers:
+  probe, sign-in and the register/account/hostname/endpoint mutations use the strict payload
+  schemas and exact 400/409/502 errors; projections and logs expose no token value, and
+  `servingBackend`/`installState` are read without token acquisition. `config.json` `m365.*`
+  updates preserve unknown sub-keys and other top-level lexemes, validate merged known fields
+  before writing, and leave the file unchanged on any validation or read failure.
 - Hostname routing rejects unknown or invalid `Host` values with 421 before any route, guard, body read
   or upstream work, which also defeats DNS rebinding. Only the request `Host` authority participates:
   `X-Forwarded-Host`, `Forwarded`, `X-Original-Host` and `X-Host` are ignored. The selection input is

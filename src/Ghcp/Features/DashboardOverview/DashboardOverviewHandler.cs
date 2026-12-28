@@ -41,6 +41,7 @@ public sealed class DashboardOverviewHandler
     public async Task<DashboardOverviewResponse> BuildAsync(CancellationToken cancellationToken = default)
     {
         AccountRuntime runtime = _runtimes.Current;
+        bool isM365 = runtime.TargetKind == AccountTargetKind.M365;
         DateTimeOffset now = _timeProvider.GetUtcNow();
         DashboardAccountHealth health = await BuildAccountHealthAsync(runtime, now, cancellationToken);
         RequestActivitySummary activity = _store.Summary();
@@ -74,8 +75,8 @@ public sealed class DashboardOverviewHandler
             UptimeMs = uptimeMs,
             Auth = new DashboardOverviewAuth
             {
-                Upstream = "github",
-                Identity = runtime.GitHubLogin,
+                Upstream = isM365 ? "m365" : "github",
+                Identity = isM365 ? DashboardAccountHealthProjection.M365Identity(runtime) : runtime.GitHubLogin,
                 Github = health.Github,
                 Copilot = health.Copilot,
                 Accounts = new DashboardOverviewAccounts

@@ -60,7 +60,7 @@ public sealed class DashboardModelsHandler
                 {
                     Name = entry.Name,
                     Hostname = entry.Hostname,
-                    Upstream = "github",
+                    Upstream = entry.Runtime.TargetKind == AccountTargetKind.M365 ? "m365" : "github",
                     IsDefault = entry.IsDefault,
                 })
                 .ToList()
@@ -79,7 +79,7 @@ public sealed class DashboardModelsHandler
             {
                 Name = selected.Name,
                 Hostname = selectedHostname,
-                Upstream = "github",
+                Upstream = selected.TargetKind == AccountTargetKind.M365 ? "m365" : "github",
                 Current = ReferenceEquals(selected, current) || string.Equals(selected.Name, current.Name, StringComparison.Ordinal),
             },
             Targets = targets,

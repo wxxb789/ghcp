@@ -1,0 +1,196 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="e4abc57f-3a27-45ec-9117-beb669fc6345" name="lhan@CPC-lhan-AWGGLB 2026-12-28 08:14:58.5344597" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-28T08:14:57.645661Z" queuing="2026-12-28T08:14:57.645661Z" start="2026-12-28T08:14:57.645661Z" finish="2026-12-28T08:14:58.5351285Z" />
+  <TestSettings name="default" id="29564f9e-9270-491a-b527-95b7b589b825">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-28_08_14_58.5344597" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="61660090-a659-49cd-9adc-7fa67a31a040" testId="307a6557-a48f-8945-76ea-265c964b826b" testName="UpdatedAccountRoutingSerializesCanonicalKeyOrder" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0749516" startTime="2026-12-28T08:14:58.0070695+00:00" endTime="2026-12-28T08:14:58.0820211+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="61660090-a659-49cd-9adc-7fa67a31a040" />
+    <UnitTestResult executionId="b1418b7e-3591-4845-94bf-9855763e8baa" testId="26ae823e-35b9-2a69-da9a-23a94e16744f" testName="BomIsStrippedAndNotRewritten" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0839293" startTime="2026-12-28T08:14:58.0071807+00:00" endTime="2026-12-28T08:14:58.0911100+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b1418b7e-3591-4845-94bf-9855763e8baa" />
+    <UnitTestResult executionId="bbe23e1a-ae06-4d64-9bd9-5b3372633706" testId="836849c3-6dab-8868-2573-646787282d9c" testName="MalformedWithoutFailOnReadErrorWarnsAndStartsFresh" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0829925" startTime="2026-12-28T08:14:58.0068266+00:00" endTime="2026-12-28T08:14:58.0898191+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bbe23e1a-ae06-4d64-9bd9-5b3372633706" />
+    <UnitTestResult executionId="4abd94cf-f4a4-4001-84d7-0990fb910f25" testId="7edcf1ca-c835-538e-24e5-4e2f9f09a53a" testName="WritesTwoSpaceLfNoTrailingNewline" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0748531" startTime="2026-12-28T08:14:58.0068708+00:00" endTime="2026-12-28T08:14:58.0817239+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4abd94cf-f4a4-4001-84d7-0990fb910f25" />
+    <UnitTestResult executionId="7b0ea832-4d5b-4dd4-8826-bde1dd29b4cb" testId="496ceee8-1ef9-a9f0-af87-a762bf92f418" testName="M365UpdateMergesKnownPropertiesAndPreservesUnknownSubKey" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0942312" startTime="2026-12-28T08:14:58.0070945+00:00" endTime="2026-12-28T08:14:58.1013257+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7b0ea832-4d5b-4dd4-8826-bde1dd29b4cb" />
+    <UnitTestResult executionId="513db5bf-f24d-45e3-8459-8d16c4e1b6a2" testId="1beb05d8-370b-be82-1ee3-1d3a177714f6" testName="DuplicateKeysCollapseToFirstPositionWithLastValue" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0746236" startTime="2026-12-28T08:14:58.0069131+00:00" endTime="2026-12-28T08:14:58.0815367+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="513db5bf-f24d-45e3-8459-8d16c4e1b6a2" />
+    <UnitTestResult executionId="4b473af5-de3b-4512-add2-fab2e12f8aa9" testId="62a380b7-6843-8614-09c2-6c9538ba6030" testName="UpdateReceivesRawStoredValueOrNull" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0870770" startTime="2026-12-28T08:14:58.0067810+00:00" endTime="2026-12-28T08:14:58.0938580+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4b473af5-de3b-4512-add2-fab2e12f8aa9" />
+    <UnitTestResult executionId="e9ea3637-176a-4a7f-b4d5-15a0891f6acc" testId="21bb01f3-fa42-f5d8-0f77-168f8b91de5a" testName="ConcurrentUpdatesAreSerializedThroughTheGate" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0937388" startTime="2026-12-28T08:14:58.0071173+00:00" endTime="2026-12-28T08:14:58.1008561+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e9ea3637-176a-4a7f-b4d5-15a0891f6acc" />
+    <UnitTestResult executionId="6b005d18-6d3f-4d13-9967-59a2a0c4312e" testId="202d6408-3ebc-8730-d812-3936baf5cf72" testName="NonObjectWithFailOnReadErrorThrows" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0552818" startTime="2026-12-28T08:14:58.0071359+00:00" endTime="2026-12-28T08:14:58.0624177+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6b005d18-6d3f-4d13-9967-59a2a0c4312e" />
+    <UnitTestResult executionId="ce467d2e-3765-4177-8a11-ecc8f4e12659" testId="ca11a26b-f621-73dc-4905-781750fd495d" testName="NewKeyIsAppendedAfterExistingKeys" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0270452" startTime="2026-12-28T08:14:58.0535363+00:00" endTime="2026-12-28T08:14:58.0805815+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ce467d2e-3765-4177-8a11-ecc8f4e12659" />
+    <UnitTestResult executionId="fb0429c7-8ef6-4979-b77b-da199e52b8d0" testId="214536aa-7b01-1cf8-8c65-81b67a760fb8" testName="UnreadableWithFailOnReadErrorThrows" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0561084" startTime="2026-12-28T08:14:58.0069751+00:00" endTime="2026-12-28T08:14:58.0630835+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fb0429c7-8ef6-4979-b77b-da199e52b8d0" />
+    <UnitTestResult executionId="9c8b853a-22f8-4b6d-80d1-8c69cb4dceb0" testId="217d503f-7f46-c796-fd69-626e5ea33d18" testName="MissingFileStartsFreshWithoutWarning" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0751984" startTime="2026-12-28T08:14:58.0067721+00:00" endTime="2026-12-28T08:14:58.0819705+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9c8b853a-22f8-4b6d-80d1-8c69cb4dceb0" />
+    <UnitTestResult executionId="2a622e0a-a5ac-407b-88d0-756afa0d8964" testId="54910de1-3b09-6ab0-5bb6-a2ef66f9dd71" testName="InvalidUtf8IsReplaced" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0748823" startTime="2026-12-28T08:14:58.0067424+00:00" endTime="2026-12-28T08:14:58.0816247+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2a622e0a-a5ac-407b-88d0-756afa0d8964" />
+    <UnitTestResult executionId="923822fc-ef52-4ffd-a543-18c9b40257ca" testId="a7626487-a618-f60e-5210-14fe15380a7c" testName="UpdateExceptionLeavesFileUnchanged" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0559862" startTime="2026-12-28T08:14:58.0070144+00:00" endTime="2026-12-28T08:14:58.0630006+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="923822fc-ef52-4ffd-a543-18c9b40257ca" />
+    <UnitTestResult executionId="2f31217f-ad5e-4c6d-a3fb-cd7b71ddce36" testId="747bd477-1854-4da3-0ae2-34c9f90f69f4" testName="DepthOver1024IsReadError" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0707005" startTime="2026-12-28T08:14:58.0071682+00:00" endTime="2026-12-28T08:14:58.0778687+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2f31217f-ad5e-4c6d-a3fb-cd7b71ddce36" />
+    <UnitTestResult executionId="11d45333-867e-4fa3-8323-e279b66d2364" testId="c86fad79-ddb6-5ec8-46b1-1d3cef86400f" testName="MalformedJsonWithFailOnReadErrorThrows" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0556254" startTime="2026-12-28T08:14:58.0068042+00:00" endTime="2026-12-28T08:14:58.0624296+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="11d45333-867e-4fa3-8323-e279b66d2364" />
+    <UnitTestResult executionId="ea895cd8-fb88-4ea7-9934-a4f765dca51d" testId="a68462bf-5885-5694-8959-0285338e9996" testName="OwnerOnlyStoreFailedWriteLeavesOldBytes" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0981985" startTime="2026-12-28T08:14:58.0069421+00:00" endTime="2026-12-28T08:14:58.1051406+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ea895cd8-fb88-4ea7-9934-a4f765dca51d" />
+    <UnitTestResult executionId="ec57163f-660b-4889-907d-bbf7f1af67c6" testId="d70abf03-050e-4c2f-3017-c62026ce0e5b" testName="ExistingKeyUpdateKeepsPosition" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0342162" startTime="2026-12-28T08:14:58.0714975+00:00" endTime="2026-12-28T08:14:58.1057137+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ec57163f-660b-4889-907d-bbf7f1af67c6" />
+    <UnitTestResult executionId="7b0b6f74-c8c8-4241-9e8a-f7f6cc3f89f4" testId="175d92ab-7faf-b716-add1-0523324a9ded" testName="AbsentUpdateRemovesKey" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0388916" startTime="2026-12-28T08:14:58.0669538+00:00" endTime="2026-12-28T08:14:58.1058454+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7b0b6f74-c8c8-4241-9e8a-f7f6cc3f89f4" />
+    <UnitTestResult executionId="af7c5335-356c-4b43-b1a5-c83e60d3d958" testId="750c0878-ebd1-fa54-d8a1-5c2442b9c54e" testName="UnknownLexemesAndEscapesArePreserved" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0293067" startTime="2026-12-28T08:14:58.0769889+00:00" endTime="2026-12-28T08:14:58.1062956+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="af7c5335-356c-4b43-b1a5-c83e60d3d958" />
+    <UnitTestResult executionId="23cd3f30-3b0c-4b12-a502-99385cc03ea3" testId="ad90a69b-307c-bb6f-73ea-5161144829e7" testName="RemovingLastKeyWritesEmptyObject" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0240493" startTime="2026-12-28T08:14:58.0823238+00:00" endTime="2026-12-28T08:14:58.1063731+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="23cd3f30-3b0c-4b12-a502-99385cc03ea3" />
+    <UnitTestResult executionId="a1a37d04-7735-40a3-a306-261b8bd94fa4" testId="e339ad60-5bed-6af7-f8c7-e474555c8ea7" testName="M365UpdateValidatesMergedConfigAndLeavesFileUnchanged" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0654270" startTime="2026-12-28T08:14:58.0421241+00:00" endTime="2026-12-28T08:14:58.1075511+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a1a37d04-7735-40a3-a306-261b8bd94fa4" />
+    <UnitTestResult executionId="4b2651fe-4911-4286-84a0-b0d20a0d34b7" testId="ecade4bc-3d21-a126-9845-65f64c0dd6d2" testName="IntegerLikeKeyOrderIsPreserved" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0218524" startTime="2026-12-28T08:14:58.0870390+00:00" endTime="2026-12-28T08:14:58.1088914+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4b2651fe-4911-4286-84a0-b0d20a0d34b7" />
+    <UnitTestResult executionId="4fe198d6-e83f-4e16-8e9d-41d044a96cbe" testId="bc1ccd4e-4b69-5147-a887-237dbef9f5cf" testName="M365UpdateClearsNullPropertyAndAbsentUpdateRemovesKey" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0876945" startTime="2026-12-28T08:14:58.0070400+00:00" endTime="2026-12-28T08:14:58.0947345+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4fe198d6-e83f-4e16-8e9d-41d044a96cbe">
+      <Output>
+        <ErrorInfo>
+          <Message>ConfigFieldException: config.json m365 is invalid: expected a string for account</Message>
+          <StackTrace>   at Ghcp.Features.GhcpConfiguration.ConfigFileStore.ValidateMerged(JsonObject merged) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileStore.M365.cs:line 159
+   at Ghcp.Features.GhcpConfiguration.ConfigFileStore.MergeM365(Nullable`1 stored, M365ConfigUpdate update) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileStore.M365.cs:line 32
+   at Ghcp.Features.GhcpConfiguration.ConfigFileStore.&lt;&gt;c__DisplayClass33_0.&lt;UpdateM365Async&gt;b__0(Nullable`1 stored) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileStore.M365.cs:line 17
+   at Ghcp.Features.GhcpConfiguration.ConfigFileStore.UpdateFieldAsync(String key, Func`2 update, Boolean failOnReadError, CancellationToken cancellationToken) in /_/src/Ghcp/Features/GhcpConfiguration/ConfigFileStore.cs:line 100
+   at Ghcp.CodecTests.ConfigFileStoreTests.M365UpdateClearsNullPropertyAndAbsentUpdateRemovesKey(CancellationToken ct) in /_/tests/Ghcp.CodecTests/ConfigFileStoreTests.cs:line 512
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="6c992f55-3408-4904-b51b-94405622aa3d" testId="e802c4c3-2600-7026-29c0-eec7da4ae6f0" testName="EmptyWhitespaceAndBomOnlyStartFresh" computerName="CPC-lhan-AWGGLB" duration="00:00:00.0536990" startTime="2026-12-28T08:14:58.0592174+00:00" endTime="2026-12-28T08:14:58.1129164+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6c992f55-3408-4904-b51b-94405622aa3d" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="UpdatedAccountRoutingSerializesCanonicalKeyOrder" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="307a6557-a48f-8945-76ea-265c964b826b">
+      <Execution id="61660090-a659-49cd-9adc-7fa67a31a040" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UpdatedAccountRoutingSerializesCanonicalKeyOrder" />
+    </UnitTest>
+    <UnitTest name="BomIsStrippedAndNotRewritten" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="26ae823e-35b9-2a69-da9a-23a94e16744f">
+      <Execution id="b1418b7e-3591-4845-94bf-9855763e8baa" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="BomIsStrippedAndNotRewritten" />
+    </UnitTest>
+    <UnitTest name="MalformedWithoutFailOnReadErrorWarnsAndStartsFresh" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="836849c3-6dab-8868-2573-646787282d9c">
+      <Execution id="bbe23e1a-ae06-4d64-9bd9-5b3372633706" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="MalformedWithoutFailOnReadErrorWarnsAndStartsFresh" />
+    </UnitTest>
+    <UnitTest name="WritesTwoSpaceLfNoTrailingNewline" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="7edcf1ca-c835-538e-24e5-4e2f9f09a53a">
+      <Execution id="4abd94cf-f4a4-4001-84d7-0990fb910f25" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="WritesTwoSpaceLfNoTrailingNewline" />
+    </UnitTest>
+    <UnitTest name="M365UpdateMergesKnownPropertiesAndPreservesUnknownSubKey" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="496ceee8-1ef9-a9f0-af87-a762bf92f418">
+      <Execution id="7b0ea832-4d5b-4dd4-8826-bde1dd29b4cb" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="M365UpdateMergesKnownPropertiesAndPreservesUnknownSubKey" />
+    </UnitTest>
+    <UnitTest name="DuplicateKeysCollapseToFirstPositionWithLastValue" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="1beb05d8-370b-be82-1ee3-1d3a177714f6">
+      <Execution id="513db5bf-f24d-45e3-8459-8d16c4e1b6a2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="DuplicateKeysCollapseToFirstPositionWithLastValue" />
+    </UnitTest>
+    <UnitTest name="UpdateReceivesRawStoredValueOrNull" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="62a380b7-6843-8614-09c2-6c9538ba6030">
+      <Execution id="4b473af5-de3b-4512-add2-fab2e12f8aa9" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UpdateReceivesRawStoredValueOrNull" />
+    </UnitTest>
+    <UnitTest name="ConcurrentUpdatesAreSerializedThroughTheGate" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="21bb01f3-fa42-f5d8-0f77-168f8b91de5a">
+      <Execution id="e9ea3637-176a-4a7f-b4d5-15a0891f6acc" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="ConcurrentUpdatesAreSerializedThroughTheGate" />
+    </UnitTest>
+    <UnitTest name="NonObjectWithFailOnReadErrorThrows" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="202d6408-3ebc-8730-d812-3936baf5cf72">
+      <Execution id="6b005d18-6d3f-4d13-9967-59a2a0c4312e" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="NonObjectWithFailOnReadErrorThrows" />
+    </UnitTest>
+    <UnitTest name="NewKeyIsAppendedAfterExistingKeys" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ca11a26b-f621-73dc-4905-781750fd495d">
+      <Execution id="ce467d2e-3765-4177-8a11-ecc8f4e12659" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="NewKeyIsAppendedAfterExistingKeys" />
+    </UnitTest>
+    <UnitTest name="UnreadableWithFailOnReadErrorThrows" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="214536aa-7b01-1cf8-8c65-81b67a760fb8">
+      <Execution id="fb0429c7-8ef6-4979-b77b-da199e52b8d0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UnreadableWithFailOnReadErrorThrows" />
+    </UnitTest>
+    <UnitTest name="MissingFileStartsFreshWithoutWarning" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="217d503f-7f46-c796-fd69-626e5ea33d18">
+      <Execution id="9c8b853a-22f8-4b6d-80d1-8c69cb4dceb0" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="MissingFileStartsFreshWithoutWarning" />
+    </UnitTest>
+    <UnitTest name="InvalidUtf8IsReplaced" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="54910de1-3b09-6ab0-5bb6-a2ef66f9dd71">
+      <Execution id="2a622e0a-a5ac-407b-88d0-756afa0d8964" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="InvalidUtf8IsReplaced" />
+    </UnitTest>
+    <UnitTest name="UpdateExceptionLeavesFileUnchanged" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a7626487-a618-f60e-5210-14fe15380a7c">
+      <Execution id="923822fc-ef52-4ffd-a543-18c9b40257ca" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UpdateExceptionLeavesFileUnchanged" />
+    </UnitTest>
+    <UnitTest name="DepthOver1024IsReadError" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="747bd477-1854-4da3-0ae2-34c9f90f69f4">
+      <Execution id="2f31217f-ad5e-4c6d-a3fb-cd7b71ddce36" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="DepthOver1024IsReadError" />
+    </UnitTest>
+    <UnitTest name="MalformedJsonWithFailOnReadErrorThrows" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="c86fad79-ddb6-5ec8-46b1-1d3cef86400f">
+      <Execution id="11d45333-867e-4fa3-8323-e279b66d2364" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="MalformedJsonWithFailOnReadErrorThrows" />
+    </UnitTest>
+    <UnitTest name="OwnerOnlyStoreFailedWriteLeavesOldBytes" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="a68462bf-5885-5694-8959-0285338e9996">
+      <Execution id="ea895cd8-fb88-4ea7-9934-a4f765dca51d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="OwnerOnlyStoreFailedWriteLeavesOldBytes" />
+    </UnitTest>
+    <UnitTest name="ExistingKeyUpdateKeepsPosition" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="d70abf03-050e-4c2f-3017-c62026ce0e5b">
+      <Execution id="ec57163f-660b-4889-907d-bbf7f1af67c6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="ExistingKeyUpdateKeepsPosition" />
+    </UnitTest>
+    <UnitTest name="AbsentUpdateRemovesKey" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="175d92ab-7faf-b716-add1-0523324a9ded">
+      <Execution id="7b0b6f74-c8c8-4241-9e8a-f7f6cc3f89f4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="AbsentUpdateRemovesKey" />
+    </UnitTest>
+    <UnitTest name="UnknownLexemesAndEscapesArePreserved" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="750c0878-ebd1-fa54-d8a1-5c2442b9c54e">
+      <Execution id="af7c5335-356c-4b43-b1a5-c83e60d3d958" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="UnknownLexemesAndEscapesArePreserved" />
+    </UnitTest>
+    <UnitTest name="RemovingLastKeyWritesEmptyObject" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ad90a69b-307c-bb6f-73ea-5161144829e7">
+      <Execution id="23cd3f30-3b0c-4b12-a502-99385cc03ea3" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="RemovingLastKeyWritesEmptyObject" />
+    </UnitTest>
+    <UnitTest name="M365UpdateValidatesMergedConfigAndLeavesFileUnchanged" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e339ad60-5bed-6af7-f8c7-e474555c8ea7">
+      <Execution id="a1a37d04-7735-40a3-a306-261b8bd94fa4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="M365UpdateValidatesMergedConfigAndLeavesFileUnchanged" />
+    </UnitTest>
+    <UnitTest name="IntegerLikeKeyOrderIsPreserved" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="ecade4bc-3d21-a126-9845-65f64c0dd6d2">
+      <Execution id="4b2651fe-4911-4286-84a0-b0d20a0d34b7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="IntegerLikeKeyOrderIsPreserved" />
+    </UnitTest>
+    <UnitTest name="M365UpdateClearsNullPropertyAndAbsentUpdateRemovesKey" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="bc1ccd4e-4b69-5147-a887-237dbef9f5cf">
+      <Execution id="4fe198d6-e83f-4e16-8e9d-41d044a96cbe" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="M365UpdateClearsNullPropertyAndAbsentUpdateRemovesKey" />
+    </UnitTest>
+    <UnitTest name="EmptyWhitespaceAndBomOnlyStartFresh" storage="q:\repos\ghcp-wt\g0019c\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="e802c4c3-2600-7026-29c0-eec7da4ae6f0">
+      <Execution id="6c992f55-3408-4904-b51b-94405622aa3d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0019c\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.ConfigFileStoreTests" name="EmptyWhitespaceAndBomOnlyStartFresh" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="307a6557-a48f-8945-76ea-265c964b826b" executionId="61660090-a659-49cd-9adc-7fa67a31a040" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="26ae823e-35b9-2a69-da9a-23a94e16744f" executionId="b1418b7e-3591-4845-94bf-9855763e8baa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="836849c3-6dab-8868-2573-646787282d9c" executionId="bbe23e1a-ae06-4d64-9bd9-5b3372633706" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7edcf1ca-c835-538e-24e5-4e2f9f09a53a" executionId="4abd94cf-f4a4-4001-84d7-0990fb910f25" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="496ceee8-1ef9-a9f0-af87-a762bf92f418" executionId="7b0ea832-4d5b-4dd4-8826-bde1dd29b4cb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1beb05d8-370b-be82-1ee3-1d3a177714f6" executionId="513db5bf-f24d-45e3-8459-8d16c4e1b6a2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="62a380b7-6843-8614-09c2-6c9538ba6030" executionId="4b473af5-de3b-4512-add2-fab2e12f8aa9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="21bb01f3-fa42-f5d8-0f77-168f8b91de5a" executionId="e9ea3637-176a-4a7f-b4d5-15a0891f6acc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="202d6408-3ebc-8730-d812-3936baf5cf72" executionId="6b005d18-6d3f-4d13-9967-59a2a0c4312e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ca11a26b-f621-73dc-4905-781750fd495d" executionId="ce467d2e-3765-4177-8a11-ecc8f4e12659" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="214536aa-7b01-1cf8-8c65-81b67a760fb8" executionId="fb0429c7-8ef6-4979-b77b-da199e52b8d0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="217d503f-7f46-c796-fd69-626e5ea33d18" executionId="9c8b853a-22f8-4b6d-80d1-8c69cb4dceb0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="54910de1-3b09-6ab0-5bb6-a2ef66f9dd71" executionId="2a622e0a-a5ac-407b-88d0-756afa0d8964" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a7626487-a618-f60e-5210-14fe15380a7c" executionId="923822fc-ef52-4ffd-a543-18c9b40257ca" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="747bd477-1854-4da3-0ae2-34c9f90f69f4" executionId="2f31217f-ad5e-4c6d-a3fb-cd7b71ddce36" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c86fad79-ddb6-5ec8-46b1-1d3cef86400f" executionId="11d45333-867e-4fa3-8323-e279b66d2364" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a68462bf-5885-5694-8959-0285338e9996" executionId="ea895cd8-fb88-4ea7-9934-a4f765dca51d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d70abf03-050e-4c2f-3017-c62026ce0e5b" executionId="ec57163f-660b-4889-907d-bbf7f1af67c6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="175d92ab-7faf-b716-add1-0523324a9ded" executionId="7b0b6f74-c8c8-4241-9e8a-f7f6cc3f89f4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="750c0878-ebd1-fa54-d8a1-5c2442b9c54e" executionId="af7c5335-356c-4b43-b1a5-c83e60d3d958" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ad90a69b-307c-bb6f-73ea-5161144829e7" executionId="23cd3f30-3b0c-4b12-a502-99385cc03ea3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e339ad60-5bed-6af7-f8c7-e474555c8ea7" executionId="a1a37d04-7735-40a3-a306-261b8bd94fa4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ecade4bc-3d21-a126-9845-65f64c0dd6d2" executionId="4b2651fe-4911-4286-84a0-b0d20a0d34b7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bc1ccd4e-4b69-5147-a887-237dbef9f5cf" executionId="4fe198d6-e83f-4e16-8e9d-41d044a96cbe" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e802c4c3-2600-7026-29c0-eec7da4ae6f0" executionId="6c992f55-3408-4904-b51b-94405622aa3d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="25" executed="25" passed="24" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-28T08:14:58.5475549">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

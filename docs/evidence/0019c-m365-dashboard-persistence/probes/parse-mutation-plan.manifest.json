@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0019c-m365-dashboard-persistence.md",
+    "docs/evidence/0019c-m365-dashboard-persistence.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0019c-m365-dashboard-persistence/probes/mutation-plan.json",
+      "sha256": "eb111d614f6b5fb2cb7c7bcad06f736cf03b1e354d91d11ff34c33dd31bb268b"
+    }
+  ]
+}

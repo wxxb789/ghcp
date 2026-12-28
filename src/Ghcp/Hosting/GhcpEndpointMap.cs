@@ -1,6 +1,7 @@
 using Ghcp.Features.ChatCompletions;
 using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.DashboardBehavior;
+using Ghcp.Features.DashboardM365;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRefresh;
@@ -45,6 +46,7 @@ public static class GhcpEndpointMap
         DashboardBehaviorEndpoint.Map(app);
         DashboardAccountsEndpoint.Map(app);
         DashboardRefreshEndpoint.Map(app);
+        DashboardM365Endpoint.Map(app);
         UnknownRouteEndpoint.Map(app);
     }
 }

@@ -51,6 +51,9 @@ one trailing slash and choose their error dialect through `ErrorDialect.ForPath`
 Anthropic; all other paths OpenAI); Responses creation paths are `/responses` and `/v1/responses`
 only, while resource paths are refused before routing.
 
+Goal 0019c adds the M365 dashboard API, account registry mutations and `config.json` `m365.*`
+persistence on top of this target boundary; it adds no wire, translator or adapter.
+
 The six adapter entry points the counts above rely on (`IInboundConversationAdapter` x 3 inbound,
 `IOutboundConversationWire` x 3 outbound):
 

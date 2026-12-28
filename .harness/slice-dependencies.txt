@@ -129,6 +129,8 @@ DashboardContract -> DashboardAccounts
 DashboardContract -> DashboardRefresh
 DashboardContract -> DashboardAccessGuard
 AccountRegistry -> GitHubEnterpriseDomain
+AccountRegistry -> M365Target
+AccountRegistry -> M365BrokerCredential
 AccountRouting -> M365Target
 AccountRouting -> M365BrokerCredential
 M365Target -> M365BrokerCredential
@@ -160,6 +162,15 @@ SystemOne -> OpenAiChatProtocol
 SystemOne -> RequestActivity
 SystemOne -> CopilotSystemOneWire
 SystemOne -> UpstreamRecovery
+DashboardM365 -> M365Target
+DashboardM365 -> M365BrokerCredential
+DashboardM365 -> AccountRouting
+DashboardM365 -> AccountRegistry
+DashboardM365 -> DashboardAccessGuard
+DashboardM365 -> GhcpConfiguration
+DashboardAccounts -> M365Target
+DashboardOverview -> M365Target
+DashboardRefresh -> M365Target
 ResponsesEmulator -> MessagesCountTokens
 ResponsesEmulator -> OpenAiResponsesProtocol
 ResponsesEmulator -> ModelCatalog

@@ -130,6 +130,7 @@ module TrxCountsDerived =
         | "0016b-dashboard-account-api-contract" -> Path.Combine(rootOutput, "0016b")
         | "0016c-dashboard-refresh-contract" -> Path.Combine(rootOutput, "0016c")
         | "0019b-m365-target" -> Path.Combine(rootOutput, "0019b")
+        | "0019c-m365-dashboard-persistence" -> Path.Combine(rootOutput, "0019c")
         | other -> invalid "no filtered-count output directory mapping for goal %s" other
 
     let private getProjectReport
