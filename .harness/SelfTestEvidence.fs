@@ -6,7 +6,7 @@ module SelfTestEvidence =
     open System.IO
     open EvidenceResults
 
-    let private write (root: string) (relative: string) (content: string) =
+    let internal write (root: string) (relative: string) (content: string) =
         let path = Path.Combine(root, relative)
         Directory.CreateDirectory(Path.GetDirectoryName path) |> ignore
         File.WriteAllText(path, content)
@@ -71,10 +71,10 @@ module SelfTestEvidence =
                   let found = flagged.Value
                   List.contains filename found = expected, String.concat ", " found) ]
 
-    let private init root =
+    let internal init root =
         git root [ "init"; "-q"; "-b"; "main" ] |> ignore
 
-    let private commit root subject =
+    let internal commit root subject =
         git root [ "add"; "-A" ] |> ignore
         git root [ "-c"; "user.name=fixture"; "-c"; "user.email=fixture@example.invalid"; "commit"; "-qm"; subject ] |> ignore
         git root [ "rev-parse"; "HEAD" ]

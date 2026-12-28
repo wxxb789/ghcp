@@ -65,10 +65,15 @@ public sealed class CorpusSelfTestCoverageTests
             await Assert.That(File.Exists(Path.Combine(root, path))).IsTrue().Because(name);
         }
 
-        string resultsPath = Environment.GetEnvironmentVariable("GHCP_SELFTEST_RESULTS")
-            ?? (File.Exists(Path.Combine(root, "artifacts", "selftest.json"))
-                ? Path.Combine(root, "artifacts", "selftest.json")
-                : Path.Combine(evidence, "selftest.json"));
+        string artifact = Path.Combine(root, "artifacts", "selftest.json");
+        string? envResults = Environment.GetEnvironmentVariable("GHCP_SELFTEST_RESULTS");
+        if (TranslationEvidenceCases.SelfTestRequired && envResults is null && !File.Exists(artifact))
+        {
+            throw new FileNotFoundException(
+                $"The live self-test artifact is required at {artifact}; the committed fallback is not accepted in CI.",
+                artifact);
+        }
+        string resultsPath = envResults ?? (File.Exists(artifact) ? artifact : Path.Combine(evidence, "selftest.json"));
         using JsonDocument results = FixtureJson.ReadDocument(resultsPath);
         var cases = new Dictionary<string, bool>(StringComparer.Ordinal);
         foreach (JsonElement item in results.RootElement.GetProperty("cases").EnumerateArray())
