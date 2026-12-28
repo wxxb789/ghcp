@@ -174,8 +174,9 @@ and replaces the file.
   passed and never to the structured request log. It is documented as unsafe for shared terminals.
 - Upstream error bodies are sanitized (length cap, token patterns masked) before reaching the
   dashboard.
-- `--dump-failed-payloads` / `DUMP_FAILED_PAYLOADS` (parity; 0021a) writes only the client request
-  payload plus `{timestamp, error:{status, message}}` for a native-wire `/responses` upstream
+- `--dump-failed-payloads` / `DUMP_FAILED_PAYLOADS` (parity; 0021a) writes only the shaped upstream
+  request body actually sent (`UpstreamAttempt.Body`; not the raw pre-shaping client body) as
+  `payload` plus `{timestamp, error:{status, message}}` for a native-wire `/responses` upstream
   **400**. Files go to owner-only `<app dir>/dumps/400-<ts>.json` (directory `0700`, file `0600`
   on Unix; owner-only ACL on Windows) through `IOwnerOnlyFileStore`, never contain headers, and
   the directory is pruned to the newest 20 matching files (`MAX_DUMPS = 20`). Dump failures never

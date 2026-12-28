@@ -1,11 +1,11 @@
 # 0021a - CLI diagnostics: debug, selfcheck and failed-payload dumps
 
-Status: Ready (2026-12-28, split from 0021 under the 12 h ceiling: ~11.0 h, band 10-12 h, no waiver)
+Status: Ready (2026-12-28, split from 0021 under the 12 h ceiling: ~11.5 h, band 11-12 h, no waiver)
 
 Prerequisite: **0013a, 0013b, 0019, 0019a and 0019b merged** (verified on initial activation base
-`3489c1e8`; activation branch merged `0016c` via main `2796000f`, 2026-12-28). May run in parallel
+`3489c1e8`; activation branch merged `79ba81b0`, 2026-12-28, including 0016c). May run in parallel
 with the remaining UI goals (0017/0018) and with [0021b](0021b-claude-code-release.md). **0016c is
-merged** (`2796000f`) and provides `tools/Ghcp.ContractExport` (`DashboardContractCommand`),
+merged** and provides `tools/Ghcp.ContractExport` (`DashboardContractCommand`),
 `.harness/UiContract.fs`, `ui-contract` and `contract/dashboard/*.schema.json`; this goal adds
 `CliContractCommand` beside `DashboardContractCommand`, `.harness/CliContract.fs` beside
 `UiContract.fs`, and `contract/cli/*.schema.json` without touching dashboard output. If an
@@ -43,10 +43,10 @@ requests without a debugger. On `main` `3489c1e8` the CLI registers only `start`
 Schema for CLI output. This goal adds them without touching the `start --claude-code` surface or
 release packaging (0021b).
 
-## Starting point (verified on `origin/main` `3489c1e8` and merged `2796000f`, 2026-12-28)
+## Starting point (verified on `origin/main` `79ba81b0`, 2026-12-28)
 
 All anchors are **base-relative**: re-verify them on the actual implementation merge-base; later
-merges may shift line numbers. No new symbol in this goal exists on `3489c1e8`.
+merges may shift line numbers. No new symbol in this goal exists on `79ba81b0`.
 
 - **CLI root.** `GhcpCli.InvokeAsync` builds one `RootCommand`, registers subcommands
   (`GhcpCli.cs:48-56`), maps every parse error to stderr + exit 2 (`:58-67`), and invokes with
@@ -111,34 +111,34 @@ merges may shift line numbers. No new symbol in this goal exists on `3489c1e8`.
   `UpstreamFailureException` (`UpstreamFailureException.cs:16-82,211`) keeps `StatusCode`, `Body`,
   `RawBody`, `RetryAfter`; `FromResponseAsync` reads and normalizes the error body. In
   `GenerativePipelineRunner`, constructor (`GenerativePipelineRunner.cs:50-72`),
-  `ExecuteWithLeaseAsync` (`:145-290`) captures
-  the runtime, prepares the plan, and dispatches through `DispatchAsync` (`:344-368`) calling
-  `UpstreamDispatcher.SendAsync`; `GenerationPlan` (`:57-71`) carries `Selection`, `DefaultError`
+  `ExecuteWithLeaseAsync` (`:147-319`) captures
+  the runtime, prepares the plan, and dispatches through `DispatchAsync` (`:350-375`) calling
+  `UpstreamDispatcher.SendAsync`; `GenerationPlan` (`:413-424`) carries `Selection`, `DefaultError`
   and output; the native Responses plan is the passthrough branch at
-  `GenerativePipelineRunner.Planning.cs:284-305`; the Responses -> Chat bridge is `:235-262` and
-  Responses -> Messages is `:264-282`; `DefaultError` for Responses is
-  `"Failed to create responses"` (`GenerativePipelineRunner.Planning.cs:300,379`). `ClientProtocol.OpenAiResponses` and
+  `GenerativePipelineRunner.Planning.cs:306-328`; the Responses -> Chat bridge is `:255-279` and
+  Responses -> Messages is `:281-305`; `DefaultError` for Responses is
+  `"Failed to create responses"` (`GenerativePipelineRunner.Planning.cs:323,403`). `ClientProtocol.OpenAiResponses` and
   `UpstreamWire.CopilotResponses` are the native Responses pair; the bridge cells use
   `UpstreamWire.CopilotChat` / `CopilotMessages`.
 - **Start options and dump flag absence.** `StartCommand` builds its CLI options/action at
-  `StartCommand.cs:40-178` and `:180-215`, resolves `GhcpOptions` at `:236-285` and maps runtime
-  options at `:482-560`;
+  `StartCommand.cs:40-178` and `:180-215`, resolves `GhcpOptions` at `:236-343` and maps runtime
+  options at `:482-535`;
   `StartCommandOptions` (`StartCommandOptions.cs:6-59`) has no `DumpFailedPayloads`;
   `GhcpRuntimeOptions` (`GhcpRuntimeOptions.cs:31-135`) and `GhcpOptions` have no dump field;
   `GhcpEnvironment` (`GhcpEnvironment.cs:3-22`) has no `DUMP_FAILED_PAYLOADS`;
   `GhcpOptionInputs` (`GhcpOptionInputs.cs:4-39`) has no dump input. `GhcpConfigKeyRegistry` has no
   dump key (CLI + env only, reference parity).
-- **Harness and schemas.** 0016c (merged `2796000f`) provides `tools/Ghcp.ContractExport`
+- **Harness and schemas.** 0016c (merged via `79ba81b0`) provides `tools/Ghcp.ContractExport`
   (`Program.Main` calls `DashboardContractCommand.Run(args)`), `.harness/UiContract.fs`
   (`ui-contract [--check] [--dir <path>]`, Release `--no-restore`, byte-for-byte compare) and
   `contract/dashboard/*.schema.json`. There is no `CliContractCommand`, no `CliContract.fs`, no
   `cli-contract` command and no `contract/cli/` directory. This goal follows the same pattern.
-- **Docs.** `parity-matrix.md:156` (`debug`), `:157` (`selfcheck`), `:152` (dump row with the
-  provisional shape `{payload, status, message}`), `:140` (env list); `slice-map.md:167-168` already
-  lists `DebugCommand`, `SelfcheckCommand`, `FailedPayloadDump`; the dependency table already lists
-  `DebugCommand`/`SelfcheckCommand` -> `M365BrokerCredential`; `security.md:177-180` describes the dump;
-  `aot-and-dependencies.md:13` (embedded UI manifest) and `:206-208` (notices/release text, current
-  main after 0016c; on base `3489c1e8` it is `:195-196`).
+- **Docs (base `79ba81b0`; this activation updates the tags/rows).** `parity-matrix.md:160`
+  (`debug`), `:161` (`selfcheck`), `:156` (dump row with the provisional shape
+  `{payload, status, message}`), `:142` (env list); `slice-map.md:169-170` already lists
+  `DebugCommand`, `SelfcheckCommand`, `FailedPayloadDump`; the dependency table already lists
+  `DebugCommand`/`SelfcheckCommand` -> `M365BrokerCredential`; `security.md:177-180` describes the
+  dump; `aot-and-dependencies.md:13` (embedded UI manifest) and `:205-209` (notices/release text).
 
 ## Reference map (ghc-proxy `ee0b3d56` -> ghcp landing)
 
@@ -149,7 +149,7 @@ merges may shift line numbers. No new symbol in this goal exists on `3489c1e8`.
 | `src/selfcheck/http-probes.ts:20-80` | server lifecycle, HTTP error response, protocol payload probes. | `server-lifecycle-contract`, `http-error-response-contract`, `protocol-payload-contract`. |
 | `src/selfcheck/queue-probes.ts:28-113,145-179` | connection classification (DNS/refused, timeout disqualified), caller cancellation. | `connection-error-classification`, `caller-cancellation`. |
 | `src/selfcheck/account-dashboard-probes.ts:241-272`, `src/selfcheck.ts:30` (`dashboard-bundle-contract`) | embedded dashboard bundle integrity. | `dashboard-bundle-integrity` (hash + manifest completeness; passes when no UI is embedded). |
-| `src/start.ts:597-605,726-731`; `src/routes/responses/strategy.ts:136-140,175-201` | `--dump-failed-payloads`/`-D` or env `DUMP_FAILED_PAYLOADS` (`1` or case-insensitive `true`); only a Responses upstream 400 dumps; file `<app dir>/dumps/400-<iso-with-colon/dot-to-dash>.json`; shape `{timestamp, error:{status,message}, payload}` (2-space JSON); newest 20 kept by filename; failures silent. | `FailedPayloadDump` slice + dispatcher/pipeline hook; best-effort with a sanitized warning line (no payload). |
+| `src/start.ts:597-605,726-731`; `src/routes/responses/strategy.ts:136-140,175-201`; `src/routes/responses/handler.ts:52-55,257-268`; `src/pipeline/runner.ts:113,285-286,308`; `src/transform/responses-upstream.ts:33-58` | `--dump-failed-payloads`/`-D` or env `DUMP_FAILED_PAYLOADS` (`1` or case-insensitive `true`); only a Responses upstream 400 dumps; `dumpFailedPayload(payload, error)` receives `ctx.payload`, the **shaped upstream request payload after `afterIngest`/`afterTransform`** (emulator `upstreamPayload`, fallback target `model`, `store=false` + input filtering, `shapeResponsesUpstreamPayload` parameter/output-token shaping, reasoning-effort clamp; `strategy.ts:138`), not the raw client body; file `<app dir>/dumps/400-<iso-with-colon/dot-to-dash>.json`; shape `{timestamp, error:{status,message}, payload}` (2-space JSON); newest 20 kept by filename; failures silent. | `FailedPayloadDump` slice + dispatcher/pipeline hook; dumps `UpstreamAttempt.Body` at the terminal throw; best-effort with a sanitized warning line (no payload). |
 | `tests/responses-input-sanitization.test.ts:57,334-402` | Dump shape and pruning fixtures. | Dump oracle fixture (no token/header). |
 
 **Reference shape correction.** The provisional 0021 and the old parity row said the dump contains
@@ -160,11 +160,18 @@ merges may shift line numbers. No new symbol in this goal exists on `3489c1e8`.
 {
   "timestamp": "2026-12-28T12:34:56.789Z",
   "error": { "status": 400, "message": "<error.message>" },
-  "payload": { "...": "the request payload the client sent" }
+  "payload": { "...": "the shaped upstream request payload sent to Copilot" }
 }
 ```
 
 ghcp writes exactly that shape; this contract and the parity row replace the provisional wording.
+**Payload source.** The reference passes `ctx.payload` to `dumpFailedPayload` (`strategy.ts:138`):
+the mutable payload after `runPipeline` ingest (`runner.ts:113`), model-target override
+(`runner.ts:285-286`), `afterTransform` (`handler.ts:257-268`; `responses-upstream.ts:33-58`) and
+`buildStrategyContext` (`runner.ts:308`). In ghcp the equivalent body is `UpstreamAttempt.Body`,
+the exact shaped bytes handed to the dispatcher after plan ops (model target, `store=false`,
+input filtering, parameter/output-token shaping, emulator preparation); the dump uses those bytes,
+never the raw client request bytes.
 
 ## Scope
 
@@ -386,11 +393,14 @@ M365:
   upstream response status is exactly `400`. Responses -> Chat/Messages bridge cells, Chat and
   Messages clients, non-400 failures (401/403/404/413/429/5xx), local errors, cancellations, and
   stream failures after headers do not dump. For each eligible failure, the dump receives the
-  **request payload the client sent** (raw request body bytes; if parsing as JSON fails, no dump
-  is written), the upstream status (400), and the error message (`body.error.message` when the
-  upstream JSON body has a string `error.message`; else the dispatcher `DefaultError`, i.e.
-  `"Failed to create responses"`). No request headers, auth token, response headers, or model
-  headers are written.
+  **shaped upstream request body actually sent** — `UpstreamAttempt.Body` from the dispatch
+  attempt, after inbound decoding, routing/emulator preparation, model-target fallback and plan
+  shaping such as `store=false`, input/parameter filters and output-token/reasoning-effort
+  clamping — never the raw pre-shaping client body. If the upstream body is absent or does not
+  parse as JSON, no dump is written. It also receives the upstream status (400) and the error
+  message (`body.error.message` when the upstream response JSON body has a string
+  `error.message`; else the dispatcher `DefaultError`, i.e. `"Failed to create responses"`). No
+  request headers, auth token, response headers, or model headers are written.
 - File: directory `<app dir>/dumps/` ensured via `IOwnerOnlyFileStore.EnsureDirectory` (0700 on
   Unix, owner-only ACL on Windows); filename `400-<timestamp>.json` where timestamp is
   `TimeProvider.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'")` with every `:`
@@ -400,8 +410,9 @@ M365:
   order `timestamp`, `error {status, message}`, `payload`: `timestamp` is the raw
   `TimeProvider` UTC timestamp formatted `yyyy-MM-dd'T'HH:mm:ss.fff'Z'` (with colons/dots intact;
   the filename escapes them), `error.status` is `400`, `error.message` is the extracted message,
-  and `payload` is the parsed client JSON value (preserve numbers/strings/order via
-  `JsonDocument`/writer, no re-serialization of request body through DTOs). No headers anywhere.
+  and `payload` is the parsed shaped upstream request JSON value from `UpstreamAttempt.Body`
+  (preserve numbers/strings/order via `JsonDocument`/writer, no re-serialization through DTOs).
+  No headers anywhere.
 - Pruning: after each successful write, enumerate `dumps/` files whose name matches
   `^\d{3}-` and ends `.json` (reference `DUMP_FILE_RE = /^\d{3}-/`), sort ordinal by filename
   ascending, and delete oldest until at most 20 remain (newest 20 kept). Delete failures ignored.
@@ -420,19 +431,28 @@ M365:
   plan.Selection.Decision.Wire == UpstreamWire.CopilotResponses` (the native passthrough branch).
   The callback payload is the new Kernel record
   `src/Ghcp/Kernel/ProxyErrors/UpstreamFailedPayload.cs`:
-  `UpstreamFailedPayload(int Status, ReadOnlyMemory<byte> RawBody, string DefaultError)`.
+  `UpstreamFailedPayload(int Status, ReadOnlyMemory<byte> UpstreamBody, string DefaultError)`,
+  where `UpstreamBody` is the request body from the dispatch attempt (`UpstreamAttempt.Body`),
+  not the response error body.
   `UpstreamAttempt` gains one trailing optional parameter
   `Func<UpstreamFailedPayload, CancellationToken, ValueTask>? OnFailedPayload = null`.
-  `UpstreamDispatcher` awaits `attempt.OnFailedPayload(failure, token)` once, only when non-null,
-  immediately before throwing the terminal `UpstreamFailureException`
-  (`UpstreamDispatcher.cs:408-412`), after retry/capacity/refresh decisions; retried attempts
-  never invoke it and null is a no-op. The callback extracts `error.message` (string
-  `error.message` from the upstream JSON, else `DefaultError`), parses the client payload, and
-  awaits `FailedPayloadDumpWriter.WriteAsync(payloadBytes, failure, token)` before returning, so
-  Host route tests deterministically observe the file when the 400 response completes. The writer
+  `UpstreamDispatcher` builds `UpstreamFailedPayload(status, sentBody, defaultError)` from
+  `attempt.Body` and awaits `attempt.OnFailedPayload(failure, token)` once, only when the callback
+  is non-null and `attempt.Body` is present, immediately before throwing the terminal
+  `UpstreamFailureException` (`UpstreamDispatcher.cs:408-412`), after retry/capacity/refresh
+  decisions; retried attempts never invoke it and null/absent body is a no-op. Because
+  `UpstreamDispatcher.cs` is 799 lines on `79ba81b0`, the terminal-failure block moves to partial
+  aspect `UpstreamDispatcher.Failure.cs` to stay under the 800-line ratchet (Section H). The callback
+  extracts the error message from the upstream response (string `error.message` from that JSON,
+  else `DefaultError`) and parses the shaped upstream request body `UpstreamBody`; absent or
+  invalid JSON skips the dump. It awaits
+  `FailedPayloadDumpWriter.WriteAsync(upstreamBody, failure, token)` before returning, so Host
+  route tests deterministically observe the file when the 400 response completes. The writer
   catches all parse/IO/cancellation errors and logs bounded warnings, so it cannot fail or
-  meaningfully delay the response path. Payload bytes are the request body already leased for the
-  request (`requestBody`), copied only for the eligible error (no copy on success paths).
+  meaningfully delay the response path. `UpstreamBody` is the already-shaped body bytes held by
+  the live dispatch attempt (the same `body` passed to `DispatchAsync`,
+  `GenerativePipelineRunner.cs:350-375`): no copy is made on success paths, and the writer must
+  not retain the memory beyond the awaited callback.
 - Files: `FailedPayloadDump.cs` (writer service), `FailedPayloadDumpWriter.cs`
   (payload/error parsing, file naming/shape, prune), `FailedPayloadDump.Log.cs` (source-generated
   warning log); the callback type lives in `Kernel/ProxyErrors/UpstreamFailedPayload.cs`.
@@ -508,13 +528,13 @@ M365:
 | | `CliOpsThresholdsTests` | 1 | Reads `docs/evidence/0021a-cli-ops-diagnostics/count-thresholds.oracle.json` and `count-thresholds.json` with `JsonDocument` (same pattern as `M365TargetThresholdsTests`; both files are generated by a Bun `parse-count-thresholds.ts` probe from this goal's R-COUNTS table) and asserts each class's threshold equals the listed count and >= contract minimum. Codec does not reference Markdig. |
 | | `CliOpsMutationPlanTests` | 1 | Reads `probes/mutation-plan.json` plus each `<id>.json` descriptor/red/green log path (v2 format); checks the 13 ids d01-d04/s01-s05/f01-f04 have unique `(path, line)` pairs and each cited proof test exists; follows `M365TargetMutationPlanTests.cs:16-36`. |
 | | `CliOpsProvenanceTests` | 2 | Reference manifest pins `ee0b3d56` clean checkout + oracle file hashes (debug/selfcheck/dump shape); evidence files (goal, smoke names, count thresholds) are present and consistent with the pinned reference. |
-| | `CliOpsMatrixCoverageTests` | 2 | Maps parity rows 140/152/156/157 -> slice/test owners; asserts every `Scope coverage surfaces` row names an existing planned test class and mutation id (or the explicit generator-guard exception for `cli-contract`). |
+| | `CliOpsMatrixCoverageTests` | 2 | Maps parity rows 142/156/160/161 -> slice/test owners; asserts every `Scope coverage surfaces` row names an existing planned test class and mutation id (or the explicit generator-guard exception for `cli-contract`). |
 | **Codec total** | **7 classes** | **40** | |
 | Host (`tests/Ghcp.HostTests/`) | `DebugCommandTests` | 14 | CLI `debug --json` exit 0 and schema-valid shape; `debug` plain exact lines; unknown arg exit 2/help exit 0; empty/whitespace/absent config -> configExists false vs valid/non-empty true; invalid hard config exit 1 stderr; ordinary invalid key warns and continues; `credentialError` states (missing file no error, malformed -> bounded error, decrypt failure sanitized, no token/ciphertext in output); tokenExists true with stored token and token never printed; `--json` omits null credentialError/gheDomain; gheDomain reported; M365 block default order/backends/pinned/install/availability/cause; M365 configured order reflected; `lastServingBackend` null fresh process; path values use app dir/config/credentials; JSON deterministic indentation/trailing newline/UTF-8 no BOM. |
 | | `SelfcheckCommandTests` | 11 | `selfcheck --json` exit 0 real probes, schema-valid shape with 2 token probes >0 and 7 runtime probes ok; `--json` failure exit 1 + shape (failing probe injected via probe seam) and failedCount counts both lists; plain output format + PASS line; failure plain output `[FAIL]` + error; help exit 0; unknown arg exit 2; dashboard manifest absent passes; server-lifecycle probe leaves no listener and reports request result (inject failing route seam); tokenizer zero-token failure turns ok false; M365 verified false failure from injected fake broker; error Bounding/no secret in failure output; probes run in listed order (recorded order seam). |
-| | `FailedPayloadDumpRouteTests` | 13 | End-to-end loopback/TestHost: Responses native 400 with flag -> one dump file exact shape `{timestamp,error:{status,message},payload}` and raw payload, no headers; env `DUMP_FAILED_PAYLOADS=1` and `TRUE` enable; env `yes`/`0`/unset do not; flag false with env true dumps; flag true with env false dumps; Chat 400 does not dump; Responses bridge 400 does not dump; non-400 Responses (401/500/429 after retries, 404) does not dump; local validation 400 does not dump; non-JSON upstream 400 body skips dump and response unchanged; upstream 400 error envelope unchanged to client; 25 sequential failures leave newest 20 files; dump disabled writes nothing; dump failure (read-only/failing store seam) still returns upstream 400 unchanged with warning; model/request headers/token absent from dump (header-bearing request); stream request upstream 400 dumps; timestamp filename uses `FakeTimeProvider` fixed UTC; cancellation before response writes nothing. |
-| **Host total** | **3 classes** | **38** | |
-| **0021a total** | **10 classes** | **78** | 40 Codec + 38 Host |
+| | `FailedPayloadDumpRouteTests` | 14 | End-to-end loopback/TestHost: Responses native 400 with flag -> one dump file exact shape `{timestamp,error:{status,message},payload}` and payload equal to the shaped upstream body observed by the mock, no headers; shaping-changes-body case (`store:true` forced to `false` and/or a parameter filter) asserts dumped `payload` equals the upstream request body, not the raw client body; env `DUMP_FAILED_PAYLOADS=1` and `TRUE` enable; env `yes`/`0`/unset do not; flag false with env true dumps; flag true with env false dumps; Chat 400 does not dump; Responses bridge 400 does not dump; non-400 Responses (401/500/429 after retries, 404) does not dump; local validation 400 does not dump; non-JSON upstream 400 body skips dump and response unchanged; upstream 400 error envelope unchanged to client; 25 sequential failures leave newest 20 files; dump disabled writes nothing; dump failure (read-only/failing store seam) still returns upstream 400 unchanged with warning; model/request headers/token absent from dump (header-bearing request); stream request upstream 400 dumps; timestamp filename uses `FakeTimeProvider` fixed UTC; cancellation before response writes nothing. |
+| **Host total** | **3 classes** | **39** | |
+| **0021a total** | **10 classes** | **79** | 40 Codec + 39 Host |
 
 #### Mutations (13; one physical line per mutation, full red/green TRX logs)
 
@@ -557,10 +577,12 @@ table.
 2. `Goal 0021a dump failed responses payload` (`SmokeCliOps.fs`): publish `ghcp`, start it with
    the in-process mock configured to answer `POST /responses` with HTTP 400
    `{"error":{"message":"smoke bad payload","type":"invalid_request_error"}}`, temp `GHCP_HOME`,
-   `--dump-failed-payloads`; send one Responses request with a unique JSON payload (and a marker
-   header); assert client receives the 400 status/body; find exactly one file
-   `<appDir>/dumps/400-*.json`; parse it and assert keys exactly `timestamp`, `error.status==400`,
-   `error.message=="smoke bad payload"`, `payload` deep-equals the sent payload; assert file bytes
+   `--dump-failed-payloads`; send one Responses request with a unique JSON payload whose shaping
+   changes the body (e.g. `store:true`, plus a marker header); assert client receives the 400
+   status/body; find exactly one file `<appDir>/dumps/400-*.json`; parse it and assert keys
+   exactly `timestamp`, `error.status==400`, `error.message=="smoke bad payload"`, `payload`
+   deep-equals the shaped upstream request body captured by the mock (not the raw sent body);
+   assert file bytes
    contain no authorization/header values and no `"headers"` key; stop server. A second scenario
    sends a Chat request that gets 400 and asserts no second dump file (count stays 1). Non-Windows
    smoke checks verify owner-only mode bits (0600 file / 0700 dir) via `File.GetUnixFileMode`;
@@ -569,8 +591,9 @@ table.
 #### Fixtures and probes
 
 - `tests/Ghcp.CodecTests/Fixtures/FailedPayloadDump/` (mirrors slice name): `dump-oracle.json`
-  (pinned reference `strategy.ts` facts: timestamp format, filename regex, `MAX_DUMPS=20`, shape
-  keys; no payload secrets), `prune-cases.json` (25 filenames + expected survivors), `shape-cases.json`
+  (pinned reference `strategy.ts`/`runner.ts`/`handler.ts` facts: timestamp format, filename regex,
+  `MAX_DUMPS=20`, shape keys, payload is `ctx.payload` after ingest/transform; no payload secrets),
+  `prune-cases.json` (25 filenames + expected survivors), `shape-cases.json`
   (valid/malformed/non-JSON upstream 400 bodies, headers excluded). Fixture files LF UTF-8.
 - `tests/Ghcp.CodecTests/Fixtures/SelfcheckCommand/`: `manifest-valid.json`,
   `manifest-hash-mismatch.json`, `manifest-unlisted-file.json`,
@@ -614,7 +637,7 @@ table.
 ghcp debug --json                         # base: unknown command, exit 2
 ghcp selfcheck --json                     # base: unknown command, exit 2
 ghcp start --dump-failed-payloads ...     # base: unknown option, exit 2 (help shows no -D)
-dotnet fsi build.fsx cli-contract --check # base: unknown command, exit 1
+dotnet fsi build.fsx cli-contract --check # base: unknown command, exit 2
 dotnet fsi build.fsx self-test --filter cli-contract.drift  # base: no matching case, exit 1
 ```
 
@@ -660,7 +683,7 @@ Additional pass conditions:
 - Filtered counts: `FailedPayloadDumpTests` 14, `SelfcheckProbeContractTests` 12,
   `CliSchemaContractTests` 8, `CliOpsThresholdsTests` 1, `CliOpsMutationPlanTests` 1,
   `CliOpsProvenanceTests` 2, `CliOpsMatrixCoverageTests` 2 (Codec 40); `DebugCommandTests` 14,
-  `SelfcheckCommandTests` 11, `FailedPayloadDumpRouteTests` 13 (Host 38); total 78. All new tests
+  `SelfcheckCommandTests` 11, `FailedPayloadDumpRouteTests` 14 (Host 39); total 79. All new tests
   carry `[Timeout(10_000)]`; Host test-timeout policy scan and Codec scan are updated with the
   new class names (Section H).
 - `debug --json` and `selfcheck --json` validate against the checked-in schemas; `cli-contract
@@ -671,7 +694,8 @@ Additional pass conditions:
   tampered installed file in unit coverage; `dashboard-bundle-integrity` passes with no manifest
   and fails on hash/missing/unlisted/malformed manifest cases.
 - Dump: only Responses native-wire upstream 400 writes `<app dir>/dumps/400-<timestamp>.json`,
-  shape `{timestamp, error:{status,message}, payload}` with no headers/tokens, owner-only
+  shape `{timestamp, error:{status,message}, payload}` where `payload` is the shaped upstream
+  request body actually sent (`UpstreamAttempt.Body`), with no headers/tokens, owner-only
   directory/file via `IOwnerOnlyFileStore`, newest 20 retained; env and flag precedence per
   section C; failures never alter client responses.
 - `dumpFailedPayloads` appears in `GhcpOptionsDump` and `--verbose`; no config key; no change to
@@ -686,22 +710,24 @@ Additional pass conditions:
 
 ## Size (honest, no waiver)
 
-**Honest size: 11.0 h, band 10-12 h (<= 12 h ceiling, no waiver).**
+**Honest size: 11.5 h, band 11-12 h (<= 12 h ceiling, no waiver).**
 
 | Area | Work | Estimate |
 |---|---|---|
 | A | `DebugCommand` slice + M365 read-only install verify seam + JSON/plain writer + tests (14 Host) | 2.75 h |
 | B | `SelfcheckCommand` slice, 2 tokenizer + 7 runtime probes, dashboard manifest verifier, M365 probe, JSON/plain writer + tests (12 Codec + 11 Host) | 3.0 h |
-| C | `FailedPayloadDump` slice, options/env/CLI resolution, dispatcher/runner hook, prune/shape writer + tests (14 Codec + 13 Host) | 2.5 h |
+| C | `FailedPayloadDump` slice, options/env/CLI resolution, dispatcher/runner hook (shaped `UpstreamAttempt.Body`), prune/shape writer + tests (14 Codec + 14 Host incl. shaping-changes-body route case) | 2.75 h |
 | D | CLI registration, config resolver/options dump, hosting wiring, slice-dependency rows | 0.75 h |
 | E | `contract/cli` schemas, `tools/Ghcp.ContractExport` CLI mode, `.harness/CliContract.fs`, self-tests (8 Codec + 1+1+2+2 tests) | 0.9 h |
-| F | Smoke module (2 checks), fixtures/probes, base-red, evidence doc, 13 mutations, CI capture step | 1.1 h |
-| | **Total** | **11.0 h (10-12 h)** |
+| F | Smoke module (2 checks), fixtures/probes, base-red, evidence doc, 13 mutations, CI capture step | 1.35 h |
+| | **Total** | **11.5 h (11-12 h)** |
 
 Split rationale: the former 0021 was ~21.5 h (band 20-23 h), over the 12 h ceiling. The clean seam
 is independent CLI surfaces: diagnostics (`debug`, `selfcheck`, dumps) share no product code or
-config with the Claude Code prompt/launch line and release workflow (0021b). 0021a is 11.0 h and
-0021b is 10.0 h, both <= 12 h; no waiver is requested or needed. Test-code cost is high relative
+config with the Claude Code prompt/launch line and release workflow (0021b). 0021a is 11.5 h and
+0021b is 10.0 h, both <= 12 h; no waiver is requested or needed. The 11.5 h estimate accounts for
+the shaped-body dump source and the added shaping-changes-body route case (one extra Host case).
+Test-code cost is high relative
 to product code because the evidence rules require exact counts, 13 mutations, two smoke checks
 and reference-derived fixtures.
 
@@ -714,7 +740,7 @@ actual implementation merge-base.
 |---|---|
 | `src/Ghcp/Hosting/GhcpCli.cs:16-40,48-56,58-76` | Register `debug` and `selfcheck`; keep existing subcommands and exit-2 mapping unchanged; optional test seams if required. |
 | `src/Ghcp/Hosting/GhcpApplication.cs` and `src/Ghcp/Hosting/*` | Register `FailedPayloadDumpWriter` and pass the dump hook into `GenerativePipelineRunner`; no behavior change when disabled/not eligible. |
-| `src/Ghcp/Features/StartCommand/StartCommand.cs:40-178,180-215,236-285,482-560` | Add `--dump-failed-payloads`/`-D`; map to `StartCommandOptions`/`GhcpOptionInputs`/`GhcpRuntimeOptions`; keep existing options/flags and help. |
+| `src/Ghcp/Features/StartCommand/StartCommand.cs:40-178,180-215,236-343,482-535` | Add `--dump-failed-payloads`/`-D`; map to `StartCommandOptions`/`GhcpOptionInputs`/`GhcpRuntimeOptions`; keep existing options/flags and help. |
 | `src/Ghcp/Features/StartCommand/StartCommandOptions.cs:6-59` | Add `DumpFailedPayloads` (bool, default false). |
 | `src/Ghcp/Features/GhcpConfiguration/GhcpEnvironment.cs:3-22` | Add `DumpFailedPayloads = "DUMP_FAILED_PAYLOADS"`; no `GH_TOKEN` etc. |
 | `src/Ghcp/Features/GhcpConfiguration/GhcpOptionInputs.cs:4-39` | Add `DumpFailedPayloads` bool input. |
@@ -722,16 +748,16 @@ actual implementation merge-base.
 | `src/Ghcp/Features/GhcpConfiguration/GhcpRuntimeOptions.cs:31-135` | Add `bool DumpFailedPayloads`. |
 | `src/Ghcp/Features/GhcpConfiguration/GhcpOptionsResolver.cs:16-96` | Resolve dump flag/env (`1` or case-insensitive `true`; CLI wins); no config key. |
 | `src/Ghcp/Features/GhcpConfiguration/GhcpOptionsDump.cs:14-55` | Print `dumpFailedPayloads` with source; existing lines unchanged. |
-| `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:50-72,344-369` | Add optional dump callback to `UpstreamAttempt` only for Responses client + native `CopilotResponses` wire; constructor receives optional writer; no change to Chat/Messages/bridge paths. |
+| `src/Ghcp/Features/GenerativePipeline/GenerativePipelineRunner.cs:50-72,350-375` | Add optional dump callback to `UpstreamAttempt` only for Responses client + native `CopilotResponses` wire; pass the same shaped `body` (`UpstreamAttempt.Body`); constructor receives optional writer; no change to Chat/Messages/bridge paths. |
 | `src/Ghcp/Features/UpstreamDispatch/UpstreamAttempt.cs:6-21` | Add trailing optional `Func<UpstreamFailedPayload, CancellationToken, ValueTask>? OnFailedPayload = null` (Kernel type so `UpstreamDispatch` adds no feature-slice edge). |
-| `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:330-412` | Await `OnFailedPayload(new UpstreamFailedPayload(status, rawBody, defaultError), token)` immediately before the terminal `UpstreamFailureException` throw (`:408-412`); retry/capacity/refresh behavior unchanged; no callback on null or retried attempts. |
+| `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.cs:330-412`, new partial aspect `src/Ghcp/Features/UpstreamDispatch/UpstreamDispatcher.Failure.cs` | File is **799 lines** on `79ba81b0`; adding the await would cross the 800-line `loc-guard` ratchet. Move the terminal failure block into the partial aspect `UpstreamDispatcher.Failure.cs` (same partial type/directory; `Foo.Aspect.cs` naming pattern) so both files stay <= 800; no `.harness/loc-ratchet.txt` row. Await `OnFailedPayload(new UpstreamFailedPayload(status, attempt.Body.Value, defaultError), token)` immediately before the terminal `UpstreamFailureException` throw (`:408-412`) only when callback and `attempt.Body` are present; retry/capacity/refresh behavior unchanged; no callback on null or retried attempts. |
 | `src/Ghcp/Platform/IM365TokenBroker.cs:3-21` | Add `PinnedVersion` and `VerifyInstalledAsync`; all implementations updated (`WinRtM365TokenBroker`, `MsalRuntimeM365TokenBroker`, `UnsupportedM365TokenBroker`); existing methods/semantics unchanged. |
 | `src/Ghcp/Platform/Windows/MsalRuntimeM365TokenBroker.cs`, `MsalRuntimeProvisioner.cs:83-113`, `MsalRuntimeLoader.cs:182-211` | Implement read-only installed verification (`VerifyFile(load:false, readOnly:true)`, no Load/Startup, no mutation); keep `GetInstallState`/install/load behavior and tests unchanged. |
 | `src/Ghcp/Platform/M365BackendInstallState.cs`, `src/Ghcp/Platform/M365InstallKind.cs`, `M365AvailabilityKind.cs` | Reuse existing enum/record; no shape change needed; document JSON mapping. |
 | `src/Ghcp/Features/M365BrokerCredential/M365BrokerChain.cs:22-37,64-67`, `M365BrokerCredential.cs:42-125`, `M365BackendStatus.cs:5` | Add `VerifyInstalledAsync` chain/credential delegation; add trailing `PinnedVersion` to `M365BackendStatus`; existing status/credential tests unchanged. |
 | `src/Ghcp/Features/M365Command` / `StartCommand` M365 composition | Reuse `PlatformRegistration.AddGhcpPlatform` + `M365TargetConfiguration.BrokerOptionsFor`; no duplicate broker construction. |
 | `src/Ghcp/Features/MessagesCountTokens/TokenizerBackend.cs`, `TokenCounter.cs` | Read-only use for selfcheck token probes; no change to counting formulas. |
-| `src/Ghcp/Kernel/ProxyErrors/UpstreamFailedPayload.cs` (new) | Kernel record `(int Status, ReadOnlyMemory<byte> RawBody, string DefaultError)` shared by `UpstreamDispatch`, `GenerativePipeline` and `FailedPayloadDump`; one top-level type per file. |
+| `src/Ghcp/Kernel/ProxyErrors/UpstreamFailedPayload.cs` (new) | Kernel record `(int Status, ReadOnlyMemory<byte> UpstreamBody, string DefaultError)` shared by `UpstreamDispatch`, `GenerativePipeline` and `FailedPayloadDump`; `UpstreamBody` is the shaped request body (`UpstreamAttempt.Body`), not the response error body; one top-level type per file. |
 | `src/Ghcp/Kernel/ProxyErrors/ProxyErrorBody.cs`, `ProxyErrorMapping.cs`, `ErrorDialect.cs` | Read-only use in selfcheck probes; no envelope change. |
 | `src/Ghcp/Features/UpstreamRecovery/ConnectionEstablishmentClassifier.cs:7-66` | Read-only use in selfcheck probe; classifier semantics unchanged. |
 | `src/Ghcp/Features/UpstreamDispatch/UpstreamTimeoutPolicy.cs:3-68` | Read-only use in caller-cancellation probe; no timer/dispose change. |
@@ -745,13 +771,18 @@ actual implementation merge-base.
 | `.harness/SmokeCliOps.fs` (new), `.harness/Smoke.fs`, `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add after the last existing `Smoke*.fs` module on the implementation base and before `Smoke.fs`; call `SmokeCliOps.run` once; existing checks unchanged. |
 | `tests/Ghcp.CodecTests/Fixtures/{FailedPayloadDump,SelfcheckCommand,DebugCommand}/*` (new) | New fixtures only; no existing fixture edited. |
 | `.github/workflows/ci.yml` | Insert 0021a `trx-counts --capture` step after the last existing capture step on the implementation base; no other workflow changes. |
-| `docs/design/*`, `docs/design.md`, `docs/evidence/0021a-cli-ops-diagnostics.md` | Implementation updates parity row 152 to the reference shape, confirms rows 140/156/157, slice-map rows for the three slices and edges, security dump/selfcheck notes, aot manifest/no-package note, harness command rows; this activation PR already updates the goal table, parity tags, and provisional dump shape. |
+| `docs/design/*`, `docs/design.md`, `docs/evidence/0021a-cli-ops-diagnostics.md` | Implementation updates parity row 156 to the reference shape and shaped-upstream-body source, confirms rows 142/156/160/161, slice-map rows for the three slices and edges, security dump/selfcheck notes, aot manifest/no-package note, harness command rows; this activation PR already updates the goal table, parity tags, and provisional dump shape/source. |
 | `.harness/evidence-frozen.txt` | Append `0021a-cli-ops-diagnostics` only in the merging PR. |
 | `docs/design/parity-matrix.md` delta table | Do not add a new delta id in this activation PR (it would require `DeltaIds` test updates); the implementation PR may record intentional deltas (`debug` runtime/m365 shape, selfcheck probe set redesign, line-based select only if needed) only with the corresponding `DeltaIds`/registry tests updated in that PR. |
 
 ## Change log
 
-- 2026-12-28: activation split from provisional 0021 into 0021a (this file, ~11.0 h no waiver) and
+- 2026-12-28: review fix: dump the shaped upstream request body `UpstreamAttempt.Body` at the terminal
+  throw (reference `ctx.payload` after ingest/transform), correct parity row 156/security.md,
+  add shaping-changes-body route case (39 Host / 79 total), re-anchor to `79ba81b0`, base-red
+  unknown harness command exit 2, plan `UpstreamDispatcher.Failure.cs` split at the 799-line
+  ratchet, refine estimate to 11.5 h (band 11-12 h).
+- 2026-12-28: activation split from provisional 0021 into 0021a (this file, ~11.5 h no waiver) and
   [0021b](0021b-claude-code-release.md) (~10.0 h); full contract written from pinned reference
   `ee0b3d56`, base `3489c1e8`. Corrected dump shape to reference
   `{timestamp,error:{status,message},payload}`; selfcheck redesigned to 2 tokenizer + 7 runtime

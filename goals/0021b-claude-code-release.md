@@ -3,7 +3,7 @@
 Status: Ready (2026-12-28, split from 0021 under the 12 h ceiling: ~10.0 h, band 9-11 h, no waiver)
 
 Prerequisite: **0013a, 0013b, 0019, 0019a and 0019b merged** (verified on initial activation base
-`3489c1e8`, merged main `2796000f`, 2026-12-28). 0016c is merged on `2796000f`. May run in parallel
+`3489c1e8`, merged main `79ba81b0`, 2026-12-28). 0016c is merged. May run in parallel
 with the UI goals (0017/0018) and with
 [0021a](0021a-cli-ops-diagnostics.md). 0017 (`ui/`, embedded UI build) is **not** a prerequisite:
 release packaging and smoke tests work without embedded UI and automatically carry `artifacts/ui`
@@ -41,24 +41,24 @@ rebuild and gate from the tagged commit, embed the same dashboard artifact (when
 every RID, publish + verify + smoke every tier-1 RID (and green tier-2 RIDs), package each binary
 with `THIRD_PARTY_NOTICES.md`, write a sorted `SHA256SUMS`, and create a GitHub release whose assets
 pass `dependency-guard --binaries` (single-binary rule, D16/D17). None of this exists on `main`
-`3489c1e8`: no `.github/workflows/release.yml`, no `release-assets`/`release-checksums` harness
+`79ba81b0`: no `.github/workflows/release.yml`, no `release-assets`/`release-checksums` harness
 commands, no tests for a release workflow.
 
-## Starting point (verified on `origin/main` `3489c1e8` and merged `2796000f`, 2026-12-28)
+## Starting point (verified on `origin/main` `79ba81b0`, 2026-12-28)
 
 All anchors are base-relative; re-verify on the actual implementation merge-base. No symbol named
-below exists on `3489c1e8` unless cited as existing.
+below exists on `79ba81b0` unless cited as existing.
 
 - **Start command.** `StartCommand.Create` builds `start` options/flags
   (`StartCommand.cs:40-178`) and its action maps them into `StartCommandOptions`
   (`StartCommandOptions.cs:6-59`, positional flags + init properties + test seams
   `ConfigureServices`, `PrimaryHandlerFactory`, `ShutdownTimeout`, `BindEphemeralPort`).
-  `StartCommand.RunAsync` resolves config/runtime (`:236-285`, runtime options `:482-560`), builds the app
-  (`:530-575`), calls `await app.StartAsync(cancellationToken)` (`:587`), computes `localProxy`
-  (including routing base hostname and ephemeral port, `:588-607`), writes the banner
-  (`WriteBanner`, `:609`, `:682-715`), then awaits `app.WaitForShutdownAsync(cancellationToken)`
-  (`:610`). The catch block at `:613-622` prints `ghcp: <message>` for
-  `InvalidOperationException` and returns 1; cancellation returns 0 (`:612-615`). There is no
+  `StartCommand.RunAsync` resolves config/runtime (`:236-343`, runtime options `:482-532`), builds the app
+  (`:537-544`), calls `await app.StartAsync(cancellationToken)` (`:589`), computes `localProxy`
+  (including routing base hostname and ephemeral port, `:590-609`), writes the banner
+  (`WriteBanner`, `:611`, `:684-714`), then awaits `app.WaitForShutdownAsync(cancellationToken)`
+  (`:612`). The catch block at `:615-624` prints `ghcp: <message>` for
+  `InvalidOperationException` and returns 1; cancellation returns 0 (`:615-617`). There is no
   `--claude-code` option and no stdin prompt.
 - **Models and runtime table.** `AccountRuntimeTable.DefaultRuntime`/`RoutingEnabled`
   (`AccountRuntimeTable.cs:13-17`) and `AccountRuntime.Catalog` (`AccountRuntime.cs:40`) hold the
@@ -84,7 +84,7 @@ below exists on `3489c1e8` unless cited as existing.
   [<dir>]]`, etc. (`Cli.fs:165-219,342,506-507`); `dependency-guard --binaries` scans a publish
   directory for prohibited names/embedded pinned images/unsigned images (harness-and-ci row
   `:40`). `Smoke.run` (`Smoke.fs`) runs checks from modules compiled before it (current last:
-  `SmokeDecisions.fs`); `SmokeSupport.fs` has process/HTTP helpers but **no stdin-writing start
+  `SmokeResponsesEmulator.fs`); `SmokeSupport.fs` has process/HTTP helpers but **no stdin-writing start
   helper**. `.harness/SelfTest.fs` registers self-test cases from modules (`:582-587,667-705`);
   no `release-assets` or `release-checksums` command exists.
 - **Workflows.** `.github/workflows/ci.yml` (verified):
@@ -104,20 +104,18 @@ below exists on `3489c1e8` unless cited as existing.
     `egress-guard`, `gate --group build`, `scan-host`, `publish`, `dependency-guard --binaries`,
     `msalruntime-fetch` (windows), `self-test` (windows), download `self-test`, `gate --group
     tests --no-publish`, capture steps, smoke, upload `ghcp-<rid>` (`ci.yml:127-280`);
-  - `tier2` matrix (`ci.yml:350-372` on merged main `2796000f`; `:346-368` on `3489c1e8`):
+  - `tier2` matrix (`ci.yml:354-376` on `79ba81b0`):
     `ubuntu-24.04-arm/linux-arm64`,
     `windows-11-arm/win-arm64`, `continue-on-error: true`, `publish` + `smoke --no-publish`;
-  - there is **no** `ui` job, no `release.yml`, no `--require-ui` smoke flag on `3489c1e8` (0017
+  - there is **no** `ui` job, no `release.yml`, no `--require-ui` smoke flag on `79ba81b0` (0017
     adds those; contract accommodates it when merged).
 - **Notices.** `THIRD_PARTY_NOTICES.md` exists at repo root with the MIT notice for transcribed
   `MSALRuntime*.h` declarations (`THIRD_PARTY_NOTICES.md:1-25`); it is a text notice, not code.
-- **Docs.** `harness-and-ci.md:915` describes `release.yml` as `(0021b)` (`:905` after the
-  0021 activation commit; `:902` on base
-  `3489c1e8` said `(0021)`); `:63` has the `ui` row;
-  `:40` has `dependency-guard`; `aot-and-dependencies.md:206-208` says `release.yml` packs
-  notices next to `ghcp[.exe]` (`:195-196` on base `3489c1e8`); `security.md` single-binary/D17
-  rules; `slice-map.md:167-168` lists
-  `ClaudeCodeLaunchLine`; `parity-matrix.md:150,286,140`.
+- **Docs (base `79ba81b0`; this activation updates the tags/rows).** `harness-and-ci.md:921`
+  describes `release.yml` as `(0021)` (this activation changes it to `(0021b)` at `:924`); `:63`
+  has the `ui` row; `:40` has `dependency-guard`; `aot-and-dependencies.md:205-209` says
+  `release.yml` packs notices next to `ghcp[.exe]`; `security.md` single-binary/D17 rules;
+  `slice-map.md:169-170` lists `ClaudeCodeLaunchLine`; `parity-matrix.md:154,290,142`.
 - **Reference behaviour (pinned).** `src/start.ts:100-145`:
   `maybeCopyClaudeCodeCommand(serverUrl)` reads `modelCache.getModels()`; returns when falsy;
   selects `models.data.filter(m => m.model_picker_enabled)`, falling back to all `models.data`
@@ -302,6 +300,8 @@ below exists on `3489c1e8` unless cited as existing.
      `if: ${{ !cancelled() && needs.guards.result == 'success' && needs.tier1.result ==
      'success' }}`, `permissions: contents: write` — the only job with write):
      - checkout (for `THIRD_PARTY_NOTICES.md`/scripts if needed);
+     - setup-dotnet (pinned `actions/setup-dotnet`, `global-json-file: global.json`,
+       `dotnet-version: 10.0.405`) so the harness commands run on the pinned SDK;
      - download all `release-*` artifacts (`actions/download-artifact` with `pattern:
        release-*`, `merge-multiple: true`, path `release-download`);
      - for every downloaded archive: extract into `release-staged/<rid>` and run
@@ -359,7 +359,10 @@ below exists on `3489c1e8` unless cited as existing.
     build byte-identical; valid `ghcp` + notices for `linux-x64` -> tar.gz entries/order/modes/
     mtime, byte-identical second build; rejects missing binary, missing notices, empty notices,
     notices without MIT markers, and unexpected `msalruntime.dll` in input (detail names the
-    rule); prints SHA-256 line matching file hash.
+    rule); prints SHA-256 line matching file hash. The case reports a distinct first-failing
+    assertion `detail` for each failure (for example missing `THIRD_PARTY_NOTICES.md` entry vs
+    archive mtime not equal to `2020-01-01T00:00:00Z`), so r01 and r03 red JSON logs have
+    different signatures.
   - `release-assets.checksums`: temp dir with `ghcp-v1-linux-x64.tar.gz`,
     `ghcp-v1-win-x64.zip`, plus ignored `notes.txt`/`SHA256SUMS`; output lines sorted ordinal,
     exact format/two spaces/lowercase hash/LF no BOM, hashes equal `SHA256.HashData`; empty dir
@@ -388,10 +391,10 @@ below exists on `3489c1e8` unless cited as existing.
 | | `CliReleaseThresholdsTests` | 1 | Reads `docs/evidence/0021b-claude-code-release/count-thresholds.oracle.json` and `count-thresholds.json` with `JsonDocument` (same pattern as `M365TargetThresholdsTests`; both files are generated by a Bun `parse-count-thresholds.ts` probe from this goal's R-COUNTS table) and asserts each class's threshold equals the listed count and >= contract minimum. Codec does not reference Markdig. |
 | | `CliReleaseMutationPlanTests` | 1 | Reads `probes/mutation-plan.json` plus each `<id>.json` descriptor/red/green log path (v2 format); checks c01-c07 TUnit rows and r01-r03 harness rows have unique `(path, line)` pairs, each TUnit proof is a fully qualified test name, and each harness proof is `harness:<case>` matching the self-test registry; follows `M365TargetMutationPlanTests.cs:16-36`. |
 | | `CliReleaseProvenanceTests` | 2 | Pinned `ee0b3d56` reference manifest + launch/shell oracle hashes; evidence/smoke/goal names consistent. |
-| | `CliReleaseMatrixCoverageTests` | 1 | Maps parity rows 140/150/286 + release tiers/notices/single-binary -> slice/smoke tests; every `Scope coverage surfaces` row has an owner, mutation id(s), or the explicit YAML/guard exception. |
+| | `CliReleaseMatrixCoverageTests` | 1 | Maps parity rows 142/154/290 + release tiers/notices/single-binary -> slice/smoke tests; every `Scope coverage surfaces` row has an owner, mutation id(s), or the explicit YAML/guard exception. |
 | **Codec total** | **7 classes** | **33** | |
 | Host (`tests/Ghcp.HostTests/`) | `ClaudeCodeStartTests` | 12 | `--claude-code`/`-c` starts server and prompts two questions in order, printing numbered options; scripted `1\n2\n` prints exact bash launch line using chosen ids and local bound URL; distinct choices fill SONNET/HAIKU correctly; options list uses picker-enabled models in catalog order; no picker-enabled falls back to all; no models + m365-only/routed warns exact line and still prints banner; no models non-routed exits 1 `ghcp: Models should be loaded by now` without banner; URL uses routed base hostname / ephemeral bound port; shell detection via injected detector selects cmd/powershell/fish/zsh lines (two cases or parameterized); invalid input reprompts then accepts; EOF during prompt exits 2 `cancelled` without banner/command; without flag no prompt/command; command printed before banner and after listen. |
-| | `ReleaseWorkflowTests` | 8 | YamlDotNet representation model parse of `.github/workflows/release.yml` (and `ci.yml` comparison): tag-only trigger + top read permissions + telemetry env; all actions full SHA + setup-dotnet pin/global.json; guards job gate guards; ui job conditional build/upload; tier1 matrix matches ci enabled RIDs; tier1 steps order gate/publish/guard/smoke/release-assets/staged guard/upload; tier2 matrix/continue-on-error; release job needs/if/permissions/download/extract+guard/checksums/gh release create + GH_TOKEN + no package publish. |
+| | `ReleaseWorkflowTests` | 8 | YamlDotNet representation model parse of `.github/workflows/release.yml` (and `ci.yml` comparison): tag-only trigger + top read permissions + telemetry env; all actions full SHA + setup-dotnet pin/global.json (including the final `release` job); guards job gate guards; ui job conditional build/upload; tier1 matrix matches ci enabled RIDs; tier1 steps order gate/publish/guard/smoke/release-assets/staged guard/upload; tier2 matrix/continue-on-error; release job needs/if/permissions/setup-dotnet/download/extract+guard/checksums/gh release create + GH_TOKEN + no package publish. |
 | **Host total** | **2 classes** | **20** | |
 | **0021b total** | **9 classes** | **53** | 33 Codec + 20 Host |
 
@@ -429,6 +432,10 @@ detailed --treenode-filter ... --report-trx --report-trx-filename <id>.red.trx
 on green, <= 262,144 bytes) and are cited as `harness:<case>`. The evidence doc's canonical
 `Mutation proofs` table (`Id | Mutation | Test | Red log | Green log | Result`) links the log
 files with relative paths. No v1 `.txt` logs, no trimmed logs.
+Because r01 and r03 both cite `harness:release-assets.archive`, their first-failing-assertion
+`detail` strings must differ (r01: missing `THIRD_PARTY_NOTICES.md` entry; r03: archive mtime is
+not the fixed epoch `2020-01-01T00:00:00Z`) so EvidenceGuard's log signature differs and
+`MUT.duplicate-output` cannot fire.
 
 Note: workflow YAML under `.github/` is outside the evidence-guard mutation allowed roots
 (`src/`, `tools/`, `tests/`, `.harness/`, `bench/`), so workflow assertions are covered by
@@ -500,8 +507,8 @@ feeds the workflow (`ReleaseAssets.fs`) is mutated in r01-r03.
 ```text
 ghcp start --claude-code --help         # base: --claude-code unknown (exit 2)
 ghcp start -c ...                       # base: -c unknown (exit 2)
-dotnet fsi build.fsx release-assets ... # base: unknown command, exit 1
-dotnet fsi build.fsx release-checksums ... # base: unknown command, exit 1
+dotnet fsi build.fsx release-assets ... # base: unknown command, exit 2
+dotnet fsi build.fsx release-checksums ... # base: unknown command, exit 2
 dotnet fsi build.fsx self-test --filter release-assets.archive  # base: no case, exit 1
 test -f .github/workflows/release.yml   # base: absent
 ```
@@ -600,7 +607,7 @@ byte-identical.
 | `src/Ghcp/Platform/CommandShell.cs`, `ICommandShellDetector.cs`, `CommandShellResolver.cs`, `Unix/UnixCommandShellDetector.cs`, `Windows/WindowsCommandShellDetector.cs`, `Windows/WindowsParentProcessName.cs` (new) | OS-specific shell detection only in `Platform/`; pure resolver testable; no shell/powershell child process spawn. |
 | `src/Ghcp/Platform/PlatformRegistration.cs:19-82` | Register `ICommandShellDetector` for Windows/Unix in the single selection block; existing registrations unchanged. |
 | `src/Ghcp/Features/ClaudeCodeLaunchLine/*` (new) | Launch line + escaping + model choice + prompt + cancellation exception; uses `ModelCatalog` types, `Platform` only; no reflection/serializer. |
-| `src/Ghcp/Features/StartCommand/StartCommand.cs:40-178,180-215,482-560,587-622` | Add `--claude-code`/`-c`, option mapping, post-start pre-banner prompt/print, no-model warn/throw, consoleIn seam; keep existing flags/order/exit codes; existing tests unchanged except new cases. |
+| `src/Ghcp/Features/StartCommand/StartCommand.cs:40-178,180-215,482-535,589-624` | Add `--claude-code`/`-c`, option mapping, post-start pre-banner prompt/print, no-model warn/throw, consoleIn seam; keep existing flags/order/exit codes; existing tests unchanged except new cases. |
 | `src/Ghcp/Features/StartCommand/StartCommandOptions.cs:6-59` | Add `bool ClaudeCode` (default false). |
 | `src/Ghcp/Hosting/GhcpCli.cs:16-56` | Pass optional console input/service seams if needed for CLI tests; start command registration only; existing subcommands unchanged. |
 | `tests/Ghcp.CodecTests/{ClaudeCodeLaunchLineTests,ClaudeCodeShellDetectionTests,ClaudeCodeModelChoiceTests,CliReleaseThresholdsTests,CliReleaseMutationPlanTests,CliReleaseProvenanceTests,CliReleaseMatrixCoverageTests}.cs` + `CodecTestTimeoutPolicyTests.cs` | New classes; add all seven to timeout-policy scan; existing tests unchanged. |
@@ -610,17 +617,20 @@ byte-identical.
 | `.harness/ReleaseAssets.fs` (new), `.harness/Cli.fs`, `.harness/CliUsage.fs`, `.harness/HarnessList.fs`, `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add both commands, parse/usage, compile order before `Cli`/`SelfTest`; self-test cases `release-assets.archive`, `release-assets.checksums` in runtime registry and expected name list. |
 | `.harness/SelfTest*.fs` (registry/expected list as on the implementation base) | Add the two release self-test names in both places (base-relative; follow 0002e/0016c convention). |
 | `.harness/SmokeSupport.fs`, `.harness/SmokeCliRelease.fs` (new), `.harness/Smoke.fs`, `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add a stdin-writing start helper (pipe scripted input, capture stdout/stderr, wait ready) in `SmokeSupport.fs` without changing existing helpers; add `SmokeCliRelease.fs` after the last existing `Smoke*.fs` module on the implementation base and before `Smoke.fs`; call once; existing checks unchanged. Existing mock scripted control (`MockEndpointMap` `TryWriteScriptAsync`) provides `/models` and `/responses` 400 scripts; no mock product change required unless a missing control capability is discovered (then add a mock-only script case with tests, no new default behavior). |
-| `.github/workflows/release.yml` (new) | Tag-only release workflow per section B; pinned actions; read/write permissions split. |
+| `.github/workflows/release.yml` (new) | Tag-only release workflow per section B; pinned actions; read/write permissions split; `guards`, tier1/tier2 and the final `release` job each have pinned `setup-dotnet` with `global.json` and `10.0.405`. |
 | `.github/workflows/ci.yml` | Insert 0021b `trx-counts --capture` step after the last existing capture step on the implementation base (or after 0021a's if merged); no other step edits. |
-| `docs/design/{design,parity-matrix,slice-map,harness-and-ci,security,aot-and-dependencies}.md` | Implementation updates parity tags/shape notes (140/150/286), slice map rows (`StartCommand -> ClaudeCodeLaunchLine`, `ClaudeCodeLaunchLine -> ModelCatalog`, Platform detector, release commands/tier behavior, `release.yml` row), harness canonical command list (`release-assets`, `release-checksums`), aot notice/release note; this activation PR updates goal table/parity tags and the `release.yml` goal tag. |
+| `docs/design/{design,parity-matrix,slice-map,harness-and-ci,security,aot-and-dependencies}.md` | Implementation updates parity tags/shape notes (142/154/290), slice map rows (`StartCommand -> ClaudeCodeLaunchLine`, `ClaudeCodeLaunchLine -> ModelCatalog`, Platform detector, release commands/tier behavior, `release.yml` row), harness canonical command list (`release-assets`, `release-checksums`), aot notice/release note; this activation PR updates goal table/parity tags and the `release.yml` goal tag. |
 | `docs/design/parity-matrix.md` delta table | No new delta id in this activation PR; implementation PR may record the prompt-order/numbered-prompt delta only together with `DeltaIds`/registry test updates. |
 | `.harness/evidence-frozen.txt` | Append `0021b-claude-code-release` only in the merging PR. |
 | `THIRD_PARTY_NOTICES.md` | Read-only input to packaging; not edited by this goal (MIT notice already present). |
 
 ## Change log
 
+- 2026-12-28: review fix: re-anchor to `79ba81b0`, base-red unknown harness commands exit 2,
+  add pinned `setup-dotnet` to the final `release` job, require distinct first-failing `detail`
+  for r01/r03 on shared `harness:release-assets.archive`; 0021a re-estimated to 11.5 h.
 - 2026-12-28: activation split from provisional 0021 into
-  [0021a](0021a-cli-ops-diagnostics.md) (~11.0 h) and 0021b (this file, ~10.0 h); full contract
+  [0021a](0021a-cli-ops-diagnostics.md) (~11.5 h) and 0021b (this file, ~10.0 h); full contract
   written from pinned reference `ee0b3d56` and base `3489c1e8`. Covers `start
   --claude-code/-c` two prompts + 6-shell launch lines, Platform shell detector, numbered
   scripted stdin protocol, release workflow tiers/permissions/artifacts, deterministic
