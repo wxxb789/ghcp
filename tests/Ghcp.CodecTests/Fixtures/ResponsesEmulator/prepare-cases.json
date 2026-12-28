@@ -1,0 +1,362 @@
+[
+  {
+    "name": "string-input-normalized",
+    "payload": { "model": "gpt-4.1", "input": "hello" }
+  },
+  {
+    "name": "array-input-cloned",
+    "payload": {
+      "model": "gpt-4.1",
+      "input": [
+        { "role": "user", "type": "message", "content": "hello", "metadata": { "n": 1, "s": "x" } },
+        { "type": "function_call", "call_id": "call_1", "name": "lookup", "arguments": "{\"q\":1}" }
+      ]
+    }
+  },
+  {
+    "name": "absent-input-empty-array",
+    "payload": { "model": "gpt-4.1" }
+  },
+  {
+    "name": "null-input-empty-array",
+    "payload": { "model": "gpt-4.1", "input": null }
+  },
+  {
+    "name": "store-absent-defaults-true",
+    "payload": { "model": "gpt-4.1", "input": "hi" }
+  },
+  {
+    "name": "store-false-keeps-false",
+    "payload": { "model": "gpt-4.1", "input": "hi", "store": false }
+  },
+  {
+    "name": "store-true-keeps-true",
+    "payload": { "model": "gpt-4.1", "input": "hi", "store": true }
+  },
+  {
+    "name": "continuation-previous-response-id",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_prev",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_prev" },
+          "output": [
+            {
+              "id": "msg_prev",
+              "type": "message",
+              "role": "assistant",
+              "status": "completed",
+              "content": [{ "type": "output_text", "text": "first reply", "annotations": [] }]
+            }
+          ]
+        }
+      ],
+      "inputItems": [
+        { "responseId": "resp_prev", "items": [{ "type": "message", "role": "user", "content": "hello" }] }
+      ]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_prev", "input": "follow up" }
+  },
+  {
+    "name": "continuation-conversation-head",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_head",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_head" },
+          "output": [
+            {
+              "id": "msg_head",
+              "type": "message",
+              "role": "assistant",
+              "status": "completed",
+              "content": [{ "type": "output_text", "text": "head reply", "annotations": [] }]
+            }
+          ]
+        }
+      ],
+      "inputItems": [
+        { "responseId": "resp_head", "items": [{ "type": "message", "role": "user", "content": "turn one" }] }
+      ]
+    },
+    "payload": { "model": "gpt-4.1", "conversation": "conv_head", "input": "turn two" }
+  },
+  {
+    "name": "history-preserves-message-phase",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_phase",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_phase" },
+          "output": [
+            {
+              "id": "msg_phase",
+              "type": "message",
+              "role": "assistant",
+              "status": "completed",
+              "phase": "commentary",
+              "content": [{ "type": "output_text", "text": "intermediate", "annotations": [] }]
+            }
+          ]
+        }
+      ],
+      "inputItems": [{ "responseId": "resp_phase", "items": [] }]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_phase", "input": "continue" }
+  },
+  {
+    "name": "history-converts-function-call",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_fn",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_fn" },
+          "output": [
+            {
+              "type": "function_call",
+              "id": "fc_1",
+              "call_id": "call_1",
+              "name": "lookup",
+              "namespace": "tools",
+              "arguments": "{\"q\":1}",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "inputItems": [{ "responseId": "resp_fn", "items": [] }]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_fn", "input": [] }
+  },
+  {
+    "name": "history-converts-custom-tool-call",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_custom",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_custom" },
+          "output": [
+            {
+              "type": "custom_tool_call",
+              "id": "ctc_1",
+              "call_id": "call_custom",
+              "name": "apply_patch",
+              "input": "*** Begin Patch",
+              "status": "completed",
+              "extra": { "kept": true }
+            }
+          ]
+        }
+      ],
+      "inputItems": [{ "responseId": "resp_custom", "items": [] }]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_custom", "input": [] }
+  },
+  {
+    "name": "history-keeps-reasoning-with-encrypted-content",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_reason",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_reason" },
+          "output": [
+            {
+              "id": "rs_1",
+              "type": "reasoning",
+              "summary": [
+                { "type": "summary_text", "text": "step one" },
+                { "type": "summary_text", "text": 5 }
+              ],
+              "encrypted_content": "enc_1",
+              "status": "completed"
+            }
+          ]
+        }
+      ],
+      "inputItems": [{ "responseId": "resp_reason", "items": [] }]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_reason", "input": [] }
+  },
+  {
+    "name": "history-drops-reasoning-without-encrypted-content",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_no_reason",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_no_reason" },
+          "output": [
+            { "id": "rs_2", "type": "reasoning", "summary": [{ "type": "summary_text", "text": "dropped" }] },
+            { "id": "rs_3", "type": "reasoning", "summary": [], "encrypted_content": "" }
+          ]
+        }
+      ],
+      "inputItems": [{ "responseId": "resp_no_reason", "items": [] }]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_no_reason", "input": "next" }
+  },
+  {
+    "name": "history-converts-compaction",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_cmp",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_cmp" },
+          "output": [
+            { "id": "cmp_1", "type": "compaction", "encrypted_content": "enc_cmp", "extra": "dropped" }
+          ]
+        }
+      ],
+      "inputItems": [{ "responseId": "resp_cmp", "items": [] }]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_cmp", "input": [] }
+  },
+  {
+    "name": "history-omits-unknown-output-types",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_mixed",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_mixed" },
+          "output": [
+            {
+              "id": "msg_1",
+              "type": "message",
+              "role": "assistant",
+              "status": "completed",
+              "content": [{ "type": "output_text", "text": "kept one", "annotations": [] }]
+            },
+            { "type": "web_search_call", "id": "ws_1", "status": "completed" },
+            {
+              "type": "function_call",
+              "call_id": "call_2",
+              "name": "f",
+              "arguments": "{}",
+              "status": "completed"
+            },
+            { "type": "file_search_call", "id": "fs_1" },
+            { "id": "cmp_2", "type": "compaction", "encrypted_content": "enc_2" }
+          ]
+        }
+      ],
+      "inputItems": [{ "responseId": "resp_mixed", "items": [] }]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_mixed", "input": [] }
+  },
+  {
+    "name": "upstream-removes-state-fields",
+    "payload": {
+      "model": "gpt-4.1",
+      "background": false,
+      "conversation": "",
+      "previous_response_id": null,
+      "store": true,
+      "truncation": "auto",
+      "user": "u1",
+      "service_tier": "priority",
+      "metadata": { "k": "v" },
+      "input": "hi"
+    }
+  },
+  {
+    "name": "error-background-true",
+    "payload": { "model": "gpt-4.1", "background": true, "input": "hi" }
+  },
+  {
+    "name": "error-unknown-previous-response-id",
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_missing", "input": "hi" }
+  },
+  {
+    "name": "error-unknown-conversation",
+    "payload": { "model": "gpt-4.1", "conversation": "conv_missing", "input": "hi" }
+  },
+  {
+    "name": "error-conversation-without-head",
+    "seed": {
+      "conversations": [{ "id": "conv_headless" }]
+    },
+    "payload": { "model": "gpt-4.1", "conversation": "conv_headless", "input": "hi" }
+  },
+  {
+    "name": "error-previous-not-in-conversation",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_a",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_a" },
+          "output": []
+        }
+      ],
+      "conversations": [{ "id": "conv_b" }]
+    },
+    "payload": {
+      "model": "gpt-4.1",
+      "previous_response_id": "resp_a",
+      "conversation": "conv_b",
+      "input": "hi"
+    }
+  },
+  {
+    "name": "error-missing-stored-input-items",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_no_items",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_no_items" },
+          "output": []
+        }
+      ]
+    },
+    "payload": { "model": "gpt-4.1", "previous_response_id": "resp_no_items", "input": "hi" }
+  },
+  {
+    "name": "conversation-empty-string-treated-absent",
+    "seed": {
+      "responses": [
+        {
+          "id": "resp_prev_empty_conv",
+          "object": "response",
+          "status": "completed",
+          "conversation": { "id": "conv_prev_empty" },
+          "output": [
+            {
+              "id": "msg_1",
+              "type": "message",
+              "role": "assistant",
+              "status": "completed",
+              "content": [{ "type": "output_text", "text": "first", "annotations": [] }]
+            }
+          ]
+        }
+      ],
+      "inputItems": [{ "responseId": "resp_prev_empty_conv", "items": [] }]
+    },
+    "payload": {
+      "model": "gpt-4.1",
+      "conversation": "",
+      "previous_response_id": "resp_prev_empty_conv",
+      "input": "next"
+    }
+  }
+]

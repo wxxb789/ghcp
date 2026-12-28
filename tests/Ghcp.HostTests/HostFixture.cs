@@ -118,7 +118,9 @@ public static class HostFixture
         bool responsesApiAutoContextManagement = false,
         IReadOnlyList<string>? responsesApiContextManagementModels = null,
         IReadOnlyList<ResponsesApiParameterFilter>? responsesApiParameterFilters = null,
-        bool responsesApiParameterFiltersReplaceDefault = false) =>
+        bool responsesApiParameterFiltersReplaceDefault = false,
+        bool responsesOfficialEmulator = false,
+        int responsesOfficialEmulatorTtlSeconds = 14400) =>
         new()
         {
             Host = "127.0.0.1",
@@ -159,6 +161,8 @@ public static class HostFixture
             ResponsesApiParameterFilters =
                 responsesApiParameterFilters ?? Array.Empty<ResponsesApiParameterFilter>(),
             ResponsesApiParameterFiltersReplaceDefault = responsesApiParameterFiltersReplaceDefault,
+            ResponsesOfficialEmulator = responsesOfficialEmulator,
+            ResponsesOfficialEmulatorTtlSeconds = responsesOfficialEmulatorTtlSeconds,
         };
 
     public static async Task<HttpResponseMessage> PostChatAsync(HttpClient client, string path, byte[] body)
@@ -247,6 +251,8 @@ public static class HostFixture
         IReadOnlyList<IM365TokenBroker>? m365Brokers = null,
         RoutedAccountStartupInput? routed = null,
         Action<WebApplication>? configureApp = null,
+        bool responsesOfficialEmulator = false,
+        int responsesOfficialEmulatorTtlSeconds = 14400,
         IAccountIdentityRefresher? identityRefresher = null,
         IAccountModelRefresher? modelRefresher = null,
         [CallerFilePath] string sourcePath = "")
@@ -286,7 +292,8 @@ public static class HostFixture
                 modelRewrites, smallModel, compactUseSmallModel,
                 acceptToolReference, modelReasoningEfforts, responsesApiAutoCompactInput,
                 responsesApiAutoContextManagement, responsesApiContextManagementModels,
-                responsesApiParameterFilters, responsesApiParameterFiltersReplaceDefault);
+                responsesApiParameterFilters, responsesApiParameterFiltersReplaceDefault,
+                responsesOfficialEmulator, responsesOfficialEmulatorTtlSeconds);
             Action<WebApplicationBuilder> builderAction = builder =>
                 {
                     builder.WebHost.UseTestServer();

@@ -196,7 +196,7 @@ New guards and test tools follow the same parser rule.
   `registered:false`, default endpoint/built-ins and `modelCount:0`. The tier-1 matrix adds
   `trx-counts --capture --trx artifacts/counts/0019c --thresholds
   docs/evidence/0019c-m365-dashboard-persistence/count-thresholds.json` immediately after the last
-  existing capture step on the implementation merge-base (`0014b`). Its evidence layout is
+  existing capture step on the implementation merge-base (`0015`). Its evidence layout is
   `docs/evidence/0019c-m365-dashboard-persistence.md` plus its directory with `count-thresholds.json`,
   `smoke-expected.json`, schema-2 mutation descriptors and class-scoped red/green TRX logs, and
   `probes/` (`parse-count-thresholds.ts`, `parse-mutation-plan.ts`, `check-generators.ts` and their
@@ -213,6 +213,15 @@ New guards and test tools follow the same parser rule.
   generators, `parse-count-thresholds`, `parse-mutation-plan`, `check-generators`), fixture manifests
   under `Fixtures/Embeddings`, `Fixtures/ImagesGenerations` and `Fixtures/ImagesEdits`,
   `count-thresholds.json`, `smoke-expected.json` and base-red artifacts under `artifacts/0014a/base/`.
+- Goal 0015 adds three smoke checks in `.harness/SmokeResponsesEmulator.fs` (called once from
+  `Smoke.fs`): `emulator-create-continuation-local-resources` (create, continuation expansion, local
+  retrieve/input_items/delete/input_tokens), `emulator-stream-and-bridge-cells` (stream decoration and
+  bridge/messages cells with `store:true`) and `emulator-default-off-passthrough` (default-off wire
+  parity and 400 continuation). The tier-1 matrix adds `trx-counts --capture --trx
+  artifacts/counts/0015 --thresholds docs/evidence/0015-responses-emulator/count-thresholds.json`
+  after the 0019b capture step. Evidence root: `docs/evidence/0015-responses-emulator.md` and
+  `docs/evidence/0015-responses-emulator/` (probes, fixtures manifest, 19 mutation pairs, smoke
+  expectation). 0015 adds no new guard or self-test case.
 - Goal 0014b adds two smoke checks in `.harness/SmokeDecisions.fs` (called once from `Smoke.fs` after
   `SmokeEmbeddingsImages.run`): `smoke-decisions-native` starts its own mock, sets the decisions catalog
   and scripted `/v1/decisions` answer through `/__mock/control` before starting ghcp, and asserts the

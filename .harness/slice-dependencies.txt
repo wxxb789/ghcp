@@ -171,3 +171,10 @@ DashboardM365 -> GhcpConfiguration
 DashboardAccounts -> M365Target
 DashboardOverview -> M365Target
 DashboardRefresh -> M365Target
+ResponsesEmulator -> MessagesCountTokens
+ResponsesEmulator -> OpenAiResponsesProtocol
+ResponsesEmulator -> ModelCatalog
+ResponsesResources -> ResponsesEmulator
+ResponsesResources -> ModelCatalog
+GenerativePipeline -> ResponsesEmulator
+AccountRouting -> ResponsesEmulator

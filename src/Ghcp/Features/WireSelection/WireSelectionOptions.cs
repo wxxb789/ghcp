@@ -7,4 +7,5 @@ namespace Ghcp.Features.WireSelection;
 /// </summary>
 public readonly record struct WireSelectionOptions(
     bool ResponsesChatCompletionsFallback = false,
-    bool DisableCrossWireReach = false);
+    bool DisableCrossWireReach = false,
+    bool ResponsesEmulator = false);

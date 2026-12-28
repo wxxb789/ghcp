@@ -705,6 +705,7 @@ module Smoke =
             SmokeM365Dashboard.run root ghcp.Executable mock.Executable results
             SmokeEmbeddingsImages.run root ghcp.Executable mock.Executable results
             SmokeDecisions.run root ghcp.Executable mock.Executable results
+            SmokeResponsesEmulator.run root ghcp.Executable mock.Executable results
 
             List.ofSeq results
         finally

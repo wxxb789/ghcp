@@ -28,7 +28,7 @@ public static class ResponsesMessagesRequest
         ModelProfile profile,
         ModelResolutionResult resolution,
         CopilotRequestContext clientContext,
-        bool useFunctionApplyPatch)
+        bool useFunctionApplyPatch, bool emulatorPrepared = false)
     {
         ArgumentNullException.ThrowIfNull(adapter);
         ArgumentNullException.ThrowIfNull(facts);
@@ -36,7 +36,7 @@ public static class ResponsesMessagesRequest
         ArgumentNullException.ThrowIfNull(resolution);
         ArgumentNullException.ThrowIfNull(clientContext);
 
-        if (facts.Root.FindProperty("store") is not { Kind: JsonRewriteNodeKind.False })
+        if (!emulatorPrepared && facts.Root.FindProperty("store") is not { Kind: JsonRewriteNodeKind.False })
         {
             throw new ProxyErrorException(new ProxyError(
                 ProxyErrorKind.InvalidRequest,
@@ -87,7 +87,7 @@ public static class ResponsesMessagesRequest
         ModelProfile profile,
         ModelResolutionResult resolution,
         CopilotRequestContext clientContext,
-        bool useFunctionApplyPatch) =>
+        bool useFunctionApplyPatch, bool emulatorPrepared = false) =>
         Encode(
             new OpenAiResponsesAdapter(),
             lease,
@@ -95,7 +95,8 @@ public static class ResponsesMessagesRequest
             profile,
             resolution,
             clientContext,
-            useFunctionApplyPatch);
+            useFunctionApplyPatch,
+            emulatorPrepared);
 
     private static ProxyError Map(ConversationTranslationException failure) =>
         failure.Feature switch

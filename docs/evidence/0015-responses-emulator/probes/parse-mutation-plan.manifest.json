@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0015-responses-emulator.md",
+    "docs/evidence/0015-responses-emulator.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0015-responses-emulator/probes/mutation-plan.json",
+      "sha256": "29748cb856ac033a474cfdffaa3d0616a1db0ba49c4b92d6ce17571546e50a47"
+    }
+  ]
+}

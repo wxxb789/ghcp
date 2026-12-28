@@ -83,7 +83,9 @@ public static class WireSelector
         if (profile.SupportsEndpoint("/responses"))
         {
             return new WireSelection(new PassthroughDecision(
-                PassthroughTier.PassthroughPatched, ClientProtocol.OpenAiResponses, UpstreamWire.CopilotResponses));
+                options.ResponsesEmulator ? PassthroughTier.Translated : PassthroughTier.PassthroughPatched,
+                ClientProtocol.OpenAiResponses,
+                UpstreamWire.CopilotResponses));
         }
 
         if (options.ResponsesChatCompletionsFallback && profile.SupportsEndpoint("/chat/completions"))

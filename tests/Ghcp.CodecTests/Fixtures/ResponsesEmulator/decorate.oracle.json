@@ -1,0 +1,638 @@
+[
+  {
+    "name": "decorate-all-fields",
+    "steps": [
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_dec",
+          "object": "response",
+          "status": "completed",
+          "model": "gpt-4.1",
+          "output": [],
+          "usage": null,
+          "previous_response_id": "resp_prev",
+          "conversation": {
+            "id": "conv_prev"
+          },
+          "truncation": "auto",
+          "store": true,
+          "user": "u1",
+          "service_tier": "priority"
+        }
+      }
+    ]
+  },
+  {
+    "name": "decorate-defaults-to-null",
+    "steps": [
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_dec2",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000001"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "decorate-nonstring-user-becomes-null",
+    "steps": [
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_u1",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000001"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": null
+        }
+      },
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_u2",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000002"
+          },
+          "truncation": null,
+          "store": true,
+          "user": "",
+          "service_tier": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "decorate-valid-service-tier",
+    "steps": [
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_st1",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000001"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": "priority"
+        }
+      },
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_st2",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000002"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": "auto"
+        }
+      },
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_st3",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000003"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": "default"
+        }
+      },
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_st4",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000004"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": "flex"
+        }
+      },
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_st5",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000005"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": "scale"
+        }
+      }
+    ]
+  },
+  {
+    "name": "decorate-invalid-service-tier-becomes-null",
+    "steps": [
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_st6",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000001"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": null
+        }
+      },
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_st7",
+          "object": "response",
+          "status": "completed",
+          "output": [],
+          "model": "gpt-4.1",
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000002"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "decorate-preserves-other-fields-and-clones",
+    "steps": [
+      {
+        "op": "decorate",
+        "decorated": {
+          "id": "resp_keep",
+          "object": "response",
+          "created_at": 1765939200,
+          "model": "gpt-4.1",
+          "status": "completed",
+          "output": [
+            {
+              "id": "msg_keep",
+              "type": "message",
+              "role": "assistant",
+              "content": []
+            }
+          ],
+          "usage": {
+            "input_tokens": 1,
+            "output_tokens": 2,
+            "total_tokens": 3
+          },
+          "extra": {
+            "nested": [
+              1,
+              2,
+              3
+            ]
+          },
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000001"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "output-message-phase-and-output-text-conversion",
+    "steps": [
+      {
+        "op": "convert",
+        "converted": [
+          {
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "phase": "commentary",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "hello"
+              },
+              {
+                "type": "refusal",
+                "refusal": "no"
+              },
+              {
+                "type": "custom_thing",
+                "x": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "output-function-call-namespace-conversion",
+    "steps": [
+      {
+        "op": "convert",
+        "converted": [
+          {
+            "type": "function_call",
+            "call_id": "call_1",
+            "name": "lookup",
+            "namespace": "tools",
+            "arguments": "{\"q\":1}",
+            "status": "completed"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_2",
+            "name": "other",
+            "arguments": "{}",
+            "status": "incomplete"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "output-custom-tool-call-cloned",
+    "steps": [
+      {
+        "op": "convert",
+        "converted": [
+          {
+            "type": "custom_tool_call",
+            "id": "ctc_1",
+            "call_id": "call_custom",
+            "name": "apply_patch",
+            "input": "*** Begin Patch",
+            "status": "completed",
+            "extra": {
+              "kept": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "output-reasoning-encrypted-only",
+    "steps": [
+      {
+        "op": "convert",
+        "converted": [
+          {
+            "id": "rs_1",
+            "type": "reasoning",
+            "summary": [
+              {
+                "type": "summary_text",
+                "text": "kept"
+              },
+              {
+                "type": "summary_text",
+                "text": "typed"
+              }
+            ],
+            "encrypted_content": "enc_1"
+          },
+          {
+            "id": "rs_3",
+            "type": "reasoning",
+            "summary": [],
+            "encrypted_content": "enc_3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "output-compaction-and-unknown-omitted",
+    "steps": [
+      {
+        "op": "convert",
+        "converted": [
+          {
+            "id": "cmp_1",
+            "type": "compaction",
+            "encrypted_content": "enc_1"
+          },
+          {
+            "type": "function_call",
+            "call_id": "call_3",
+            "name": "f",
+            "arguments": "{}",
+            "status": "completed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "persist-stores-response-conversation-head-and-input-items",
+    "steps": [
+      {
+        "op": "persist",
+        "decorated": {
+          "id": "resp_p1",
+          "object": "response",
+          "status": "completed",
+          "model": "gpt-4.1",
+          "output": [],
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000001"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": null
+        }
+      }
+    ],
+    "final": [
+      {
+        "query": "snapshot",
+        "value": {
+          "responses": 1,
+          "conversations": 1,
+          "conversationHeads": 1,
+          "inputItems": 1,
+          "deletions": 0
+        }
+      },
+      {
+        "query": "stepResponse:0",
+        "value": {
+          "id": "resp_p1",
+          "object": "response",
+          "status": "completed",
+          "model": "gpt-4.1",
+          "output": [],
+          "previous_response_id": null,
+          "conversation": {
+            "id": "conv_00000000000040008000000000000001"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": null
+        }
+      },
+      {
+        "query": "stepInputItems:0",
+        "value": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": "hello"
+          }
+        ]
+      },
+      {
+        "query": "stepConversation:0",
+        "value": {
+          "id": "conv_00000000000040008000000000000001"
+        }
+      },
+      {
+        "query": "stepHead:0",
+        "value": "resp_p1"
+      }
+    ]
+  },
+  {
+    "name": "persist-same-id-replaces-and-clears-deletion-flags",
+    "steps": [
+      {
+        "op": "delete",
+        "deleted": {
+          "id": "resp_same",
+          "object": "response.deleted",
+          "deleted": true
+        }
+      },
+      {
+        "op": "persistRaw",
+        "stored": true
+      }
+    ],
+    "final": [
+      {
+        "query": "snapshot",
+        "value": {
+          "responses": 1,
+          "conversations": 1,
+          "conversationHeads": 1,
+          "inputItems": 1,
+          "deletions": 0
+        }
+      },
+      {
+        "query": "response:resp_same",
+        "value": {
+          "id": "resp_same",
+          "object": "response",
+          "status": "completed",
+          "model": "upstream",
+          "conversation": {
+            "id": "conv_same"
+          },
+          "output": []
+        }
+      },
+      {
+        "query": "inputItems:resp_same",
+        "value": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": "second"
+          }
+        ]
+      },
+      {
+        "query": "conversation:conv_same",
+        "value": {
+          "id": "conv_same"
+        }
+      },
+      {
+        "query": "head:conv_same",
+        "value": "resp_same"
+      },
+      {
+        "query": "deletionFlag:response:resp_same",
+        "value": null
+      },
+      {
+        "query": "deletionFlag:input_items:resp_same",
+        "value": null
+      }
+    ]
+  },
+  {
+    "name": "persist-advances-conversation-head",
+    "steps": [
+      {
+        "op": "persist",
+        "decorated": {
+          "id": "resp_second",
+          "object": "response",
+          "status": "completed",
+          "model": "gpt-4.1",
+          "output": [],
+          "previous_response_id": "resp_initial",
+          "conversation": {
+            "id": "conv_head"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": null
+        }
+      },
+      {
+        "op": "delete",
+        "deleted": {
+          "id": "resp_initial",
+          "object": "response.deleted",
+          "deleted": true
+        }
+      }
+    ],
+    "final": [
+      {
+        "query": "snapshot",
+        "value": {
+          "responses": 1,
+          "conversations": 1,
+          "conversationHeads": 1,
+          "inputItems": 1,
+          "deletions": 2
+        }
+      },
+      {
+        "query": "response:resp_second",
+        "value": {
+          "id": "resp_second",
+          "object": "response",
+          "status": "completed",
+          "model": "gpt-4.1",
+          "output": [],
+          "previous_response_id": "resp_initial",
+          "conversation": {
+            "id": "conv_head"
+          },
+          "truncation": null,
+          "store": true,
+          "user": null,
+          "service_tier": null
+        }
+      },
+      {
+        "query": "inputItems:resp_second",
+        "value": [
+          {
+            "type": "message",
+            "role": "user",
+            "content": "second"
+          }
+        ]
+      },
+      {
+        "query": "conversation:conv_head",
+        "value": {
+          "id": "conv_head"
+        }
+      },
+      {
+        "query": "head:conv_head",
+        "value": "resp_second"
+      },
+      {
+        "query": "deletionFlag:response:resp_initial",
+        "value": {
+          "deleted": true,
+          "deletedAt": 1775088000000,
+          "expiresAt": 1775102400000
+        }
+      },
+      {
+        "query": "deletionFlag:input_items:resp_initial",
+        "value": {
+          "deleted": true,
+          "deletedAt": 1775088000000,
+          "expiresAt": 1775102400000
+        }
+      }
+    ]
+  }
+]

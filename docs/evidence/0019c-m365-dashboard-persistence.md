@@ -31,7 +31,8 @@ Goal: `goals/0019c-m365-dashboard-persistence.md`.
 
 ## Base-red proofs
 
-On implementation merge-base `2796000f` (`origin/main` before this branch), every new 0019c Codec
+On implementation base `2796000f` (`origin/main` when this branch started; later merged
+`79ba81b0` with Goal 0015 Responses emulator, and neither base contains 0019c code), every new 0019c Codec
 and Host class filter matches zero tests (exit 8, zero-test TRX) and default smoke has no
 `Goal 0019c` checks; the existing `ConfigFileStoreTests` has 22 rows and remains above its 0013b
 threshold. At head the three new `ConfigFileStoreTests` rows pass (25 total), the four judging

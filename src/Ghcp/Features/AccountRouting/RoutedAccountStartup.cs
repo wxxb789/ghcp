@@ -4,6 +4,7 @@ using Ghcp.Features.GitHubEnterpriseDomain;
 using Ghcp.Features.M365BrokerCredential;
 using Ghcp.Features.M365Target;
 using Ghcp.Features.RequestGuard;
+using Ghcp.Features.ResponsesEmulator;
 using Ghcp.Features.UpstreamAdmission;
 using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Kernel.UpstreamCredentials;
@@ -152,6 +153,7 @@ public sealed class RoutedAccountStartup
             Dispatcher = legacy.Dispatcher,
             Limiter = limiter,
             Guard = CreateGuard(limiter),
+            ResponsesEmulator = CreateEmulator(options, _context.TimeProvider),
         };
         try
         {
@@ -255,6 +257,7 @@ public sealed class RoutedAccountStartup
             Dispatcher = dispatcher,
             Limiter = limiter,
             Guard = CreateGuard(limiter),
+            ResponsesEmulator = CreateEmulator(options, _context.TimeProvider),
         };
     }
 
@@ -288,8 +291,16 @@ public sealed class RoutedAccountStartup
             Limiter = limiter,
             Guard = CreateGuard(limiter),
             M365 = m365Target.State,
+            ResponsesEmulator = CreateEmulator(options, _context.TimeProvider),
         };
     }
+
+    internal static ResponsesEmulatorState? CreateEmulator(GhcpRuntimeOptions options, TimeProvider timeProvider) =>
+        options.ResponsesOfficialEmulator
+            ? new ResponsesEmulatorState(new ResponsesEmulatorSettings(
+                TtlSeconds: options.ResponsesOfficialEmulatorTtlSeconds,
+                TimeProvider: timeProvider))
+            : null;
 
     private static async Task InitializeAsync(
         AccountRuntime runtime,

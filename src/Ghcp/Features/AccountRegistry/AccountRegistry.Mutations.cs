@@ -200,6 +200,7 @@ public sealed partial class AccountRegistry
 
             CompiledAccountRouting previousRouting;
             Dictionary<string, AccountRuntime> currentRuntimes;
+            AccountRuntime removed;
             lock (_stateGate)
             {
                 if (!_runtimes.ContainsKey(accountName))
@@ -217,6 +218,7 @@ public sealed partial class AccountRegistry
 
                 previousRouting = _routing;
                 currentRuntimes = new Dictionary<string, AccountRuntime>(_runtimes, StringComparer.Ordinal);
+                removed = currentRuntimes[accountName];
             }
 
             var nextRuntimes = new Dictionary<string, AccountRuntime>(currentRuntimes, StringComparer.Ordinal);
@@ -241,7 +243,15 @@ public sealed partial class AccountRegistry
                 _refreshCleanups.Remove(accountName, out cleanup);
             }
 
-            cleanup?.Invoke();
+            try
+            {
+                cleanup?.Invoke();
+            }
+            finally
+            {
+                removed.ResponsesEmulator?.Dispose();
+            }
+
             return GetRoutingSummary();
         });
     }

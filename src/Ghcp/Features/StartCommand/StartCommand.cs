@@ -511,6 +511,8 @@ public static partial class StartCommand
             Manual = options.Manual.Value,
             UseFunctionApplyPatch = options.File.EffectiveUseFunctionApplyPatch,
             ResponsesChatCompletionsFallback = options.File.EffectiveResponsesChatCompletionsFallback,
+            ResponsesOfficialEmulator = options.File.EffectiveResponsesOfficialEmulator,
+            ResponsesOfficialEmulatorTtlSeconds = options.File.EffectiveResponsesOfficialEmulatorTtlSeconds,
             CrossWireReach = options.File.EffectiveCrossWireReach,
             ModelRewrites = options.File.EffectiveModelRewrites,
             SmallModel = options.File.EffectiveSmallModel,

@@ -1,0 +1,5 @@
+[
+  "emulator-create-continuation-local-resources",
+  "emulator-stream-and-bridge-cells",
+  "emulator-default-off-passthrough"
+]

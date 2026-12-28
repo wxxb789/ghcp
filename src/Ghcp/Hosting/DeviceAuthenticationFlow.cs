@@ -162,6 +162,7 @@ public sealed class DeviceAuthenticationFlow : IAccountAuthenticationFlow
             Dispatcher = dispatcher,
             Limiter = limiter,
             Guard = guard,
+            ResponsesEmulator = RoutedAccountStartup.CreateEmulator(_options, _context.TimeProvider),
         };
     }
 

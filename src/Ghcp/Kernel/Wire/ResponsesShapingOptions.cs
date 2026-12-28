@@ -4,4 +4,5 @@ namespace Ghcp.Kernel.Wire;
 public sealed record ResponsesShapingOptions(
     bool UseFunctionApplyPatch,
     bool ResponsesChatCompletionsFallback = false,
-    bool CrossWireReach = true);
+    bool CrossWireReach = true,
+    bool ResponsesOfficialEmulator = false);

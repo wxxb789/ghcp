@@ -1,0 +1,59 @@
+{
+  "data": [
+    {
+      "id": "gpt-4.1",
+      "vendor": "OpenAI",
+      "name": "GPT-4.1",
+      "supported_endpoints": ["/chat/completions", "/responses"],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "reasoning_effort": ["low", "medium", "high"]
+        },
+        "limits": { "max_output_tokens": 32000 }
+      }
+    },
+    {
+      "id": "host-chat-bridge",
+      "vendor": "OpenAI",
+      "name": "Host Chat Bridge",
+      "supported_endpoints": ["/chat/completions"],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "parallel_tool_calls": true,
+          "streaming": true,
+          "reasoning_effort": ["low", "medium", "high"]
+        },
+        "limits": { "max_output_tokens": 32000 }
+      }
+    },
+    {
+      "id": "claude-sonnet-4.5",
+      "vendor": "Anthropic",
+      "name": "Claude Sonnet 4.5",
+      "supported_endpoints": ["/v1/messages"],
+      "capabilities": {
+        "supports": {
+          "tool_calls": true,
+          "streaming": true,
+          "structured_outputs": true
+        },
+        "limits": { "max_output_tokens": 8000 }
+      }
+    },
+    {
+      "id": "host-no-responses",
+      "vendor": "OpenAI",
+      "name": "Host No Responses",
+      "supported_endpoints": ["/chat/completions", "/v1/messages"],
+      "capabilities": {
+        "tokenizer": "cl100k_base",
+        "supports": { "streaming": true },
+        "limits": { "max_output_tokens": 8000 }
+      }
+    }
+  ]
+}

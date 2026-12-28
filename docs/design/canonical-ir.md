@@ -66,6 +66,9 @@ The six adapter entry points the counts above rely on (`IInboundConversationAdap
 | Outbound | `CopilotMessagesAdapter` | Copilot `/v1/messages` | the same four: patch plan, `CopilotMessagesRequestEncoder`, `CopilotMessagesResponseDecoder`, `CopilotMessagesSseDecoder` |
 | Outbound | `CopilotResponsesAdapter` | Copilot `/responses` | the same four, plus `BuildTranslated`/`Encode` for the translated Messages cell (section 5) |
 
+Goal 0015 adds no adapter pair: `ResponsesResponseDecoration` lives in `OpenAiResponsesProtocol`,
+and the emulator state layer sits around the existing Responses wire/cell entry points.
+
 Embeddings, images, models, token and usage have one client protocol and one upstream wire with the
 same shapes. They are explicit passthrough slices (model admission + body normalization) and do not
 use the IR: `Embeddings` forwards JSON with only a string `input` wrapped to an array;
@@ -148,8 +151,10 @@ Union members carry distinct suffixes: `TextPart`, `ImagePart`, `DocumentPart`, 
 on `ReasoningPart` — an Anthropic `thinking`/`redacted_thinking` and a Responses
 `reasoning`/`compaction` item are one block kind on the client boundary — so there is no separate
 `Compaction` part. Custom tools land with 0010a as aliased `FunctionTool`s plus the bridge context
-tool map; Responses-only continuation (`previous_response_id`, `conversation`, `item_reference`)
-stays a 400 rejection until 0015. The outline below remains the target.
+tool map. Responses-only continuation (`previous_response_id`, `conversation`) is resolved by the
+0015 emulator when it is enabled and the request is emulator-prepared; on translated cells without
+it, and for `item_reference` everywhere, continuation stays a 400 rejection. The outline below
+remains the target.
 
 Goal 0010a adds, without changing any existing 0007a/0009 bytes when absent:
 `ConversationPart.RefusalPart(ConversationText)` (bridge Chat decode refusal output);
@@ -578,7 +583,10 @@ before that, they surface through the decision/outcome object returned to the ca
    through `JsonStreamRewriter`; response frames go through frame patches (raw copy when no frame
    patch applies to that event).
 3. **translated**: any cross-wire request, and any same-wire request needing state or reordering
-   the vocabulary cannot express (for example the Responses emulator).
+   the vocabulary cannot express. With `WireSelectionOptions.ResponsesEmulator` on, a native
+   `/responses` selection takes this tier so the emulator can expand `previous_response_id` /
+   `conversation`, strip state fields from the upstream payload, and decorate/persist the terminal
+   response; the emulator state layer wraps the existing passthrough patch ops and Responses cell.
 
 **Retries vs overload fallback.** These are two different layers.
 
@@ -1091,6 +1099,14 @@ while the default Anthropic target keeps every 0009 stream byte.
   `CrossWireMutationPlanTests` (1), `CrossWireMatrixCoverageTests` (3); Host
   `CrossWireParityTests` (11) and `CrossWireReachOffTests` (3); smoke
   `cross-wire-{chat-responses,chat-messages,responses-messages}`.
+- Responses official emulator (Goal 0015) uses `tests/Ghcp.CodecTests/Fixtures/ResponsesEmulator/` and
+  `tests/Ghcp.HostTests/Fixtures/ResponsesEmulator/`, oracle/manifest probes under
+  `docs/evidence/0015-responses-emulator/probes/`, and evidence root
+  `docs/evidence/0015-responses-emulator.md`; Codec classes
+  `ResponsesEmulator{State,Prepare,Decorate,Resources,InputTokens,Selection,Provenance,Thresholds,MutationPlan,MatrixCoverage}Tests`
+  (95), Host `ResponsesEmulatorParityTests` (24) and `ResponsesEmulatorConfigTests` (2), smoke cases
+  `emulator-create-continuation-local-resources`, `emulator-stream-and-bridge-cells`,
+  `emulator-default-off-passthrough`.
 - Cross-protocol tests are generated, not hand-written per pair: the same canonical scenarios
   (text, tools, images, reasoning, structured output, errors, streaming with tool-arg fragments)
   run through each decoder -> encoder pair; adding a protocol adds one fixture column.
