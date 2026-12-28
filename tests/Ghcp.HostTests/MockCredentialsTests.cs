@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using System.Text;
 using Ghcp.MockUpstream;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
@@ -51,8 +52,8 @@ public sealed class MockCredentialsTests
         string? authorization,
         string integrationId)
     {
-        byte[] requestBytes = await File.ReadAllBytesAsync(
-            Path.Combine(HostFixture.ScenariosDirectory(), "s1", "request.json"));
+        byte[] requestBytes = Encoding.UTF8.GetBytes(
+            """{"model":"gpt-4.1","messages":[{"role":"user","content":"hello"}],"max_completion_tokens":1}""");
         var content = new ByteArrayContent(requestBytes);
         content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
