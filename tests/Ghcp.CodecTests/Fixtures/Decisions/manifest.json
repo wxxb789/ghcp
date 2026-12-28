@@ -1,0 +1,66 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "generators": [
+    "bun docs/evidence/0014b-decisions-systemone/probes/generate-decisions-validation.ts",
+    "bun docs/evidence/0014b-decisions-systemone/probes/generate-decisions-translation.ts",
+    "bun docs/evidence/0014b-decisions-systemone/probes/generate-decisions-errors.ts",
+    "bun docs/evidence/0014b-decisions-systemone/probes/generate-decisions-route.ts"
+  ],
+  "inputs": [
+    {
+      "path": "goals/0014b-decisions-systemone.md",
+      "sha256": "04fc3ed613d65260b54201b381a9a8c9be4f78a4a29dddd6c980fdcf840b31c0"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone.md",
+      "sha256": "db02148b35d3bc940faa908b1387ea9db477ba62c2deedb33838fbb070a50bbd"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/oracle-run.ts",
+      "sha256": "79edc40fd2760e794ffb042e535669147e8e9dbd165903a5726ac0070538e790"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/generate-decisions-validation.ts",
+      "sha256": "84ea09a3a82a94cdeca411e04b6517d91d3b6d3b7c4ef25bd9dc42aaf6c3bab2"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/generate-decisions-translation.ts",
+      "sha256": "0b9b1f5f1bf1c7849518d1aaf2f5cc0ecd67567a1e07834790f15aa127e23428"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/generate-decisions-errors.ts",
+      "sha256": "9df5de70b1c284b9542ddfb1c6eae10822fedf122020fdd93b3dd502c816f14e"
+    },
+    {
+      "path": "docs/evidence/0014b-decisions-systemone/probes/generate-decisions-route.ts",
+      "sha256": "d9fb4548e54b04a67f0a6c5178d492c21b918a2486fa11aec93dc546f5e0b65c"
+    }
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Decisions/errors.json",
+      "sha256": "147c29d915161374b07e2baa2fee8df455a0adfa1007bf331ffbf13f1d228c26"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Decisions/native.json",
+      "sha256": "791c30f966bd5a9305dd90b240c73576a6765e79886d3a5b645d9a73e81b0779"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Decisions/request-translation.json",
+      "sha256": "e2c391fcad0109e838cc32b60ecd712ff4ef3ae2bf46bac326ad64168c9dd7f1"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Decisions/response-translation.json",
+      "sha256": "02d4285c8d7b769c1d67597324f0270698588132330ea51154cc860d737acb11"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Decisions/route/cases.json",
+      "sha256": "50687f856d64d6f8063ad4e1877e7b5ee5c92ec376cf245a148f9ca84119d7cf"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Decisions/validation.json",
+      "sha256": "1236f3256f377acdd7491a83966f4b456f79fcae1e0218278c11392d92f37b10"
+    }
+  ]
+}

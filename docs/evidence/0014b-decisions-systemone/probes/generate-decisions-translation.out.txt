@@ -1,0 +1,3 @@
+wrote tests/Ghcp.CodecTests/Fixtures/Decisions/request-translation.json
+wrote tests/Ghcp.CodecTests/Fixtures/Decisions/response-translation.json
+wrote tests/Ghcp.CodecTests/Fixtures/Decisions/native.json

@@ -118,6 +118,20 @@ public sealed class CodecTestTimeoutPolicyTests
         Inspect(typeof(EmbeddingsImageMutationPlanTests), violations);
         Inspect(typeof(EmbeddingsImageProvenanceTests), violations);
         Inspect(typeof(EmbeddingsImageMatrixCoverageTests), violations);
+        Inspect(typeof(DecisionsValidationTests), violations);
+        Inspect(typeof(DecisionsNativeTests), violations);
+        Inspect(typeof(DecisionsRequestTranslationTests), violations);
+        Inspect(typeof(DecisionsResponseTranslationTests), violations);
+        Inspect(typeof(DecisionsErrorNormalizationTests), violations);
+        Inspect(typeof(SystemOneValidationTests), violations);
+        Inspect(typeof(SystemOneResponseTests), violations);
+        Inspect(typeof(DecisionsModelAdmissionTests), violations);
+        Inspect(typeof(DecisionsAdapterCountTests), violations);
+        Inspect(typeof(DecisionsFixtureManifestTests), violations);
+        Inspect(typeof(DecisionsThresholdsTests), violations);
+        Inspect(typeof(DecisionsMutationPlanTests), violations);
+        Inspect(typeof(DecisionsProvenanceTests), violations);
+        Inspect(typeof(DecisionsMatrixCoverageTests), violations);
 
         await Assert.That(violations).IsEmpty();
     }

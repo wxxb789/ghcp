@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "6af22cc304bff1eba5dedb0e9b0f87b447c50791",
+  "command": "cd Q:/repos/ghcp-wt/g0014b && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/DecisionsRequestTranslationTests/*\" --output detailed --report-trx --report-trx-filename d07.red.trx --results-directory docs/evidence/0014b-decisions-systemone/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestPolicy.cs",
+    "line": 88,
+    "old": "        if (part.Kind == DecisionContentPart.PartKind.InputImage)",
+    "new": "        if (part.Kind == DecisionContentPart.PartKind.InputImage && role == \"__never__\")"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotSystemOneWire/DecisionRequestPolicy.cs",
+    "line": 88
+  }
+}

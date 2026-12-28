@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "6af22cc304bff1eba5dedb0e9b0f87b447c50791",
+  "command": "cd Q:/repos/ghcp-wt/g0014b && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/DecisionsResponseTranslationTests/*\" --output detailed --report-trx --report-trx-filename d12.red.trx --results-directory docs/evidence/0014b-decisions-systemone/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/CopilotSystemOneWire/DecisionResponseMap.cs",
+    "line": 162,
+    "old": "        node is null ? 0 : ReadCount(node);",
+    "new": "        node is null ? -1 : ReadCount(node);"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/CopilotSystemOneWire/DecisionResponseMap.cs",
+    "line": 162
+  }
+}

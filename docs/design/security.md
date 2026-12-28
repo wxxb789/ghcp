@@ -251,10 +251,13 @@ and replaces the file.
   `m365` names, and shutdown cancels pending controllers and rejects new begins with 503
   `Account management is shutting down.`.
 - Kestrel's default 30,000,000-byte request body limit is raised to 33,554,432 (32 MiB) for all JSON
-  routes; multipart image edits get 64 MiB through the per-request feature, and handlers additionally
-  use explicit bounded reads with `413 invalid_request_error` "Request body too large." before dispatch
-  (`RequestLimits`, Goal 0014a). Host tests prove the handler-level checks only; header limits stay
-  Kestrel's defaults.
+  routes (including Decisions and System One); multipart image edits get 64 MiB through the per-request
+  feature, and handlers additionally use explicit bounded reads with `413 invalid_request_error`
+  "Request body too large." before dispatch (`RequestLimits`, Goal 0014a). Host tests prove the
+  handler-level checks only; header limits stay Kestrel's defaults. Decisions and System One validation
+  errors carry only bounded field paths/messages, normalized upstream errors cap the body at 64 KiB,
+  messages at 500 characters and details at 20, and neither route logs request bodies, prompts, models or
+  responses (Goal 0014b).
 
 ## Upstream proxy and overrides
 

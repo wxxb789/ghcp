@@ -4,6 +4,7 @@ using Ghcp.Features.DashboardBehavior;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRequests;
+using Ghcp.Features.Decisions;
 using Ghcp.Features.Embeddings;
 using Ghcp.Features.Health;
 using Ghcp.Features.ImagesEdits;
@@ -13,6 +14,7 @@ using Ghcp.Features.MessagesCountTokens;
 using Ghcp.Features.ModelsList;
 using Ghcp.Features.Responses;
 using Ghcp.Features.ResponsesResources;
+using Ghcp.Features.SystemOne;
 using Ghcp.Features.TokenStatus;
 using Ghcp.Features.UsageStatus;
 
@@ -30,6 +32,8 @@ public static class GhcpEndpointMap
         EmbeddingsEndpoint.Map(app);
         ImagesGenerationsEndpoint.Map(app);
         ImagesEditsEndpoint.Map(app);
+        DecisionsEndpoint.Map(app);
+        SystemOneEndpoint.Map(app);
         ModelsListEndpoint.Map(app);
         HealthEndpoint.Map(app);
         TokenStatusEndpoint.Map(app);

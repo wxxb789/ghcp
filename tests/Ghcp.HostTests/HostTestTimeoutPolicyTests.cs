@@ -18,6 +18,8 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(EmbeddingsRouteTests),
         typeof(ImagesRouteTests),
         typeof(ImagesMultipartRouteTests),
+        typeof(DecisionsRouteTests),
+        typeof(SystemOneRouteTests),
     ];
 
     private static readonly Type[] OtherChangedTests =

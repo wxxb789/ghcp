@@ -1,0 +1,249 @@
+[
+  {
+    "file": "generate-decisions-errors.ts",
+    "kind": "reference",
+    "sha256": "9df5de70b1c284b9542ddfb1c6eae10822fedf122020fdd93b3dd502c816f14e",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/ingest/validation/decisions.ts",
+      "ghc-proxy/src/translator/decisions/errors.ts",
+      "ghc-proxy/src/translator/decisions/mapping.ts"
+    ],
+    "calls": [
+      "Response",
+      "errors.normalizeDecisionsUpstreamError",
+      "errors.normalizeSystemOneUpstreamError",
+      "mapping.buildSystemOneRequest",
+      "normalized",
+      "oracle",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json",
+      "validation.parseDecisionsRequest"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "generate-decisions-route.ts",
+    "kind": "reference",
+    "sha256": "d9fb4548e54b04a67f0a6c5178d492c21b918a2486fa11aec93dc546f5e0b65c",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/ingest/validation/decisions.ts",
+      "ghc-proxy/src/translator/decisions/errors.ts",
+      "ghc-proxy/src/translator/decisions/mapping.ts",
+      "ghc-proxy/src/translator/decisions/native.ts",
+      "ghc-proxy/src/translator/decisions/openai-to-systemone.ts"
+    ],
+    "calls": [
+      "Response",
+      "errors.normalizeDecisionsUpstreamError",
+      "mapping.buildSystemOneRequest",
+      "native.buildNativeDecisionsRequest",
+      "oracle",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json",
+      "translateRequest.translateDecisionsRequest",
+      "validation.parseDecisionsRequest",
+      "writeFixtureManifest"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "generate-decisions-translation.ts",
+    "kind": "reference",
+    "sha256": "0b9b1f5f1bf1c7849518d1aaf2f5cc0ecd67567a1e07834790f15aa127e23428",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/ingest/validation/decisions.ts",
+      "ghc-proxy/src/translator/decisions/mapping.ts",
+      "ghc-proxy/src/translator/decisions/native.ts",
+      "ghc-proxy/src/translator/decisions/openai-to-systemone.ts",
+      "ghc-proxy/src/translator/decisions/systemone-to-openai.ts"
+    ],
+    "calls": [
+      "Array.from",
+      "String",
+      "failureOf",
+      "mapping.buildSystemOneRequest",
+      "native.buildNativeDecisionsRequest",
+      "native.restoreNativeDecisionsResponse",
+      "nativeCases.map",
+      "oracle",
+      "parsed",
+      "requestInputs.map",
+      "responseTranslations.map",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json",
+      "translateRequest.translateDecisionsRequest",
+      "translateResponse.translateDecisionsResponse",
+      "validation.parseDecisionsRequest"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "generate-decisions-validation.ts",
+    "kind": "reference",
+    "sha256": "84ea09a3a82a94cdeca411e04b6517d91d3b6d3b7c4ef25bd9dc42aaf6c3bab2",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/ingest/validation/decisions.ts"
+    ],
+    "calls": [
+      "Array.from",
+      "Error",
+      "JSON.parse",
+      "decisions.parseDecisionsRequest",
+      "expectedOf",
+      "inputs.map",
+      "oracle",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "generate-systemone-route.ts",
+    "kind": "reference",
+    "sha256": "50a548e672714a9d6a7932134475b8784909587f441be647d9ea1d555984c231",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/ingest/validation/systemone.ts",
+      "ghc-proxy/src/routes/systemone/response.ts",
+      "ghc-proxy/src/translator/decisions/errors.ts"
+    ],
+    "calls": [
+      "Response",
+      "errors.normalizeSystemOneUpstreamError",
+      "oracle",
+      "responses.validateSystemOneResponse",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json",
+      "validation.parseSystemOneRequest",
+      "writeFixtureManifest"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "generate-systemone.ts",
+    "kind": "reference",
+    "sha256": "e2f2b0b7c3955d41e3e0f9825e8bbe822762fd87d6afb2cb6d96440c8695f904",
+    "imports": [
+      "./oracle-run",
+      "ghc-proxy/src/ingest/validation/systemone.ts",
+      "ghc-proxy/src/routes/systemone/response.ts"
+    ],
+    "calls": [
+      "Array.from",
+      "JSON.parse",
+      "Object.fromEntries",
+      "String",
+      "expectedOf",
+      "expectedResponse",
+      "oracle",
+      "parse",
+      "responseInputs.map",
+      "responses.validateSystemOneResponse",
+      "run.finish",
+      "run.ghcProxy",
+      "run.json",
+      "validation.parseSystemOneRequest",
+      "validationInputs.map"
+    ],
+    "inputs": []
+  },
+  {
+    "file": "parse-count-thresholds.ts",
+    "kind": "markdown",
+    "sha256": "89b851e29e2001244d7224797eb5e8d0e27422f9850328d77a5066a231c9b016",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs"
+    ],
+    "calls": [
+      "Error",
+      "Number.isInteger",
+      "Number.parseInt",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "name.trim",
+      "oracle",
+      "parse",
+      "project.trim",
+      "readFileSync",
+      "rows.map",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "tablesIn",
+      "threshold.replaceAll"
+    ],
+    "inputs": [
+      "docs/evidence/0014b-decisions-systemone.md",
+      "goals/0014b-decisions-systemone.md"
+    ]
+  },
+  {
+    "file": "parse-mutation-plan.ts",
+    "kind": "markdown",
+    "sha256": "b45079be92f197dcdecf7d71f6d51f2511edaa49a23594e085ca1d5d413c6e04",
+    "imports": [
+      "./oracle-run",
+      "mdast-util-from-markdown",
+      "mdast-util-gfm",
+      "micromark-extension-gfm",
+      "node:fs",
+      "node:path"
+    ],
+    "calls": [
+      "Error",
+      "Map",
+      "blocks.push",
+      "cell.trim",
+      "children.findIndex",
+      "children.slice",
+      "deriveResult",
+      "existsSync",
+      "found.push",
+      "fromMarkdown",
+      "gfm",
+      "gfmFromMarkdown",
+      "hasLog",
+      "heads.every",
+      "link.includes",
+      "links.push",
+      "nodes.forEach",
+      "oracle",
+      "parse",
+      "planned.map",
+      "planned.push",
+      "planned.some",
+      "readFileSync",
+      "recorded.get",
+      "recorded.has",
+      "recorded.keys",
+      "recorded.set",
+      "resolve",
+      "run.finish",
+      "run.json",
+      "run.module",
+      "section",
+      "tablesIn",
+      "textOf",
+      "walk"
+    ],
+    "inputs": [
+      "docs/evidence/0014b-decisions-systemone.md",
+      "goals/0014b-decisions-systemone.md"
+    ]
+  }
+]

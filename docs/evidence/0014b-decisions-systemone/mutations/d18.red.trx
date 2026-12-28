@@ -1,0 +1,98 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="6bcb3a13-d483-407e-a1b5-aea7d78442d8" name="lhan@CPC-lhan-AWGGLB 2026-12-28 03:00:20.5740408" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-28T03:00:19.6464902Z" queuing="2026-12-28T03:00:19.6464902Z" start="2026-12-28T03:00:19.6464902Z" finish="2026-12-28T03:00:20.5746214Z" />
+  <TestSettings name="default" id="37b5e8d1-a66a-4f70-b5ef-d3e3dd5cd09f">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-28_03_00_20.5740408" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="2debb31f-0592-477b-b889-24eeebabf958" testId="87651f0b-69bb-3956-8e25-041c9c802222" testName="SystemOneFallbackWhenNativeMissing" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1277101" startTime="2026-12-28T03:00:19.9816548+00:00" endTime="2026-12-28T03:00:20.1093649+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2debb31f-0592-477b-b889-24eeebabf958" />
+    <UnitTestResult executionId="934508a1-5cd2-4dd9-90ec-b170208ed30f" testId="f8dd50fa-f0e9-cc99-a253-c1f3a4b5d468" testName="MissingCatalogModelRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1278312" startTime="2026-12-28T03:00:19.9816171+00:00" endTime="2026-12-28T03:00:20.1094483+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="934508a1-5cd2-4dd9-90ec-b170208ed30f" />
+    <UnitTestResult executionId="057da414-6d95-4f64-a7dd-a357da9531db" testId="19904a4d-8ac4-0b6d-0a7c-17a60c3dd10d" testName="CatalogLoadsWhenCacheEmpty" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1278085" startTime="2026-12-28T03:00:19.9815875+00:00" endTime="2026-12-28T03:00:20.1093960+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="057da414-6d95-4f64-a7dd-a357da9531db" />
+    <UnitTestResult executionId="93b0ed3b-0744-42d8-ae1e-9549055c6ee1" testId="adc3fa1d-ad55-3c57-9ea2-d02a662180a0" testName="NeitherEndpointRejectedMessage" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1277844" startTime="2026-12-28T03:00:19.9815440+00:00" endTime="2026-12-28T03:00:20.1093284+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="93b0ed3b-0744-42d8-ae1e-9549055c6ee1" />
+    <UnitTestResult executionId="2ec0f9b3-0d6b-4b14-8abc-4b2b838c46f6" testId="4a83656b-a9f8-69eb-5c00-d0aa14364892" testName="EndpointAdmissionUsesResolvedModelId" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1277586" startTime="2026-12-28T03:00:19.9816698+00:00" endTime="2026-12-28T03:00:20.1094284+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2ec0f9b3-0d6b-4b14-8abc-4b2b838c46f6" />
+    <UnitTestResult executionId="498a17c1-05a7-49fb-8275-8e5910c521d2" testId="dd3ab78f-10a8-7793-6780-34e22493a231" testName="NativeEndpointPreferredWhenBothAdvertised" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1558534" startTime="2026-12-28T03:00:19.9815130+00:00" endTime="2026-12-28T03:00:20.1373664+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="498a17c1-05a7-49fb-8275-8e5910c521d2">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true
+but found False
+
+at Assert.That(result.Native).IsTrue()</Message>
+          <StackTrace>   at Ghcp.CodecTests.DecisionsModelAdmissionTests.NativeEndpointPreferredWhenBothAdvertised(CancellationToken ct) in /_/tests/Ghcp.CodecTests/DecisionsModelAdmissionTests.cs:line 83
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1ecd523c-6fd1-4580-9947-078dd42845db" testId="f399d464-f4ee-ac5d-49b0-427ba8e47be1" testName="NativeAllowsAboveSystemOneQuestionLimit" computerName="CPC-lhan-AWGGLB" duration="00:00:00.1556626" startTime="2026-12-28T03:00:19.9816897+00:00" endTime="2026-12-28T03:00:20.1373523+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1ecd523c-6fd1-4580-9947-078dd42845db">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true
+but found False
+
+at Assert.That(result.Native).IsTrue()</Message>
+          <StackTrace>   at Ghcp.CodecTests.DecisionsModelAdmissionTests.NativeAllowsAboveSystemOneQuestionLimit(CancellationToken ct) in /_/tests/Ghcp.CodecTests/DecisionsModelAdmissionTests.cs:line 133
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SystemOneFallbackWhenNativeMissing" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="87651f0b-69bb-3956-8e25-041c9c802222">
+      <Execution id="2debb31f-0592-477b-b889-24eeebabf958" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsModelAdmissionTests" name="SystemOneFallbackWhenNativeMissing" />
+    </UnitTest>
+    <UnitTest name="MissingCatalogModelRejected" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f8dd50fa-f0e9-cc99-a253-c1f3a4b5d468">
+      <Execution id="934508a1-5cd2-4dd9-90ec-b170208ed30f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsModelAdmissionTests" name="MissingCatalogModelRejected" />
+    </UnitTest>
+    <UnitTest name="CatalogLoadsWhenCacheEmpty" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="19904a4d-8ac4-0b6d-0a7c-17a60c3dd10d">
+      <Execution id="057da414-6d95-4f64-a7dd-a357da9531db" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsModelAdmissionTests" name="CatalogLoadsWhenCacheEmpty" />
+    </UnitTest>
+    <UnitTest name="NeitherEndpointRejectedMessage" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="adc3fa1d-ad55-3c57-9ea2-d02a662180a0">
+      <Execution id="93b0ed3b-0744-42d8-ae1e-9549055c6ee1" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsModelAdmissionTests" name="NeitherEndpointRejectedMessage" />
+    </UnitTest>
+    <UnitTest name="EndpointAdmissionUsesResolvedModelId" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="4a83656b-a9f8-69eb-5c00-d0aa14364892">
+      <Execution id="2ec0f9b3-0d6b-4b14-8abc-4b2b838c46f6" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsModelAdmissionTests" name="EndpointAdmissionUsesResolvedModelId" />
+    </UnitTest>
+    <UnitTest name="NativeEndpointPreferredWhenBothAdvertised" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="dd3ab78f-10a8-7793-6780-34e22493a231">
+      <Execution id="498a17c1-05a7-49fb-8275-8e5910c521d2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsModelAdmissionTests" name="NativeEndpointPreferredWhenBothAdvertised" />
+    </UnitTest>
+    <UnitTest name="NativeAllowsAboveSystemOneQuestionLimit" storage="q:\repos\ghcp-wt\g0014b\tests\ghcp.codectests\bin\release\net11.0\ghcp.codectests.dll" id="f399d464-f4ee-ac5d-49b0-427ba8e47be1">
+      <Execution id="1ecd523c-6fd1-4580-9947-078dd42845db" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014b\tests\Ghcp.CodecTests\bin\Release\net11.0\Ghcp.CodecTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.CodecTests.DecisionsModelAdmissionTests" name="NativeAllowsAboveSystemOneQuestionLimit" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="87651f0b-69bb-3956-8e25-041c9c802222" executionId="2debb31f-0592-477b-b889-24eeebabf958" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f8dd50fa-f0e9-cc99-a253-c1f3a4b5d468" executionId="934508a1-5cd2-4dd9-90ec-b170208ed30f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="19904a4d-8ac4-0b6d-0a7c-17a60c3dd10d" executionId="057da414-6d95-4f64-a7dd-a357da9531db" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="adc3fa1d-ad55-3c57-9ea2-d02a662180a0" executionId="93b0ed3b-0744-42d8-ae1e-9549055c6ee1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4a83656b-a9f8-69eb-5c00-d0aa14364892" executionId="2ec0f9b3-0d6b-4b14-8abc-4b2b838c46f6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="dd3ab78f-10a8-7793-6780-34e22493a231" executionId="498a17c1-05a7-49fb-8275-8e5910c521d2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f399d464-f4ee-ac5d-49b0-427ba8e47be1" executionId="1ecd523c-6fd1-4580-9947-078dd42845db" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="7" executed="7" passed="5" failed="2" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="CPC-lhan-AWGGLB" outcome="Error" timestamp="2026-12-28T03:00:20.5861248">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.CodecTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

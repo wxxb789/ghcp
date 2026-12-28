@@ -1,0 +1,2 @@
+wrote tests/Ghcp.CodecTests/Fixtures/Decisions/route/cases.json
+wrote tests/Ghcp.CodecTests/Fixtures/Decisions/manifest.json
