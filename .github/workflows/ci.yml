@@ -228,6 +228,10 @@ jobs:
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0016b --thresholds docs/evidence/0016b-dashboard-account-api-contract/count-thresholds.json
+      - name: Capture Goal 0016c filtered test counts
+        env:
+          GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: dotnet fsi build.fsx trx-counts --capture --trx artifacts/counts/0016c --thresholds docs/evidence/0016c-dashboard-refresh-contract/count-thresholds.json
       - name: Capture Goal 0019b filtered test counts
         env:
           GHCP_CI_CODE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}

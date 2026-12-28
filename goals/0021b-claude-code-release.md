@@ -2,8 +2,9 @@
 
 Status: Ready (2026-12-28, split from 0021 under the 12 h ceiling: ~10.0 h, band 9-11 h, no waiver)
 
-Prerequisite: **0013a, 0013b, 0019, 0019a and 0019b merged** (verified on `origin/main` `3489c1e8`,
-2026-12-28). May run in parallel with the UI goals (0016b/0016c/0017/0018) and with
+Prerequisite: **0013a, 0013b, 0019, 0019a and 0019b merged** (verified on initial activation base
+`3489c1e8`, merged main `2796000f`, 2026-12-28). 0016c is merged on `2796000f`. May run in parallel
+with the UI goals (0017/0018) and with
 [0021a](0021a-cli-ops-diagnostics.md). 0017 (`ui/`, embedded UI build) is **not** a prerequisite:
 release packaging and smoke tests work without embedded UI and automatically carry `artifacts/ui`
 when the implementation merge-base has 0017's `ui` job/`--require-ui` flag.
@@ -43,7 +44,7 @@ pass `dependency-guard --binaries` (single-binary rule, D16/D17). None of this e
 `3489c1e8`: no `.github/workflows/release.yml`, no `release-assets`/`release-checksums` harness
 commands, no tests for a release workflow.
 
-## Starting point (verified on `origin/main` `3489c1e8`, 2026-12-28)
+## Starting point (verified on `origin/main` `3489c1e8` and merged `2796000f`, 2026-12-28)
 
 All anchors are base-relative; re-verify on the actual implementation merge-base. No symbol named
 below exists on `3489c1e8` unless cited as existing.
@@ -103,15 +104,17 @@ below exists on `3489c1e8` unless cited as existing.
     `egress-guard`, `gate --group build`, `scan-host`, `publish`, `dependency-guard --binaries`,
     `msalruntime-fetch` (windows), `self-test` (windows), download `self-test`, `gate --group
     tests --no-publish`, capture steps, smoke, upload `ghcp-<rid>` (`ci.yml:127-280`);
-  - `tier2` matrix (`ci.yml:346-368`): `ubuntu-24.04-arm/linux-arm64`,
+  - `tier2` matrix (`ci.yml:350-372` on merged main `2796000f`; `:346-368` on `3489c1e8`):
+    `ubuntu-24.04-arm/linux-arm64`,
     `windows-11-arm/win-arm64`, `continue-on-error: true`, `publish` + `smoke --no-publish`;
   - there is **no** `ui` job, no `release.yml`, no `--require-ui` smoke flag on `3489c1e8` (0017
     adds those; contract accommodates it when merged).
 - **Notices.** `THIRD_PARTY_NOTICES.md` exists at repo root with the MIT notice for transcribed
   `MSALRuntime*.h` declarations (`THIRD_PARTY_NOTICES.md:1-25`); it is a text notice, not code.
-- **Docs.** `harness-and-ci.md:905` describes `release.yml` as `(0021b)` (`:902` on base
+- **Docs.** `harness-and-ci.md:915` describes `release.yml` as `(0021b)` (`:905` after the
+  0021 activation commit; `:902` on base
   `3489c1e8` said `(0021)`); `:63` has the `ui` row;
-  `:40` has `dependency-guard`; `aot-and-dependencies.md:197-202` says `release.yml` packs
+  `:40` has `dependency-guard`; `aot-and-dependencies.md:206-208` says `release.yml` packs
   notices next to `ghcp[.exe]` (`:195-196` on base `3489c1e8`); `security.md` single-binary/D17
   rules; `slice-map.md:167-168` lists
   `ClaudeCodeLaunchLine`; `parity-matrix.md:150,286,140`.

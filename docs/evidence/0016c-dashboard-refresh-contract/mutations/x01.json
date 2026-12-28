@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "af424f36bb5b0481ebd75761542340191c6095db",
+  "command": "cd Q:/repos/ghcp-wt/g0016c && dotnet test tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/DashboardContractExportTests/*\" --output detailed --report-trx --report-trx-filename x01.red.trx --results-directory docs/evidence/0016c-dashboard-refresh-contract/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/DashboardContract/DashboardContractSchemaWriter.cs",
+    "line": 51,
+    "old": "                if (!actual.AsSpan().SequenceEqual(expected))",
+    "new": "                if (actual.Length == 0 && !actual.AsSpan().SequenceEqual(expected))"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/DashboardContract/DashboardContractSchemaWriter.cs",
+    "line": 51
+  }
+}

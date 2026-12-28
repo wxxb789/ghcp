@@ -96,6 +96,9 @@ module Gate =
           { Id = "secrets"
             Title = "gitleaks over the tracked tree"
             Group = "guards" }
+          { Id = "ui-contract"
+            Title = "Dashboard contract schemas match snapshots"
+            Group = "guards" }
           { Id = "self-test"
             Title = "Guard self-tests (fixtures, scanner, bench compare/report)"
             Group = "guards" }
@@ -241,6 +244,15 @@ module Gate =
                             (failed |> List.map (fun result -> result.Case) |> String.concat ", "),
                         allLines
                 | "secrets" -> runSecrets root
+                | "ui-contract" ->
+                    let result = UiContract.execute root true None
+                    let lines =
+                        [ if not (String.IsNullOrWhiteSpace result.Stdout) then yield result.Stdout
+                          if not (String.IsNullOrWhiteSpace result.Stderr) then yield result.Stderr ]
+                    if result.ExitCode = 0 then
+                        Pass, "10 dashboard schema files match", []
+                    else
+                        Fail, sprintf "ui-contract --check exited %d" result.ExitCode, lines
                 | "test" ->
                     let suites =
                         [ "codec", "tests/Ghcp.CodecTests/Ghcp.CodecTests.csproj"

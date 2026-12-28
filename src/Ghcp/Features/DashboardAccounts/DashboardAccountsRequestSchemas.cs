@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Ghcp.Features.DashboardAccounts;
 
@@ -9,11 +10,16 @@ namespace Ghcp.Features.DashboardAccounts;
 /// </summary>
 public static class DashboardAccountsRequestSchemas
 {
-    public sealed record AddAccountBody(string AccountName, string Hostname, string? GheDomain);
+    public sealed record AddAccountBody(
+        [property: JsonPropertyName("accountName")] string AccountName,
+        [property: JsonPropertyName("hostname")] string Hostname,
+        [property: JsonPropertyName("gheDomain")] string? GheDomain = null);
 
-    public sealed record BootstrapRoutingBody(string Hostname);
+    public sealed record BootstrapRoutingBody(
+        [property: JsonPropertyName("hostname")] string Hostname);
 
-    public sealed record SetDefaultAccountBody(string AccountName);
+    public sealed record SetDefaultAccountBody(
+        [property: JsonPropertyName("accountName")] string AccountName);
 
     public static bool TryParseAddAccount(byte[] payload, out AddAccountBody? body)
     {

@@ -2,14 +2,16 @@
 
 Status: Ready (2026-12-28, split from 0021 under the 12 h ceiling: ~11.0 h, band 10-12 h, no waiver)
 
-Prerequisite: **0013a, 0013b, 0019, 0019a and 0019b merged** (verified on `origin/main` `3489c1e8`,
-2026-12-28). May run in parallel with the UI goals (0016b/0016c/0017/0018) and with
-[0021b](0021b-claude-code-release.md). 0016c (`tools/Ghcp.ContractExport`, `ui-contract`) is **not**
-a prerequisite: if it is merged on the implementation merge-base, this goal adds `CliContractCommand`
-beside `DashboardContractCommand`; otherwise it creates the tool with `CliContractCommand` only and
-leaves the `ui-contract` command for 0016c. 0017 (`ui/`, embedded dashboard manifest) is **not** a
-prerequisite: the dashboard integrity probe passes when no `dashboard/manifest.json` resource is
-embedded and verifies it when present.
+Prerequisite: **0013a, 0013b, 0019, 0019a and 0019b merged** (verified on initial activation base
+`3489c1e8`; activation branch merged `0016c` via main `2796000f`, 2026-12-28). May run in parallel
+with the remaining UI goals (0017/0018) and with [0021b](0021b-claude-code-release.md). **0016c is
+merged** (`2796000f`) and provides `tools/Ghcp.ContractExport` (`DashboardContractCommand`),
+`.harness/UiContract.fs`, `ui-contract` and `contract/dashboard/*.schema.json`; this goal adds
+`CliContractCommand` beside `DashboardContractCommand`, `.harness/CliContract.fs` beside
+`UiContract.fs`, and `contract/cli/*.schema.json` without touching dashboard output. If an
+implementation merge-base predates 0016c, create the tool CLI-only and leave `ui-contract` to
+0016c. 0017 (`ui/`, embedded dashboard manifest) is **not** a prerequisite: the dashboard integrity
+probe passes when no `dashboard/manifest.json` resource is embedded and verifies it when present.
 
 Activation: full contract below; the former provisional 0021 was split at the diagnostic/release
 seam (0021a = `debug`, `selfcheck`, failed-payload dumps; 0021b = `start --claude-code` and release
@@ -41,7 +43,7 @@ requests without a debugger. On `main` `3489c1e8` the CLI registers only `start`
 Schema for CLI output. This goal adds them without touching the `start --claude-code` surface or
 release packaging (0021b).
 
-## Starting point (verified on `origin/main` `3489c1e8`, 2026-12-28)
+## Starting point (verified on `origin/main` `3489c1e8` and merged `2796000f`, 2026-12-28)
 
 All anchors are **base-relative**: re-verify them on the actual implementation merge-base; later
 merges may shift line numbers. No new symbol in this goal exists on `3489c1e8`.
@@ -126,16 +128,17 @@ merges may shift line numbers. No new symbol in this goal exists on `3489c1e8`.
   `GhcpEnvironment` (`GhcpEnvironment.cs:3-22`) has no `DUMP_FAILED_PAYLOADS`;
   `GhcpOptionInputs` (`GhcpOptionInputs.cs:4-39`) has no dump input. `GhcpConfigKeyRegistry` has no
   dump key (CLI + env only, reference parity).
-- **Harness and schemas.** No `contract/` directory, no `CliContractCommand`, no `cli-contract`
-  command on `main`. `tools/Ghcp.ContractExport` and `.harness/UiContract.fs` exist only on
-  `origin/feat/0016c-dashboard-refresh-contract` (not merged); 0016c's `UiContract.fs` pattern
-  (run the tool with `--dir`/`--check`, byte-for-byte compare) is the pattern to follow.
+- **Harness and schemas.** 0016c (merged `2796000f`) provides `tools/Ghcp.ContractExport`
+  (`Program.Main` calls `DashboardContractCommand.Run(args)`), `.harness/UiContract.fs`
+  (`ui-contract [--check] [--dir <path>]`, Release `--no-restore`, byte-for-byte compare) and
+  `contract/dashboard/*.schema.json`. There is no `CliContractCommand`, no `CliContract.fs`, no
+  `cli-contract` command and no `contract/cli/` directory. This goal follows the same pattern.
 - **Docs.** `parity-matrix.md:156` (`debug`), `:157` (`selfcheck`), `:152` (dump row with the
   provisional shape `{payload, status, message}`), `:140` (env list); `slice-map.md:167-168` already
   lists `DebugCommand`, `SelfcheckCommand`, `FailedPayloadDump`; the dependency table already lists
   `DebugCommand`/`SelfcheckCommand` -> `M365BrokerCredential`; `security.md:177-180` describes the dump;
-  `aot-and-dependencies.md:13` (embedded UI manifest) and `:197-202` (notices; on base
-  `3489c1e8` the notice text is `:195-196`).
+  `aot-and-dependencies.md:13` (embedded UI manifest) and `:206-208` (notices/release text, current
+  main after 0016c; on base `3489c1e8` it is `:195-196`).
 
 ## Reference map (ghc-proxy `ee0b3d56` -> ghcp landing)
 
@@ -458,22 +461,24 @@ M365:
   exact property names, optional vs required (matching the omitted-when-null rules), enum values
   (`ready|installable|unavailable`, `notApplicable|notInstalled|installing|installed|failed`),
   and `additionalProperties: false`.
-- `tools/Ghcp.ContractExport`: add `CliContractCommand.cs` (namespace `Ghcp.ContractExport`).
-  `Program.Main` dispatches `--cli` (or `cli`) to `CliContractCommand.Run`; when 0016c is already
-  merged keep its dashboard invocation as the default/`--dashboard`. `CliContractCommand` runs in
-  Release with `--no-restore`, recomputes the two schema bytes, and compares/writes under
+- `tools/Ghcp.ContractExport` (exists from 0016c): add `CliContractCommand.cs` (namespace
+  `Ghcp.ContractExport`). `Program.Main` dispatches `--cli` (or `cli`) to
+  `CliContractCommand.Run`, preserving the existing dashboard invocation
+  (`DashboardContractCommand.Run(args)`) as the default/`--dashboard` behavior and keeping
+  `contract/dashboard/*.schema.json` byte-identical. `CliContractCommand` runs in Release with
+  `--no-restore`, recomputes the two schema bytes, and compares/writes under
   `contract/cli/`; `--check` compares byte-for-byte and fails naming drifted relative paths;
   `--dir <path>` targets another directory. No new package (uses `System.Text.Json.Schema` from
   the shared framework; tool already has `JsonSchemaExporter` reference per
-  `aot-and-dependencies.md:27`).
-- `.harness/CliContract.fs` (new; patterned on 0016c's `UiContract.fs` if merged): `Cli.fs`
+  `aot-and-dependencies.md:27,43`).
+- `.harness/CliContract.fs` (new; patterned on merged `.harness/UiContract.fs`): `Cli.fs`
   parses `cli-contract [--check] [--dir <path>]`; invokes `dotnet run --project
   tools/Ghcp.ContractExport/Ghcp.ContractExport.csproj -c Release --no-restore -- --cli ...`;
   `--check` is in the `guards` gate group. `CliUsage.fs` and `HarnessList.fs` include the command.
   `self-test` adds `cli-contract.drift` (a mutated temp schema directory fails `--check` naming the
   relative path) and `cli-contract.clean` (the checked-in directory passes).
-- `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx` compile `CliContract.fs` next to
-  `UiContract.fs` if present (or after existing guard modules), before `SelfTest`/`Cli`.
+- `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx` compile `CliContract.fs` next to the
+  existing `UiContract.fs`, before `SelfTest`/`Cli`; `ui-contract` remains unchanged.
 - `CliSchemaContractTests` (Codec) does not reference the exporter tool; it validates the checked-in
   schemas structurally with `JsonDocument` (required/optional/enums/`additionalProperties`),
   validates serialized `DebugInfo`/`SelfcheckResult` sample instances from `DebugInfoJsonContext`/
@@ -730,9 +735,9 @@ actual implementation merge-base.
 | `src/Ghcp/Kernel/ProxyErrors/ProxyErrorBody.cs`, `ProxyErrorMapping.cs`, `ErrorDialect.cs` | Read-only use in selfcheck probes; no envelope change. |
 | `src/Ghcp/Features/UpstreamRecovery/ConnectionEstablishmentClassifier.cs:7-66` | Read-only use in selfcheck probe; classifier semantics unchanged. |
 | `src/Ghcp/Features/UpstreamDispatch/UpstreamTimeoutPolicy.cs:3-68` | Read-only use in caller-cancellation probe; no timer/dispose change. |
-| `tools/Ghcp.ContractExport/*` | Add `CliContractCommand.cs`; dispatch in `Program.cs`; if 0016c merged preserve `DashboardContractCommand` and dashboard schemas byte-identically; no new package. |
+| `tools/Ghcp.ContractExport/*` | 0016c provides `Program.cs`/`DashboardContractCommand.cs`; add `CliContractCommand.cs` and dispatch `--cli`/`cli` in `Program.cs` while preserving `DashboardContractCommand` and dashboard schemas byte-identically; no new package. |
 | `contract/cli/debug.schema.json`, `contract/cli/selfcheck.schema.json` | New checked-in generated schemas; `contract/dashboard/*` untouched. |
-| `.harness/CliContract.fs` (new), `.harness/Cli.fs`, `.harness/CliUsage.fs`, `.harness/HarnessList.fs`, `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add `cli-contract [--check] [--dir]`, gate `guards` entry, self-test cases; if 0016c merged, keep `ui-contract` behavior unchanged and place after its module. |
+| `.harness/CliContract.fs` (new), `.harness/Cli.fs`, `.harness/CliUsage.fs`, `.harness/HarnessList.fs`, `.harness/Ghcp.Harness.fsproj`, `.harness/All.fsx` | Add `cli-contract [--check] [--dir]`, gate `guards` entry, self-test cases next to existing `UiContract.fs`; keep `ui-contract` behavior unchanged. |
 | `.harness/self-test` expected names (whatever list file/registry the base uses, e.g. `SelfTest`/`HarnessList`) | Add `cli-contract.drift`, `cli-contract.clean` to both expected list and registry (0016c/0002e conventions). |
 | `tests/Ghcp.CodecTests/CliSchema*` new classes + `CodecTestTimeoutPolicyTests.cs` | Add the seven new Codec classes to the timeout-policy scan; existing classes unchanged. |
 | `tests/Ghcp.HostTests/{DebugCommandTests,SelfcheckCommandTests,FailedPayloadDumpRouteTests}.cs` + `HostTestTimeoutPolicyTests.cs` | Add the three new Host classes to the timeout-policy scan; existing classes unchanged. |
