@@ -195,7 +195,7 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0015](../goals/0015-responses-emulator.md) | Responses official emulator | Ready (2026-12-27 owner waiver: 13.0 h, band 12-14.5 h; no clean <= 12 h split, D19) | 0008, 0010a, 0010b, 0012, 0013a |
 | [0016a](../goals/0016a-observability-dashboard-api.md) | Observability, correlation, CORS and dashboard monitor API (split from 0016) | Done (PR #48) | 0013a, 0013b |
 | [0016b](../goals/0016b-dashboard-account-api-contract.md) | Dashboard account API, account mutations and device auth (split from 0016) | Done (2026-12-27) | 0016a |
-| [0016c](../goals/0016c-dashboard-refresh-contract.md) | Dashboard metadata refresh and contract export (split from 0016) | Ready | 0016a, 0016b |
+| [0016c](../goals/0016c-dashboard-refresh-contract.md) | Dashboard metadata refresh and contract export (split from 0016) | Done (2026-12-28) | 0016a, 0016b |
 | [0017](../goals/0017-dashboard-ui-foundation.md) | Dashboard UI foundation: embed on all RIDs, shell, Overview, Requests | Provisional | 0016a, 0016b, 0016c |
 | [0018](../goals/0018-dashboard-ui-configure-views.md) | Dashboard UI: Accounts, Models, Behavior | Provisional | 0017 |
 | [0019](../goals/0019-m365-broker-chain-winrt.md) | M365 broker chain, credential core, backend B (WinRT WAM), `ghcp m365` CLI ([evidence](evidence/0019-m365-broker-chain-winrt.md)) | Done | 0003 |

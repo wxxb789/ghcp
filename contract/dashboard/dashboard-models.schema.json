@@ -1,0 +1,403 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dashboard-models.schema",
+  "type": "object",
+  "properties": {
+    "target": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "hostname": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "upstream": {
+          "type": "string",
+          "enum": [
+            "github",
+            "m365"
+          ]
+        },
+        "current": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "upstream": {
+            "type": "string",
+            "enum": [
+              "github",
+              "m365"
+            ]
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "hostname"
+        ]
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": true,
+          "vendor": true,
+          "version": true,
+          "preview": true,
+          "pickerEnabled": true,
+          "upstream": {
+            "type": "object",
+            "properties": {
+              "endpoints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "capabilities": {
+                "type": "object",
+                "properties": {
+                  "family": true,
+                  "object": true,
+                  "tokenizer": true,
+                  "type": true,
+                  "limits": {
+                    "type": "object",
+                    "properties": {
+                      "max_context_window_tokens": true,
+                      "max_output_tokens": true,
+                      "max_prompt_tokens": true,
+                      "max_inputs": true,
+                      "vision": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "max_prompt_image_size": true,
+                          "max_prompt_images": true,
+                          "supported_media_types": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "supports": {
+                    "type": "object",
+                    "properties": {
+                      "tool_calls": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "parallel_tool_calls": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "dimensions": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "adaptive_thinking": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "vision": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "streaming": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "structured_outputs": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "reasoning_effort": {
+                        "type": [
+                          "array",
+                          "null"
+                        ],
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "limits",
+                  "supports"
+                ]
+              },
+              "policy": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "state": true,
+                  "terms": true
+                }
+              },
+              "billing": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "tokenPrices": {
+                    "type": "object",
+                    "properties": {
+                      "batchSize": {
+                        "type": "number"
+                      },
+                      "default": {
+                        "type": "object",
+                        "properties": {
+                          "input": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "output": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "cacheRead": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "cacheWrite": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "imageInput": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "imageOutput": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "maxPromptTokens": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        }
+                      },
+                      "longContext": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "input": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "output": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "cacheRead": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "cacheWrite": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "imageInput": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "imageOutput": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "maxPromptTokens": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "default"
+                    ]
+                  }
+                },
+                "required": [
+                  "tokenPrices"
+                ]
+              }
+            },
+            "required": [
+              "endpoints",
+              "capabilities"
+            ]
+          },
+          "effective": {
+            "type": "object",
+            "properties": {
+              "defaultMessagesStrategy": {
+                "type": "string"
+              },
+              "nativeMessagesAvailable": {
+                "type": "boolean"
+              },
+              "responsesAvailable": {
+                "type": "boolean"
+              },
+              "nativeResponsesAvailable": {
+                "type": "boolean"
+              },
+              "defaultResponsesStrategy": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outputConfig": {
+                "type": "boolean"
+              },
+              "nativeStructuredOutput": {
+                "type": "boolean"
+              },
+              "messagesStructuredOutput": {
+                "type": "boolean"
+              },
+              "toolCalls": {
+                "type": "boolean"
+              },
+              "vision": {
+                "type": "boolean"
+              },
+              "adaptiveThinking": {
+                "type": "boolean"
+              },
+              "reasoningEffort": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "responsesParameterFilters": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "contextManagement": {
+                "type": "boolean"
+              },
+              "chatTokenParameter": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "defaultMessagesStrategy",
+              "reasoningEffort",
+              "responsesParameterFilters",
+              "chatTokenParameter"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "upstream",
+          "effective"
+        ]
+      }
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "target",
+    "targets",
+    "models",
+    "schemaVersion",
+    "generatedAt"
+  ]
+}

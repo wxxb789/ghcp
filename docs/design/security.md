@@ -249,7 +249,12 @@ and replaces the file.
   tokens, prompts, device codes or controller/session internals; device-auth sessions expose only
   `{id,state,accountName,hostname,authorization,message?}`, are capped at 32 pending, reject reserved
   `m365` names, and shutdown cancels pending controllers and rejects new begins with 503
-  `Account management is shutting down.`.
+  `Account management is shutting down.`. Goal 0016c's `POST /dashboard/api/refresh` is a bodyless
+  guarded mutation (omitted `Content-Type` allowed, present non-JSON rejected, JSON accepted) that
+  refreshes metadata under the guard/base headers, reports per-source `ok`/`stale`/`unavailable`
+  statuses without tokens or raw errors, and is excluded from activity/console logging; the
+  checked-in `contract/dashboard/*.schema.json` snapshots are generated wire schemas with no
+  runtime secrets.
 - Kestrel's default 30,000,000-byte request body limit is raised to 33,554,432 (32 MiB) for all JSON
   routes; multipart image edits get 64 MiB through the per-request feature, and handlers additionally
   use explicit bounded reads with `413 invalid_request_error` "Request body too large." before dispatch

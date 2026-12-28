@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dashboard-requests.schema",
+  "type": "object",
+  "properties": {
+    "capacity": {
+      "type": "integer"
+    },
+    "active": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "accountName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "in_flight",
+              "streaming",
+              "completed",
+              "failed",
+              "aborted"
+            ]
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "requestedModel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effectiveModel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "modelTransforms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tag",
+                "from",
+                "to"
+              ]
+            }
+          },
+          "selectedStrategy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "count"
+              ]
+            }
+          },
+          "errorSummary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "enum": [
+              "forward-raw",
+              "passthrough-patched",
+              "translated",
+              null
+            ]
+          }
+        },
+        "required": [
+          "requestId",
+          "method",
+          "endpoint",
+          "state",
+          "startedAt"
+        ]
+      }
+    },
+    "recent": {
+      "type": "array",
+      "items": {
+        "$ref": "#/properties/active/items"
+      }
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "started": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "aborted": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "started",
+        "completed",
+        "failed",
+        "aborted"
+      ]
+    },
+    "effectCounts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "active",
+    "recent",
+    "totals",
+    "effectCounts",
+    "schemaVersion",
+    "generatedAt"
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "class": "DashboardMetadataRefreshTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "DashboardContractExportTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "DashboardContractThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardContractMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardContractProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "DashboardRefreshRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 4
+  }
+]

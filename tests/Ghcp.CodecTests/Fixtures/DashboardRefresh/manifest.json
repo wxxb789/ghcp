@@ -1,0 +1,10 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/DashboardRefresh/refresh-cases.json",
+      "sha256": "4baa320745c62855973224d60b3d14164158c7166493038880def1c76a66f0b5"
+    }
+  ]
+}

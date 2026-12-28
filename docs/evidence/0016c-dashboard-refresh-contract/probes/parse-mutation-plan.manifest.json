@@ -1,0 +1,15 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "inputs": [
+    "goals/0016c-dashboard-refresh-contract.md",
+    "docs/evidence/0016c-dashboard-refresh-contract.md"
+  ],
+  "files": [
+    {
+      "path": "docs/evidence/0016c-dashboard-refresh-contract/probes/mutation-plan.json",
+      "sha256": "13bbf0f8ad2ab540391e417580cfc6d3a95ec56be3b1dc22374fd80b03ac2506"
+    }
+  ]
+}

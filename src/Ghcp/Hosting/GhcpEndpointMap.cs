@@ -3,6 +3,7 @@ using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.DashboardBehavior;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
+using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.DashboardRequests;
 using Ghcp.Features.Embeddings;
 using Ghcp.Features.Health;
@@ -39,6 +40,7 @@ public static class GhcpEndpointMap
         DashboardModelsEndpoint.Map(app);
         DashboardBehaviorEndpoint.Map(app);
         DashboardAccountsEndpoint.Map(app);
+        DashboardRefreshEndpoint.Map(app);
         UnknownRouteEndpoint.Map(app);
     }
 }

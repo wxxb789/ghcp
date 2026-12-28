@@ -1,0 +1,14 @@
+[
+  {
+    "area": "Refresh runtime binding",
+    "entry": "src/Ghcp/Features/DashboardRefresh/DashboardMetadataRefresher.cs:118 — run per-account sources outside the account runtime bind",
+    "id": "r01",
+    "result": "not run"
+  },
+  {
+    "area": "Contract schema drift",
+    "entry": "src/Ghcp/Features/DashboardContract/DashboardContractSchemaWriter.cs:82 — Check reports no drift for differing schema bytes",
+    "id": "x01",
+    "result": "not run"
+  }
+]

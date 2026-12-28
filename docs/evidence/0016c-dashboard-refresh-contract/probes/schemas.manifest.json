@@ -1,0 +1,50 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "inputs": [
+    "goals/0016c-dashboard-refresh-contract.md",
+    "docs/evidence/0016c-dashboard-refresh-contract.md"
+  ],
+  "files": [
+    {
+      "path": "contract/dashboard/dashboard-account-authentication.schema.json",
+      "sha256": "5f4230bfe8e1e276ffa7840e2cfd546ab9a4bbdb4dd2219f3b843d7d96c75933"
+    },
+    {
+      "path": "contract/dashboard/dashboard-account-routing.schema.json",
+      "sha256": "4ef7ee070d3409fad355caabfc2b5532ed3e1912712d7549631e1add739544b8"
+    },
+    {
+      "path": "contract/dashboard/dashboard-accounts.schema.json",
+      "sha256": "5550a775dadd9cf86b3b0371323c294ad63efcf12f6c09cdeed2f08cf6994a7b"
+    },
+    {
+      "path": "contract/dashboard/dashboard-behavior.schema.json",
+      "sha256": "5a7c2fa56c125092ec71232b87f87e7dd7bf354721be908cfa11c58e1636ccfb"
+    },
+    {
+      "path": "contract/dashboard/dashboard-envelope.schema.json",
+      "sha256": "67fc802fa0eada3871195b791ec172a4058a6b4e2eea0471a1988f9d0c91382e"
+    },
+    {
+      "path": "contract/dashboard/dashboard-error.schema.json",
+      "sha256": "d8d5af5fc5290d2f9bddd263ae1704a54e419d30b2e0dfe821195a6e14ca8434"
+    },
+    {
+      "path": "contract/dashboard/dashboard-metadata-refresh.schema.json",
+      "sha256": "b1655e892777f9697ec1e6a043c5789c0f0539ac7c15afa75bedf27e5f5695f5"
+    },
+    {
+      "path": "contract/dashboard/dashboard-models.schema.json",
+      "sha256": "3c8938a12a166cfdd7284ebef03c25d713f6c0f3349eb9e228abd189d00ba610"
+    },
+    {
+      "path": "contract/dashboard/dashboard-overview.schema.json",
+      "sha256": "8ad3c6214431e09f52e2ac28f14461797b0c611f214a4aa70c5f75b081ea0194"
+    },
+    {
+      "path": "contract/dashboard/dashboard-requests.schema.json",
+      "sha256": "760799d24434bb4d2d8965f527d672ea350d29b26c113ef6f965e4538b1ffcbd"
+    }
+  ]
+}

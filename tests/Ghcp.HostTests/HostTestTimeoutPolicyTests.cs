@@ -59,6 +59,7 @@ public sealed class HostTestTimeoutPolicyTests
         typeof(DashboardMonitorRouteTests),
         typeof(DashboardAccountApiTests),
         typeof(DashboardAccountStartTests),
+        typeof(DashboardRefreshRouteTests),
         typeof(ModelRoutingPolicyParityTests),
         typeof(M365TargetCredentialAdapterTests),
         typeof(M365TargetTrafficTests),

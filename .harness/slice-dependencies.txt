@@ -117,6 +117,17 @@ DashboardBehavior -> DashboardAccessGuard
 DashboardAccounts -> AccountRegistry
 DashboardAccounts -> DashboardOverview
 DashboardAccounts -> DashboardAccessGuard
+DashboardRefresh -> AccountRegistry
+DashboardRefresh -> DashboardOverview
+DashboardRefresh -> ModelCatalog
+DashboardRefresh -> DashboardAccessGuard
+DashboardContract -> DashboardOverview
+DashboardContract -> DashboardRequests
+DashboardContract -> DashboardModels
+DashboardContract -> DashboardBehavior
+DashboardContract -> DashboardAccounts
+DashboardContract -> DashboardRefresh
+DashboardContract -> DashboardAccessGuard
 AccountRegistry -> GitHubEnterpriseDomain
 AccountRouting -> M365Target
 AccountRouting -> M365BrokerCredential

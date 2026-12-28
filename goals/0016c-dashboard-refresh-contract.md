@@ -1,6 +1,6 @@
 # 0016c - Dashboard metadata refresh and contract export
 
-Status: Ready (2026-12-27, contract lane r2; third contract split from former 0016 under the 12 h ceiling with no
+Status: Done (2026-12-28, contract lane r2; third contract split from former 0016 under the 12 h ceiling with no
 waiver: 0016a ~11.75 h, 0016b ~10.75 h, 0016c ~4.5 h; combined ~27.0 h, band 24-29 h after the r1/r2 review re-cost;
 all three <= 12 h)
 

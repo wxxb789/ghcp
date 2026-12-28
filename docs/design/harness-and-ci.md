@@ -61,7 +61,7 @@ This table is the single source; `AGENTS.md` links here and goals name the subse
 | `scrape-guard [--baseline] [--json]` | FCS typed-tree meta-guard: banned scraping APIs, process rules, hash directives, primitives, docs, list format and waiver ratchet; `--baseline` lowers counts only | 0002d |
 | `scan-parity --old <json> --new <json> [--reconcile <file> --old-root <dir>] [--json <file>]` | compares finding multisets, verifies moves and comment-only exceptions, and can write JSON; `newRule` permits only the [D11 `fail-prompt` move from `SECRETLOG.banned-placeholder` to `RS0030`](../evidence/0002d-parser-rule-security-guards/parity-reconciliations/secret-log-guard.fail-prompt.json) | 0002d |
 | `ui [--check]` | `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm test`, `svelte-check` (0 warnings); precompresses `ui/dist` (Brotli q11 + gzip 9, BCL) into `artifacts/ui/` with `manifest.json` (paths, content types, SHA-256 per file for `selfcheck` integrity; not used for HTTP caching) | 0017 |
-| `ui-contract [--check]` | runs `tools/Ghcp.ContractExport` (net11 child process, `JsonSchemaExporter` over the STJ contexts). It writes the checked-in schema snapshots `contract/dashboard/*.schema.json`, and once `ui/` exists it also runs `pnpm exec json2ts` into `ui/src/lib/contract.generated.ts`. `--check` fails on drift of either output | 0016c (schema snapshots only), 0017 (TS generation) |
+| `ui-contract [--check] [--dir <path>]` | builds/runs `tools/Ghcp.ContractExport` in Release (`dotnet run --project tools/Ghcp.ContractExport/Ghcp.ContractExport.csproj -c Release --no-restore --`, no pnpm/Node/`ui/`); writes the checked-in schema snapshots `contract/dashboard/*.schema.json`; `--dir` targets another snapshot directory; `--check` compares byte-for-byte and fails on drift naming the relative paths. 0017 later adds pnpm `json2ts` generation alongside | 0016c (schema snapshots only), 0017 (TS generation) |
 | `ui-e2e` | Playwright (TS in `ui/e2e`, run via pnpm) against the published ghcp + mock, both themes, screenshots as artifacts | 0017 |
 | `bench micro\|baseline-setup\|macro\|equivalence\|cold-start\|size\|report\|compare` | performance.md | 0001 (`macro` S1 ghcp vs direct only), 0002 (`report`, `compare`, `micro`), 0022 (rest) |
 
@@ -168,6 +168,16 @@ New guards and test tools follow the same parser rule.
   directory with schema-2 mutation descriptors and red/green TRX logs, `probes/` (count-threshold
   and mutation-plan parsers, the pinned `account-cases.json` oracle generator and
   `check-generators`), `count-thresholds.json` and base-red artifacts.
+- Goal 0016c adds `.harness/SmokeDashboardRefresh.fs` (called once from `Smoke.fs` after
+  `SmokeDashboardAccounts.run`) with `Goal 0016c dashboard metadata refresh`, and
+  `.harness/UiContract.fs` (`ui-contract [--check] [--dir <path>]`) with `ui-contract --check` in
+  the `guards` group and the `ui-contract.drift` self-test. The tier-1 matrix adds `trx-counts
+  --capture --trx artifacts/counts/0016c --thresholds
+  docs/evidence/0016c-dashboard-refresh-contract/count-thresholds.json` immediately after the 0016b
+  capture step. Its evidence layout is `docs/evidence/0016c-dashboard-refresh-contract.md` plus its
+  directory with schema-2 mutation descriptors and red/green TRX logs, `probes/` (count-threshold
+  and mutation-plan parsers, `check-generators`, `fixtures.manifest.json` and
+  `schemas.manifest.json`), `count-thresholds.json` and base-red artifacts.
 - Goal 0019b adds two smoke checks in `.harness/SmokeM365.fs` (called once from `Smoke.fs` after
   `SmokeDashboardAccounts.run`, loaded after `SmokeDashboardAccounts.fs` and before `Smoke.fs` in
   `.harness/Ghcp.Harness.fsproj` and `.harness/All.fsx`): `Goal 0019b m365 config validation`
@@ -811,7 +821,7 @@ lands; the 0002c merging PR also flips 0002c itself to `Done` and appends its st
 | `SelfTestMore.fs`, `SelfTestScrape.fs`, `SelfTestHost.fs`, `SelfTestTrust.fs`, `SelfTestEvidence.fs` | self-test case modules |
 | `Cli.fs` | argument parsing and dispatch |
 
-Later goals add `Ui.fs`/`UiContract.fs`/`UiE2e.fs` (0016c-0017), `DeprecatedFieldGuard.fs` (0005) and
+Later goals add `UiContract.fs` (0016c), `Ui.fs`/`UiE2e.fs` (0017), `DeprecatedFieldGuard.fs` (0005) and
 `BenchProcesses.fs`/`BenchEquivalence.fs`/`BenchBaseline.fs`/`TlsFrontCa.fs` (0022).
 
 `.harness/Ghcp.Harness.fsproj` targets **net10.0** (D13), so harness code provably compiles for
