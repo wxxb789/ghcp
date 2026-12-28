@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "rows": [
+    {
+      "rid": "win-x64",
+      "baseBytes": null,
+      "headNoUiBytes": null,
+      "headBytes": null,
+      "delta": null,
+      "measured": false
+    },
+    {
+      "rid": "linux-x64",
+      "baseBytes": null,
+      "headNoUiBytes": null,
+      "headBytes": null,
+      "delta": null,
+      "measured": false
+    }
+  ]
+}

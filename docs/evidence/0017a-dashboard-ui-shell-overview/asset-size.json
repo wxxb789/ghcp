@@ -1,0 +1,49 @@
+{
+  "files": [
+    {
+      "path": "/dashboard/index.html",
+      "contentType": "text/html; charset=utf-8",
+      "rawSha256": "6fc148808d4ca322647d270a4927450b4d5ff0de757c2d2212b8c6cd32509616",
+      "rawBytes": 1670,
+      "brSha256": "18eb33bdbe6b71ac97c9519c9bc50a74c7c2472d8fec8c472e7ea6a1aa8444c5",
+      "brBytes": 527,
+      "gzipSha256": "652e7979e609efd240da080989978de98c2feed4285988674e30d04d9fd7c867",
+      "gzipBytes": 636
+    },
+    {
+      "path": "/dashboard/assets/app.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "rawSha256": "12b8a085974d249b0fa8a23fe57536c94fdc0bce2dd238282a2fa6f1518b613d",
+      "rawBytes": 93552,
+      "brSha256": "b12287229687287cdf4f7c10e44b7cf659ec2faf4325dadf2ad5f33cec161012",
+      "brBytes": 29816,
+      "gzipSha256": "21f50e2411f36b21f781129e77a15afbc7b9582418c0866a9fc977f4a4de8a1f",
+      "gzipBytes": 33002
+    },
+    {
+      "path": "/dashboard/assets/app.css",
+      "contentType": "text/css; charset=utf-8",
+      "rawSha256": "1d1fbfe1139b5693ad2b56e585bc05f7a9ff7a5d094915ca5711ca367fb4910e",
+      "rawBytes": 23912,
+      "brSha256": "aa26ac267047cab6cff72937f2216a563dd778286405da81fcdfded7771acc8b",
+      "brBytes": 5480,
+      "gzipSha256": "8f149376f4bcba0ccdfe232d3e231091a1e1b72a8743b8629dd540b836138c77",
+      "gzipBytes": 6182
+    },
+    {
+      "path": "/dashboard/theme-init.js",
+      "contentType": "text/javascript; charset=utf-8",
+      "rawSha256": "012deb74b7d688db45167e5ea04f6d78d176c02a6e488a6448a9c367387f4836",
+      "rawBytes": 280,
+      "brSha256": "43a645c4f4f6cd39db8111b35f0852737bebc5ededa220a743d4ec9d6b8f39f8",
+      "brBytes": 190,
+      "gzipSha256": "87558c2ab8f2fa24c4c86266d58084386e7b21238e4cd986d1a665391f9c6c2b",
+      "gzipBytes": 219
+    }
+  ],
+  "totals": {
+    "rawBytes": 119414,
+    "brBytes": 36013,
+    "gzipBytes": 40039
+  }
+}

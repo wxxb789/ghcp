@@ -46,7 +46,7 @@ module Gate =
             Title = "LOC cap and ratchet"
             Group = "guards" }
           { Id = "naming-guard"
-            Title = "Naming rules R1-R7"
+            Title = "Naming rules R1-R8"
             Group = "guards" }
           { Id = "platform-guard"
             Title = "Platform boundaries (R9)"
@@ -96,9 +96,6 @@ module Gate =
           { Id = "secrets"
             Title = "gitleaks over the tracked tree"
             Group = "guards" }
-          { Id = "ui-contract"
-            Title = "Dashboard contract schemas match snapshots"
-            Group = "guards" }
           { Id = "self-test"
             Title = "Guard self-tests (fixtures, scanner, bench compare/report)"
             Group = "guards" }
@@ -119,9 +116,15 @@ module Gate =
             Group = "tests" }
           { Id = "deprecated-field-guard-captures"
             Title = "Deprecated fields absent from mock captures (this run's test and smoke sources)"
-            Group = "tests" } ]
+            Group = "tests" }
+          { Id = "ui"
+            Title = "UI build: Vite output, policy, Vitest, svelte-check, budgets, 13-file manifest"
+            Group = "ui" }
+          { Id = "ui-contract"
+            Title = "Dashboard contract schemas and generated TypeScript match"
+            Group = "ui" } ]
 
-    let groups : string list = [ "all"; "build"; "guards"; "tests" ]
+    let groups : string list = [ "all"; "build"; "guards"; "tests"; "ui" ]
 
     let statusString (status: CheckStatus) : string =
         match status with
@@ -220,6 +223,24 @@ module Gate =
         else
             Fail, sprintf "dotnet format exited %d" result.ExitCode, Output.failLines (Output.combined result.Stdout result.Stderr)
 
+    let private runUi (root: string) : CheckStatus * string * string list =
+        let stdout, stderr = Console.Out, Console.Error
+        use output = new StringWriter()
+        // Gate checks run serially; capture the command output without polluting --json.
+        let exitCode =
+            try
+                Console.SetOut output
+                Console.SetError output
+                Ui.run root true
+            finally
+                Console.SetOut stdout
+                Console.SetError stderr
+
+        if exitCode = 0 then
+            Pass, "artifact-free validation of the exact 4 dist files, budgets and 13-file manifest in temp", []
+        else
+            Fail, sprintf "ui --check exited %d" exitCode, Output.failLines (output.ToString())
+
     let private executeCheck (root: string) (rid: string) (reusePublished: bool) (captureRun: Lazy<string>) (batch: Lazy<Map<string, HostFinding list>>) (spec: CheckSpec) (asJson: bool) runSelfTests priorScrapeScan : CheckOutcome =
         if not asJson then
             printfn ""
@@ -266,13 +287,14 @@ module Gate =
                             (failed |> List.map (fun result -> result.Case) |> String.concat ", "),
                         allLines
                 | "secrets" -> runSecrets root
+                | "ui" -> runUi root
                 | "ui-contract" ->
-                    let result = UiContract.execute root true None
+                    let result = UiContract.execute root true None None
                     let lines =
                         [ if not (String.IsNullOrWhiteSpace result.Stdout) then yield result.Stdout
                           if not (String.IsNullOrWhiteSpace result.Stderr) then yield result.Stderr ]
                     if result.ExitCode = 0 then
-                        Pass, "10 dashboard schema files match", []
+                        Pass, "10 dashboard schema files and generated TypeScript match", []
                     else
                         Fail, sprintf "ui-contract --check exited %d" result.ExitCode, lines
                 | "test" ->
@@ -371,7 +393,7 @@ module Gate =
                     let outcome = TestEgress.run root rid (TestEgress.isDeniedMode ())
                     (if outcome.Passed then Pass else Fail), outcome.Detail, outcome.Lines
                 | "smoke" ->
-                    let cases = Smoke.run root rid reusePublished (MockCaptures.smokeDirectory captureRun.Value)
+                    let cases = Smoke.run root rid reusePublished (MockCaptures.smokeDirectory captureRun.Value) (Publish.uiEmbedded root)
                     GuardRegistry.writeJson root (Some(CaseResults.smokePath root)) (SmokeSupport.formatJson cases)
                     let failed = cases |> List.filter (fun case -> not case.Passed)
 

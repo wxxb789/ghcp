@@ -143,7 +143,7 @@ module CliRuns =
                 Console.Error.WriteLine("publish failed: " + ex.Message)
                 1
 
-    let runSmoke (root: string) (rid: string option) (reusePublished: bool) json : int =
+    let runSmoke (root: string) (rid: string option) (reusePublished: bool) json (requireUi: bool) : int =
         match validateRid rid with
         | Error message ->
             Console.Error.WriteLine("error: " + message)
@@ -151,7 +151,7 @@ module CliRuns =
         | Ok resolvedRid ->
             try
                 let captureRun = MockCaptures.createRun root
-                let cases = Smoke.run root resolvedRid reusePublished (MockCaptures.smokeDirectory captureRun)
+                let cases = Smoke.run root resolvedRid reusePublished (MockCaptures.smokeDirectory captureRun) requireUi
 
                 match json with
                 | Some path -> GuardRegistry.writeJson root path (SmokeSupport.formatJson cases)

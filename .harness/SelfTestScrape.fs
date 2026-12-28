@@ -241,7 +241,7 @@ module VisualBasic =
             let path = makeRoot root
             emptyConfigs path
 
-            write path "00_proc.fs" """namespace Ghcp.Harness
+            write path ".harness/00_proc.fs" """namespace Ghcp.Harness
 open System
 module Proc =
     let runCaptureIn (_workingDirectory: string) (_executable: string) (_arguments: string list) : int = 0
@@ -294,7 +294,32 @@ module ProcEnvGitGrep =
     let run (root: string) =
         Ghcp.Harness.Proc.runCaptureInEnv root [] "git" [ "grep"; "x" ]
 """
+            write path ".harness/Ui.fs" """namespace ScrapeProcess
+module Ui =
+    let version root = Ghcp.Harness.Proc.runCaptureIn root "pnpm" [ "--version" ]
+    let install root = Ghcp.Harness.Proc.runCaptureIn root "pnpm.exe" [ "install"; "--frozen-lockfile" ]
+    let forwarded root executable = Ghcp.Harness.Proc.runCaptureIn root executable [ "--version" ]
+"""
+            write path ".harness/UiContract.fs" """namespace ScrapeProcess
+module UiContract =
+    let run root = Ghcp.Harness.Proc.runCaptureIn root "pnpm" [ "run"; "contract:types" ]
+"""
+            write path ".harness/UiE2e.fs" """namespace ScrapeProcess
+module UiE2e =
+    let run root = Ghcp.Harness.Proc.runCaptureIn root "pnpm.exe" [ "exec"; "playwright"; "test" ]
+    let batch root = Ghcp.Harness.Proc.runCaptureIn root "pnpm.cmd" [ "--version" ]
+"""
+            write path ".harness/other/Ui.fs" """namespace ScrapeProcess
+module ProcPnpmOutside =
+    let run root = Ghcp.Harness.Proc.runCaptureIn root "pnpm" [ "--version" ]
+    let runWindows root = Ghcp.Harness.Proc.runCaptureIn root "pnpm.exe" [ "--version" ]
+"""
             scan path)
+
+        let processLines path =
+            findings.Value
+            |> List.choose (fun finding ->
+                if finding.Rule = "SCRAPE.process" && finding.Path = path then Some finding.Line else None)
 
         let flagged =
             [ "scrape.process-grep", "proc_grep.fs"
@@ -318,7 +343,18 @@ module ProcEnvGitGrep =
               [ "SCRAPE.process" ],
               lazy (
                   cleanCheck findings.Value && not (anyRuleFile findings.Value "proc_env_git.fs" "SCRAPE.process"),
-                  "environment forwarder with approved git arguments stays clean") ]
+                  "environment forwarder with approved git arguments stays clean")
+
+          for name, expected in
+              [ "scrape.process-pnpm-ui-harness", [ ".harness/Ui.fs", []; ".harness/UiContract.fs", []; ".harness/UiE2e.fs", [ 4 ] ]
+                "scrape.process-pnpm-outside-ui", [ (".harness/other/Ui.fs", [ 3; 4 ]) ]
+                "scrape.process-pnpm-nonconstant", [ (".harness/Ui.fs", [ 5 ]) ] ] do
+              yield name, [ "SCRAPE.process" ], lazy (
+                  let observed =
+                      expected |> List.map (fun (path, _) ->
+                          let lines = processLines path
+                          path, if name = "scrape.process-pnpm-ui-harness" && path = ".harness/Ui.fs" then List.filter ((<>) 5) lines else lines)
+                  cleanCheck findings.Value && observed = expected, sprintf "process findings by path and line: %A" observed) ]
 
     let private hashCases (root: string) : (string * string list * Lazy<bool * string>) list =
         [ for caseName, directive in

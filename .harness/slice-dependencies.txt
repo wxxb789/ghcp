@@ -98,6 +98,7 @@ Health -> RequestActivity
 TokenStatus -> RequestActivity
 UsageStatus -> RequestActivity
 MessagesCountTokens -> RequestActivity
+DashboardShell -> DashboardAccessGuard
 DashboardOverview -> RequestActivity
 DashboardOverview -> AccountRegistry
 DashboardOverview -> UsageStatus

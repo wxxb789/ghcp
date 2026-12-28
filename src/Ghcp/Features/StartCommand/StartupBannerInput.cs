@@ -6,5 +6,6 @@ public sealed record StartupBannerInput(
     string Version,
     string Account,
     string Endpoint,
+    string DashboardUrl,
     string LocalProxy,
     ModelFallbackValues Fallbacks);

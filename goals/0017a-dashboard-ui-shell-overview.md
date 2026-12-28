@@ -471,7 +471,7 @@ resources; `DashboardShellRouteTests` injects an in-memory `DashboardAssetIndex`
   (both only under `--require-ui`; all CI tier-1, egress-deny via gate-tests, and tier-2 smokes run with UI embedded
   and required).
 
-## Base-red and Done-when commands
+## Base-red proof
 
 Base-red (implementation base commit):
 - `dotnet fsi build.fsx -- ui-contract --check` -> extended TS step fails (missing `ui/src/lib/contract.generated.ts`).
@@ -482,6 +482,8 @@ Base-red (implementation base commit):
 - `dotnet fsi build.fsx -- smoke --require-ui` -> exit 2 `unknown option: --require-ui` on base (parser added by
   0017a; `/dashboard` is not mapped yet, so after adding the flag the serving check fails too).
 - Record commands/exit codes in `base-red.json`.
+
+## Mechanical Done-when
 
 Done when (implementation PR, after last edit):
 1. `dotnet fsi build.fsx -- gate --group build` and `-- gate --group guards` pass (ui-contract now in `ui` group;

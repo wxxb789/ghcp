@@ -16,7 +16,7 @@ module Cli =
         | TestCommand of filter: string option * aot: bool
         | TestEgressCommand of expectDenied: bool
         | PublishCommand of rid: string option
-        | SmokeCommand of rid: string option * reusePublished: bool * json: string option option
+        | SmokeCommand of rid: string option * reusePublished: bool * json: string option option * requireUi: bool
         | MockCommand of arguments: string list
         | GateCommand of group: string option * checks: string list * skip: string list * json: string option option * reusePublished: bool * skipRestorePreflight: bool
         | ListCommand of asJson: bool
@@ -28,7 +28,8 @@ module Cli =
         | HarnessCompileCommand
         | SecretsCommand
         | SelfTestCommand of filter: string option * filterPrefix: string option * json: string option option
-        | UiContractCommand of check: bool * directory: string option
+        | UiCommand of check: bool
+        | UiContractCommand of check: bool * directory: string option * typeScript: string option
         | ListExpectedSelfTestsCommand
         | WriteIrUnionsCommand
         | OracleRegenCommand
@@ -152,12 +153,20 @@ module Cli =
             | [] -> Ok(SelfTestCommand(filter, filterPrefix, json))
         options None None None arguments
 
+    let private parseUi arguments =
+        parseOptions [ ([ "--check" ], false) ] arguments
+        |> Result.map (fun values -> UiCommand(flag "--check" values))
+
     let private parseUiContract arguments =
-        parseOptions [ [ "--check" ], false; [ "--dir" ], true ] arguments
+        parseOptions [ [ "--check" ], false; [ "--dir" ], true; [ "--ts" ], true ] arguments
         |> Result.bind (fun values ->
-            match find "--dir" values with
-            | Some value when String.IsNullOrWhiteSpace value -> Error "--dir must be nonblank"
-            | _ -> Ok(UiContractCommand(flag "--check" values, find "--dir" values)))
+            let directory, typeScript = find "--dir" values, find "--ts" values
+            match directory, typeScript with
+            | Some value, _ when String.IsNullOrWhiteSpace value -> Error "--dir must be nonblank"
+            | _, Some value when String.IsNullOrWhiteSpace value -> Error "--ts must be nonblank"
+            | Some ("--check" | "--dir" | "--ts"), _ -> Error "missing value for --dir"
+            | _, Some ("--check" | "--dir" | "--ts") -> Error "missing value for --ts"
+            | _ -> Ok(UiContractCommand(flag "--check" values, directory, typeScript)))
 
     let private parseBuild (arguments: string list) : Result<Command, string> =
         match parseOptions [ ([ "--configuration"; "-c" ], true) ] arguments with
@@ -180,17 +189,18 @@ module Cli =
         | Ok values -> Ok(TestEgressCommand(flag "--expect-denied" values))
 
     let private parseSmoke (arguments: string list) : Result<Command, string> =
-        let rec options rid json reuse = function
-            | "--rid" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options (Some value) json reuse tail
+        let rec options rid json reuse requireUi = function
+            | "--rid" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options (Some value) json reuse requireUi tail
             | ["--rid"] -> Error "missing value for --rid"
-            | "--no-publish" :: tail -> options rid json true tail
+            | "--no-publish" :: tail -> options rid json true requireUi tail
+            | "--require-ui" :: tail -> options rid json reuse true tail
             | "--json" :: _ when Option.isSome json -> Error "--json may only appear once"
-            | "--json" :: ("--rid" | "--no-publish") :: _ as args -> options rid (Some None) reuse args.Tail
-            | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options rid (Some(Some value)) reuse tail
-            | ["--json"] -> options rid (Some None) reuse []
+            | "--json" :: ("--rid" | "--no-publish" | "--require-ui") :: _ as args -> options rid (Some None) reuse requireUi args.Tail
+            | "--json" :: value :: tail when not (String.IsNullOrWhiteSpace value) -> options rid (Some(Some value)) reuse requireUi tail
+            | ["--json"] -> options rid (Some None) reuse requireUi []
             | unknown :: _ -> Error("unknown option: " + unknown)
-            | [] -> Ok(SmokeCommand(rid, reuse, json))
-        options None None false arguments
+            | [] -> Ok(SmokeCommand(rid, reuse, json, requireUi))
+        options None None false false arguments
 
     let private parseTrxCounts arguments =
         parseOptions
@@ -332,7 +342,7 @@ module Cli =
         | TestCommand(testFilter, aot) -> CliRuns.runTests root testFilter aot
         | TestEgressCommand expectDenied -> CliRuns.runTestEgress root expectDenied
         | PublishCommand rid -> CliRuns.runPublish root rid
-        | SmokeCommand(rid, reusePublished, json) -> CliRuns.runSmoke root rid reusePublished json
+        | SmokeCommand(rid, reusePublished, json, requireUi) -> CliRuns.runSmoke root rid reusePublished json requireUi
         | MockCommand arguments -> runMock root arguments
         | GuardCommand(name, json) ->
             let findings, summary = GuardRegistry.evaluate root name
@@ -434,7 +444,8 @@ module Cli =
                 )
 
                 if failed = 0 then 0 else 1
-        | UiContractCommand(check, directory) -> UiContract.run root check directory
+        | UiCommand check -> Ui.run root check
+        | UiContractCommand(check, directory, typeScript) -> UiContract.run root check directory typeScript
         | ListExpectedSelfTestsCommand ->
             CaseResults.listExpectedSelfTests root
             0
@@ -552,6 +563,7 @@ module Cli =
                 | "secrets" -> if rest.IsEmpty then Ok SecretsCommand else Error("unknown option: " + rest.Head)
                 | "self-test" when rest = [ "--list-expected" ] -> Ok ListExpectedSelfTestsCommand
                 | "self-test" -> parseSelfTest rest
+                | "ui" -> parseUi rest
                 | "ui-contract" -> parseUiContract rest
                 | "source-literal-guard" when rest = [ "--write-unions" ] -> Ok WriteIrUnionsCommand
                 | "oracle-regen" when rest = [ "--check" ] -> Ok OracleRegenCommand
