@@ -21,7 +21,9 @@ Goal: `goals/0016c-dashboard-refresh-contract.md`.
 
 ## Base-red proofs
 
-On base `880d6d8e` (`origin/main`, the 0016b merge commit), every new class filter ran with
+On base `880d6d8e` (`origin/main` at implementation start, after the 0019b merge with 0016a/0016b
+already merged; the branch was later rebased onto `54fa10a3` after the 0014a merge and neither base
+contains 0016c code), every new class filter ran with
 `--no-build --no-restore` and exited 8 with a zero-test TRX (`Counters/@total = 0`) under
 `artifacts/0016c/base/`: `base-DashboardMetadataRefreshTests.trx`,
 `base-DashboardContractExportTests.trx`, `base-DashboardContractThresholdsTests.trx`,
