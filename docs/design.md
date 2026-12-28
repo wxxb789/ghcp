@@ -203,7 +203,8 @@ accepted; `Provisional` goals are refined against earlier results before activat
 | [0019b](../goals/0019b-m365-target.md) | M365 gateway route target core: gates, traffic, catalog, config (split at F seam) | Done (2026-12-27 item 78: split at F seam; 12 h waiver approved for core ~16.5 h band 15-18 h under owner standing rule <=24 h, review confirmed no clean smaller split) | 0013a, 0013b, 0019, 0019a |
 | [0019c](../goals/0019c-m365-dashboard-persistence.md) | M365 dashboard API, config persistence and account operations (F scope moved from 0019b) | Ready (waits on 0019b and 0016c; ~8.0 h, no waiver) | 0019b, 0016c |
 | [0020](../goals/0020-m365-dashboard-panel.md) | M365 dashboard panel | Provisional | 0018, 0019a, 0019b, 0019c |
-| [0021](../goals/0021-cli-ops-distribution.md) | CLI completeness and release distribution | Provisional | 0013a, 0013b, 0019a, 0019b |
+| [0021a](../goals/0021a-cli-ops-diagnostics.md) | CLI diagnostics: `debug`, `selfcheck` and failed-payload dumps (split from 0021) | Ready (2026-12-28, split; ~11.0 h, band 10-12 h, no waiver) | 0013a, 0013b, 0019, 0019a, 0019b |
+| [0021b](../goals/0021b-claude-code-release.md) | Claude Code launch line and release distribution (split from 0021) | Ready (2026-12-28, split; ~10.0 h, band 9-11 h, no waiver) | 0013a, 0013b, 0019, 0019a, 0019b |
 | [0022](../goals/0022-benchmark-baseline-matrix.md) | Benchmark: ghc-proxy baseline, equivalence check, full matrix | Provisional | 0011a, 0011b, 0011c, 0012, 0016a |
 | [0023](../goals/0023-performance-tuning.md) | Performance tuning toward 100x | Provisional | 0022 |
-| [0024](../goals/0024-benchmark-report.md) | Final benchmark report vs ghc-proxy (owner gate) | Provisional | 0023 and 0001-0021 (incl. 0019a, 0019b, 0019c) |
+| [0024](../goals/0024-benchmark-report.md) | Final benchmark report vs ghc-proxy (owner gate) | Provisional | 0023 and 0001-0021 (incl. 0019a, 0019b, 0019c, 0021a, 0021b) |

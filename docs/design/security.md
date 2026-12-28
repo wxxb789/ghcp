@@ -174,10 +174,16 @@ and replaces the file.
   passed and never to the structured request log. It is documented as unsafe for shared terminals.
 - Upstream error bodies are sanitized (length cap, token patterns masked) before reaching the
   dashboard.
-- `--dump-failed-payloads` / `DUMP_FAILED_PAYLOADS` (parity) writes only the request payload, status
-  and error message of a `/responses` upstream **400**. Files go to `<app dir>/dumps/<status>-<ts>.json`
-  with mode `0600` and never contain headers. The directory is pruned to the newest 20 files
-  (`MAX_DUMPS = 20`).
+- `--dump-failed-payloads` / `DUMP_FAILED_PAYLOADS` (parity; 0021a) writes only the client request
+  payload plus `{timestamp, error:{status, message}}` for a native-wire `/responses` upstream
+  **400**. Files go to owner-only `<app dir>/dumps/400-<ts>.json` (directory `0700`, file `0600`
+  on Unix; owner-only ACL on Windows) through `IOwnerOnlyFileStore`, never contain headers, and
+  the directory is pruned to the newest 20 matching files (`MAX_DUMPS = 20`). Dump failures never
+  alter the client response and warn without payload content.
+- `debug` and `selfcheck` (0021a) never print tokens, ciphertext or payloads: `debug` reports only
+  `tokenExists` and a bounded sanitized `credentialError`; `selfcheck`'s M365 probe verifies an
+  installed msalruntime with pinned length/SHA-256 + Authenticode read-only (no load, no download,
+  no token), and the dashboard integrity probe reports resource paths only.
 
 ## Network exposure
 
