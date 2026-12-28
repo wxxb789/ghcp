@@ -1,0 +1,3 @@
+wrote tests/Ghcp.CodecTests/Fixtures/ImagesGenerations/validation.json
+wrote tests/Ghcp.CodecTests/Fixtures/ImagesEdits/validation.json
+wrote tests/Ghcp.CodecTests/Fixtures/ImagesEdits/manifest.json

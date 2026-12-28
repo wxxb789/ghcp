@@ -278,7 +278,7 @@ public sealed partial class GenerativePipelineRunner
             OverloadFallbackModelDisclosure? disclosure = fallback is null ? null : new(fallback.Target);
             if (request.Stream)
             {
-                CopyDiagnosticHeaders(exchange.Response, response);
+                UpstreamFailureException.CopyDiagnosticHeaders(exchange.Response, response);
                 terminal = await WriteGenerationStreamAsync(
                     clientProtocol,
                     plan.Output,
@@ -386,35 +386,6 @@ public sealed partial class GenerativePipelineRunner
         UpstreamWire.CopilotResponses => "responses",
         _ => throw new NotSupportedException($"upstream wire {wire} is not implemented"),
     };
-
-    // ghcp retains upstream diagnostics on both successful and failed exchanges (delta diagnostic-headers).
-    private static void CopyDiagnosticHeaders(HttpResponseMessage upstream, HttpResponse response)
-    {
-        foreach (var header in upstream.Headers.NonValidated)
-        {
-            if (IsDiagnosticHeader(header.Key))
-            {
-                response.Headers[header.Key] = header.Value.Count == 1
-                    ? new StringValues(header.Value.ToString())
-                    : new StringValues(header.Value.ToArray());
-            }
-        }
-
-        foreach (var header in upstream.Content.Headers.NonValidated)
-        {
-            if (IsDiagnosticHeader(header.Key))
-            {
-                response.Headers[header.Key] = header.Value.Count == 1
-                    ? new StringValues(header.Value.ToString())
-                    : new StringValues(header.Value.ToArray());
-            }
-        }
-    }
-
-    private static bool IsDiagnosticHeader(string name) =>
-        name.Equals("retry-after", StringComparison.OrdinalIgnoreCase)
-        || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
-        || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase);
 
     private enum GenerationOutput : byte
     {

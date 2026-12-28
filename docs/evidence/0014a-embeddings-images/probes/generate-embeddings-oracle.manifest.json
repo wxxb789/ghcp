@@ -1,0 +1,20 @@
+{
+  "ghcProxyCommit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+  "ghcProxyClean": true,
+  "bunVersion": "1.5.0",
+  "command": "bun docs/evidence/0014a-embeddings-images/probes/generate-embeddings-oracle.ts",
+  "inputs": [
+    "goals/0014a-embeddings-images.md",
+    "docs/evidence/0014a-embeddings-images.md"
+  ],
+  "files": [
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Embeddings/validation.json",
+      "sha256": "023caec9c11b7c689e92a6e909e8b4c28ef40a86327bebfb0e8324cdad54435f"
+    },
+    {
+      "path": "tests/Ghcp.CodecTests/Fixtures/Embeddings/manifest.json",
+      "sha256": "714a0b19c007dd749479b588ca4c14a0e25cf6aa7db6c5c4fa41128d7724ae37"
+    }
+  ]
+}

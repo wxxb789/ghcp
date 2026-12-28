@@ -92,6 +92,7 @@
     <Compile Include="SmokeObservability.fs" />
     <Compile Include="SmokeDashboardAccounts.fs" />
     <Compile Include="SmokeM365.fs" />
+    <Compile Include="SmokeEmbeddingsImages.fs" />
     <Compile Include="SmokeResponsesEmulator.fs" />
     <Compile Include="Smoke.fs" />
     <Compile Include="AotTests.fs" />

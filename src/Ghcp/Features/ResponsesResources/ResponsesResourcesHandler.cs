@@ -249,7 +249,7 @@ public sealed class ResponsesResourcesHandler
 
             // The deadline may have expired while the body was projected; a 200 must not follow it.
             exchange.Token.ThrowIfCancellationRequested();
-            CopyDiagnosticHeaders(exchange.Response, response);
+            UpstreamFailureException.CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
             response.ContentType = "application/json";
             await response.Body.WriteAsync(payload, context.RequestAborted);
@@ -410,34 +410,6 @@ public sealed class ResponsesResourcesHandler
             }
         }
     }
-
-    private static void CopyDiagnosticHeaders(HttpResponseMessage upstreamResponse, HttpResponse response)
-    {
-        foreach (var header in upstreamResponse.Headers.NonValidated)
-        {
-            if (IsDiagnosticHeader(header.Key))
-            {
-                response.Headers[header.Key] = header.Value.Count == 1
-                    ? new StringValues(header.Value.ToString())
-                    : new StringValues(header.Value.ToArray());
-            }
-        }
-
-        foreach (var header in upstreamResponse.Content.Headers.NonValidated)
-        {
-            if (IsDiagnosticHeader(header.Key))
-            {
-                response.Headers[header.Key] = header.Value.Count == 1
-                    ? new StringValues(header.Value.ToString())
-                    : new StringValues(header.Value.ToArray());
-            }
-        }
-    }
-
-    private static bool IsDiagnosticHeader(string name) =>
-        name.Equals("retry-after", StringComparison.OrdinalIgnoreCase)
-        || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
-        || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase);
 
     private sealed record ActiveRuntime(
         UpstreamDispatcher Dispatcher,

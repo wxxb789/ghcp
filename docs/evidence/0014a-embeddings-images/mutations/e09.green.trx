@@ -1,0 +1,251 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="dac3a8a2-8876-4d7a-be05-dd1ebe484df4" name="lhan@CPC-lhan-AWGGLB 2026-12-27 18:23:24.7041177" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-27T18:23:22.3390797Z" queuing="2026-12-27T18:23:22.3390797Z" start="2026-12-27T18:23:22.3390797Z" finish="2026-12-27T18:23:24.7048484Z" />
+  <TestSettings name="default" id="e393266b-7c64-4b66-96c4-10a0352c6952">
+    <Deployment runDeploymentRoot="lhan_CPC-lhan-AWGGLB_2026-12-27_18_23_24.7041177" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="971ec4b6-5390-4ce2-b454-6d25196bf806" testId="2edf91c3-3506-502e-ac15-eeebe7a8db15" testName="GenerationContentTypeMissingExactError" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9421598" startTime="2026-12-27T18:23:23.2443677+00:00" endTime="2026-12-27T18:23:24.1865275+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="971ec4b6-5390-4ce2-b454-6d25196bf806">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9ea71248-3dd6-4323-8760-90ea23b88568" testId="76bdc3f6-9e7e-f7d2-fc4c-b542cc901b98" testName="EditJsonResolvesAndRewritesModel" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0134710" startTime="2026-12-27T18:23:23.1731214+00:00" endTime="2026-12-27T18:23:24.1865924+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9ea71248-3dd6-4323-8760-90ea23b88568">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="9e948404-d846-4dad-8c26-ea65bce405e5" testId="e3954523-b136-7d61-8dda-d16cc4d899d3" testName="SuccessCopiesDiagnosticHeaders" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0136212" startTime="2026-12-27T18:23:23.1730318+00:00" endTime="2026-12-27T18:23:24.1866530+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9e948404-d846-4dad-8c26-ea65bce405e5">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="28b3c4a7-59ee-4fab-88a5-6bfdc7e8e170" testId="0b16d043-6b11-0a45-8616-64a23ce21fbd" testName="GenerationMalformedJsonExactError" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0136278" startTime="2026-12-27T18:23:23.1729904+00:00" endTime="2026-12-27T18:23:24.1866182+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="28b3c4a7-59ee-4fab-88a5-6bfdc7e8e170">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e1ef1fbb-1476-4c76-8bed-f2f5e8ce5596" testId="db7782b1-4e05-29b0-5a6c-847b741d9e0a" testName="InvalidUpstreamJsonBecomesFiveHundred" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0133847" startTime="2026-12-27T18:23:23.1733203+00:00" endTime="2026-12-27T18:23:24.1867050+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e1ef1fbb-1476-4c76-8bed-f2f5e8ce5596">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="92f483f6-0b38-4387-9651-4f3d1d77c1b7" testId="332e02e4-3f56-0f01-22a1-e200de3eeb0f" testName="GenerationContentTypeErrorsMatchReference" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0134826" startTime="2026-12-27T18:23:23.1732311+00:00" endTime="2026-12-27T18:23:24.1867137+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="92f483f6-0b38-4387-9651-4f3d1d77c1b7">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="41457151-d26d-4fe5-b03f-ea03dffe7958" testId="8bc2d70e-2baa-e5a3-1e8d-cb966acdeaf8" testName="BodyCapsBoundJsonAndMultipart" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0131573" startTime="2026-12-27T18:23:23.1734048+00:00" endTime="2026-12-27T18:23:24.1865621+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="41457151-d26d-4fe5-b03f-ea03dffe7958">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4651a2b3-0c86-4e90-a26c-30fa9d4120b4" testId="de4a6b4d-098c-1793-949a-79263b90fddd" testName="GenerationResolvesAndRewritesModel" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0134267" startTime="2026-12-27T18:23:23.1731970+00:00" endTime="2026-12-27T18:23:24.1866237+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4651a2b3-0c86-4e90-a26c-30fa9d4120b4">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="30931484-50c6-47c2-a763-e4c33a714527" testId="b87d939f-b665-8a67-402a-3a98f228baf8" testName="GenerationStreamClientAbortReleasesUpstream" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0134626" startTime="2026-12-27T18:23:23.1731528+00:00" endTime="2026-12-27T18:23:24.1866154+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="30931484-50c6-47c2-a763-e4c33a714527">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="91f6eb60-08bb-4f77-bd77-4fdf79a50f3d" testId="3b050b22-03ce-90de-da1f-ec305d76d92b" testName="UpstreamErrorCopiesDiagnosticsAndStatus" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0132151" startTime="2026-12-27T18:23:23.1733617+00:00" endTime="2026-12-27T18:23:24.1865768+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="91f6eb60-08bb-4f77-bd77-4fdf79a50f3d">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="682b72dc-30b1-4860-b2cd-7104b5e461be" testId="1aa27e0f-d380-bcdb-4b3b-c1f97b3069e7" testName="GenerationJsonUnknownFieldsPreserved" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0135413" startTime="2026-12-27T18:23:23.1732613+00:00" endTime="2026-12-27T18:23:24.1868026+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="682b72dc-30b1-4860-b2cd-7104b5e461be">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0bcc57e5-f647-4145-a8f4-4a6bcca4f21a" testId="22f71740-f07d-33ec-9377-0bb552af7f6a" testName="GenerationMinimalJsonForwardsFieldsPreserved" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0132890" startTime="2026-12-27T18:23:23.1734367+00:00" endTime="2026-12-27T18:23:24.1867257+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0bcc57e5-f647-4145-a8f4-4a6bcca4f21a">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8be94182-763f-4626-b07b-c8b9e1ba4662" testId="bef9ba9b-7b52-ca83-0452-46525e3672b6" testName="EditJsonOmittedModelSkipsCatalogAndGate" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0132668" startTime="2026-12-27T18:23:23.1735099+00:00" endTime="2026-12-27T18:23:24.1867767+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8be94182-763f-4626-b07b-c8b9e1ba4662">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="74142dfc-5ab9-409c-a0ac-b29a6dbb369a" testId="d080f2b0-39f6-1cae-831d-23fdd0e8daac" testName="EditJsonMissingAdvertisedEndpointRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0133641" startTime="2026-12-27T18:23:23.1734251+00:00" endTime="2026-12-27T18:23:24.1867892+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="74142dfc-5ab9-409c-a0ac-b29a6dbb369a">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="292b97c3-f8fd-4ca5-8f89-56060d80cb8d" testId="c5ef3d5f-cdc5-9486-58c8-4fe9608d0a3d" testName="GenerationStreamTimeoutEmitsTimeoutError" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0142282" startTime="2026-12-27T18:23:23.1730066+00:00" endTime="2026-12-27T18:23:24.1872348+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="292b97c3-f8fd-4ca5-8f89-56060d80cb8d">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="70631384-e311-4861-917a-eb294fda7a31" testId="e07dcb59-f618-ff18-8625-45336fa7205f" testName="GenerationEndpointNotAdvertisedRejected" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0132441" startTime="2026-12-27T18:23:23.1732848+00:00" endTime="2026-12-27T18:23:24.1865289+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="70631384-e311-4861-917a-eb294fda7a31">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a559b3b7-f5ac-4fdb-a828-cba80107481f" testId="83145a0d-885b-1b49-a32b-6d62162a902e" testName="GenerationStreamForwardsFramesAndHoldsLease" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9423638" startTime="2026-12-27T18:23:23.2463981+00:00" endTime="2026-12-27T18:23:24.1887619+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a559b3b7-f5ac-4fdb-a828-cba80107481f">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2c2e4f3f-1b16-4dbc-b1fb-a2adfa483fa2" testId="02c69c7b-7ff8-08fa-abfa-46c368b1f16f" testName="GenerationStreamFailureEmitsServerError" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0130655" startTime="2026-12-27T18:23:23.1734598+00:00" endTime="2026-12-27T18:23:24.1865253+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2c2e4f3f-1b16-4dbc-b1fb-a2adfa483fa2">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b949519f-b4c5-47b0-96c6-5174f904e71a" testId="fb93daac-0fe2-f4e2-77c4-ee86a982d94a" testName="EditJsonNullModelSkipsCatalogAndGate" computerName="CPC-lhan-AWGGLB" duration="00:00:00.9412389" startTime="2026-12-27T18:23:23.2452981+00:00" endTime="2026-12-27T18:23:24.1865370+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b949519f-b4c5-47b0-96c6-5174f904e71a">
+      <Output>
+        <StdOut>Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="56847ba0-2f80-46fc-9b90-4ac0848a08e4" testId="411bb01e-a4ae-d124-ecb5-10def41f3660" testName="CapacityRetryReplaysButFiveHundredDoesNot" computerName="CPC-lhan-AWGGLB" duration="00:00:01.0295330" startTime="2026-12-27T18:23:23.1731717+00:00" endTime="2026-12-27T18:23:24.2027047+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="56847ba0-2f80-46fc-9b90-4ac0848a08e4">
+      <Output>
+        <StdOut>warn: Ghcp.Features.UpstreamDispatch.UpstreamDispatcher[1845716414]
+      Upstream overloaded (529); retrying POST /v1/images/generations in 0ms (attempt 1/1)
+Shutting down gracefully...
+</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GenerationContentTypeMissingExactError" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="2edf91c3-3506-502e-ac15-eeebe7a8db15">
+      <Execution id="971ec4b6-5390-4ce2-b454-6d25196bf806" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationContentTypeMissingExactError" />
+    </UnitTest>
+    <UnitTest name="EditJsonResolvesAndRewritesModel" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="76bdc3f6-9e7e-f7d2-fc4c-b542cc901b98">
+      <Execution id="9ea71248-3dd6-4323-8760-90ea23b88568" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="EditJsonResolvesAndRewritesModel" />
+    </UnitTest>
+    <UnitTest name="SuccessCopiesDiagnosticHeaders" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e3954523-b136-7d61-8dda-d16cc4d899d3">
+      <Execution id="9e948404-d846-4dad-8c26-ea65bce405e5" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="SuccessCopiesDiagnosticHeaders" />
+    </UnitTest>
+    <UnitTest name="GenerationMalformedJsonExactError" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="0b16d043-6b11-0a45-8616-64a23ce21fbd">
+      <Execution id="28b3c4a7-59ee-4fab-88a5-6bfdc7e8e170" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationMalformedJsonExactError" />
+    </UnitTest>
+    <UnitTest name="InvalidUpstreamJsonBecomesFiveHundred" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="db7782b1-4e05-29b0-5a6c-847b741d9e0a">
+      <Execution id="e1ef1fbb-1476-4c76-8bed-f2f5e8ce5596" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="InvalidUpstreamJsonBecomesFiveHundred" />
+    </UnitTest>
+    <UnitTest name="GenerationContentTypeErrorsMatchReference" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="332e02e4-3f56-0f01-22a1-e200de3eeb0f">
+      <Execution id="92f483f6-0b38-4387-9651-4f3d1d77c1b7" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationContentTypeErrorsMatchReference" />
+    </UnitTest>
+    <UnitTest name="BodyCapsBoundJsonAndMultipart" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="8bc2d70e-2baa-e5a3-1e8d-cb966acdeaf8">
+      <Execution id="41457151-d26d-4fe5-b03f-ea03dffe7958" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="BodyCapsBoundJsonAndMultipart" />
+    </UnitTest>
+    <UnitTest name="GenerationResolvesAndRewritesModel" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="de4a6b4d-098c-1793-949a-79263b90fddd">
+      <Execution id="4651a2b3-0c86-4e90-a26c-30fa9d4120b4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationResolvesAndRewritesModel" />
+    </UnitTest>
+    <UnitTest name="GenerationStreamClientAbortReleasesUpstream" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="b87d939f-b665-8a67-402a-3a98f228baf8">
+      <Execution id="30931484-50c6-47c2-a763-e4c33a714527" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationStreamClientAbortReleasesUpstream" />
+    </UnitTest>
+    <UnitTest name="UpstreamErrorCopiesDiagnosticsAndStatus" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="3b050b22-03ce-90de-da1f-ec305d76d92b">
+      <Execution id="91f6eb60-08bb-4f77-bd77-4fdf79a50f3d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="UpstreamErrorCopiesDiagnosticsAndStatus" />
+    </UnitTest>
+    <UnitTest name="GenerationJsonUnknownFieldsPreserved" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="1aa27e0f-d380-bcdb-4b3b-c1f97b3069e7">
+      <Execution id="682b72dc-30b1-4860-b2cd-7104b5e461be" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationJsonUnknownFieldsPreserved" />
+    </UnitTest>
+    <UnitTest name="GenerationMinimalJsonForwardsFieldsPreserved" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="22f71740-f07d-33ec-9377-0bb552af7f6a">
+      <Execution id="0bcc57e5-f647-4145-a8f4-4a6bcca4f21a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationMinimalJsonForwardsFieldsPreserved" />
+    </UnitTest>
+    <UnitTest name="EditJsonOmittedModelSkipsCatalogAndGate" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="bef9ba9b-7b52-ca83-0452-46525e3672b6">
+      <Execution id="8be94182-763f-4626-b07b-c8b9e1ba4662" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="EditJsonOmittedModelSkipsCatalogAndGate" />
+    </UnitTest>
+    <UnitTest name="EditJsonMissingAdvertisedEndpointRejected" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="d080f2b0-39f6-1cae-831d-23fdd0e8daac">
+      <Execution id="74142dfc-5ab9-409c-a0ac-b29a6dbb369a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="EditJsonMissingAdvertisedEndpointRejected" />
+    </UnitTest>
+    <UnitTest name="GenerationStreamTimeoutEmitsTimeoutError" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="c5ef3d5f-cdc5-9486-58c8-4fe9608d0a3d">
+      <Execution id="292b97c3-f8fd-4ca5-8f89-56060d80cb8d" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationStreamTimeoutEmitsTimeoutError" />
+    </UnitTest>
+    <UnitTest name="GenerationEndpointNotAdvertisedRejected" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="e07dcb59-f618-ff18-8625-45336fa7205f">
+      <Execution id="70631384-e311-4861-917a-eb294fda7a31" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationEndpointNotAdvertisedRejected" />
+    </UnitTest>
+    <UnitTest name="GenerationStreamForwardsFramesAndHoldsLease" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="83145a0d-885b-1b49-a32b-6d62162a902e">
+      <Execution id="a559b3b7-f5ac-4fdb-a828-cba80107481f" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationStreamForwardsFramesAndHoldsLease" />
+    </UnitTest>
+    <UnitTest name="GenerationStreamFailureEmitsServerError" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="02c69c7b-7ff8-08fa-abfa-46c368b1f16f">
+      <Execution id="2c2e4f3f-1b16-4dbc-b1fb-a2adfa483fa2" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="GenerationStreamFailureEmitsServerError" />
+    </UnitTest>
+    <UnitTest name="EditJsonNullModelSkipsCatalogAndGate" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="fb93daac-0fe2-f4e2-77c4-ee86a982d94a">
+      <Execution id="b949519f-b4c5-47b0-96c6-5174f904e71a" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="EditJsonNullModelSkipsCatalogAndGate" />
+    </UnitTest>
+    <UnitTest name="CapacityRetryReplaysButFiveHundredDoesNot" storage="q:\repos\ghcp-wt\g0014a\tests\ghcp.hosttests\bin\release\net11.0\ghcp.hosttests.dll" id="411bb01e-a4ae-d124-ecb5-10def41f3660">
+      <Execution id="56847ba0-2f80-46fc-9b90-4ac0848a08e4" />
+      <TestMethod codeBase="Q:\repos\ghcp-wt\g0014a\tests\Ghcp.HostTests\bin\Release\net11.0\Ghcp.HostTests.dll" adapterTypeName="executor://TUnitExtension/1.94.1.0" className="Ghcp.HostTests.ImagesRouteTests" name="CapacityRetryReplaysButFiveHundredDoesNot" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="2edf91c3-3506-502e-ac15-eeebe7a8db15" executionId="971ec4b6-5390-4ce2-b454-6d25196bf806" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="76bdc3f6-9e7e-f7d2-fc4c-b542cc901b98" executionId="9ea71248-3dd6-4323-8760-90ea23b88568" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e3954523-b136-7d61-8dda-d16cc4d899d3" executionId="9e948404-d846-4dad-8c26-ea65bce405e5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0b16d043-6b11-0a45-8616-64a23ce21fbd" executionId="28b3c4a7-59ee-4fab-88a5-6bfdc7e8e170" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="db7782b1-4e05-29b0-5a6c-847b741d9e0a" executionId="e1ef1fbb-1476-4c76-8bed-f2f5e8ce5596" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="332e02e4-3f56-0f01-22a1-e200de3eeb0f" executionId="92f483f6-0b38-4387-9651-4f3d1d77c1b7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8bc2d70e-2baa-e5a3-1e8d-cb966acdeaf8" executionId="41457151-d26d-4fe5-b03f-ea03dffe7958" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="de4a6b4d-098c-1793-949a-79263b90fddd" executionId="4651a2b3-0c86-4e90-a26c-30fa9d4120b4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b87d939f-b665-8a67-402a-3a98f228baf8" executionId="30931484-50c6-47c2-a763-e4c33a714527" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3b050b22-03ce-90de-da1f-ec305d76d92b" executionId="91f6eb60-08bb-4f77-bd77-4fdf79a50f3d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1aa27e0f-d380-bcdb-4b3b-c1f97b3069e7" executionId="682b72dc-30b1-4860-b2cd-7104b5e461be" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="22f71740-f07d-33ec-9377-0bb552af7f6a" executionId="0bcc57e5-f647-4145-a8f4-4a6bcca4f21a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="bef9ba9b-7b52-ca83-0452-46525e3672b6" executionId="8be94182-763f-4626-b07b-c8b9e1ba4662" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d080f2b0-39f6-1cae-831d-23fdd0e8daac" executionId="74142dfc-5ab9-409c-a0ac-b29a6dbb369a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c5ef3d5f-cdc5-9486-58c8-4fe9608d0a3d" executionId="292b97c3-f8fd-4ca5-8f89-56060d80cb8d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e07dcb59-f618-ff18-8625-45336fa7205f" executionId="70631384-e311-4861-917a-eb294fda7a31" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="83145a0d-885b-1b49-a32b-6d62162a902e" executionId="a559b3b7-f5ac-4fdb-a828-cba80107481f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="02c69c7b-7ff8-08fa-abfa-46c368b1f16f" executionId="2c2e4f3f-1b16-4dbc-b1fb-a2adfa483fa2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fb93daac-0fe2-f4e2-77c4-ee86a982d94a" executionId="b949519f-b4c5-47b0-96c6-5174f904e71a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="411bb01e-a4ae-d124-ecb5-10def41f3660" executionId="56847ba0-2f80-46fc-9b90-4ac0848a08e4" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="20" executed="20" passed="20" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="CPC-lhan-AWGGLB" uri="datacollector://TUnitExtensionHtmlReporter/1.94.1.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="CPC-lhan-AWGGLB\Ghcp.HostTests-windows-net11.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,72 @@
+[
+  {
+    "class": "EmbeddingsValidationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 22
+  },
+  {
+    "class": "EmbeddingsRequestRewriteTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "ImagesValidationTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 20
+  },
+  {
+    "class": "ImagesMultipartTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 10
+  },
+  {
+    "class": "ImagesStreamTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 6
+  },
+  {
+    "class": "ImageModelAdmissionTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 8
+  },
+  {
+    "class": "EmbeddingsImageFixtureManifestTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "EmbeddingsImageThresholdsTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "EmbeddingsImageMutationPlanTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "EmbeddingsImageProvenanceTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "EmbeddingsImageMatrixCoverageTests",
+    "project": "Ghcp.CodecTests",
+    "threshold": 1
+  },
+  {
+    "class": "EmbeddingsRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 10
+  },
+  {
+    "class": "ImagesRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 20
+  },
+  {
+    "class": "ImagesMultipartRouteTests",
+    "project": "Ghcp.HostTests",
+    "threshold": 10
+  }
+]

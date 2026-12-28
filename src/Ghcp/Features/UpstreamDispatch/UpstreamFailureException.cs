@@ -93,6 +93,31 @@ public sealed class UpstreamFailureException : Exception
         }
     }
 
+    /// <summary>Copies the post-0016a diagnostic-header set from a successful upstream response.</summary>
+    public static void CopyDiagnosticHeaders(HttpResponseMessage upstream, HttpResponse response)
+    {
+        ArgumentNullException.ThrowIfNull(upstream);
+        ArgumentNullException.ThrowIfNull(response);
+        CopyDiagnostics(upstream.Headers, response);
+        CopyDiagnostics(upstream.Content.Headers, response);
+    }
+
+    private static void CopyDiagnostics(HttpHeaders headers, HttpResponse response)
+    {
+        foreach (var header in headers.NonValidated)
+        {
+            string name = header.Key;
+            if (!IsDiagnosticHeader(name))
+            {
+                continue;
+            }
+
+            response.Headers[name] = header.Value.Count == 1
+                ? new StringValues(header.Value.ToString())
+                : new StringValues(header.Value.ToArray());
+        }
+    }
+
     public static string ErrorType(int status) =>
         status switch
         {
@@ -133,9 +158,7 @@ public sealed class UpstreamFailureException : Exception
         foreach (var header in headers.NonValidated)
         {
             string name = header.Key;
-            if (name.Equals("retry-after", StringComparison.OrdinalIgnoreCase)
-                || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
-                || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase))
+            if (IsDiagnosticHeader(name))
             {
                 diagnostics ??= new(StringComparer.OrdinalIgnoreCase);
                 diagnostics[name] = header.Value.Count == 1
@@ -144,6 +167,11 @@ public sealed class UpstreamFailureException : Exception
             }
         }
     }
+
+    private static bool IsDiagnosticHeader(string name) =>
+        name.Equals("retry-after", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("x-github-request-id", StringComparison.OrdinalIgnoreCase)
+        || name.StartsWith("x-ratelimit-", StringComparison.OrdinalIgnoreCase);
 
     private static string DecodeUtf8(byte[] bytes)
     {

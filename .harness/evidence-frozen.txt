@@ -30,4 +30,5 @@
 0016a-observability-dashboard-api
 0016b-dashboard-account-api-contract
 0019b-m365-target
+0014a-embeddings-images
 0015-responses-emulator

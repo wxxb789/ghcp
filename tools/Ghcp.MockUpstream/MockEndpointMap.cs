@@ -102,6 +102,8 @@ public static partial class MockEndpointMap
         app.MapGet(NuGetFlatContainerPattern, HandleNuGetPrimaryAsync);
         app.MapGet(NuGetV2Pattern, HandleNuGetV2Async);
         app.MapGet(NuGetRedirectPattern, HandleNuGetRedirectAsync);
+        MapEmbeddings(app);
+        MapImages(app);
     }
 
     private static async Task HandleNuGetPrimaryAsync(

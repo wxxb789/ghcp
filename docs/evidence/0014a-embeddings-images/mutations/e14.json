@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "commit": "a2a3e34dfbc2a57efb7fc39262f38247a2897f6e",
+  "command": "cd Q:/repos/ghcp-wt/g0014a && dotnet test tests/Ghcp.HostTests/Ghcp.HostTests.csproj -c Release --no-restore -- --treenode-filter \"/*/*/ImagesRouteTests/*\" --output detailed --report-trx --report-trx-filename e14.red.trx --results-directory docs/evidence/0014a-embeddings-images/mutations",
+  "mutation": {
+    "path": "src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs",
+    "line": 200,
+    "old": "            if (!JsonRewriteParser.Parse(payload, rejectDuplicateKeys: false).Success)",
+    "new": "            if (payload.Length == 0 && !JsonRewriteParser.Parse(payload, rejectDuplicateKeys: false).Success)"
+  },
+  "restored": {
+    "path": "src/Ghcp/Features/ImagesGenerations/ImagesHandler.cs",
+    "line": 200
+  }
+}

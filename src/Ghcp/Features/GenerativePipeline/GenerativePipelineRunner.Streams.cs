@@ -61,7 +61,7 @@ public sealed partial class GenerativePipelineRunner
                 emulator?.Decoration,
                 emulator is null ? null : bytes => PersistEmulatorBytes(emulator, bytes));
             exchange.Token.ThrowIfCancellationRequested();
-            CopyDiagnosticHeaders(exchange.Response, response);
+            UpstreamFailureException.CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
             response.ContentType = "application/json";
             await response.Body.WriteAsync(encoded, clientAbort);
@@ -95,7 +95,7 @@ public sealed partial class GenerativePipelineRunner
             var encoded = new ArrayBufferWriter<byte>(Math.Max(256, translated.Length));
             AnthropicMessagesResponseEncoder.Write(encoded, result);
             exchange.Token.ThrowIfCancellationRequested();
-            CopyDiagnosticHeaders(exchange.Response, response);
+            UpstreamFailureException.CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
             response.ContentType = "application/json";
             await response.Body.WriteAsync(encoded.WrittenMemory, clientAbort);
@@ -124,7 +124,7 @@ public sealed partial class GenerativePipelineRunner
                 chatContext ?? new OpenAiChatResponseContext(false),
                 disclosure?.Model);
             exchange.Token.ThrowIfCancellationRequested();
-            CopyDiagnosticHeaders(exchange.Response, response);
+            UpstreamFailureException.CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
             response.ContentType = "application/json";
             await response.Body.WriteAsync(encoded, clientAbort);
@@ -153,7 +153,7 @@ public sealed partial class GenerativePipelineRunner
                 emulator?.Decoration,
                 emulator is null ? null : bytes => PersistEmulatorBytes(emulator, bytes));
             exchange.Token.ThrowIfCancellationRequested();
-            CopyDiagnosticHeaders(exchange.Response, response);
+            UpstreamFailureException.CopyDiagnosticHeaders(exchange.Response, response);
             response.StatusCode = 200;
             response.ContentType = "application/json";
             await response.Body.WriteAsync(encoded, clientAbort);
@@ -206,7 +206,7 @@ public sealed partial class GenerativePipelineRunner
         }
 
         exchange.Token.ThrowIfCancellationRequested();
-        CopyDiagnosticHeaders(exchange.Response, response);
+        UpstreamFailureException.CopyDiagnosticHeaders(exchange.Response, response);
         response.StatusCode = 200;
         response.ContentType = "application/json";
         await response.Body.WriteAsync(body, clientAbort);

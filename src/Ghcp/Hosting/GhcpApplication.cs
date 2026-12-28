@@ -7,9 +7,11 @@ using Ghcp.Features.DashboardBehavior;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
 using Ghcp.Features.DashboardRequests;
+using Ghcp.Features.Embeddings;
 using Ghcp.Features.GenerativePipeline;
 using Ghcp.Features.GhcpConfiguration;
 using Ghcp.Features.Health;
+using Ghcp.Features.ImagesGenerations;
 using Ghcp.Features.LoopbackCors;
 using Ghcp.Features.M365TargetGate;
 using Ghcp.Features.Messages;
@@ -30,6 +32,7 @@ using Ghcp.Features.UpstreamDispatch;
 using Ghcp.Features.UpstreamRecovery;
 using Ghcp.Features.UsageStatus;
 using Ghcp.Kernel.InboundGuard;
+using Ghcp.Kernel.RequestBody;
 using Ghcp.Kernel.RequestTargetPath;
 using Ghcp.Kernel.UpstreamCredentials;
 using Ghcp.Kernel.Wire;
@@ -72,12 +75,16 @@ public static class GhcpApplication
         bool m365Only = M365TargetGateBind.IsM365OnlyRouting(routed?.Routing);
         string bindHost = M365TargetGateBind.ResolveHost(options.Host, m365Only);
         builder.WebHost.UseUrls(BuildUrl(bindHost, options.Port));
-        if (options.IdleTimeoutSeconds is int idleTimeout)
+        builder.WebHost.ConfigureKestrel(server =>
         {
-            builder.WebHost.ConfigureKestrel(server => server.Limits.KeepAliveTimeout = idleTimeout == 0
-                ? Timeout.InfiniteTimeSpan
-                : TimeSpan.FromSeconds(idleTimeout));
-        }
+            server.Limits.MaxRequestBodySize = RequestLimits.JsonBytes;
+            if (options.IdleTimeoutSeconds is int idleTimeout)
+            {
+                server.Limits.KeepAliveTimeout = idleTimeout == 0
+                    ? Timeout.InfiniteTimeSpan
+                    : TimeSpan.FromSeconds(idleTimeout);
+            }
+        });
 
         builder.Logging.SetMinimumLevel(options.Verbose ? LogLevel.Debug : LogLevel.Warning);
         builder.Services.Configure<HostOptions>(host => host.ShutdownTimeout = shutdownTimeout);
@@ -218,6 +225,14 @@ public static class GhcpApplication
             sp.GetRequiredService<AccountRuntimeAccessor>(),
             sp.GetRequiredService<ResponsesShapingOptions>(),
             sp.GetRequiredService<RequestActivityAccessor>()));
+        builder.Services.AddSingleton(sp => new EmbeddingsHandler(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<RequestActivityAccessor>()));
+        builder.Services.AddSingleton(sp => new ImagesModelAdmission(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<ModelResolver>(),
+            sp.GetRequiredService<RequestActivityAccessor>()));
+        builder.Services.AddSingleton<ImagesHandler>();
         builder.Services.AddSingleton(sp => new ModelsListHandler(
             sp.GetRequiredService<AccountRuntimeAccessor>(),
             sp.GetRequiredService<RequestActivityAccessor>()));
