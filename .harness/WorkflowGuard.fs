@@ -450,9 +450,13 @@ module WorkflowGuard =
                         blockAfter jobsSection header
                         |> List.map (fun line -> line.Trimmed)
                         |> String.concat "\n"
+                    let hasUnshare header =
+                        blockAfter jobsSection header
+                        |> List.map (fun line -> line.Trimmed)
+                        |> List.contains "sudo unshare --net -- sh -c '"
                     let egressHeader =
                         egressHeaders
-                        |> List.tryFind (fun header -> (bodyTextOf header).Contains("unshare --net", StringComparison.Ordinal))
+                        |> List.tryFind hasUnshare
                         |> Option.orElseWith (fun () -> List.tryHead egressHeaders)
                     match egressHeader with
                     | None -> add "WF.egress-deny-job" path 1 "no egress-deny job"
