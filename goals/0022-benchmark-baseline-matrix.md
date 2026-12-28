@@ -269,8 +269,9 @@ dotnet fsi build.fsx -- bench report
 dotnet fsi build.fsx -- bench compare bench/fixtures/compare/before-stable.json bench/fixtures/compare/after-stable.json
 ```
 
-Expected outputs: `bench/results/<date>-<sha>[-dirty]-<host>-S1,S3-c1|c32-stats-gc.json` and
-`...-S2,S4..S7-c1|c32-events-stats-gc.json` (first numbers M1/M2), `...-S2,S4..S7-c1-events.json` (M2c), `...-S1-c32-steady.json` (M5),
+Expected outputs: `bench/results/<date>-<sha>[-dirty]-<host>-S1..S7-c1|c32-stats-gc.json` (first
+numbers M1/M2; streaming rows do not stamp unless `--stamp-events`/inter-event is set),
+`...-S2,S4..S7-c1-events.json` (M2c), `...-S1-c32-steady.json` (M5),
 `...-coldstart.json`, `...-size.json`, and
 `docs/perf/report.md`; every result has `fingerprint`, source commit/dirty, pinned settings,
 isolation block, target samples/CIs/floor labels; the report's Measured vs predicted table lists
@@ -337,19 +338,25 @@ evidence.
 - **Out of scope:** optimization toward 100x (0023); final owner-gated report (0024); merging the PR
   (only the owner merges).
 - **Evidence plan:** checked-in first-numbers result JSON + `docs/perf/report.md` (measured on clean
-  HEAD `30d4d805fe`, reduced 5 s/2 s x2 windows, label `first numbers (reduced window)`); CI
+  HEAD `d7b58adb`, reduced 5 s/2 s x2 windows, label `first numbers (reduced window)`); CI
   artifacts for equivalence JSON, bench.yml results, and mutation red/green logs; reproduction
   commands above; deviations (Windows headline host, Node 26, Bun availability, reduced-window
   label) listed in the report/PR.
-- **First-numbers observations (reduced window, honest):** S1 c=1 overhead p50 is 490 us ghcp vs
-  742 us Node vs 428 us Bun (ratios 1.52x / 0.87x, not 100x); S1 c=32 is 9.9x vs Node and 4.7x vs
-  Bun. The first direct repetition in S1 c=1 was an outlier (348 slow requests vs 22,147 in the
-  second; Windows startup interference), so the first-window summary is noisy while pooled
-  comparisons keep both repetitions. On Windows `Task.Delay(5 ms)` in M2(c) rounds to ~15.6 ms, so
-  S2/S4 (202 frames) take ~3.1 s per request and yield only 2 measured requests per reduced window;
-  event p99 is 0.49/0.24 ms for ghcp vs 0.50/0.51 ms for Node in S2/S4, but ghcp is worse in S5
-  (4.8 ms vs 1.8 ms) and S7 (72 ms vs 12 ms). M5 steady RSS (60 s, c=32) is ghcp 59.3 MB vs Node
-  292.8 MB vs Bun 97.4 MB. Cold start p50 is ghcp 249.5 ms vs Node 353.3 ms vs Bun 302.1 ms
-  (1.4x vs Node, not 15-40x because the TLS-front/token path dominates). These numbers are
-  reproduction evidence for 0023/0024, not acceptance of the 100x target.
+- **First-numbers observations (reduced window, honest):** On clean `d7b58adb`, S1 c=1 overhead p50
+  is 3.6 ms ghcp vs 7.4 ms Node vs 6.7 ms Bun; the floor is 10.8 ms, so ghcp's upper bound is below
+  it and both ratios are reported floor-limited (`>= 0.69x` Node, `>= 0.62x` Bun), target not met.
+  S1 c=32 overhead p50 is 6.5 ms ghcp vs 66.8 ms Node vs 10.7 ms Bun (10.3x / 1.6x, target not
+  met); other c=32 ratios are 7.6x/7.5x (S2), 3.6x/1.1x (S3), 5.2x/2.5x (S4), 20.9x/20.7x (S5),
+  2.1x/1.5x (S6), 16.0x/10.2x (S7), all below 100x. Translated c=1 runs are worse for ghcp (S3
+  overhead 93.3 ms vs 10.2/6.8 ms; S5 101.6 ms vs 20.0/8.6 ms). M4 publishes ghcp snapshots
+  (S1 c=1: 2 GC/919 req, pause 326.4 ms/100k, 25,672 B/req) and Node `gc n/a (pipe-buffered
+  --trace-gc stdout; no fabricated zero)`. M2(c) reduced windows have 1-2 measured requests on
+  S2/S4/S5, so event overhead is `n/a (insufficient samples)`; raw per-target event p99 values
+  (e.g. S2 ghcp 67.3 ms vs Node 30.0 ms; S5 ghcp 75.2 ms vs Node 19.8 ms, first window) are not
+  overhead estimates and are not pass/fail evidence, and S6/S7 unstable event intervals are `n/a
+  (unstable interval)` where the lower CI crosses zero. M5 steady RSS (60 s, c=32) is ghcp 77.7 MB
+  vs Node 145.0 MB vs Bun 75.2 MB. Cold-start p50 is ghcp 843.7 ms vs Node 824.8 ms vs Bun 722.4 ms
+  (no speedup; TLS-front/token path dominates). M7 is 24.25 MB vs 33.1 MB package (1.36x) and
+  127.4 MB with Node. These are reproduction evidence for 0023/0024, not acceptance of the 100x
+  target.
 - **Mergeable alone:** yes (one PR per owner directive).
