@@ -4,7 +4,8 @@ Status: Ready (2026-12-28 owner directive: contract and implementation in ONE PR
 review; no committed `docs/evidence/**` mutation logs or generated evidence; owner waiver for the
 single PR size, see Size and owner waiver below)
 
-Activation: full contract body below. Base `origin/main 79ba81b0`. All prerequisites merged.
+Activation: full contract body below. Base `origin/main 79ba81b0`; branch merged `origin/main
+b0c4ee1a` on 2026-12-29 so PR CI includes the current base. All prerequisites merged.
 Prerequisite: **0011a, 0011b, 0011c, 0012, 0016a** merged (plus 0016b/0016c/0019b on main).
 Design: [performance](../docs/design/performance.md) (binding, all sections), [parity matrix](../docs/design/parity-matrix.md)
 (`Bytes`-tagged delta rows), [harness-and-ci](../docs/design/harness-and-ci.md), [security](../docs/design/security.md)
