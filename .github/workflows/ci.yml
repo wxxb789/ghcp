@@ -463,6 +463,7 @@ jobs:
     needs:
       - scope
       - tier1-build
+      - guards-selftest
     strategy:
       fail-fast: false
       matrix:

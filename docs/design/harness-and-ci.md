@@ -1010,8 +1010,9 @@ with `selftest.ci-run.json` when `scope` enables self-tests. The test jobs run t
 parallel with the guard self-tests using the committed fallback, then each of `tier1-test`,
 `tier1-aot` and `egress-deny` downloads the live `self-test` artifact and re-runs the three coverage
 test classes with `GHCP_SELFTEST_REQUIRED=1`; a missing artifact fails the job, so a PR deleting a
-listed self-test case cannot pass on the frozen fallback. The late check keeps the critical path
-inside the time budget because the live artifact is already uploaded by the time the suites finish.
+listed self-test case cannot pass on the frozen fallback. `tier1-test` needs `guards-selftest` so
+its download always sees the artifact; `tier1-aot` and `egress-deny` download after their suites
+finish, when the artifact is already uploaded, keeping the critical path inside the time budget.
 The self-test job itself still runs and is required by the `guards` aggregate whenever scope enables
 it. Each
 tier-1 test job uploads its own `test-trx-*` artifact with digest-bearing `ci-run.json` sidecars,
