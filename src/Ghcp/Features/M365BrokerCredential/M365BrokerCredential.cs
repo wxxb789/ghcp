@@ -67,17 +67,6 @@ public sealed partial class M365BrokerCredential : IUpstreamBearerSource, IDispo
         }
     }
 
-    public string? HomeAccountId
-    {
-        get
-        {
-            lock (sync)
-            {
-                return identity.HomeAccountId;
-            }
-        }
-    }
-
     public DateTimeOffset? TokenExpiresAt
     {
         get

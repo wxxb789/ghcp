@@ -81,7 +81,7 @@ public sealed partial class AccountRegistry
             {
                 await PersistM365TargetAsync(update, static () => { }, M365RegisterFailureMessage, cancellationToken);
                 committed = true;
-                await InitializeM365RuntimeAsync(runtime, cancellationToken);
+                await InitializeM365RuntimeAsync(runtime, CancellationToken.None);
                 PublishRuntime(nextRouting, nextRuntimes);
                 lock (_stateGate)
                 {
@@ -155,6 +155,7 @@ public sealed partial class AccountRegistry
             }
 
             Target target = RequireM365Target(currentRuntime);
+            AccountRuntime previousRuntime = currentRuntime;
             CompiledAccountRouting previousRouting;
             Dictionary<string, AccountRuntime> currentRuntimes;
             lock (_stateGate)
@@ -224,17 +225,27 @@ public sealed partial class AccountRegistry
                 committed = true;
                 if (replacement is not null)
                 {
-                    await InitializeM365RuntimeAsync(replacement, cancellationToken);
+                    await InitializeM365RuntimeAsync(replacement, CancellationToken.None);
                 }
 
+                Action? droppedCleanup = null;
                 lock (_stateGate)
                 {
                     _routing = nextRouting;
                     _runtimes = nextRuntimes;
-                    if (replacement is not null && RefreshCleanupFor(replacement) is { } cleanup)
+                    if (replacement is not null)
                     {
-                        _refreshCleanups[AccountRoutingCompiler.ReservedM365Target] = cleanup;
+                        _refreshCleanups.Remove(AccountRoutingCompiler.ReservedM365Target, out droppedCleanup);
+                        if (RefreshCleanupFor(replacement) is { } cleanup)
+                        {
+                            _refreshCleanups[AccountRoutingCompiler.ReservedM365Target] = cleanup;
+                        }
                     }
+                }
+
+                if (replacement is not null)
+                {
+                    DisposeDroppedRuntime(previousRuntime, droppedCleanup);
                 }
             }
             catch (Exception error)
@@ -329,6 +340,7 @@ public sealed partial class AccountRegistry
         }
 
         _ = RequireM365Persistence();
+        AccountRuntime removed = currentRuntimes[AccountRoutingCompiler.ReservedM365Target];
         var nextRuntimes = new Dictionary<string, AccountRuntime>(currentRuntimes, StringComparer.Ordinal);
         nextRuntimes.Remove(AccountRoutingCompiler.ReservedM365Target);
         AccountRoutingConfig previousConfig = ToRoutingConfig(previousRouting);
@@ -342,13 +354,15 @@ public sealed partial class AccountRegistry
             () => PublishRuntime(nextRouting, nextRuntimes),
             M365RemoveFailureMessage,
             cancellationToken);
+        Action? cleanup;
         lock (_stateGate)
         {
             _routing = nextRouting;
             _runtimes = nextRuntimes;
-            _refreshCleanups.Remove(AccountRoutingCompiler.ReservedM365Target);
+            _refreshCleanups.Remove(AccountRoutingCompiler.ReservedM365Target, out cleanup);
         }
 
+        DisposeDroppedRuntime(removed, cleanup);
         return GetRoutingSummary();
     }
 
@@ -481,6 +495,25 @@ public sealed partial class AccountRegistry
             catch (Exception)
             {
             }
+        }
+    }
+
+    private static void DisposeDroppedRuntime(AccountRuntime runtime, Action? cleanup)
+    {
+        try
+        {
+            if (cleanup is not null)
+            {
+                cleanup();
+            }
+            else
+            {
+                DisposeRuntime(runtime);
+            }
+        }
+        finally
+        {
+            runtime.ResponsesEmulator?.Dispose();
         }
     }
 

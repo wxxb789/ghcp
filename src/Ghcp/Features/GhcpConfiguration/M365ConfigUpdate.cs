@@ -29,6 +29,4 @@ public sealed record M365ConfigUpdate
     public bool HasChanges =>
         HasAccount || HasUpn || HasEndpoint || HasEndpoints || HasAuthBackends;
 
-    public M365ConfigUpdate WithAccount(string? account) =>
-        this with { HasAccount = true, Account = account };
 }

@@ -92,30 +92,6 @@ public sealed class M365TargetState
         }
     }
 
-    public IReadOnlyList<string> ModelIds
-    {
-        get
-        {
-            lock (_sync)
-            {
-                if (_models is null)
-                {
-                    return [];
-                }
-
-                var ids = new List<string>(_models.Count);
-                foreach (CopilotModel model in _models)
-                {
-                    ids.Add(model.Id.ValueKind == System.Text.Json.JsonValueKind.String
-                        ? model.Id.GetString() ?? string.Empty
-                        : string.Empty);
-                }
-
-                return ids;
-            }
-        }
-    }
-
     public void RecordIdentity(
         string? username,
         string? tenant,
