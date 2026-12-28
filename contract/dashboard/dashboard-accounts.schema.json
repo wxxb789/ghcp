@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dashboard-accounts.schema",
+  "type": "object",
+  "properties": {
+    "baseHostname": {
+      "type": "string"
+    },
+    "defaultAccount": {
+      "type": "string"
+    },
+    "routingEnabled": {
+      "type": "boolean"
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "upstream": {
+            "type": "string",
+            "enum": [
+              "github",
+              "m365"
+            ]
+          },
+          "identity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tenant": {
+            "type": "string"
+          },
+          "github": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "unknown",
+                  "missing",
+                  "not_applicable"
+                ]
+              },
+              "login": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastValidatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "accountType": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "accountType"
+            ]
+          },
+          "copilot": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "degraded",
+                  "missing"
+                ]
+              },
+              "modelsLoaded": {
+                "type": "boolean"
+              },
+              "expiresAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastRefreshAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lastRefreshSucceeded": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "quota": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "stale",
+                  "unavailable",
+                  "not_applicable"
+                ]
+              },
+              "fetchedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "plan": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "resetDate": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "chat": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "entitlement": {
+                    "type": "number"
+                  },
+                  "remaining": {
+                    "type": "number"
+                  },
+                  "percentRemaining": {
+                    "type": "number"
+                  },
+                  "unlimited": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "overagePermitted": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "completions": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "entitlement": {
+                    "type": "number"
+                  },
+                  "remaining": {
+                    "type": "number"
+                  },
+                  "percentRemaining": {
+                    "type": "number"
+                  },
+                  "unlimited": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "overagePermitted": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "premiumInteractions": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "entitlement": {
+                    "type": "number"
+                  },
+                  "remaining": {
+                    "type": "number"
+                  },
+                  "percentRemaining": {
+                    "type": "number"
+                  },
+                  "unlimited": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "overagePermitted": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "hostname",
+          "tenant",
+          "github",
+          "copilot",
+          "quota"
+        ]
+      }
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "baseHostname",
+    "defaultAccount",
+    "accounts",
+    "schemaVersion",
+    "generatedAt"
+  ],
+  "$defs": {
+    "AddAccountBody": {
+      "type": "object",
+      "properties": {
+        "accountName": {
+          "type": "string"
+        },
+        "hostname": {
+          "type": "string"
+        },
+        "gheDomain": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "accountName",
+        "hostname"
+      ]
+    },
+    "BootstrapRoutingBody": {
+      "type": "object",
+      "properties": {
+        "hostname": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "hostname"
+      ]
+    },
+    "SetDefaultAccountBody": {
+      "type": "object",
+      "properties": {
+        "accountName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "accountName"
+      ]
+    }
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dashboard-overview.schema",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "degraded"
+      ]
+    },
+    "version": {
+      "type": "string"
+    },
+    "startedAt": {
+      "type": "string"
+    },
+    "uptimeMs": {
+      "type": "integer"
+    },
+    "auth": {
+      "type": "object",
+      "properties": {
+        "upstream": {
+          "type": "string",
+          "enum": [
+            "github",
+            "m365"
+          ]
+        },
+        "identity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "github": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "unknown",
+                "missing",
+                "not_applicable"
+              ]
+            },
+            "login": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lastValidatedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "accountType": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "accountType"
+          ]
+        },
+        "copilot": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "degraded",
+                "missing"
+              ]
+            },
+            "modelsLoaded": {
+              "type": "boolean"
+            },
+            "expiresAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lastRefreshAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lastRefreshSucceeded": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ]
+        },
+        "accounts": {
+          "type": "object",
+          "properties": {
+            "currentAccount": {
+              "type": "string"
+            },
+            "defaultAccount": {
+              "type": "string"
+            },
+            "totalAccounts": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "currentAccount",
+            "defaultAccount"
+          ]
+        }
+      },
+      "required": [
+        "github",
+        "copilot",
+        "accounts"
+      ]
+    },
+    "quota": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "stale",
+            "unavailable",
+            "not_applicable"
+          ]
+        },
+        "fetchedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plan": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resetDate": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chat": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "entitlement": {
+              "type": "number"
+            },
+            "remaining": {
+              "type": "number"
+            },
+            "percentRemaining": {
+              "type": "number"
+            },
+            "unlimited": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "overagePermitted": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "completions": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "entitlement": {
+              "type": "number"
+            },
+            "remaining": {
+              "type": "number"
+            },
+            "percentRemaining": {
+              "type": "number"
+            },
+            "unlimited": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "overagePermitted": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "premiumInteractions": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "entitlement": {
+              "type": "number"
+            },
+            "remaining": {
+              "type": "number"
+            },
+            "percentRemaining": {
+              "type": "number"
+            },
+            "unlimited": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "overagePermitted": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "activity": {
+      "type": "object",
+      "properties": {
+        "activeRequests": {
+          "type": "integer"
+        },
+        "recentRequests": {
+          "type": "integer"
+        },
+        "started": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "aborted": {
+          "type": "integer"
+        },
+        "upstreamQueue": {
+          "type": "object",
+          "properties": {
+            "active": {
+              "type": "integer"
+            },
+            "concurrency": {
+              "type": "integer"
+            },
+            "pending": {
+              "type": "integer"
+            },
+            "maxPending": {
+              "type": "integer"
+            },
+            "accountCooldown": {
+              "type": "boolean"
+            },
+            "modelCooldowns": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "required": [
+        "upstreamQueue"
+      ]
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "version",
+    "startedAt",
+    "auth",
+    "quota",
+    "activity",
+    "schemaVersion",
+    "generatedAt"
+  ]
+}

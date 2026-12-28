@@ -8,6 +8,7 @@ using Ghcp.Features.DashboardAccounts;
 using Ghcp.Features.DashboardBehavior;
 using Ghcp.Features.DashboardModels;
 using Ghcp.Features.DashboardOverview;
+using Ghcp.Features.DashboardRefresh;
 using Ghcp.Features.DashboardRequests;
 using Ghcp.Features.Decisions;
 using Ghcp.Features.Embeddings;
@@ -334,6 +335,25 @@ public static class GhcpApplication
             sp.GetRequiredService<AccountRegistryAccessor>(),
             sp.GetRequiredService<AccountAuthenticationOrchestrator>(),
             sp.GetRequiredService<AccountRuntimeTable>(),
+            sp.GetRequiredService<DashboardQuotaCache>(),
+            timeProvider));
+        builder.Services.AddSingleton(sp => new AccountIdentityRefresher(
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            sp.GetRequiredService<IHttpClientFactory>(),
+            timeProvider,
+            sp.GetRequiredService<ILoggerFactory>()));
+        builder.Services.AddSingleton<IAccountIdentityRefresher>(sp => sp.GetRequiredService<AccountIdentityRefresher>());
+        builder.Services.AddSingleton<IAccountModelRefresher>(sp =>
+            new AccountModelRefresher(sp.GetRequiredService<AccountRuntimeAccessor>()));
+        builder.Services.AddSingleton(sp => new DashboardMetadataRefresher(
+            new DashboardMetadataRefreshDependencies(
+                sp.GetRequiredService<IAccountIdentityRefresher>(),
+                sp.GetRequiredService<IAccountModelRefresher>()),
+            sp.GetRequiredService<AccountRuntimeAccessor>(),
+            timeProvider));
+        builder.Services.AddSingleton(sp => new DashboardRefreshHandler(
+            sp.GetRequiredService<AccountRegistryAccessor>(),
+            sp.GetRequiredService<DashboardMetadataRefresher>(),
             sp.GetRequiredService<DashboardQuotaCache>(),
             timeProvider));
 

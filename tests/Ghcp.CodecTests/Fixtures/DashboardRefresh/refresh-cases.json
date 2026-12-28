@@ -1,0 +1,156 @@
+{
+  "reference": {
+    "commit": "ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f",
+    "sources": [
+      "src/routes/dashboard/metadata-refresh.ts",
+      "src/routes/dashboard/route.ts",
+      "tests/dashboard-metadata-refresh.test.ts"
+    ]
+  },
+  "timeout": {
+    "defaultMs": 5000,
+    "message": "Dashboard metadata refresh timed out."
+  },
+  "statuses": {
+    "metadata": [
+      "ok",
+      "stale",
+      "unavailable",
+      "not_applicable"
+    ],
+    "aggregate": [
+      "ok",
+      "partial",
+      "unavailable"
+    ]
+  },
+  "statusMatrix": [
+    {
+      "name": "allSourcesOk",
+      "source": "ok",
+      "prior": false,
+      "expected": "ok"
+    },
+    {
+      "name": "identityFailureWithPrior",
+      "source": "fail",
+      "prior": true,
+      "expected": "stale"
+    },
+    {
+      "name": "identityFailureWithoutPrior",
+      "source": "fail",
+      "prior": false,
+      "expected": "unavailable"
+    },
+    {
+      "name": "modelsFailureWithPrior",
+      "source": "fail",
+      "prior": true,
+      "expected": "stale"
+    },
+    {
+      "name": "modelsFailureWithoutPrior",
+      "source": "fail",
+      "prior": false,
+      "expected": "unavailable"
+    },
+    {
+      "name": "quotaFailure",
+      "source": "fail",
+      "prior": false,
+      "expected": "unavailable"
+    }
+  ],
+  "aggregateCases": [
+    {
+      "name": "allOk",
+      "accounts": [
+        {
+          "github": "ok",
+          "models": "ok",
+          "quota": "ok"
+        }
+      ],
+      "expected": "ok"
+    },
+    {
+      "name": "notApplicableOmitted",
+      "accounts": [
+        {
+          "github": "not_applicable",
+          "models": "not_applicable",
+          "quota": "not_applicable"
+        },
+        {
+          "github": "ok",
+          "models": "ok",
+          "quota": "ok"
+        }
+      ],
+      "expected": "ok"
+    },
+    {
+      "name": "allNotApplicable",
+      "accounts": [
+        {
+          "github": "not_applicable",
+          "models": "not_applicable",
+          "quota": "not_applicable"
+        }
+      ],
+      "expected": "ok"
+    },
+    {
+      "name": "mixedOkStaleUnavailable",
+      "accounts": [
+        {
+          "github": "ok",
+          "models": "stale",
+          "quota": "unavailable"
+        }
+      ],
+      "expected": "partial"
+    },
+    {
+      "name": "staleOnly",
+      "accounts": [
+        {
+          "github": "stale",
+          "models": "stale",
+          "quota": "stale"
+        }
+      ],
+      "expected": "partial"
+    },
+    {
+      "name": "allUnavailable",
+      "accounts": [
+        {
+          "github": "unavailable",
+          "models": "unavailable",
+          "quota": "unavailable"
+        }
+      ],
+      "expected": "unavailable"
+    },
+    {
+      "name": "notApplicableAndUnavailable",
+      "accounts": [
+        {
+          "github": "not_applicable",
+          "models": "unavailable",
+          "quota": "not_applicable"
+        }
+      ],
+      "expected": "unavailable"
+    }
+  ],
+  "coalescing": {
+    "fingerprintSeparator": "\u0000",
+    "accountSeparator": "\u0001",
+    "differentRuntimeSameNames": "separate",
+    "pendingNewestReplacesQueued": true,
+    "aggregateExcludes": "not_applicable"
+  }
+}

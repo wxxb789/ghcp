@@ -1,6 +1,6 @@
 # 0016c - Dashboard metadata refresh and contract export
 
-Status: Ready (2026-12-27, contract lane r2; third contract split from former 0016 under the 12 h ceiling with no
+Status: Done (2026-12-28, contract lane r2; third contract split from former 0016 under the 12 h ceiling with no
 waiver: 0016a ~11.75 h, 0016b ~10.75 h, 0016c ~4.5 h; combined ~27.0 h, band 24-29 h after the r1/r2 review re-cost;
 all three <= 12 h)
 
@@ -20,8 +20,8 @@ and the monitor/refresh APIs from 0016a/0016c (its 0017 prerequisite is transiti
 justification: with 0016a at ~11.75 h after moving refresh out, keeping refresh (~1.5 h) and contract export
 (~1.75 h) on 0016b would push it above 12 h (~12.75 h); a separate ~4.5 h contract goal keeps every goal <= 12 h
 with a clean seam (contract export follows all response types) and no dead code or thinned rows. Case totals:
-0016a **89 Codec + 62 Host = 151**, 0016b **53 Codec + 27 Host = 80**, 0016c **21 Codec + 4 Host = 25**; series
-**163 Codec + 93 Host = 256**, 33 mutations, 6 smoke checks.
+0016a **89 Codec + 62 Host = 151**, 0016b **53 Codec + 27 Host = 80**, 0016c **22 Codec + 4 Host = 26**; series
+**164 Codec + 93 Host = 257**, 33 mutations, 6 smoke checks.
 
 **Pinned reference.** ghc-proxy at `ee0b3d56de8a8944e9e2e85ae8b0d37c8dafe75f` (clean checkout at
 `Q:/.tools/temp/ghc-proxy-ee0b3d56`, verified 2026-12-26). Every rule, message and threshold below cites that commit.
@@ -265,11 +265,11 @@ registered in `All.fsx`/`Ghcp.Harness.fsproj`; one check recorded by `dotnet fsi
 > - Existing suites (0016a/0016b, 0009/0010a/0012/0013a/0013b) stay green with unchanged counts/names/frozen
 >   evidence.
 >
-> **R-COUNTS table — 0016c total: Codec 21, Host 4 (25).**
+> **R-COUNTS table — 0016c total: Codec 22, Host 4 (26).**
 
 | Class | Project | Threshold | Composition |
 |---|---|---|---|
-| `DashboardMetadataRefreshTests` | `Ghcp.CodecTests` | 10 | single account all sources ok -> aggregate ok; github failure with prior validated -> stale; github failure without prior -> unavailable; models failure with prior catalog -> stale without prior unavailable; quota failure -> unavailable; mixed ok/stale/unavailable -> aggregate partial; not_applicable omitted from aggregate; 5 s per-account timeout aborts and clears in-flight; same fingerprint+runtime coalesces while pending newest snapshot replaces queued and different runtime does not; per-account runtime bind isolation preserves account order/names |
+| `DashboardMetadataRefreshTests` | `Ghcp.CodecTests` | 11 | single account all sources ok -> aggregate ok; github failure with prior validated -> stale; github failure without prior -> unavailable; models failure with prior catalog -> stale without prior unavailable; quota failure -> unavailable; mixed ok/stale/unavailable -> aggregate partial; not_applicable omitted from aggregate; 5 s per-account timeout aborts and clears in-flight; non-cooperative source timeout releases in-flight and allows a fresh refresh; same fingerprint+runtime coalesces while pending newest snapshot replaces queued and different runtime does not; per-account runtime bind isolation preserves account order/names |
 | `DashboardContractExportTests` | `Ghcp.CodecTests` | 8 | exact 10-file checked-in set; deterministic formatted export; envelope/error schemas; overview/requests schemas including ghcp-only path; models/behavior schemas; accounts/auth/refresh/routing schemas; catalog covers every monitor/account/refresh response root; check mode fails on drift and never invokes ui/pnpm |
 | `DashboardContractThresholdsTests` | `Ghcp.CodecTests` | 1 | committed count thresholds equal parsed oracle (6 rows) |
 | `DashboardContractMutationPlanTests` | `Ghcp.CodecTests` | 1 | every planned mutation id unique, `caught`, red+green logs exist (early return only while plan file absent) |
@@ -403,3 +403,7 @@ registered in `All.fsx`/`Ghcp.Harness.fsproj`; one check recorded by `dotnet fsi
   `POST /dashboard/api/refresh`/`DashboardMetadataRefresher` moved out of 0016a after the r1 review re-cost; Ready,
   ~4.5 h, 21 Codec + 4 Host cases, 2 mutations (`r01`, `x01`), 1 smoke check, `ui-contract.drift` self-test and
   the 0016c capture step. Prerequisite: 0016a, 0016b.
+- **Review fix (2026-12-28).** Raced refresh sources against the timeout token without awaiting a
+  non-cooperative source, guarded timer cancellation against disposed sources, forwarded the timeout
+  token to the quota cache, made Host coalescing deterministic with a handler barrier, and added the
+  non-cooperative source timeout regression (0016c now 22 Codec + 4 Host = 26; series 257).

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dashboard-account-routing.schema",
+  "type": "object",
+  "properties": {
+    "baseHostname": {
+      "type": "string"
+    },
+    "defaultAccount": {
+      "type": "string"
+    },
+    "routingEnabled": {
+      "type": "boolean"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "baseHostname",
+    "defaultAccount",
+    "schemaVersion",
+    "generatedAt"
+  ]
+}

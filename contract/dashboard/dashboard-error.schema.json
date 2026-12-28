@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dashboard-error.schema",
+  "type": "object",
+  "properties": {
+    "error": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "const": "invalid_request_error"
+        }
+      },
+      "required": [
+        "message",
+        "type"
+      ]
+    }
+  },
+  "required": [
+    "error"
+  ]
+}
